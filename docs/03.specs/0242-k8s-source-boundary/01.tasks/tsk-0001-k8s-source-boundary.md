@@ -112,6 +112,7 @@ No blocker is open. These decisions were taken:
 | EVD-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | {"actor":"user","approval_ref":"Current human P13-T01.md request of 2026-12-01 in this conversation for package llm-wiki-task-prompts-v6_1-2026-12-01, bounded implementation, verification and commit/push/PR/merge","scope":["SPEC-0242","SPEC-0242-PLAN-0001","SPEC-0242-TSK-0001"],"reviewed_spec_sha256":"932187fd4b8a6b1a67237ffce893f6542b7c48c34600819d6c90943925b819dc","reviewed_plan_sha256":"a841a504e518d924848d903b2e6718803e3f39e4b6f3c8d335435d3d5ed92617","request_revision":"e54755a437398d92d94201476d0ddc5bb2c16c76944d38c6d78054c416eed5c6","validity":"confirmed","revocation":"none"} | Current trusted human request; request revision is the validator-defined digest of this Task's scope and work items; exact draft parent hashes | Scoped execution approval | none | PASS | Records the current P13-T01 execution scope only; no formal Spec or Plan approval or criterion acceptance follows | true | none |
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | Commit `17dd75e3`, tree `5221269e` | `git ls-files`, `git grep`, `git rev-parse` | List the root Applications; read the external service ports and addresses; search the Valkey consumers and external hosts; read ADR-0049 decision 3 | 0 | PASS | The inventory is as listed in the table: 810 tracked paths and 20 root Applications. Every external endpoint is 192.168.0.13, and no `127.0.0.1` endpoint exists | true | none |
 | EVD-003 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | This host on 2026-12-01 | kubectl client; Docker | `kubectl config get-contexts`; `docker ps` filtered on `k3d` | 0 | PASS | No kubectl context and no k3d container, so no cluster is observable. Observed state is `NOT_OBSERVED` | true | none |
+| EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #372, head `8fcf0a9c` | GitHub Actions CI run 46559001493; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (1 min 6 s), label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -132,7 +133,7 @@ No earlier failure is open.
 These remain:
 
 - The operator decides the three criteria.
-- Hosted checks have not run yet.
+- Hosted checks passed on `8fcf0a9c` (EVD-004).
 - Observed state stays `NOT_OBSERVED` until an approved observation exists.
 
 #### Handoff
