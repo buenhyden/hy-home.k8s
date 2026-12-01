@@ -4,7 +4,7 @@ version: "0.2.0"
 type: "operation/guide"
 status: "draft"
 owner: "platform"
-updated: "2026-11-24"
+updated: "2026-12-01"
 artifact_id: "GDE-0013"
 ---
 
@@ -226,7 +226,7 @@ run token·label로 확인한 소유 자원에 한정한다.
 | platform-cert-manager-config | local `gitops/platform/cert-manager`, `main` | cert-manager | U: cert-manager.io CRD | unobserved | substitute; owned only |
 | platform-cluster-config | local `gitops/clusters/local`, `main` | argocd | X: App-of-Apps root | not selected | no startup |
 | platform-eso-config | local `gitops/platform/eso`, `main` | external-secrets | U: external-secrets.io CRD | unobserved | substitute; owned only |
-| platform-external-secrets-operator | chart `external-secrets` 0.14.4 | external-secrets | U: remote chart | unobserved | substitute; owned only |
+| platform-external-secrets-operator | chart `external-secrets` 0.16.2 | external-secrets | U: remote chart | unobserved | substitute; owned only |
 | platform-external-services | local `gitops/platform/external-services`, `main` | platform | R: namespaces | unobserved | substitute; owned only |
 | platform-headlamp | chart `headlamp` 0.41.0 | headlamp | U: remote chart | unobserved | substitute; owned only |
 | platform-headlamp-config | local `gitops/platform/headlamp`, `main` | headlamp | R: namespaces | unobserved | substitute; owned only |
