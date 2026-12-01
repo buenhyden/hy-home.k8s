@@ -68,6 +68,16 @@ deny contains msg if {
 	msg := sprintf("container image must not use latest tag: %s uses %s", [resource_name, image])
 }
 
+# ADR-0049 retired the postgres-ha/pg-router write/read route on 15432/15433, so
+# no NetworkPolicy may open egress to it again.
+deny contains msg if {
+	input.kind == "NetworkPolicy"
+	some rule in input.spec.egress
+	some port in rule.ports
+	port.port in {15432, 15433}
+	msg := sprintf("NetworkPolicy must not allow the retired PG HA port %v (ADR-0049): %s", [port.port, resource_name])
+}
+
 # Argo Rollouts rejects a Rollout whose canary analysis step references a
 # metric that runs indefinitely, so every template metric sets a count.
 deny contains msg if {
