@@ -17,8 +17,8 @@ dist/
 build/
 *.log
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
 npm-debug.log
 yarn-debug.log
 yarn-error.log

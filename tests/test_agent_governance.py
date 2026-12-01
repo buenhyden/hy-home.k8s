@@ -810,6 +810,56 @@ class NativeBoundaryTests(unittest.TestCase):
                 path.write_text(json.dumps(changed))
                 self.assert_rejected("AGENT-NATIVE-PERMISSION")
 
+    def test_env_example_is_readable_and_env_secrets_stay_denied(self):
+        # SPEC-0249: only the committed example opens to the file tools; the
+        # shell keeps its wildcard denial for every .env path.
+        import json
+        from fnmatch import fnmatch
+
+        deny = json.loads((self.root / ".claude/settings.json").read_text())[
+            "permissions"
+        ]["deny"]
+        patterns = [
+            rule[len("Read(./") : -1].removeprefix("**/")
+            for rule in deny
+            if rule.startswith("Read(./")
+        ]
+
+        def denied(name):
+            return any(fnmatch(name, pattern) for pattern in patterns)
+
+        self.assertFalse(denied(".env.example"))
+        for name in (
+            ".env",
+            ".env.local",
+            ".env.dev.local",
+            ".env.production",
+            ".env.development",
+            ".env.test",
+            ".env.staging",
+            ".env.stage",
+            ".env.prd",
+            ".env.preprod",
+            ".env.ci",
+            ".env.qa",
+            ".env.uat",
+            ".env.live",
+            ".env.remote",
+            ".env.docker",
+            ".env.vault",
+            ".env.keys",
+            ".env.bak",
+            ".env.backup",
+            ".env.old",
+            ".env.orig",
+            ".env.save",
+            ".env.secret",
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(denied(name))
+        self.assertIn("Bash(* .env*)", deny)
+        self.assertIn("Bash(*/.env*)", deny)
+
     def test_bypass_permissions_mode_must_stay_disabled(self):
         import json
 
