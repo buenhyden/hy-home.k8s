@@ -2,7 +2,7 @@
 title: "K3d Subnet Pin Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0248-TSK-0001"
@@ -121,21 +121,24 @@ EVD-003 closes EVD-002.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-003, EVD-006, EVD-008 | Pending operator decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-003, EVD-004, EVD-005, EVD-008 | Pending operator decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-007, EVD-008 | Pending operator decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006, EVD-008 | User message of 2026-12-01 in this session accepting the SPEC-0248 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-005, EVD-008 | User message of 2026-12-01 in this session accepting the SPEC-0248 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-007, EVD-008 | User message of 2026-12-01 in this session accepting the SPEC-0248 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- This change is pull request buenhyden/hy-home.k8s#385.
-- The operator decides the criteria.
-- The operator deleted the old cluster; the bootstrap at the merged commit
-  creates the pinned network, and the live checks follow it.
-- hy-home.docker records the reservation: AD-0026 and GDE-0077, with
-  SPEC-0273 TSK-0005 referencing this Spec, in
-  buenhyden/hy-home.docker#1389 (branch `docs/k3d-subnet-reservation`).
+- This change is pull request buenhyden/hy-home.k8s#385, merged as
+  `23217512`.
+- The user accepted AC-0001 to AC-0003 on 2026-12-01, and the Task is
+  completed.
+- The bootstrap at the merged commit created the pinned network
+  `10.250.0.0/24` and finished. The live checks after it are tracked in
+  [inc-2026-0001](../../../05.operations/04.incidents/2026/inc-0001-k3d-subnet-api-egress/incident.md).
+- hy-home.docker records the reservation in AD-0026 and GDE-0077, and
+  AD-0026 references this Spec and #385. That change is
+  buenhyden/hy-home.docker#1389, merged as `efe4621e9`.
 - A change to the MetalLB pool (`infrastructure/ipaddresspool.yaml`) or to
   Traefik's LoadBalancer address also updates the `k3d-hyhome` row in
   hy-home.docker AD-0026, in the same delivery.
