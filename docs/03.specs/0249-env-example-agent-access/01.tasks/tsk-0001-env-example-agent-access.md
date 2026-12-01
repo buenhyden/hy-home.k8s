@@ -2,7 +2,7 @@
 title: "Env Example Agent Access Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0249-TSK-0001"
@@ -110,6 +110,7 @@ No blocker is open. These decisions were taken:
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Working tree | Python 3.12.3 | `validate-agent-governance.py --root .`; `unittest tests.test_agent_governance` | 0 | PASS | `agent registry validation passed`; the module's tests passed | true | none |
 | EVD-005 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | This Claude Code session after the settings change | Claude Code Read tool | Read `.env.example` | 0 | PASS | The session read the file after the change; before it the same read was denied. `.env` was not probed, because a failed denial would expose secrets | true | none |
 | EVD-006 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | The diff against `main`, `.gitignore`, file names only and `.env.example`, without the author's conclusions | A separate `security-auditor` agent in a fresh context; read-only by instruction only (advisory, not enforced); an automated security-review plugin | High-risk focused security review | 0 | PASS | Approve with findings. No real secret path opened: only `.env` and `secrets/` hold secrets and both stay denied. `.env.example` holds no secret value and matches the bootstrap defaults. Applied: the extra variant names and the `.gitignore` rule. Recorded without change: the Codex configuration has no `.env` path rule (reported to the operator); relative certificate paths in the example (informational). Not verified: the client's real path matching. Enforcement: `unobserved`; source write: `unobserved` | true | none |
+| EVD-007 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #389, head `bf1df16f` | GitHub Actions CI run 46604851668; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (1 min 38 s), label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -121,18 +122,22 @@ EVD-003 closes EVD-002.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-003, EVD-004, EVD-005 | Pending operator decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-006 | Pending operator decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-006 | Pending operator decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-005, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0249 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-006, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0249 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-006, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0249 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria.
+- This change is pull request buenhyden/hy-home.k8s#389, merged as
+  `f8b23e65`.
+- The user accepted AC-0001 to AC-0003 on 2026-12-01, and the Task is
+  completed.
 - A variant name the list does not carry stays readable through the file
   tools; the shell denial and the `.gitignore` rule cover it otherwise.
-- The Codex `.env` read is a separate decision for the operator.
+- The operator asked on 2026-12-01 to handle the Codex `.env` read; that is
+  a separate change.
 
 #### Handoff
 
