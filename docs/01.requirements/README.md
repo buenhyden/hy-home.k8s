@@ -138,8 +138,8 @@ Requirement Package의 안정 ID는 `REQ-####`이고 경로 번호와 반드시
 ###### Upstream and Downstream
 
 - [Docs README](../README.md)
-- 02.architecture/descriptions
-- 03.specs
+- Architecture descriptions (`docs/02.architecture/01.descriptions/`)
+- Spec packages (`docs/03.specs/`)
 - [Archive Index](../98.archive/README.md)
 
 ###### Policy and Templates

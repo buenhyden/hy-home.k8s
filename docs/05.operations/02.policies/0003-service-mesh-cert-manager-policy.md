@@ -201,11 +201,11 @@ k8s router와 live 변경 예외의 공통 기준은 [POL-0001](./0001-k8s-gitop
 
 ##### Owner
 
-- **Architecture**: AD-0007
-- **ADR-0006**
-- **ADR-0008**
-- **ADR-0009**
-- **ADR-0014**
+- **Architecture**: AD-0007 (Current Local GitOps Platform)
+- **ADR-0006 (cert-manager with mkcert CA as ClusterIssuer)**
+- **ADR-0008 (Istio Default Profile with Traefik Coexistence)**
+- **ADR-0009 (Kiali with External Observability Stack)**
+- **ADR-0014 (Current Local GitOps Platform Contract)**
 - **Platform Policy**: [`./0001-k8s-gitops-operations-policy.md`](./0001-k8s-gitops-operations-policy.md)
 
 ###### Responsibilities

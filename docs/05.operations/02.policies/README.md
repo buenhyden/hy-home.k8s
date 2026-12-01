@@ -137,7 +137,7 @@ platform은 docs/05.operations/02.policies의 탐색 경로를 유지한다. 소
 - [05.operations/guides](../01.guides/README.md)
 - [05.operations/runbooks](../03.runbooks/README.md)
 - [05.operations/incidents](../04.incidents/README.md)
-- 03.specs
+- Spec packages (`docs/03.specs/`)
 - AD
 - [Runbook](../03.runbooks/0002-argocd-eso-vault-recovery-runbook.md)
 

@@ -57,7 +57,7 @@ Argo Rollouts controller의 자체 notification engine이 같은 채널로 보�
 대상 클러스터를 확인한 운영자가 진단한다. ESO 재동기화, 컨트롤러 재시작,
 Rollout의 수동 진행과 복구는 Escalation의 승인 범위에서만 수행한다.
 
-관련 문서: **Operations**: [`../policies/0004-rollouts-notifications-headlamp-policy.md`](../02.policies/0004-rollouts-notifications-headlamp-policy.md); **ADR-0014**; **ADR-0011**; **ADR-0012**
+관련 문서: **Operations**: [`../policies/0004-rollouts-notifications-headlamp-policy.md`](../02.policies/0004-rollouts-notifications-headlamp-policy.md); **ADR-0014 (Current Local GitOps Platform Contract)**; **ADR-0011 (Argo Rollouts for Progressive Delivery)**; **ADR-0012 (Argo Notifications with Slack)**
 
 ##### Environment
 

@@ -98,7 +98,7 @@ user authorization:
 ##### Authority and Effect
 
 The user's 2026-11-20 P03 request separately authorizes implementation and consumer
-repair, recorded in the current Task authorization.
+repair, recorded in the authorization of the Task that owns the repair, which the work residue ledger names.
 That request overrides the old location clause; this proposed ADR is not execution
 authority. It remains `proposed` until the user accepts the decision itself.
 Implementation, static checks, PR merge and acceptance are separate outcomes.
@@ -110,7 +110,7 @@ the changed repository contract.
 - [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md)
   requires one owner for shared meanings and separate policy rules.
 - [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md) owns the
-  work-system view; AD-0007
+  work-system view; AD-0007 (Current Local GitOps Platform)
   owns the product view.
 - [ADR-0058](0058-repository-vocabulary-in-knowledge-surface.md) admits the common
   glossary and stable IDs without turning knowledge into policy.

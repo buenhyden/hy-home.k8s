@@ -34,7 +34,7 @@ The 2026-11-05 Stage 02 review recorded, in each ADR's Traceability, accepted
 clauses that later decisions or the implementation replaced without restating
 them. Rule 3 of the Stage 02 instructions forbids rewriting them in place, and
 [ADR-0047](./0047-agent-contract-and-resource-ownership.md) and
-ADR-0049 set the
+ADR-0049 (External Data Service Contract Alignment) set the
 pattern of one accepted record that replaces named clauses. The current
 sources are:
 

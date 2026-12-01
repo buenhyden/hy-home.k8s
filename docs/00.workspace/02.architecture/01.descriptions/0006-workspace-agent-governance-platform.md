@@ -59,7 +59,7 @@ cutover evidence does not establish completion of other changes.
 
 This document owns ownership boundaries, flows, evidence classes, and quality attributes. Machine routes, schemas, state enums,
 the role roster, validator argv, and task state are referenced at their canonical owners below and not copied.
-AD-0007 owns the GitOps desired state and the platform interfaces.
+AD-0007 (Current Local GitOps Platform) owns the GitOps desired state and the platform interfaces.
 The existence of a file does not prove the installed runtime's discovery or permission enforcement, nor hosted CI success;
 actual validation state is confirmed in the relevant Task.
 
