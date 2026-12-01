@@ -118,6 +118,7 @@ No blocker is open. These decisions were taken:
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | The 13 `v1` documents; the `v1` `openAPIV3Schema` of the chart 0.16.2 CRDs `externalsecret`, `clustersecretstore` and `secretstore` | jsonschema Draft 7 in the validation environment | Validate each document against its kind's schema | 0 | PASS | 12 of 13 documents are valid. The thirteenth is the `examples/sample-app` placeholder name, which fails the same pattern under the 0.14.4 `v1beta1` schema. Chart 0.16.2 serves `v1` (storage) and `v1beta1`; 0.14.4 serves `v1beta1` (storage) and `v1alpha1`. No `external-secrets.io/v1beta1` remains in `gitops` or `examples` | true | none |
 | EVD-005 | [AC-0001](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | automated | Working tree, before and after the retry blocks | Python 3.12.3; conftest 0.69.0; kustomize v5.8.1 | `validate-vault-eso-contracts.py`; `validate-infrastructure-contracts.sh`; `validate-policy-gates.sh`; `validate-k8s-manifests.sh`; `validate-gitops-structure.sh`; external services; `unittest tests.test_platform_assurance tests.test_validate_vault_eso_contracts tests.test_test_cluster` | 0 | PASS | Every gate exited 0, and 60 tests passed. Store, paths, keys and refresh intervals are unchanged in the diff | true | none |
 | EVD-006 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | The uncommitted diff against `main`; chart 0.14.4 and 0.16.2 sources; the operator's requirement, without the author's conclusions | A separate `code-reviewer` agent in a fresh context; read-only by instruction only (advisory, not enforced) | Medium-risk focused review (QUAL-R015) | 0 | PASS | The verdict was approve with findings: 1 high, 3 medium and 2 low. The high one (a revert cannot downgrade after `v1` is stored) and the three medium ones (conversion default, `v1alpha1` pre-flight, sync race) were applied in the Spec and Plan text and the two retry blocks. The two low ones (no `apiVersion` guard in the ESO validator, additive chart RBAC and CRDs) are recorded without change. Enforcement: `unobserved`; source write: `unobserved` | true | none |
+| EVD-007 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #377, head `8174775b` | GitHub Actions CI run 46567274136; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (1 min 57 s; it ran `gitops-change-set`, `gitops-structure`, `k8s-manifests` and `platform-assurance`), label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -138,7 +139,7 @@ EVD-003 closes EVD-002.
 These remain:
 
 - The operator decides the three criteria.
-- Hosted checks have not run yet.
+- Hosted checks passed on `8174775b` (EVD-007).
 - Before reconciliation, the operator checks the live `storedVersions` and
   backs up the ESO objects.
 - ExternalSecret readiness after reconciliation stays unobserved.
