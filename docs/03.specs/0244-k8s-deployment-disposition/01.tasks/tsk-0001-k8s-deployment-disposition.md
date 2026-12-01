@@ -2,7 +2,7 @@
 title: "K8s Deployment Disposition Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0244-TSK-0001"
@@ -122,15 +122,15 @@ No earlier failure is open.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-005 | User message of 2026-12-01 in this session accepting the SPEC-0244 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-005 | User message of 2026-12-01 in this session accepting the SPEC-0244 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003, EVD-005 | User message of 2026-12-01 in this session accepting the SPEC-0244 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the three criteria.
+- The user accepted AC-0001 to AC-0003 on 2026-12-01, and the Task is completed.
 - Hosted checks passed on `481ae0d3` (EVD-005).
 - The operational stage stays not run until a deployment is selected.
 

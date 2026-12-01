@@ -2,7 +2,7 @@
 title: "GitOps Consumer Validation Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0243-TSK-0001"
@@ -133,15 +133,15 @@ EVD-004 closes EVD-002.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-003, EVD-004 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-005 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-006 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0243 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-005, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0243 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-006, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0243 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the three criteria.
+- The user accepted AC-0001 to AC-0003 on 2026-12-01, and the Task is completed.
 - Hosted checks passed on `e4712784` (EVD-007).
 - Reconciliation, sync and rollback stay unobserved.
 
