@@ -31,6 +31,14 @@ CAPTURE = _load("session_capture", "scripts/session_capture.py")
 ANALYSIS = _load("session_analysis", "scripts/session_analysis.py")
 SEOUL = dt.timezone(dt.timedelta(hours=9))
 PRIVATE_TEXT = "private words that must never reach a candidate"
+UTC = dt.timezone.utc
+# A fixed clock for the fixtures, so no test depends on the date it runs.
+CLOCK = dt.datetime(2026, 11, 18, 5, 0, tzinfo=SEOUL)
+# D10 boundary tests: the Seoul day is 2026-12-01, so the 90-day limit is 2026-09-02.
+NOW = dt.datetime(2026, 12, 1, 12, 0, tzinfo=SEOUL)
+REVIEWED = dt.datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
+DEADLINE = REVIEWED + dt.timedelta(days=30)
+SECOND = dt.timedelta(seconds=1)
 
 
 def at(day: int, hour: int = 3) -> dt.datetime:
@@ -50,6 +58,9 @@ class SessionAnalysisTest(unittest.TestCase):
         environment = mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.home)})
         environment.start()
         self.addCleanup(environment.stop)
+        clock = mock.patch.object(ANALYSIS, "_now", return_value=CLOCK)
+        clock.start()
+        self.addCleanup(clock.stop)
         self.capture = CAPTURE.Capture.open(self.root)
         self.analysis = ANALYSIS.Analysis.open(self.root)
 
@@ -551,6 +562,237 @@ class SessionAnalysisTest(unittest.TestCase):
         self.assertEqual(len(self.candidates()), 1)
         self.run_at(at(18, 6) + dt.timedelta(days=31))
         self.assertEqual(self.candidates(), [])
+
+    def plant(self, window: str, pattern: str = "planted") -> int:
+        """A proposed candidate of any window, as an earlier run would have left it."""
+        with self.analysis._write() as connection:
+            return connection.execute(
+                "insert into candidate (window, pattern, subject, problem, source_refs,"
+                " frequency, condition, proposal, risk, acceptance_test, decision)"
+                " values (?, ?, 'sessions', 'p', '[]', 1, 'c', 'q', 'r', 'a', 'proposed')",
+                (window, pattern),
+            ).lastrowid
+
+    def count(self, table: str) -> int:
+        with self.analysis._connect() as connection:
+            return connection.execute(f"select count(*) from {table}").fetchone()[0]
+
+    def pending(self, window: str = "2026-11-18") -> int:
+        """An accepted candidate whose memory is written but whose intent is pending."""
+        identifier = self.plant(window)
+        self.analysis.review(identifier, decision="accepted", owner="r", now=REVIEWED)
+        with mock.patch.object(
+            ANALYSIS.Analysis, "_finish_promotion", side_effect=OSError("crash")
+        ):
+            with self.assertRaises(OSError):
+                self.analysis.promote(
+                    identifier, to="memory", owner="p", now=REVIEWED + SECOND
+                )
+        return identifier
+
+    def test_an_expired_candidate_is_refused_when_no_sweep_ran(self) -> None:
+        identifier = self.plant("2025-08-01")
+        self.assertEqual(self.analysis.candidates(now=NOW), [])
+        with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
+            self.analysis.review(identifier, decision="accepted", owner="r", now=NOW)
+        self.assertEqual(self.count("review_receipt"), 0)
+        with self.analysis._connect() as connection:
+            row = connection.execute("select decision, reviewed_at from candidate")
+            self.assertEqual(row.fetchone(), ("proposed", None))
+
+    def test_a_candidate_reviewed_in_time_is_not_promoted_after_its_window_ends(
+        self,
+    ) -> None:
+        identifier = self.plant("2025-08-01")
+        in_time = dt.datetime(2025, 9, 1, 12, 0, tzinfo=SEOUL)
+        self.analysis.review(identifier, decision="accepted", owner="r", now=in_time)
+        with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
+            self.analysis.promote(identifier, to="memory", owner="p", now=NOW)
+        self.assertEqual((self.count("promotion"), self.memories()), (0, 0))
+
+    def test_the_ninety_day_window_limit_is_inclusive(self) -> None:
+        windows = ("2026-09-03", "2026-09-02", "2026-09-01")
+        ids = {w: self.plant(w, pattern=w) for w in windows}
+        self.assertEqual(
+            [c["window"] for c in self.analysis.candidates(now=NOW)], ["2026-09-03"]
+        )
+        self.analysis.review(ids["2026-09-03"], decision="accepted", owner="r", now=NOW)
+        for window in windows[1:]:
+            with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
+                self.analysis.review(
+                    ids[window], decision="accepted", owner="r", now=NOW
+                )
+
+    def test_the_thirty_day_decision_limit_is_inclusive(self) -> None:
+        ids = [self.plant("2026-11-18", pattern=f"p{n}") for n in range(3)]
+        for identifier in ids:
+            self.analysis.review(
+                identifier, decision="accepted", owner="r", now=REVIEWED
+            )
+        self.assertEqual(len(self.analysis.candidates(now=DEADLINE - SECOND)), 3)
+        self.assertEqual(self.analysis.candidates(now=DEADLINE), [])
+        before, at, after = ids
+        done = self.analysis.promote(
+            before, to="task", owner="p", ref="t#1", now=DEADLINE - SECOND
+        )
+        self.assertEqual(done["promoted_to"], "task")
+        for identifier, moment in ((at, DEADLINE), (after, DEADLINE + SECOND)):
+            with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
+                self.analysis.promote(
+                    identifier, to="task", owner="p", ref="t#1", now=moment
+                )
+
+    def test_a_candidate_that_expires_before_promotion_is_refused(self) -> None:
+        identifier = self.plant("2026-11-18")
+        self.analysis.review(identifier, decision="accepted", owner="r", now=REVIEWED)
+        with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
+            self.analysis.promote(identifier, to="memory", owner="p", now=DEADLINE)
+        self.assertEqual((self.count("promotion"), self.memories()), (0, 0))
+
+    def test_a_pending_promotion_retried_after_expiry_is_cancelled(self) -> None:
+        identifier = self.pending()
+        self.assertEqual(self.memories(), 1)
+        for moment in (DEADLINE, DEADLINE + dt.timedelta(days=5)):
+            with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
+                self.analysis.promote(identifier, to="memory", owner="p", now=moment)
+        with self.analysis._connect() as connection:
+            states = connection.execute("select state from promotion").fetchall()
+            promoted = connection.execute("select promoted_to from candidate")
+            self.assertEqual((states, promoted.fetchone()), ([("cancelled",)], (None,)))
+        self.assertEqual(self.memories(), 1)  # the written memory follows its own store
+
+    def test_a_pending_promotion_does_not_hold_the_candidate_past_its_deadline(
+        self,
+    ) -> None:
+        self.pending()
+        self.assertEqual(self.run_at(DEADLINE)["state"], "completed")
+        self.assertEqual((self.count("candidate"), self.count("promotion")), (0, 0))
+        self.assertEqual(self.count("review_receipt"), 0)
+        self.assertEqual(self.memories(), 1)
+
+    def test_a_pending_promotion_retried_before_the_deadline_finishes_once(
+        self,
+    ) -> None:
+        identifier = self.pending()
+        done = self.analysis.promote(
+            identifier, to="memory", owner="p", now=DEADLINE - SECOND
+        )
+        self.assertEqual(done["promoted_to"], "memory")
+        self.assertEqual(self.memories(), 1)
+        self.assertEqual(
+            self.analysis.candidates(now=DEADLINE + SECOND)[0]["promoted_to"], "memory"
+        )
+
+    def test_a_sweep_during_the_memory_write_ends_as_expired(self) -> None:
+        identifier = self.plant("2026-11-18")
+        self.analysis.review(identifier, decision="accepted", owner="r", now=REVIEWED)
+        real = ANALYSIS.Analysis._finish_promotion
+
+        def swept(analysis, *args):
+            self.run_at(DEADLINE)
+            return real(analysis, *args)
+
+        with mock.patch.object(ANALYSIS.Analysis, "_finish_promotion", swept):
+            with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
+                self.analysis.promote(
+                    identifier, to="memory", owner="p", now=REVIEWED + SECOND
+                )
+        self.assertEqual(self.count("candidate"), 0)
+
+    def foreign(self, tables: str, meta: dict[str, str] | None = None) -> bytes:
+        """Replace the analysis file with another shape; return its bytes."""
+        self.analysis.path.unlink()
+        with sqlite3.connect(self.analysis.path) as connection:
+            connection.executescript(tables)
+            for item in (meta or {}).items():
+                connection.execute("insert into meta values (?, ?)", item)
+        return self.analysis.path.read_bytes()
+
+    def tables(self) -> set[str]:
+        with sqlite3.connect(self.analysis.path) as connection:
+            return {
+                r[0]
+                for r in connection.execute(
+                    "select name from sqlite_master where type = 'table'"
+                )
+            }
+
+    def test_an_analysis_store_that_does_not_bind_is_refused_unchanged(self) -> None:
+        workspace = MEMORY.Store.open(self.root).workspace_id
+        cases = {
+            "foreign sqlite": ("create table notes (body text);", None),
+            "other purpose": (
+                ANALYSIS.SCHEMA,
+                {
+                    "schema_version": "1",
+                    "store_purpose": "workspace-memory",
+                    "workspace_id": workspace,
+                },
+            ),
+            "other workspace": (
+                ANALYSIS.SCHEMA,
+                {
+                    "schema_version": "1",
+                    "store_purpose": "session-analysis",
+                    "workspace_id": "another-workspace",
+                },
+            ),
+        }
+        for name, (tables, meta) in cases.items():
+            with self.subTest(name):
+                before = self.foreign(tables, meta)
+                names = self.tables()
+                with self.assertRaisesRegex(
+                    ANALYSIS.AnalysisError, "ANALYSIS_UNAVAILABLE"
+                ):
+                    ANALYSIS.Analysis.open(self.root)
+                self.assertEqual(self.analysis.path.read_bytes(), before)
+                self.assertEqual(self.tables(), names)
+
+    def test_the_pre_purpose_layout_gains_its_purpose_once(self) -> None:
+        self.foreign(ANALYSIS.SCHEMA, {"schema_version": "1"})
+        ANALYSIS.Analysis.open(self.root)
+        with sqlite3.connect(self.analysis.path) as connection:
+            meta = dict(connection.execute("select key, value from meta"))
+        self.assertEqual(
+            meta,
+            {
+                "schema_version": "1",
+                "store_purpose": "session-analysis",
+                "workspace_id": MEMORY.Store.open(self.root).workspace_id,
+            },
+        )
+        first = self.analysis.path.read_bytes()
+        ANALYSIS.Analysis.open(self.root)
+        self.assertEqual(self.analysis.path.read_bytes(), first)
+
+    def test_a_new_analysis_store_is_private_and_bound_to_the_workspace(self) -> None:
+        self.assertEqual(self.analysis.path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.tables(), set(ANALYSIS.ANALYSIS_TABLES))
+        with sqlite3.connect(self.analysis.path) as connection:
+            meta = dict(connection.execute("select key, value from meta"))
+        self.assertEqual(meta["store_purpose"], "session-analysis")
+        self.assertEqual(
+            meta["workspace_id"], MEMORY.Store.open(self.root).workspace_id
+        )
+
+    def test_an_empty_file_left_by_a_killed_creation_is_initialized(self) -> None:
+        # A run killed between creating the file and committing its schema
+        # leaves an empty file; the next open initializes it under a lock.
+        self.analysis.path.unlink()
+        self.analysis.path.write_bytes(b"")
+        ANALYSIS.Analysis.open(self.root)
+        self.assertEqual(self.tables(), set(ANALYSIS.ANALYSIS_TABLES))
+        with sqlite3.connect(self.analysis.path) as connection:
+            meta = dict(connection.execute("select key, value from meta"))
+        self.assertEqual(meta["store_purpose"], "session-analysis")
+
+    def test_a_linked_analysis_path_is_refused(self) -> None:
+        target = self.base / "elsewhere.sqlite3"
+        self.analysis.path.rename(target)
+        self.analysis.path.symlink_to(target)
+        with self.assertRaisesRegex(ANALYSIS.AnalysisError, "ANALYSIS_UNAVAILABLE"):
+            ANALYSIS.Analysis.open(self.root)
 
     def test_unit_name_carries_the_workspace_identity(self) -> None:
         workspace = MEMORY.Store.open(self.root).workspace_id

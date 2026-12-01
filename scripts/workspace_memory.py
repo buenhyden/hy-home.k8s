@@ -30,6 +30,9 @@ SCHEMA_VERSION = 2
 STORE_DIR = ".workspace-memory"
 STORE_NAME = "memory.sqlite3"
 BACKUP_NAME = "memory.backup.sqlite3"
+# D04A: each store file names its purpose; a file is written only after its
+# purpose, schema and workspace are read back read-only.
+STORE_PURPOSE = "workspace-memory"
 MIB = 1024 * 1024
 # Initial limits accepted in the SPEC-0109 Task; logical bytes count every revision
 # and conflict. The 4 GiB store area is observed only (no filesystem quota).
@@ -93,6 +96,177 @@ create table if not exists erasure (
 
 class MemoryError_(Exception):
     """A stable store diagnostic: CODE: detail."""
+
+
+MEMORY_TABLES = frozenset(
+    {"meta", "memory", "revision", "conflict", "idempotency", "review", "erasure"}
+)
+
+
+def _read_identity(path: Path, tables: frozenset[str]) -> dict[str, str]:
+    """A store's table names and meta, read without writing anything.
+
+    A hot journal left by an interrupted write cannot be rolled back read-only;
+    only then one read-write read lets SQLite roll it back, with no DDL or
+    pragma write, and the read-only read is repeated.
+    """
+
+    if path.parent.is_symlink() or path.is_symlink():
+        raise MemoryError_("MEMORY_UNAVAILABLE: store path is linked")
+    try:
+        if not stat.S_ISREG(os.lstat(path).st_mode):
+            raise MemoryError_("MEMORY_UNAVAILABLE: store is not a regular file")
+    except FileNotFoundError as exc:
+        raise MemoryError_(
+            "MEMORY_UNAVAILABLE: run init at the workspace root"
+        ) from exc
+    for attempt in (1, 2):
+        try:
+            with contextlib.closing(
+                sqlite3.connect(
+                    path.as_uri() + "?mode=ro", uri=True, isolation_level=None
+                )
+            ) as connection:
+                connection.execute(f"pragma busy_timeout={BUSY_TIMEOUT_MS}")
+                names = {
+                    row[0]
+                    for row in connection.execute(
+                        "select name from sqlite_master where type = 'table'"
+                        " and name not like 'sqlite_%'"
+                    )
+                }
+                if names != tables:
+                    raise MemoryError_("MEMORY_UNAVAILABLE: store purpose differs")
+                return dict(connection.execute("select key, value from meta"))
+        except sqlite3.OperationalError as exc:
+            if (
+                attempt == 1
+                and getattr(exc, "sqlite_errorname", "") == "SQLITE_READONLY_ROLLBACK"
+            ):
+                with contextlib.closing(
+                    sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)
+                ) as recovery:
+                    recovery.execute(f"pragma busy_timeout={BUSY_TIMEOUT_MS}")
+                    recovery.execute("select count(*) from sqlite_master").fetchone()
+                continue
+            raise MemoryError_(f"MEMORY_UNAVAILABLE: {exc}") from exc
+        except sqlite3.DatabaseError as exc:
+            raise MemoryError_("MEMORY_UNAVAILABLE: store purpose differs") from exc
+    raise MemoryError_("MEMORY_UNAVAILABLE: interrupted write was not rolled back")
+
+
+def _initialize_empty(
+    path: Path, schema: str, purpose: str, schema_version: int, workspace_id: str
+) -> None:
+    if path.parent.is_symlink() or path.is_symlink():
+        raise MemoryError_("MEMORY_UNAVAILABLE: store path is linked")
+    try:
+        status = os.lstat(path)
+    except FileNotFoundError:
+        return
+    if not stat.S_ISREG(status.st_mode) or status.st_size:
+        return
+    with contextlib.closing(
+        sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, isolation_level=None)
+    ) as connection:
+        connection.execute(f"pragma busy_timeout={BUSY_TIMEOUT_MS}")
+        connection.execute("pragma journal_mode=delete")
+        connection.execute("begin immediate")
+        try:
+            if connection.execute("select count(*) from sqlite_master").fetchone()[0]:
+                connection.execute("rollback")
+                return
+            for statement in schema.split(";"):
+                if statement.strip():
+                    connection.execute(statement)
+            connection.executemany(
+                "insert into meta values (?, ?)",
+                [
+                    ("schema_version", str(schema_version)),
+                    ("store_purpose", purpose),
+                    ("workspace_id", workspace_id),
+                ],
+            )
+        except BaseException:
+            connection.execute("rollback")
+            raise
+        connection.execute("commit")
+
+
+def bind_store(
+    path: Path,
+    *,
+    purpose: str,
+    tables: frozenset[str],
+    schema_version: int,
+    workspace_id: str | None = None,
+    legacy_keys: tuple[str, ...] = ("schema_version", "workspace_id"),
+    migrate: bool = True,
+    schema: str | None = None,
+) -> dict[str, str]:
+    """Bind an existing store file to its purpose and workspace (D04A).
+
+    The file is read read-only first, and nothing is written unless it has
+    exactly this purpose's tables, schema and workspace. A file of that shape
+    whose meta lacks the purpose is the pre-purpose layout of the same store:
+    with `migrate` it gains its purpose (and workspace) once, inside a write
+    transaction that reads the shape again. Anything else is refused with the
+    file unchanged. Returns the bound meta.
+
+    With `schema` and `workspace_id`, an empty regular file, which a creator
+    killed before its first commit leaves behind and which holds nothing, is
+    first given the schema and identity inside one write transaction that
+    reads the table list again, so a concurrent creator waits and then binds.
+    """
+
+    if schema is not None and workspace_id is not None:
+        _initialize_empty(path, schema, purpose, schema_version, workspace_id)
+    meta = _read_identity(path, tables)
+    if "store_purpose" in meta and meta["store_purpose"] != purpose:
+        raise MemoryError_("MEMORY_UNAVAILABLE: store purpose differs")
+    known = workspace_id or meta.get("workspace_id")
+    if not known:
+        raise MemoryError_("MEMORY_UNAVAILABLE: store identity is missing")
+    if meta.get("workspace_id", known) != known:
+        raise MemoryError_("MEMORY_UNAVAILABLE: store workspace differs")
+    if meta.get("schema_version") != str(schema_version):
+        raise MemoryError_("MEMORY_UNAVAILABLE: store schema differs")
+    expected = {
+        "schema_version": str(schema_version),
+        "store_purpose": purpose,
+        "workspace_id": known,
+    }
+    if meta == expected:
+        return meta
+    legacy = {key: expected[key] for key in legacy_keys}
+    if meta != legacy:
+        raise MemoryError_("MEMORY_UNAVAILABLE: store identity differs")
+    if not migrate:
+        return expected
+    with contextlib.closing(
+        sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, isolation_level=None)
+    ) as connection:
+        connection.execute(f"pragma busy_timeout={BUSY_TIMEOUT_MS}")
+        connection.execute("begin immediate")
+        try:
+            names = {
+                row[0]
+                for row in connection.execute(
+                    "select name from sqlite_master where type = 'table'"
+                    " and name not like 'sqlite_%'"
+                )
+            }
+            current = dict(connection.execute("select key, value from meta"))
+            if names != tables or current not in (legacy, expected):
+                raise MemoryError_("MEMORY_UNAVAILABLE: store identity differs")
+            connection.executemany(
+                "insert or ignore into meta values (?, ?)", expected.items()
+            )
+        except BaseException:
+            connection.execute("rollback")
+            raise
+        connection.execute("commit")
+    return expected
 
 
 def _now() -> str:
@@ -168,16 +342,12 @@ class Store:
         self.path = path
         self.root = root
         self.source_root = source_root
-        with self._connect() as connection:
-            row = connection.execute(
-                "select value from meta where key = 'workspace_id'"
-            ).fetchone()
-            version = connection.execute(
-                "select value from meta where key = 'schema_version'"
-            ).fetchone()
-        if row is None or version is None or int(version[0]) != SCHEMA_VERSION:
-            raise MemoryError_("MEMORY_UNAVAILABLE: store identity is missing")
-        self.workspace_id = row[0]
+        self.workspace_id = bind_store(
+            path,
+            purpose=STORE_PURPOSE,
+            tables=MEMORY_TABLES,
+            schema_version=SCHEMA_VERSION,
+        )["workspace_id"]
 
     @classmethod
     def init(cls, cwd: Path) -> "Store":
@@ -199,6 +369,7 @@ class Store:
                 "insert into meta values (?, ?)",
                 [
                     ("schema_version", str(SCHEMA_VERSION)),
+                    ("store_purpose", STORE_PURPOSE),
                     ("workspace_id", str(uuid.uuid4())),
                 ],
             )
@@ -926,6 +1097,77 @@ class Store:
         return {"path": str(target), "revisions": revisions}
 
 
+def restore(cwd: Path, *, approval_ref: str) -> dict[str, Any]:
+    """Return the store to its backup on approval; same purpose and workspace only.
+
+    The backup is bound read-only, an existing store must bind as this store,
+    and a backup older than an erase is refused because the erased memory would
+    return. SQLite copies the backup into the store under the store's own
+    locking, so no journal is deleted and no file is copied over a live
+    database. A store that does not bind is never overwritten: once it is moved
+    aside, and kept, restore creates the store from the backup. Writers are
+    stopped first; the copy waits for, and does not replace, their locks.
+    """
+
+    if not isinstance(approval_ref, str) or not approval_ref.strip():
+        raise MemoryError_("MEMORY_SCHEMA: restore needs the approval reference")
+    path = representative_root(cwd) / STORE_DIR / STORE_NAME
+    source = path.parent / BACKUP_NAME
+    backup = bind_store(
+        source,
+        purpose=STORE_PURPOSE,
+        tables=MEMORY_TABLES,
+        schema_version=SCHEMA_VERSION,
+        migrate=False,
+    )
+    with contextlib.closing(
+        sqlite3.connect(source.as_uri() + "?mode=ro", uri=True, isolation_level=None)
+    ) as copy:
+        if copy.execute("pragma integrity_check").fetchone()[0] != "ok":
+            raise MemoryError_("MEMORY_RESTORE_REFUSED: the backup is damaged")
+        kept = {row[0] for row in copy.execute("select memory_id from erasure")}
+        if path.exists() or path.is_symlink():
+            store = Store.open(cwd)
+            if store.workspace_id != backup["workspace_id"]:
+                raise MemoryError_(
+                    "MEMORY_RESTORE_REFUSED: the backup belongs to another workspace"
+                )
+            with store._connect() as target:
+                erased = {
+                    row[0] for row in target.execute("select memory_id from erasure")
+                }
+                if not erased <= kept:
+                    raise MemoryError_(
+                        "MEMORY_RESTORE_REFUSED: the backup predates an erase;"
+                        " erased memory would return"
+                    )
+                copy.backup(target)
+        else:
+            os.close(
+                os.open(
+                    path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
+                )
+            )
+            with contextlib.closing(
+                sqlite3.connect(
+                    path.as_uri() + "?mode=rw", uri=True, isolation_level=None
+                )
+            ) as target:
+                target.execute("pragma journal_mode=delete")
+                copy.backup(target)
+    restored = Store.open(cwd)
+    with restored._connect() as connection:
+        if connection.execute("pragma integrity_check").fetchone()[0] != "ok":
+            raise MemoryError_("MEMORY_RESTORE_REFUSED: the restored store is damaged")
+        revisions = connection.execute("select count(*) from revision").fetchone()[0]
+    return {
+        "path": str(path),
+        "restored_from": str(source),
+        "workspace_id": restored.workspace_id,
+        "revisions": revisions,
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
@@ -934,6 +1176,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands.add_parser("resolve")
     commands.add_parser("usage")
     commands.add_parser("backup")
+    restore_command = commands.add_parser("restore")
+    restore_command.add_argument("--approval-ref", required=True)
     write = commands.add_parser("write")
     write.add_argument("--tier", required=True)
     write.add_argument("--owner", required=True)
@@ -972,6 +1216,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "init":
             store = Store.init(args.root)
             result: Any = {"path": str(store.path), "workspace_id": store.workspace_id}
+        elif args.command == "restore":
+            result = restore(args.root, approval_ref=args.approval_ref)
         else:
             store = Store.open(args.root)
             if args.command == "resolve":

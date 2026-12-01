@@ -49,6 +49,19 @@ UNIT_PREFIX = "hy-home-k8s-session-analysis"
 # days after its decision, whichever is first.
 CANDIDATE_DAYS = 90
 DECIDED_DAYS = 30
+ANALYSIS_TABLES = frozenset(
+    {
+        "meta",
+        "lease",
+        "run",
+        "window",
+        "candidate",
+        "recheck",
+        "review_receipt",
+        "promotion",
+    }
+)
+PURPOSE = "session-analysis"
 # Failure classes from the capture, each a harness improvement pattern.
 CLASSIFIED = {
     "repeated-permission-denial": "permission_denied",
@@ -159,12 +172,40 @@ class Cancelled(Exception):
     """The run was cancelled by a signal."""
 
 
+def _now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
 def _iso(moment: dt.datetime) -> str:
     return moment.astimezone(dt.timezone.utc).isoformat(timespec="seconds")
 
 
 def _day(stamp: str) -> dt.date:
     return dt.datetime.fromisoformat(stamp).astimezone(ZONE).date()
+
+
+def _expired(row: Any, now: dt.datetime) -> bool:
+    """Whether an unpromoted candidate is past its deadline at the instant `now`.
+
+    One rule for the sweep and for every read and write of a candidate, so a
+    stopped sweep never lets an expired candidate through. The window is the
+    first-event day of the cited sessions and capture metadata expires 90 days
+    after its first_seen, so the window rule ends no later than the earliest
+    source: it is the ceiling of the candidate's own evidence.
+    """
+
+    if row["promoted_to"] is not None:
+        return False
+    created = (
+        now.astimezone(ZONE).date() - dt.timedelta(days=CANDIDATE_DAYS)
+    ).isoformat()
+    if row["window"] <= created:
+        return True
+    return (
+        row["decision"] != "proposed"
+        and row["reviewed_at"] is not None
+        and row["reviewed_at"] <= _iso(now - dt.timedelta(days=DECIDED_DAYS))
+    )
 
 
 def _effect(decision: str, rechecks: list[dict[str, Any]]) -> dict[str, Any]:
@@ -204,17 +245,33 @@ class Analysis:
         analysis = cls(store.path.parent / STATE_NAME, store.root)
         if analysis.path.is_symlink():
             raise AnalysisError("ANALYSIS_UNAVAILABLE: state path is linked")
-        with analysis._connect() as connection:
-            connection.executescript(SCHEMA)
-            connection.execute(
-                "insert or ignore into meta values ('schema_version', ?)",
-                (str(SCHEMA_VERSION),),
+        # D04A: only a file that does not exist is created; an existing file is
+        # read read-only and bound before anything is written to it.
+        try:
+            descriptor = os.open(
+                analysis.path,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                0o600,
             )
-            version = connection.execute(
-                "select value from meta where key = 'schema_version'"
-            ).fetchone()
-        if version != (str(SCHEMA_VERSION),):
-            raise AnalysisError("ANALYSIS_UNAVAILABLE: state schema differs")
+        except FileExistsError:
+            pass
+        except OSError as exc:
+            raise AnalysisError(f"ANALYSIS_UNAVAILABLE: {exc.strerror}") from exc
+        else:
+            os.close(descriptor)
+        try:
+            memory.bind_store(
+                analysis.path,
+                purpose=PURPOSE,
+                tables=ANALYSIS_TABLES,
+                schema_version=SCHEMA_VERSION,
+                workspace_id=store.workspace_id,
+                legacy_keys=("schema_version",),
+                schema=SCHEMA,
+            )
+        except memory.MemoryError_ as exc:
+            detail = str(exc).partition(": ")[2] or str(exc)
+            raise AnalysisError(f"ANALYSIS_UNAVAILABLE: {detail}") from exc
         return analysis
 
     @contextlib.contextmanager
@@ -284,7 +341,7 @@ class Analysis:
             )
 
     def run(self, *, trigger: str, now: dt.datetime | None = None) -> dict[str, Any]:
-        now = now or dt.datetime.now(dt.timezone.utc)
+        now = now or _now()
         holder = f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
         token = self.acquire(holder, now=now)
         attempts, windows, error, state = 0, [], None, "failed"
@@ -366,7 +423,7 @@ class Analysis:
         archive.scan()
         archive.expire(now=now)
         self._expire_candidates(token, now)
-        sessions = self._sessions(archive)
+        sessions = self._sessions(archive, now)
         last = now.astimezone(ZONE).date() - dt.timedelta(days=1)
         with self._connect() as connection:
             done = dict(
@@ -458,23 +515,15 @@ class Analysis:
         return
 
     def _expire_candidates(self, token: int, now: dt.datetime) -> None:
-        """Drop unpromoted candidates past their age; a pending promotion stays."""
+        """Drop expired unpromoted candidates, a pending promotion with them."""
 
-        created = (
-            now.astimezone(ZONE).date() - dt.timedelta(days=CANDIDATE_DAYS)
-        ).isoformat()
-        decided = _iso(now - dt.timedelta(days=DECIDED_DAYS))
         with self._write() as connection:
             self.check_token(token, connection)
+            connection.row_factory = sqlite3.Row
             expired = [
-                row[0]
-                for row in connection.execute(
-                    "select candidate_id from candidate where promoted_to is null"
-                    " and (window <= ? or (decision != 'proposed' and reviewed_at <= ?))"
-                    " and candidate_id not in"
-                    " (select candidate_id from promotion where state = 'pending')",
-                    (created, decided),
-                ).fetchall()
+                row["candidate_id"]
+                for row in connection.execute("select * from candidate").fetchall()
+                if _expired(row, now)
             ]
             for table in ("recheck", "review_receipt", "promotion", "candidate"):
                 connection.executemany(
@@ -483,7 +532,7 @@ class Analysis:
                 )
 
     @staticmethod
-    def _sessions(archive: Any) -> list[dict[str, Any]]:
+    def _sessions(archive: Any, now: dt.datetime) -> list[dict[str, Any]]:
         """Each captured session with its first-event day and structural counts."""
 
         with archive._connect() as connection:
@@ -493,7 +542,7 @@ class Analysis:
             ).fetchall()
         sessions = []
         for provider, session_id, first, events, compactions in rows:
-            status = archive.status(provider, session_id)
+            status = archive.status(provider, session_id, now=now)
             sessions.append(
                 {
                     "provider": provider,
@@ -627,7 +676,8 @@ class Analysis:
             **text,
         }
 
-    def candidates(self) -> list[dict[str, Any]]:
+    def candidates(self, *, now: dt.datetime | None = None) -> list[dict[str, Any]]:
+        now = now or _now()
         with self._connect() as connection:
             connection.row_factory = sqlite3.Row
             rows = connection.execute(
@@ -645,6 +695,8 @@ class Analysis:
                 )
         result = []
         for row in rows:
+            if _expired(row, now):
+                continue
             rechecks = checks.get(row["candidate_id"], [])
             result.append(
                 dict(row)
@@ -678,7 +730,8 @@ class Analysis:
     ) -> dict[str, Any]:
         if decision not in ("accepted", "rejected"):
             raise AnalysisError("ANALYSIS_SCHEMA: decision is accepted or rejected")
-        stamp = _iso(now or dt.datetime.now(dt.timezone.utc))
+        moment = now or _now()
+        stamp = _iso(moment)
         with self._write() as connection:
             connection.row_factory = sqlite3.Row
             row = connection.execute(
@@ -688,6 +741,8 @@ class Analysis:
                 raise AnalysisError("ANALYSIS_NOT_FOUND: unknown candidate")
             if row["promoted_to"] is not None:
                 raise AnalysisError("ANALYSIS_PROMOTED: a promoted candidate is final")
+            if _expired(row, moment):
+                raise AnalysisError("ANALYSIS_CANDIDATE_EXPIRED: the candidate expired")
             if connection.execute(
                 "select 1 from promotion where candidate_id = ? and state = 'pending'",
                 (candidate_id,),
@@ -711,7 +766,13 @@ class Analysis:
         return {"candidate_id": candidate_id, "decision": decision}
 
     def promote(
-        self, candidate_id: int, *, to: str, owner: str, ref: str | None = None
+        self,
+        candidate_id: int,
+        *,
+        to: str,
+        owner: str,
+        ref: str | None = None,
+        now: dt.datetime | None = None,
     ) -> dict[str, Any]:
         """An accepted candidate becomes a memory candidate or a Task reference.
 
@@ -728,8 +789,9 @@ class Analysis:
             raise AnalysisError(
                 "ANALYSIS_SCHEMA: promote to memory, or to task with a ref"
             )
-        now = _iso(dt.datetime.now(dt.timezone.utc))
-        stale = False
+        moment = now or _now()
+        now = _iso(moment)
+        stale = lapsed = False
         with self._write() as connection:
             connection.row_factory = sqlite3.Row
             row = connection.execute(
@@ -756,7 +818,8 @@ class Analysis:
                 raise AnalysisError(
                     "ANALYSIS_PROMOTION_ERASED: its memory was erased on approval"
                 )
-            if receipt is None or receipt[0] != digest:
+            lapsed = _expired(row, moment)
+            if lapsed or receipt is None or receipt[0] != digest:
                 stale = True
                 connection.execute(
                     "update promotion set state = 'cancelled', finished_at = ?"
@@ -792,6 +855,8 @@ class Analysis:
                 "context": row["problem"],
                 "narrative": f"{row['proposal']} Acceptance: {row['acceptance_test']}",
             }
+        if lapsed:
+            raise AnalysisError("ANALYSIS_CANDIDATE_EXPIRED: the candidate expired")
         if stale:
             raise AnalysisError(
                 "ANALYSIS_REVIEW_STALE: the candidate changed after its review"
@@ -826,8 +891,15 @@ class Analysis:
             if not connection.execute(
                 "update promotion set state = 'done', memory_id = ?, finished_at = ?"
                 " where candidate_id = ? and idempotency_key = ? and state = 'pending'",
-                (memory_id, _iso(dt.datetime.now(dt.timezone.utc)), candidate_id, key),
+                (memory_id, _iso(_now()), candidate_id, key),
             ).rowcount:
+                if not connection.execute(
+                    "select 1 from candidate where candidate_id = ?", (candidate_id,)
+                ).fetchone():
+                    raise AnalysisError(
+                        "ANALYSIS_CANDIDATE_EXPIRED: the candidate expired"
+                        " while its memory was written"
+                    )
                 raise AnalysisError(
                     "ANALYSIS_PROMOTED: the promotion intent is no longer pending"
                 )

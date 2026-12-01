@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import json
 import os
@@ -463,18 +464,118 @@ class WorkspaceMemoryTest(unittest.TestCase):
         first = self.write()
         self.write(memory_id=first["memory_id"], expected_revision=1, body=SHORT)
         expected = self.store.query()
-        backup = Path(self.store.backup()["path"])
+        self.store.backup()
+        self.write()
+        restored = MEMORY.restore(self.root, approval_ref="user 2026-12-01")
+        self.assertEqual(restored["revisions"], 2)
+        self.assertEqual(MEMORY.Store.open(self.root).query(), expected)
+        # A damaged store is not overwritten; moved aside, it is recreated.
         self.store.path.write_bytes(b"damaged")
-        self.store.path.write_bytes(backup.read_bytes())
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_UNAVAILABLE"):
+            MEMORY.restore(self.root, approval_ref="user 2026-12-01")
+        self.assertEqual(self.store.path.read_bytes(), b"damaged")
+        self.store.path.rename(self.root.parent / "damaged.sqlite3")
+        MEMORY.restore(self.root, approval_ref="user 2026-12-01")
         restored = MEMORY.Store.open(self.root)
         self.assertEqual(restored.query(), expected)
+        self.assertEqual(restored.workspace_id, self.store.workspace_id)
         with restored._connect() as connection:
             self.assertEqual(
                 connection.execute("pragma integrity_check").fetchone()[0], "ok"
             )
-            self.assertEqual(
-                connection.execute("select count(*) from revision").fetchone()[0], 2
+        for approval in ("", "  "):
+            with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_SCHEMA"):
+                MEMORY.restore(self.root, approval_ref=approval)
+
+    def test_restore_refuses_another_purpose_workspace_or_erased_memory(self) -> None:
+        erased = self.write()
+        backup = Path(self.store.backup()["path"])
+        older = self.root.parent / "older-backup"
+        older.write_bytes(backup.read_bytes())
+        self.store.erase(erased["memory_id"], owner="platform", approval_ref="user")
+        store_bytes = self.store.path.read_bytes()
+
+        def refused(pattern: str) -> None:
+            with self.assertRaisesRegex(MEMORY.MemoryError_, pattern):
+                MEMORY.restore(self.root, approval_ref="user")
+            self.assertEqual(self.store.path.read_bytes(), store_bytes)
+
+        # A backup older than an erase would bring the erased memory back.
+        backup.write_bytes(older.read_bytes())
+        refused("MEMORY_RESTORE_REFUSED: .*erased")
+        # Another workspace's or another purpose's file is no backup of this store.
+        foreign_root = self.root.parent / "foreign"
+        foreign_root.mkdir()
+        git(foreign_root, "init", "-q")
+        foreign = MEMORY.Store.init(foreign_root)
+        backup.write_bytes(foreign.path.read_bytes())
+        refused("MEMORY_RESTORE_REFUSED: .*workspace")
+        with sqlite3.connect(backup) as connection:
+            connection.execute(
+                "update meta set value = 'session-capture' where key = 'store_purpose'"
             )
+        refused("MEMORY_UNAVAILABLE: store purpose differs")
+
+    def test_foreign_or_wrong_purpose_sqlite_is_refused_unchanged(self) -> None:
+        path = self.store.path
+        path.unlink()
+        with contextlib.closing(sqlite3.connect(path)) as connection:
+            connection.execute("pragma journal_mode=wal")
+            connection.execute("create table pages (id integer primary key, body text)")
+            connection.execute("insert into pages values (1, 'wiki page')")
+            connection.commit()
+        before = path.read_bytes()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "store purpose differs"):
+            MEMORY.Store.open(self.root)
+        self.assertEqual(path.read_bytes(), before)
+        path.unlink()
+        for leftover in path.parent.glob(path.name + "-*"):
+            leftover.unlink()
+        self.store = MEMORY.Store.init(self.root)
+        with sqlite3.connect(path) as connection:
+            connection.execute(
+                "update meta set value = 'session-analysis' where key = 'store_purpose'"
+            )
+        before = path.read_bytes()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "store purpose differs"):
+            MEMORY.Store.open(self.root)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_pre_purpose_store_gains_its_purpose_once(self) -> None:
+        self.write()
+        with sqlite3.connect(self.store.path) as connection:
+            connection.execute("delete from meta where key = 'store_purpose'")
+        opened = MEMORY.Store.open(self.root)
+        self.assertEqual(opened.workspace_id, self.store.workspace_id)
+        with contextlib.closing(sqlite3.connect(self.store.path)) as connection:
+            self.assertEqual(
+                dict(connection.execute("select key, value from meta")),
+                {
+                    "schema_version": str(MEMORY.SCHEMA_VERSION),
+                    "store_purpose": "workspace-memory",
+                    "workspace_id": self.store.workspace_id,
+                },
+            )
+        after = self.store.path.read_bytes()
+        MEMORY.Store.open(self.root)
+        self.assertEqual(self.store.path.read_bytes(), after)
+
+    def test_interrupted_write_journal_is_rolled_back_on_open(self) -> None:
+        kept = self.write()
+        script = (
+            "import os, sqlite3\n"
+            f"c = sqlite3.connect({str(self.store.path)!r}, isolation_level=None)\n"
+            "c.execute('pragma cache_size=1')\n"
+            "c.execute('begin immediate')\n"
+            "c.executemany('insert into idempotency values (?, ?, ?)',"
+            " [(str(i), 'x' * 512, 'h') for i in range(4000)])\n"
+            "os._exit(9)\n"
+        )
+        subprocess.run([sys.executable, "-c", script], check=False)
+        self.assertTrue(Path(str(self.store.path) + "-journal").exists())
+        reopened = MEMORY.Store.open(self.root)
+        self.assertEqual(reopened.get(kept["memory_id"])["body"], SHORT)
+        self.assertFalse(Path(str(self.store.path) + "-journal").exists())
 
     def test_backup_rejects_existing_target_symlink(self) -> None:
         external = self.root.parent / "external-backup"

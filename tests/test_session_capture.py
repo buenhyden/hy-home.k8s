@@ -6,10 +6,13 @@ import importlib.util
 import io
 import json
 import os
+import sqlite3
+import stat
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest import mock
 
@@ -567,7 +570,14 @@ class SelectedContentTest(unittest.TestCase):
         self.capture.expire(
             now=CAPTURE.dt.datetime(2026, 9, 5, tzinfo=CAPTURE.dt.timezone.utc)
         )
-        self.assertEqual([r["selection"] for r in self.contents()], ["summary"])
+        before = CAPTURE.dt.datetime(2026, 9, 5, tzinfo=CAPTURE.dt.timezone.utc)
+        self.assertEqual(
+            [
+                r["selection"]
+                for r in self.capture.contents("claude", "s-1", now=before)
+            ],
+            ["summary"],
+        )
         later = CAPTURE.dt.datetime.now(CAPTURE.dt.timezone.utc) + CAPTURE.dt.timedelta(
             days=91
         )
@@ -575,6 +585,57 @@ class SelectedContentTest(unittest.TestCase):
         self.assertEqual(self.capture.sessions(), [])
         self.capture.scan()
         self.assertNotIn(b"old prompt", self.stored_bytes())
+
+    def test_a_read_never_returns_expired_content_before_any_sweep(self) -> None:
+        self.hook("SessionStart", source="startup")
+        self.append(
+            self.prompt("kept prompt", "2026-11-18T09:00:00Z"),
+            self.result("boom", "c1", True, "2026-11-18T09:00:02Z"),
+        )
+        self.capture.scan()
+        edge = CAPTURE.dt.datetime(
+            2026, 12, 18, 9, 0, 0, tzinfo=CAPTURE.dt.timezone.utc
+        )
+        step = CAPTURE.dt.timedelta(seconds=1)
+
+        def texts(now):
+            return [r["text"] for r in self.capture.contents("claude", "s-1", now=now)]
+
+        def failure(now):
+            records = self.capture.status("claude", "s-1", now=now)["records"]
+            return [(r["failure_class"], r["call_id"]) for r in records if r["error"]]
+
+        self.assertEqual(texts(edge - step), ["kept prompt", "boom"])
+        self.assertEqual(texts(edge), ["boom"])
+        self.assertEqual(texts(edge + step), ["boom"])
+        self.assertEqual(texts(edge + 2 * step), [])
+        # the result expires with the same 30 days, two seconds later
+        self.assertEqual(failure(edge), [("command_failed", "c1")])
+        self.assertEqual(failure(edge + 2 * step), [(None, None)])
+        with self.capture._connect() as connection:
+            stored = connection.execute("select count(*) from content").fetchone()[0]
+        self.assertEqual(stored, 2)  # nothing was swept
+
+    def test_a_session_past_its_metadata_days_is_not_read_before_any_sweep(
+        self,
+    ) -> None:
+        self.hook("SessionStart", source="startup")
+        self.append(self.prompt("far prompt", "2030-01-01T00:00:00Z"))
+        self.capture.scan()
+        with self.capture._connect() as connection:
+            first = connection.execute("select first_seen from session").fetchone()[0]
+        start = CAPTURE.dt.datetime.fromisoformat(first)
+        last = start + CAPTURE.dt.timedelta(days=CAPTURE.METADATA_DAYS)
+        second = CAPTURE.dt.timedelta(seconds=1)
+        self.assertEqual(
+            len(self.capture.contents("claude", "s-1", now=last - second)), 1
+        )
+        self.assertEqual(self.capture.contents("claude", "s-1", now=last), [])
+        self.assertEqual(len(self.capture.sessions(now=last - second)), 1)
+        self.assertEqual(self.capture.sessions(now=last), [])
+        self.capture.status("claude", "s-1", now=last - second)
+        with self.assertRaisesRegex(CAPTURE.memory.MemoryError_, "MEMORY_NOT_FOUND"):
+            self.capture.status("claude", "s-1", now=last)
 
     def test_a_full_body_store_records_a_gap_not_the_text(self) -> None:
         self.hook("SessionStart", source="startup")
@@ -586,6 +647,117 @@ class SelectedContentTest(unittest.TestCase):
             [(r["selection"], r["gap"]) for r in rows][-1], ("gap", "capacity")
         )
         self.assertNotIn(b"second", self.stored_bytes())
+
+
+class CaptureBindingTest(unittest.TestCase):
+    """D04A: an existing capture file is read and bound before anything is written."""
+
+    setUp = SessionCaptureTest.setUp
+    claude_file = SessionCaptureTest.claude_file
+
+    def meta(self) -> dict[str, str]:
+        with closing(
+            sqlite3.connect(self.capture.path.as_uri() + "?mode=ro", uri=True)
+        ) as c:
+            return dict(c.execute("select key, value from meta"))
+
+    def files(self) -> dict[str, bytes]:
+        folder = self.capture.path.parent
+        return {p.name: p.read_bytes() for p in sorted(folder.iterdir())}
+
+    def tables(self, path: Path) -> list[str]:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as c:
+            return sorted(r[0] for r in c.execute("select name from sqlite_master"))
+
+    def refuse(self) -> None:
+        before = self.files()
+        with self.assertRaisesRegex(CAPTURE.memory.MemoryError_, "MEMORY_UNAVAILABLE"):
+            CAPTURE.Capture.open(self.root)
+        self.assertEqual(self.files(), before)
+
+    def test_a_foreign_database_is_refused_and_left_unchanged(self) -> None:
+        self.capture.path.unlink()
+        with closing(sqlite3.connect(self.capture.path)) as foreign:
+            foreign.execute("pragma journal_mode=wal")
+            foreign.execute("create table pages (id integer primary key, body text)")
+            foreign.execute("insert into pages values (1, 'foreign page')")
+            foreign.commit()
+        tables = self.tables(self.capture.path)
+        self.assertIn("pages", tables)
+        self.refuse()
+        self.assertEqual(self.tables(self.capture.path), tables)
+
+    def test_another_purpose_is_refused_and_left_unchanged(self) -> None:
+        with closing(sqlite3.connect(self.capture.path)) as connection:
+            connection.execute(
+                "update meta set value = 'workspace-memory' where key = 'store_purpose'"
+            )
+            connection.commit()
+        self.refuse()
+
+    def test_another_workspaces_capture_file_is_refused_and_left_unchanged(
+        self,
+    ) -> None:
+        other = self.base / "other"
+        other.mkdir()
+        git(other, "init", "-q")
+        MEMORY.Store.init(other)
+        theirs = CAPTURE.Capture.open(other).path.read_bytes()
+        self.capture.path.write_bytes(theirs)
+        self.refuse()
+
+    def test_the_pre_purpose_layout_gains_its_purpose_once(self) -> None:
+        with closing(sqlite3.connect(self.capture.path)) as connection:
+            connection.execute("delete from meta where key = 'store_purpose'")
+            connection.commit()
+        self.assertEqual(set(self.meta()), {"schema_version", "workspace_id"})
+        CAPTURE.Capture.open(self.root)
+        self.assertEqual(self.meta()["store_purpose"], CAPTURE.CAPTURE_PURPOSE)
+        migrated = self.files()
+        CAPTURE.Capture.open(self.root)
+        self.assertEqual(self.files(), migrated)
+
+    def test_an_absent_file_is_created_private_with_schema_and_identity(self) -> None:
+        self.capture.path.unlink()
+        capture = CAPTURE.Capture.open(self.root)
+        self.assertEqual(stat.S_IMODE(capture.path.stat().st_mode), 0o600)
+        self.assertEqual(
+            self.meta(),
+            {
+                "schema_version": str(CAPTURE.SCHEMA_VERSION),
+                "store_purpose": CAPTURE.CAPTURE_PURPOSE,
+                "workspace_id": capture.workspace_id,
+            },
+        )
+        with closing(sqlite3.connect(capture.path)) as connection:
+            names = {
+                r[0]
+                for r in connection.execute(
+                    "select name from sqlite_master where type = 'table'"
+                )
+            }
+            mode = connection.execute("pragma journal_mode").fetchone()[0]
+        self.assertEqual(names, CAPTURE.CAPTURE_TABLES)
+        self.assertEqual(mode, "delete")
+
+    def test_an_empty_file_left_by_a_killed_creation_is_initialized(self) -> None:
+        # A hook killed between creating the file and committing its schema
+        # leaves an empty file; the next open initializes it under a lock.
+        self.capture.path.unlink()
+        self.capture.path.write_bytes(b"")
+        CAPTURE.Capture.open(self.root)
+        self.assertEqual(self.meta()["store_purpose"], "session-capture")
+        self.assertLessEqual(
+            set(CAPTURE.CAPTURE_TABLES), set(self.tables(self.capture.path))
+        )
+
+    def test_a_linked_capture_path_is_still_refused(self) -> None:
+        target = self.base / "elsewhere.sqlite3"
+        target.write_bytes(self.capture.path.read_bytes())
+        self.capture.path.unlink()
+        self.capture.path.symlink_to(target)
+        with self.assertRaisesRegex(CAPTURE.memory.MemoryError_, "linked"):
+            CAPTURE.Capture.open(self.root)
 
 
 class SpoolTest(unittest.TestCase):
@@ -758,7 +930,8 @@ class SpoolTest(unittest.TestCase):
         capture = CAPTURE.Capture.open(self.root)
         with capture._write() as connection:
             connection.execute(
-                "insert into session values ('claude', 's-1', null, null, 'x', 0)"
+                "insert into session values ('claude', 's-1', null, null, ?, 0)",
+                (CAPTURE._now(),),
             )
         self.put("20260101T0000-claude-Stop-1.json", "", 1)
         spool = capture.status("claude", "s-1")["spool"]
