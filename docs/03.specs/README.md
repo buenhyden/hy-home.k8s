@@ -128,6 +128,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0256-memory-store-boundaries/
 ├── 0257-document-ownership/
 ├── 0258-document-reference-contracts/
+├── 0259-governance-prose-selection/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -173,6 +174,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0256 Memory Store Boundaries](./0256-memory-store-boundaries/) | C04-MEMORY-SESSIONS: 세션 수집·분석 저장소가 30·90일과 후보 기한을 정리 실행 여부와 무관하게 읽기·검토·승격 시점에 적용하고, `.workspace-memory`의 세 SQLite 파일을 쓰기 전에 읽기 전용으로 목적·schema·workspace에 결속하며, 같은 목적·workspace의 백업만 `restore`로 되돌리는 변경 package다. |
 | [SPEC-0257 Document Ownership](./0257-document-ownership/) | C05-DOCUMENT-OWNERSHIP: 지속 문서가 Git history나 임시 Spec 없이 현재 규칙을 스스로 설명하게 하고, Wiki 읽기 계약과 ESO·Istio 운영 점검을 지속 owner(REQ-0004-IF-0002, runbook 0003)로 옮기며, amendment ADR 0054·0055의 유효 조항을 owner ADR에 합친다. 파일 이동·분리·이름 변경은 P17 전환 목록으로 남긴다. |
 | [SPEC-0258 Document Reference Contracts](./0258-document-reference-contracts/) | C06-CONTRACTS: 공통 문서 core의 K8s 채택 상태를 지역 binding으로 옮기고, 참조 계약 1.0.0을 채택해 링크 검사기가 지속 문서의 임시 문서 링크를 거절하게 하며, P17에서 지울 package의 기존 링크는 줄 단위 대기 항목으로 보고하는 변경 package다. |
+| [SPEC-0259 Governance Prose Selection](./0259-governance-prose-selection/) | C07-QUALITY: 거버넌스 문서의 문구 변경이 문서 계약 회귀 전체를 고르지 않고 해당 문서·거버넌스 검사만 고르게 하며, 회귀가 이름으로 읽는 문서와 계약·reader 변경은 회귀를 유지하는 변경 package다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
