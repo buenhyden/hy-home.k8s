@@ -77,6 +77,7 @@ platform Application이 동기화되지 않았고, 20개 중 10개만 생성되�
 | 2026-12-01 | SPEC-0248이 병합되었다(PR #385, merge `23217512`). | agent, operator |
 | 2026-12-01 | 운영자가 `k3d cluster delete hyhome`을 실행했다. `k3d-hyhome-agent-1` container가 멈추지 않아 container와 `k3d-hyhome-images` volume이 남았고, network는 삭제되었다. | operator |
 | 2026-12-01T15:30+09:00 | 고정 subnet으로 bootstrap을 다시 실행했다. network는 gateway `10.250.0.1`로 생성되었으나 `k3d-hyhome-agent-2`가 대기 시한 안에 등록되지 않아 k3d가 모든 변경을 되돌렸다. 잔여물은 남지 않았다. | operator |
+| 2026-12-01 | hy-home.docker가 `10.250.0.0/24` 예약을 병합했다(#1389, `efe4621e9`). 그쪽 설정에 `172.18.0.240`이나 k3d `172.18.x`를 가리키는 곳은 없다고 확인했다. | hy-home.docker owner |
 | 2026-12-01 | bootstrap 재시도에서 cluster가 gateway `10.250.0.1`로 만들어졌다. `[2/11]`에서 Valkey와 두 PostgreSQL host 경로는 닿았고, OpenBao 읽기가 HTTP 403으로 거부되어 멈췄다. | operator |
 
 ###### Decisions
@@ -92,9 +93,9 @@ platform Application이 동기화되지 않았고, 20개 중 10개만 생성되�
 | Action | Owner | Condition | Evidence |
 | --- | --- | --- | --- |
 | k3d subnet을 `10.250.0.0/24`로 고정하고 의존 주소를 옮긴다 | platform | `main` 병합 | PR #385, SPEC-0248 Task EVD-003 to EVD-008 |
-| hy-home.docker에 `10.250.0.0/24`를 예약한다 | hy-home.docker owner | AD-0026, GDE-0077 갱신 병합 | buenhyden/hy-home.docker#1389 |
+| hy-home.docker에 `10.250.0.0/24`를 예약한다 | hy-home.docker owner | AD-0026, GDE-0077 갱신 병합 | buenhyden/hy-home.docker#1389 병합(`efe4621e9`); AD-0026이 SPEC-0248과 hy-home.k8s#385를 참조하고, 겹치는 Compose subnet은 그쪽 가드 테스트가 막는다 |
 | 이전 cluster 잔여 container와 volume을 지운다 | operator | 세 `docker ... --filter name=k3d-hyhome` 목록이 비어 있음 | 2026-12-01 15:33 KST 점검에서 비어 있음 |
-| 고정 subnet으로 cluster를 만든다(시간 초과 시 RUN-0001 4단계 복구) | operator | network gateway `10.250.0.1` | 두 번째 시도의 k3d 출력 |
+| 고정 subnet으로 cluster를 만든다(시간 초과 시 RUN-0001 4단계 복구) | operator | network gateway `10.250.0.1` | 두 번째 시도의 k3d 출력; 2026-12-01T15:58+09:00 `docker network inspect k3d-hyhome`에서 subnet `10.250.0.0/24`, 노드 `.2`–`.5`, serverlb `.6` |
 | `k8s-bootstrap` token으로 bootstrap을 끝낸다(hy-home.docker RUN-0096 5.6–5.7로 발급) | operator | 11/11 완료, 4개 노드 Ready | none |
 | OpenBao Kubernetes auth CA를 재등록한다 | operator | hy-home.docker RUN-0096 재구축 행 완료, ESO 인증 성공 | none |
 | Argo CD 수렴과 Istio 1.31.4, ESO 0.17.0 live 점검을 기록한다 | platform | 모든 Application Synced/Healthy, 점검 결과 기록 | none |
