@@ -1,10 +1,10 @@
 ---
 title: "Istio Default Profile with ingress-nginx Coexistence"
-version: "1.0.3"
+version: "1.0.4"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0008"
 retained_form: "adr-accepted-retained-form"
@@ -94,6 +94,14 @@ sync wave 1 beside `istio-base`, with `pilot.cni.enabled: true` on istiod). The
 IngressGateway stays disabled because no gateway is declared; the
 `gateways.istio-ingressgateway.enabled: false` value is not set explicitly in the
 Application values.
+
+**Current-state clarification (2026-12-01).** [ADR-0066](./0066-istio-decision-current-state-amendment.md)
+replaces this record's install source, version, ingress-coexistence and WSL2
+resource clauses and the 2026-09-14 clarification above. Istio now comes
+from the `base`, `cni` and `istiod` charts at
+`https://blob.istio.io/istio-release/charts` (1.31.4), Traefik provides
+external exposure, and `apps` and `traefik` are the injected namespaces. The
+sidecar model, opt-in injection and the disabled IngressGateway stay.
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0002, REQ-0004-NFR-0001
 - **ARD**: [`../descriptions/0007-current-local-gitops-platform.md`](../01.descriptions/0007-current-local-gitops-platform.md)

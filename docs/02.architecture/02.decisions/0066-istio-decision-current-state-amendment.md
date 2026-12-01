@@ -1,0 +1,177 @@
+---
+title: "Istio Decision Current-State Amendment"
+version: "1.0.0"
+type: "sdlc/architecture-decision"
+status: "accepted"
+owner: "platform"
+updated: "2026-12-01"
+artifact_id: "ADR-0066"
+---
+
+# ADR-0066: Istio Decision Current-State Amendment
+
+## 문서 개요
+
+### 목적과 독자
+
+This record states one durable decision: it replaces the clauses of the
+accepted ADR-0008 and ADR-0051 that no longer describe the repository. The
+platform owner and readers of the Istio decisions use it, together with the
+two amended records.
+
+### 책임과 적용 범위
+
+This ADR owns only the replaced clauses named in Chosen Option. ADR-0008 and
+ADR-0051 keep every other clause. AD-0007 owns the current structure, and
+SPEC-0247 implemented the manifests.
+
+## 내용 계약
+
+### 입력과 전제
+
+On 2026-12-01 the operator asked to review, update and complete the stale
+statements in ADR-0008 and ADR-0051. Stage 02 rule 3 forbids rewriting an
+accepted decision in place, and
+[ADR-0054](./0054-platform-decision-current-state-amendment.md) set the
+pattern of one record that replaces named clauses.
+
+### 본문과 규칙
+
+#### Context
+
+##### Problem and Drivers
+
+SPEC-0247 moved the three Istio Applications to chart 1.31.4 from
+`https://blob.istio.io/istio-release/charts`. The old host
+`istio-release.storage.googleapis.com` publishes nothing after 1.30.8.
+ADR-0050 had replaced ingress-nginx with Traefik, and ADR-0042 had made the
+platform host a single Linux server. The two accepted Istio decisions still
+say:
+
+- **ADR-0008:**
+  - Istio comes from the `istio-base` and `istiod` charts at the old host,
+    at version v1.25.x.
+  - ingress-nginx provides external exposure, and its namespace is injected
+    (its 2026-09-14 clarification).
+  - Resource limits follow a WSL2 budget.
+- **ADR-0051:** its 2026-11-05 clarification says that the rebuild has not
+  run and that all three Applications pin 1.25.2.
+
+##### Decision Scope
+
+The scope is the wording of those clauses. Excluded are any manifest, chart
+value or validator; Istio 1.32; Gateway API; the Istio ingress gateway;
+ambient mode; and any claim that a cluster runs 1.31.4.
+
+#### Options
+
+##### Considered Options
+
+- Amend the named clauses in one record.
+- Supersede ADR-0008 and ADR-0051 with successor ADRs.
+- Edit the accepted clauses in place.
+
+##### Trade-offs
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+| Amend the named clauses in one record | Both decisions read true; their still-valid clauses and inbound links stay | A reader combines each amended ADR with this record | Chosen |
+| Supersede with successor ADRs | One document per decision | Deletes two records whose other clauses (sidecar model, opt-in injection, disabled IngressGateway, the rebuild method) stay current, and churns inbound links | Not selected |
+| Edit in place | No extra record | Forbidden by Stage 02 rule 3 | Not selected |
+
+#### Decision
+
+##### Chosen Option
+
+These clauses are replaced; everything else in ADR-0008 and ADR-0051 stays
+accepted.
+
+1. **ADR-0008 install source and version.** Istio is installed from the
+   `base`, `cni` and `istiod` Helm charts at
+   `https://blob.istio.io/istio-release/charts`. The version is the one
+   ADR-0051 governs, currently 1.31.4. The CNI node agent runs at sync
+   wave 1, and istiod enables CNI redirection.
+2. **ADR-0008 ingress coexistence.** Traefik provides external exposure under
+   ADR-0050, and the Istio IngressGateway stays disabled because no gateway
+   is declared. Sidecar injection stays namespace opt-in: `apps` and
+   `traefik` are injected, and `monitoring` is explicitly not injected. This
+   replaces the ingress-nginx clauses and the 2026-09-14 clarification.
+3. **ADR-0008 resource rationale.** "WSL2 resource budget" reads "the single
+   Linux host's resource budget" (ADR-0042). The `istiod` resource values
+   are unchanged.
+4. **ADR-0051 current state.** Git pins 1.31.4 from the new host (SPEC-0247,
+   merged on 2026-12-01). The Applications sync automatically, so the merge
+   is paired with the rebuild, or automated sync is paused until it. The
+   rebuild and its checks are operator observations, recorded where they
+   run. This replaces the 2026-11-05 clarification.
+
+##### Authority and Effect
+
+The operator, as request owner, asked for this update on 2026-12-01 and
+accepted this record the same day in this session. Compliance is
+confirmed by the strict document checks and by comparing each clause with
+the Istio Applications, `gitops/clusters/local/appproject-platform.yaml` and
+`gitops/platform/namespaces/`.
+
+###### Sources
+
+[REQ-0004-FR-0002](../../01.requirements/0004-current-local-gitops-platform.md),
+[REQ-0004-FR-0012](../../01.requirements/0004-current-local-gitops-platform.md)
+and [REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md);
+[AD-0007](../01.descriptions/0007-current-local-gitops-platform.md).
+
+###### Supersession
+
+This record supersedes no decision as a whole. It replaces the named clauses
+of [ADR-0008](./0008-istio-install-and-ingress-coexist.md) and
+[ADR-0051](./0051-istio-supported-release-upgrade.md), whose 2026-12-01
+clarifications point here.
+
+##### Lifecycle Traceability
+
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| [ADR-0008](./0008-istio-install-and-ingress-coexist.md) | Replaces the install source, version, ingress-coexistence and WSL2 resource clauses and its 2026-09-14 clarification | N/A — SPEC-0247 implements the manifests; documentation amendment |
+| [ADR-0051](./0051-istio-supported-release-upgrade.md) | Replaces only its 2026-11-05 current-state clarification | N/A — SPEC-0247 implements the manifests; documentation amendment |
+
+#### Consequences
+
+##### Impacts
+
+- **Positive**: both accepted Istio decisions read true against the
+  repository through this record.
+- **Negative**: a reader combines ADR-0008 and ADR-0051 with this record.
+- **Operational**: the rebuild, STRICT mTLS, the `adminer` canary and the
+  Kiali, telemetry and tracing checks remain operator observations.
+
+##### Follow-up
+
+The platform owner records the rebuild observations in the Task that runs
+them. A later Istio version or host change amends clause 1 again. Recovery
+is a revert of this record and the two clarifications.
+
+## 적용과 확인
+
+### 적용 방법
+
+Read ADR-0008 and ADR-0051 together with this record for the current Istio
+decisions.
+
+### 확인 기준
+
+The strict document checks and a comparison with the named manifests; no
+cluster state is claimed.
+
+## 관계와 출처
+
+### 관련 문서
+
+| Relation | Target |
+| --- | --- |
+| requires | [Current local GitOps platform requirements](../../01.requirements/0004-current-local-gitops-platform.md) |
+| designs | [AD-0007](../01.descriptions/0007-current-local-gitops-platform.md) |
+
+### 외부 근거
+
+The Istio chart indexes at the old and new hosts (read 2026-12-01) show where
+1.31.x is published; no other external source is adopted.
