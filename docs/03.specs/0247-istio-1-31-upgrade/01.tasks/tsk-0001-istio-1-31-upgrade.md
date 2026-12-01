@@ -107,6 +107,8 @@ No blocker is open. These decisions were taken:
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Working tree with the contract on `blob.istio.io` | Bash | `bash scripts/validate-infrastructure-contracts.sh` | 0 | PASS | `static contract verification passed`. No current manifest or document outside history names 1.25.2 or the old host | true | EVD-003 |
 | EVD-005 | [AC-0002](../spec.md#criteria) | WORK-001 | automated | Working tree | Python 3.12.3; conftest 0.69.0; kustomize v5.8.1 | `validate-gitops-structure.sh`; `validate-k8s-manifests.sh`; `validate-policy-gates.sh`; `validate-gitops-change-set.py --base-ref HEAD`; `assurance.py`; `unittest tests.test_test_cluster` | 0 | PASS | Every gate exited 0, assurance reports no FAIL, and the tests passed | true | none |
 | EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | review | The diff against `main`; charts and renders; ADR-0051; the operator's requirement, without the author's conclusions | A separate `code-reviewer` agent in a fresh context; read-only by instruction only (advisory, not enforced) | Medium-risk focused review (QUAL-R015) | 0 | PASS | The verdict was request changes: 1 high, 3 medium and 2 low. Applied: the old host in the contract check (high); the unsupported in-place jump and storage-version change, the r2 redirect, and the native-sidecar check (medium); the stale ADR index sentence (low). Recorded without change: the Kubernetes 1.35 and Kiali compatibility, which could not be verified. Enforcement: `unobserved`; source write: `unobserved` | true | none |
+| EVD-007 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #382, head `2005742c` | GitHub Actions CI run 46574880911; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (1 min 52 s), label, greeting and GitGuardian passed | true | none |
+| EVD-008 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | This host on 2026-12-01, before the merge | Docker; k3d; kubectl client | `docker ps -a` filtered on `k3d`; `k3d cluster list`; `kubectl config get-contexts` | 0 | PASS | No k3d container, cluster or context exists, so no running 1.25.2 mesh can reconcile the merge in place; the next bootstrap installs 1.31.4 fresh, which is the ADR-0051 rebuild | true | none |
 
 ##### Resolution Links
 
@@ -127,9 +129,9 @@ EVD-004 closes EVD-003.
 These remain:
 
 - The operator decides the three criteria.
-- Hosted checks have not run yet.
-- The rebuild (or paused sync) and the checks after it stay with the
-  operator.
+- Hosted checks passed on `2005742c` (EVD-007).
+- No cluster ran on this host at merge time (EVD-008). The next bootstrap
+  is the rebuild, and the checks after it stay with the operator.
 - Kiali 2.10.0 with Istio 1.31 is untested.
 
 #### Handoff
