@@ -1,8 +1,8 @@
 ---
 title: "Argo CD Lost API Access After the K3d Rebuild"
-version: "0.1.0"
+version: "0.2.0"
 type: "operation/incident"
-status: "detected"
+status: "investigating"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "inc-2026-0001"
@@ -55,7 +55,7 @@ platform Application이 동기화되지 않았고, 20개 중 10개만 생성되�
 | --- | --- |
 | Severity | SEV-3 |
 | Started / detected | 2026-12-01 (bootstrap 11/11 완료 직후, 시각 미기록) / 2026-12-01 (Application 상태 점검 중) |
-| Current state | `detected` |
+| Current state | `investigating` |
 | Next checkpoint | 고정 subnet cluster에서 bootstrap이 11/11 완료되고 Application이 수렴한 때 |
 
 ###### Current Status
