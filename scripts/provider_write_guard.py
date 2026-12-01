@@ -58,6 +58,11 @@ SELECTOR_TIMEOUT_SECONDS = 5
 # sum of per-call bounds is not a ceiling and this deadline is.
 GUARD_DEADLINE_SECONDS = 25
 SELECTOR_RELATIVE_PATH = "scripts/select-affected-surfaces.py"
+# Largest hook payload read. A Write carries the whole file, JSON-escaped: the
+# largest tracked text file is about 0.5 MB, so 4 MiB leaves eight times that
+# headroom and matches REGISTRY_MAX_BYTES in scripts/document_authority.py,
+# while an unbounded read could exhaust memory inside the 25 s deadline.
+PAYLOAD_MAX_BYTES = 4 * 1024 * 1024
 
 # SPEC-0207: the one MAJOR number of the Registry Schema Version this guard
 # accepts. Keep it equal to REGISTRY_MAJOR in scripts/document_authority.py; the
@@ -427,18 +432,25 @@ def load_document_routes(root: str) -> tuple[dict[str, object], ...]:
     return tuple(routes)
 
 
+_DOC_ROUTE_ROOT = re.compile(
+    r"^docs/(01\.requirements|02\.architecture|03\.specs|05\.operations|"
+    r"90\.references)(/|$)"
+)
+
+
+def needs_document_route(path: str) -> bool:
+    """True only for a path authored_doc_route can resolve against the registry."""
+    return (
+        path.endswith(".md")
+        and not path.startswith((".agents/", "docs/99.templates/"))
+        and _DOC_ROUTE_ROOT.match(path) is not None
+    )
+
+
 def authored_doc_route(
     path: str, resolved_root: str, document_routes: tuple[dict[str, object], ...]
 ) -> tuple[str, str] | None:
-    if not path.endswith(".md"):
-        return None
-    if path.startswith(".agents/") or path.startswith("docs/99.templates/"):
-        return None
-    if not re.match(
-        r"^docs/(01\.requirements|02\.architecture|03\.specs|05\.operations|"
-        r"90\.references)(/|$)",
-        path,
-    ):
+    if not needs_document_route(path):
         return None
     matches = [route for route in document_routes if route["pattern"].fullmatch(path)]
     if len(matches) != 1:
@@ -470,7 +482,12 @@ def build_messages(resolved_root: str, shell_targets: list[str]) -> list[str]:
         r"examples/.*/gitops/.*\.ya?ml|examples/.*/kubernetes/.*\.ya?ml)$"
     )
     secret_re = re.compile(r"(secret|credential|password|token)", re.IGNORECASE)
-    document_routes = load_document_routes(resolved_root) if paths else ()
+    # K32-02: the registry is parsed only when some path can use the route.
+    document_routes = (
+        load_document_routes(resolved_root)
+        if any(needs_document_route(path) for path in paths)
+        else ()
+    )
 
     messages: list[str] = []
     for path in paths:
@@ -737,7 +754,13 @@ def run_surface_selector(resolved_root: str) -> str | None:
 
 
 def read_payload(provider: str) -> str:
-    raw = sys.stdin.read()
+    data = sys.stdin.buffer.read(PAYLOAD_MAX_BYTES + 1)
+    if len(data) > PAYLOAD_MAX_BYTES:
+        # The diagnostic names the limit only; payload text is never echoed.
+        reject_with_detail(
+            "HOOK-PAYLOAD-LIMIT", f"input exceeds {PAYLOAD_MAX_BYTES} bytes"
+        )
+    raw = data.decode("utf-8")
     if not raw and provider == "claude":
         # Only the Claude runtime sets this variable. Reading it under another
         # provider would let an unrelated exported value reach the evaluated

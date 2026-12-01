@@ -9139,7 +9139,8 @@ AD_INTERFACE_TABLES = {
     "0004-argo-rollouts-progressive-delivery.md": 4,
     "0005-argo-notifications-slack.md": 5,
     "0006-workspace-agent-governance-platform.md": None,
-    "0007-current-local-gitops-platform.md": 3,
+    # PR #372 added the read-only K8s knowledge source interface row.
+    "0007-current-local-gitops-platform.md": 4,
 }
 
 

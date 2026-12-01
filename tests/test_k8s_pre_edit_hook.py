@@ -450,6 +450,76 @@ class PreEditRejectionTest(unittest.TestCase):
         self.assertIn("symlink component", result.stderr)
 
 
+class PreEditPayloadAndRouteBoundTest(unittest.TestCase):
+    """K32-01/K32-02: the payload read is bounded and only a path the document
+    route can govern makes the guard load the routing registry."""
+
+    def write_payload(self, path: str, size: int) -> str:
+        return json.dumps(
+            {
+                "tool_name": "Write",
+                "tool_input": {"file_path": path, "content": "A" * size},
+            }
+        )
+
+    def test_payload_over_the_byte_limit_is_refused_without_echo(self):
+        guard = self.load_guard_module()
+        payload = self.write_payload("scripts/probe.py", guard.PAYLOAD_MAX_BYTES)
+
+        result = run_hook(payload, ROOT)
+
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("HOOK-PAYLOAD-LIMIT", result.stderr)
+        self.assertNotIn("AAAA", result.stderr)
+
+    def test_large_normal_payload_is_still_admitted(self):
+        result = run_hook(self.write_payload("scripts/probe.py", 600 * 1024), ROOT)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def load_guard_module(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("guard_bound", GUARD_PATH)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_a_path_the_route_cannot_govern_never_loads_the_registry(self):
+        for target in (
+            "scripts/probe.py",
+            "gitops/probe.yaml",
+            "docs/00.workspace/probe.md",
+            "docs/99.templates/probe.md",
+            ".agents/probe.md",
+            "docs/03.specs/probe.txt",
+        ):
+            with self.subTest(target=target):
+                with tempfile.TemporaryDirectory() as directory:
+                    project = Path(directory) / "repository"
+                    project.mkdir()
+
+                    result = run_hook(scalar_payload(target), project)
+
+                self.assertNotIn("HOOK-DOC-REGISTRY", result.stderr)
+
+    def test_a_governed_document_path_still_fails_closed_without_registry(self):
+        for target in (
+            "docs/01.requirements/probe.md",
+            "docs/03.specs/probe/spec.md",
+            "docs/90.references/probe.md",
+        ):
+            with self.subTest(target=target):
+                with tempfile.TemporaryDirectory() as directory:
+                    project = Path(directory) / "repository"
+                    project.mkdir()
+
+                    result = run_hook(scalar_payload(target), project)
+
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertIn("HOOK-DOC-REGISTRY", result.stderr)
+
+
 class PreEditGitDegradationTest(unittest.TestCase):
     """A failed, missing, or hung git falls back to the fail-closed prefix rule."""
 
@@ -1077,7 +1147,7 @@ class FailClosedGuardTests(unittest.TestCase):
         payload = admitted(scalar_payload(SAMPLE_DOCUMENT), ROOT, "codex", env)
         with (
             mock.patch.dict(os.environ, env),
-            mock.patch("sys.stdin", io.StringIO(payload)),
+            mock.patch("sys.stdin", io.TextIOWrapper(io.BytesIO(payload.encode()))),
             mock.patch("sys.stderr", new_callable=io.StringIO) as stderr,
             mock.patch("sys.stdout", new_callable=io.StringIO),
         ):

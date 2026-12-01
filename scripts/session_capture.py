@@ -13,6 +13,9 @@ earlier responses and successful results become a bounded summary. Selected
 content expires after 30 days, summaries and metadata after 90. A transcript
 is read only inside the provider's own session directory. A lifecycle hook
 only records one event row; `scan` reads transcripts by cursor in batches.
+CTX-R022 in .agents/governance/context-and-memory.md owns the retention rules.
+A hook run that fails or times out leaves a content-free record in
+`capture-spool/` (written by the adapter); `status` and `expire` read it.
 """
 
 from __future__ import annotations
@@ -59,6 +62,10 @@ BODY_STORE_LIMIT = 256 * 1024 * 1024
 SELECTED_DAYS = 30
 SUMMARY_DAYS = 90
 METADATA_DAYS = 90
+SPOOL_DIR = "capture-spool"
+SPOOL_BATCH = 100
+SPOOL_RECORD_LIMIT = 8 * 1024
+SPOOL_HOURS = 24
 PARSER_EDITION = 1
 REDACTION_EDITION = 1
 MIN_SUMMARY = 64
@@ -852,7 +859,82 @@ class Capture:
                     )
                 sessions += 1
             removed["sessions"] = sessions
+        spool = self.spool(now=now, drain=True)
+        removed["spool_expired"] = spool["expired"]
+        removed["spool_invalid"] = spool["invalid"]
         return removed
+
+    def spool(
+        self, *, now: dt.datetime | None = None, drain: bool = False
+    ) -> dict[str, Any]:
+        """Summarize adapter failure records; `drain` removes the expired and invalid.
+
+        Reads at most SPOOL_BATCH records, oldest first. A valid record stays
+        until it is 24 hours old so every `status` shows it; a record that is
+        oversized, linked, unreadable or not the adapter's shape is `invalid`.
+        """
+
+        now = now or dt.datetime.now(dt.timezone.utc)
+        folder = self.root / memory.STORE_DIR / SPOOL_DIR
+        summary: dict[str, Any] = {
+            "depth": 0,
+            "examined": 0,
+            "failures": {},
+            "dropped": 0,
+            "oldest_age_seconds": None,
+            "expired": 0,
+            "invalid": 0,
+        }
+        try:
+            if folder.is_symlink() or not folder.is_dir():
+                return summary
+            names = sorted(n for n in os.listdir(folder) if n.endswith(".json"))
+        except OSError:
+            return summary
+        summary["depth"] = len(names)
+        limit = dt.timedelta(hours=SPOOL_HOURS)
+        for name in names[:SPOOL_BATCH]:
+            path = folder / name
+            summary["examined"] += 1
+            age = None
+            key = None
+            with contextlib.suppress(OSError, ValueError, KeyError, TypeError):
+                info = os.lstat(path)
+                if stat.S_ISREG(info.st_mode) and info.st_size <= SPOOL_RECORD_LIMIT:
+                    record = json.loads(path.read_bytes())
+                    provider, event = record["provider"], record["event"]
+                    when = dt.datetime.fromisoformat(record["at"])
+                    if (
+                        provider in PROVIDERS
+                        and (event in HOOK_EVENTS or event == "unknown")
+                        and isinstance(record["status"], int)
+                        and when.tzinfo is not None
+                    ):
+                        age = now - when
+                        key = f"{provider}/{event}"
+            if key is None or age is None:
+                summary["invalid"] += 1
+            elif age > limit:
+                summary["expired"] += 1
+            else:
+                summary["failures"][key] = summary["failures"].get(key, 0) + 1
+                seconds = max(0, int(age.total_seconds()))
+                summary["oldest_age_seconds"] = max(
+                    summary["oldest_age_seconds"] or 0, seconds
+                )
+                continue
+            if drain:
+                with contextlib.suppress(OSError):
+                    path.unlink()
+        counter = folder / "dropped"
+        with contextlib.suppress(OSError):
+            info = os.lstat(counter)
+            if stat.S_ISREG(info.st_mode):
+                summary["dropped"] = info.st_size
+                old = now.timestamp() - info.st_mtime > limit.total_seconds()
+                if drain and old:
+                    counter.unlink()
+        return summary
 
     def status(self, provider: str, session_id: str) -> dict[str, Any]:
         with self._connect() as connection:
@@ -922,6 +1004,7 @@ class Capture:
             "partial_tail": bool(partial),
             "oversized_line": bool(oversized),
             "modified": bool(modified),
+            "spool": self.spool(),
             "events": [
                 dict(zip(("event", "detail", "transcript_bytes", "captured_at"), e))
                 for e in events
@@ -1030,6 +1113,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = run_hook(args.provider, text, root=args.root)
         if result["outcome"] == "failed":
             print(f"CAPTURE_FAILED: {result['error']}", file=sys.stderr)
+            return 1
         return 0
     try:
         capture = Capture.open(args.root or Path.cwd())
