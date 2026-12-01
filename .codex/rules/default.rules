@@ -16,6 +16,14 @@ prefix_rule(pattern = ["kubectl", ["get", "describe"], ["secret", "secrets"]], d
 prefix_rule(pattern = ["k3d", "kubeconfig"], decision = "forbidden", justification = "prints kubeconfig credentials")
 prefix_rule(pattern = ["helm", "get", "values"], decision = "forbidden", justification = "values can carry secrets")
 prefix_rule(pattern = [["env", "printenv"]], decision = "forbidden", justification = "dumps the environment")
+# SPEC-0250: the dotenv secret file, when it is the reader's first argument.
+# `grep x .env`, `cat -n .env`, another path to it or a program that opens it
+# itself is not covered; the workspace sandbox can still read the file.
+prefix_rule(
+    pattern = [["cat", "less", "more", "head", "tail", "bat", "nl", "strings", "xxd", "od", "source", "."], [".env", "./.env", ".env.local", "./.env.local"]],
+    decision = "forbidden",
+    justification = "reads or loads the dotenv secret file",
+)
 
 # Cluster and tool mutation.
 prefix_rule(
