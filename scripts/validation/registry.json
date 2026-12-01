@@ -2202,6 +2202,10 @@
         {
           "kind": "exact",
           "value": "tests/test_test_cluster_durability.py"
+        },
+        {
+          "kind": "regex",
+          "value": "^tests/test_test_cluster(?:_[a-z_]+)?\\.py$"
         }
       ],
       "validators": [
