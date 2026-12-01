@@ -19,15 +19,15 @@ stay only for profiles whose role has no form yet, and that the change that
 moves the last role removes the lists and their checks. Decision 2 of the same
 record says a role receives its form only in the change that moves its
 documents, and its Follow-up says the ADR family keeps its current form for
-accepted ADRs until each is replaced (W03-D02). The two cannot both hold once
+accepted ADRs until each is replaced. The two cannot both hold once
 the ADR role receives its form: the accepted ADRs keep seven H2 that the form
 tree does not have, so their lists and the checks that read them must outlive
 the change that moves the last role. [ADR-0061](./0061-registry-schema-version-semver.md)
 is the last accepted ADR written in the form of its day.
 
-On 2026-11-14 the user decided W03-D52 (the accepted-ADR exception is a retained
-form bounded by a closed identity range) and, by W03-D69, that the range is
-ADR-0001 to ADR-0061. The sixty-one identities include numbers whose ADR has
+On 2026-11-14 the user decided that the accepted-ADR exception is a retained
+form bounded by a closed identity range, and that the range is ADR-0001 to
+ADR-0061. The sixty-one identities include numbers whose ADR has
 left the tree, which `LIFECYCLE-IDENTITY-REUSE` already refuses to mint again.
 [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md)
 makes the registry the single machine owner of document form;
@@ -46,12 +46,11 @@ the list-mode checks stays with the change that moves the last role.
 
 ### Considered Options
 
-- **Retain through ADR-0060 (W03-D52 as first written):** rejected by W03-D69;
-  ADR-0061 was accepted before this change lands and is written in the old form.
+- **Retain through ADR-0060:** rejected; ADR-0061 was accepted before this change lands and is written in the old form.
 - **Retain by status alone:** rejected; an ADR accepted in the common form would
   fail against the retained lists.
-- **Migrate every accepted ADR to the common form:** rejected; W03-D02 keeps an
-  accepted ADR in the form it was accepted in, and an accepted decision is never
+- **Migrate every accepted ADR to the common form:** rejected; an
+  accepted ADR is kept in the form it was accepted in, and an accepted decision is never
   edited in place.
 - **Remove the lists with the last role regardless:** rejected; the accepted
   ADRs would then have no H2 contract at all.
@@ -64,7 +63,7 @@ the list-mode checks stays with the change that moves the last role.
 | Alternative | Trade-off |
 | --- | --- |
 | Closed identity range (chosen) | Two heading models coexist for the ADR role until each ADR in the range is replaced; the bound and its check keep the range from widening unnoticed. |
-| Retain through ADR-0060 | Needs one more accepted ADR to be migrated or exempted, which breaks W03-D02. |
+| Retain through ADR-0060 | Needs one more accepted ADR to be migrated or exempted, which breaks the rule that an accepted ADR keeps its accepted form. |
 | Retain by status alone | Makes the exception open-ended, so a new accepted ADR could keep the old form. |
 | Migrate every accepted ADR | Rewrites accepted decisions and their approval history. |
 | Remove the lists with the last role regardless | Leaves 36 accepted ADRs unchecked. |
@@ -96,18 +95,16 @@ the list-mode checks stays with the change that moves the last role.
 ### Authority and Effect
 
 The current user is the decision maker and accepted this decision on
-2026-11-14. The acceptance is recorded in the SPEC-0198 Task. It accepts no
-SPEC-0198 criterion by itself. The narrowing applies from the commit that set
-this record `accepted`, and ADR-0059 carries one dated current-state
+2026-11-14. The acceptance is recorded in the owning Task. It accepts no criterion by itself. The narrowing applies from the time this record
+was set `accepted`, and ADR-0059 carries one dated current-state
 clarification that links this record.
 Compliance is confirmed by the registry, Markdown profile, links and lifecycle
-validators, the SPEC-0198 regression tests and the SPEC-0198 Task.
+validators, the regression tests and the owning Task.
 
 #### Sources
 
 - **Requirements:** [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md), [REQ-0003-FR-0013](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md).
-- **Decisions:** W03-D02, W03-D52 and W03-D69, recorded in the SPEC-0161 Task.
 
 #### Supersession
 
@@ -119,7 +116,7 @@ leaves every other clause of it in force.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0059](./0059-registry-common-form-model.md) | Narrows only Decision 5 by dated clarification; replaces no paragraph and every other clause stays | N/A — SPEC-0198 left the tree; Git history recovers it |
+| [ADR-0059](./0059-registry-common-form-model.md) | Narrows only Decision 5 by dated clarification; replaces no paragraph and every other clause stays | N/A — no current Spec package |
 
 ## Consequences
 
@@ -136,6 +133,5 @@ leaves every other clause of it in force.
 ### Follow-up
 
 The retained form is removed when no ADR in the range remains in the tree, each
-having been replaced by a successor. The package that removes the H2-list model
-for profiles (package 7 of W03-D49) keeps this extension. The SPEC-0198 package
-exit rewrites the affected-Spec cell below to the left-the-tree form.
+having been replaced by a successor. The change that removes the H2-list model
+for profiles keeps this extension.

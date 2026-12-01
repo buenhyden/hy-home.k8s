@@ -21,19 +21,16 @@ current-state clarification of accepted
 top-level keys. ADR-0033 keeps its body; this decision amends it, as ADR-0058
 amended ADR-0036. Every other ADR-0033 clause stays.
 
-The current user accepted this decision on 2026-11-12. The acceptance is
-recorded in the SPEC-0168 Task. It accepts no SPEC-0168 criterion by itself.
+The current user accepted this decision on 2026-11-12. The acceptance is recorded in the owning Task. It accepts no criterion by itself.
 
 ## Context
 
-The external v14.7 execution package's W03 stage requires the approved registry
-itself to carry the COMMON-DOC-FORM-1 section contract (H2 and H3 with section
+The current requirements require the approved registry itself to carry the COMMON-DOC-FORM-1 section contract (H2 and H3 with section
 IDs, parents, order, conditions, required and prohibited content and empty
 policy), a TemplateDefinition for every template, a document-role binding (one
 Policy role for `governance/rule` and `operation/policy`), and shared-contract
 approval fields with an `approved` stage. On 2026-11-12 the user ruled that
-current v14.7 requirements prevail over conflicting existing rules (SPEC-0161
-Task, EVD-018) and decided W03-D01 to W03-D05 (EVD-025, EVD-026). The
+these requirements prevail over conflicting existing rules. The
 generation-10 registry models required and optional H2 lists only, and the
 non-delegable authority guard admits an exact profile key set.
 [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md)
@@ -65,7 +62,7 @@ governance view.
    them and their checks.
 6. **Decision makers and confirmation.** The current user decides acceptance;
    compliance is confirmed by the registry, Markdown profile and lifecycle
-   validators and the SPEC-0168 Task.
+   validators and the owning Task.
 
 **Current-state clarification (2026-11-14).**
 [ADR-0062](./0062-accepted-decision-retained-form.md) narrows Decision 5 for
@@ -92,7 +89,7 @@ record stays.
   readers must check whether a profile has a form.
 - **Follow-up:** each role's form arrives with the change that moves its
   documents; the ADR family keeps its current form for accepted ADRs until each
-  is replaced (W03-D02).
+  is replaced.
 
 ## Alternatives
 
@@ -110,10 +107,10 @@ record stays.
 
 - **Requirements:** [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md), [REQ-0003-FR-0027](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md).
-- **Change:** N/A — SPEC-0168 left the tree; Git history recovers it. Its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
+- **Change:** N/A — no current Spec package; its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
 
 ### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0033](./0033-common-document-contract-v9.md) | Amends only the current-state key list; every other clause stays | N/A — SPEC-0168 left the tree; Git history recovers it |
+| [ADR-0033](./0033-common-document-contract-v9.md) | Amends only the current-state key list; every other clause stays | N/A — no current Spec package |

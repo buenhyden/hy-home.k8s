@@ -29,7 +29,7 @@ would address the same gap.
 The research pack records a Git, chart, and image identity gap for this
 repository. Three facts frame the decision.
 
-First, the gap's root cause is a mutable reference. Ten `gitops/apps/root/*.yaml`
+First, the gap's root cause is a mutable reference. Eleven `gitops/apps/root/*.yaml`
 declarations plus `gitops/clusters/local/root-application.yaml` and
 `applicationset-apps.yaml` track `targetRevision: main`. Argo CD re-resolves that
 branch to its current tip on every reconciliation.
@@ -67,10 +67,7 @@ Keep `AppProject.spec.sourceIntegrity` unset in
 `appproject-platform.yaml`. Do not establish a GPG signing workflow, a key store,
 or a trust policy for this purpose.
 
-Record commit-SHA pinning of `targetRevision` as the preferred control for the
-identity gap. It addresses the gap's actual cause, requires no key management, no
-signing discipline, and no fail-closed gate, and delivers reproducibility that
-signature verification cannot. It is not executed by this decision.
+Commit-SHA pinning of `targetRevision` is not adopted either: [ADR-0029](./0029-mutable-target-revision-retention.md) retains the mutable `main` revision, so no preferred control is pending. Pinning would address the gap's actual cause without key management, signing discipline or a fail-closed gate, but this decision does not schedule it.
 
 ## Explicit Non-goals
 
@@ -79,7 +76,7 @@ signature verification cannot. It is not executed by this decision.
 - It does not close the Git, chart, and image identity gap. The gap remains open
   and is unchanged by this decision.
 - It does not authorize or schedule `targetRevision` SHA pinning; that is a
-  separate design change over twelve declarations.
+  separate design change over the thirteen declarations.
 - It does not evaluate Argo CD's own release-artifact signing, which is about
   Argo CD's binaries rather than this repository's sources.
 - It does not assess whether Source Integrity is enforced anywhere at runtime. No
@@ -110,11 +107,11 @@ is additive and breaks nothing until configured.
 
 ## Alternatives
 
-**Commit-SHA pinning of `targetRevision` — preferred, not executed.** Replaces
+**Commit-SHA pinning of `targetRevision` — not adopted ([ADR-0029](./0029-mutable-target-revision-retention.md)).** Replaces
 the mutable branch with an immutable content identity, giving both verifiability
-and reproducibility. Costs a deliberate update step per change and affects twelve
+and reproducibility. Costs a deliberate update step per change and affects thirteen
 declarations. This addresses the gap's cause rather than authenticating its
-symptom, and is the control this decision recommends instead.
+symptom.
 
 **Adopt Source Integrity with `mode: strict`.** The strongest case for adoption is
 real and worth stating: it is free to configure, needs no new infrastructure or
@@ -142,14 +139,6 @@ of the prior cycle stops structurally unreachable rows from being re-tested.
 
 ## Traceability
 
-**Current-state clarification (2026-11-05).** Thirteen declarations now track
-`targetRevision: main`: eleven `gitops/apps/root/*.yaml` Applications plus
-`root-application.yaml` and `applicationset-apps.yaml`. The decision covers every
-self-referencing declaration, so the "ten" and "twelve" counts in the text above
-are history. [ADR-0029](./0029-mutable-target-revision-retention.md) later
-declined commit-SHA pinning, so no preferred control is pending and the identity
-gap stays recorded and open; [ADR-0054](./0054-platform-decision-current-state-amendment.md) (clause 4) records that replacement.
-
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-NFR-0003, REQ-0004-FR-0013)
 - **AD**: [`../descriptions/0007-current-local-gitops-platform.md`](../01.descriptions/0007-current-local-gitops-platform.md)
@@ -164,9 +153,8 @@ orthogonal.
 
 | Decision lineage                                | Replacement relation                                                                             | Affected Spec                                                           |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| Direct human approval recorded in the Spec body | N/A — first non-adoption decision over a fired research refresh trigger; supersedes no prior ADR | N/A — SPEC-0060 left the tree; Git history recovers it |
+| Direct human approval recorded in the Spec body | N/A — first non-adoption decision over a fired research refresh trigger; supersedes no prior ADR | N/A — no active Spec package |
 
 ### Related Documents
 
-- ADR-0022 — direct-approval standalone execution lineage (left the tree; Git history recovers it)
 - [Kubernetes, infrastructure, and security research](../../90.references/01.research/0001-workspace-engineering/m0007-kubernetes-infrastructure-and-security.md)

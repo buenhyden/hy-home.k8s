@@ -23,15 +23,15 @@ resolved_at: "2026-12-01T18:09:14+09:00"
 
 이 기록은 관측된 사실, 타임라인, 대응 조치와 그 근거를 소유한다. 재구축
 절차는 [RUN-0001](../../../03.runbooks/0001-argocd-platform-bootstrap-runbook.md)이,
-변경 계약은 [SPEC-0248](../../../../03.specs/0248-k3d-subnet-pin/spec.md)이
-소유한다.
+고정 subnet의 현행 계약은
+[ADR-0067](../../../../02.architecture/02.decisions/0067-k3d-network-current-state-amendment.md)이 소유한다.
 
 ## 내용 계약
 
 ### 입력과 전제
 
 입력은 운영자의 재구축 실행 출력, 이 host의 Docker network 목록, Argo CD
-Application 상태와 SPEC-0248 Task의 근거다. token과 secret 값은 기록하지
+Application 상태와 저장소 기록이다. token과 secret 값은 기록하지
 않는다.
 
 ### 본문과 규칙
@@ -77,7 +77,7 @@ token의 회수가 확인되지 않아 `resolved`로 닫지 않는다.
 | 2026-12-01 | Application이 `dial tcp 10.43.0.1:443: connect: connection refused`로 `Failed`였고 20개 중 10개만 생성되었다. | agent observation |
 | 2026-12-01 | `k3d-hyhome` network가 `172.23.0.0/16`이었다. `172.18.0.0/16`은 hy-home.docker의 `search_net`이 쓰고 있었다. NetworkPolicy 다섯 개는 API(6443)를 `172.18.0.0/24`로만 허용했다. | agent observation |
 | 2026-12-01 | 운영자가 전용 subnet 고정과 재구축을 선택하고, `10.250.0.0/24`를 hy-home.docker에 예약하기로 했다. | operator |
-| 2026-12-01 | SPEC-0248이 병합되었다(PR #385, merge `23217512`). | agent, operator |
+| 2026-12-01 | subnet 고정 변경이 병합되었다(PR #385). | agent, operator |
 | 2026-12-01 | 운영자가 `k3d cluster delete hyhome`을 실행했다. `k3d-hyhome-agent-1` container가 멈추지 않아 container와 `k3d-hyhome-images` volume이 남았고, network는 삭제되었다. | operator |
 | 2026-12-01T15:30+09:00 | 고정 subnet으로 bootstrap을 다시 실행했다. network는 gateway `10.250.0.1`로 생성되었으나 `k3d-hyhome-agent-2`가 대기 시한 안에 등록되지 않아 k3d가 모든 변경을 되돌렸다. 잔여물은 남지 않았다. | operator |
 | 2026-12-01 | hy-home.docker가 `10.250.0.0/24` 예약을 병합했다(#1389, `efe4621e9`). 그쪽 설정에 `172.18.0.240`이나 k3d `172.18.x`를 가리키는 곳은 없다고 확인했다. | hy-home.docker owner |
@@ -103,18 +103,17 @@ token의 회수가 확인되지 않아 `resolved`로 닫지 않는다.
 
 | Action | Owner | Condition | Evidence |
 | --- | --- | --- | --- |
-| k3d subnet을 `10.250.0.0/24`로 고정하고 의존 주소를 옮긴다 | platform | `main` 병합 | PR #385, SPEC-0248 Task EVD-003 to EVD-008 |
-| hy-home.docker에 `10.250.0.0/24`를 예약한다 | hy-home.docker owner | AD-0026, GDE-0077 갱신 병합 | buenhyden/hy-home.docker#1389 병합(`efe4621e9`); AD-0026이 SPEC-0248과 hy-home.k8s#385를 참조하고, 겹치는 Compose subnet은 그쪽 가드 테스트가 막는다 |
+| k3d subnet을 `10.250.0.0/24`로 고정하고 의존 주소를 옮긴다 | platform | `main` 병합 | PR #385 |
+| hy-home.docker에 `10.250.0.0/24`를 예약한다 | hy-home.docker owner | AD-0026, GDE-0077 갱신 병합 | buenhyden/hy-home.docker#1389 병합(`efe4621e9`); AD-0026이 hy-home.k8s#385를 참조하고, 겹치는 Compose subnet은 그쪽 가드 테스트가 막는다 |
 | 이전 cluster 잔여 container와 volume을 지운다 | operator | 세 `docker ... --filter name=k3d-hyhome` 목록이 비어 있음 | 2026-12-01 15:33 KST 점검에서 비어 있음 |
 | 고정 subnet으로 cluster를 만든다(시간 초과 시 RUN-0001 4단계 복구) | operator | network gateway `10.250.0.1` | 두 번째 시도의 k3d 출력; 2026-12-01T15:58+09:00 `docker network inspect k3d-hyhome`에서 subnet `10.250.0.0/24`, 노드 `.2`–`.5`, serverlb `.6` |
 | `k8s-bootstrap` token으로 bootstrap을 끝낸다(hy-home.docker RUN-0096 5.6–5.7로 발급) | operator | 11/11 완료, 4개 노드 Ready | 2026-12-01T16:22+09:00 bootstrap 11/11; 노드 4개 Ready(`10.250.0.2`–`.5`) |
 | OpenBao Kubernetes auth CA를 재등록한다 | operator | hy-home.docker RUN-0096 재구축 행 완료, ESO 인증 성공 | 5.5 write 성공과 `kubernetes_host` `https://192.168.0.13:6550`; store Valid, ExternalSecret 7/7(17:02 KST). 새 cluster CA SHA-256 `70:5C:…:F9:16`. 직전 snapshot은 보관되지 않았다 |
 | Argo CD 수렴과 Istio 1.31.4, ESO 0.17.0 live 점검을 기록한다 | platform | 모든 Application Synced/Healthy, 점검 결과 기록 | 17:18 KST: 22/22 Synced/Healthy. Istio: istiod·CNI `1.31.4`(CNI 4/4), `apps` PeerAuthentication STRICT, adminer의 `istio-proxy` 1.31.4가 native sidecar(`restartPolicy: Always`), `apps`·`traefik` 주입과 `monitoring` 비주입, Kiali Ready, `otel-tracing` provider가 `alloy-external:4317`. ESO: controller `v0.17.0`, 세 CRD가 `v1`만 저장·제공하고 `v1beta1` 미제공, conversion `None`, ExternalSecret 7/7 Ready. trace 도착과 Kiali UI는 관측하지 않았다 |
 | bootstrap token과 채팅에 노출된 operator token을 회수한다 | operator | 각 token의 `bao token lookup`이 실패하거나 최대 수명이 지남 | bootstrap token은 2026-12-01 운영자가 `revoke -self`(Success). 채팅에 노출된 operator token은 14:00:06 KST 발급, 문서상 최대 수명 4시간(hy-home.docker GDE-0085, RUN-0085)이므로 18:00:06 KST에 만료. 18:09 KST 기준 만료 확인. live role 값은 읽기 권한이 없어 관측하지 못함 |
-| `.env`와 `.env.example`에서 `VAULT_TOKEN`과 `VAULT_SKIP_VERIFY`를 지우고 `.env.example`은 `VAULT_ADDR` 예시만 남긴다. bootstrap은 이 두 값을 쓰지 않는다 | operator | `grep -nE '^(VAULT_TOKEN\|VAULT_SKIP_VERIFY)=' .env .env.example` 결과 없음 | `.env.example`은 PR #389(SPEC-0249)에서 정리됨. 운영자 `.env`는 확인되지 않음 |
-| `.env.example`의 `172.18` 주소를 현행 계약으로 고친다 | operator | `grep -n '172\.18\.' .env.example` 결과 없음 | PR #389(SPEC-0249)에서 정리됨 |
+| `.env`와 `.env.example`에서 `VAULT_TOKEN`과 `VAULT_SKIP_VERIFY`를 지우고 `.env.example`은 `VAULT_ADDR` 예시만 남긴다. bootstrap은 이 두 값을 쓰지 않는다 | operator | `grep -nE '^(VAULT_TOKEN\|VAULT_SKIP_VERIFY)=' .env .env.example` 결과 없음 | `.env.example`은 PR #389에서 정리됨. 운영자 `.env`는 확인되지 않음 |
+| `.env.example`의 `172.18` 주소를 현행 계약으로 고친다 | operator | `grep -n '172\.18\.' .env.example` 결과 없음 | PR #389에서 정리됨 |
 | ADR-0042, ADR-0043, ADR-0050의 현재 상태 `172.18.0.240` 문장을 고치는 보완 ADR을 쓴다 | platform | 보완 ADR 승인과 병합 | ADR-0067, 운영자가 2026-12-01 수용(PR #388) |
-| SPEC-0248 AC-0001 to AC-0003을 판정한다 | operator | Task의 Criterion Decisions 기록 | 운영자가 2026-12-01 수용 |
 
 #### Resolution
 
@@ -135,7 +134,7 @@ Actions 표에서 Evidence가 none인 행이 남은 일이다. 각 행의 owner�
 
 ###### Evidence Sources
 
-- [SPEC-0248 Task](../../../../03.specs/0248-k3d-subnet-pin/01.tasks/tsk-0001-k3d-subnet-pin.md)
+- [ADR-0067](../../../../02.architecture/02.decisions/0067-k3d-network-current-state-amendment.md)
 - buenhyden/hy-home.k8s#385, buenhyden/hy-home.docker#1389
 - 운영자가 공유한 `k3d cluster delete`와 bootstrap 출력(token 없음)
 
@@ -143,7 +142,7 @@ Actions 표에서 Evidence가 none인 행이 남은 일이다. 각 행의 owner�
 
 | Timeline or action | Evidence | Follow-up Task |
 | --- | --- | --- |
-| subnet 고정과 의존 주소 이동 | PR #385 | [SPEC-0248 Task](../../../../03.specs/0248-k3d-subnet-pin/01.tasks/tsk-0001-k3d-subnet-pin.md) |
+| subnet 고정과 의존 주소 이동 | PR #385 | N/A — closed; current contract in [ADR-0067](../../../../02.architecture/02.decisions/0067-k3d-network-current-state-amendment.md) |
 | 재구축, CA 재등록, token 회수, `.env.example`, 보완 ADR | Actions 표 | N/A — operator actions and a future ADR are tracked in the Actions table until each has evidence |
 
 ## 적용과 확인
@@ -164,9 +163,8 @@ Argo CD와 ESO 동작은 아직 관측되지 않았다.
 | Relation | Target |
 | --- | --- |
 | operates | [RUN-0001](../../../03.runbooks/0001-argocd-platform-bootstrap-runbook.md) |
-| cites | [SPEC-0248](../../../../03.specs/0248-k3d-subnet-pin/spec.md) |
+| cites | [ADR-0067](../../../../02.architecture/02.decisions/0067-k3d-network-current-state-amendment.md) |
 
 ### 외부 근거
 
-외부 자료는 채택하지 않았다. hy-home.docker의 AD-0026, GDE-0077, RUN-0096과
-SPEC-0273 TSK-0005는 상대 저장소의 참조다.
+외부 자료는 채택하지 않았다. hy-home.docker의 AD-0026, GDE-0077, RUN-0096은 상대 저장소의 참조다.

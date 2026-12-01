@@ -17,8 +17,7 @@ retained_form: "adr-accepted-retained-form"
 Record the user-requested design for local quality validation and explicit
 SemVer releases in the public `hy-home.k8s` repository. The operator accepted
 this decision on 2026-11-03. Local QA and explicit SemVer release ownership
-are implemented in `scripts/qa.py` and `scripts/release.py`. SPEC-0107 left
-the tree; Git history recovers it. This decision establishes no release
+are implemented in `scripts/qa.py` and `scripts/release.py`. This decision establishes no release
 publication, Project activation, authenticated remote setting or native hook
 delivery.
 
@@ -40,9 +39,8 @@ implementation-regression purpose differs from content conformance.
 The request owner now selects local QA, removal of obsolete or duplicate
 execution after coverage transfer, and one SemVer tag/Release producer with
 main release notes prepared through a PR. Working exact-index isolation,
-bounded execution and sound result reuse should survive that change. General
-Archive integrity must remain distinct from proof that a past cutover once
-completed. The repository's actual purpose is GitOps desired state, bootstrap
+bounded execution and sound result reuse should survive that change. The
+repository's actual purpose is GitOps desired state, bootstrap
 assets and external-service interfaces; other workspaces do not become test
 targets merely because the same general request names them.
 
@@ -60,7 +58,7 @@ Spec or Task identities and past inventory counts are not recurring success
 criteria.
 
 Ordinary document edits select content conformance. A validator or shared
-implementation change selects its meaningful named behavioral, Archive and
+implementation change selects its meaningful named behavioral and
 security regressions and affected purpose gates. The later user-directed
 retirement removes the long local full/ci sweep and blanket unit discovery
 from completion, including global QA-contract changes. An explicit audit
@@ -97,25 +95,20 @@ Keep necessary results in the existing Task or historical evidence owner.
 Do not create a replacement inventory ledger or a new test suite tied to this
 Spec's identifiers.
 
-Recurring Archive checks retain safe-path, integrity and source-recovery
-contracts. A fixed migration census or cutover completion proof is historical
-evidence unless a distinct current consumer requires it. Historical readers
-needed to interpret retained material are not removed merely because their
-input is old. Frozen records and prior failures or `NOT_RUN` results are not
+The archive is unvalidated ([ADR-0053](./0053-unvalidated-archive.md)), so
+no recurring archive check or archive regression exists. A fixed migration
+census or cutover completion proof is historical evidence unless a distinct
+current consumer requires it. Prior failures or `NOT_RUN` results are not
 rewritten.
 
 ### Retain evaluation evidence without recurring grading
 
-The ownership clarification dated 2026-09-09 in
-[ADR-0036](0036-common-knowledge-and-prompt-surfaces.md) records the evaluation
-corpus and runner ownership observed at that time. Its root-level corpus and
-standalone grading runner are historical predecessors, not current execution
-owners. SPEC-0107 (Git history) retired that fixed corpus, runner and
-recurring registration;
-this decision transfers the continuing evidence responsibility to
-`.agents/evaluations/` and its form responsibility to Stage 99. ADR-0036 remains
-unchanged as decision history, and its dated clarification does not reactivate
-the retired grading path.
+The fixed root-level evaluation corpus, the standalone grading runner and
+its recurring registration are retired. The continuing evidence responsibility
+belongs to `.agents/evaluations/` and its form responsibility to Stage 99. The
+package holds `harnesses/`, `templates/`, `README.md` and `results.md` and no
+runner; [ADR-0047](0047-agent-contract-and-resource-ownership.md) clause 5 names
+this owner, and the retired grading path is not reactivated.
 
 Keep `.agents/evaluations/` as the evidence domain for actual comparisons of
 the same task without and with a Skill. Harness task definitions, paired raw
@@ -163,7 +156,7 @@ options, machine JSON schemas, governed document profiles and frontmatter,
 GitOps desired state and external-service interfaces. For released 1.0-or-later
 contracts, incompatible changes raise major, compatible additions raise minor
 and compatible corrections raise patch. The operator chooses the initial 0.y
-version and compatibility promise from reviewed release scope; Git history
+version and compatibility promise from reviewed release scope; the commit log
 does not authorize an arbitrary first release. The release identifies the
 repository contract rather than certifying deployment or runtime acceptance.
 
@@ -177,11 +170,13 @@ remain actual external operations with their applicable authority and evidence.
 
 ## Explicit Non-goals
 
-This decision does not change live Kubernetes, Argo CD, Vault, cloud or external
-service state, provider trust or credentials. It does not rewrite completed
-Tasks, accepted predecessor decisions, frozen Archive bodies or existing tags.
-It does not create a Release document family, a parallel QA registry or a
-permanent progress ledger. It does not assert that local success satisfies
+This decision does not change live Kubernetes, Argo CD, the OpenBao secret
+backend ([ADR-0041](../../../02.architecture/02.decisions/0041-openbao-secret-backend.md)),
+cloud or external service state, provider trust or credentials. It does not rewrite completed
+Tasks, accepted predecessor decisions or existing tags. It does not create a
+Release document family, a parallel QA registry or a competing progress ledger
+of execution state; the work residue ledger of
+[ADR-0060](./0060-work-residue-ledger-amendment.md) is not one. It does not assert that local success satisfies
 unobserved remote protection, nor weaken an observed native restriction.
 
 ## Consequences
@@ -231,35 +226,18 @@ server-required checks need an explicitly observed transition.
 The decision applies the single-owner and retirement requirements
 REQ-0003-FR-0001, REQ-0003-FR-0016, REQ-0003-FR-0024 and REQ-0003-FR-0030;
 the delivery and evidence requirements REQ-0003-FR-0005, REQ-0003-FR-0017,
-REQ-0003-FR-0018, REQ-0003-FR-0026 and REQ-0003-NFR-0002; the Archive boundary
+REQ-0003-FR-0018, REQ-0003-FR-0026 and REQ-0003-NFR-0002; the unvalidated-archive boundary
 REQ-0003-FR-0027; release requirement REQ-0003-FR-0029; paired evaluation
 requirement REQ-0003-FR-0031; and consumer migration
 REQ-0003-IF-0001 in [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md) carries
-the structural view. SPEC-0107 owned behavior, acceptance and implementation
-and left the tree; Git history recovers it.
-
-**Current-state clarification (2026-11-13).** The Non-goal "permanent progress
-ledger" bars a competing progress ledger of execution state. The work residue
-ledger of [ADR-0060](./0060-work-residue-ledger-amendment.md) is not one. Every
-other clause stays.
-
-**Current-state clarification (2026-11-05).** Under
-[ADR-0053](./0053-unvalidated-archive.md) the archive is unvalidated, so the
-clause that recurring Archive checks "retain safe-path, integrity and
-source-recovery contracts" and the historical-reader retention it describes are
-no longer current; ADR-0053 supersedes only ADR-0040, and the operator-approved
-[ADR-0055](./0055-governance-decision-current-state-amendment.md) (clauses 1 and 6) replaces this clause. The evaluation
-runner that [ADR-0047](./0047-agent-contract-and-resource-ownership.md)
-assigned to `.agents/evaluations/` is retired here, as the lineage table
-records. Vault in the Non-goals now means the OpenBao
-backend ([ADR-0041](../../../02.architecture/02.decisions/0041-openbao-secret-backend.md)).
+the structural view.
 
 ### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0031](0031-current-corpus-retention-and-validation-ownership.md) | Scoped amendment: local QA selection and delivery replace the CI-projection obligation; the single validation registry and remaining ownership contracts continue | N/A — SPEC-0107 left the tree; Git history recovers it |
-| [ADR-0036](0036-common-knowledge-and-prompt-surfaces.md) | Scoped amendment: local validation and explicit release ownership; common governance and provider boundaries continue | N/A — SPEC-0107 left the tree; Git history recovers it |
-| [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md) | Updated structural view; no whole-document supersession | N/A — SPEC-0107 left the tree; Git history recovers it |
-| [ADR-0047](0047-agent-contract-and-resource-ownership.md) | Scoped amendment: the exclusive evaluation runner it assigned to `.agents/evaluations/` is retired; the evidence domain and its forms continue | N/A — SPEC-0107 left the tree; Git history recovers it |
+| [ADR-0031](0031-current-corpus-retention-and-validation-ownership.md) | Scoped amendment: local QA selection and delivery replace the CI-projection obligation; the single validation registry and remaining ownership contracts continue | N/A — no current Spec package |
+| [ADR-0036](0036-common-knowledge-and-prompt-surfaces.md) | Scoped amendment: local validation and explicit release ownership; common governance and provider boundaries continue | N/A — no current Spec package |
+| [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md) | Updated structural view; no whole-document supersession | N/A — no current Spec package |
+| [ADR-0047](0047-agent-contract-and-resource-ownership.md) | Scoped amendment: the exclusive evaluation runner it assigned to `.agents/evaluations/` is retired; the evidence domain and its forms continue | N/A — no current Spec package |

@@ -60,7 +60,7 @@ invocation. The common procedure retains the selected role and user scope.
 - Read shared skills through `.claude/skills`, a view of the neutral owner.
   File presence alone does not prove native discovery or use.
 - Tracked permissions are the allow, ask and deny rules in
-  `.claude/settings.json`; their design record SPEC-0114 is in Git history.
+  `.claude/settings.json`.
   Deny is checked first and no allow can
   override it. A rule matches command text from its first character, so deny
   carries option-first forms (`kubectl * delete *`), positional push forms and
@@ -69,7 +69,7 @@ invocation. The common procedure retains the selected role and user scope.
   variants (local, environment stages, CI, Docker, Vault, key, backup and
   secret copies) instead
   of a `.env.*` wildcard, so the committed `.env.example` stays open to the
-  file tools (SPEC-0249); the shell keeps `* .env*` and `*/.env*` for every
+  file tools; the shell keeps `* .env*` and `*/.env*` for every
   `.env` path, and a variant name the list does not carry is residual.
   Read-only Git and GitHub commands, commit,
   push, tag, pull request creation, readiness, approval and merge, Release and
@@ -120,7 +120,7 @@ invocation. The common procedure retains the selected role and user scope.
   never blocked. A program that opens files itself stays outside it; see
   [approval and safety](../docs/00.workspace/04.quality/approval-and-safety.md).
   Run QA explicitly; edit, Stop, and compaction events do not run whole QA.
-  Observed on Claude Code 2.1.327 (2026-11-18, SPEC-0161 EVD-191):
+  Observed on Claude Code 2.1.327 (2026-11-18):
   - after a compaction, the session received the `SessionStart` hook's
     additional context;
   - the pre-tool adapter refused a structured `Write` outside the checkout
@@ -128,21 +128,20 @@ invocation. The common procedure retains the selected role and user scope.
   - the `Read(./secrets/**)` and `Bash(* secrets/*)` deny rules refused a read
     of a tracked non-secret file there, also in both;
   - an approved local read passed.
-  A `claude -p --resume` run on 2.1.327 (2026-11-18, SPEC-0161 EVD-192) ran
+  A `claude -p --resume` run on 2.1.327 (2026-11-18) ran
   the `SessionStart` hook for `resume` and received its additional context.
 - Tracked settings also register `.claude/hooks/session-capture.sh` on
   `SessionStart`, `Stop`, `PreCompact`, `SubagentStop` and `SessionEnd`. It
   forwards the payload to `scripts/session_capture.py hook`, which records one
   pointer row and returns; [context and memory](../.agents/governance/context-and-memory.md)
-  CTX-R022 owns what it keeps. Observed on Claude Code 2.1.327 (2026-11-18,
-  SPEC-0161 EVD-200): a `claude -p` run and its `--resume` delivered
+  CTX-R022 owns what it keeps. Observed on Claude Code 2.1.327 (2026-11-18): a `claude -p` run and its `--resume` delivered
   `SessionStart` (`startup`, `resume`), `Stop` and `SessionEnd`, and a scan
   then read the whole transcript as `complete`. The running session also
   picked up the changed settings and delivered `Stop` and `SubagentStop`, the
   latter with the sub-agent's own transcript path. `PreCompact` delivery stays
   unobserved.
 - Tracked settings also register `.claude/hooks/request-intake.sh` on
-  `UserPromptSubmit` (SPEC-0231). It forwards the payload to
+  `UserPromptSubmit`. It forwards the payload to
   `scripts/request_brief.py intake`, which keeps one receipt per session: a
   digest of the prompt, never its text, a generation, the workspace, its
   branch and a policy digest. Its `additionalContext` reaches the model, not
@@ -152,7 +151,6 @@ invocation. The common procedure retains the selected role and user scope.
   `BRIEF-WORKSPACE`) until then and sends the recorded brief through the
   user-only `systemMessage` on the first admitted change. Read-only calls are
   never gated, and shell writes are gated only where the guard detects them.
-  What the installed client actually showed is recorded in the SPEC-0231 Task.
 - Here the `read-only-evidence` permission class withholds the structured
   write tools while leaving `Bash` available for search. Its shell write
   prohibition and pre-edit observation are advisory, not a source-write
@@ -183,7 +181,7 @@ invocation. The common procedure retains the selected role and user scope.
   both is ignored in project settings (observed 2026-11-06). Each folder that
   has an `AGENTS.md` therefore has a sibling `CLAUDE.md` whose whole content is
   `@AGENTS.md`; Claude loads it, with the import, once Claude reads, writes or
-  edits a file in that folder (SPEC-0151; new 2.1.319 sessions observed the
+  edits a file in that folder (new 2.1.319 sessions observed the
   import after one Read and after one Write). The documentation says it
   reloads on demand after a compaction; that is not yet observed here.
   The repository quality check refuses a missing or altered import. The root
@@ -199,7 +197,7 @@ invocation. The common procedure retains the selected role and user scope.
   [context and memory](../.agents/governance/context-and-memory.md). Existing
   native memory files are neither deleted nor imported. A setting proves
   intent only; whether a session honors it is separate runtime evidence.
-- Reviewed and not adopted on 2026-10-27 (SPEC-0125, Git history): no project MCP server
+- Reviewed and not adopted on 2026-10-27 : no project MCP server
   is registered (no `.mcp.json` and no MCP key in tracked settings), no IDE
   shortcut, code-action or inline-edit configuration is tracked, and no
   model-generated test cases or hook-based automatic memory collection are
@@ -218,8 +216,7 @@ On `claude 2.1.283` (2026-09-27) an authorized session observed discovery of
 every role projection, `sonnet` resolving to `claude-sonnet-5`, withheld
 structured write tools for `read-only-evidence`, and delivery of the pre-edit
 hook. The client exposes no `Grep` or `Glob` tool, although projections declare
-both. The SPEC-0086 Task recorded that evidence; recover it with
-`git show bc8e8125:docs/98.archive/completed/03.specs/0086-provider-native-runtime-observation/tasks/tsk-0001-observe-provider-native-runtime.md`.
+both.
 Projections also carry `effort`, which the provider binding table owns per
 tier, with a role override where effort or model genuinely differs.
 Models stay aliases (`fable`, `opus`, `sonnet`, `haiku`), so each one follows
@@ -227,14 +224,10 @@ the newest generation of its family. Only supervisor and architect bind
 `fable`. A running session keeps the definitions it loaded at start, so verify
 a changed projection from a new session. Native macOS and Linux builds from
 2.1.117 removed `Grep` and `Glob`, moved search into Bash, and drop the unknown
-names silently. SPEC-0098 therefore gives every role's Claude scope `Bash`, and
+names silently. The repository therefore gives every role's Claude scope `Bash`, and
 `Grep` and `Glob` stay for the builds that still ship them. How the two read-only
 roles that held no shell confine it is owned by
-[SAFE-R018](../.agents/governance/approval-and-safety.md#execution-controls). The SPEC-0097 and SPEC-0098 Tasks recorded that evidence; recover
-them with
-`git show bc8e8125:docs/98.archive/completed/03.specs/0097-claude-model-and-effort-binding/tasks/tsk-0001-bind-claude-model-and-effort.md`
-and
-`git show 9a509be9:docs/98.archive/completed/03.specs/0098-claude-search-grant-and-retention/tasks/tsk-0001-grant-search-and-retain-packages.md`.
+[SAFE-R018](../.agents/governance/approval-and-safety.md#execution-controls).
 These are configuration intent; availability and resolution remain separate
 runtime evidence. The native `Task` tool remains a documented alias for `Agent`.
 See [subagent fields](https://code.claude.com/docs/en/sub-agents),

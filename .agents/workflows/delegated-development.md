@@ -110,7 +110,7 @@ roster or tool inventory.
    child, and never invents a child ID. A subscription session has no
    per-call dollar control; time, concurrency, retries and cancellation bound
    the work, and unreported usage is recorded as unmeasured. A surface without
-   native delegation runs its units in sequence (SPEC-0254).
+   native delegation runs its units in sequence.
 6. Require returning workers to report the
    [quality handoff fields](../../docs/00.workspace/04.quality/quality.md#handoff-evidence-contract).
    Review actual changes and commands; a worker's assertion alone is not

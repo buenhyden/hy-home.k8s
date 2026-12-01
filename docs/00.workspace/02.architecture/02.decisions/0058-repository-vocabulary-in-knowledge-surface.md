@@ -23,15 +23,14 @@ meaning of shared governance terms. Every other clause of ADR-0036 stays.
 ADR-0036 keeps its body; this decision amends it, as ADR-0057 amended
 ADR-0056.
 
-The current user accepted this decision on 2026-11-12. The acceptance is
-recorded in the SPEC-0163 Task. It accepts no SPEC-0163 criterion by itself.
+The current user accepted this decision on 2026-11-12. The acceptance is recorded in the owning Task. It accepts no criterion by
+itself.
 
 ## Context
 
-Requirements GOV-01, R45-08 and R147-09 of the external v14.7 execution
-package place the Repository Vocabulary at `.agents/knowledge/glossary.md`. On
-2026-11-12 the user ruled that current v14.7 requirements prevail over
-conflicting existing rules (SPEC-0161 Task, EVD-018). The pointer-only clause of
+The current requirements place the Repository Vocabulary at
+`.agents/knowledge/glossary.md`, and on 2026-11-12 the user ruled that they
+prevail over conflicting existing rules. The pointer-only clause of
 ADR-0036 conflicts with that path, and so do the context-and-memory policy, the
 wiki-curator role, the knowledge-map skill and the knowledge validator, which
 follow it. [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md)
@@ -52,13 +51,13 @@ is the governance view.
    twelve-word span copied from a named owner, counting Latin and Hangul words.
    The Stage 99 registry gives the glossary its own profile.
 4. **Decision makers and confirmation.** The current user decides acceptance;
-   compliance is confirmed by the knowledge validator and the SPEC-0163 Task.
+   compliance is confirmed by the knowledge validator and the owning Task.
 
 ## Explicit Non-goals
 
 - Editing ADR-0036's body or any other ADR-0036 clause.
 - Moving policy rules into the glossary or a second vocabulary file.
-- Machine-checking that every common term is present; the SPEC-0163 Task checks
+- Machine-checking that every common term is present; the owning Task checks
   it once against the adopted contract.
 
 ## Consequences
@@ -82,10 +81,10 @@ is the governance view.
 
 - **Requirements:** [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md).
-- **Change:** N/A — SPEC-0163 left the tree; Git history recovers it. Its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
+- **Change:** N/A — no current Spec package; its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
 
 ### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0036](0036-common-knowledge-and-prompt-surfaces.md) | Narrows only Decision 3's pointer-only knowledge clause for `.agents/knowledge/glossary.md`; every other clause stays | N/A — SPEC-0163 left the tree; Git history recovers it |
+| [ADR-0036](0036-common-knowledge-and-prompt-surfaces.md) | Narrows only Decision 3's pointer-only knowledge clause for `.agents/knowledge/glossary.md`; every other clause stays | N/A — no current Spec package |

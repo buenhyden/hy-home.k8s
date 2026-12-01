@@ -29,7 +29,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 
 #### Purpose
 
-이 저장소의 Kubernetes와 GitOps 작업에서 쓰는 로컬 용어의 의미를 정의한다. 공통 작업·거버넌스 어휘의 단일 소유자는 [Common Repository Vocabulary](../../../.agents/knowledge/glossary.md)다. 각 행의 소유자 링크가 구체적 구조와 운영 규칙을 맡는다.
+이 저장소의 Kubernetes와 GitOps 작업에서 쓰는 로컬 용어의 의미를 정의한다. 공통 작업·거버넌스 어휘의 단일 소유자는 [Common Repository Vocabulary](../../../.agents/knowledge/glossary.md)다. 각 행은 용어, 한국어 표기, 정의, 범위, 혼동할 용어와 소유자를 갖고, 소유자 링크가 구체적 구조와 운영 규칙을 맡는다. 공통 용어의 정의는 복사하지 않고 위 소유자에서 읽는다.
 
 #### Scope
 
@@ -43,10 +43,10 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 
 | Term ID | Term | Korean | Definition | Not to Confuse | Policy Owner | Contract Version |
 | --- | --- | --- | --- | --- | --- | --- |
-| TERM-K8S-CLUSTER | Cluster | 클러스터 | 이 저장소의 범위에서는 Linux 서버의 k3d `hyhome` 클러스터와 그 선언된 Kubernetes 자원 집합. | 다른 환경의 클러스터 또는 현재 live 상태 | [Local GitOps platform architecture](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md) | 1.0.0 |
+| TERM-K8S-CLUSTER | Cluster | 클러스터 | 이 저장소의 범위에서는 Linux 서버의 k3d `hyhome` 클러스터와 그 선언된 Kubernetes 자원 집합. | 다른 환경의 클러스터 또는 현재 live 상태 | [REQ-0004 and `gitops/` desired state](../../01.requirements/0004-current-local-gitops-platform.md) | 1.0.0 |
 | TERM-K8S-CONTEXT | Context | 쿠버네티스 컨텍스트 | 이 저장소의 로컬 클러스터를 대상으로 선택하는 kubeconfig의 연결·인증·namespace 조합. | 대화 세션의 문맥 또는 접근 승인 | [Bootstrap runbook](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md) | 1.0.0 |
-| TERM-K8S-NAMESPACE | Namespace | 네임스페이스 | 이 저장소가 선언한 클러스터 안에서 자원을 구분하는 Kubernetes 논리 범위. | 저장소 디렉터리 또는 보안 경계 전체 | [Local GitOps platform architecture](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md) | 1.0.0 |
-| TERM-K8S-APPLICATION | Application | 애플리케이션 | 이 저장소의 범위에서는 root, platform 또는 workload의 원하는 상태를 조정하는 Argo CD Application 자원. | 제품 기능 또는 실행 중인 Pod 하나 | [Local GitOps platform architecture](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md) | 1.0.0 |
+| TERM-K8S-NAMESPACE | Namespace | 네임스페이스 | 이 저장소가 선언한 클러스터 안에서 자원을 구분하는 Kubernetes 논리 범위. | 저장소 디렉터리 또는 보안 경계 전체 | [REQ-0004 and `gitops/` desired state](../../01.requirements/0004-current-local-gitops-platform.md) | 1.0.0 |
+| TERM-K8S-APPLICATION | Application | 애플리케이션 | 이 저장소의 범위에서는 root, platform 또는 workload의 원하는 상태를 조정하는 Argo CD Application 자원. | 제품 기능 또는 실행 중인 Pod 하나 | [REQ-0004 and `gitops/` desired state](../../01.requirements/0004-current-local-gitops-platform.md) | 1.0.0 |
 
 #### Local Extensions
 
@@ -60,7 +60,8 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 
 - [공통 용어집](../../../.agents/knowledge/glossary.md)
 - [용어집 profile과 양식 안내](../../99.templates/README.md)
-- [Local GitOps platform architecture](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md)
+- [Local GitOps platform requirements](../../01.requirements/0004-current-local-gitops-platform.md)
+- [`gitops/` desired state](../../../gitops/README.md)
 - [Bootstrap runbook](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md)
 
 ## 적용과 확인

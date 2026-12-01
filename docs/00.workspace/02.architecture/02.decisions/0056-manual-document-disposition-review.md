@@ -16,32 +16,23 @@ retained_form: "adr-accepted-retained-form"
 
 This accepted amendment adds manual review before disposing of a current
 governed document. It replaces only the no-record/no-proof disposition clause
-of [ADR-0053](./0053-unvalidated-archive.md) and the unconditional Git-recovery
-interpretation of [ADR-0055](./0055-governance-decision-current-state-amendment.md)
-Decision 1. Both decisions retain their original bodies and every other
-accepted clause, including the unvalidated archive and its README lint exception.
+of [ADR-0053](./0053-unvalidated-archive.md), including its unconditional
+Git-recovery interpretation. ADR-0053 keeps every other clause, including the
+unvalidated archive and its README lint exception.
 The same change adds a bounded local lifecycle exception for recording a new
 Spec/Plan pair as approved when its actual batch review and user approval are
 already evidenced.
 
-The request owner approved implementation of this policy-first plan on
-2026-11-10. That request authorized preparation of this candidate and its current
-document consumers. The request owner subsequently authorized the limited
-contract and validator change supporting that first-record approval exception.
-Those earlier requests did not record acceptance of this ADR or an individual
-document's disposition. The current user separately accepted ADR-0056 and all
-SPEC-0152 Task criteria on 2026-11-10 and requested local completion. The
-original approval references, review and acceptance remain in the completed
-Task at the exact source commit named by [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
+The request owner accepted this decision on 2026-11-10. The approval,
+review and acceptance are recorded in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
 This accepted decision does not by itself authorize a different disposition.
 
 ## Context
 
 ADR-0053 removed the former archive catalog, migration records and recurring
 archive validation. Its Decision permits deletion or an archive move without
-a record or proof, relying on Git history for recovery. ADR-0055 Decision 1
-carries that recovery boundary forward, and Decision 7 keeps the archive
-README formatted and linted.
+a record or proof, relying on Git for recovery. ADR-0053 also keeps the
+archive README formatted and linted.
 
 [REQ-0003-FR-0015 and REQ-0003-FR-0020](../../../01.requirements/0003-workspace-agent-governance-platform.md)
 require consumer succession and historical recovery. The existing document
@@ -76,7 +67,7 @@ execution and criterion acceptance.
    historical, audit and recovery consumers, preservation needs, holds and
    the valid authority for the intended action. Transfer required current
    meaning to its current owner. Zero current consumers alone is insufficient.
-3. **Git-only recovery evidence.** Before choosing Git-history-only
+3. **Git-only recovery evidence.** Before choosing Git-only
    disposition, identify the exact committed source as `commit:path`, verify
    that the source commit and blob are available through a reachable Git
    reference, restore that source into an authorized temporary location, and
@@ -136,19 +127,13 @@ their existing authority and evidence boundaries. This is a local adapter
 extension, not a new shared-contract edition or proof of another repository's
 adoption.
 
-The amendment is accepted on the current user's 2026-11-10 decision, after
-the completed Task recorded local implementation and validation. The
-SPEC-0152 package's separately authorized standard exit has exact recovery
-proof in REQ-0003 Archived Lineage. Any later individual disposition still
-requires its own applicable authority and evidence.
+Any individual disposition still requires its own applicable authority and
+evidence.
 
 ## Explicit Non-goals
 
-- Deleting or moving a document as part of the original WORK-001 policy
-  implementation, or restoring and reassessing the historical deleted corpus.
-  The user's later, separate completion request authorizes the standard exit
-  of only the completed SPEC-0152 package after its exact recovery proof in
-  REQ-0003 Archived Lineage; no other or historical document is disposed of.
+- Disposing of any document by this decision itself, or restoring and
+  reassessing the historical deleted corpus.
 - Rewriting accepted ADRs, completed Task evidence, published research, or
   historical numbering.
 - Adding a retention catalog, frozen-body store, tombstone, migration ledger,
@@ -181,9 +166,9 @@ requires its own applicable authority and evidence.
 - **Restore the full archive validation system:** deferred; the user selected
   policy and manual procedure first, and recurring archive sweeps would
   restore the cost deliberately removed by ADR-0053.
-- **Supersede ADR-0053 and ADR-0055 as whole documents:** rejected; their
-  remaining decisions still apply. The scoped-amendment pattern preserves
-  those records and identifies the changed clauses without rewriting history.
+- **Supersede ADR-0053 as a whole document:** rejected; its remaining
+  decisions still apply. A scoped amendment identifies the changed clauses
+  without replacing the record.
 - **Require a draft Git version even after actual batch approval:** rejected
   for the narrowly authorized case because it requires an intermediate
   version solely to represent an already observed decision.
@@ -195,8 +180,8 @@ requires its own applicable authority and evidence.
 
 - **Requirements:** [REQ-0003-FR-0012, REQ-0003-FR-0015, REQ-0003-FR-0020 and REQ-0003-FR-0027](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md).
-- **Change and acceptance:** N/A — SPEC-0152 left the tree; Git history recovers it.
-  The current user's 2026-11-10 acceptance of `VAL-DISP-001`, `VAL-DISP-002`
+- **Change and acceptance:** N/A — no current Spec package.
+  The 2026-11-10 acceptance of `VAL-DISP-001`, `VAL-DISP-002`
   and `VAL-DISP-003` and the exact source are summarized in
   [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
 - **Policy and procedure:** [document lifecycle](../../03.process/document-lifecycle.md)
@@ -211,6 +196,5 @@ requires its own applicable authority and evidence.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0053](./0053-unvalidated-archive.md) | Replaces only the permission to dispose of a document without a record or proof; preserves archive exclusion and the existing disposition routes | N/A — SPEC-0152 left the tree; Git history recovers it |
-| [ADR-0055](./0055-governance-decision-current-state-amendment.md) | Qualifies Decision 1's Git-only recovery with manual pre-disposition review; preserves Decision 7's README lint exception and all other clauses | N/A — SPEC-0152 left the tree; Git history recovers it |
-| [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md) | Adds the bounded local first-record Spec/Plan approval exception at the existing policy, Registry and lifecycle reader owners | N/A — SPEC-0152 left the tree; Git history recovers it |
+| [ADR-0053](./0053-unvalidated-archive.md) | Replaces only the permission to dispose of a document without a record or proof and its unconditional Git-only recovery; preserves archive exclusion and the existing disposition routes | N/A — no current Spec package |
+| [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md) | Adds the bounded local first-record Spec/Plan approval exception at the existing policy, Registry and lifecycle reader owners | N/A — no current Spec package |

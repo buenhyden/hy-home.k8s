@@ -148,10 +148,9 @@ root 동기화로 우회하지 않는다.
 서로 별도 결과다. 통제된 두 경로 probe는 host 경로 run `p07host2`에서
 통과했다. 제품 정책을 적용한 `apps`에서 내부 허용과 소유 host 거절을,
 정책이 없는 namespace에서 `192.168.0.13`·`192.168.0.14` 거절을 각각
-확인했다(SPEC-0229 EVD-088·EVD-089). 선택 가능한 Application에는 pod가
+확인했다. 선택 가능한 Application에는 pod가
 없으므로 제품 workload readiness는 아직 미관측이다. 관측 원문은
-[선택형 환경 Task](../../03.specs/0229-selective-environment/01.tasks/tsk-0001-selective-environment.md)에
-원래대로 남아 있다.
+해당 선택형 환경 Task에 남아 있다.
 
 현재 root Application의 source 개요는 아래와 같다. 이 표의 `main`은
 움직이는 Git revision이며 pin이 아니다. 실제 검증에는 checkout HEAD를
@@ -216,7 +215,7 @@ Docker `size=32M` 실패는 그 경로의 현재 실패로 유지한다.
 
 | Promoted owner | Audience outcome | Operating surface |
 | --- | --- | --- |
-| [SPEC-0223 Task](../../03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md) | 선택형 검증 환경의 실제 LAN 거절 관측이 host 경로로 닫혔다. | 현재 checkout의 선택형 k3d 검증 |
+| N/A — no promoted owner | 선택형 검증 환경의 실제 LAN 거절 관측이 host 경로로 닫혔다. | 현재 checkout의 선택형 k3d 검증 |
 
 ## 적용과 확인
 
@@ -239,7 +238,6 @@ Docker `size=32M` 실패는 그 경로의 현재 실패로 유지한다.
 | Relation | Target |
 | --- | --- |
 | operates | [현재 로컬 GitOps 플랫폼](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md) |
-| cites | [기존 잔여 Task](../../03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md) |
 
 ### 외부 근거
 

@@ -73,7 +73,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 - [ ] bootstrap 필수 CLI(`k3d`, `kubectl`, `helm`, `docker`, `curl`, `jq`, `openssl`, `rg`) 설치; `argocd` CLI는 운영 확인용
 - [ ] `fs.inotify.max_user_instances` 512 이상 (bootstrap이 미달 시 중단)
 - [ ] 외부 서비스 런타임은 별도 워크스페이스(repo)에서 기동됨 (`openbao`, `openbao-agent`, `mng-valkey`). Cluster는 management Valkey의 host `192.168.0.13:26379`에 닿는다(bootstrap이 이 도달성을 필수로 검사한다). 외부 `mng-pg`와 `dev-pg`의 기본 host publish는 각각 `127.0.0.1:25432`와 `127.0.0.1:25433`이고, `dev-valkey`는 Docker `dev_data_net` 안에서만 `6379`를 expose한다. 이 셋은 현재 K8s endpoint가 아니다. 과거 `postgres-ha`/`pg-router`와 Valkey cluster 절차는 현행 bootstrap 대상이 아니다
-- [ ] k3d network `k3d-hyhome`은 `infrastructure/k3d/k3d-cluster.yaml`의 `subnet` `10.250.0.0/24`로 고정된다(SPEC-0248). 재구축이면 이전 cluster의 container·network·volume이 남아 있지 않고, 재사용이면 그 network의 subnet이 고정값과 같다(4단계의 재구축 사전 점검)
+- [ ] k3d network `k3d-hyhome`은 `infrastructure/k3d/k3d-cluster.yaml`의 `subnet` `10.250.0.0/24`로 고정된다. 재구축이면 이전 cluster의 container·network·volume이 남아 있지 않고, 재사용이면 그 network의 subnet이 고정값과 같다(4단계의 재구축 사전 점검)
 - [ ] k8s router 주소 `192.168.0.14`가 host에 할당되어 있고, 외부 Traefik이 모든 주소의 80/443을 점유하지 않음 (ADR-0043)
 - [ ] (선택) `mng-pg` `127.0.0.1:25432`, `dev-pg` `127.0.0.1:25433`는 각 서비스 owner가 점검한다(bootstrap은 경고만 낸다). 이 localhost 결과를 K8s DB 접속으로 해석하지 않는다
 - [ ] k3d API가 `192.168.0.13:6550`에 bind되고 인증서 SAN에 그 주소가 있음(`infrastructure/k3d/k3d-cluster.yaml`). 이전 설정(`0.0.0.0`)으로 만든 cluster는 재생성한다. OpenBao Kubernetes auth `kubernetes_host`도 `https://192.168.0.13:6550`
@@ -178,7 +178,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    Deployment가 istiod보다 먼저 떠서 `istio-proxy` 없이 돌 수 있다. 그러면
    STRICT mTLS가 그 요청을 거부해 Traefik 경유 요청이 502가 된다. bootstrap은
    마지막에 istiod가 available이 되기를 기다린 뒤 sidecar가 없는 Deployment를
-   다시 시작한다(SPEC-0251). 주입 webhook `istio-sidecar-injector`가 생길
+   다시 시작한다. 주입 webhook `istio-sidecar-injector`가 생길
    때까지도 기다린다. Deployment가 아닌 소유자(예: Argo Rollout)는 경고만
    낸다. 시한을 넘기면 경고만 내므로, 그때는 아래로 확인하고 해당 workload를
    다시 시작한다.
@@ -341,11 +341,11 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 
 ##### Lifecycle Traceability
 
-완료된 SPEC-0008은 초기 구현 증적이며, 현재 플랫폼 구조는 위 AD-0007이 소유한다.
+현재 플랫폼 구조는 위 AD-0007이 소유한다.
 
 | Promoted owner | Trigger or control | Evidence or recovery owner |
 | --- | --- | --- |
-| N/A — SPEC-0008 is historical promotion evidence that Git history recovers | A new or rebuilt local cluster needs the current ArgoCD, ESO/OpenBao, TLS, and external-service contracts established and checked. | Platform operator captures bootstrap, ArgoCD/ESO, endpoint, and connectivity evidence and owns bounded ArgoCD rollback or configuration recovery. |
+| N/A — no promoting owner document; AD-0007 owns the current structure | A new or rebuilt local cluster needs the current ArgoCD, ESO/OpenBao, TLS, and external-service contracts established and checked. | Platform operator captures bootstrap, ArgoCD/ESO, endpoint, and connectivity evidence and owns bounded ArgoCD rollback or configuration recovery. |
 
 #### Escalation
 
@@ -384,7 +384,7 @@ Application의 리비전·Sync·Health 및 해당 Expected Results를 다시 확
 
 k3d network 범위 `10.250.0.0/24`는 hy-home.docker의 network 구획
 `10.250.0.0/16` 안에 있으며, hy-home.docker AD-0026과 GDE-0077이 그 범위를
-k3d용으로 예약한다(SPEC-0248, buenhyden/hy-home.docker#1389). MetalLB pool
+k3d용으로 예약한다. MetalLB pool
 (`infrastructure/ipaddresspool.yaml`, 현재 `10.250.0.240`–`10.250.0.250`)이나
 Traefik LoadBalancer 주소(현재 `10.250.0.240`)를 바꾸는 변경은 같은 delivery
 안에서 hy-home.docker AD-0026의 `k3d-hyhome` 행 갱신을 요청한다. subnet 자체를

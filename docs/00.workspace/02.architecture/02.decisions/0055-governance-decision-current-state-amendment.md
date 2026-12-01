@@ -24,8 +24,9 @@ It replaces only the clauses named below.
 [ADR-0047](./0047-agent-contract-and-resource-ownership.md),
 [ADR-0048](./0048-local-qa-and-semver-release-ownership.md) and
 [ADR-0053](./0053-unvalidated-archive.md) stay accepted for every other
-clause, and their bodies stay as dated decision history. This decision changes
-no validator, registry or governance file.
+clause. Its still-valid clauses now live in those seven owner ADRs, which each
+read correctly without this record. This decision changes no validator,
+registry or governance file.
 
 ## Context
 
@@ -49,7 +50,7 @@ sources are:
   `schema_version` 10 with the `lifecycle_domains` key.
 - [`.agents/evaluations/`](../../../../.agents/evaluations/README.md): holds
   `harnesses/`, `templates/`, `README.md` and `results.md`; root `evals/` and
-  its runner were retired under SPEC-0107.
+  its runner were retired.
 - [`CHANGELOG.md`](../../../../CHANGELOG.md) and
   [`scripts/release.py`](../../../../scripts/release.py): the committed release
   owner under ADR-0048.
@@ -71,7 +72,7 @@ clause with the source named in Context.
    Archive checks for safe-path, integrity and source recovery, its named
    Archive regressions for validator changes and its "Archive boundary" label
    for REQ-0003-FR-0027 are replaced by
-   ADR-0053: the archive is unvalidated and Git history alone recovers a
+   ADR-0053: the archive is unvalidated and Git alone recovers a
    document.
 2. **Superseded ADR retention.** ADR-0030's "superseded ADRs remain in Stage 02
    and link reciprocally" with `superseded_by`, and ADR-0031's "accepted and
@@ -115,7 +116,7 @@ clause with the source named in Context.
 - **Positive**: every accepted governance decision reads true against the
   repository, and the dated clarifications in the amended ADRs point to one
   approving record.
-- **Negative**: a reader must combine each amended ADR with this record.
+- **Negative**: none; each owner ADR states the current clauses itself.
 - **Operational**: none; the replaced clauses already had no implementing
   check.
 
@@ -130,8 +131,7 @@ clause with the source named in Context.
 ## Traceability
 
 The amendment applies only to the clauses named in the Decision. The amended
-ADRs keep their original bodies, and their 2026-11-05 clarifications refer to
-this record.
+ADRs state the current clauses in their own text.
 
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md)
   FR-0012, FR-0013, FR-0015, FR-0020, FR-0023, FR-0024, FR-0027, FR-0029 and

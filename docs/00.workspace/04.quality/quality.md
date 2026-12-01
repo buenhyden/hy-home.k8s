@@ -230,8 +230,8 @@ For a one-use, legacy or deprecated check, first transfer any ongoing
 protection to its durable owner, including lifecycle, link and content
 integrity apart from historical cutover completion proof.
 Then remove the old caller and registration, remove its dedicated helper,
-fixture and test when no consumer remains, and preserve necessary past results
-in the existing Task or Git history. Do not add a new Spec or
+fixture and test when no consumer remains, and keep necessary past results
+in the existing Task; Git preserves deleted bytes. Do not add a new Spec or
 progress ledger solely to retire old QA; the work residue ledger is not one. Ordinary document changes select
 profile, relationship, link and state checks; executable behavior changes get
 focused negative and boundary regressions. A one-time Spec or Task migration

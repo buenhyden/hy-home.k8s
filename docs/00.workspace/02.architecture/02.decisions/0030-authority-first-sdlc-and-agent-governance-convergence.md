@@ -26,8 +26,7 @@ The decision keeps the approved four-digit identity and lowercase Incident
 grammar, work-unit co-location, transition fail-closed behavior, and explicit
 Git recovery. It replaces conflicting document-family, Archive-census,
 provider-cardinality, script-census, and mutable-SHA designs in its accepted
-predecessors. Its implementing Spec 0054
-left the tree (N/A; Git history recovers it).
+predecessors.
 
 ## Context
 
@@ -75,17 +74,14 @@ For each concern, implementation proceeds in this order:
 4. remove duplicate prose, gate logic, fixtures, and mutable digest pins
    touched by the work package;
 5. prove consumer-zero and Git recovery before deleting the old owner;
-6. close the complete ownership graph in WP-010 and the repository fixed point
-   in WP-014.
-
-WP-001 and WP-002 remain completed historical evidence, but their conflicting
-terminal assumptions do not constrain this decision. WP-004 establishes the
-document foundation before blocked WP-003 resumes agent-governance cutover.
+6. close the complete ownership graph before declaring the repository
+   converged.
 
 ### Terminal document topology and ownership
 
-- Stage 00 contains human governance only: `sdlc.md`, `policies/`, `roles/`,
-  `providers/{claude,codex}.md`, and skill governance under `skills/`.
+- Stage 00 contains human workspace governance only. Common agent policy,
+  roles and skills live under `.agents/governance/`, `.agents/roles/` and
+  `.agents/skills/`.
 - Stage 01 contains one flat `####-<slug>.md` Requirement Package per durable,
   solution-independent requirement set. It replaces separate PRD, SRS, and
   human Interface Requirement documents.
@@ -103,8 +99,9 @@ document foundation before blocked WP-003 resumes agent-governance cutover.
 - Stage 90 contains only Research, Audit, and Data packages, with learning
   material routed to a Stage 05 Guide or Research. References cannot override
   active policy.
-- Stage 98 is a minimal Git-backed lookup layer containing only README,
-  Migration, and necessary Tombstone records.
+- Stage 98 is the unvalidated archive: it keeps its README and disposition
+  structure, and Git alone recovers a document that left a stage
+  ([ADR-0053](./0053-unvalidated-archive.md)).
 - Stage 99 is the sole document-contract machine authority through
   `registry.json` and its two schemas; its templates are copyable projections,
   not parallel rule owners.
@@ -124,18 +121,19 @@ REQ-0001-NFR-0001
 REQ-0001-IF-0001
 ```
 
-Task identity is `TSK-<SPEC-NUMBER>-<TASK-SEQUENCE>`, such as
-`SPEC-0054-TSK-0001`. IDs are never reused. Cross-document traceability uses full
+Task identity is `SPEC-<number>-TSK-<sequence>`. IDs are never reused, and gaps in a number
+space are kept rather than closed by renumbering. Cross-document traceability uses full
 IDs. Path numbers, parent package numbers, frontmatter IDs, and internal
 member IDs must agree.
 
 Lifecycle is profile-specific. Requirement/AD, ADR, Spec/Plan, Task,
 governance/operations, Incident/Postmortem, Research/Audit/Data,
-Migration/Tombstone, and Template/Profile each use the transition domain in
-Spec 0054. The document registry maps statuses to internal mutable/current/
+and Template/Profile each use their own transition domain
+in the document registry. The document registry maps statuses to internal mutable/current/
 terminal validation classes; documents do not repeat that class. Router
-READMEs have no artifact identity or lifecycle. Replacement uses reciprocal
-`supersedes` and `superseded_by` relations where the profile permits it.
+READMEs have no artifact identity or lifecycle. Replacement is recorded by `supersedes`
+where the profile permits it; the registry has no `superseded` state, and the
+replaced ADR is summarized in the owning AD's Archived Lineage table.
 
 Dates remain in frontmatter or evidence metadata. The only path partition
 exception is `incidents/<year>/inc-####-<slug>/` with fixed `incident.md` and
@@ -156,11 +154,11 @@ Tests remain with their responsible production module.
 
 ### AI-agent governance boundary
 
-Stage 00 owns human policy and responsibilities. `.agents/registry.json`,
-validated by `.agents/contracts/agent-registry.schema.json`, is the sole
-machine owner for role IDs, permission classes, handoff edges, and skill
-references. `.agents/agents/` and `.agents/skills/` are provider-neutral
-executable surfaces. Stage 00 `skills/` owns skill lifecycle policy, not skill
+`.agents/governance/` owns human policy and responsibilities.
+`.agents/roles/registry.json`, validated by `.agents/roles/registry.schema.json`,
+is the sole machine owner for role IDs, permission classes, handoff edges, and
+skill references. `.agents/roles/` and `.agents/skills/` are provider-neutral
+executable surfaces; governance owns skill lifecycle policy, not skill
 bodies.
 
 `.claude/` and `.codex/` are the only supported provider-native projections.
@@ -174,7 +172,7 @@ Permanent static validation has three responsibilities: agent registry/schema,
 provider projection/config, and semantic/permission integrity. No validator
 hard-codes role or adapter cardinality. Point-in-time model/provider evidence
 belongs to Stage 90 Data; execution progress and closure evidence belongs to a
-Spec Task or Git history. Repository-static presence never proves runtime
+Spec Task or Git. Repository-static presence never proves runtime
 discovery, authentication, hosted execution, or live effectiveness.
 
 Tracked provider configuration is secret-free. Agent tooling does not collect
@@ -187,11 +185,11 @@ commit identity where that supply-chain identity is the security contract.
 
 ### Scripts, fixtures, gates, and byte identity
 
-Scripts converge under responsibility directories `docs/`, `setup/`, `qa/`,
-`validation/{documents,agents,archive,repository}`, and `lib/`. Validator tests
-and fixtures are co-located under `validation/tests/`; application and
-infrastructure tests may remain top-level. Modules normally contain 200–400
-lines and require a reviewed exception above 800 lines.
+`scripts/` stays flat with `scripts/validation/` for the registry-owned
+validation graph. Independent validator tests and fixtures live under top-level
+`tests/` and `tests/fixtures/`; application and infrastructure tests stay
+there too. Module review follows semantic responsibility and risk, with no
+mandatory size exception.
 
 Compatibility entrypoints are temporary thin wrappers. Production validators
 do not embed `--self-test`; the aggregate invokes canonical validators without
@@ -211,27 +209,18 @@ use semantic validation rather than byte pins.
 
 ### Archive and migration boundary
 
-Git history is the default full-content archive. A Migration records a bounded
-large path or authority mapping. A Tombstone records only a deleted stable path
-that needs durable replacement, reason, and recovery lookup. Routine moves and
-merges do not create redundant full-body copies or one Tombstone per source
-when a Migration and Git recovery are sufficient.
+Git is the default full-content archive. Stage 98 is unvalidated
+([ADR-0053](./0053-unvalidated-archive.md)): no archive validator, Migration,
+Tombstone or recovery identity exists, and a document that left its stage is
+recovered from Git. Routine moves and merges create no redundant full-body
+copies. Secret-bearing history is excluded from ordinary preservation and
+follows incident handling, credential rotation, and approved secret-removal
+procedure.
 
-Deletion requires more than a textual commit field. The recovery identity is a
-full Git object ID that resolves to a commit reachable from a named durable
-current or protected ref; `legacy_path` must resolve to a regular blob at that
-commit. Validators use bounded object reads, strict UTF-8 for claimed text, and
-an exact digest when sealed-byte identity is declared. Missing, unreachable,
-wrong-type, wrong-path, oversized, undecodable, or digest-drifting recovery
-evidence fails closed. Secret-bearing history is excluded from ordinary
-preservation and follows incident handling, credential rotation, and approved
-secret-removal procedure.
-
-Superseded ADRs remain in Stage 02 and link reciprocally to successors. Active
-documents link to the Archive README or a relevant Migration, not individual
-Tombstones. Protected historical bytes are not rewritten to satisfy current
-rules, and transition deletion remains atomic with consumer-zero and recovery
-proof.
+A superseded or withdrawn ADR is summarized in the owning AD's Archived Lineage
+table and deleted in the same change; the successor names it in `supersedes`
+and Traceability. Active documents link a current owner, not an archived file.
+Deletion remains atomic with consumer-zero proof.
 
 ## Explicit Non-goals
 
@@ -257,8 +246,7 @@ proof.
   common-policy copies.
 - Ordinary current-document edits no longer require mutable SHA or corpus-count
   rebaselines.
-- Git history and minimal recovery records replace tracked full-body snapshot
-  duplication.
+- Git replaces tracked full-body snapshot duplication.
 
 ### Costs and trade-offs
 
@@ -268,17 +256,10 @@ proof.
   script changes require multiple independently green commits rather than one
   mechanical rename.
 - Removing Gemini/Antigravity reduces current provider breadth deliberately.
-- A strict 800-line exception boundary requires decomposing several existing
-  validators before transition helpers can be retired.
 
 ### Operational implications
 
-- WP-004 must reconcile AD-0011 and the prior PRD-0008 program-decision
-  projection so ADR-0030 is not a second current terminal owner.
-- WP-007/WP-008 must explicitly disposition the pre-existing staged RIA change
-  from the main checkout instead of discarding or silently importing it.
-- Each deletion is recoverable by its own logical commit and applicable
-  Migration/Tombstone evidence.
+- Each deletion is recoverable by its own logical commit.
 - Push, merge, release publication, and worktree cleanup remain explicit human
   handoff actions.
 
@@ -292,9 +273,8 @@ transitions.
 
 ### Perform one repository-wide mechanical rewrite
 
-Rejected because partial states would be unreviewable, recovery evidence would
-lag deletions, and the existing staged RIA candidate could be lost or mixed
-without a disposition decision.
+Rejected because partial states would be unreviewable and recovery evidence
+would lag deletions.
 
 ### Keep four provider surfaces but mark Gemini/Antigravity dormant
 
@@ -314,61 +294,14 @@ have different lifecycle and review responsibilities even when co-located.
 
 ## Traceability
 
-**Current-state clarification (2026-11-05).** The Decision's Stage 98 "minimal
-Git-backed lookup layer" clause and its recovery-identity rules are no longer
-current; ADR-0053 and the current `docs/98.archive/` README govern. The clause
-"superseded ADRs remain in Stage 02 and link reciprocally" and the
-`superseded_by` field are likewise no longer current, and MIG-0002 also left the
-tree. The registry has no `superseded` state; replacement is recorded by
-`supersedes` and the AD Archived Lineage table, which corrects the statement
-below that the registry does not yet admit it. The operator-approved
-[ADR-0055](./0055-governance-decision-current-state-amendment.md) (clauses 1-2) replaces these clauses.
-
-**Current-state clarification (2026-11-03).** Under
-[ADR-0053](./0053-unvalidated-archive.md) the archive is unvalidated: no archive validators, frozen-generation exemptions, migration proofs, tombstones or archive index exist, and the Retention Catalog and Envelope no longer apply.
-Superseded ADRs are summarized in the Archived Lineage table of
-[AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage)
-and deleted; Git history recovers them. The Spec packages named here left the
-tree and are recovered the same way.
-
-**Current-state clarification (2026-10-27).** A census of
-`docs/01.requirements`, `docs/02.architecture`, `docs/03.specs` and
-`docs/05.operations` confirmed that the one-time four-digit numbering
-generation is complete. MIG-0002 converted the Stage 01 and Stage 03
-three-digit paths to four-digit stable IDs; Stage 02 and Stage 05 were
-four-digit from creation, and the architecture descriptions only dropped
-their `ad-` prefix. Every number space began at 0001, except the
-descriptions, which continue the earlier architecture-requirements numbering
-from 0004. Current gaps and later starting numbers come from Archive
-dispositions, Git-only removals and two never-allocated Spec numbers (0069 and
-0092), so the numbering is kept: IDs are not reused, and gaps are not closed
-by renumbering.
-
-**Current-state clarification (2026-09-14).** Later accepted decisions amend
-parts of this topology without superseding the whole record. ADR-0031 amends the
-validation layout clauses; ADR-0032, since superseded by ADR-0038, replaced the deletion disposition for
-terminal documents with retention; ADR-0033 governs the router envelope; and
-ADR-0034, ADR-0035 and ADR-0036 successively moved agent governance, so the
-current owners are `.agents/governance/` and `.agents/roles/registry.json`, not
-`docs/00.agent-governance/`, `.agents/registry.json` or `.agents/agents/`. The
-clause that would regroup `scripts/` into `docs/`, `setup/`, `qa/`,
-`validation/{documents,agents,archive,repository}` and `lib/` was not executed:
-`scripts/` stays flat with `scripts/validation/`.
-
-Accepted [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md)
-amends exactly two validation-layout clauses in this decision: independent
-validator tests and fixtures remain under top-level `tests/` and
-`tests/fixtures/` rather than `validation/tests/`, and module review follows
-semantic responsibility and risk rather than a mandatory exception above 800
-lines. This is a scoped amendment, not lifecycle supersession; every other
-ADR-0030 clause and its `accepted` status remain authoritative.
-
-The current registry does not yet admit the terminal `superseded` lifecycle and
-reciprocal frontmatter fields. This design-authority commit records the direct
-successor relations here and in the decision index without mutating closed
-predecessor evidence. WP-004 activates document-lifecycle representation and
-its document predecessors atomically; WP-003 does the same for ADR-0019 after
-the Stage 99 foundation is active.
+Later accepted decisions amend parts of this topology without superseding the
+whole record. [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md)
+amends exactly two validation-layout clauses (tests and fixtures stay under
+top-level `tests/`, and module review follows responsibility and risk rather
+than a mandatory above-800-line exception); every other ADR-0030 clause and its
+`accepted` status remain authoritative. [ADR-0033](./0033-common-document-contract-v9.md)
+governs the router envelope, and the agent-governance owners are
+`.agents/governance/` and `.agents/roles/registry.json`.
 
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) — REQ-0003-FR-0001, REQ-0003-FR-0010, REQ-0003-FR-0012, REQ-0003-FR-0013, REQ-0003-FR-0014, REQ-0003-FR-0015, REQ-0003-FR-0020, REQ-0003-FR-0023
 
@@ -376,11 +309,11 @@ the Stage 99 foundation is active.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| ADR-0013 | This decision replaces its provider-specific shared surfaces and custom-hook model while preserving its historical decision body and stable identity. | N/A — SPEC-0054 left the tree; Git history recovers it |
-| ADR-0015 | Partially supersedes its fixed metadata baseline and old profile inventory; preserves the declarative document registry as sole document machine authority. | N/A — SPEC-0054 left the tree; Git history recovers it |
-| ADR-0018 | Supersedes mandatory full-body, one-record-per-source, and no-Tombstone clauses; preserves explicit recovery and non-authoritative history. | N/A — SPEC-0054 left the tree; Git history recovers it |
-| ADR-0019 | Supersedes four-provider, Gemini/Antigravity, fixed 12/48, and harness-machine-owner clauses; preserves provider-native deltas, evidence classes, bounded execution, and least privilege. | N/A — SPEC-0054 left the tree; Git history recovers it |
-| ADR-0023 | Partially supersedes `tasks.md`, old agent-contract, and ArchiveEnvelope clauses; preserves Stage 03 co-location, retired Stage 04, stable Stage 05, no Release, and consumer-first migration. | N/A — SPEC-0054 left the tree; Git history recovers it |
-| ADR-0024 | Supersedes its terminal form split, prefixed AD path, mandatory child forms, exact Archive/census/SHA design, and fixed script inventory; preserves AD/ADR meaning, stable identity integrity, native interface contracts, consumer-zero, provenance, and recovery intent. | N/A — SPEC-0054 left the tree; Git history recovers it |
-| ADR-0025 | Partially supersedes only its old family table; preserves four-digit identity, lowercase Incident package, atomic migration, and immutable historical paths. | N/A — SPEC-0054 left the tree; Git history recovers it |
-| [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md) | Scoped amendment only: top-level independent tests/fixtures and responsibility/risk-based module review replace the two validation-layout clauses named above; ADR-0030 remains accepted. | N/A — SPEC-0066 left the tree; Git history recovers it |
+| ADR-0013 | This decision replaces its provider-specific shared surfaces and custom-hook model while preserving its historical decision body and stable identity. | N/A — no current Spec package |
+| ADR-0015 | Partially supersedes its fixed metadata baseline and old profile inventory; preserves the declarative document registry as sole document machine authority. | N/A — no current Spec package |
+| ADR-0018 | Supersedes mandatory full-body, one-record-per-source, and no-Tombstone clauses; preserves explicit recovery and non-authoritative history. | N/A — no current Spec package |
+| ADR-0019 | Supersedes four-provider, Gemini/Antigravity, fixed 12/48, and harness-machine-owner clauses; preserves provider-native deltas, evidence classes, bounded execution, and least privilege. | N/A — no current Spec package |
+| ADR-0023 | Partially supersedes `tasks.md`, old agent-contract, and ArchiveEnvelope clauses; preserves Stage 03 co-location, retired Stage 04, stable Stage 05, no Release, and consumer-first migration. | N/A — no current Spec package |
+| ADR-0024 | Supersedes its terminal form split, prefixed AD path, mandatory child forms, exact Archive/census/SHA design, and fixed script inventory; preserves AD/ADR meaning, stable identity integrity, native interface contracts, consumer-zero, provenance, and recovery intent. | N/A — no current Spec package |
+| ADR-0025 | Partially supersedes only its old family table; preserves four-digit identity, lowercase Incident package, atomic migration, and immutable historical paths. | N/A — no current Spec package |
+| [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md) | Scoped amendment only: top-level independent tests/fixtures and responsibility/risk-based module review replace the two validation-layout clauses named above; ADR-0030 remains accepted. | N/A — no current Spec package |

@@ -147,7 +147,7 @@ checkout 밖의 계정 소유 환경에서 lock 설치가 성공하고, 기록�
 
 | Promoted owner | Audience outcome | Operating surface |
 | --- | --- | --- |
-| [SPEC-0223 Task](../../03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md) | 현재 P03 요청에 따라 개발자와 검증 담당자가 동일 lock과 실제 interpreter identity로 로컬 검증 환경을 준비한다. 원래 Spec·Plan의 승인 범위와 이번 요청의 실행 권한은 Task에서 구분한다. | 이 checkout의 로컬 Python 검증 환경과 Git hook 연결 전 준비 |
+| N/A — no promoted owner | 현재 P03 요청에 따라 개발자와 검증 담당자가 동일 lock과 실제 interpreter identity로 로컬 검증 환경을 준비한다. 원래 Spec·Plan의 승인 범위와 이번 요청의 실행 권한은 Task에서 구분한다. | 이 checkout의 로컬 Python 검증 환경과 Git hook 연결 전 준비 |
 
 ## 적용과 확인
 

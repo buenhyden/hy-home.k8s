@@ -45,12 +45,10 @@ Slack 알림은 두 경로로 나뉜다. ArgoCD Notifications(`argocd` namespace
 `on-health-degraded`, `on-sync-failed`, `on-deployed`를 `slack:hy-home-alerts`로
 보내고, Rollouts 완료·중단 이벤트(`on-rollout-completed`, `on-rollout-aborted`)는
 Argo Rollouts controller의 자체 notification engine이 같은 채널로 보낸다
-(ADR-0054 clause 2, SPEC-0141). 두 경로의 token은 모두 OpenBao
+(ADR-0012). 두 경로의 token은 모두 OpenBao
 `platform/notifications`의 `slack_token` property에서 오며, 각자의 ExternalSecret이
 자기 namespace에 Secret을 만든다. 플랫폼은 Rollout 승격 방식을 강제하지 않는다
-(REQ-0001-IF-0002, ADR-0054). 참조 Rollout은 `gitops/workloads/adminer`다.
-
-관련 문서: **Rollouts notification delivery**: SPEC-0141 (left the tree; Git history recovers it); **Earlier Specs**: SPEC-0004 and SPEC-0005 (left the tree; Git history recovers them)
+(REQ-0001-IF-0002, ADR-0011). 참조 Rollout은 `gitops/workloads/adminer`다.
 
 #### Preflight
 
@@ -59,7 +57,7 @@ Argo Rollouts controller의 자체 notification engine이 같은 채널로 보�
 대상 클러스터를 확인한 운영자가 진단한다. ESO 재동기화, 컨트롤러 재시작,
 Rollout의 수동 진행과 복구는 Escalation의 승인 범위에서만 수행한다.
 
-관련 문서: **Operations**: [`../policies/0004-rollouts-notifications-headlamp-policy.md`](../02.policies/0004-rollouts-notifications-headlamp-policy.md); **ADR-0014**: [`../../02.architecture/decisions/0014-current-local-gitops-platform-contract.md`](../../02.architecture/02.decisions/0014-current-local-gitops-platform-contract.md); **ADR-0011**: [`../../02.architecture/decisions/0011-argo-rollouts-progressive-delivery.md`](../../02.architecture/02.decisions/0011-argo-rollouts-progressive-delivery.md); **ADR-0012**: [`../../02.architecture/decisions/0012-argo-notifications-slack.md`](../../02.architecture/02.decisions/0012-argo-notifications-slack.md); **ADR-0054**: [`../../02.architecture/decisions/0054-platform-decision-current-state-amendment.md`](../../02.architecture/02.decisions/0054-platform-decision-current-state-amendment.md)
+관련 문서: **Operations**: [`../policies/0004-rollouts-notifications-headlamp-policy.md`](../02.policies/0004-rollouts-notifications-headlamp-policy.md); **ADR-0014**: [`../../02.architecture/decisions/0014-current-local-gitops-platform-contract.md`](../../02.architecture/02.decisions/0014-current-local-gitops-platform-contract.md); **ADR-0011**: [`../../02.architecture/decisions/0011-argo-rollouts-progressive-delivery.md`](../../02.architecture/02.decisions/0011-argo-rollouts-progressive-delivery.md); **ADR-0012**: [`../../02.architecture/decisions/0012-argo-notifications-slack.md`](../../02.architecture/02.decisions/0012-argo-notifications-slack.md)
 
 ##### Environment
 
@@ -212,8 +210,8 @@ curl --fail --silent --show-error --cacert secrets/certs/rootCA.pem \
 
 | Promoted owner | Trigger or control | Evidence or recovery owner |
 | --- | --- | --- |
-| N/A — SPEC-0004 left the tree and is recovered from Git history, so no eligible upstream document is available to link as the promoting owner | Rollouts controller, CRDs, dashboard, promotion, analysis, Rollouts notification engine, or workload rollback needs bootstrap, diagnosis, or verification. | Platform operator records controller/CRD/Rollout/dashboard evidence and owns approved promotion or workload rollback. |
-| N/A — SPEC-0005 left the tree and is recovered from Git history, so no eligible upstream document is available to link as the promoting owner | ArgoCD Notifications or Rollouts engine delivery, or an ESO-backed Slack secret, is missing or degraded without exposing credential values. | Platform operator records controller, ConfigMap, ExternalSecret, and redacted send/error evidence; secret owner restores the OpenBao input. |
+| N/A — no eligible upstream document is available to link as the promoting owner | Rollouts controller, CRDs, dashboard, promotion, analysis, Rollouts notification engine, or workload rollback needs bootstrap, diagnosis, or verification. | Platform operator records controller/CRD/Rollout/dashboard evidence and owns approved promotion or workload rollback. |
+| N/A — no eligible upstream document is available to link as the promoting owner | ArgoCD Notifications or Rollouts engine delivery, or an ESO-backed Slack secret, is missing or degraded without exposing credential values. | Platform operator records controller, ConfigMap, ExternalSecret, and redacted send/error evidence; secret owner restores the OpenBao input. |
 
 #### Escalation
 

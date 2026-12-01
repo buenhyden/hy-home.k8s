@@ -1,10 +1,10 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.0.2"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-01"
+updated: "2026-12-02"
 artifact_id: "RUN-0003"
 ---
 
@@ -41,7 +41,9 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 ##### Targets
 
-Ingress controller는 Traefik이다. ADR-0051의 Istio 1.31.4 chart 고정은 Git에 반영됐지만, ADR이 정한 1.31로의 클러스터 재생성은 운영자 승인으로 실행하며 아직 관측되지 않았다. 실행 중인 1.25.2 mesh에 자동 sync로 1.31.4가 바로 적용되면 Istio가 지원하지 않는 여섯 minor 단계 jump가 되므로, 이 변경의 병합은 재생성과 함께 진행하거나 그 전까지 세 Istio Application의 자동 sync를 멈춘다. 재생성 뒤 STRICT mTLS, adminer canary(1.31의 native sidecar 주입으로 pod 모양이 바뀌는지 포함), Kiali·telemetry·tracing provider를 확인한다. Kiali 2.10.0과 Istio 1.31의 조합은 시험되지 않았다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다.
+Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 1.31.4로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 클러스터가 실제로 1.31.4를 실행하는지는 관측되지 않았으며, 클러스터 재생성은 운영자 승인으로 실행한다. 실행 중인 1.25.2 mesh에 자동 sync로 1.31.4가 바로 적용되면 Istio가 지원하지 않는 여섯 minor 단계 jump가 되므로, 선언 변경의 반영은 재생성과 함께 진행하거나 그 전까지 세 Istio Application의 자동 sync를 멈춘다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali 2.10.0과 Istio 1.31의 조합은 시험되지 않았다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 1.31.4 재구축 점검"을 따른다.
+
+External Secrets Operator는 chart 0.17.0과 `external-secrets.io/v1` 문서로 선언돼 있다. 클러스터 반영 전후 확인은 아래 Steps의 "ESO chart 0.17.0 반영 점검"을 따른다.
 
 기본 플랫폼 부트스트랩(`infrastructure/bootstrap-local.sh`, ArgoCD, ESO/OpenBao,
 외부 서비스 endpoint)은 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md),
@@ -124,6 +126,43 @@ Steps의 Checklist에서 CA 입력과 외부 의존성을 확인한다. CA 개�
 | 4 | Kiali 가용성 + Prometheus 연결 확인 | kiali deployment 가용 | Kiali Prometheus 연결 오류는 RUN-0007을 따른다; 그 밖에는 중단하고 Escalation의 Next Owner(서비스 메시·cert-manager 운영 정책을 담당하는 플랫폼 운영자)와 Recovery or Forward Repair를 따른다 |
 | 5 | 아래 Verification의 정적 계약과 런타임 검사를 실행한다 | 정적 계약, ClusterIssuer, istiod·kiali deployment, TLS 접근 검사를 수행한다(기대 HTTP 코드는 이 문서에 명시 없음) | 중단하고 Escalation의 Next Owner(서비스 메시·cert-manager 운영 정책을 담당하는 플랫폼 운영자)와 Recovery or Forward Repair를 따른다 |
 
+###### ESO chart 0.17.0 반영 점검
+
+모든 항목은 운영자 관측이며, 실행하기 전에는 미관측이다. 점검·백업은 operator-approved 작업이고 Secret 값은 기록하지 않는다. 0.17.0은 `v1beta1`을 더 이상 제공(served)하지 않고(정의만 유지), `v1`이 저장 버전이다. 0.14.4에서 직접 올리면 되돌릴 수 없다: 0.16.2 이상이 반영되면 CRD `storedVersions`에 `v1`이 포함돼 API 서버가 0.14.4로의 downgrade를 거부하므로 복구는 앞으로 고치는 방식이다.
+
+반영(Argo CD reconcile) 전:
+
+1. ESO CRD의 `status.storedVersions`에 `v1alpha1`이 없는지 확인한다. 있으면 먼저 migration한다.
+
+   ```bash
+   kubectl get crd -o custom-columns=NAME:.metadata.name,STORED:.status.storedVersions | grep external-secrets.io
+   ```
+
+2. 아직 `v1beta1`로 저장된 ESO 객체를 파악한다. 스키마가 같아 conversion `None`에서도 읽힌다.
+3. 저장소 밖의 도구나 client 중 `external-secrets.io/v1beta1`을 호출하는 consumer가 없는지 확인한다. 있으면 0.17.0 반영 뒤 실패한다.
+4. ESO 객체와 CRD를 백업한다(`kubectl get ... -o yaml` 결과는 비밀 값을 포함할 수 있으므로 승인된 위치에만 저장하고 문서에 붙이지 않는다). 객체를 삭제하지 않는다: `creationPolicy: Owner`는 대상 Secret까지 지운다.
+
+반영 후:
+
+1. CRD에 0.14.4에서 남은 `Webhook` conversion 블록이 없는지 확인한다(chart 기본값은 `crds.conversion.enabled: false`).
+2. 각 ExternalSecret이 Ready인지 확인한다.
+
+   ```bash
+   kubectl get externalsecret -A
+   kubectl get clustersecretstore vault-backend
+   ```
+
+Ready가 아니면 중단하고 Escalation의 Next Owner를 따른다. 0.16.2에서 올린 경우의 되돌림(0.16.2 pin 복원)은 가능하다.
+
+###### Istio 1.31.4 재구축 점검
+
+모든 항목은 클러스터 재생성 뒤 운영자가 실행하는 관측이며, 실행하기 전에는 미관측이다.
+
+1. `istio-base`, `istio-cni`, `istiod` 세 Application이 1.31.4로 Synced/Healthy인지, `istiod`가 CNI redirection으로 동작하는지 확인한다.
+2. STRICT mTLS가 선언대로 적용되는지 확인한다(주입된 workload 간 plaintext 요청이 거부되는지 포함).
+3. `adminer` canary: 1.31의 native sidecar 주입으로 pod 모양이 바뀌어도 Rollout이 정상 진행되는지 확인한다.
+4. Kiali가 Prometheus·Grafana에 연결되는지, telemetry 지표가 수집되는지, tracing provider(Tempo, Alloy OTLP)로 trace가 도달하는지 확인한다. 연결 복구는 [RUN-0007](./0007-kiali-observability-connectivity-runbook.md)을 따른다.
+
 ##### Stop Conditions
 
 중단 조건: 별도 목록 없음 — 이 런북은 중단 조건을 한곳에 모으지 않으며, 단계 안의 확인 조건은 Steps에 두고 실패 시 Escalation의 Next Owner와 Recovery or Forward Repair를 따른다.
@@ -149,6 +188,7 @@ curl --fail --silent --show-error --cacert secrets/certs/rootCA.pem \
 
 ##### Unverified Conditions
 
+- **Unobserved until run**: ESO chart 0.17.0 반영 전후 점검(storedVersions, 백업, v1beta1 consumer, conversion, ExternalSecret Ready)과 Istio 1.31.4 재구축 점검(STRICT mTLS, adminer canary, Kiali·telemetry·tracing)은 운영자가 실행해 기록하기 전까지 관측되지 않은 상태다.
 - **Evidence to Capture**: static contract output, relevant Kubernetes events, cert-manager logs, Kiali Prometheus connection logs.
 
 ##### Lifecycle Traceability

@@ -27,9 +27,8 @@ The external services workspace (`hy-home.docker`) retired its Vault
 container and runs OpenBao. That workspace's current facts are:
 
 - containers `openbao` and `openbao-agent`, image `openbao/openbao:2.6.2`
-- the fixed address `172.18.0.17` on the k3d network `k3d-hyhome`, listener `8200`
-  (HTTP, local-only)
-- the external Traefik route `https://openbao.hy.home.arpa`
+- the gateway route `https://openbao.hy.home.arpa` on `192.168.0.13:443`
+  ([ADR-0046](./0046-external-services-over-host-addresses.md))
 
 This repository still kept the removed Vault address (`172.18.0.8`) and host
 as its desired state and bootstrap defaults, so ESO pointed at an endpoint that
@@ -42,26 +41,25 @@ ClusterSecretStore work unchanged.
 - The single source of runtime secrets is the external OpenBao. Plaintext
   secrets are kept out of Git, manifests, documents, and logs.
 - Secrets sync through the ESO `vault` provider, and authentication keeps the
-  Kubernetes Auth role `eso-read-platform` (audience `vault`). Policy applies
+  Kubernetes Auth role `eso-read-platform`. The ServiceAccount token requests
+  the `vault` and API-server audiences, not `vault` alone. Policy applies
   least privilege per namespace/path.
-- The cluster-internal access path is the `vault-external` Service and
-  EndpointSlice in the `platform` namespace; the EndpointSlice address is
-  `172.18.0.17` and the port is `8200`. The ESO egress NetworkPolicy is limited
-  to the same `/32`.
-- Host-side administration and bootstrap access use
-  `https://openbao.hy.home.arpa` with a verified CA. The cluster-internal HTTP
-  path remains the same local-only exception as before.
-- The Kubernetes identifiers `vault-external` and `vault-backend`, the ESO
+- ESO reaches OpenBao over HTTPS at `https://openbao.hy.home.arpa` with the
+  `openbao-ca` CA provider through the `vault-backend` ClusterSecretStore. ESO
+  egress allows `192.168.0.13/32:443`. No HTTP local-only path remains. OpenBao
+  uses no reviewer JWT (`disable_local_ca_jwt`), so ESO's own token goes to
+  TokenReview. Host-side administration and bootstrap use the same address
+  with a verified CA.
+- The Kubernetes identifier `vault-backend`, the ESO
   `vault` provider, and the KV paths (`secret/platform/*`,
   `secret/apps/<app>/config`) do not change. These names refer to the API
   contract, not the product.
 
 ## Explicit Non-goals
 
-- Renaming the Kubernetes Service, ClusterSecretStore, or NetworkPolicy
+- Renaming the Kubernetes ClusterSecretStore or NetworkPolicy
 - OpenBao operations such as migrating secret values, unsealing, and setting
   up auth mounts and roles; the external workspace operator owns them
-- Switching the cluster-internal OpenBao path to TLS
 - Forcing apps to call the OpenBao SDK directly
 
 ## Consequences
@@ -104,25 +102,10 @@ ClusterSecretStore work unchanged.
 
 ## Traceability
 
-**Current-state clarification (2026-11-05).** The `vault-external` Service and
-its HTTP exception are gone, so the non-goal on TLS no longer applies. The
-ClusterSecretStore uses `https://openbao.hy.home.arpa` with the `openbao-ca` CA
-provider, and ESO egress allows `192.168.0.13/32:443`. OpenBao uses no reviewer
-JWT (`disable_local_ca_jwt`), so ESO's own token goes to TokenReview and the
-ServiceAccount token requests both the `vault` audience and the API-server
-audience, not `vault` alone. Only the ADR-0046 clarification above and this note
-describe the current path. The operator-approved [ADR-0054](./0054-platform-decision-current-state-amendment.md) (clause 5) replaces the HTTP transport, TLS Non-goal and audience clauses.
-
-**Current-state clarification (2026-09-23).** The cluster-internal
-`vault-external` HTTP path at `172.18.0.17:8200` is replaced under
-[ADR-0046](./0046-external-services-over-host-addresses.md): ESO reaches `https://openbao.hy.home.arpa`
-through the external Traefik and pins the mkcert root CA. OpenBao as the
-secret backend and the ESO integration are unchanged.
-
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0003, REQ-0004-NFR-0002)
 - **AD**: [`../descriptions/0007-current-local-gitops-platform.md`](../01.descriptions/0007-current-local-gitops-platform.md)
-- **Spec**: N/A — SPEC-0008 left the tree; Git history recovers it ([REQ-0004 Archived Lineage](../../01.requirements/0004-current-local-gitops-platform.md#archived-lineage))
+- **Spec**: N/A — no active Spec package ([REQ-0004 Archived Lineage](../../01.requirements/0004-current-local-gitops-platform.md#archived-lineage))
 - **Related ADR**: [`./0014-current-local-gitops-platform-contract.md`](./0014-current-local-gitops-platform-contract.md)
 - **Operations Policy**: [`../../05.operations/policies/0001-k8s-gitops-operations-policy.md`](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md)
 
@@ -130,4 +113,4 @@ secret backend and the ESO integration are unchanged.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| ADR-0003 | Supersedes ADR-0003; the ESO and Kubernetes Auth pattern carries over | N/A — SPEC-0008 left the tree; Git history recovers it |
+| ADR-0003 | Supersedes ADR-0003; the ESO and Kubernetes Auth pattern carries over | N/A — no active Spec package |

@@ -44,7 +44,7 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 `examples/sample-app/`은 최소 온보딩 템플릿이고,
 `gitops/workloads/adminer/`는 stable/canary Service와 Istio routing까지 포함한 현재 active reference다.
-플랫폼은 promotion 방식을 강제하지 않으며(REQ-0001-IF-0002, ADR-0054), 두 예시 모두 분석과
+플랫폼은 promotion 방식을 강제하지 않으며(REQ-0001-IF-0002, ADR-0011), 두 예시 모두 분석과
 시간 기반 pause를 가진 canary Rollout이다.
 
 관련 문서: **ESO/OpenBao Recovery**: [`./0002-argocd-eso-vault-recovery-runbook.md`](./0002-argocd-eso-vault-recovery-runbook.md), **예시 템플릿**: [`../../../examples/sample-app`](../../../examples/sample-app), [`../../../gitops/workloads/adminer`](../../../gitops/workloads/adminer) — fuller active reference pattern
@@ -334,7 +334,7 @@ kubectl argo rollouts get rollout ${APP} -n apps
 GitOps manifest 수정이 필요하면 이미지 태그 또는 설정을 수정한다.
 수정 PR도 1-3의 merge 전 검토와 자동 reconciliation 경계를 따른다. Rollout abort와
 완료는 Argo Rollouts 컨트롤러의 알림 엔진이 `slack:hy-home-alerts`로 보낸다
-(ADR-0054, SPEC-0141).
+(ADR-0012).
 
 ##### Recovery Procedures
 
