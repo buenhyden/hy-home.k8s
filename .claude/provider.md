@@ -65,7 +65,13 @@ invocation. The common procedure retains the selected role and user scope.
   override it. A rule matches command text from its first character, so deny
   carries option-first forms (`kubectl * delete *`), positional push forms and
   Bash path patterns for secret files: in a session probe a `Read` deny did not
-  stop `cat` on the same path. Read-only Git and GitHub commands, commit,
+  stop `cat` on the same path. The `Read` deny names `.env` and its secret
+  variants (local, environment stages, CI, Docker, Vault, key, backup and
+  secret copies) instead
+  of a `.env.*` wildcard, so the committed `.env.example` stays open to the
+  file tools (SPEC-0249); the shell keeps `* .env*` and `*/.env*` for every
+  `.env` path, and a variant name the list does not carry is residual.
+  Read-only Git and GitHub commands, commit,
   push, tag, pull request creation, readiness, approval and merge, Release and
   workflow commands and the release producer are allowed because an operator
   request is their approval; `gh api` and `git -C` ask, because a prefix rule
