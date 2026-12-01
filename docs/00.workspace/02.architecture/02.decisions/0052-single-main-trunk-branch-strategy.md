@@ -4,7 +4,7 @@ version: "1.0.2"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0052"
 retained_form: "adr-accepted-retained-form"
@@ -34,7 +34,7 @@ Three facts bound the choice:
 
 - **Deployment follows `main`.** Thirteen declarations, including the ApplicationSet's generator
   revision, track `main` with automated sync, so a merge to `main` is the
-  deployment ([ADR-0029](../../../02.architecture/02.decisions/0029-mutable-target-revision-retention.md)). A
+  deployment (ADR-0029). A
   separate integration branch would either deploy nothing or need its own
   cluster.
 - **Releases are tags on reviewed `main` commits.** `scripts/release.py` is

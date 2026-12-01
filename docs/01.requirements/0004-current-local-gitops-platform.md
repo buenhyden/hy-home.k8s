@@ -4,7 +4,7 @@ version: "4.0.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "REQ-0004"
 ---
 
@@ -33,7 +33,7 @@ Inputs and assumptions remain in the cited upstream requirements, boundaries, an
 ##### Problem and Outcome
 
 This document owns the user value, operating boundaries, and delivery assurance requirements of the local GitOps platform.
-The concrete topology is the desired state under `gitops/` and `infrastructure/` (navigation: [AD-0007](../02.architecture/01.descriptions/0007-current-local-gitops-platform.md)),
+The concrete topology is the desired state under `gitops/` and `infrastructure/` (navigation: AD-0007),
 and [REQ-0003](./0003-workspace-agent-governance-platform.md) owns the common governance, validation, and approval requirements.
 
 Users must be able to reproduce the local platform and change it safely from the repository's desired state and from evidence whose depth is kept distinct.
@@ -242,11 +242,11 @@ The table below records the succession of current meaning. Earlier member IDs ar
 
 REQ-0004-FR-0009 also inherits the requirement of the former REQ-0005-FR-0006 (REQ-0005 was merged into REQ-0003; see its member-ID transfer and Archived Lineage) that examples sit beside their executable sources.
 
-- Current architecture: [AD-0007](../02.architecture/01.descriptions/0007-current-local-gitops-platform.md).
-- Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by [AD-0007](../02.architecture/01.descriptions/0007-current-local-gitops-platform.md).
+- Current architecture: AD-0007.
+- Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by AD-0007.
 - Earlier delivery records are summarized in [Archived Lineage](#archived-lineage).
 - Shared architecture: [AD-0006](../00.workspace/02.architecture/01.descriptions/0006-workspace-agent-governance-platform.md).
-- Current self-source and namespace decisions remain in the [decision log](../02.architecture/02.decisions/README.md).
+- Current self-source and namespace decisions remain in the decision log.
 
 ##### Verification Links
 

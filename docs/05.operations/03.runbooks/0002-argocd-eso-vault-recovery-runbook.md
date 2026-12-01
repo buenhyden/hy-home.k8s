@@ -4,7 +4,7 @@ version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "RUN-0002"
 ---
 
@@ -58,7 +58,7 @@ ConfigMap(`openbao-ca`, `hy-home-root-ca`, `kiali-cabundle`)의 재적용은 이
 런북의 Steps 4단계가 단일 owner다. Kiali, Alloy, Rollouts 런북은 이름
 해석이나 `x509` 오류를 이 단계로 보낸다.
 
-관련 문서: [`../../02.architecture/descriptions/0007-current-local-gitops-platform.md`](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md)
+관련 문서: AD-0007
 
 #### Preflight
 
@@ -66,7 +66,7 @@ ConfigMap(`openbao-ca`, `hy-home-root-ca`, `kiali-cabundle`)의 재적용은 이
 
 > **Agent execution boundary**: CoreDNS custom zone과 `openbao-ca` ConfigMap 재적용, OpenBao auth 설정 변경은 human-approved break-glass 전용이다. Agent는 기본적으로 사전 스냅샷, Git 파일 보정안, 검증 계획, 후속 증적 정리까지만 수행한다.
 
-관련 문서: **Operations Policy**: [`../policies/0001-k8s-gitops-operations-policy.md`](../02.policies/0001-k8s-gitops-operations-policy.md); [`../../02.architecture/decisions/0014-current-local-gitops-platform-contract.md`](../../02.architecture/02.decisions/0014-current-local-gitops-platform-contract.md); [`../../02.architecture/decisions/0046-external-services-over-host-addresses.md`](../../02.architecture/02.decisions/0046-external-services-over-host-addresses.md)
+관련 문서: **Operations Policy**: [`../policies/0001-k8s-gitops-operations-policy.md`](../02.policies/0001-k8s-gitops-operations-policy.md); ADR-0014; ADR-0046
 
 ##### Environment
 

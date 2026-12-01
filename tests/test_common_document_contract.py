@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -19,6 +20,7 @@ from common_document_contract import (  # noqa: E402
     payload_markdown,
     relation_rows,
 )
+import document_contracts  # noqa: E402
 from document_contracts import (  # noqa: E402
     DocumentContractError,
     is_criterion_id,
@@ -28,6 +30,7 @@ from document_contracts import (  # noqa: E402
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+COMMON_PATH = document_contracts.COMMON_DOCUMENT_CONTRACT_PATH
 
 
 FRONTMATTER = "---\ntitle: Example\nstatus: draft\n---\n"
@@ -251,14 +254,84 @@ class CommonDocumentProjectionTests(unittest.TestCase):
                         COMMON.section_rules()
 
     def test_local_contract_pins_edition_1_1_0_as_adopted(self) -> None:
-        # The user adopted 1.1.0 on 2026-11-24 (SPEC-0226).
+        # The user adopted 1.1.0 on 2026-11-24 (SPEC-0226); the adoption lives
+        # in the binding, while the shared core keeps its own state.
         contract = COMMON._core_contract()
-        self.assertEqual((contract["version"], contract["state"]), ("1.1.0", "adopted"))
+        self.assertEqual(
+            (contract["version"], contract["state"]),
+            ("1.1.0", "designed-for-local-adoption"),
+        )
         binding = json.loads((ROOT / "docs/99.templates/registry.json").read_text())[
             "common_document_contract"
         ]
         self.assertEqual((binding["version"], binding["stage"]), ("1.1.0", "adopted"))
         self.assertEqual(binding["approved_at"], "2026-11-24")
+
+    def test_core_state_is_shared_and_adoption_is_read_from_the_binding(self):
+        original = json.loads((ROOT / "docs/99.templates/registry.json").read_text())
+        shared = "designed-for-local-adoption"
+        approved = {
+            "approved_by": "buenhyden",
+            "approved_at": "2026-11-24",
+            "effective_from": "2026-11-24",
+        }
+        cases = (
+            ("core claims adopted", "adopted", {"stage": "adopted"}, set(), True),
+            (
+                "shared core, adopted, approved",
+                shared,
+                {"stage": "adopted"},
+                set(),
+                False,
+            ),
+            (
+                "shared core, adopted, no approver",
+                shared,
+                {"stage": "adopted"},
+                {"approved_by"},
+                True,
+            ),
+            (
+                "candidate with approval keys",
+                shared,
+                {"stage": "candidate"} | approved,
+                set(),
+                True,
+            ),
+            (
+                "candidate without approval keys",
+                shared,
+                {"stage": "candidate"},
+                set(approved),
+                False,
+            ),
+        )
+        for name, state, change, drop, faulty in cases:
+            with self.subTest(name):
+                raw = json.loads(json.dumps(original))
+                binding = raw["common_document_contract"] | approved | change
+                for key in drop:
+                    binding.pop(key)
+                raw["common_document_contract"] = binding
+                core = COMMON._core_contract() | {"state": state}
+                text = json.dumps(core, indent=2) + "\n"
+                binding["content_digest"] = (
+                    "sha256:" + hashlib.sha256(text.encode()).hexdigest()
+                )
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    target = root / COMMON_PATH
+                    target.parent.mkdir(parents=True)
+                    target.write_text(text)
+                    found = {
+                        d.rule_id
+                        for d in document_contracts._common_document_binding_diagnostics(
+                            root, raw
+                        )
+                    }
+                self.assertEqual(
+                    found, {"REGISTRY_COMMON_DOCUMENT"} if faulty else set()
+                )
 
     def test_adopted_binding_needs_its_approval_record_and_matching_state(self):
         original = json.loads((ROOT / "docs/99.templates/registry.json").read_text())

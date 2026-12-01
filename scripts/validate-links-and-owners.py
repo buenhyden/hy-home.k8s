@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import collections
+import hashlib
 import html
 import importlib.util
 import json
@@ -125,6 +126,11 @@ class Context:
     readme_navigation: Any = None
     current_registry: Registry | None = None
     current_inventory: TargetInventory | None = None
+    reference_binding: Mapping[str, Any] | None = None
+
+    @cached_property
+    def reference_scan(self) -> "ReferenceScan":
+        return _reference_scan(self)
 
     @cached_property
     def document_links(self) -> Mapping[PurePosixPath, tuple[str, ...]]:
@@ -2228,6 +2234,26 @@ def _normalized_stage_reference(
     return PurePosixPath(normalized)
 
 
+_WIKILINK_SOURCE = r"\[\[([^]\n|]+)(?:\|[^]\n]*)?\]\]"
+
+
+def _body_link_candidates(body: str, *, wikilinks: bool = True) -> list[str]:
+    """Raw link-like destinations of visible Markdown: links, HTML, autolinks, wikilinks."""
+
+    found = list(_extract_links(body))
+    found.extend(README_NAV_HTML_HREF.findall(body))
+    found.extend(
+        match.group(1) for match in re.finditer(r"<(https?://[^<>\s]+)>", body, re.I)
+    )
+    found.extend(
+        match.group(1)
+        for match in re.finditer(r"<a\b[^>]*?\bhref\s*=\s*([^\s\"'>]+)", body, re.I)
+    )
+    if wikilinks:
+        found.extend(match.group(1) for match in re.finditer(_WIKILINK_SOURCE, body))
+    return found
+
+
 def _stage_reference_diagnostics(
     source: PurePosixPath, profile: str, text: str
 ) -> list[Diagnostic]:
@@ -2235,20 +2261,7 @@ def _stage_reference_diagnostics(
         return []
     visible, _ = _readme_visible_lines(text)
     body = "\n".join(visible)
-    candidates = [(target, "link") for target in _extract_links(body)]
-    candidates.extend((target, "link") for target in README_NAV_HTML_HREF.findall(body))
-    candidates.extend(
-        (match.group(1), "link")
-        for match in re.finditer(r"<(https?://[^<>\s]+)>", body, re.I)
-    )
-    candidates.extend(
-        (match.group(1), "link")
-        for match in re.finditer(r"<a\b[^>]*?\bhref\s*=\s*([^\s\"'>]+)", body, re.I)
-    )
-    candidates.extend(
-        (match.group(1), "link")
-        for match in re.finditer(r"\[\[([^]\n|]+)(?:\|[^]\n]*)?\]\]", body)
-    )
+    candidates = [(target, "link") for target in _body_link_candidates(body)]
     # Backtick/plain paths in instructions must not keep individual stage
     # records as hidden authority. Examples inside fences remain examples.
     candidates.extend(
@@ -2268,6 +2281,630 @@ def _stage_reference_diagnostics(
         if diagnostic is not None:
             findings.setdefault(target.as_posix(), diagnostic)
     return list(findings.values())
+
+
+# WORKSPACE-REFERENCE-POLICY: classify each reference by the registered source
+# role and the normalized target before any decision, so the order of the
+# contract's rule array decides nothing. Binding and pending list are owned by
+# the registry `reference_contract` section.
+REFERENCE_CONTRACT = PurePosixPath(
+    "docs/99.templates/01.contracts/reference-contract.json"
+)
+REFERENCE_REGISTRY = PurePosixPath("docs/99.templates/registry.json")
+_REFERENCE_BYTES_LIMIT = 64 * 1024
+_ARCHITECTURE_ROOT = PurePosixPath("docs/02.architecture")
+_SPECS_ROOT = PurePosixPath("docs/03.specs")
+# Stage 90 is reference evidence, not a durable source of the contract: it may
+# cite the source revision it observed (REF-004 names durable sources only),
+# while its links into temporary documents are denied like a durable source's.
+_REFERENCE_EVIDENCE_ROOT = PurePosixPath("docs/90.references")
+_PACKAGE_DIRECTORY = re.compile(r"[0-9]{4}-[a-z][a-z0-9-]*")
+_GIT_HISTORY = re.compile(
+    r"https://(?:github\.com/buenhyden/hy-home\.k8s/(?:commit|blob|tree|raw)"
+    r"|raw\.githubusercontent\.com/buenhyden/hy-home\.k8s)/[0-9a-f]{7,40}(?![0-9a-z])",
+    re.I,
+)
+_HTML_TAG = re.compile(r"<[A-Za-z][^<>]*>")
+_HTML_URL_ATTRIBUTE = re.compile(
+    r"""\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""", re.I
+)
+_WIKILINK = re.compile(_WIKILINK_SOURCE)
+_MDX_IMPORT = re.compile(
+    r"""^[ \t]*import\s+(?:[^'"\n]*?\bfrom\s+)?(['"])(\.{1,2}/[^'"\n]*)\1""", re.M
+)
+_FRONTMATTER_PATH = re.compile(r"[^\s:]+\.(?:md|mdx|json)(?:#\S*)?")
+_TEMPLATE_SPEC_ID = re.compile(r"SPEC-[0-9]{4}")
+_TEMPLATE_TRIAL_LEDGER = re.compile(r"trial[ _-]?ledger", re.I)
+_PENDING_FIELDS = frozenset(
+    {
+        "source_path",
+        "source_content_hash",
+        "normalized_target",
+        "anchor",
+        "owner",
+        "disposition_authority",
+        "remove_at",
+    }
+)
+_BINDING_FIELDS = frozenset(
+    {
+        "contract_id",
+        "version",
+        "source",
+        "content_digest",
+        "stage",
+        "approved_by",
+        "approved_at",
+        "effective_from",
+        "approval_ref",
+        "phase",
+        "navigation_routers",
+        "not_applicable",
+        "pending_disposition",
+    }
+)
+_REFERENCE_EXPECTED = {
+    "REF-001": "no durable reference to a temporary artifact or its content",
+    "REF-003": "no reference to _workspace",
+    "REF-004": "no git-history content reference from a durable document",
+    "REF-008": "Spec/Plan/Task references stay inside their own package",
+    "REF-010": "temporary architecture content is referenced only inside its bundle",
+}
+_GLOB_CHARACTERS = frozenset("*?[]{}")
+
+
+@dataclass(frozen=True)
+class ReferenceScan:
+    diagnostics: list[Diagnostic]
+    pending: int
+
+
+@dataclass(frozen=True)
+class ReferenceOccurrence:
+    source: PurePosixPath
+    role: str
+    package: str | None
+    target: PurePosixPath | None  # None for a git-history URL
+    anchor: str | None
+    rule: str
+    allowed: bool
+    lines: tuple[str, ...]
+    shown: str
+
+
+def _reference_fault(
+    rule: str, path: PurePosixPath, expected: str, actual: str
+) -> Diagnostic:
+    return _diag(rule, path, "reference_contract", expected, actual)
+
+
+def _reference_contract_bytes(root: Path) -> bytes | None:
+    path = root / REFERENCE_CONTRACT
+    try:
+        if not stat.S_ISREG(path.lstat().st_mode):
+            return None
+        with path.open("rb") as handle:
+            data = handle.read(_REFERENCE_BYTES_LIMIT + 1)
+    except OSError:
+        return None
+    return None if len(data) > _REFERENCE_BYTES_LIMIT else data
+
+
+def _reference_stage_roots(contract: Mapping[str, Any]) -> frozenset[str]:
+    return frozenset(
+        posixpath.normpath(value)
+        for value in contract["stage_navigation_exception"]["target_paths"]
+    )
+
+
+def _protected_reference_path(path: PurePosixPath) -> bool:
+    return (
+        path.is_relative_to(_ARCHITECTURE_ROOT)
+        or path.is_relative_to(_SPECS_ROOT)
+        or path.parts[:1] == ("_workspace",)
+    )
+
+
+def _reference_binding_diagnostics(root: Path, binding: object) -> list[Diagnostic]:
+    """Check the registry binding against the adopted contract file."""
+
+    def fault(actual: str) -> list[Diagnostic]:
+        return [
+            _reference_fault(
+                "REF-BINDING",
+                REFERENCE_REGISTRY,
+                "a reference_contract binding that matches the adopted contract file",
+                actual,
+            )
+        ]
+
+    if not isinstance(binding, Mapping):
+        return fault("reference_contract is missing or not an object")
+    if set(binding) != _BINDING_FIELDS:
+        return fault(f"fields {sorted(set(binding) ^ _BINDING_FIELDS)} differ")
+    if binding["source"] != REFERENCE_CONTRACT.as_posix():
+        return fault(f"source {binding['source']!r}")
+    data = _reference_contract_bytes(root)
+    if data is None:
+        return fault("contract file is missing, not regular or too large")
+    try:
+        contract = json.loads(data)
+        _reference_stage_roots(contract)
+    except (ValueError, KeyError, TypeError):
+        return fault("contract file is not the reference contract")
+    if binding["contract_id"] != contract.get("contract_id"):
+        return fault(f"contract_id {binding['contract_id']!r}")
+    if binding["version"] != contract.get("version"):
+        return fault(f"version {binding['version']!r}")
+    if binding["content_digest"] != "sha256:" + hashlib.sha256(data).hexdigest():
+        return fault("content_digest does not match the contract bytes")
+    if binding["phase"] not in {"precutover", "current"}:
+        return fault(f"phase {binding['phase']!r}")
+    routers = binding["navigation_routers"]
+    if not isinstance(routers, list) or any(
+        not isinstance(item, str)
+        or not item.endswith(".md")
+        or item != posixpath.normpath(item)
+        or item.startswith(("/", "../"))
+        or _GLOB_CHARACTERS & set(item)
+        or _protected_reference_path(PurePosixPath(item))
+        for item in routers
+    ):
+        return fault("navigation_routers must be exact normalized document paths")
+    waived = binding["not_applicable"]
+    if not isinstance(waived, list) or not any(
+        isinstance(item, Mapping)
+        and item.get("rule") == "REF-007"
+        and isinstance(item.get("reason"), str)
+        and item["reason"].strip()
+        for item in waived
+    ):
+        return fault("not_applicable must record REF-007 with a reason")
+    if not isinstance(binding["pending_disposition"], list):
+        return fault("pending_disposition must be a list")
+    return []
+
+
+def _reference_source_roles(
+    path: PurePosixPath, routers: frozenset[PurePosixPath]
+) -> list[tuple[str, str | None]]:
+    rest = path.parts[2:]
+    in_specs = path.is_relative_to(_SPECS_ROOT)
+    roles: list[tuple[str, str | None]] = []
+    if path.is_relative_to(ARCHIVE_ROOT):
+        roles.append(("archive", None))
+    if path in routers:
+        roles.append(("router", None))
+    if path.is_relative_to(_ARCHITECTURE_ROOT):
+        roles.append(("architecture", None))
+    if in_specs and len(rest) >= 2 and _PACKAGE_DIRECTORY.fullmatch(rest[0]):
+        roles.append(("package", rest[0]))
+    if path == _SPECS_ROOT / "README.md":
+        roles.append(("stage-readme", None))
+    if in_specs and len(rest) == 1 and path.name != "README.md":
+        roles.append(("scaffold", None))
+    if path.parts[:1] == ("_workspace",):
+        roles.append(("workspace", None))
+    if path.is_relative_to(_REFERENCE_EVIDENCE_ROOT):
+        roles.append(("reference", None))
+    if not (
+        _protected_reference_path(path)
+        or path.is_relative_to(ARCHIVE_ROOT)
+        or path.is_relative_to(_REFERENCE_EVIDENCE_ROOT)
+        or path in routers
+    ):
+        roles.append(("durable", None))
+    return roles
+
+
+def _reference_target_roles(
+    target: PurePosixPath, anchor: str | None, roots: frozenset[str]
+) -> list[tuple[str, str | None, str | None]]:
+    """Roles of a target as (role, package, stage); more or fewer than one is an error."""
+
+    posix = target.as_posix()
+    rest = target.parts[2:]
+    in_architecture = target.is_relative_to(_ARCHITECTURE_ROOT)
+    in_specs = target.is_relative_to(_SPECS_ROOT)
+    navigation = posix in roots and anchor is None
+    roles: list[tuple[str, str | None, str | None]] = []
+    if target.parts[:1] == ("_workspace",):
+        roles.append(("workspace", None, None))
+    if navigation:
+        roles.append(("stage-root", None, "02" if in_architecture else "03"))
+    if in_architecture and not navigation:
+        roles.append(("architecture-content", None, None))
+    if in_specs and rest and _PACKAGE_DIRECTORY.fullmatch(rest[0]):
+        folder = len(rest) == 1 and anchor is None
+        roles.append(("package-folder" if folder else "package-file", rest[0], None))
+    elif in_specs and not navigation and len(rest) <= 1:
+        # A Stage 03 scaffold file (AGENTS.md, CLAUDE.md, the residue ledger)
+        # is navigation only without an anchor; anchored, it is content.
+        roles.append(
+            ("scaffold" if anchor is None and rest else "scaffold-content", None, None)
+        )
+    if not _protected_reference_path(target):
+        roles.append(("durable", None, None))
+    return roles
+
+
+def _reference_decision(
+    source: str,
+    package: str | None,
+    target: str,
+    target_package: str | None,
+    stage: str | None,
+) -> tuple[str, bool]:
+    """Return (rule id, allowed). The decision depends on roles, never on rule order."""
+
+    if target == "workspace":
+        return "REF-003", False
+    if target == "git-history":
+        return "REF-004", source not in {"durable", "router"}
+    if target == "durable":
+        return "REF-002", True
+    architecture = target == "architecture-content" or (
+        target == "stage-root" and stage == "02"
+    )
+    outside = "REF-010" if architecture else "REF-008"
+    if source in {"durable", "router", "reference"}:
+        if source == "router" and target == "stage-root":
+            return "REF-005", True
+        return "REF-001", False
+    if source == "package":
+        if target in {"package-file", "package-folder"} and target_package == package:
+            return "REF-002", True
+        return outside, False
+    if source == "architecture":
+        return ("REF-009", True) if architecture else ("REF-008", False)
+    if source == "stage-readme":
+        if target in {"package-folder", "scaffold"} or (
+            target == "stage-root" and stage == "03"
+        ):
+            return "REF-005", True
+        return outside, False
+    return outside, False  # a scaffold file outside any package
+
+
+def _reference_destination(
+    source: PurePosixPath, raw: str, kind: str, template: bool
+) -> tuple[PurePosixPath | None, str | None] | None:
+    """Return (target, anchor), (None, None) for git history, or None to skip."""
+
+    value = html.unescape(raw.strip())
+    if _GIT_HISTORY.match(value):
+        return None, None
+    if kind == "wikilink":
+        value = value.split("^", 1)[0]
+        path_part, _, fragment = value.partition("#")
+        if path_part and not PurePosixPath(path_part).suffix:
+            path_part += ".md"
+        value = path_part + ("#" + fragment if fragment else "")
+    if kind == "import" and not value.startswith(("./", "../")):
+        return None
+    if kind == "frontmatter" and _FRONTMATTER_PATH.fullmatch(value) is None:
+        return None
+    root_relative = kind in {"wikilink", "frontmatter"} and value.startswith(
+        ("docs/", "_workspace/")
+    )
+    destination, target = _local_destination(
+        PurePosixPath("_") if root_relative else source, value, template=template
+    )
+    if destination != "local" or target is None:
+        return None
+    fragment = unquote(value.split("#", 1)[1]) if "#" in value else ""
+    return target, fragment or None
+
+
+def _frontmatter_strings(value: object) -> Iterable[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, Mapping):
+        for item in value.values():
+            yield from _frontmatter_strings(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _frontmatter_strings(item)
+
+
+def _reference_candidates(
+    text: str, metadata: Mapping[str, object]
+) -> list[tuple[str, str]]:
+    visible, _ = _readme_visible_lines(text)
+    body = "\n".join(visible)
+    masked = _mask_inline_code_spans(body)
+    found = [(raw, "link") for raw in _body_link_candidates(body, wikilinks=False)]
+    found.extend((m.group(1), "wikilink") for m in _WIKILINK.finditer(masked))
+    for tag in _HTML_TAG.finditer(masked):
+        for attribute in _HTML_URL_ATTRIBUTE.finditer(tag.group(0)):
+            found.append(
+                (
+                    next(group for group in attribute.groups() if group is not None),
+                    "link",
+                )
+            )
+    found.extend((m.group(2), "import") for m in _MDX_IMPORT.finditer(masked))
+    found.extend((value, "frontmatter") for value in _frontmatter_strings(metadata))
+    return list(dict.fromkeys(found))
+
+
+def _reference_lines(lines: Sequence[str], raw: str) -> tuple[str, ...]:
+    """Source lines that carry the reference, by its written form or its path."""
+
+    for needle in (raw, html.unescape(raw).split("#", 1)[0]):
+        if needle:
+            hits = tuple(line for line in lines if needle in line)
+            if hits:
+                return tuple(dict.fromkeys(hits))
+    return ()
+
+
+def _reference_occurrences(
+    context: Context, roots: frozenset[str], routers: frozenset[PurePosixPath]
+) -> tuple[list[Diagnostic], list[ReferenceOccurrence]]:
+    faults: list[Diagnostic] = []
+    found: list[ReferenceOccurrence] = []
+    for source in context.paths:
+        roles = _reference_source_roles(source, routers)
+        profile = context.profiles[source]
+        if len(roles) != 1:
+            faults.append(
+                _diag(
+                    "REF-UNCLASSIFIED",
+                    source,
+                    profile.profile_id,
+                    "exactly one registered source role",
+                    f"roles {sorted(name for name, _ in roles) or 'none'}",
+                )
+            )
+            continue
+        role, package = roles[0]
+        if role in {"archive", "workspace"}:
+            continue
+        text = context.texts[source]
+        lines = text.split("\n")
+        for raw, kind in _reference_candidates(text, context.metadata[source]):
+            resolved = _reference_destination(
+                source, raw, kind, profile.mode == "template"
+            )
+            if resolved is None:
+                continue
+            target, anchor = resolved
+            if target is None:
+                rule, allowed = _reference_decision(
+                    role, package, "git-history", None, None
+                )
+                found.append(
+                    ReferenceOccurrence(
+                        source,
+                        role,
+                        package,
+                        None,
+                        None,
+                        rule,
+                        allowed,
+                        _reference_lines(lines, raw),
+                        html.unescape(raw.strip()),
+                    )
+                )
+                continue
+            target_roles = _reference_target_roles(target, anchor, roots)
+            shown = target.as_posix() + (f"#{anchor}" if anchor else "")
+            if len(target_roles) != 1:
+                faults.append(
+                    _diag(
+                        "REF-UNCLASSIFIED",
+                        source,
+                        profile.profile_id,
+                        "exactly one registered target role",
+                        shown,
+                    )
+                )
+                continue
+            name, target_package, stage = target_roles[0]
+            rule, allowed = _reference_decision(
+                role, package, name, target_package, stage
+            )
+            found.append(
+                ReferenceOccurrence(
+                    source,
+                    role,
+                    package,
+                    target,
+                    anchor,
+                    rule,
+                    allowed,
+                    _reference_lines(lines, raw),
+                    shown,
+                )
+            )
+    return faults, found
+
+
+def _pending_key(entry: Mapping[str, Any]) -> tuple[object, ...]:
+    return (
+        entry["source_path"],
+        entry["source_content_hash"],
+        entry["normalized_target"],
+        entry["anchor"],
+    )
+
+
+def _pending_entry_shape_fault(entry: object) -> str | None:
+    if not isinstance(entry, Mapping) or set(entry) != _PENDING_FIELDS:
+        return "an entry with exactly the seven pending fields"
+    source, target, anchor = (
+        entry["source_path"],
+        entry["normalized_target"],
+        entry["anchor"],
+    )
+    for value in (source, target):
+        if (
+            not isinstance(value, str)
+            or _GLOB_CHARACTERS & set(value)
+            or value != posixpath.normpath(value)
+            or "#" in value
+        ):
+            return "one exact normalized path, no glob or directory-wide entry"
+    if not source.endswith(".md"):
+        return "one exact source document, not a directory"
+    if anchor is not None and not (isinstance(anchor, str) and anchor):
+        return "an anchor string or null"
+    if not (
+        isinstance(entry["source_content_hash"], str)
+        and re.fullmatch(r"sha256:[0-9a-f]{64}", entry["source_content_hash"])
+    ):
+        return "a sha256 source line hash"
+    if entry["owner"] != "platform" or entry["remove_at"] != "P17":
+        return "owner platform and remove_at P17"
+    if not (
+        isinstance(entry["disposition_authority"], str)
+        and entry["disposition_authority"].strip()
+    ):
+        return "a disposition authority"
+    return None
+
+
+def _template_reference_diagnostics(
+    path: PurePosixPath, profile: str, text: str
+) -> list[Diagnostic]:
+    """REF-006: a template instance names no real Spec ID and no trial ledger."""
+
+    out = []
+    for pattern, expected in (
+        (_TEMPLATE_SPEC_ID, "a placeholder instead of a real Spec ID"),
+        (_TEMPLATE_TRIAL_LEDGER, "no trial ledger name in a template"),
+    ):
+        match = pattern.search(text)
+        if match:
+            out.append(_diag("REF-006", path, profile, expected, match.group(0)))
+    return out
+
+
+def _load_reference_binding(root: Path) -> object:
+    try:
+        return json.loads(read_repository_text(root, REFERENCE_REGISTRY)).get(
+            "reference_contract"
+        )
+    except (OSError, ValueError, DocumentContractError, AttributeError):
+        return None
+
+
+def _reference_scan(context: Context) -> ReferenceScan:
+    binding = (
+        context.reference_binding
+        if context.reference_binding is not None
+        else _load_reference_binding(context.root)
+    )
+    faults = _reference_binding_diagnostics(context.root, binding)
+    if faults:
+        return ReferenceScan(faults, 0)
+    assert isinstance(binding, Mapping)
+    contract = json.loads(_reference_contract_bytes(context.root) or b"{}")
+    roots = _reference_stage_roots(contract)
+    routers = frozenset(PurePosixPath(item) for item in binding["navigation_routers"])
+    unclassified, occurrences = _reference_occurrences(context, roots, routers)
+    faults.extend(unclassified)
+
+    entries = binding["pending_disposition"]
+    active: dict[tuple[object, ...], Mapping[str, Any]] = {}
+    if entries and binding["phase"] != "precutover":
+        faults.append(
+            _reference_fault(
+                "REF-PENDING-PHASE",
+                REFERENCE_REGISTRY,
+                "no pending entry unless the phase is precutover",
+                f"phase {binding['phase']} with {len(entries)} entries",
+            )
+        )
+    else:
+        for entry in entries:
+            shape = _pending_entry_shape_fault(entry)
+            where = (
+                PurePosixPath(entry["source_path"])
+                if isinstance(entry, Mapping)
+                and isinstance(entry.get("source_path"), str)
+                else REFERENCE_REGISTRY
+            )
+            if shape is not None:
+                faults.append(
+                    _reference_fault(
+                        "REF-PENDING-SHAPE", where, shape, str(entry)[:120]
+                    )
+                )
+                continue
+            if [name for name, _ in _reference_source_roles(where, routers)] != [
+                "package"
+            ]:
+                faults.append(
+                    _reference_fault(
+                        "REF-PENDING-SCOPE",
+                        where,
+                        "a file of a docs/03.specs/<package>/ Spec package",
+                        where.as_posix(),
+                    )
+                )
+                continue
+            key = _pending_key(entry)
+            if key in active:
+                faults.append(
+                    _reference_fault(
+                        "REF-PENDING-DUPLICATE",
+                        where,
+                        "one entry per reference line",
+                        str(key[2:]),
+                    )
+                )
+                continue
+            active[key] = entry
+
+    used: set[tuple[object, ...]] = set()
+    reported: set[tuple[object, ...]] = set()
+    for item in occurrences:
+        if item.allowed:
+            continue
+        keys = [
+            (
+                item.source.as_posix(),
+                "sha256:" + hashlib.sha256(line.encode("utf-8")).hexdigest(),
+                item.target.as_posix() if item.target else None,
+                item.anchor,
+            )
+            for line in item.lines
+        ]
+        if item.role == "package" and keys and all(key in active for key in keys):
+            used.update(keys)
+            continue
+        identity = (item.source, item.rule, item.shown)
+        if identity not in reported:
+            reported.add(identity)
+            faults.append(
+                _diag(
+                    item.rule,
+                    item.source,
+                    context.profiles[item.source].profile_id,
+                    _REFERENCE_EXPECTED.get(item.rule, "an allowed reference"),
+                    item.shown,
+                )
+            )
+    for key, entry in active.items():
+        if key not in used:
+            faults.append(
+                _reference_fault(
+                    "REF-PENDING-STALE",
+                    PurePosixPath(entry["source_path"]),
+                    "a pending entry that matches an unchanged line and reference",
+                    f"{entry['normalized_target']}#{entry['anchor'] or ''}",
+                )
+            )
+    for source in context.paths:
+        if context.profiles[source].mode == "template":
+            faults.extend(
+                _template_reference_diagnostics(
+                    source, context.profiles[source].profile_id, context.texts[source]
+                )
+            )
+    return ReferenceScan(faults, len(used))
 
 
 # Route grammars still belong to Stage 99. Normalized individual-document
@@ -2680,6 +3317,7 @@ def _link_diagnostics(context: Context) -> list[Diagnostic]:
             fragment = _fragment_diagnostic(context, source, profile, raw, target)
             if fragment is not None:
                 diagnostics.append(fragment)
+    diagnostics.extend(context.reference_scan.diagnostics)
     return diagnostics
 
 
@@ -4680,6 +5318,7 @@ def _envelope(
     counts: dict[str, int],
     documents: list[dict[str, Any]],
     rows: list[tuple[str, Diagnostic]],
+    pending: int = 0,
 ) -> dict[str, Any]:
     outcome = (
         "FAIL"
@@ -4691,6 +5330,7 @@ def _envelope(
         "mode": mode,
         "outcome": outcome,
         "counts": counts,
+        "pendingDisposition": pending,
         "documents": documents,
         "diagnostics": [
             _diagnostic_json(value, diagnostic) for value, diagnostic in rows
@@ -4815,7 +5455,11 @@ def _main_single(argv: Sequence[str] | None = None) -> int:
                 ("FAIL", item) for item in sorted(diagnostics, key=diagnostic_sort_key)
             ]
             envelope = _envelope(
-                "inventory", counts, _inventory_documents(context), rows
+                "inventory",
+                counts,
+                _inventory_documents(context),
+                rows,
+                getattr(getattr(context, "reference_scan", None), "pending", 0),
             )
             print(json.dumps(envelope, ensure_ascii=False, separators=(",", ":")))
             return int(bool(rows))
@@ -4832,16 +5476,22 @@ def _main_single(argv: Sequence[str] | None = None) -> int:
             selected_body_paths=selected_body_paths,
         )
         rows = [("FAIL", item) for item in sorted(diagnostics, key=diagnostic_sort_key)]
+        pending = getattr(getattr(context, "reference_scan", None), "pending", 0)
         if args.format == "json":
             print(
                 json.dumps(
-                    _envelope(args.mode, counts, [], rows),
+                    _envelope(args.mode, counts, [], rows, pending),
                     ensure_ascii=False,
                     separators=(",", ":"),
                 )
             )
         else:
             print("\n".join(_text_rows(rows)))
+            if pending:
+                print(
+                    f"PENDING_DISPOSITION {pending} references (remove_at P17)",
+                    file=sys.stderr,
+                )
         return int(any(outcome == "FAIL" for outcome, _ in rows))
     except (
         ConfigurationError,

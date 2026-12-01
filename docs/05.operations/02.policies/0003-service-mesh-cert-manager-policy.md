@@ -4,7 +4,7 @@ version: "2.0.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "POL-0003"
 ---
 
@@ -201,11 +201,11 @@ k8s router와 live 변경 예외의 공통 기준은 [POL-0001](./0001-k8s-gitop
 
 ##### Owner
 
-- **Architecture**: [AD-0007](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md)
-- **ADR-0006**: [`../../02.architecture/decisions/0006-cert-manager-mkcert-ca-issuer.md`](../../02.architecture/02.decisions/0006-cert-manager-mkcert-ca-issuer.md)
-- **ADR-0008**: [`../../02.architecture/decisions/0008-istio-install-and-ingress-coexist.md`](../../02.architecture/02.decisions/0008-istio-install-and-ingress-coexist.md)
-- **ADR-0009**: [`../../02.architecture/decisions/0009-kiali-external-observability.md`](../../02.architecture/02.decisions/0009-kiali-external-observability.md)
-- **ADR-0014**: [`../../02.architecture/decisions/0014-current-local-gitops-platform-contract.md`](../../02.architecture/02.decisions/0014-current-local-gitops-platform-contract.md)
+- **Architecture**: AD-0007
+- **ADR-0006**
+- **ADR-0008**
+- **ADR-0009**
+- **ADR-0014**
 - **Platform Policy**: [`./0001-k8s-gitops-operations-policy.md`](./0001-k8s-gitops-operations-policy.md)
 
 ###### Responsibilities

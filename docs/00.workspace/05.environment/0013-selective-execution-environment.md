@@ -4,7 +4,7 @@ version: "0.3.0"
 type: "operation/guide"
 status: "draft"
 owner: "platform"
-updated: "2026-12-01"
+updated: "2026-12-02"
 artifact_id: "GDE-0013"
 ---
 
@@ -22,7 +22,7 @@ artifact_id: "GDE-0013"
 ### 책임과 적용 범위
 
 platform은 이 환경의 준비와 선택형 실행 절차를 소유한다. 실제 제품
-구성과 네트워크 설계는 [현재 플랫폼 설명](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md),
+구성과 네트워크 설계는 현재 플랫폼 설명,
 보호 행위는 [승인 및 안전 정책](../04.quality/approval-and-safety.md),
 검증 의무는 [품질 정책](../04.quality/quality.md)이 소유한다. 에이전트
 자신의 작업 환경은 이 가이드의 대상이 아니다([Agent Environment](#agent-environment)).
@@ -237,7 +237,7 @@ Docker `size=32M` 실패는 그 경로의 현재 실패로 유지한다.
 
 | Relation | Target |
 | --- | --- |
-| operates | [현재 로컬 GitOps 플랫폼](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md) |
+| operates | [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) |
 
 ### 외부 근거
 

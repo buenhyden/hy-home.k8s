@@ -4,7 +4,7 @@ version: "4.0.0"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "AD-0006"
 ---
 
@@ -59,7 +59,7 @@ cutover evidence does not establish completion of other changes.
 
 This document owns ownership boundaries, flows, evidence classes, and quality attributes. Machine routes, schemas, state enums,
 the role roster, validator argv, and task state are referenced at their canonical owners below and not copied.
-[AD-0007](../../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md) owns the GitOps desired state and the platform interfaces.
+AD-0007 owns the GitOps desired state and the platform interfaces.
 The existence of a file does not prove the installed runtime's discovery or permission enforcement, nor hosted CI success;
 actual validation state is confirmed in the relevant Task.
 
@@ -135,7 +135,7 @@ implementation and verification separately from the user's decision acceptance.
 | Agent execution policy | [Common governance](../../../../.agents/README.md) | Root/provider gateways, role responsibilities, agent execution, context, model selection and the agent halves of approval and Git; copying the machine schema is forbidden |
 | Document machine contract and forms | [Stage 99 Registry](../../../99.templates/registry.json) and [forms](../../../99.templates/README.md) | Profile, route, metadata, identity, lifecycle, and template consumers |
 | Validation dispatch | [Validation Registry](../../../../scripts/validation/registry.json) | Local affected-path, lane, and argv; each validator keeps its own failure meaning |
-| Execution | [Stage 03](../../../03.specs/README.md) | Package-local Spec/Plan/Tasks; state, order, and validation evidence are not copied into a central roster, except residue pointers held in the work residue ledger |
+| Execution | Stage 03 | Package-local Spec/Plan/Tasks; state, order, and validation evidence are not copied into a central roster, except residue pointers held in the work residue ledger |
 | Skill evaluation evidence | [Evaluation router](../../../../.agents/evaluations/README.md) | Same-task noSkill/withSkill observations and their scoring; evidence form belongs to Stage 99, Skill membership and runtime contracts remain with their existing owners |
 | Operations and reference | [Stage 05](../../../05.operations/README.md), [Stage 90](../../../90.references/README.md) | Operating procedures kept apart from observed evidence; a Reference does not substitute for approval or current policy |
 | Historical recovery | Reachable Git, the owning Task and profile-specific lineage owners | The [accepted manual-review decision](../02.decisions/0056-manual-document-disposition-review.md) keeps evidence in every owning Task, Archived Lineage for Stage 01-03, and existing profile relationships for other types; [Stage 98](../../../98.archive/README.md) remains unvalidated history under ADR-0053 and is not current authority or a reactivation path |
@@ -372,7 +372,7 @@ Argo CD reconciles `gitops/` desired state within the existing operating boundar
 `infrastructure/` supplies bootstrap support and `examples/` contains
 examples. `policy/` is Kubernetes
 Conftest/Rego policy, separate from common agent policy. External OpenBao
-([ADR-0041](../../../02.architecture/02.decisions/0041-openbao-secret-backend.md)), PostgreSQL, and Valkey remain interface contracts, not services operated by QA.
+(ADR-0041), PostgreSQL, and Valkey remain interface contracts, not services operated by QA.
 
 A local commit does not authorize push, PR creation, workflow dispatch, release,
 cluster mutation, or external service changes. Hosted, native provider, and live

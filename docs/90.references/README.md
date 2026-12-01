@@ -4,7 +4,7 @@ version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 # 90.references
 
@@ -131,8 +131,8 @@ pack router `####-<slug>/README.md`, 그리고 pack member `####-<slug>/m####-<s
 
 - [Docs Hub](../README.md)
 - [Requirements](../01.requirements/README.md)
-- [Architecture](../02.architecture/README.md)
-- [Specs](../03.specs/README.md)
+- Architecture
+- Specs
 - [Operations](../05.operations/README.md)
 - [Reference Maintenance Runbook](../00.workspace/06.maintenance/0011-reference-maintenance-runbook.md)
 

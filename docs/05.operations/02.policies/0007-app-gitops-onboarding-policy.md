@@ -4,7 +4,7 @@ version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "POL-0007"
 ---
 
@@ -69,7 +69,7 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 | ONBOARD-R007 | Always | 레지스트리 | RUN-0010 | none |
 | ONBOARD-R008 | Always | 가시성 | 의미 검토 | none |
 | ONBOARD-R009 | Always | Service의 port 이름은 반드시 `http-` 접두사를 포함해야 한다. | 의미 검토 | none |
-| ONBOARD-R010 | Always | 신규 앱 Ingress는 `ingressClassName: nginx`, `cert-manager.io/cluster-issuer: mkcert-ca-issuer`, `nginx.ingress.kubernetes.io/ssl-redirect: "true"`, `<appname>.hy-k8s.home.arpa` host 계약을 따라야 한다. `nginx` class는 Traefik의 Ingress-NGINX provider가 처리하는 호환 class이며, 은퇴한 ingress-nginx controller를 뜻하지 않는다([ADR-0050](../../02.architecture/02.decisions/0050-ingress-nginx-replacement-with-traefik.md)). | RUN-0010 | none |
+| ONBOARD-R010 | Always | 신규 앱 Ingress는 `ingressClassName: nginx`, `cert-manager.io/cluster-issuer: mkcert-ca-issuer`, `nginx.ingress.kubernetes.io/ssl-redirect: "true"`, `<appname>.hy-k8s.home.arpa` host 계약을 따라야 한다. `nginx` class는 Traefik의 Ingress-NGINX provider가 처리하는 호환 class이며, 은퇴한 ingress-nginx controller를 뜻하지 않는다(ADR-0050). | RUN-0010 | none |
 | ONBOARD-R011 | Always | `*.hy-k8s.home.arpa` 도메인은 k8s 전용 router가 받으므로 외부 저장소 변경이 필요 없다. | RUN-0010 | none |
 | ONBOARD-R012 | Always | **공통 router 통제**: [POL-0001](./0001-k8s-gitops-operations-policy.md)의 ingress/TLS 통제 | RUN-0010 | none |
 | ONBOARD-R013 | `hy-k8s.home.arpa/<appname>` 진입이 필요하면 | **apex path(선택)**: `hy-k8s.home.arpa/<appname>` 진입이 필요하면 `gitops/platform/ingress-routes/apex-redirects.yaml`에 같은 형식의 redirect Ingress를 추가하고 `scripts/validate-infrastructure-contracts.sh`의 앱 목록을 함께 갱신한다. | RUN-0010 | none |

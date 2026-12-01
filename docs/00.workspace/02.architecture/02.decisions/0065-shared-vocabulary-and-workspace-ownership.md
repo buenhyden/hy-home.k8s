@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "sdlc/architecture-decision"
 status: "proposed"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "ADR-0065"
 supersedes: "ADR-0064"
 ---
@@ -98,7 +98,7 @@ user authorization:
 ##### Authority and Effect
 
 The user's 2026-11-20 P03 request separately authorizes implementation and consumer
-repair, recorded in the [current Task authorization](../../../03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md#p03-110-current-authorization).
+repair, recorded in the current Task authorization.
 That request overrides the old location clause; this proposed ADR is not execution
 authority. It remains `proposed` until the user accepts the decision itself.
 Implementation, static checks, PR merge and acceptance are separate outcomes.
@@ -110,7 +110,7 @@ the changed repository contract.
 - [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md)
   requires one owner for shared meanings and separate policy rules.
 - [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md) owns the
-  work-system view; [AD-0007](../../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md)
+  work-system view; AD-0007
   owns the product view.
 - [ADR-0058](0058-repository-vocabulary-in-knowledge-surface.md) admits the common
   glossary and stable IDs without turning knowledge into policy.

@@ -4,7 +4,7 @@ version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 # 05.operations/guides
 
@@ -88,7 +88,7 @@ platform은 docs/05.operations/01.guides의 탐색 경로를 유지한다. 소�
 
 ##### Entry Points
 
-1. 현재 플랫폼 구조는 [AD-0007](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md), 운영 통제와 절차는 관련 Policy/Runbook에서 확인한다.
+1. 현재 플랫폼 구조는 AD-0007, 운영 통제와 절차는 관련 Policy/Runbook에서 확인한다.
 2. 새 가이드 추가/수정 시 [guide.template.md](../../99.templates/02.templates/05.operations/guide.template.md)를 기반으로 작성한다.
 3. 실행 명령은 복붙 가능한 형태로 유지하고, 시크릿 값은 절대 직접 기재하지 않는다.
 4. 문서를 추가하거나 제거할 때 이 README의 문서 인덱스를 함께 갱신한다. 상태와 수정일은 각 문서의 frontmatter가 소유한다.
@@ -122,12 +122,12 @@ Guide 문서는 가능한 경우 다음 문서와 연결되어야 한다.
 ###### Upstream and Downstream
 
 - [Agent Governance Hub](../../../.agents/README.md)
-- [03.specs](../../03.specs/README.md)
+- 03.specs
 - [05.operations/policies](../02.policies/README.md)
 - [05.operations/runbooks](../03.runbooks/README.md)
 - [05.operations/incidents](../04.incidents/README.md)
 - [Requirement](../../01.requirements/0004-current-local-gitops-platform.md)
-- [AD](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md)
+- AD
 
 ###### Policy and Templates
 

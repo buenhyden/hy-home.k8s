@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0055"
 retained_form: "adr-accepted-retained-form"
@@ -34,7 +34,7 @@ The 2026-11-05 Stage 02 review recorded, in each ADR's Traceability, accepted
 clauses that later decisions or the implementation replaced without restating
 them. Rule 3 of the Stage 02 instructions forbids rewriting them in place, and
 [ADR-0047](./0047-agent-contract-and-resource-ownership.md) and
-[ADR-0049](../../../02.architecture/02.decisions/0049-external-data-service-contract-alignment.md) set the
+ADR-0049 set the
 pattern of one accepted record that replaces named clauses. The current
 sources are:
 
@@ -42,7 +42,7 @@ sources are:
   [`docs/98.archive/README.md`](../../../98.archive/README.md): the archive is
   outside the document inventory and has no validator, Tombstone, Migration
   record or recovery identity.
-- [`docs/02.architecture/AGENTS.md`](../../../02.architecture/AGENTS.md) rule 3 and
+- docs/02.architecture/AGENTS.md rule 3 and
   [document lifecycle](../../03.process/document-lifecycle.md): a
   replaced Stage 02 document is summarized in the owning AD's Archived Lineage
   and deleted; the profile allows only `supersedes`.
@@ -98,7 +98,7 @@ clause with the source named in Context.
    pending knowledge-surface migration is recorded as implemented.
 6. **Secret backend name.** "Vault" in the Non-goals of ADR-0036, ADR-0047 and
    ADR-0048 means the OpenBao backend
-   ([ADR-0041](../../../02.architecture/02.decisions/0041-openbao-secret-backend.md)).
+   (ADR-0041).
 7. **Archive lint scope.** ADR-0053's "its files are excluded from formatters
    and Markdown lint" reads: its files other than `docs/98.archive/README.md`
    are excluded; the README stays formatted and linted as the stage index.

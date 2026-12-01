@@ -4,7 +4,7 @@ version: "2.1.0"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # Claude Provider Notes
@@ -174,7 +174,7 @@ invocation. The common procedure retains the selected role and user scope.
   The packet supplies the current role and review inputs explicitly. This is
   an advertised configuration path, not evidence that it ran or denied a write.
   The [environment index](../docs/00.workspace/05.environment/README.md)
-  routes the procedure, and the [Stage 03 index](../docs/03.specs/README.md)
+  routes the procedure, and the Stage 03 index
   routes the Task that records actual boundary and focused-review observations.
 - Claude loads root `CLAUDE.md`, not a folder `AGENTS.md`: with a `CLAUDE.md`
   present, Claude Code 2.1.319 reads no `AGENTS.md`, and the setting that loads

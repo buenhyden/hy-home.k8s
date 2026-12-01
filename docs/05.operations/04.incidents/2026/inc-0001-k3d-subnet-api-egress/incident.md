@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "operation/incident"
 status: "resolved"
 owner: "platform"
-updated: "2026-12-01"
+updated: "2026-12-02"
 artifact_id: "inc-2026-0001"
 resolved_at: "2026-12-01T18:09:14+09:00"
 ---
@@ -24,7 +24,7 @@ resolved_at: "2026-12-01T18:09:14+09:00"
 이 기록은 관측된 사실, 타임라인, 대응 조치와 그 근거를 소유한다. 재구축
 절차는 [RUN-0001](../../../03.runbooks/0001-argocd-platform-bootstrap-runbook.md)이,
 고정 subnet의 현행 계약은
-[ADR-0067](../../../../02.architecture/02.decisions/0067-k3d-network-current-state-amendment.md)이 소유한다.
+ADR-0067이 소유한다.
 
 ## 내용 계약
 
@@ -134,7 +134,7 @@ Actions 표에서 Evidence가 none인 행이 남은 일이다. 각 행의 owner�
 
 ###### Evidence Sources
 
-- [ADR-0067](../../../../02.architecture/02.decisions/0067-k3d-network-current-state-amendment.md)
+- ADR-0067
 - buenhyden/hy-home.k8s#385, buenhyden/hy-home.docker#1389
 - 운영자가 공유한 `k3d cluster delete`와 bootstrap 출력(token 없음)
 
@@ -142,7 +142,7 @@ Actions 표에서 Evidence가 none인 행이 남은 일이다. 각 행의 owner�
 
 | Timeline or action | Evidence | Follow-up Task |
 | --- | --- | --- |
-| subnet 고정과 의존 주소 이동 | PR #385 | N/A — closed; current contract in [ADR-0067](../../../../02.architecture/02.decisions/0067-k3d-network-current-state-amendment.md) |
+| subnet 고정과 의존 주소 이동 | PR #385 | N/A — closed; current contract in ADR-0067 |
 | 재구축, CA 재등록, token 회수, `.env.example`, 보완 ADR | Actions 표 | N/A — operator actions and a future ADR are tracked in the Actions table until each has evidence |
 
 ## 적용과 확인
@@ -163,7 +163,6 @@ Argo CD와 ESO 동작은 아직 관측되지 않았다.
 | Relation | Target |
 | --- | --- |
 | operates | [RUN-0001](../../../03.runbooks/0001-argocd-platform-bootstrap-runbook.md) |
-| cites | [ADR-0067](../../../../02.architecture/02.decisions/0067-k3d-network-current-state-amendment.md) |
 
 ### 외부 근거
 

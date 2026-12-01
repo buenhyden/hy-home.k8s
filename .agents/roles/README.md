@@ -4,7 +4,7 @@ version: "3.0.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # Agent Responsibilities
@@ -212,7 +212,7 @@ Task의 범위가 바뀌면 책임을 다시 판단한다. 정확한 역할, 권
 ###### Upstream and Downstream
 
 - [Common Agent Governance](../README.md)
-- [Architecture Index](../../docs/02.architecture/README.md)
+- Architecture Index (`docs/02.architecture/`)
 - [Operations Index](../../docs/05.operations/README.md)
 
 ###### Policy and Templates

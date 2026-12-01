@@ -51,7 +51,7 @@ Headlamp 검증·복구는 [RUN-0004](./0004-rollouts-notifications-headlamp-run
 Kiali와 외부 observability 연결 복구는
 [RUN-0007](./0007-kiali-observability-connectivity-runbook.md)이 소유한다.
 
-관련 문서: **Architecture**: [AD-0007](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md)
+관련 문서: **Architecture**: AD-0007
 
 #### Preflight
 
@@ -60,7 +60,7 @@ Kiali와 외부 observability 연결 복구는
 플랫폼 운영자는 대상 클러스터와 승인 범위를 확인한다. CA Secret 재주입과
 컨트롤러 재시작은 아래 Escalation의 bootstrap 또는 승인된 복구 조건을 따른다.
 
-관련 문서: **Operations**: [`../policies/0003-service-mesh-cert-manager-policy.md`](../02.policies/0003-service-mesh-cert-manager-policy.md); **ADR-0014**: [`../../02.architecture/decisions/0014-current-local-gitops-platform-contract.md`](../../02.architecture/02.decisions/0014-current-local-gitops-platform-contract.md); [`../../02.architecture/decisions/0006-cert-manager-mkcert-ca-issuer.md`](../../02.architecture/02.decisions/0006-cert-manager-mkcert-ca-issuer.md)
+관련 문서: **Operations**: [`../policies/0003-service-mesh-cert-manager-policy.md`](../02.policies/0003-service-mesh-cert-manager-policy.md); **ADR-0014**; **ADR-0006**
 
 ##### Environment
 

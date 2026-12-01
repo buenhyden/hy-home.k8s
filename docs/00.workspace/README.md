@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 # 00.workspace
 
@@ -61,7 +61,7 @@ SDLC-R036이 소유하며, 2026-11-19 경로 전환으로 W 계층 문서가 이
 ##### Excluded Responsibilities
 
 제품 요구는 [`../01.requirements/`](../01.requirements/), 제품 구조와 결정은
-[`../02.architecture/`](../02.architecture/), 제품 운영은
+`../02.architecture/`, 제품 운영은
 [`../05.operations/`](../05.operations/)가 소유한다. 에이전트의 실행 차이(A 계층)는
 [`.agents/`](../../.agents/), 제공자 고유 값은 `.claude/`와 `.codex/`,
 문서 형식·profile·양식은 [`../99.templates/`](../99.templates/)가 소유한다.
@@ -109,7 +109,7 @@ SDLC-R036이 소유하며, 2026-11-19 경로 전환으로 W 계층 문서가 이
 
 - [Docs README](../README.md)
 - [Requirements README](../01.requirements/README.md)
-- [Specs README](../03.specs/README.md)
+- Specs README
 - [Agents README](../../.agents/README.md)
 
 ###### Policy and Templates

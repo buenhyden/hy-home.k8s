@@ -219,6 +219,7 @@ class CommonEnvelopeConsumerTests(unittest.TestCase):
                 adapter_targets={},
                 tracked_regular_paths=frozenset(),
                 current_registry=load_registry(ROOT),
+                reference_scan=SimpleNamespace(diagnostics=[], pending=0),
             )
             return {item.rule_id for item in links._link_diagnostics(context)}
 

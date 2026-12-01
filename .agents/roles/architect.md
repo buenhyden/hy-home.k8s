@@ -4,7 +4,7 @@ version: "2.0.0"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # architect Responsibility
@@ -101,7 +101,7 @@ Per [work lifecycle](../workflows/work-lifecycle.md), run `scripts/validate-mark
 - [k8s-implementer](k8s-implementer.md)
 - [security-auditor](security-auditor.md)
 - [supervisor](supervisor.md)
-- [Stage 02 architecture](../../docs/02.architecture/README.md)
+- Stage 02 architecture (`docs/02.architecture/`)
 - [Document authoring](../../docs/00.workspace/03.process/document-authoring.md)
 
 ## 적용과 확인

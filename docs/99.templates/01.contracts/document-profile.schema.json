@@ -1167,6 +1167,147 @@
         }
       }
     },
+    "reference_contract": {
+      "description": "Local binding to the separate WORKSPACE-REFERENCE-POLICY contract: its identity, digest, approval, navigation routers, inapplicable rules and the exact pending dispositions of the precutover phase.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_id",
+        "version",
+        "source",
+        "content_digest",
+        "stage",
+        "approved_by",
+        "approved_at",
+        "effective_from",
+        "approval_ref",
+        "phase",
+        "navigation_routers",
+        "not_applicable",
+        "pending_disposition"
+      ],
+      "properties": {
+        "contract_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "version": {
+          "$ref": "#/$defs/numeric_version"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "content_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "stage": {
+          "enum": [
+            "adopted"
+          ]
+        },
+        "approved_by": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "approved_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"
+        },
+        "effective_from": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"
+        },
+        "approval_ref": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "phase": {
+          "enum": [
+            "precutover",
+            "current"
+          ]
+        },
+        "navigation_routers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[^*?\\[\\]{}]+\\.md$"
+          }
+        },
+        "not_applicable": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "reason"
+            ],
+            "properties": {
+              "rule": {
+                "type": "string",
+                "pattern": "^REF-[0-9]{3}$"
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "pending_disposition": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_path",
+              "source_content_hash",
+              "normalized_target",
+              "anchor",
+              "owner",
+              "disposition_authority",
+              "remove_at"
+            ],
+            "properties": {
+              "source_path": {
+                "type": "string",
+                "pattern": "^docs/03\\.specs/[0-9]{4}-[a-z][a-z0-9-]*/[^*?\\[\\]{}]+\\.md$"
+              },
+              "source_content_hash": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "normalized_target": {
+                "type": "string",
+                "pattern": "^[^*?\\[\\]{}#]+$"
+              },
+              "anchor": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "owner": {
+                "const": "platform"
+              },
+              "disposition_authority": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "remove_at": {
+                "const": "P17"
+              }
+            }
+          }
+        }
+      }
+    },
     "policy_rule_ids": {
       "description": "The policy rule ID grammar, the levels, the reserved codes, the condition and minimum of the Rules table and one registered code per policy (SPEC-0194).",
       "type": "object",

@@ -4,7 +4,7 @@ version: "0.1.0"
 type: "reference/research"
 status: "draft"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "RES-0001-m0027"
 ---
 
@@ -89,7 +89,7 @@ Current owners are [REQ-0003](../../../01.requirements/0003-workspace-agent-gove
 
 ##### Findings
 
-F-01–F-05 route to current [SDLC flow](../../../00.workspace/03.process/sdlc.md), Stage 99 forms and [quality policy](../../../00.workspace/04.quality/quality.md). F-07's `BODY-CONTRACT-ROW-WIDTH` repair is recorded in the audit. F-08/F-09 distinguish static folder-instruction delivery from provider loading. F-06's current native observation is carried by AGENT-04 and W08-H03 in the [SPEC-0223 Task](../../../03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md); W07-H05 separately owns the observed Desktop/SSH read-only reviewer failure. The earlier accepted deferral does not repair that failure.
+F-01–F-05 route to current [SDLC flow](../../../00.workspace/03.process/sdlc.md), Stage 99 forms and [quality policy](../../../00.workspace/04.quality/quality.md). F-07's `BODY-CONTRACT-ROW-WIDTH` repair is recorded in the audit. F-08/F-09 distinguish static folder-instruction delivery from provider loading. F-06's current native observation is carried by AGENT-04 and W08-H03 in the SPEC-0223 Task; W07-H05 separately owns the observed Desktop/SSH read-only reviewer failure. The earlier accepted deferral does not repair that failure.
 
 ##### Alternatives
 
