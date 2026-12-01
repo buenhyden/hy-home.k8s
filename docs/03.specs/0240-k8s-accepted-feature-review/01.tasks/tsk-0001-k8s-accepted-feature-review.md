@@ -142,6 +142,7 @@ No blocker is open. These decisions were taken:
 | EVD-005 | [AC-0003](../spec.md#criteria) | WORK-001 | automated | New `test_retired_postgres_route_cannot_return` before the checker change | Python 3.12.3 unittest | `python3 -m unittest tests.test_external_service_contracts` | 1 | FAIL | Four failures, `'retired' not found in '[]'`, as expected before the guard | true | none |
 | EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | Same scratch copy as EVD-004; changed checker | Working-tree checker | `python3 .agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py --root <scratch>` | 1 | PASS | Printed `[FAIL] external-services: retired postgres-ha/pg-router route (ADR-0049)`. The repository tree itself still prints PASS | true | EVD-004 |
 | EVD-007 | [AC-0003](../spec.md#criteria) | WORK-001 | automated | Changed checker and test | Python 3.12.3 unittest; Ruff | `python3 -m unittest tests.test_external_service_contracts` | 0 | PASS | All 15 tests ran OK. `ruff check` and `ruff format --check` were clean | true | EVD-005 |
+| EVD-008 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #370, head `654917b5` | GitHub Actions CI run 46553324317; GitGuardian | Hosted pull request checks | 1 | FAIL | style-pr passed (1 min 41 s), and GitGuardian, label and greeting passed. ci-summary failed with `PR title does not match the reviewed message schema`, because the first title was not a Conventional Commit subject. The title was corrected through the REST API, but the re-run kept the original event's title. The next push revalidates the PR metadata; no code or document check failed | false | none |
 
 ##### Resolution Links
 
@@ -162,7 +163,7 @@ EVD-006 closes EVD-004, and EVD-007 closes EVD-005.
 These remain:
 
 - The operator decides the three criteria.
-- Hosted checks have not run yet.
+- Hosted checks: EVD-008 records the first run on `654917b5`. Its only failure was the PR title, and the head that carries this row revalidates it.
 - Live sync, rollback and cluster observed state are not run, because Wiki
   deployment on Kubernetes is not selected.
 
