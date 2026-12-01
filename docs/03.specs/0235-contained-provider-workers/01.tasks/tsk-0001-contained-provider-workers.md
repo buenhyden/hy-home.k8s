@@ -129,6 +129,7 @@ dispatch and local TCP services stay reachable while the network is shared.
 | EVD-007 | [AC-0002](../spec.md#criteria) | WORK-001 | automated | Working tree after `--unshare-pid`, `--unshare-ipc`, `--unshare-uts`, `--unshare-cgroup-try`, `--new-session`, a tmpfs over `/run` and the listening-socket masks | Pinned validation venv, `unittest`; Ruff | `python -m unittest tests.test_work_parallel.ProviderPlanTest tests.test_work_parallel.ContainmentTest` | 0 | PASS | Focused 7 tests OK, and the full `tests.test_work_parallel tests.test_request_brief` run 57 tests OK: bus, Docker socket and dispatcher process invisible to both stand-in providers, socket table parsed and masked, earlier containment and reclaim cases unchanged; Ruff clean | true | EVD-006 |
 | EVD-008 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Run `8c308111`, 2026-11-24T04:59:13Z to 05:00:04Z, the same plan and base `f6520ba0`, request `27e33e6c9554390d`, execution brief re-based on `bec01440` after the first attempt `7764a67b` was refused `PARALLEL_BRIEF: workspace or Git baseline changed` | `claude` 2.1.331, model `sonnet`, budget 1.0 USD each; hardened boundary | `scripts/work_parallel.py run --request 27e33e6c9554390d` | 0 | PASS | `completed`; router active 0.453–13.369 s, session `a68a5d6d-996a-4c88-b75b-8c28ab79604c`, 0.0739 USD; workflow active 1.027–15.232 s, session `5335be0d-4ad6-4082-a184-c393d98896c6`, 0.0344 USD; overlap 12.34 s; each changed only its owned file; integration check PASS; no scope left. Its patch was not applied: the run-1 text was already applied, and the integration owner added the namespace and socket clause to both consumers by hand | true | none |
 | EVD-009 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #360, head `959de61c` | GitHub Actions CI run 45331212068; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (8 min 57 s, including `work-parallel-regressions` and `tooling-tests`), label and GitGuardian passed; the bounded output does not show whether the containment cases ran or skipped on the hosted runner, so EVD-007 stays the containment evidence | true | none |
+| EVD-010 | [AC-0004](../spec.md#criteria) | WORK-001 | review | SPEC-0254, merged as `942e2a83` in pull request #401, and its Task evidence EVD-006 and EVD-007 | Task and diff review | Read of the SPEC-0254 change and evidence | 0 | PASS | Finding K26-01 replaced the `claude -p` and `codex exec` worker route that AC-0004 exercises; `scripts/work_parallel.py` now refuses provider units, and native subagents of one parent were observed in Claude and Codex. AC-0004 can no longer be met as written | true | none |
 
 ##### Resolution Links
 
@@ -144,12 +145,15 @@ shows the passing state. EVD-007 resolves the required failure EVD-006.
 | [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-009 | User answer of 2026-11-24 in this session (P16) accepting the SPEC-0235 criteria | user | platform | none |
 | [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-005, EVD-006, EVD-007, EVD-008, EVD-009 | User answer of 2026-11-24 in this session (P16) accepting the SPEC-0235 criteria | user | platform | none |
 | [AC-0003](../spec.md#criteria) | accept | accepted | EVD-005, EVD-008, EVD-009 | User answer of 2026-11-24 in this session (P16) accepting the SPEC-0235 criteria | user | platform | none |
-| [AC-0004](../spec.md#criteria) | accept | pending | none | Awaiting a Codex run after 2026-11-27 12:53 | none | platform | none |
+| [AC-0004](../spec.md#criteria) | reject | rejected | EVD-010 | User answer of 2026-12-01 in this session rejecting AC-0004 as superseded: the current requirement removed the CLI worker route | user | platform | none |
 
 ##### Remaining Conditions
 
-The user accepted AC-0001 to AC-0003 on 2026-11-24 (P16). AC-0004 needs one Codex worker through the same dispatcher after the usage
-limit resets on 2026-11-27 12:53 (W10-H02). Hosted checks passed (EVD-009);
+The user accepted AC-0001 to AC-0003 on 2026-11-24 (P16). On 2026-12-01 the user rejected AC-0004 as superseded (EVD-010): SPEC-0254
+removed the CLI worker route, and native delegation is observed there for
+both providers. The Task stays in progress: a completed Task needs every
+criterion accepted, so closing it needs AC-0004 removed by a Spec revision
+or the package's final disposition, which the operator decides. Hosted checks passed (EVD-009);
 the containment cases skip on a host without a user systemd manager or
 bwrap. W10-H03 stays open for command workers and a hard disk
 quota.
