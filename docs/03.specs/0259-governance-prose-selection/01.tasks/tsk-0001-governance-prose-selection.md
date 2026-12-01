@@ -110,6 +110,7 @@ No blocker is open. These decisions were taken:
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | `tests/test_validation_profiles.py`, `tests/test_validate_affected_surfaces.py` and the surface fixture | Pinned validation venv | Routing module before the route change, then the `validation-routing` suite after; `validate-affected-surfaces.py` | 0 | PASS | Before: the routing module failed 4 subtests; after: the suite ran 177 tests, OK, and coverage reported 861 paths with none uncovered or ambiguous | true | none |
 | EVD-003 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | The PR363 input `.agents/governance/git.md` on this host, 2026-12-02 | Pinned validation venv, `/usr/bin/time` | `run-validation-lane.py --lane affected` with that one path, before and after the route change | 0 | PASS | Before: 8 checks in 727.78 s, of which `document-contract-tests` took 632.212 s; after: 7 checks in 101.98 s with that suite not selected; `repository-quality` failed in both runs only on the local `.env` key difference | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | review | The uncommitted route change | Native read-only Claude Code reviewer `aef5749e2c8622c64`, 22:38:59Z to 22:43:56Z on 2026-12-01 | Old and new selection over every tracked path and 20 synthetic paths; static read of the 34 document suite modules | 0 | PASS | No blocking finding; only the document contract regressions left the 27 governance prose paths; two warnings were applied before the commit | true | none |
+| EVD-005 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #413, head `9c7b7f71`, whose only change is the governance prose rule GIT-R004 | GitHub Actions CI run 46773477662 | Hosted `style-pr` job and its selected checks | 0 | PASS | `style-pr` ran 80 s (23:50:17Z to 23:51:37Z on 2026-12-01) without `document-contract-tests`; its slowest selected checks were links 34.959 s and lifecycle 20.958 s. The PR363 hosted job of a one-file governance prose change had run `style-pr` 295 s with `document-contract-tests` 233.418 s | true | none |
 
 ##### Resolution Links
 
@@ -130,8 +131,6 @@ No row resolves another.
 These remain:
 
 - The operator decides the criteria.
-- The hosted latency of a governance prose pull request is observed on the
-  next such pull request.
 
 #### Handoff
 
