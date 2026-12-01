@@ -2,7 +2,7 @@
 title: "Codex Dotenv Rule Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0250-TSK-0001"
@@ -99,6 +99,7 @@ No blocker is open. These decisions were taken:
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | The rules file | codex-cli 0.172.0 | `codex execpolicy check --rules .codex/rules/default.rules cat README.md`; the same with `printenv` | 0 | PASS | The file parses; `cat README.md` matches no rule; `printenv` stays forbidden | true | none |
 | EVD-005 | [AC-0003](../spec.md#criteria) | WORK-001 | automated | `.codex/provider.md` in the working tree | GNU grep | `grep -n 'SPEC-0250' .codex/provider.md` | 0 | PASS | The provider note names the rule, SPEC-0250 and the residual (no file-read deny; other argument positions, paths and programs are not covered) | true | none |
 | EVD-006 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | The rules file on branch `claude/codex-dotenv-rule`, run by the operator on 2026-12-01 | codex-cli 0.172.0 | `codex execpolicy check --rules .codex/rules/default.rules cat .env`; the same with `head ./.env` and `grep x .env` | 0 | PASS | `cat .env` and `head ./.env` are `forbidden` with the justification `reads or loads the dotenv secret file`; `grep x .env` matches no rule, which is the stated residual | true | none |
+| EVD-007 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #392, head `9f02656c` | GitHub Actions CI run 46610458483; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (1 min 14 s), label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -110,16 +111,19 @@ EVD-003 closes EVD-002.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-003, EVD-004 | Pending operator decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-004, EVD-006 | Pending operator decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-005 | Pending operator decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0250 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-004, EVD-006, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0250 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-005, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0250 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
 - The operator ran the dotenv policy check (EVD-006).
-- The operator decides the criteria.
+- This change is pull request buenhyden/hy-home.k8s#392, merged as
+  `98dde998`.
+- The user accepted AC-0001 to AC-0003 on 2026-12-01, and the Task is
+  completed.
 - Another argument position, another path to the file or a program that
   opens it itself stays residual.
 
