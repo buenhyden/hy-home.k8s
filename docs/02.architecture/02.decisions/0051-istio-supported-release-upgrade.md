@@ -1,10 +1,10 @@
 ---
 title: "Istio Supported Release Upgrade"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0051"
 retained_form: "adr-accepted-retained-form"
@@ -84,6 +84,13 @@ releases, upgrade and security pages. The operator chose the rebuild method on
 
 **Current-state clarification (2026-11-05).** The rebuild has not run: base, cni
 and istiod all still pin 1.25.2.
+
+**Current-state clarification (2026-12-01).** [ADR-0066](./0066-istio-decision-current-state-amendment.md)
+replaces the 2026-11-05 clarification above. Git pins 1.31.4 from
+`https://blob.istio.io/istio-release/charts` (SPEC-0247), because the old
+chart host publishes nothing after 1.30.8. The merge is paired with the
+rebuild, or automated sync is paused until it; the rebuild and its checks are
+operator observations. The decision itself is unchanged.
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-NFR-0001, REQ-0004-FR-0012)
