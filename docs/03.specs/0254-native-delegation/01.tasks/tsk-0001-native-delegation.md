@@ -2,7 +2,7 @@
 title: "Native Delegation Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0254-TSK-0001"
@@ -112,6 +112,7 @@ No blocker is open. These decisions were taken:
 | EVD-005 | [AC-0002](../spec.md#criteria) | WORK-001 | automated | The procedure, GDE-0012 and the provider notes | Pinned validation venv; markdownlint-cli2 | `validate-markdown-profiles.py`; `validate-links-and-owners.py`; `markdownlint-cli2` on the changed file | 0 | PASS | No profile, link or lint violation | true | none |
 | EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | Claude Code session `7ee93fb0-68d8-4fad-ac9b-8c7ce7fcb9cc` on 2026-12-01; the provider's subagent transcripts and metadata | Claude Code native Agent delegation | Two units delegated in one message; first and last record times read from the provider's `subagents/agent-<id>.jsonl` | 0 | PASS | Child `a196a558885ce5868` 12:42:22.108Z to 12:46:22.148Z and child `a98fca5475459a6c1` 12:42:22.273Z to 12:43:52.931Z, both with session `7ee93fb0`, overlapped 90.658 s; each changed only its own files and the parent integrated both. Usage is not reported per child and is unmeasured. The Codex side is unobserved | true | none |
 | EVD-007 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | A Codex Desktop session started by the operator in this workspace on 2026-12-01 with a read-only two-unit request; Codex's own rollout files under `~/.codex/sessions/2026/12/01/`, read for metadata, tool-call times and final messages only | codex-cli 0.172.0, `multi_agent_v2` stable and enabled | Parent thread `01a231b9-7500-76d2-8c65-846097274cfd`; children spawned by Codex with that `parent_thread_id` at depth 1 | 0 | PASS | Child `01a231ba-10c5-73d2-8883-b05b27a65e6c` (`/root/c03_observer_a`) made tool calls from 13:10:07.321Z to 13:10:54.874Z and reported 1,275 lines for `scripts/work_parallel.py`; child `01a231ba-5124-7b51-a789-28200af120a5` (`/root/c03_observer_b`) made tool calls from 13:10:23.805Z to 13:10:54.547Z and reported 3 criterion rows in this Spec. The active windows overlapped 30.742 s, the parent combined both results at 13:11:10Z, both values match the checkout, and no file changed | true | none |
+| EVD-008 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #401, head `96ed13e0` | GitHub Actions CI run 46651028301; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (8 min 53 s), label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -123,15 +124,18 @@ EVD-003 closes EVD-002.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-003, EVD-004 | Pending operator decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-005 | Pending operator decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-006, EVD-007 | Pending operator decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-008 | User message of 2026-12-01 in this session accepting the SPEC-0254 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-005, EVD-008 | User message of 2026-12-01 in this session accepting the SPEC-0254 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-006, EVD-007, EVD-008 | User message of 2026-12-01 in this session accepting the SPEC-0254 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria, and SPEC-0235 AC-0004.
+- This change is pull request buenhyden/hy-home.k8s#401, merged as
+  `942e2a83`.
+- The user accepted AC-0001 to AC-0003 on 2026-12-01, and the Task is
+  completed. SPEC-0235 AC-0004 stays the operator's decision.
 - The Codex-side native observation was made on 2026-12-01 (EVD-007).
 - The skill consumers follow in C03A.
 

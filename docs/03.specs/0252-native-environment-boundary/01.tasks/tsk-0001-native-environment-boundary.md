@@ -2,7 +2,7 @@
 title: "Native Environment Boundary Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0252-TSK-0001"
@@ -123,6 +123,7 @@ No blocker is open. These decisions were taken:
 | EVD-009 | [AC-0002](../spec.md#criteria) | WORK-001 | review | The VM removal diff, the deleted files and `HEAD`, without the author's conclusions | A separate `code-reviewer` agent in a fresh context; read-only by instruction only (advisory, not enforced) | Focused review of the removal | 0 | PASS | Approve with findings: no remaining consumer; the host `up`, `down`, `expire` and `sweep` paths unchanged; host tests kept. Recorded without change: a stale VM lease would be skipped by sweep (unobserved), the `VM_READY` prefix, the 1200 s cluster limit. Enforcement: `unobserved`; source write: `unobserved` | true | none |
 | EVD-010 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | Pull request #399, head `542e5e1e` | GitHub Actions CI run 46630482687 | Hosted pull request checks | 1 | FAIL | `style-pr` planning failed with `PR-PLAN`: the deleted `tests/test_test_cluster_vm.py` and `tests/test_test_cluster_vm_boundaries.py` had no validation owner, because their exact routes were removed and an exact route cannot name a missing file. A family regex route on the `test-cluster-tests` surface now owns them; the planner, `validate-affected-surfaces.py` (841 paths, 0 uncovered) and the `validation-routing` suite pass locally | true | none |
 | EVD-011 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | Pull request #399, head `700b8b7b` | GitHub Actions CI run 46631772479; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label and GitGuardian passed after the family regex route | true | EVD-010 |
+| EVD-012 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | The selective test cluster admission store on this host, read by the operator on 2026-12-01 after the merge | Python standard library `sqlite3`, read-only | A read-only count of the `leases` table and of rows carrying a VM `unit` | 0 | PASS | One table `leases` with 0 rows and 0 VM-unit rows: no lease left by the retired VM route holds the host budget | true | none |
 
 ##### Resolution Links
 
@@ -134,18 +135,21 @@ EVD-003 closes EVD-002, EVD-005 closes EVD-004, and EVD-011 closes EVD-010.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-007 | Pending operator decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-005, EVD-006, EVD-009, EVD-011 | Pending operator decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-003 | Pending operator decision | none | platform | none |
-| [AC-0004](../spec.md#criteria) | accept | pending | EVD-008 | Pending operator decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0252 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-005, EVD-006, EVD-009, EVD-011, EVD-012 | User message of 2026-12-01 in this session accepting the SPEC-0252 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003 | User message of 2026-12-01 in this session accepting the SPEC-0252 criteria | user | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-008 | User message of 2026-12-01 in this session accepting the SPEC-0252 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria.
-- Whether the admission store holds a lease left by the retired VM route is
-  unobserved; the operator can read it.
+- This change is pull request buenhyden/hy-home.k8s#399, merged as
+  `ddffe5e5`.
+- The user accepted AC-0001 to AC-0004 on 2026-12-01, and the Task is
+  completed.
+- The admission store holds no lease left by the retired VM route
+  (EVD-012).
 - AGENT-04 waits for a Codex compaction; hook timing belongs to C02A and
   native delegation to C03.
 
