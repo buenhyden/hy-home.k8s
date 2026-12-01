@@ -40,7 +40,6 @@ from typing import Any, Sequence
 import yaml
 from environment_admission import RUN_BUDGET, Admission, AdmissionError, _process_start
 import test_cluster_environment as CLUSTER_ENV
-import test_cluster_vm as VM
 
 PREFIX = "hyk8s-test-"
 LABEL = "hy-home.k8s/run"
@@ -244,7 +243,7 @@ def _write_kubeconfig(
 ) -> None:
     text = (runner or _run)(["k3d", "kubeconfig", "get", name], env=env)
     if server is not None:
-        # Inside the bounded VM no port is published; use the owned node address.
+        # No port is reachable from the host; use the owned node address.
         text, count = re.subn(
             r"(?m)^(\s*server:\s*)\S+$", lambda m: m.group(1) + server, text
         )
@@ -256,7 +255,7 @@ def _write_kubeconfig(
 
 
 def _verify_unpublished(name: str, runner=None) -> None:
-    """Inside the bounded VM the server must publish no port at all."""
+    """The server must publish no port at all."""
 
     output = (runner or _run)(["docker", "port", f"k3d-{name}-server-0"])
     bindings = [line.strip() for line in output.splitlines() if line.strip()]
@@ -322,7 +321,6 @@ def up(
     authority: str | None,
     run_id: str | None = None,
     admission: Admission | None = None,
-    vm_capsule: Path | None = None,
 ) -> dict[str, Any]:
     # A live cluster action names the operator approval it runs under, or it
     # does nothing (infrastructure/AGENTS.md rule 1). The name is recorded, not
@@ -332,28 +330,20 @@ def up(
     apps = catalog(root)
     ordered = plan(apps, selection)
     rendered = {app: render(root, apps[app]["path"]) for app in ordered}
-    try:
-        profile = (
-            CLUSTER_ENV.verified_guest_profile(vm_capsule)
-            if vm_capsule is not None
-            else {
-                "cpu": RUN_BUDGET["cpu"],
-                "memory_mib": 4096,
-                "disk_mib": 4096,
-                "seconds": 600,
-                "instances": 1,
-                "server_memory": "4g",
-                "memory_margin_mib": 1024,
-                "disk_margin_mib": 1024,
-                # The probe's denied endpoint: the host behind the bridge.
-                "dummy_port": 49152 + secrets.randbelow(16384),
-                "dummy_nonce": secrets.token_hex(16),
-                "dummy_host": CLUSTER_ENV.OWNED_GATEWAY,
-            }
-        )
-    except ValueError as exc:
-        raise ClusterError(str(exc)) from exc
-    host_route = vm_capsule is None
+    profile = {
+        "cpu": RUN_BUDGET["cpu"],
+        "memory_mib": 4096,
+        "disk_mib": 4096,
+        "seconds": 600,
+        "instances": 1,
+        "server_memory": "4g",
+        "memory_margin_mib": 1024,
+        "disk_margin_mib": 1024,
+        # The probe's denied endpoint: the host behind the bridge.
+        "dummy_port": 49152 + secrets.randbelow(16384),
+        "dummy_nonce": secrets.token_hex(16),
+        "dummy_host": CLUSTER_ENV.OWNED_GATEWAY,
+    }
     watchdog: CLUSTER_ENV.DiskWatchdog | None = None
     run_id = run_id or uuid.uuid4().hex[:8]
     state = _state_dir(root, run_id)
@@ -429,29 +419,23 @@ def up(
         state.mkdir(parents=True, mode=0o700)
         _write_state(root, run_id, record)
         try:
-            if vm_capsule is None:
-                CLUSTER_ENV.arm_expiry_timer(
-                    limited,
-                    root,
-                    run_id,
-                    token,
-                    max(1, math.ceil(record["expires_at"] - time.time())),
-                )
+            CLUSTER_ENV.arm_expiry_timer(
+                limited,
+                root,
+                run_id,
+                token,
+                max(1, math.ceil(record["expires_at"] - time.time())),
+            )
         except ValueError as exc:
             raise ClusterError(str(exc)) from exc
-        if host_route:
-            # The isolated node cannot pull; the host supplies its images.
-            try:
-                pause_tar = CLUSTER_ENV.host_pause_tar(limited, state)
-            except ValueError as exc:
-                raise ClusterError(str(exc)) from exc
-        else:
-            pause_tar = profile["pause_tar"]
-        limited(
-            CLUSTER_ENV.create_network_command(network, run_id, isolated=host_route)
-        )
+        # The isolated node cannot pull; the host supplies its images.
         try:
-            CLUSTER_ENV.verify_network(limited, network, run_id, isolated=host_route)
+            pause_tar = CLUSTER_ENV.host_pause_tar(limited, state)
+        except ValueError as exc:
+            raise ClusterError(str(exc)) from exc
+        limited(CLUSTER_ENV.create_network_command(network, run_id, isolated=True))
+        try:
+            CLUSTER_ENV.verify_network(limited, network, run_id, isolated=True)
         except ValueError as exc:
             raise ClusterError(str(exc)) from exc
         # k3s needs a default route on the internal network; k3d prints the
@@ -471,16 +455,15 @@ def up(
             env=env,
         )
         node = f"k3d-{name}-server-0"
-        if host_route:
-            watchdog = CLUSTER_ENV.DiskWatchdog(
-                lambda command: _run(command, timeout=20), node, profile["disk_mib"]
-            )
-            watchdog.start()
+        watchdog = CLUSTER_ENV.DiskWatchdog(
+            lambda command: _run(command, timeout=20), node, profile["disk_mib"]
+        )
+        watchdog.start()
 
         def cluster_run(command, **kwargs):
             # No host address sits on the isolated bridge, so the host route
             # runs kubectl inside the node against its own API.
-            if host_route and command[:1] == ["kubectl"]:
+            if command[:1] == ["kubectl"]:
                 stdin = ["-i"] if kwargs.get("input_text") is not None else []
                 command = ["docker", "exec", *stdin, node, *command]
             return limited(command, **kwargs)
@@ -509,10 +492,8 @@ def up(
             ],
             env=env,
         )
-        dummy = (
-            CLUSTER_ENV.start_host_dummy(profile["dummy_port"], profile["dummy_nonce"])
-            if host_route
-            else None
+        dummy = CLUSTER_ENV.start_host_dummy(
+            profile["dummy_port"], profile["dummy_nonce"]
         )
         try:
             record = record | CLUSTER_ENV.apply_selected_guest(
@@ -521,9 +502,8 @@ def up(
         except ValueError as exc:
             raise ClusterError(str(exc)) from exc
         finally:
-            if dummy is not None:
-                dummy.shutdown()
-                dummy.server_close()
+            dummy.shutdown()
+            dummy.server_close()
         if watchdog is not None:
             watchdog.stop()
             if watchdog.exceeded:
@@ -602,10 +582,6 @@ def down(
     root: Path, run_id: str, *, admission: Admission | None = None
 ) -> dict[str, Any]:
     record = _read_state(root, run_id)
-    if record and record.get("environment_kind") == "vm":
-        from test_cluster_vm_lifecycle import down_host
-
-        return down_host(sys.modules[__name__], root, record, admission=admission)
     name = PREFIX + run_id
     listed = {c.get("name") for c in list_clusters()}
     if (
@@ -665,24 +641,6 @@ def expire(
     """An owned timer may reclaim only its exact expired lease and resources."""
     admission = admission or Admission(root)
     record = _read_state(root, run_id)
-    if record and record.get("environment_kind") == "vm":
-        if not CLUSTER_ENV.vm_expiry_due(root, run_id, token, admission, record):
-            return {"kept": run_id}
-        try:
-            return down(root, run_id, admission=admission)
-        except (ClusterError, VM.VmError, OSError):
-            # An owned `down` may finish first and remove the run directory.
-            if _read_state(root, run_id) is None and not admission.active_for_run(
-                run_id
-            ):
-                return {"absent": run_id}
-            from test_cluster_vm_lifecycle import recover_vm_intents
-
-            if token not in recover_vm_intents(
-                root, admission, _read_state, only_token=token
-            ):
-                raise
-            return {"deleted": VM.unit_name(run_id)}
     lease = next(
         (
             row
@@ -743,7 +701,7 @@ def status(root: Path) -> list[dict[str, Any]]:
         }
         for c in list_clusters()
         if str(c.get("name", "")).startswith(PREFIX)
-    ] + VM.status_host(root, _read_state)
+    ]
 
 
 def sweep(root: Path, *, admission: Admission | None = None) -> dict[str, list[str]]:
@@ -776,27 +734,6 @@ def sweep(root: Path, *, admission: Admission | None = None) -> dict[str, list[s
             result["deleted"].append(name)
         except ClusterError:
             result["failed"].append(name)
-    runtime = root / RUNTIME
-    for directory in sorted(runtime.iterdir()) if runtime.is_dir() else []:
-        record = (
-            _read_state(root, directory.name)
-            if RUN_ID.fullmatch(directory.name)
-            else None
-        )
-        if record and record.get("environment_kind") == "vm":
-            if (
-                CLUSTER_ENV.vm_start_inflight(root, record, admission) is not False
-                or record.get("status") == "up"
-                and time.time() < record.get("expires_at", 0)
-                and VM.is_active(root, record)
-            ):
-                result["kept"].append(record["unit"])
-            else:
-                try:
-                    down(root, directory.name, admission=admission)
-                    result["deleted"].append(record["unit"])
-                except (ClusterError, VM.VmError):
-                    result["failed"].append(record["unit"])
     if admission is not None:
         releasable: dict[str, dict[str, Any]] = {}
 
@@ -823,9 +760,6 @@ def sweep(root: Path, *, admission: Admission | None = None) -> dict[str, list[s
                 return False
             return True
 
-        from test_cluster_vm_lifecycle import recover_vm_intents
-
-        recover_vm_intents(root, admission, _read_state)
         cleaned: set[str] = set()
         for lease in admission.active_for_binding():
             if not eligible(lease):
@@ -987,10 +921,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                 required=True,
                 help="the operator approval this live run is made under",
             )
-            sub.add_argument("--vm-capsule", type=Path, help=argparse.SUPPRESS)
-            sub.add_argument(
-                "--vm", action="store_true", help="use an owned bounded local VM"
-            )
             sub.add_argument("--run-id", help="owned eight-character run ID")
     probe_parser = commands.add_parser("probe")
     probe_parser.add_argument("run_id")
@@ -1020,24 +950,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "plan":
             result = plan(catalog(root), args.apps)
         elif args.command == "up":
-            if args.vm:
-                from test_cluster_vm_lifecycle import up_host
-
-                result = up_host(
-                    sys.modules[__name__],
-                    root,
-                    args.apps,
-                    args.authority,
-                    run_id=args.run_id,
-                )
-            else:
-                result = up(
-                    root,
-                    args.apps,
-                    authority=args.authority,
-                    run_id=args.run_id,
-                    vm_capsule=args.vm_capsule,
-                )
+            result = up(root, args.apps, authority=args.authority, run_id=args.run_id)
         elif args.command == "probe":
             result = probe(root, args.run_id, args.target, args.deny_cidr)
         elif args.command == "down":
@@ -1048,7 +961,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             result = status(root)
         else:
             result = sweep(root, admission=Admission(root))
-    except (ClusterError, AdmissionError, VM.VmError) as exc:
+    except (ClusterError, AdmissionError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
     except KeyboardInterrupt:

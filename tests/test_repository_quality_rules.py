@@ -207,6 +207,13 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         self.assertEqual(
             validator.document_content_diagnostics(ROOT, path, profile, text), []
         )
+        # A README that claims no records of either kind; the live README
+        # lists a real incident record since inc-2026-0001 (SPEC-0252).
+        claimed_empty = text.replace(
+            "| `inc-2026-0001` |", "| No tracked incident records. |"
+        )
+        self.assertIn("No tracked incident records.", claimed_empty)
+        self.assertIn("No tracked postmortems.", claimed_empty)
         for filename in ("incident.md", "postmortem.md"):
             with self.subTest(filename=filename), tempfile.TemporaryDirectory() as temp:
                 sample = (
@@ -220,7 +227,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
                     pathlib.Path(temp),
                     path,
                     profile,
-                    text,
+                    claimed_empty,
                     registry=self.document_registry,
                 )
                 self.assertIn("DOC-INCIDENT-STATE", {item.rule_id for item in findings})

@@ -31,10 +31,9 @@ from environment_admission import RUN_BUDGET, _process_start
 
 LABEL = "hy-home.k8s/run"
 NETWORK_PREFIX = "hyk8s-owned-"
-# k3d reads its host IP from the network gateway, and the guest reaches the
-# API through that bridge address; --internal blocks forwarding off the bridge
-# and the restricted VM NIC blocks the LAN. Only the bounded VM route creates
-# this network, one per guest, so a fixed subnet is enough.
+# k3d reads its host IP from the network gateway, and the run reaches the API
+# through that bridge address; --internal blocks forwarding off the bridge.
+# A fixed subnet is used.
 OWNED_SUBNET, OWNED_GATEWAY = "172.30.0.0/24", "172.30.0.1"
 WORKLOAD_KINDS = frozenset(
     {"Pod", "Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob", "ReplicaSet"}
@@ -42,7 +41,6 @@ WORKLOAD_KINDS = frozenset(
 K3S_IMAGE = "rancher/k3s:v1.35.0-k3s1"
 PAUSE_IMAGE = "rancher/mirrored-pause:3.6"
 PROBE_IMAGE = "busybox:1.37"
-PAUSE_TAR = Path("/home/hyk8s/pause.tar")
 
 
 @contextlib.contextmanager
@@ -62,28 +60,6 @@ def locked_run_dir(directory: Path) -> Any:
         yield descriptor
     finally:
         os.close(descriptor)
-
-
-def read_state_locked(descriptor: int) -> dict[str, Any] | None:
-    try:
-        state = os.open("state.json", os.O_RDONLY | os.O_NOFOLLOW, dir_fd=descriptor)
-    except FileNotFoundError:
-        return None
-    try:
-        file = os.fstat(state)
-        if (
-            not stat.S_ISREG(file.st_mode)
-            or file.st_uid != os.geteuid()
-            or file.st_mode & 0o077
-            or file.st_size > 4096
-        ):
-            raise ValueError("private run state ownership differs")
-        record = json.loads(os.read(state, 4097))
-        if not isinstance(record, dict):
-            raise ValueError("private run state is not an object")
-        return record
-    finally:
-        os.close(state)
 
 
 def write_state_locked(descriptor: int, record: dict[str, Any]) -> None:
@@ -279,278 +255,6 @@ def owned_cluster(
     )
 
 
-def lease_matches_vm(
-    lease: dict[str, Any], admission: Any, run_id: str, token: str, directory: Path
-) -> bool:
-    from test_cluster_vm import unit_name
-
-    return (
-        lease["token"] == token
-        and lease["run_id"] == run_id
-        and lease["kind"] == "cluster"
-        and lease["binding_id"] == admission.binding_id
-        and lease["workspace_id"] == admission.workspace_id
-        and lease["intent"].get("unit") == unit_name(run_id)
-        and lease["intent"].get("vm_dir") == str(directory)
-    )
-
-
-def lease_matches_vm_child(
-    lease: dict[str, Any], admission: Any, run_id: str, parent_token: str
-) -> bool:
-    return (
-        lease["run_id"] == run_id
-        and lease["kind"] == "worker"
-        and lease["binding_id"] == admission.binding_id
-        and lease["workspace_id"] == admission.workspace_id
-        and lease["intent"].get("parent_token") == parent_token
-    )
-
-
-def vm_start_inflight(root: Path, record: dict[str, Any], admission: Any) -> bool:
-    """Keep an unfinished VM start until its exact creator and unit are gone."""
-    if record.get("status") not in {"creating", "failed"}:
-        return False
-    if admission is None:
-        return True
-    try:
-        import test_cluster_vm as vm
-
-        run_id, token = record["run_id"], record["admission_token"]
-        paths = vm.paths_for(root, run_id)
-        leases = admission.active_for_run(run_id)
-        lease = next((row for row in leases if row["token"] == token), None)
-        if lease is None:
-            return not (
-                not leases
-                and record.get("workspace_id") == admission.workspace_id
-                and record.get("binding_id") == admission.binding_id
-            )
-        intent = lease["intent"]
-        if (
-            lease["kind"] != "cluster"
-            or lease["binding_id"] != admission.binding_id
-            or lease["workspace_id"] != admission.workspace_id
-            or intent.get("unit") != vm.unit_name(run_id)
-            or intent.get("vm_dir") != str(paths.directory)
-        ):
-            return True
-        if not creator_gone(
-            intent.get("pid"), intent.get("start_ticks"), vm._process_start
-        ):
-            return True
-        owned = vm.VmRun(root, run_id, token)
-        return not owned.absent_owned()
-    except (OSError, ValueError, KeyError, StopIteration, TypeError):
-        return True
-
-
-def vm_external_stop_safe(
-    owned: Any, lease: dict[str, Any], record: dict[str, Any]
-) -> bool:
-    """A live creator may be interrupted only through its exact running unit."""
-    if record.get("status") == "up" or creator_gone(
-        lease["intent"].get("pid"), lease["intent"].get("start_ticks")
-    ):
-        return True
-    try:
-        owner = owned._owner()
-        state = vm_unit_state(owned.runner, owned.run_id) or {}
-        return (
-            state.get("LoadState") == "loaded"
-            and state.get("ActiveState") == "active"
-            and state.get("MainPID") == str(owner.get("main_pid"))
-            and owned._same_process(owner.get("main_pid"), owner.get("main_start"))
-        )
-    except (OSError, ValueError, KeyError):
-        return False
-
-
-def vm_unit_state(runner: Callable[..., Any], run_id: str) -> dict[str, str] | None:
-    """Read one successful exact inventory of the owned user unit."""
-    from test_cluster_vm import _invoke, unit_name
-
-    output = _invoke(
-        runner,
-        [
-            "systemctl",
-            "--user",
-            "show",
-            "--property=LoadState",
-            "--property=ActiveState",
-            "--property=MainPID",
-            f"{unit_name(run_id)}.service",
-        ],
-        env=_user_bus(),
-    )
-    pairs = [line.split("=", 1) for line in output.splitlines()]
-    if len(pairs) != 3 or any(len(pair) != 2 for pair in pairs):
-        return None
-    state = dict(pairs)
-    return state if set(state) == {"LoadState", "ActiveState", "MainPID"} else None
-
-
-def vm_unit_stopped(runner: Callable[..., Any], run_id: str) -> bool:
-    state = vm_unit_state(runner, run_id) or {}
-    return (
-        state.get("LoadState") in {"loaded", "not-found"}
-        and state.get("ActiveState") in {"inactive", "failed"}
-        and state.get("MainPID") == "0"
-    )
-
-
-def vm_is_active(root: Path, record: dict[str, Any]) -> bool:
-    import test_cluster_vm as vm
-
-    try:
-        owned = vm.VmRun(root, record["run_id"], record["admission_token"])
-        owner = owned._owner()
-        state = vm_unit_state(owned.runner, owned.run_id) or {}
-        return (
-            state.get("LoadState") == "loaded"
-            and state.get("ActiveState") == "active"
-            and state.get("MainPID") == str(owner.get("main_pid"))
-            and owned._same_process(owner.get("main_pid"), owner.get("main_start"))
-        )
-    except (KeyError, OSError, ValueError):
-        return False
-
-
-def vm_status_host(
-    root: Path, read_state: Callable[[Path, str], dict[str, Any] | None]
-) -> list[dict[str, Any]]:
-    from test_cluster_vm import RUN_ID
-
-    runtime = root / ".workspace-test"
-    records = (
-        (
-            read_state(root, path.name)
-            for path in runtime.iterdir()
-            if path.is_dir() and RUN_ID.fullmatch(path.name)
-        )
-        if runtime.is_dir()
-        else ()
-    )
-    return [
-        {
-            "name": record["unit"],
-            "owned": vm_is_active(root, record),
-            "environment_kind": "vm",
-            "status": record["status"],
-        }
-        for record in records
-        if record and record.get("environment_kind") == "vm"
-    ]
-
-
-def vm_expiry_due(
-    root: Path, run_id: str, token: str, admission: Any, record: dict[str, Any]
-) -> bool:
-    from test_cluster_vm import paths_for
-
-    directory = paths_for(root, run_id).directory
-    leases = admission.active_for_run(run_id)
-    return (
-        record.get("admission_token") == token
-        and (
-            any(
-                lease_matches_vm(row, admission, run_id, token, directory)
-                for row in leases
-            )
-            or not leases
-            and record.get("workspace_id") == admission.workspace_id
-            and record.get("binding_id") == admission.binding_id
-        )
-        and time.time() >= record.get("expires_at", float("inf"))
-        and vm_start_inflight(root, record, admission) is False
-    )
-
-
-def vm_state_matches(record: Any, admission: Any, run_id: str, token: str) -> bool:
-    from test_cluster_vm import unit_name
-
-    return (
-        isinstance(record, dict)
-        and record.get("run_id") == run_id
-        and record.get("environment_kind") == "vm"
-        and record.get("admission_token") == token
-        and record.get("unit") == unit_name(run_id)
-        and record.get("workspace_id") == admission.workspace_id
-        and record.get("binding_id") == admission.binding_id
-    )
-
-
-def remove_vm_run_parent_locked(
-    descriptor: int, parent: Path, admission: Any, run_id: str, token: str
-) -> None:
-    """Remove exact current state while holding its private directory lock."""
-    record = read_state_locked(descriptor)
-    if not vm_state_matches(record, admission, run_id, token) or os.listdir(
-        descriptor
-    ) != ["state.json"]:
-        raise ValueError("run state binding or artifacts differ")
-    held, current = os.fstat(descriptor), parent.lstat()
-    if (held.st_dev, held.st_ino) != (current.st_dev, current.st_ino):
-        raise ValueError("run directory identity differs")
-    os.unlink("state.json", dir_fd=descriptor)
-    os.fsync(descriptor)
-    parent.rmdir()
-
-
-def remove_vm_run_parent(parent: Path, admission: Any, run_id: str, token: str) -> None:
-    try:
-        with locked_run_dir(parent) as descriptor:
-            remove_vm_run_parent_locked(descriptor, parent, admission, run_id, token)
-    except (OSError, ValueError, TypeError, AttributeError) as exc:
-        from test_cluster_vm import VmError
-
-        raise VmError("VM_CLEANUP: exact VM run parent is unverified") from exc
-
-
-def remove_vm_files(
-    directory: Path, owner: dict[str, Any], *, finalize: bool = False
-) -> bool:
-    """Unlink recorded payload first; remove durable owner only after lease release."""
-    expected = owner.get("files")
-    if not isinstance(expected, dict):
-        return False
-    descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        meta = os.fstat(descriptor)
-        if meta.st_uid != os.geteuid() or meta.st_mode & 0o077:
-            return False
-        names = set(os.listdir(descriptor))
-        if "owner.json" not in names:
-            return False
-        names.remove("owner.json")
-        if finalize and names:
-            return False
-        for name in sorted(names):
-            file = os.stat(name, dir_fd=descriptor, follow_symlinks=False)
-            if (
-                not stat.S_ISREG(file.st_mode)
-                or file.st_uid != os.geteuid()
-                or expected.get(name) != [file.st_dev, file.st_ino]
-            ):
-                return False
-        for name in sorted(names):
-            file = os.stat(name, dir_fd=descriptor, follow_symlinks=False)
-            if expected[name] != [file.st_dev, file.st_ino]:
-                return False
-            os.unlink(name, dir_fd=descriptor)
-        os.fsync(descriptor)
-        if set(os.listdir(descriptor)) != {"owner.json"}:
-            return False
-        if finalize:
-            os.unlink("owner.json", dir_fd=descriptor)
-            os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
-    if finalize:
-        directory.rmdir()
-    return True
-
-
 def arm_expiry_timer(
     run: Callable[..., str], root: Path, run_id: str, token: str, seconds: int
 ) -> None:
@@ -675,8 +379,8 @@ def create_command(
         "--disable=metrics-server@server:0",
     ]
     if pause_tar is not None:
-        # The guest's fixed archive, or the one this run saved for itself.
-        if pause_tar != str(PAUSE_TAR) and not (
+        # The archive this run saved for itself.
+        if not (
             Path(pause_tar).is_absolute()
             and pause_tar.endswith(f"/.workspace-test/{run_id}/pause.tar")
         ):
@@ -832,53 +536,6 @@ def enforce_node_cpu(run: Callable[..., str], cluster: str) -> None:
 
 def has_product_workload(documents: Sequence[dict[str, Any]]) -> bool:
     return any(doc.get("kind") in WORKLOAD_KINDS for doc in documents)
-
-
-def verified_pause_tar() -> str:
-    try:
-        meta = PAUSE_TAR.lstat()
-        if (
-            not stat.S_ISREG(meta.st_mode)
-            or meta.st_uid != 0
-            or meta.st_mode & 0o022
-            or not 0 < meta.st_size <= 64 * 1024 * 1024
-        ):
-            raise ValueError("pause archive identity or size differs")
-    except (OSError, ValueError) as exc:
-        raise ValueError(
-            "VM_INPUT: bounded guest pause archive is unavailable"
-        ) from exc
-    return str(PAUSE_TAR)
-
-
-def verified_guest_profile(capsule: Path) -> dict[str, Any]:
-    from test_cluster_vm import VM_SECONDS, VmError, guest_disk_proof
-
-    proof = guest_disk_proof(capsule)
-    remaining = proof.get("deadline", 0) - time.time()
-    if type(proof.get("deadline")) is not int or not 0 < remaining <= VM_SECONDS:
-        raise VmError("VM_PROOF: parent VM deadline is invalid or expired")
-    port, nonce = proof.get("dummy_port"), proof.get("dummy_nonce")
-    if (
-        type(port) is not int
-        or not 49152 <= port <= 65535
-        or not isinstance(nonce, str)
-        or not re.fullmatch(r"[0-9a-f]{32}", nonce)
-    ):
-        raise VmError("VM_PROOF: owned boundary endpoint is unverified")
-    return {
-        "cpu": RUN_BUDGET["cpu"],
-        "memory_mib": 1536,
-        "disk_mib": 1024,
-        "seconds": max(1, int(remaining)),
-        "instances": 1,
-        "server_memory": "1536m",
-        "memory_margin_mib": 256,
-        "disk_margin_mib": 128,
-        "pause_tar": verified_pause_tar(),
-        "dummy_port": port,
-        "dummy_nonce": nonce,
-    }
 
 
 def host_pause_tar(run: Callable[..., str], state: Path) -> str:
@@ -1099,7 +756,7 @@ def apply_selected_guest(
         profile["dummy_port"],
         profile["dummy_nonce"],
         run_id,
-        profile.get("dummy_host", "10.0.2.2"),
+        profile.get("dummy_host", OWNED_GATEWAY),
     )
     ready = []
     for item in products:
@@ -1209,35 +866,13 @@ def doctor(
     }
 
 
-def probe_boundary(
-    local_get: Callable[[], str],
-    guest_get: Callable[[], str],
-    nonce: str,
-    *,
-    restricted: bool,
-) -> dict[str, bool]:
-    if local_get() != nonce:
-        raise ValueError("CLUSTER_NETWORK: owned host dummy is not live")
-    try:
-        guest = guest_get()
-    except (OSError, ValueError) as exc:
-        raise ValueError("CLUSTER_NETWORK: guest transport is unverified") from exc
-    if local_get() != nonce:
-        raise ValueError("CLUSTER_NETWORK: owned host dummy stopped during guest probe")
-    if (restricted and guest != "blocked") or (not restricted and guest != nonce):
-        raise ValueError(
-            "CLUSTER_NETWORK: VM network boundary differs from expected phase"
-        )
-    return {"local_live": True, "guest_restricted": restricted}
-
-
 def selected_namespace_probe(
     run: Callable[..., str],
     namespace: str,
     dummy_port: int,
     nonce: str,
     run_id: str,
-    dummy_host: str = "10.0.2.2",
+    dummy_host: str = OWNED_GATEWAY,
 ) -> dict[str, Any]:
     if (
         not re.fullmatch(r"[a-z0-9-]{1,63}", namespace)
@@ -1245,7 +880,7 @@ def selected_namespace_probe(
         or not re.fullmatch(r"[A-Za-z0-9-]{1,64}", nonce)
         or type(dummy_port) is not int
         or not 1024 <= dummy_port <= 65535
-        or dummy_host not in ("10.0.2.2", OWNED_GATEWAY)
+        or dummy_host != OWNED_GATEWAY
     ):
         raise ValueError("CLUSTER_NETWORK: invalid owned probe input")
     server, client = f"hyk8s-probe-s-{run_id}", f"hyk8s-probe-c-{run_id}"

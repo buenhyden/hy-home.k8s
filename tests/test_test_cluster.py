@@ -115,7 +115,7 @@ class K3sStartDiagnosticTest(unittest.TestCase):
                 CLUSTER._run(["k3d", "cluster", "create", "x"])
         self.assertIn("k3s fatal: no default routes found", str(caught.exception))
 
-    def test_vm_server_gets_a_gatewayless_default_route_script(self):
+    def test_server_gets_a_gatewayless_default_route_script(self):
         environment = importlib.import_module("test_cluster_environment")
         with tempfile.TemporaryDirectory() as folder:
             script = environment.write_route_script(Path(folder))
@@ -142,39 +142,6 @@ class K3sStartDiagnosticTest(unittest.TestCase):
                 )
             ),
         )
-
-
-class ConcurrentExpiryTest(unittest.TestCase):
-    def test_expiry_after_a_finished_owned_cleanup_reports_absent(self):
-        record = {"environment_kind": "vm", "run_id": "abc12345"}
-        states = iter([record, None])
-        admission = mock.Mock()
-        admission.active_for_run.return_value = []
-        with (
-            mock.patch.object(
-                CLUSTER, "_read_state", side_effect=lambda *_: next(states)
-            ),
-            mock.patch.object(CLUSTER.CLUSTER_ENV, "vm_expiry_due", return_value=True),
-            mock.patch.object(CLUSTER, "down", side_effect=FileNotFoundError("gone")),
-        ):
-            result = CLUSTER.expire(
-                Path("."), "abc12345", "a" * 32, admission=admission
-            )
-        self.assertEqual(result, {"absent": "abc12345"})
-
-    def test_expiry_race_with_a_remaining_lease_still_fails(self):
-        record = {"environment_kind": "vm", "run_id": "abc12345"}
-        admission = mock.Mock()
-        admission.active_for_run.return_value = [{"token": "a" * 32}]
-        lifecycle = importlib.import_module("test_cluster_vm_lifecycle")
-        with (
-            mock.patch.object(CLUSTER, "_read_state", return_value=record),
-            mock.patch.object(CLUSTER.CLUSTER_ENV, "vm_expiry_due", return_value=True),
-            mock.patch.object(CLUSTER, "down", side_effect=FileNotFoundError("gone")),
-            mock.patch.object(lifecycle, "recover_vm_intents", return_value=[]),
-            self.assertRaises(FileNotFoundError),
-        ):
-            CLUSTER.expire(Path("."), "abc12345", "a" * 32, admission=admission)
 
 
 class TestClusterTest(unittest.TestCase):

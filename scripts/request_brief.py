@@ -385,8 +385,17 @@ def main(argv: list[str] | None = None) -> int:
     except Refusal as refusal:
         print(f"[FAIL] {refusal}", file=sys.stderr)
         return 1
-    except (OSError, ValueError):
+    except ValueError:
         print("[FAIL] BRIEF-SHAPE: the brief is not valid JSON", file=sys.stderr)
+        return 1
+    except OSError as error:
+        # A Codex workspace-write sandbox leaves the store under .git
+        # read-only; name the storage failure instead of blaming the JSON.
+        reason = error.strerror or type(error).__name__
+        print(
+            f"[FAIL] BRIEF-STORE: the receipt store cannot be written ({reason})",
+            file=sys.stderr,
+        )
         return 1
     print(f"PASS BRIEF-RECORDED: {receipt['request_id']}; shown on the first change")
     return 0

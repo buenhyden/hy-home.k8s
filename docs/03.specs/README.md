@@ -121,6 +121,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0249-env-example-agent-access/
 ├── 0250-codex-dotenv-rule/
 ├── 0251-bootstrap-sidecar-check/
+├── 0252-native-environment-boundary/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -159,6 +160,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0249 Env Example Agent Access](./0249-env-example-agent-access/) | `.env*` 전체를 막던 Read deny wildcard를 `.env`와 secret 변형 이름 목록으로 바꿔 AI agent가 `.env.example`만 다룰 수 있게 하고, shell deny는 유지하며, `.gitignore`가 example 외 `.env.*`를 무시하게 하고 `.env.example`을 현행 계약에 맞추는 변경 package다. |
 | [SPEC-0250 Codex Dotenv Rule](./0250-codex-dotenv-rule/) | Codex execpolicy에 dotenv secret 파일을 첫 인자로 읽는 흔한 reader(`cat`, `less`, `head`, `source` 등)를 금지하는 prefix rule을 더하고, validator digest와 provider 문서를 맞추며, Codex에 file-read deny가 없어 남는 잔여 범위를 밝히는 변경 package다. |
 | [SPEC-0251 Bootstrap Sidecar Check](./0251-bootstrap-sidecar-check/) | 재구축 뒤 Traefik이 istiod보다 먼저 떠 sidecar 없이 돌아 STRICT mTLS가 502를 낸 문제를 막으려고, bootstrap 마지막 단계에서 istiod와 주입 webhook을 기다린 뒤 sidecar가 없는 주입 namespace의 Deployment를 다시 시작하게 하는 변경 package다. |
+| [SPEC-0252 Native Environment Boundary](./0252-native-environment-boundary/) | C02-NATIVE: GDE-0013을 host 선택 검증과 agent 환경 경계로 정리하고, 퇴역한 VM 경로의 코드·시험을 제거하며, brief 영수증 저장 실패를 `BRIEF-STORE`로 보고하고, 2026-12-01 관측으로 W10-H01과 W08-H03을 닫는 변경 package다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
