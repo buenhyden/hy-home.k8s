@@ -2,7 +2,7 @@
 title: "K8s Accepted Feature Review Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0240-TSK-0001"
@@ -143,6 +143,7 @@ No blocker is open. These decisions were taken:
 | EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | Same scratch copy as EVD-004; changed checker | Working-tree checker | `python3 .agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py --root <scratch>` | 1 | PASS | Printed `[FAIL] external-services: retired postgres-ha/pg-router route (ADR-0049)`. The repository tree itself still prints PASS | true | EVD-004 |
 | EVD-007 | [AC-0003](../spec.md#criteria) | WORK-001 | automated | Changed checker and test | Python 3.12.3 unittest; Ruff | `python3 -m unittest tests.test_external_service_contracts` | 0 | PASS | All 15 tests ran OK. `ruff check` and `ruff format --check` were clean | true | EVD-005 |
 | EVD-008 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #370, head `654917b5` | GitHub Actions CI run 46553324317; GitGuardian | Hosted pull request checks | 1 | FAIL | style-pr passed (1 min 41 s), and GitGuardian, label and greeting passed. ci-summary failed with `PR title does not match the reviewed message schema`, because the first title was not a Conventional Commit subject. The title was corrected through the REST API, but the re-run kept the original event's title. The next push revalidates the PR metadata; no code or document check failed | false | none |
+| EVD-009 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #370, head `b007c9c2` | GitHub Actions CI run 46554771642; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label and GitGuardian passed with the corrected title; PR #370 merged as `92da4970` | true | none |
 
 ##### Resolution Links
 
@@ -154,16 +155,16 @@ EVD-006 closes EVD-004, and EVD-007 closes EVD-005.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-006, EVD-007 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-009 | User answer of 2026-12-01 in this session accepting the SPEC-0240 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-009 | User answer of 2026-12-01 in this session accepting the SPEC-0240 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-006, EVD-007, EVD-009 | User answer of 2026-12-01 in this session accepting the SPEC-0240 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the three criteria.
-- Hosted checks: EVD-008 records the first run on `654917b5`. Its only failure was the PR title, and the head that carries this row revalidates it.
+- The user accepted AC-0001 to AC-0003 on 2026-12-01, and the Task is completed.
+- Hosted checks: EVD-008 records the first run on `654917b5`. Its only failure was the PR title; EVD-009 records the passing run on the next head.
 - Live sync, rollback and cluster observed state are not run, because Wiki
   deployment on Kubernetes is not selected.
 
