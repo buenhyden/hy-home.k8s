@@ -103,6 +103,7 @@ apart from a real failure.
 | EVD-005 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | The 76 stored live texts after EVD-004 | `session_capture._secret_left`, `SELECTED_LIMIT` | Read-only residue check | 0 | PASS | No secret or e-mail pattern remains, none exceeds its cap, and one value carries a redaction placeholder; no text was printed | true | none |
 | EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | User systemd, 2026-11-24T02:50:44Z; the legacy `hy-home-k8s-session-analysis` timer had finished every daily run through 2026-11-24 03:00 KST (runs 14 to 19, including the 2026-11-21 recheck date) | systemd user manager; changed working-tree code | `scripts/session_analysis.py install-timer`; `systemctl --user start hy-home-k8s-session-analysis-83ced050.service` | 0 | PASS | `legacy_retired: true`; the timer `hy-home-k8s-session-analysis-83ced050` is listed for 03:00 and the other workspaces' timers are untouched. The unit run ended `Result=success`: run 20 completed under rules edition 2 for all six days at cost 0, added the `repeated-hook-rejection` and `repeated-permission-denial` harness candidates for 2026-11-23, and kept the accepted and the rejected candidates. Both backups were then deleted. The next scheduled firing is not yet observed | true | none |
 | EVD-007 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #356, head `1225edc3` | GitHub Actions CI run 45316228108; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (6 min 33 s, including the affected capture, analysis and memory regression gates), label, greeting and GitGuardian passed | true | none |
+| EVD-008 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | `hy-home-k8s-session-analysis-83ced050.timer` and `.service` on this host, read on 2026-12-01 | systemd user manager; journald | `systemctl --user list-timers`; `systemctl --user show ... -p Result -p ExecMainStatus`; `journalctl --user -u hy-home-k8s-session-analysis-83ced050.service --since 2026-11-24` | 0 | PASS | The first scheduled firing finished on 2026-11-25 03:00:25 KST, then daily through 2026-12-01 03:00:02 KST; the last run returned `Result=success`, `ExecMainStatus=0`; next firing 2026-12-02 03:00 KST | true | none |
 
 ##### Resolution Links
 
@@ -123,8 +124,10 @@ shows the passing state.
 
 Hosted checks passed (EVD-007) and the user accepted AC-0001 to AC-0003 on
 2026-11-24. Ordinary package exit is a separate later change. The first
-scheduled firing of the new timer (2026-11-25 03:00 KST) is not yet
-observed; EVD-006 shows its registration and one unit run. Expiry boundaries
+scheduled firing of the new timer (2026-11-25 03:00 KST) and every daily
+firing through 2026-12-01 are observed with success (EVD-008, recorded on
+2026-12-01 by the C01 reconciliation); EVD-006 shows its registration and
+one unit run. Expiry boundaries
 are shown by regressions, since no live content is old enough yet. W08-H05
 stays open for deliberate negative tests.
 

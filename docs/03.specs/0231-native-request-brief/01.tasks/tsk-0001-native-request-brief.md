@@ -115,6 +115,7 @@ later changes pass; the display is not repeated.
 | EVD-013 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Generation 3 (`49d94733dc6f2d4a`) recorded on `main`, then a new branch created before the first change; 2026-11-23T22:5xZ | Claude Code (installed 2.1.331), tracked project settings | Structured `Edit` of this Task on the new branch | 2 | PASS | Refused case observed: the guard refused with `BRIEF-STALE` because the branch changed since the request. A branch must be created before the brief is recorded | true | none |
 | EVD-014 | [AC-0001](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Same generation 3 after switching back to the request's branch `main` | Claude Code (installed 2.1.331), tracked project settings | Same structured `Edit` of this Task on `main` | 0 | PASS | The edit was admitted with the brief in the hook output; the uncommitted change then moved to the work branch | true | none |
 | EVD-015 | [AC-0001](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | The user's message of 2026-11-24 after generation 3, quoting what the terminal showed | Claude Code (installed 2.1.331), interactive terminal | User report of the first admitted change's display | 0 | PASS | The user saw `PreToolUse:Edit says: Brief for request 49d94733dc6f2d4a (generation 3, claude):` on screen, confirming the hook's `systemMessage` reaches the user. The report quotes the header line only, so whether the remaining brief lines are shown in full or collapsed is unconfirmed | true | none |
+| EVD-016 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | Codex sessions in this workspace on 2026-12-01 05:02Z to 05:12Z, after the operator trusted the `user_prompt_submit` entry in `/hooks` at 05:01:50Z; recorded from the operator session's transcript by the C01 reconciliation | codex-cli 0.172.0, `codex exec --json` | Run 1 `codex exec -C docs/03.specs -s read-only`; run 5 with `--add-dir .git/request-briefs` | 0 | PASS | The intake hook created receipt `b27628805e25ad4a` (generation 1) at 05:03:37Z and the model quoted the brief's additional context; run 5 returned `PASS BRIEF-RECORDED: 84bf7ef65123ae7b` at 05:10:41Z. Not observed: the first-admitted-change `systemMessage`, because the guard does not see the probe's Python write. In `workspace-write` the receipt store under `.git` is read-only unless added with `--add-dir`, and `request_brief.py` then reports the write `OSError` as invalid JSON (handed to C02-NATIVE) | true | none |
 
 ##### Resolution Links
 
@@ -147,7 +148,9 @@ after the user trusts the new `user_prompt_submit` entry in `/hooks` and the
 Codex quota returns (2026-11-27), resolves it; the user's AC-0003 decision
 is then recorded and the Task completes. The user confirmed seeing the
 brief's `systemMessage` header on screen (EVD-015); whether its remaining
-lines are shown in full is unconfirmed.
+lines are shown in full is unconfirmed. The Codex probe was observed on
+2026-12-01 (EVD-016): intake and brief display pass, the first-admitted-change
+`systemMessage` is not observed; the operator's AC-0003 decision remains.
 
 #### Handoff
 

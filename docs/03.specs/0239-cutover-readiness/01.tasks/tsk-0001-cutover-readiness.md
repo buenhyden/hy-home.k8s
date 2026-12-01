@@ -95,7 +95,7 @@ gives design, code, regression, live and user acceptance, then its state.
   hard disk cap (SPEC-0223 EVD-047).
 - P15 (SPEC-0238): pull request #364 is open; the 1.1.0 package deletion
   waits for the operator's command, then its record, merge and decisions.
-  State: blocked.
+  State: blocked; completed later that day through #368 and #369 (C01).
 - Residues: AGENT-04's Claude half is observed (EVD-005) and its Codex half
   blocked; W08-H03 is blocked on Codex; W08-H01, W08-H02, W08-H04 and W08-H05
   (its call IDs and failure classes landed in P10; deliberate negative tests
@@ -118,7 +118,7 @@ remain.
 Blocking P17, after SPEC-0229 closed in the second pull request: the Codex native
 observations (SPEC-0231 AC-0003, SPEC-0235 AC-0004, W10-H01, W10-H02,
 W08-H03 and AGENT-04's Codex half), external until 2026-11-27 12:53 and the
-operator's `/hooks` trust; and P15's completion. No unchanged check was
+operator's `/hooks` trust; and P15's completion (as of 2026-11-24; C01 below). No unchanged check was
 rerun as a whole; SPEC-0227 received a current approval receipt because its
 Spec had changed after its receipt.
 
@@ -144,6 +144,7 @@ Spec had changed after its receipt.
 | EVD-008 | [AC-0004](../spec.md#criteria) | WORK-001 | automated | `scripts/document_contracts.py` with the replacement rule; DOCLIFE-R003 text | Pinned validation venv, `unittest`; Ruff | `python -m unittest tests.test_task_acceptance_boundaries`; `ruff check`; `ruff format --check` | 0 | PASS | 21 tests OK: a retirement or supersession closes a failure only with its marker, an earlier required PASS replacement covering the criteria and, for a supersession, reviews on both sides; a receipt, retirement or supersession is no replacement; Ruff clean | true | none |
 | EVD-009 | [AC-0004](../spec.md#criteria) | WORK-001 | automated | SPEC-0229 Task with EVD-092 to EVD-097 and its accepted criteria | Pinned validation venv | `scripts/validate-markdown-profiles.py --root . --mode strict` over the SPEC-0229 Task; `scripts/validate-document-lifecycle.py --mode staged` | 0 | PASS | No violations; every required failure of SPEC-0229 is closed (16 VM-route rows and the Docker cap row by retirement, six review rows by supersession through EVD-049), and the Task is `completed` with AC-0001 to AC-0006 accepted | true | none |
 | EVD-010 | [AC-0004](../spec.md#criteria) | WORK-001 | observation | Pull request #366, head `bc558fd5` | GitHub Actions CI run 45368520124 | Hosted pull request checks | 0 | PASS | CI, Labeler and Greeting runs completed with success on the head | true | none |
+| EVD-011 | [AC-0001](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | `main@6b5592d4` on 2026-12-01; package 3.2.0 snapshot `4b5378c3` and its K26-01 and K26-03 findings; pull requests #364 to #397; the work residue ledger; the SPEC-0231, 0232, 0233, 0235 and 0238 Tasks; the session timer; the operator session transcript of 2026-12-01 | Git; GitHub CLI; systemd user manager; two read-only native subagents | `git log 4b5378c3..HEAD`; `gh pr view`; ledger and Task reads; `systemctl --user list-timers`; transcript search for the Codex runs | 0 | PASS | One worktree, clean, no open pull request; 13 pull requests merged after the snapshot. P15 completed through #368 and #369. The residue is classified under Remaining Conditions: completed, observed on 2026-12-01, field-unobserved, superseded by K26-01, conditional and P17-owned. `cutover_ready` stays false | true | none |
 
 ##### Resolution Links
 
@@ -164,8 +165,46 @@ None.
 
 The user accepted AC-0001 to AC-0004 on 2026-11-24, and the Task is completed; the readiness verdict it records stays `cutover_ready: false` until the two remaining blockers clear. The second pull request added the retired-route and review-supersession
 rule and closed SPEC-0229 with the operator's acceptance. Hosted
-checks of the first pull request passed (EVD-006). `cutover_ready` stays false while the
-three blockers remain.
+checks of the first pull request passed (EVD-006).
+
+C01 reconciliation on 2026-12-01 (package
+`workspace_governance_precutover_3_2_0_20261201`, prompt `C01-RECONCILE`,
+EVD-011). The package snapshot is `main@4b5378c3`; pull requests #385 to #397
+merged after it and are kept as completed: the k3d subnet pin, the rebuild
+runbook and inc-2026-0001 (resolved), ADR-0067, the env-example and Codex
+dotenv rules, and the bootstrap sidecar check (SPEC-0248 to SPEC-0251, all
+accepted). The 2026-11-24 inventory and blockers above are classified now as:
+
+- Completed: P15 through pull requests #368 and #369 (#364 closed
+  unmerged); the P10 timer, firing daily since 2026-11-25 (SPEC-0233
+  EVD-008); AGENT-04's Claude half.
+- Observed on 2026-12-01 in Codex sessions after the operator's `/hooks`
+  trust: SPEC-0231 AC-0003 intake and brief display (SPEC-0231 EVD-016;
+  the operator's decision remains), W10-H01, W08-H03 and AGENT-04's Codex
+  half (nested `AGENTS.md` loading and `SessionStart` on resume). Their
+  ledger closure belongs to C02-NATIVE.
+- Field-unobserved: Codex `PreCompact`, which cannot be triggered on demand;
+  a Codex write to the workspace memory store (P09).
+- Superseded by a current requirement: SPEC-0235 AC-0004 and W10-H02. The
+  package (K26-01) replaces headless `claude -p` and `codex exec` workers
+  with native subagent delegation in C03. A Codex CLI worker run on
+  2026-12-01 (run `990c8a77`) failed at start because Codex must write its
+  home under the read-only sandbox; it is not repeated. W10-H03 follows the
+  C03 decision.
+- Conditional extension: W06-H02, W08-H01, W08-H02, W08-H04 and W08-H05;
+  W07-H05 stays maintained as excluded.
+- P17-owned: DOC-12, DOC-H01, Q07-H01 and T99-H03.
+- Defect handed to C02-NATIVE: `scripts/request_brief.py` reports a receipt
+  write `OSError` as invalid JSON.
+- The live ESO 0.17.0 and Istio 1.31.4 checks were observed after the
+  rebuild (inc-2026-0001, SPEC-0251 EVD-006); moving those operating
+  obligations to their durable owner belongs to C10.
+
+Blocking P17 now: the package 3.2.0 inputs C02 to C12, starting with native
+delegation (C03, K26-01); Codex `PreCompact`; the operator's SPEC-0231
+AC-0003 decision; and the ledger closure of the observed residue. P15 and the
+2026-11-27 quota date no longer block. `cutover_ready` stays false; the
+accepted criteria are unchanged.
 
 #### Handoff
 
@@ -178,8 +217,10 @@ states the retired-route and review-supersession rule in DOCLIFE-R003.
 
 The platform owner lands the retired-route rule and records hosted results;
 the operator decides the open criteria, runs the P15 package deletion and
-trusts the Codex hook. The next package input is `prompts/P17-FINAL-CUTOVER.md`,
-which starts only after `cutover_ready` is true; this Task does not run it.
+trusts the Codex hook. After the C01 reconciliation the next input is
+`prompts/k8s/C02-NATIVE.md` of package 3.2.0, which needs this change merged,
+the installed Codex CLI and the operator's trusted hooks; P17 starts only
+after `cutover_ready` is true. This Task runs neither.
 
 ## 적용과 확인
 
