@@ -28,7 +28,7 @@
     },
     {
       "name": "governance",
-      "path": ".agents/governance/agent-execution.md",
+      "path": ".agents/governance/git.md",
       "expectedSurface": "governance-documents"
     },
     {

@@ -389,14 +389,27 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 )
                 self.assertTrue(leaf <= selected, selected)
                 self.assertNotIn("document-contract-tests", selected)
-        # Policy owners, the workspace architecture and documents the document
-        # suite reads by name keep the full document regression.
+        # A policy prose edit (PR363 changed .agents/governance/git.md) is
+        # checked by the document validators without the full regression.
         for path in (
+            ".agents/governance/git.md",
             "docs/00.workspace/04.quality/quality.md",
-            "docs/00.workspace/03.process/document-lifecycle.md",
-            "docs/00.workspace/02.architecture/01.descriptions/0006-workspace-agent-governance-platform.md",
-            ".agents/governance/agent-execution.md",
             ".agents/workflows/work-lifecycle.md",
+        ):
+            with self.subTest(policy=path):
+                selected = set(
+                    self.validator.select_paths(
+                        self.contract, [path], "affected", ROOT
+                    )["validators"]
+                )
+                self.assertTrue(leaf <= selected, selected)
+                self.assertNotIn("document-contract-tests", selected)
+        # The workspace architecture, which the document suite reads by
+        # folder, and the Stage 99 contracts keep the full regression.
+        for path in (
+            "docs/00.workspace/02.architecture/01.descriptions/0006-workspace-agent-governance-platform.md",
+            "docs/99.templates/registry.json",
+            "scripts/document_contracts.py",
         ):
             with self.subTest(consumer=path):
                 selected = self.validator.select_paths(
@@ -410,14 +423,24 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         )
         runner = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(runner)
+        # A governance document counts as read by name when a suite module
+        # opens it: its path is named within three lines of a file read. A
+        # path that only names a classification case is not a read.
         named = set()
+        guide = re.compile(
+            r"(?:docs/00\.workspace/(?:[0-9a-z.]+/)*[a-z0-9-]+\.md"
+            r"|\.agents/(?:governance|workflows|knowledge|prompts)/[a-z0-9-]+\.md)"
+        )
         for module in runner.SUITES["document"]:
-            text = (ROOT / f"{module.replace('.', '/')}.py").read_text(encoding="utf-8")
-            named.update(
-                re.findall(
-                    r"docs/00\.workspace/[0-9a-z.]+/[0-9]{4}-[a-z0-9-]+\.md", text
-                )
+            lines = (
+                (ROOT / f"{module.replace('.', '/')}.py")
+                .read_text(encoding="utf-8")
+                .splitlines()
             )
+            for index, line in enumerate(lines):
+                window = "\n".join(lines[index : index + 4])
+                if "read_text(" in window or "open(" in window:
+                    named.update(guide.findall(line))
         self.assertTrue(named)
         for path in sorted(named):
             if (ROOT / path).is_file():

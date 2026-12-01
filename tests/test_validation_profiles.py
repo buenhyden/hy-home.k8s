@@ -94,13 +94,26 @@ class ValidationProfileTests(unittest.TestCase):
                         {"external-service-contracts"}
                         if owner == "agent-shared"
                         else set()
-                    )
-                    # Document contract tests read governance policy files.
-                    | (
-                        {"document-contract-tests"}
-                        if owner == "governance-documents"
-                        else set()
                     ),
+                    # A governance prose edit is checked by the document
+                    # validators; the document contract regressions are not
+                    # selected for it (K26-06).
+                )
+                self.assertEqual(surface["protectedLevel"], "protected")
+
+        # The document contract regressions read the workspace AD and ADRs by
+        # folder and the local validation guide by name; those keep them.
+        for path in (
+            "docs/00.workspace/02.architecture/01.descriptions/0006-workspace-agent-governance-platform.md",
+            "docs/00.workspace/02.architecture/02.decisions/0033-common-document-contract-v9.md",
+            "docs/00.workspace/05.environment/0011-local-validation-environment.md",
+        ):
+            with self.subTest(path=path):
+                surface = ROUTES.classify_path(self.contract, path)
+                self.assertEqual(surface["id"], "governance-named-reads")
+                self.assertEqual(
+                    set(surface["validators"]),
+                    expected | {"document-contract-tests"},
                 )
                 self.assertEqual(surface["protectedLevel"], "protected")
 
