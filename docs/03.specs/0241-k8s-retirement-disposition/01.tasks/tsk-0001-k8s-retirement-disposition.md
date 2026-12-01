@@ -121,6 +121,7 @@ No blocker is open. These decisions were taken:
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | review | Checkout `92da4970`; GitHub branch protection of `main` | `git grep`; `gh api` | Search each candidate in `gitops`, `infrastructure`, `scripts`, `tests`, `policy`, `.github`, `examples` and the validation registry; read `branches/main/protection` | 0 | PASS | The consumers are as listed in the table. Required checks: `["ci-summary","style-pr"]` | true | none |
 | EVD-003 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | `92da4970:examples/azure/gitops/platform/managed-identity.yaml` | `git show`, `git rev-parse`, `git hash-object`, `sha256sum` | Compare the committed blob with the working file before deletion | 0 | PASS | Both are blob `9bd19d42`, sha256 `f2fee277…`. The file was added in `ac626eb1` (2026-03-31) and never changed | true | none |
 | EVD-004 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | automated | Working tree after the deletion | conftest policies; kustomize; checker | `validate-policy-gates.sh .`; `validate-k8s-manifests.sh .`; `validate-service-endpoints.py --root .` | 0 | PASS | Policy gates: 816 of 816 tests passed; before the deletion it was 828, the difference being the two removed documents. Manifests: PASS. External services: PASS | true | none |
+| EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #371, head `3a68d19d` | GitHub Actions CI run 46557010810; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (1 min 7 s), label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -141,7 +142,7 @@ No earlier failure is open.
 These remain:
 
 - The operator decides the three criteria.
-- Hosted checks have not run yet.
+- Hosted checks passed on `3a68d19d` (EVD-005).
 - The ESO window closes with a chart upgrade, which belongs to whoever
   upgrades ESO.
 
