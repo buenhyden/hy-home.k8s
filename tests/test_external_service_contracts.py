@@ -149,6 +149,23 @@ class ExternalServiceContractsTests(unittest.TestCase):
         service["spec"]["selector"] = {"app": "managed"}
         self.assertEqual(self.check([service]), [])
 
+    def test_retired_postgres_route_cannot_return(self):
+        # ADR-0049 retired the postgres-ha/pg-router 15432/15433 route.
+        for name in ("pg-router", "postgres-ha", "postgres-write-external"):
+            with self.subTest(name=name):
+                docs = copy.deepcopy(self.documents)
+                docs[0]["metadata"]["name"] = name
+                docs[1]["metadata"]["labels"]["kubernetes.io/service-name"] = name
+                self.assertIn("retired", str(self.check(docs)))
+        docs = copy.deepcopy(self.documents)
+        docs[0]["spec"]["ports"][0]["targetPort"] = 15433
+        docs[1]["ports"][0]["port"] = 15433
+        self.assertIn("retired", str(self.check(docs)))
+        service = copy.deepcopy(self.documents[0])
+        service["metadata"]["name"] = "pg-router"
+        service["spec"]["selector"] = {"app": "pg-router"}
+        self.assertIn("retired", str(self.check([service])))
+
     def test_paths_cannot_escape_or_follow_links(self):
         outside = self.root / "outside.yaml"
         outside.write_text("private-payload")

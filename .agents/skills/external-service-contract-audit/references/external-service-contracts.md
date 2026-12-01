@@ -23,7 +23,10 @@ Selector-managed Services use Kubernetes discovery and are excluded from this
 specific static join. Addresses must match the declared family and must not be
 loopback, unspecified, multicast or link-local. This does not prove routing.
 The separate `postgres-ha`/`pg-router` write/read ports 15432/15433 and the
-Valkey cluster lab are not current Kubernetes data-service contracts.
+Valkey cluster lab are not current Kubernetes data-service contracts; the
+checker refuses a Service or EndpointSlice that uses the retired names
+(`postgres-ha`, `pg-router`, `postgres-write-external`,
+`postgres-read-external`) or a 15432/15433 backend port, as ADR-0049 decided.
 
 Docker port declarations were rechecked on 2026-11-06 against clean `hy-home.docker`
 revision `63d5b78a03c372d1b0cf791014e16a4d84c98a35`, in the management and

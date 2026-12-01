@@ -25,6 +25,12 @@ from validation.repository.bounded_io import (  # noqa: E402
 PREFIX = Path("gitops/platform/external-services")
 MAX_FILES = 128
 MAX_DOCUMENTS = 512
+# ADR-0049 retired the postgres-ha/pg-router write/read route from the K8s contract.
+RETIRED_NAMES = frozenset(
+    {"postgres-ha", "pg-router", "postgres-write-external", "postgres-read-external"}
+)
+RETIRED_PORTS = frozenset({15432, 15433})
+RETIRED = "external-services: retired postgres-ha/pg-router route (ADR-0049)"
 
 
 def _mapping(value):
@@ -157,6 +163,8 @@ def validate_documents(root: Path, paths: Sequence[Path]) -> list[str]:
                             "ExternalName has no numeric EndpointSlice route"
                         )
                     key = (namespace, name)
+                    if name in RETIRED_NAMES:
+                        errors.append(RETIRED)
                     selector = spec.get("selector")
                     if "selector" in spec:
                         _mapping(selector)
@@ -170,12 +178,17 @@ def validate_documents(root: Path, paths: Sequence[Path]) -> list[str]:
                         for port in ports
                     ):
                         raise ValueError("headless Service cannot translate ports")
+                    if {route[2] for route in routes} & RETIRED_PORTS:
+                        errors.append(RETIRED)
                     services[key] = routes
                 else:
                     labels = _mapping(metadata.get("labels"))
                     key = (namespace, _name(labels.get("kubernetes.io/service-name")))
                     addresses = _endpoints(document)
-                    slices.append((key, _ports(document.get("ports")), addresses))
+                    ports = _ports(document.get("ports"))
+                    if key[1] in RETIRED_NAMES or {p[2] for p in ports} & RETIRED_PORTS:
+                        errors.append(RETIRED)
+                    slices.append((key, ports, addresses))
         except (
             ValueError,
             TypeError,
