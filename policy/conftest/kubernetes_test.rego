@@ -132,6 +132,28 @@ test_analysis_condition_with_string_literal_is_denied if {
 	}
 }
 
+test_network_policy_retired_pg_port_is_denied if {
+	count(deny) == 1 with input as {
+		"kind": "NetworkPolicy",
+		"metadata": {"name": "apps-to-pg-router"},
+		"spec": {"egress": [{
+			"to": [{"ipBlock": {"cidr": "192.168.0.13/32"}}],
+			"ports": [{"protocol": "TCP", "port": 15433}],
+		}]},
+	}
+}
+
+test_network_policy_current_port_is_allowed if {
+	count(deny) == 0 with input as {
+		"kind": "NetworkPolicy",
+		"metadata": {"name": "argocd-to-valkey"},
+		"spec": {"egress": [{
+			"to": [{"ipBlock": {"cidr": "192.168.0.13/32"}}],
+			"ports": [{"protocol": "TCP", "port": 26379}],
+		}]},
+	}
+}
+
 test_analysis_condition_with_number_is_allowed if {
 	count(deny) == 0 with input as {
 		"kind": "AnalysisTemplate",
