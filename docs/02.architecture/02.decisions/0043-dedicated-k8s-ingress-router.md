@@ -1,10 +1,10 @@
 ---
 title: "Dedicated Kubernetes Ingress Router on hy-k8s.home.arpa"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0043"
 retained_form: "adr-accepted-retained-form"
@@ -114,6 +114,12 @@ host names.
   - It is a Docker bridge address, so LAN clients cannot reach it.
 
 ## Traceability
+
+**Current-state clarification (2026-12-01).** [ADR-0067](./0067-k3d-network-current-state-amendment.md)
+replaces the `172.18.0.240` address in Context, Decision and the 2026-10-27
+clarification below. The k3d network `k3d-hyhome` is pinned to `10.250.0.0/24`
+(SPEC-0248), and Service `traefik/traefik` has the MetalLB address
+`10.250.0.240`. The decision itself is unchanged.
 
 **Current-state clarification (2026-10-27).** The k8s router's backend controller is now Traefik (Service `traefik/traefik`, MetalLB `172.18.0.240`, NodePorts `30080/30443`) per [ADR-0050](./0050-ingress-nginx-replacement-with-traefik.md). The router contract for clients is unchanged; the ingress-nginx wording below is preserved as history. The controller-replacement non-goal is replaced by ADR-0050; Gateway API remains a non-goal.
 

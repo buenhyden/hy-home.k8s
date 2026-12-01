@@ -1,10 +1,10 @@
 ---
 title: "Ingress-NGINX Replacement with Traefik"
-version: "1.2.0"
+version: "1.2.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0050"
 retained_form: "adr-accepted-retained-form"
@@ -152,6 +152,12 @@ redirects. Gateway API is deferred until the Istio upgrade in
 
 The operator accepted Option B (Traefik provider) on 2026-10-16, after a
 comparison with Istio Gateway API.
+
+**Current-state clarification (2026-12-01).** [ADR-0067](./0067-k3d-network-current-state-amendment.md)
+replaces the MetalLB address `172.18.0.240` in the 2026-11-05 clarification
+below. The k3d network `k3d-hyhome` is pinned to `10.250.0.0/24`
+(SPEC-0248), and Service `traefik/traefik` has the MetalLB address
+`10.250.0.240`. The decision itself is unchanged.
 
 **Current-state clarification (2026-11-05).** The cutover is complete (SPEC-0121,
 left the tree; Git history recovers it). The ingress-nginx Application and

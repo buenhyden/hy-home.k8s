@@ -1,10 +1,10 @@
 ---
 title: "Linux Server Single-Host Baseline"
-version: "1.0.2"
+version: "1.0.3"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0042"
 retained_form: "adr-accepted-retained-form"
@@ -92,6 +92,12 @@ boundary into a failure boundary.
     it was made.
 
 ## Traceability
+
+**Current-state clarification (2026-12-01).** [ADR-0067](./0067-k3d-network-current-state-amendment.md)
+replaces the `172.18.0.240` address in the Decision and in the 2026-11-05
+clarification below. The k3d network `k3d-hyhome` is pinned to `10.250.0.0/24`
+(SPEC-0248), and Service `traefik/traefik` has the MetalLB address
+`10.250.0.240`. The decision itself is unchanged.
 
 **Current-state clarification (2026-11-05).** The LoadBalancer `172.18.0.240`
 named in the Decision now belongs to Service `traefik/traefik` under
