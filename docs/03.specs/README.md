@@ -119,6 +119,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0247-istio-1-31-upgrade/
 ├── 0248-k3d-subnet-pin/
 ├── 0249-env-example-agent-access/
+├── 0250-codex-dotenv-rule/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -155,6 +156,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0247 Istio 1.31 Upgrade](./0247-istio-1-31-upgrade/) | ADR-0051을 저장소에 반영해 Istio base·cni·istiod chart를 1.25.2에서 1.31.4로 올리고 chart 저장소를 `blob.istio.io`로 옮기며, 운영 중인 mesh에서의 여섯 minor 단계 jump를 피하도록 병합을 재생성과 묶는 조건과 재생성 뒤 확인을 남기는 변경 package다. |
 | [SPEC-0248 K3d Subnet Pin](./0248-k3d-subnet-pin/) | 자동 할당된 k3d network가 `172.23.0.0/16`을 받아 Argo CD의 API 접근이 막힌 문제를 고치려고 k3d subnet을 `10.250.0.0/24`로 고정하고, NetworkPolicy·MetalLB·Traefik 주소와 검증기를 그 범위로 옮기며, bootstrap이 다른 subnet의 기존 cluster 재사용을 거부하게 하는 변경 package다. |
 | [SPEC-0249 Env Example Agent Access](./0249-env-example-agent-access/) | `.env*` 전체를 막던 Read deny wildcard를 `.env`와 secret 변형 이름 목록으로 바꿔 AI agent가 `.env.example`만 다룰 수 있게 하고, shell deny는 유지하며, `.gitignore`가 example 외 `.env.*`를 무시하게 하고 `.env.example`을 현행 계약에 맞추는 변경 package다. |
+| [SPEC-0250 Codex Dotenv Rule](./0250-codex-dotenv-rule/) | Codex execpolicy에 dotenv secret 파일을 첫 인자로 읽는 흔한 reader(`cat`, `less`, `head`, `source` 등)를 금지하는 prefix rule을 더하고, validator digest와 provider 문서를 맞추며, Codex에 file-read deny가 없어 남는 잔여 범위를 밝히는 변경 package다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

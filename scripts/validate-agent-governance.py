@@ -34,7 +34,7 @@ CODEX_CONFIG_PATH = ".codex/config.toml"
 # it exact the way the config and Claude permission lists are exact; a
 # reviewed edit updates this value together with the file.
 CODEX_RULES_PATH = ".codex/rules/default.rules"
-CODEX_RULES_SHA256 = "ab905c123043f96068c6d6f4ec66e04ac3dd1bbfc6f43b58e854f023b17aab7b"  # pragma: allowlist secret
+CODEX_RULES_SHA256 = "1cf70c31b155db99f536ce558c50a36ca7f91d57eeee3aa9a0dc555b1c3d0959"  # pragma: allowlist secret
 CODEX_CONFIG = {
     "approval_policy": "on-request",
     "sandbox_mode": "workspace-write",

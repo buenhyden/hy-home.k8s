@@ -105,7 +105,12 @@ team document, not a special automatic entry filename.
   `gh workflow run`, which the Claude settings allow, so Codex is stricter
   there; the validator pins its digest; option-first and reordered forms are
   not expressible as prefixes, so without sandbox network a network command
-  still needs approval. The hook
+  still needs approval. It also forbids common readers (`cat`, `less`,
+  `head`, `source` and the like) whose first argument is the dotenv secret
+  file (SPEC-0250). Codex has no file-read deny, so another argument
+  position, another path to the file or a program that opens it itself is
+  not covered, and the workspace sandbox can read the file; this is residual,
+  not coverage. The hook
   registration exits 2 when its adapter cannot be found, and a changed hook
   needs the user's review through `/hooks`. The memory keys were
   found in the installed `codex-cli 0.162.1` binary on 2026-10-13 (static evidence);
