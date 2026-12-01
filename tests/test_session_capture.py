@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import os
 import subprocess
@@ -585,6 +586,183 @@ class SelectedContentTest(unittest.TestCase):
             [(r["selection"], r["gap"]) for r in rows][-1], ("gap", "capacity")
         )
         self.assertNotIn(b"second", self.stored_bytes())
+
+
+class SpoolTest(unittest.TestCase):
+    """A failed or timed-out hook run leaves one content-free record."""
+
+    SECRET = "prompt-secret-text"  # pragma: allowlist secret
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="capture-spool-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name) / "repo"
+        self.root.mkdir()
+        git(self.root, "init", "-q")
+        MEMORY.Store.init(self.root)
+        self.spool = self.root / ".workspace-memory" / "capture-spool"
+        (self.root / "scripts").mkdir()
+        self.stub = self.root / "scripts" / "session_capture.py"
+
+    def run_adapter(self, provider: str, body: str, event: str = "Stop"):
+        hooks = self.root / f".{provider}" / "hooks"
+        hooks.mkdir(parents=True, exist_ok=True)
+        adapter = hooks / "session-capture.sh"
+        adapter.write_bytes(
+            (ROOT / f".{provider}/hooks/session-capture.sh").read_bytes()
+        )
+        self.stub.write_text(body, encoding="utf-8")
+        payload = json.dumps(
+            {"hook_event_name": event, "prompt": self.SECRET, "session_id": "s-1"}
+        )
+        return subprocess.run(
+            ["bash", str(adapter)],
+            input=payload,
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+
+    def records(self) -> list[dict]:
+        return [json.loads(p.read_text()) for p in sorted(self.spool.glob("*.json"))]
+
+    def put(self, name: str, text: str, age_hours: float = 0) -> Path:
+        self.spool.mkdir(mode=0o700, exist_ok=True)
+        when = CAPTURE.dt.datetime.now(CAPTURE.dt.timezone.utc) - CAPTURE.dt.timedelta(
+            hours=age_hours
+        )
+        path = self.spool / name
+        path.write_text(
+            text
+            or json.dumps(
+                {
+                    "provider": "claude",
+                    "event": "Stop",
+                    "status": 1,
+                    "at": when.isoformat(timespec="seconds"),
+                }
+            ),
+            encoding="utf-8",
+        )
+        return path
+
+    def test_a_failed_run_leaves_one_content_free_record(self) -> None:
+        for provider in ("claude", "codex"):
+            result = self.run_adapter(
+                provider,
+                f"import sys\nsys.stderr.write('{self.SECRET}')\nsys.exit(3)\n",
+                "SessionEnd",
+            )
+            self.assertEqual((result.returncode, result.stdout), (0, ""))
+        records = self.records()
+        self.assertEqual(
+            sorted((r["provider"], r["event"], r["status"]) for r in records),
+            [("claude", "SessionEnd", 3), ("codex", "SessionEnd", 3)],
+        )
+        for path in self.spool.glob("*.json"):
+            self.assertLessEqual(len(path.read_bytes()), 256)
+            self.assertNotIn(self.SECRET.encode(), path.read_bytes())
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.spool.stat().st_mode & 0o777, 0o700)
+        for record in records:
+            self.assertEqual(sorted(record), ["at", "event", "provider", "status"])
+
+    def test_a_timed_out_run_is_recorded_with_status_124(self) -> None:
+        result = self.run_adapter("claude", "import time\ntime.sleep(10)\n")
+        self.assertEqual((result.returncode, result.stdout), (0, ""))
+        self.assertEqual([r["status"] for r in self.records()], [124])
+
+    def test_a_successful_run_and_a_missing_event_name(self) -> None:
+        self.run_adapter("claude", "pass\n")
+        self.assertFalse(self.spool.exists())
+        self.stub.write_text("import sys\nsys.exit(1)\n", encoding="utf-8")
+        adapter = self.root / ".claude" / "hooks" / "session-capture.sh"
+        subprocess.run(["bash", str(adapter)], input="not json", text=True, check=True)
+        self.assertEqual([r["event"] for r in self.records()], ["unknown"])
+
+    def test_a_repeated_failure_in_one_minute_is_one_record(self) -> None:
+        for _ in range(3):
+            self.run_adapter("claude", "import sys\nsys.exit(1)\n")
+        self.assertEqual(len(self.records()), 1)
+
+    def test_a_full_spool_drops_the_record_and_counts_it(self) -> None:
+        self.spool.mkdir(mode=0o700)
+        for index in range(4096):
+            (self.spool / f"a{index:04d}.json").write_text("{}")
+        for _ in range(2):
+            self.run_adapter("claude", "import sys\nsys.exit(1)\n")
+        self.assertEqual(len(list(self.spool.glob("*.json"))), 4096)
+        self.assertEqual((self.spool / "dropped").stat().st_size, 2)
+        summary = CAPTURE.Capture.open(self.root).spool()
+        self.assertEqual(summary["dropped"], 2)
+
+    def test_no_memory_root_means_no_spool_and_no_failure(self) -> None:
+        (self.root / ".workspace-memory" / "memory.sqlite3").unlink()
+        (self.root / ".workspace-memory" / "sessions.sqlite3").unlink(missing_ok=True)
+        (self.root / ".workspace-memory").rmdir()
+        result = self.run_adapter("claude", "import sys\nsys.exit(1)\n")
+        self.assertEqual((result.returncode, result.stdout), (0, ""))
+        self.assertFalse((self.root / ".workspace-memory").exists())
+
+    def test_a_python_side_failure_exits_non_zero_for_the_adapter(self) -> None:
+        with (
+            mock.patch.object(
+                CAPTURE, "run_hook", return_value={"outcome": "failed", "error": "X"}
+            ),
+            mock.patch("sys.stderr"),
+            # main() reads the hook payload first; never inherit a live stdin.
+            mock.patch("sys.stdin", io.TextIOWrapper(io.BytesIO(b"{}"))),
+        ):
+            self.assertEqual(CAPTURE.main(["hook", "--provider", "claude"]), 1)
+
+    def test_status_summarizes_without_deleting_and_expire_drains(self) -> None:
+        capture = CAPTURE.Capture.open(self.root)
+        self.put("20260101T0000-claude-Stop-1.json", "", 1)
+        self.put("20260101T0001-claude-Stop-1.json", "", 2)
+        self.put("20260101T0002-claude-Stop-1.json", "", 30)
+        self.put("20260101T0003-claude-Stop-1.json", "{broken")
+        self.put("20260101T0004-claude-Stop-1.json", "x" * (8 * 1024 + 1))
+        status = capture.spool()
+        self.assertEqual(status["depth"], 5)
+        self.assertEqual(status["failures"], {"claude/Stop": 2})
+        self.assertEqual((status["expired"], status["invalid"]), (1, 2))
+        self.assertAlmostEqual(status["oldest_age_seconds"], 2 * 3600, delta=60)
+        self.assertEqual(len(list(self.spool.glob("*.json"))), 5)
+        removed = capture.expire()
+        self.assertEqual((removed["spool_expired"], removed["spool_invalid"]), (1, 2))
+        self.assertEqual(len(list(self.spool.glob("*.json"))), 2)
+
+    def test_a_drain_reads_at_most_100_records(self) -> None:
+        capture = CAPTURE.Capture.open(self.root)
+        for index in range(130):
+            self.put(f"20260101T{index:04d}-claude-Stop-1.json", "", 30)
+        self.assertEqual(capture.spool(drain=True)["examined"], 100)
+        self.assertEqual(len(list(self.spool.glob("*.json"))), 30)
+        capture.spool(drain=True)
+        self.assertEqual(list(self.spool.glob("*.json")), [])
+
+    def test_an_old_drop_counter_is_removed_at_drain(self) -> None:
+        capture = CAPTURE.Capture.open(self.root)
+        self.spool.mkdir(mode=0o700)
+        (self.spool / "dropped").write_text("xxx")
+        self.assertEqual(capture.spool(drain=True)["dropped"], 3)
+        self.assertTrue((self.spool / "dropped").exists())
+        old = CAPTURE.dt.datetime.now(CAPTURE.dt.timezone.utc) + CAPTURE.dt.timedelta(
+            hours=25
+        )
+        capture.spool(now=old, drain=True)
+        self.assertFalse((self.spool / "dropped").exists())
+
+    def test_status_reports_the_spool(self) -> None:
+        capture = CAPTURE.Capture.open(self.root)
+        with capture._write() as connection:
+            connection.execute(
+                "insert into session values ('claude', 's-1', null, null, 'x', 0)"
+            )
+        self.put("20260101T0000-claude-Stop-1.json", "", 1)
+        spool = capture.status("claude", "s-1")["spool"]
+        self.assertEqual(spool["failures"], {"claude/Stop": 1})
 
 
 if __name__ == "__main__":

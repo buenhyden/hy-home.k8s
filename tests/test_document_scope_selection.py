@@ -599,7 +599,14 @@ class DocumentContentClosureTests(unittest.TestCase):
 
     def test_new_incident_fails_unchanged_absence_router(self) -> None:
         owner = PurePosixPath("docs/05.operations/04.incidents/README.md")
-        text = (ROOT / owner).read_text(encoding="utf-8")
+        # The live README lists inc-2026-0001 since PR #386; restore the
+        # unchanged absence claim that a new record must contradict.
+        text = (
+            (ROOT / owner)
+            .read_text(encoding="utf-8")
+            .replace("| `inc-2026-0001` |", "| No tracked incident records. |")
+        )
+        self.assertIn("No tracked incident records.", text)
         with tempfile.TemporaryDirectory() as temporary:
             temporary_root = Path(temporary)
             folder = temporary_root / owner.parent
