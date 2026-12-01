@@ -22,7 +22,7 @@ spec:
       values: |
         # k8s router (ADR-0043): the k3d serverlb forwards 192.168.0.14:80/443
         # to the fixed NodePorts below, and the Service keeps MetalLB address
-        # 172.18.0.240. Traefik serves the existing `nginx` class, creates no
+        # 10.250.0.240. Traefik serves the existing `nginx` class, creates no
         # IngressClass and publishes Ingress status from this Service. The
         # chart's pod securityContext already sets seccompProfile
         # RuntimeDefault, which covers the injected sidecars.
@@ -69,7 +69,7 @@ spec:
                 - hsts@file
         service:
           annotations:
-            metallb.io/loadBalancerIPs: 172.18.0.240
+            metallb.io/loadBalancerIPs: 10.250.0.240
           spec:
             type: LoadBalancer
   destination:

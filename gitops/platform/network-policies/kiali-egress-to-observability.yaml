@@ -33,10 +33,10 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
-    # Kubernetes API server (post-DNAT: k3d server node in 172.18.0.0/24, port 6443)
+    # Kubernetes API server (post-DNAT: k3d server node in 10.250.0.0/24, port 6443)
     - to:
         - ipBlock:
-            cidr: 172.18.0.0/24
+            cidr: 10.250.0.0/24
       ports:
         - protocol: TCP
           port: 6443

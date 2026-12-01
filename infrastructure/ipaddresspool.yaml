@@ -5,4 +5,4 @@ metadata:
   namespace: metallb-system
 spec:
   addresses:
-    - 172.18.0.240-172.18.0.250
+    - 10.250.0.240-10.250.0.250

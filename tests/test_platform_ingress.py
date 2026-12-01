@@ -217,7 +217,7 @@ class PlatformIngressTest(unittest.TestCase):
                     lambda v: v["ports"]["websecure"].update(nodePort=30444),
                     lambda v: v["providers"]["kubernetesIngress"].update(enabled=True),
                     lambda v: v["service"].update(
-                        annotations={"metallb.io/loadBalancerIPs": "172.18.0.241"}
+                        annotations={"metallb.io/loadBalancerIPs": "10.250.0.241"}
                     ),
                     lambda v: v["providers"]["file"]["content"]["http"]["middlewares"][
                         "hsts"
