@@ -110,6 +110,7 @@ met, so they stay not run (EVD-004).
 | EVD-002 | [AC-0002](../spec.md#criteria) | WORK-001 | review | Working tree against `862b32e2` | `git status`, `git diff` | List the changed paths | 0 | PASS | Only `docs/03.specs/README.md` and this package change. No path under `gitops`, `infrastructure`, `policy` or `examples` changes | true | none |
 | EVD-003 | [AC-0001](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | SPEC-0242 and SPEC-0243 Tasks; AD-0007 at `862b32e2` | Source read | Read the deployment statement, the observation state and the static-only results | 0 | PASS | AD-0007 says the Wiki runs on server B and its Kubernetes deployment is not selected. SPEC-0242 EVD-003 records no observable cluster, and SPEC-0243 records static results as desired state only | true | none |
 | EVD-004 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | AC-P13-T03-03 and AC-P13-T03-04 (sync, readiness and rollback after a merged manifest) | none | Operational reconciliation check | none | NOT_RUN | Activation conditions are unmet: no deployment is selected, no execution permission exists, and no controller is observable | false | none |
+| EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #375, head `481ae0d3` | GitHub Actions CI run 46564096182; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (1 min 17 s), label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -130,7 +131,7 @@ No earlier failure is open.
 These remain:
 
 - The operator decides the three criteria.
-- Hosted checks have not run yet.
+- Hosted checks passed on `481ae0d3` (EVD-005).
 - The operational stage stays not run until a deployment is selected.
 
 #### Handoff
