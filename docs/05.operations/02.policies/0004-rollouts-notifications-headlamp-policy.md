@@ -197,9 +197,9 @@ Rollout과 AnalysisTemplate 참조의 정적 검사는 REQ-0004 workload onboard
 
 ##### Owner
 
-- **ADR-0014**
-- **ADR-0011**
-- **ADR-0012**
+- **ADR-0014 (Current Local GitOps Platform Contract)**
+- **ADR-0011 (Argo Rollouts for Progressive Delivery)**
+- **ADR-0012 (Argo Notifications with Slack)**
 
 ###### Responsibilities
 

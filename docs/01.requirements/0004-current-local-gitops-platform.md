@@ -242,8 +242,8 @@ The table below records the succession of current meaning. Earlier member IDs ar
 
 REQ-0004-FR-0009 also inherits the requirement of the former REQ-0005-FR-0006 (REQ-0005 was merged into REQ-0003; see its member-ID transfer and Archived Lineage) that examples sit beside their executable sources.
 
-- Current architecture: AD-0007.
-- Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by AD-0007.
+- Current architecture: AD-0007 (Current Local GitOps Platform).
+- Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by AD-0007 (Current Local GitOps Platform).
 - Earlier delivery records are summarized in [Archived Lineage](#archived-lineage).
 - Shared architecture: [AD-0006](../00.workspace/02.architecture/01.descriptions/0006-workspace-agent-governance-platform.md).
 - Current self-source and namespace decisions remain in the decision log.

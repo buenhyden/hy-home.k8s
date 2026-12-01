@@ -189,7 +189,7 @@ NetworkPolicy, CI workflow 계약이 바뀔 때 즉시 검토한다. 고정된 j
 
 이 정책이 근거로 삼는 상위 문서는 다음과 같다.
 
-- AD-0007 Current Local GitOps Platform
+- AD-0007 (Current Local GitOps Platform)
 
 ###### Responsibilities
 

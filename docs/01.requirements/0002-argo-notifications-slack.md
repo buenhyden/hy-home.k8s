@@ -118,10 +118,10 @@ This update adds no runtime observation.
 
 ##### Verification Links
 
-- **AD**: AD-0005
+- **AD**: AD-0005 (Argo Notifications Slack)
 - **Spec**: N/A — no active Spec package ([REQ-0002 Archived Lineage](./0002-argo-notifications-slack.md#archived-lineage))
-- **ADR**: ADR-0012
-- **ADR**: ADR-0041
+- **ADR**: ADR-0012 (Argo Notifications with Slack)
+- **ADR**: ADR-0041 (OpenBao as the Runtime Secret Backend)
 
 ###### Acceptance Conditions
 
@@ -129,7 +129,7 @@ This update adds no runtime observation.
 - **Acceptance criterion 02**: An operator can check the sync state of the notification credential held in the runtime secret backend. Evidence: `argocd-notifications-secret` ExternalSecret `Ready=True`, synced from the OpenBao backend.
 - **Acceptance criterion 03**: An operator can notice a sync failure in Slack. Evidence: receipt of a sync failure event in Slack is confirmed.
 - **Acceptance criterion 04**: An operator can notice health degradation in Slack. Evidence: receipt of a health degraded event in Slack is confirmed.
-- **Acceptance criterion 05**: An operator can notice a Rollouts abort in the approved Slack channel. Evidence: receipt of an abort notification is confirmed. Live receipt remains unobserved; AD-0005 owns the controller and routing mechanism.
+- **Acceptance criterion 05**: An operator can notice a Rollouts abort in the approved Slack channel. Evidence: receipt of an abort notification is confirmed. Live receipt remains unobserved; AD-0005 (Argo Notifications Slack) owns the controller and routing mechanism.
 
 ###### Verification Method
 

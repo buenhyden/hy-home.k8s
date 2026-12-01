@@ -116,10 +116,10 @@ This package declares no quality requirement member; every member above is a fun
 
 ##### Verification Links
 
-- **AD**: AD-0004
+- **AD**: AD-0004 (Argo Rollouts Progressive Delivery)
 - **Spec**: N/A — no active Spec package ([REQ-0001 Archived Lineage](./0001-argo-rollouts-progressive-delivery.md#archived-lineage))
-- **ADR**: ADR-0011
-- **ADR**: ADR-0002
+- **ADR**: ADR-0011 (Argo Rollouts for Progressive Delivery)
+- **ADR**: ADR-0002 (ArgoCD Helm Install with App-of-Apps and ApplicationSet)
 
 ###### Acceptance Conditions
 

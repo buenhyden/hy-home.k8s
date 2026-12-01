@@ -46,7 +46,7 @@ k3d 클러스터(`hyhome`, server 1 / agent 3, context `k3d-hyhome`) 구성, Arg
 development PostgreSQL은 별도의 host-loopback 선택 점검 대상이며 현재
 K8s DB endpoint가 아니다.
 
-관련 문서: **Incident and Postmortem Index**: [`../incidents/README.md`](../04.incidents/README.md); AD-0007
+관련 문서: **Incident and Postmortem Index**: [`../incidents/README.md`](../04.incidents/README.md); AD-0007 (Current Local GitOps Platform)
 
 #### Preflight
 
@@ -57,7 +57,7 @@ K8s DB endpoint가 아니다.
   Secret 생성, ArgoCD 로그인·동기화와 직접 적용은 이 문서 자체의 승인으로
   실행하지 않는다. 인증정보는 transcript와 Task에 남기지 않는다.
 
-관련 문서: ADR-0014; ADR-0002; ADR-0041
+관련 문서: ADR-0014 (Current Local GitOps Platform Contract); ADR-0002 (ArgoCD Helm Install with App-of-Apps and ApplicationSet); ADR-0041 (OpenBao as the Runtime Secret Backend)
 
 ##### Environment
 
