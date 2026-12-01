@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-01"
 artifact_id: "RUN-0001"
 ---
 
@@ -73,6 +73,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 - [ ] bootstrap 필수 CLI(`k3d`, `kubectl`, `helm`, `docker`, `curl`, `jq`, `openssl`, `rg`) 설치; `argocd` CLI는 운영 확인용
 - [ ] `fs.inotify.max_user_instances` 512 이상 (bootstrap이 미달 시 중단)
 - [ ] 외부 서비스 런타임은 별도 워크스페이스(repo)에서 기동됨 (`openbao`, `openbao-agent`, `mng-valkey`). Cluster는 management Valkey의 host `192.168.0.13:26379`에 닿는다(bootstrap이 이 도달성을 필수로 검사한다). 외부 `mng-pg`와 `dev-pg`의 기본 host publish는 각각 `127.0.0.1:25432`와 `127.0.0.1:25433`이고, `dev-valkey`는 Docker `dev_data_net` 안에서만 `6379`를 expose한다. 이 셋은 현재 K8s endpoint가 아니다. 과거 `postgres-ha`/`pg-router`와 Valkey cluster 절차는 현행 bootstrap 대상이 아니다
+- [ ] k3d network `k3d-hyhome`은 `infrastructure/k3d/k3d-cluster.yaml`의 `subnet` `10.250.0.0/24`로 고정된다(SPEC-0248). 재구축이면 이전 cluster의 container·network·volume이 남아 있지 않고, 재사용이면 그 network의 subnet이 고정값과 같다(4단계의 재구축 사전 점검)
 - [ ] k8s router 주소 `192.168.0.14`가 host에 할당되어 있고, 외부 Traefik이 모든 주소의 80/443을 점유하지 않음 (ADR-0043)
 - [ ] (선택) `mng-pg` `127.0.0.1:25432`, `dev-pg` `127.0.0.1:25433`는 각 서비스 owner가 점검한다(bootstrap은 경고만 낸다). 이 localhost 결과를 K8s DB 접속으로 해석하지 않는다
 - [ ] k3d API가 `192.168.0.13:6550`에 bind되고 인증서 SAN에 그 주소가 있음(`infrastructure/k3d/k3d-cluster.yaml`). 이전 설정(`0.0.0.0`)으로 만든 cluster는 재생성한다. OpenBao Kubernetes auth `kubernetes_host`도 `https://192.168.0.13:6550`
@@ -125,6 +126,99 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    스크립트는 토큰을 환경 변수나 명령 인자로 받지 않고 `/dev/tty`에서
    표시 없이 직접 입력받는다. `VAULT_ADDR`는 HTTPS여야 하고 CA 파일은
    읽을 수 있어야 하며(기본값 `secrets/certs/rootCA.pem`), 비대화형 또는 인증서 검증 생략 fallback은 없다.
+
+   **재구축 사전 점검.** 기존 cluster를 지우고 다시 만들 때는 실행 전에
+   잔여물이 없는지 확인한다. 세 목록이 모두 비어 있어야 한다.
+
+   ```bash
+   docker ps -a --filter name=k3d-hyhome
+   docker network ls --filter name=k3d-hyhome
+   docker volume ls --filter name=k3d-hyhome
+   ```
+
+   `k3d cluster delete`가 container를 멈추지 못해 잔여물이 남으면 container를
+   먼저 지우고 그 다음 volume을 지운다. `docker rm`이 실패하면 `-f`를 쓰고,
+   그래도 남으면 Docker daemon 재시작을 검토한다. daemon 재시작은 같은 host의
+   hy-home.docker 서비스도 멈추므로 그 owner와 시점을 맞춘다.
+
+   ```bash
+   # operator-approved cleanup of a failed delete only
+   docker rm <container-id>
+   docker volume rm k3d-hyhome-images
+   ```
+
+   bootstrap은 cluster를 재사용할 때 `k3d-hyhome` network의 subnet이
+   고정값과 다르면 삭제 절차를 안내하며 중단한다. 고정 이전에 만든 cluster는
+   지우고 network가 사라진 것(`docker network inspect k3d-hyhome`이 not found)을
+   확인한 뒤 다시 실행한다. 고정값을 바꾸는 변경은 반드시 `main`에 병합된
+   뒤에 재구축한다. `root-platform`이 `main`을 동기화하므로 병합 전에 만든
+   cluster는 이전 NetworkPolicy를 받아 API 접근을 잃는다.
+
+   **노드 등록 시간 초과.** `[1/11]`에서 `Node k3d-hyhome-agent-N failed to get
+   ready ... context deadline exceeded`로 끝나면 k3d가 모든 변경을 되돌린다.
+   host 부하로 한 노드가 대기 시한을 넘긴 경우가 많으므로 먼저 같은 명령을 한
+   번 다시 실행한다. 같은 실패가 반복되면 대기 시한을 늘리고 되돌리기를 끈 채
+   cluster를 직접 만든 뒤 bootstrap이 그 cluster를 재사용하게 한다.
+
+   ```bash
+   # bootstrap-only, operator-approved
+   k3d cluster create --config infrastructure/k3d/k3d-cluster.yaml --timeout 600s --no-rollback
+   docker network inspect k3d-hyhome --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
+   ./infrastructure/bootstrap-local.sh
+   ```
+
+   network subnet은 `10.250.0.0/24`여야 하고, bootstrap은
+   `[1/11] Reuse existing k3d cluster`를 출력한다. 이 경로는 bootstrap의 router
+   주소·port 점검을 건너뛰므로 `ip -4 addr | rg '192\.168\.0\.14'`로 router
+   주소를 따로 확인한다. 노드가 다시 실패하면 container가 남아 있으므로
+   `docker logs k3d-hyhome-agent-N 2>&1 | tail -50`으로 원인을 모은다.
+
+   **OpenBao 입력과 `.env`.** OpenBao는 hy-home.docker의 Docker 서비스이며,
+   `bao` 명령은 hy-home.docker RUN-0096(k8s integration)이 정한 일회용 OpenBao
+   client container 안에서 OIDC 로그인 뒤 실행한다. bootstrap은 token을
+   `/dev/tty`에서만 읽고, 환경의 `VAULT_ADDR`(https만 허용)와 `VAULT_CA_FILE`만
+   쓴다. `VAULT_TOKEN`과 `VAULT_SKIP_VERIFY`는 읽지 않으므로, `.env`에서 이
+   값들을 내보내도 bootstrap의 인증이나 CA 검증은 바뀌지 않는다. 다른
+   `VAULT_ADDR`를 내보낸 shell에서는 기본값 `https://openbao.hy.home.arpa`가
+   덮어써지므로 실행 전에 확인한다.
+
+   **bootstrap token 발급.** RUN-0096 5.6–5.7로 `k8s-bootstrap` role token을
+   client container의 `/s/k8s/k8s-bootstrap.token`(host `$K8S_WORK`)에
+   발급하고, 그 token 자신으로 `secret/data/platform/argocd` 읽기가 되는지
+   확인한다. bootstrap의 `Vault token:` 입력에는 이 token을 넣는다. 다른
+   token이나 이미 회수한 token을 넣으면 `[2/11]`의 OpenBao 읽기가 403으로
+   거부된다.
+
+   **재구축 뒤 OpenBao Kubernetes auth CA 재등록.** 새 cluster는 새 API server
+   CA를 가지므로 ESO 인증 전에 RUN-0096의 "hy-home.k8s 클러스터 재구축(새 API
+   서버 CA)" 행(1, 5.1–5.3, 5.5, 5.6–5.7, 6, 7, 8단계)을 따른다. 그 런북이
+   순서와 정확한 입력을 소유한다. 공개 CA는 host에서 `$K8S_WORK`로 내보내고,
+   5.5는 client container 안에서 그 파일로 실행한다.
+
+   ```bash
+   # operator-approved: write the public cluster CA for RUN-0096 5.5
+   kubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d > "$K8S_WORK/k3d-ca.crt"
+   ```
+
+   ```sh
+   # operator-approved, inside the RUN-0096 OpenBao client container only
+   bao write auth/kubernetes/config kubernetes_host=https://192.168.0.13:6550 kubernetes_ca_cert=@/s/k8s/k3d-ca.crt disable_local_ca_jwt=true
+   bao read -field=kubernetes_host auth/kubernetes/config
+   ```
+
+   **bootstrap token 회수.** bootstrap이 11/11을 마치면 같은 client container
+   안에서 token 자신으로 회수하고 token 파일을 지운다. token 값은 채팅, 로그,
+   Task에 남기지 않는다. 원래 token을 쓸 수 없으면 OpenBao 관리자가 accessor로
+   회수한다.
+
+   ```sh
+   # operator-approved, inside the RUN-0096 OpenBao client container only
+   BAO_TOKEN="$(cat /s/k8s/k8s-bootstrap.token)" bao token revoke -self
+   rm /s/k8s/k8s-bootstrap.token
+   ```
+
+   회수한 token으로 `bao token lookup`을 실행하면 서버가 403
+   (`permission denied` 또는 invalid token)으로 거부해야 한다.
 
 5. Bootstrap 결과로 생성되는 ingress TLS secret을 확인한다.
 
@@ -217,8 +311,11 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 | 에러 시그니처                                                                      | 진단 포인트                                  | 즉시 조치                                                      | 재검증                                                                                    |
 | ---------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `vault is sealed (status=503)`                                                     | OpenBao health code가 503                    | OpenBao unseal 수행 후 health 재확인                           | CA 검증을 사용하는 HTTPS health 요청                                                        |
+| bootstrap `[2/11]` 단계가 `curl: (22) ... error: 403`으로 중단 | `Vault token:`에 `k8s-bootstrap` token이 아닌 token이나 회수된 token을 입력 | RUN-0096 5.6–5.7로 token을 다시 발급하고 그 token 자신으로 읽기를 확인 | bootstrap 재실행(기존 cluster는 재사용) |
 | bootstrap `[2/11]` 단계가 `jq` 오류로 중단                                          | `platform/argocd`의 `valkey_password` 누락 또는 토큰 권한 부족 | OpenBao 운영자가 경로·키·정책을 확인한다                      | bootstrap 재실행                                                                          |
 | `WRONGPASS invalid username-password pair`                                         | ArgoCD secret과 OpenBao 값 불일치            | ExternalSecret 재조정 대기, 지속되면 [RUN-0002](./0002-argocd-eso-vault-recovery-runbook.md) | `kubectl -n argocd get externalsecret argocd-external-valkey` + ArgoCD 로그              |
+| Application이 `dial tcp 10.43.0.1:443: connect: connection refused`로 `Failed` | `docker network inspect k3d-hyhome`의 subnet이 NetworkPolicy API CIDR(`10.250.0.0/24`)과 다름 | cluster를 지우고 network가 사라진 것을 확인한 뒤, 고정값이 병합된 `main`에서 bootstrap 재실행(4단계 재구축 사전 점검) | Application Sync·Health와 network subnet 재확인 |
+| `Node k3d-hyhome-agent-N failed to get ready ... context deadline exceeded` | host 부하로 노드 등록이 대기 시한 초과; k3d는 rollback함 | 한 번 재실행, 반복되면 `--timeout 600s --no-rollback`으로 직접 생성 후 bootstrap 재사용(4단계) | `kubectl get nodes` 4개 Ready |
 | `app path does not exist` (`root-platform`)                                        | `spec.source.path`와 원격 브랜치 구조 불일치 | `gitops/apps/root` 경로 확인 후 앱 재동기화                    | 절차 6의 `spec.source.path`·`spec.source.targetRevision` 정확한 값 비교 재실행              |
 
 ##### Unverified Conditions
@@ -265,6 +362,17 @@ Application의 리비전·Sync·Health 및 해당 Expected Results를 다시 확
 
 - [ ] 외부 endpoint 복구는 아래 절차를, ESO auth 복구는
       [RUN-0002](./0002-argocd-eso-vault-recovery-runbook.md)를 따른다.
+
+###### Address Coupling with hy-home.docker
+
+k3d network 범위 `10.250.0.0/24`는 hy-home.docker의 network 구획
+`10.250.0.0/16` 안에 있으며, hy-home.docker AD-0026과 GDE-0077이 그 범위를
+k3d용으로 예약한다(SPEC-0248, buenhyden/hy-home.docker#1389). MetalLB pool
+(`infrastructure/ipaddresspool.yaml`, 현재 `10.250.0.240`–`10.250.0.250`)이나
+Traefik LoadBalancer 주소(현재 `10.250.0.240`)를 바꾸는 변경은 같은 delivery
+안에서 hy-home.docker AD-0026의 `k3d-hyhome` 행 갱신을 요청한다. subnet 자체를
+바꾸면 NetworkPolicy API CIDR, 검증기와 hy-home.docker 예약을 함께 바꾸고
+cluster를 재구축한다.
 
 ###### External Endpoint Recovery
 
