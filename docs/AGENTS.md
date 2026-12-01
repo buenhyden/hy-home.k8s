@@ -64,8 +64,8 @@ Canonical sources are the documents linked or named in the opening paragraph and
    authority or design input; link the current owner instead.
 6. Do not rewrite completed Task evidence to satisfy a later form.
 7. Each stage has its own `AGENTS.md` with the stage's profiles, states and
-   rules: [00](00.workspace/AGENTS.md), [01](01.requirements/AGENTS.md), [02](02.architecture/AGENTS.md),
-   [03](03.specs/AGENTS.md), [05](05.operations/AGENTS.md),
+   rules: [00](00.workspace/AGENTS.md), [01](01.requirements/AGENTS.md), 02 (`02.architecture/AGENTS.md`),
+   03 (`03.specs/AGENTS.md`), [05](05.operations/AGENTS.md),
    [90](90.references/AGENTS.md) and [99](99.templates/AGENTS.md). Read the
    one for the stage you change; `docs/98.archive/` has none.
 8. Select checks under the [quality policy](00.workspace/04.quality/quality.md#ordinary-document-selection).

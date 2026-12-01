@@ -2501,25 +2501,26 @@ def _common_document_binding_diagnostics(
         faults.append("content digest mismatch")
     if binding["workspace_subject"] != "hy-home.k8s":
         faults.append("workspace subject differs from local identity")
-    # A candidate stays unapproved; an adoption names who approved it and when
-    # (the user adopted 1.1.0 on 2026-11-24, SPEC-0226).
+    # The shared core says only "designed-for-local-adoption"; this workspace's
+    # adoption lives in the binding: a candidate stays unapproved, an adoption
+    # names who approved it and when (SPEC-0226).
     approval = ("approved_by", "approved_at", "effective_from")
+    if contract.get("state") != "designed-for-local-adoption":
+        faults.append("core state must be the shared designed-for-local-adoption")
     if not (
         (
-            contract.get("state") == "proposed-for-local-adoption"
-            and binding["stage"] == "candidate"
+            binding["stage"] == "candidate"
             and not any(key in binding for key in approval)
         )
         or (
-            contract.get("state") == "adopted"
-            and binding["stage"] == "adopted"
+            binding["stage"] == "adopted"
             and all(
                 isinstance(binding.get(key), str) and binding[key].strip()
                 for key in approval
             )
         )
     ):
-        faults.append("binding stage, contract state and approval record differ")
+        faults.append("binding stage and approval record differ")
     if mapped & excluded or mapped | excluded != source_profiles:
         faults.append("source profiles need exactly one mapped or excluded kind")
     if excluded != {"common/program-non-target"}:

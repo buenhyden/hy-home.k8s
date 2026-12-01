@@ -4,7 +4,7 @@ version: "1.0.7"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0036"
 retained_form: "adr-accepted-retained-form"
@@ -86,7 +86,7 @@ holds decision context only and is not that retired structure.
 
 This decision grants no Git or runtime action authority; the owning Task records
 the current user-authorized scope. Deployment, cluster or OpenBao operation
-([ADR-0041](../../../02.architecture/02.decisions/0041-openbao-secret-backend.md)),
+(ADR-0041),
 credentials, paid model calls, global configuration, trust grants, new hooks
 and model upgrades remain outside the decision.
 

@@ -4,7 +4,7 @@ version: "2.0.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "POL-0001"
 ---
 
@@ -61,12 +61,12 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 | --- | --- | --- | --- | --- |
 | GITOPS-R001 | Always | Required: External-service Service와 EndpointSlice desired state는 `gitops/platform/external-services/*.yaml`을 single source of truth로 삼는다. | PLAT-002 | none |
 | GITOPS-R002 | Always | Required: K8s가 소비하는 외부 서비스 인터페이스는 검토한 `192.168.0.13` 경로를 따른다. OpenBao는 외부 Traefik `443`, 필수 ArgoCD Valkey는 management `mng-valkey`의 `valkey-external:6379` → host `26379`다. 이전 `postgres-ha`/`pg-router` write/read `15432/15433`과 Valkey cluster는 현행 K8s 인터페이스에서 폐기한다. EndpointSlice의 존재만으로 실제 runtime 접근을 판정하지 않는다. | PLAT-002 | none |
-| GITOPS-R003 | Always | Required: 외부 Docker workspace의 `mng-pg`는 기본 `127.0.0.1:25432`, `dev-pg`는 기본 `127.0.0.1:25433`으로 host에 게시한다. `dev-valkey`는 Docker `dev_data_net` 내부 `6379`만 expose하고 host publish가 없다. 이 세 인터페이스는 K8s Service/EndpointSlice 대상이 아니다 ([ADR-0049](../../02.architecture/02.decisions/0049-external-data-service-contract-alignment.md)). PostgreSQL localhost publish를 LAN 또는 K8s가 직접 접근할 수 있다고 간주하거나 임의로 재지정하지 않는다. 현재 Adminer는 기본 DB 서버를 지정하지 않는다. K8s에서 관리/개발 PG를 사용하려면 별도 연결·NetworkPolicy·Secret 설계와 승인이 필요하다. | PLAT-002 | none |
-| GITOPS-R004 | Always | Required: OpenBao([ADR-0041](../../02.architecture/02.decisions/0041-openbao-secret-backend.md))는 시크릿의 단일 소스이며 문서, manifest, Git 저장소(이력 포함)에 평문 토큰, 비밀번호, API key를 저장하지 않는다. Kubernetes 식별자 `ClusterSecretStore` `vault-backend`와 ESO `vault` provider 이름은 유지한다. | PLAT-003 | none |
+| GITOPS-R003 | Always | Required: 외부 Docker workspace의 `mng-pg`는 기본 `127.0.0.1:25432`, `dev-pg`는 기본 `127.0.0.1:25433`으로 host에 게시한다. `dev-valkey`는 Docker `dev_data_net` 내부 `6379`만 expose하고 host publish가 없다. 이 세 인터페이스는 K8s Service/EndpointSlice 대상이 아니다 (ADR-0049). PostgreSQL localhost publish를 LAN 또는 K8s가 직접 접근할 수 있다고 간주하거나 임의로 재지정하지 않는다. 현재 Adminer는 기본 DB 서버를 지정하지 않는다. K8s에서 관리/개발 PG를 사용하려면 별도 연결·NetworkPolicy·Secret 설계와 승인이 필요하다. | PLAT-002 | none |
+| GITOPS-R004 | Always | Required: OpenBao(ADR-0041)는 시크릿의 단일 소스이며 문서, manifest, Git 저장소(이력 포함)에 평문 토큰, 비밀번호, API key를 저장하지 않는다. Kubernetes 식별자 `ClusterSecretStore` `vault-backend`와 ESO `vault` provider 이름은 유지한다. | PLAT-003 | none |
 | GITOPS-R005 | Always | Required: 호스트와 cluster 내부 ESO 모두 `https://openbao.hy.home.arpa`를 쓴다. cluster 안의 이름 해석은 CoreDNS custom zone이, 인증서 검증은 `external-secrets/openbao-ca` ConfigMap이 맡는다. | PLAT-003 | none |
 | GITOPS-R006 | Always | Required: OpenBao Kubernetes auth는 현재 API endpoint, CA와 ESO token audience 경계를 소유 Runbook의 검증 대상으로 유지한다. | PLAT-003 | none |
 | GITOPS-R007 | Always | Required: ArgoCD host는 `argo.hy-k8s.home.arpa`, TLS secret은 `argocd-local-tls`다. | PLAT-004 | none |
-| GITOPS-R008 | Always | Required: k8s 플랫폼 UI와 앱은 `<name>.hy-k8s.home.arpa`로만 노출하고, k8s 전용 router(k3d serverlb, `192.168.0.14:80/443` → Traefik NodePort `30080/30443`)를 거친다 ([ADR-0043](../../02.architecture/02.decisions/0043-dedicated-k8s-ingress-router.md)). `hy-k8s.home.arpa/<name>`은 `gitops/platform/ingress-routes/`의 301 redirect가 소유한다. 외부 서비스 workspace의 Traefik은 k8s route를 싣지 않는다. | PLAT-004 | none |
+| GITOPS-R008 | Always | Required: k8s 플랫폼 UI와 앱은 `<name>.hy-k8s.home.arpa`로만 노출하고, k8s 전용 router(k3d serverlb, `192.168.0.14:80/443` → Traefik NodePort `30080/30443`)를 거친다 (ADR-0043). `hy-k8s.home.arpa/<name>`은 `gitops/platform/ingress-routes/`의 301 redirect가 소유한다. 외부 서비스 workspace의 Traefik은 k8s route를 싣지 않는다. | PLAT-004 | none |
 | GITOPS-R009 | Always | Required: AppProject source/destination과 RBAC는 최소 allow-list, NetworkPolicy는 필요한 DNS·HTTPS·external-service egress만 허용한다. | PLAT-005 | none |
 | GITOPS-R010 | Always | Required: CD는 ArgoCD pull/reconciliation이 소유한다. GitHub Actions와 로컬 gate는 정적 검증 증적이며 배포 완료 증적을 대신하지 않는다. | PLAT-006 | none |
 | GITOPS-R011 | 검토된 변경일 때 | Allowed: 검토된 Git desired state 변경과 ArgoCD reconciliation | PLAT-006 | none |
@@ -189,7 +189,7 @@ NetworkPolicy, CI workflow 계약이 바뀔 때 즉시 검토한다. 고정된 j
 
 이 정책이 근거로 삼는 상위 문서는 다음과 같다.
 
-- [AD-0007 Current Local GitOps Platform](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md)
+- AD-0007 Current Local GitOps Platform
 
 ###### Responsibilities
 

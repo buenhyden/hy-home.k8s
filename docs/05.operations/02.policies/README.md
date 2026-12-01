@@ -4,7 +4,7 @@ version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 # 05.operations/policies
 
@@ -137,8 +137,8 @@ platform은 docs/05.operations/02.policies의 탐색 경로를 유지한다. 소
 - [05.operations/guides](../01.guides/README.md)
 - [05.operations/runbooks](../03.runbooks/README.md)
 - [05.operations/incidents](../04.incidents/README.md)
-- [03.specs](../../03.specs/README.md)
-- [AD](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md)
+- 03.specs
+- AD
 - [Runbook](../03.runbooks/0002-argocd-eso-vault-recovery-runbook.md)
 
 ###### Policy and Templates

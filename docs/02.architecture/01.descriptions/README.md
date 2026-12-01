@@ -4,7 +4,7 @@ version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # 02.architecture/descriptions (AD)
@@ -110,7 +110,7 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 - [Architecture README](../README.md)
 - [01.requirements](../../01.requirements/README.md)
 - [02.architecture/decisions](../02.decisions/README.md)
-- [03.specs](../../03.specs/README.md)
+- 03.specs
 - [Archive Index](../../98.archive/README.md)
 
 ###### Policy and Templates

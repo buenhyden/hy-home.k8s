@@ -4,7 +4,7 @@ version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "POL-0004"
 ---
 
@@ -64,7 +64,7 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 | ROLLOUT-R004 | skipAnalysis: true를 쓸 때 | **Required**: Analysis 결과 무시(`skipAnalysis: true`)는 플랫폼 오너 승인 필요 | Semantic review | none |
 | ROLLOUT-R005 | Always | **Required**: CRD 설치: `installCRDs: true` 유지 | RUN-0004 | none |
 | ROLLOUT-R006 | Always | **Required**: Rollouts Dashboard는 `rollouts.hy-k8s.home.arpa` + Traefik(`nginx` IngressClass) + TLS(`rollouts-dashboard-tls`) 유지 | RUN-0004 | none |
-| ROLLOUT-R007 | Always | **Required**: 완료·중단 알림은 Rollouts 컨트롤러의 notification engine이 보낸다([ADR-0012](../../02.architecture/02.decisions/0012-argo-notifications-slack.md)). `platform-rollouts-app.yaml` chart values가 `service.slack`, `trigger.on-rollout-completed`/`on-rollout-aborted`, 대응 template과 `slack:hy-home-alerts` 구독을 소유하며, 이 알림에 ArgoCD Notifications 컨트롤러를 쓰지 않는다 | RUN-0004 | none |
+| ROLLOUT-R007 | Always | **Required**: 완료·중단 알림은 Rollouts 컨트롤러의 notification engine이 보낸다(ADR-0012). `platform-rollouts-app.yaml` chart values가 `service.slack`, `trigger.on-rollout-completed`/`on-rollout-aborted`, 대응 template과 `slack:hy-home-alerts` 구독을 소유하며, 이 알림에 ArgoCD Notifications 컨트롤러를 쓰지 않는다 | RUN-0004 | none |
 | ROLLOUT-R008 | 승인/증적 절차를 따를 때 | **Allowed**: 수동 Rollout promotion은 [Rollouts/Notifications/Headlamp 런북](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md)의 승인/증적 절차로 실행 | RUN-0004 | none |
 | ROLLOUT-R009 | Always | **Allowed**: canary/blue-green 전략 선택 | Semantic review | none |
 | ROLLOUT-R010 | Always | **Allowed**: Prometheus AnalysisTemplate 정의 (`https://prometheus.hy.home.arpa`, `apps/prometheus-api-auth`의 Basic Auth header, controller의 `hy-home-root-ca` 신뢰; ADR-0046) | Semantic review | none |
@@ -197,9 +197,9 @@ Rollout과 AnalysisTemplate 참조의 정적 검사는 REQ-0004 workload onboard
 
 ##### Owner
 
-- **ADR-0014**: [`../../02.architecture/decisions/0014-current-local-gitops-platform-contract.md`](../../02.architecture/02.decisions/0014-current-local-gitops-platform-contract.md)
-- **ADR-0011**: [`../../02.architecture/decisions/0011-argo-rollouts-progressive-delivery.md`](../../02.architecture/02.decisions/0011-argo-rollouts-progressive-delivery.md)
-- **ADR-0012**: [`../../02.architecture/decisions/0012-argo-notifications-slack.md`](../../02.architecture/02.decisions/0012-argo-notifications-slack.md)
+- **ADR-0014**
+- **ADR-0011**
+- **ADR-0012**
 
 ###### Responsibilities
 

@@ -4,7 +4,7 @@ version: "4.0.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "REQ-0001"
 ---
 
@@ -116,10 +116,10 @@ This package declares no quality requirement member; every member above is a fun
 
 ##### Verification Links
 
-- **AD**: [`../02.architecture/01.descriptions/0004-argo-rollouts-progressive-delivery.md`](../02.architecture/01.descriptions/0004-argo-rollouts-progressive-delivery.md)
+- **AD**: AD-0004
 - **Spec**: N/A — no active Spec package ([REQ-0001 Archived Lineage](./0001-argo-rollouts-progressive-delivery.md#archived-lineage))
-- **ADR**: [`../02.architecture/02.decisions/0011-argo-rollouts-progressive-delivery.md`](../02.architecture/02.decisions/0011-argo-rollouts-progressive-delivery.md)
-- **ADR**: [`../02.architecture/02.decisions/0002-argocd-helm-and-gitops-model.md`](../02.architecture/02.decisions/0002-argocd-helm-and-gitops-model.md)
+- **ADR**: ADR-0011
+- **ADR**: ADR-0002
 
 ###### Acceptance Conditions
 

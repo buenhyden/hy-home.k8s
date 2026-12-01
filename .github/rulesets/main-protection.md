@@ -73,8 +73,7 @@ pull request that edits a `pull_request` workflow can still produce passing
 results under those names. The 2026-11-03 removal of the `independent-review`
 check reopened that required-check forgery risk; the CI and security operator
 owns it as HIGH, together with the PR-editable workflow body as MEDIUM.
-SPEC-0115 Task 0005 first recorded the latter; that package left the tree and
-Git history recovers it.
+The PR-editable workflow body is recorded as the same MEDIUM risk.
 
 Read back 2026-11-04 after the operator's change: merge commits only
 (`allow_squash_merge` and `allow_rebase_merge` false), `allowed_actions:
@@ -98,8 +97,8 @@ The target requires two separate checks.
 `.github/workflows/ci.yml` owns both Actions job identities and
 `.github/repository-surface.md` explains their roles. A third check,
 `independent-review` from review App `5341483`, was removed from the remote
-setting on 2026-11-03 at the operator's request; SPEC-0116, which introduced
-it, left the tree and Git history recovers it.
+setting on 2026-11-03 at the operator's request and is no longer a current
+check.
 
 - `ci-summary` (App `15368`)
 - `style-pr` (App `15368`)
@@ -112,8 +111,8 @@ purpose checks from the cumulative PR merge candidate. Style configuration and
 the hashed dependency lock use reviewed-base copies; purpose validators and
 their regressions execute candidate code with read-only permission and no
 secrets. Its job result remains separately required. A main push or manual dispatch skips the
-PR-only job. The SPEC-0161 Task records the 2026-11-16 read-back of both
-required contexts and `strict` in EVD-166.
+PR-only job. A read-back on 2026-11-16 observed both required contexts and
+`strict`.
 
 GitHub treats a whole workflow skipped by a path or branch filter as an
 expected check that may remain pending. No CI workflow here declares a `paths`

@@ -4,7 +4,7 @@ version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 # 02.architecture
 
@@ -96,7 +96,7 @@ Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decision
 | 현재 외부 서비스 host 주소·gateway hostname, Headlamp, network policy 계약 | [`gitops/platform/external-services/`](../../gitops/platform/external-services/), [`gitops/platform/network-policies/`](../../gitops/platform/network-policies/), [`validate-infrastructure-contracts.sh`](../../scripts/validate-infrastructure-contracts.sh) | 현재 선언과 검사 범위를 확인한다. 요구와의 불일치는 SDLC 충돌 해결 순서를 따른다. |
 | 시스템 경계와 품질 속성 | [`01.descriptions/`](./01.descriptions/) | AD는 Requirement Package를 현재 구조와 참조 모델로 해석한다. |
 | 기술 선택과 현재 decision record | [`02.decisions/`](./02.decisions/) | ADR은 현재 구현 기준의 결정, 대안, 결과를 보존한다. |
-| 구현자가 따라야 할 계약 | [`../03.specs/`](../03.specs/) | 파일/manifest/API 수준 상세 설계는 Spec stage가 소유한다. |
+| 구현자가 따라야 할 계약 | `../03.specs/` | 파일/manifest/API 수준 상세 설계는 Spec stage가 소유한다. |
 | 운영 정책과 복구 절차 | [`../05.operations/`](../05.operations/) | 실행 절차, 정책, runbook은 Operations stage가 소유한다. |
 
 #### Usage
@@ -128,7 +128,7 @@ Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decision
 - [Requirements README](../01.requirements/README.md)
 - [Architecture Descriptions](./01.descriptions/README.md)
 - [Architecture Decisions](./02.decisions/README.md)
-- [Specs README](../03.specs/README.md)
+- Specs README
 - [Operations README](../05.operations/README.md)
 - [Archive Index](../98.archive/README.md)
 

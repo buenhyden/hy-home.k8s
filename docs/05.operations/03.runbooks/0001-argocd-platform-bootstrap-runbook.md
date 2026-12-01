@@ -4,7 +4,7 @@ version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-01"
+updated: "2026-12-02"
 artifact_id: "RUN-0001"
 ---
 
@@ -46,7 +46,7 @@ k3d 클러스터(`hyhome`, server 1 / agent 3, context `k3d-hyhome`) 구성, Arg
 development PostgreSQL은 별도의 host-loopback 선택 점검 대상이며 현재
 K8s DB endpoint가 아니다.
 
-관련 문서: **Incident and Postmortem Index**: [`../incidents/README.md`](../04.incidents/README.md); [`../../02.architecture/descriptions/0007-current-local-gitops-platform.md`](../../02.architecture/01.descriptions/0007-current-local-gitops-platform.md)
+관련 문서: **Incident and Postmortem Index**: [`../incidents/README.md`](../04.incidents/README.md); AD-0007
 
 #### Preflight
 
@@ -57,7 +57,7 @@ K8s DB endpoint가 아니다.
   Secret 생성, ArgoCD 로그인·동기화와 직접 적용은 이 문서 자체의 승인으로
   실행하지 않는다. 인증정보는 transcript와 Task에 남기지 않는다.
 
-관련 문서: [`../../02.architecture/decisions/0014-current-local-gitops-platform-contract.md`](../../02.architecture/02.decisions/0014-current-local-gitops-platform-contract.md); [`../../02.architecture/decisions/0002-argocd-helm-and-gitops-model.md`](../../02.architecture/02.decisions/0002-argocd-helm-and-gitops-model.md); [`../../02.architecture/decisions/0041-openbao-secret-backend.md`](../../02.architecture/02.decisions/0041-openbao-secret-backend.md)
+관련 문서: ADR-0014; ADR-0002; ADR-0041
 
 ##### Environment
 

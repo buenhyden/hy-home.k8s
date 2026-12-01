@@ -4,7 +4,7 @@ version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-01"
+updated: "2026-12-02"
 ---
 # gitops
 
@@ -103,7 +103,7 @@ HTTP 응답과 Rollout readiness만으로 DB 로그인·쿼리 성공을 주장�
 Management/development PostgreSQL의 host-loopback publish와 Docker 내부
 development Valkey는 이 표의 K8s EndpointSlice 대상이 아니다. 현재
 서비스별 경계는
-[architecture stage router](../docs/02.architecture/README.md)의 현재
+Stage 02 architecture router (`docs/02.architecture/`)의 현재
 AD-0007이 소유한다.
 host, port, secret key, TLS/CA, rotation, namespace naming을 바꾸는 작업은
 별도 승인된 외부 서비스 또는 secret-management pass에서 다룬다.

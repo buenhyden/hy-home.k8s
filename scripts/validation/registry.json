@@ -1667,6 +1667,10 @@
         },
         {
           "kind": "exact",
+          "value": "tests/test_reference_policy.py"
+        },
+        {
+          "kind": "exact",
           "value": "scripts/semver_grammar.py"
         },
         {

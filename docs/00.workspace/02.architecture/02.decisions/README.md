@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # 00.workspace/02.architecture/02.decisions
@@ -98,7 +98,7 @@ platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 �
 
 - [Workspace architecture](../README.md)
 - [Workspace description](../01.descriptions/README.md)
-- [Product decisions](../../../02.architecture/02.decisions/README.md)
+- Product decisions
 
 ###### Policy and Templates
 

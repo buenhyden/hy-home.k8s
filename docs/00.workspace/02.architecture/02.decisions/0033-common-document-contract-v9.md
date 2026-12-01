@@ -4,7 +4,7 @@ version: "1.0.5"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0033"
 retained_form: "adr-accepted-retained-form"
@@ -133,7 +133,7 @@ external template is copied wholesale.
 ## Explicit Non-goals
 
 - This decision does not change Kubernetes, GitOps, Helm, the OpenBao secret
-  backend ([ADR-0041](../../../02.architecture/02.decisions/0041-openbao-secret-backend.md)),
+  backend (ADR-0041),
   ESO, cloud, provider, secret, certificate or live-cluster state.
 - It does not add a release document family, deployment procedure or hosted
   evidence claim.

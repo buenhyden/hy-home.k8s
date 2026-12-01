@@ -4,7 +4,7 @@ version: "1.0.3"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0047"
 retained_form: "adr-accepted-retained-form"
@@ -123,7 +123,7 @@ This establishes no runtime enforcement.
 This decision does not change operating permissions, model entitlement,
 provider trust, sandbox controls, credentials, or approval for external writes.
 It does not authorize cluster, OpenBao
-([ADR-0041](../../../02.architecture/02.decisions/0041-openbao-secret-backend.md)),
+(ADR-0041),
 cloud, Argo CD, publishing, paid calls or
 remote dispatch. It creates no competing progress ledger of execution state, provider session
 store, new document taxonomy or parallel gate registry; the work residue ledger

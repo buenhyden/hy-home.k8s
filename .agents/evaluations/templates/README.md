@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # Agent Evaluation Form Router
@@ -85,7 +85,7 @@ Task를 따르고, 쓸 수 없는 세션과 빠진 응답은 비교가 아니라
 
 - [Evaluation root](../README.md)
 - [Trial Evidence router](../harnesses/README.md)
-- [Stage 03 Spec navigation](../../../docs/03.specs/README.md)
+- Stage 03 Spec navigation (`docs/03.specs/`)
 
 ###### Policy and Templates
 

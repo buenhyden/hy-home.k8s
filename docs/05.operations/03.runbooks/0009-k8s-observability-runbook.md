@@ -4,7 +4,7 @@ version: "3.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "RUN-0009"
 ---
 
@@ -60,8 +60,8 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 ArgoCD component별 확인은
 [RUN-0008](./0008-argocd-metrics-prometheus-runbook.md)이 다룬다.
 
-수집 경로([ADR-0045](../../02.architecture/02.decisions/0045-in-cluster-telemetry-collection.md),
-[ADR-0046](../../02.architecture/02.decisions/0046-external-services-over-host-addresses.md)):
+수집 경로(ADR-0045,
+ADR-0046):
 
 - **로그와 event**: Kubernetes API → Alloy → `loki-external`(host `192.168.0.13:3100`)
 - **메트릭**: Alloy가 pod IP와 API server proxy로 scrape한 뒤 외부 Traefik의

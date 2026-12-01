@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "reference/research"
 status: "draft"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "RES-0001-m0014"
 ---
 
@@ -76,7 +76,7 @@ left out. Line numbers refer to the members as published at commit
 | M0014-S03 | [Document registry](../../../99.templates/registry.json) | not stated in this document | 2026-11-05 | Profiles and states | not stated in this document | Repository-static only; no runtime, hosted or cluster observation |
 | M0014-S04 | [`.github/rulesets/main-protection.md`](../../../../.github/rulesets/main-protection.md) and `.github/workflows/` | not stated in this document | 2026-11-05 | Hosted checks and workflows | not stated in this document | Repository-static only; no runtime, hosted or cluster observation |
 | M0014-S05 | [`infrastructure/README.md`](../../../../infrastructure/README.md) and `gitops/` | not stated in this document | 2026-11-05 | Platform and verifier facts | not stated in this document | Repository-static only; no runtime, hosted or cluster observation |
-| M0014-S06 | [ADR-0054](../../../02.architecture/02.decisions/0054-platform-decision-current-state-amendment.md) and [ADR-0055](../../../00.workspace/02.architecture/02.decisions/0055-governance-decision-current-state-amendment.md) | not stated in this document | 2026-11-05 | Current clause amendments | not stated in this document | Repository-static only; no runtime, hosted or cluster observation |
+| M0014-S06 | ADR-0054 and [ADR-0055](../../../00.workspace/02.architecture/02.decisions/0055-governance-decision-current-state-amendment.md) | not stated in this document | 2026-11-05 | Current clause amendments | not stated in this document | Repository-static only; no runtime, hosted or cluster observation |
 
 | Source | Grade | Retrieved | Relevance |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ left out. Line numbers refer to the members as published at commit
 | [Document registry](../../../99.templates/registry.json) | Repository primary | 2026-11-05 | Profiles and states |
 | [`.github/rulesets/main-protection.md`](../../../../.github/rulesets/main-protection.md) and `.github/workflows/` | Repository primary | 2026-11-05 | Hosted checks and workflows |
 | [`infrastructure/README.md`](../../../../infrastructure/README.md) and `gitops/` | Repository primary | 2026-11-05 | Platform and verifier facts |
-| [ADR-0054](../../../02.architecture/02.decisions/0054-platform-decision-current-state-amendment.md) and [ADR-0055](../../../00.workspace/02.architecture/02.decisions/0055-governance-decision-current-state-amendment.md) | Repository decision | 2026-11-05 | Current clause amendments |
+| ADR-0054 and [ADR-0055](../../../00.workspace/02.architecture/02.decisions/0055-governance-decision-current-state-amendment.md) | Repository decision | 2026-11-05 | Current clause amendments |
 
 ###### Related Documents
 

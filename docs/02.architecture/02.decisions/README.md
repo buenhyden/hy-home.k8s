@@ -4,7 +4,7 @@ version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # 02.architecture/02.decisions (Product ADR)
@@ -127,7 +127,7 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 
 - [Architecture README](../README.md)
 - [02.architecture/descriptions](../01.descriptions/README.md)
-- [03.specs](../../03.specs/README.md)
+- 03.specs
 - [05.operations/policies](../../05.operations/02.policies/README.md)
 - [Archive Index](../../98.archive/README.md)
 

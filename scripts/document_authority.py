@@ -39,9 +39,10 @@ TOP_LEVEL_KEYS = frozenset(
 # SPEC-0091 adds the README navigation contract, SPEC-0093 the document
 # language contract, SPEC-0168 the common form model and SPEC-0181 the
 # frontmatter key descriptions and dialect, SPEC-0191 the work residue
-# block, SPEC-0193 the relationship contract and SPEC-0194 the policy rule ID
-# section. A comparison-base registry from before any of those decisions has
-# none of them, so the keys are admitted beside the required set.
+# block, SPEC-0193 the relationship contract, SPEC-0194 the policy rule ID
+# section and the reference contract binding. A comparison-base registry from
+# before any of those decisions has none of them, so the keys are admitted
+# beside the required set.
 OPTIONAL_TOP_LEVEL_KEYS = frozenset(
     {
         "readme_navigation",
@@ -54,6 +55,7 @@ OPTIONAL_TOP_LEVEL_KEYS = frozenset(
         "work_residue",
         "relationship_contract",
         "policy_rule_ids",
+        "reference_contract",
     }
 )
 PROFILE_KEYS = frozenset(

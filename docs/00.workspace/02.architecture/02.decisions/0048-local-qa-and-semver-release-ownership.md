@@ -4,7 +4,7 @@ version: "1.0.2"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0048"
 retained_form: "adr-accepted-retained-form"
@@ -171,7 +171,7 @@ remain actual external operations with their applicable authority and evidence.
 ## Explicit Non-goals
 
 This decision does not change live Kubernetes, Argo CD, the OpenBao secret
-backend ([ADR-0041](../../../02.architecture/02.decisions/0041-openbao-secret-backend.md)),
+backend (ADR-0041),
 cloud or external service state, provider trust or credentials. It does not rewrite completed
 Tasks, accepted predecessor decisions or existing tags. It does not create a
 Release document family, a parallel QA registry or a competing progress ledger

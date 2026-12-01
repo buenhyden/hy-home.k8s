@@ -4,7 +4,7 @@ version: "1.1.0"
 type: "reference/research-pack"
 status: "in-review"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "RES-0001"
 ---
 # Workspace Engineering Research Pack
@@ -150,8 +150,8 @@ provider discovery·model resolution·hook 실행, hosted CI와 live cluster 효
 - [Research collection](../README.md)
 - [Agent Governance Hub](../../../../.agents/README.md)
 - [Requirements](../../../01.requirements/README.md)
-- [Architecture](../../../02.architecture/README.md)
-- [Specs](../../../03.specs/README.md)
+- Architecture
+- Specs
 - [Operations](../../../05.operations/README.md)
 - [Research template and profile owner](../../../99.templates/README.md)
 

@@ -4,7 +4,7 @@ version: "3.3.1"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-01"
+updated: "2026-12-02"
 artifact_id: "AD-0007"
 ---
 
@@ -435,7 +435,7 @@ ADR links identify durable decisions; a Spec that left the tree does not own the
 | [REQ-0004-FR-0005](../../01.requirements/0004-current-local-gitops-platform.md) | Source inventory and resumed-change semantic ownership | N/A — Spec 0047 left the tree; Git history recovers it |
 | [REQ-0004-FR-0006](../../01.requirements/0004-current-local-gitops-platform.md) | Source inventory and resumed-change semantic ownership | N/A — Spec 0047 left the tree; Git history recovers it |
 | [REQ-0004-FR-0007](../../01.requirements/0004-current-local-gitops-platform.md) | Single routing owner with GitHub-native projections | N/A — Spec 0048 left the tree; Git history recovers it |
-| [REQ-0004-FR-0008](../../01.requirements/0004-current-local-gitops-platform.md) | Composed per-target validation depths with explicit tool, fallback, execution lane and result, plus selective test-environment boundaries; static, configured and live evidence stay distinct | [SPEC-0229](../../03.specs/0229-selective-environment/spec.md) owns the scoped environment change; N/A — SPEC-0104 left the tree; Git history recovers it |
+| [REQ-0004-FR-0008](../../01.requirements/0004-current-local-gitops-platform.md) | Composed per-target validation depths with explicit tool, fallback, execution lane and result, plus selective test-environment boundaries; static, configured and live evidence stay distinct | N/A — the scoped environment change has no current Spec package |
 | [REQ-0004-FR-0009](../../01.requirements/0004-current-local-gitops-platform.md) | Example-adjacent native validation without cloud deployment | N/A — Spec 0050 left the tree; Git history recovers it |
 | [REQ-0004-FR-0010](../../01.requirements/0004-current-local-gitops-platform.md) | Fail-closed resource and ingress reference integrity with explicit chart/operator declaration boundaries and preserved policy/secret checks | [ADR-0043](../02.decisions/0043-dedicated-k8s-ingress-router.md) |
 | [REQ-0004-FR-0011](../../01.requirements/0004-current-local-gitops-platform.md) | Ordered review and rollback boundaries for local platform integration | N/A — Spec 0051 left the tree; Git history recovers it |

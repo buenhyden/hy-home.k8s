@@ -9902,7 +9902,7 @@
     "approved_at": "2026-11-24",
     "effective_from": "2026-11-24",
     "source": "docs/99.templates/01.contracts/common-document-contract.json",
-    "content_digest": "sha256:f5a36f935f45a91e3be8484e6506c4830546fab85be3e9e1b34c6a14f8b2c837",
+    "content_digest": "sha256:08972ca95b88ce58f36ec082a5bc410aa356dfe0ce369ca499a3f009a4529050",
     "workspace_subject": "hy-home.k8s",
     "workspace_scope_artifact_ids": [
       "REQ-0003",
@@ -23401,6 +23401,1019 @@
       {
         "path": "docs/05.operations/02.policies/0007-app-gitops-onboarding-policy.md",
         "code": "ONBOARD"
+      }
+    ]
+  },
+  "reference_contract": {
+    "contract_id": "WORKSPACE-REFERENCE-POLICY",
+    "version": "1.0.0",
+    "source": "docs/99.templates/01.contracts/reference-contract.json",
+    "content_digest": "sha256:23ed7659047b17a31b142c72e41a08033ce60b415d08a42d13d74b5730f0a4f1",
+    "stage": "adopted",
+    "approved_by": "buenhyden",
+    "approved_at": "2026-12-02",
+    "effective_from": "2026-12-02",
+    "approval_ref": "user request 2026-12-02: C06-CONTRACTS adopts the reference contract 1.0.0",
+    "phase": "precutover",
+    "navigation_routers": [
+      "docs/README.md"
+    ],
+    "not_applicable": [
+      {
+        "rule": "REF-007",
+        "reason": "no public content in this repository"
+      }
+    ],
+    "pending_disposition": [
+      {
+        "source_path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "source_content_hash": "sha256:15a14cc8eb07dd3e6bf2cadfbfbcec24ab4111dcef5d50bf88f3f20ce607833f",
+        "normalized_target": "docs/03.specs/0224-workspace-path-cutover/01.tasks/tsk-0001-workspace-path-cutover.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "source_content_hash": "sha256:7ee1e4e0b3b5ba74029a4b51a6e40b89863a9ce21f4faa47882e4a34e30c5228",
+        "normalized_target": "docs/03.specs/0224-workspace-path-cutover/spec.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "source_content_hash": "sha256:5bfa355e3c8edf9ffb18b8589dd3468a0166945ff9f6b51e2262e00d62a49d08",
+        "normalized_target": "docs/03.specs/0225-q07-history-bound-checks/01.tasks/tsk-0001-q07-history-bound-checks.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "source_content_hash": "sha256:fdd39e5d0ea6d4d7113ad23f16dc7cf94e91aee6c7d3f8b189d58f2e3c1321c7",
+        "normalized_target": "docs/03.specs/0225-q07-history-bound-checks/spec.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "source_content_hash": "sha256:f3def8b06c17b97c25e515dc0b59554c7c588a7fa3e8c016fb324b62550a2bed",
+        "normalized_target": "docs/03.specs/0227-docs-sdlc-reconciliation/01.tasks/tsk-0001-docs-sdlc-reconciliation.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "source_content_hash": "sha256:7d9d2f8dea7aaf4fb7f6a5e80432b69536b4d2f9c19e704f59b59bf5aad63913",
+        "normalized_target": "docs/03.specs/0227-docs-sdlc-reconciliation/plan.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "source_content_hash": "sha256:a755fa4bcb54b03abf9ffe48cf6929153c3a6db6d8bf53b6da32610b5e9ab614",
+        "normalized_target": "docs/03.specs/0227-docs-sdlc-reconciliation/spec.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/01.tasks/tsk-0001-docs-sdlc-reconciliation.md",
+        "source_content_hash": "sha256:360dc81cec8d8b3eda0380b7bc96ccf1b5ca255f2c9215dba62eb220c149a192",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/01.tasks/tsk-0001-docs-sdlc-reconciliation.md",
+        "source_content_hash": "sha256:bcc101fc0b15414d2fa18f779d2731ac531fe8ceb2fb01b3754771eecf627d19",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/plan.md",
+        "source_content_hash": "sha256:66216e41927279edc85a4f647a043d1049b488de474efd424355f821c5e3076a",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/plan.md",
+        "source_content_hash": "sha256:0f2d7348797e12f305e5c5956c2e42f58fcc00c6df922b784b20d572f56bd018",
+        "normalized_target": "docs/03.specs/README.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/plan.md",
+        "source_content_hash": "sha256:2f00717647dbfd56b7d80ffd5c18a13cb751464704b3c6b685318d9c9ecb7eb9",
+        "normalized_target": "docs/03.specs/work-residue-ledger.json",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/spec.md",
+        "source_content_hash": "sha256:4360c3bf9f6c332fa0cfa593c56d60dfdb4ab91cfa7213a3098f07e2782edf32",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/spec.md",
+        "source_content_hash": "sha256:cafc3c8446475ff2a90348789d913ad8c26811ec41bcf3d7ac0c466da1b795ab",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/spec.md",
+        "source_content_hash": "sha256:bc2136fe67c6f26d65e4d72c3d17fdafae042108890189ec0cb1678d1e48d8e6",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/spec.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/spec.md",
+        "source_content_hash": "sha256:5cbf6d269eb369e3562c9c4e1e699eb500545f474ecb65b331132e74d546dc98",
+        "normalized_target": "docs/03.specs/0224-workspace-path-cutover/spec.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/spec.md",
+        "source_content_hash": "sha256:07669f72e26522964cae672bb102385d21e687a9e545051ed5650aadcad42f9b",
+        "normalized_target": "docs/03.specs/0225-q07-history-bound-checks/spec.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/spec.md",
+        "source_content_hash": "sha256:065a916be91e32c333b37fef83d11ce0c953c2086c249436e9af147ba46de7be",
+        "normalized_target": "docs/03.specs/README.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0227-docs-sdlc-reconciliation/spec.md",
+        "source_content_hash": "sha256:ca53ca60e8e486031b7cd403fe7e6d7a9a32c8484d8ffb6c5ac713be5ac796fe",
+        "normalized_target": "docs/03.specs/work-residue-ledger.json",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0228-independent-review-boundary/01.tasks/tsk-0001-independent-review-boundary.md",
+        "source_content_hash": "sha256:a5e1fbcb7f7030cc701dc6cdb361e54d45e68a2b2f445317e720df1763c72477",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0228-independent-review-boundary/spec.md",
+        "source_content_hash": "sha256:64dc4ef2df7378f06f79c2acfff569bbc84d53646052cb2fac041e15529d0028",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0228-independent-review-boundary/spec.md",
+        "source_content_hash": "sha256:cafc3c8446475ff2a90348789d913ad8c26811ec41bcf3d7ac0c466da1b795ab",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0228-independent-review-boundary/spec.md",
+        "source_content_hash": "sha256:26c9c46ebc759207762679d092197f85f381810a67fc1d5c0b293ed7a5b9d507",
+        "normalized_target": "docs/03.specs/0227-docs-sdlc-reconciliation/spec.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/01.tasks/tsk-0001-selective-environment.md",
+        "source_content_hash": "sha256:5524f035bad1e81da163e19a2115a052a102f7fd97fa37171669367e0f6d233f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/01.tasks/tsk-0001-selective-environment.md",
+        "source_content_hash": "sha256:83e1590db27754b627f7dcda5557907a675cfe289938262c1527274086a602e0",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/01.tasks/tsk-0001-selective-environment.md",
+        "source_content_hash": "sha256:84dd91d23f6205a56e964267ee2b5bdb9945309fdbda8b11b119c99eb6d5a372",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/plan.md",
+        "source_content_hash": "sha256:09da24fd3248201d97de27922a8fff90088f2394f8cf077928b4e93ff053e283",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/plan.md",
+        "source_content_hash": "sha256:629c712c56cbdca307ac94327ff315b70a453b23f04c5e10c73a6a8685aea652",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/plan.md",
+        "source_content_hash": "sha256:bbe417ac2460729e2db020254d7829633afa5a4410b49778809bd7c3bcb52dd5",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/plan.md",
+        "source_content_hash": "sha256:ddfbbc4f9c330c59ab0b7f69e289ac891da8488a738af2665b7a9b674847a11e",
+        "normalized_target": "docs/02.architecture/02.decisions/0014-current-local-gitops-platform-contract.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/spec.md",
+        "source_content_hash": "sha256:447198d34403cce45494b8c31ca5576e1c3dc170f5be9f632027218db1a16dc7",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/spec.md",
+        "source_content_hash": "sha256:8badd0bde3d460335106aa4dab590db1a3034cf2a1a7266fb9847d8dab2cae1c",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/spec.md",
+        "source_content_hash": "sha256:de3c74de9589bc676c39e8a70396099b9a6faea1d4800990a34acdb70acbd826",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/spec.md",
+        "source_content_hash": "sha256:edcb7bcff1dfce8ac73e9ae769200d2f85436e23131809ff28719cf4d3d76107",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/spec.md",
+        "source_content_hash": "sha256:ddfbbc4f9c330c59ab0b7f69e289ac891da8488a738af2665b7a9b674847a11e",
+        "normalized_target": "docs/02.architecture/02.decisions/0014-current-local-gitops-platform-contract.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/spec.md",
+        "source_content_hash": "sha256:cafc3c8446475ff2a90348789d913ad8c26811ec41bcf3d7ac0c466da1b795ab",
+        "normalized_target": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0229-selective-environment/spec.md",
+        "source_content_hash": "sha256:5a76b8dfab0ed5143b541d89dadd8ea8048707541220f8336e056bb2b9d2cdf5",
+        "normalized_target": "docs/03.specs/0228-independent-review-boundary/spec.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0237-product-test-boundary/01.tasks/tsk-0001-product-test-boundary.md",
+        "source_content_hash": "sha256:b3111751f9559a0fc17404d400374cc97c5c73d4cf77ff3d7843eefeb773b112",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0237-product-test-boundary/plan.md",
+        "source_content_hash": "sha256:5d2d15a54a179036ab49ec9c0329809112c5fee8c75b341a1b3913ac654c5f2d",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0237-product-test-boundary/plan.md",
+        "source_content_hash": "sha256:94301bb7f5a37edbde7dd4ef420dddb85779983d46d5d3278e4476041344b09a",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0237-product-test-boundary/spec.md",
+        "source_content_hash": "sha256:4803c3d9084a7a925ab0d37f920b77fbad27fc19e2dfe51368be0e8a61610384",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0237-product-test-boundary/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0237-product-test-boundary/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0237-product-test-boundary/spec.md",
+        "source_content_hash": "sha256:e4bbac660f8e4ffe136cc2843ebfa43efaf40a7f13177ee82e3edcc6b6e06367",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0240-k8s-accepted-feature-review/01.tasks/tsk-0001-k8s-accepted-feature-review.md",
+        "source_content_hash": "sha256:9452b3af97ee713902b0005c77a968613ddfdc80077bd194e630f3c2f17b22b8",
+        "normalized_target": "docs/02.architecture/02.decisions/0049-external-data-service-contract-alignment.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0240-k8s-accepted-feature-review/plan.md",
+        "source_content_hash": "sha256:5d2d15a54a179036ab49ec9c0329809112c5fee8c75b341a1b3913ac654c5f2d",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0240-k8s-accepted-feature-review/plan.md",
+        "source_content_hash": "sha256:87f49ba6e4a5fcc8a1791aa7f029f7f19fde78bf4b033ee352659f6c5182fde0",
+        "normalized_target": "docs/02.architecture/02.decisions/0049-external-data-service-contract-alignment.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0240-k8s-accepted-feature-review/spec.md",
+        "source_content_hash": "sha256:053b4c16d3aa796b9c67639d0276a9837054efe043d220ceeedf134ca5062f9b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0240-k8s-accepted-feature-review/spec.md",
+        "source_content_hash": "sha256:b96fa04aaf4d38371ad0dd9c6ef7c6323b333c3075de23a997f88fe5602c2830",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0240-k8s-accepted-feature-review/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0240-k8s-accepted-feature-review/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0240-k8s-accepted-feature-review/spec.md",
+        "source_content_hash": "sha256:da2484471de19f68b4b650746be5984e14ed5f316a9e184cfc8a0862d5bfdf8c",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0241-k8s-retirement-disposition/plan.md",
+        "source_content_hash": "sha256:5d2d15a54a179036ab49ec9c0329809112c5fee8c75b341a1b3913ac654c5f2d",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0241-k8s-retirement-disposition/spec.md",
+        "source_content_hash": "sha256:0a9e4050110839f50b5fcea8977be56bea1ba89d403d517dbc371d78740ae9aa",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0241-k8s-retirement-disposition/spec.md",
+        "source_content_hash": "sha256:14f06d5360bbfd8265e748bd6de70d55fbe825457af82765871d5761ce6ed986",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0241-k8s-retirement-disposition/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0241-k8s-retirement-disposition/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0241-k8s-retirement-disposition/spec.md",
+        "source_content_hash": "sha256:fd6eec8dba51ff60abc064edbed508e0c42baab76c1dcb3e414e9f1ad4ef2c15",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0242-k8s-source-boundary/01.tasks/tsk-0001-k8s-source-boundary.md",
+        "source_content_hash": "sha256:49d02b346c7febe87b3170e030c166e4bd48ebb0487abf80e0c0b5ce2672b465",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0242-k8s-source-boundary/01.tasks/tsk-0001-k8s-source-boundary.md",
+        "source_content_hash": "sha256:7d3955fedb946870320b53e942f7b8bad7da39b5a693a2854bc70b74d259d390",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0242-k8s-source-boundary/plan.md",
+        "source_content_hash": "sha256:5d2d15a54a179036ab49ec9c0329809112c5fee8c75b341a1b3913ac654c5f2d",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0242-k8s-source-boundary/plan.md",
+        "source_content_hash": "sha256:c6e4ac4ed0647ea98097ae84ea66808ebe638b7aff8da63450787db6e751d980",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0242-k8s-source-boundary/spec.md",
+        "source_content_hash": "sha256:438d7b2801c28af00ccab2b9c58af7ac54e22769f31b099f4a0eaf661c33b588",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0242-k8s-source-boundary/spec.md",
+        "source_content_hash": "sha256:61d152579f01ba65eb92ca2a702de572752567aba00862bdb6a10c9362f1ed70",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0242-k8s-source-boundary/spec.md",
+        "source_content_hash": "sha256:922154d064773c2fb29c85b40b9b44529a70821d6c4565cdda5d1fec97dcd4f9",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0242-k8s-source-boundary/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0242-k8s-source-boundary/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0243-gitops-consumer-validation/plan.md",
+        "source_content_hash": "sha256:5d2d15a54a179036ab49ec9c0329809112c5fee8c75b341a1b3913ac654c5f2d",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0243-gitops-consumer-validation/spec.md",
+        "source_content_hash": "sha256:77fedcdc22a289d45a40d8bb3c0b054e951c33415649eb1419d4fa6efef26f54",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0243-gitops-consumer-validation/spec.md",
+        "source_content_hash": "sha256:922154d064773c2fb29c85b40b9b44529a70821d6c4565cdda5d1fec97dcd4f9",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0243-gitops-consumer-validation/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0243-gitops-consumer-validation/spec.md",
+        "source_content_hash": "sha256:d678b718e0d2aab4e681657bc80face3ba6eff601e0a8e4edbd07b51431bef6a",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0243-gitops-consumer-validation/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0244-k8s-deployment-disposition/plan.md",
+        "source_content_hash": "sha256:5d2d15a54a179036ab49ec9c0329809112c5fee8c75b341a1b3913ac654c5f2d",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0244-k8s-deployment-disposition/spec.md",
+        "source_content_hash": "sha256:497c20b9578fd73940b084e8ef50442e006359eab2e51e3910f41fea0e1a702c",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0244-k8s-deployment-disposition/spec.md",
+        "source_content_hash": "sha256:5202e0d933549698ff418cf9545f889e480eefb6b68e91c8b28bf06cb1fa011f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0244-k8s-deployment-disposition/spec.md",
+        "source_content_hash": "sha256:922154d064773c2fb29c85b40b9b44529a70821d6c4565cdda5d1fec97dcd4f9",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0244-k8s-deployment-disposition/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0244-k8s-deployment-disposition/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0245-eso-chart-upgrade/plan.md",
+        "source_content_hash": "sha256:5d2d15a54a179036ab49ec9c0329809112c5fee8c75b341a1b3913ac654c5f2d",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0245-eso-chart-upgrade/spec.md",
+        "source_content_hash": "sha256:aa12d3fdccd38262d64ddde49c4caf28d311af2fc11da0ceb6d19a7c2024515e",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0245-eso-chart-upgrade/spec.md",
+        "source_content_hash": "sha256:b464140df209acc73a02d84383c41cd0c35db84b874aa5850a036aa8f0183ee6",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0245-eso-chart-upgrade/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0245-eso-chart-upgrade/spec.md",
+        "source_content_hash": "sha256:c510434f40ae8b7348d79c4aa15f15542b24bf0010a30ea69f9aa8c8fe410a70",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0245-eso-chart-upgrade/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0246-eso-chart-0-17/plan.md",
+        "source_content_hash": "sha256:5d2d15a54a179036ab49ec9c0329809112c5fee8c75b341a1b3913ac654c5f2d",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0246-eso-chart-0-17/spec.md",
+        "source_content_hash": "sha256:56fbeba748d2dbcb4bb3d4f8d3d42b1e57098889c96d16031b9f1817915ace11",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0246-eso-chart-0-17/spec.md",
+        "source_content_hash": "sha256:aff70dcbf82eddda8c66450b731bf81b902b548cddaff258fd69b282c6640011",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0246-eso-chart-0-17/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0246-eso-chart-0-17/spec.md",
+        "source_content_hash": "sha256:c510434f40ae8b7348d79c4aa15f15542b24bf0010a30ea69f9aa8c8fe410a70",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0246-eso-chart-0-17/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0247-istio-1-31-upgrade/plan.md",
+        "source_content_hash": "sha256:719b33c03ed87e008a5ec7f64e10c5f14b0be4c1a89e4cbdd8735d3638c9b945",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0247-istio-1-31-upgrade/spec.md",
+        "source_content_hash": "sha256:4ee5eda8c7a70900cc5ddf329a17168c15ad3874b9c595825005e2a2010dc233",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0247-istio-1-31-upgrade/spec.md",
+        "source_content_hash": "sha256:84dcef6405a6d021cdaf7637da82911ff34fc371b5ebbd0713236741ceac098d",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0247-istio-1-31-upgrade/spec.md",
+        "source_content_hash": "sha256:c0f0e1106133e89d52332f7f5c7c3d4128449d6fe0bd5d0cf85ae9f341620318",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0247-istio-1-31-upgrade/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0247-istio-1-31-upgrade/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0248-k3d-subnet-pin/plan.md",
+        "source_content_hash": "sha256:719b33c03ed87e008a5ec7f64e10c5f14b0be4c1a89e4cbdd8735d3638c9b945",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0248-k3d-subnet-pin/spec.md",
+        "source_content_hash": "sha256:6c1c9c13318cf75a693e94890d5fc9564b988779461699e68135fe7e00e6d168",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0248-k3d-subnet-pin/spec.md",
+        "source_content_hash": "sha256:890373cb9bed278eb603e417606b50dd014fe7dc0f81e1fc627a2bdbf3d4f192",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0248-k3d-subnet-pin/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0248-k3d-subnet-pin/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0248-k3d-subnet-pin/spec.md",
+        "source_content_hash": "sha256:f12507523e8ace49ccbfe94fca2151cbd0dbf8dcc14d46ad85e300ff5ba098a8",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0251-bootstrap-sidecar-check/plan.md",
+        "source_content_hash": "sha256:719b33c03ed87e008a5ec7f64e10c5f14b0be4c1a89e4cbdd8735d3638c9b945",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0251-bootstrap-sidecar-check/spec.md",
+        "source_content_hash": "sha256:7ac974e2f70ea29e0af3ea63810a15b111e34067386f251fb87327fcb376e9a5",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0251-bootstrap-sidecar-check/spec.md",
+        "source_content_hash": "sha256:890373cb9bed278eb603e417606b50dd014fe7dc0f81e1fc627a2bdbf3d4f192",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0251-bootstrap-sidecar-check/spec.md",
+        "source_content_hash": "sha256:8d7205ec89ff4dab0a9a64d7aa4b471eb5386d38d1c9ed1940aa66df610148e3",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0251-bootstrap-sidecar-check/spec.md",
+        "source_content_hash": "sha256:c3bb17225aa409c1e9b40b776d3fabe0f47919c1c37dda9fa40c44d1260c1b3b",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
+      },
+      {
+        "source_path": "docs/03.specs/0251-bootstrap-sidecar-check/spec.md",
+        "source_content_hash": "sha256:d9e4f347a21c2aa79ace192e35381f99b1cd04613375dd2222e199ef5f65177f",
+        "normalized_target": "docs/02.architecture/01.descriptions/0007-current-local-gitops-platform.md",
+        "anchor": null,
+        "owner": "platform",
+        "disposition_authority": "P17 removes the completed Spec package (C05/C06 transition set)",
+        "remove_at": "P17"
       }
     ]
   }

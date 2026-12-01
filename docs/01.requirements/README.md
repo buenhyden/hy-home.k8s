@@ -4,7 +4,7 @@ version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 # 01.requirements
 
@@ -138,8 +138,8 @@ Requirement Package의 안정 ID는 `REQ-####`이고 경로 번호와 반드시
 ###### Upstream and Downstream
 
 - [Docs README](../README.md)
-- [02.architecture/descriptions](../02.architecture/01.descriptions/README.md)
-- [03.specs](../03.specs/README.md)
+- 02.architecture/descriptions
+- 03.specs
 - [Archive Index](../98.archive/README.md)
 
 ###### Policy and Templates

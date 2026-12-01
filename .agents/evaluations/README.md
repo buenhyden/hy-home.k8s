@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # Agent Evaluation Evidence
@@ -45,7 +45,7 @@ native skill 적재, 명령 실행, 권한 강제, 저장소 QA 관문 통과를
 | [results.md](results.md) | 완결된 실제 cycle이 받아들여졌을 때의 유일한 집계 소유자. 빈 상태에는 점수가 없다. |
 
 - [Common agent governance](../README.md)
-- [Stage 03 Spec navigation](../../docs/03.specs/README.md)
+- Stage 03 Spec navigation (`docs/03.specs/`)
 
 ##### Interfaces
 
