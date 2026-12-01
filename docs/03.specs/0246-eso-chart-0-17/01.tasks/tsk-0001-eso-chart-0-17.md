@@ -2,7 +2,7 @@
 title: "ESO Chart 0.17 Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0246-TSK-0001"
@@ -107,15 +107,15 @@ No earlier failure is open.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002, EVD-004 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-005 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-004, EVD-006 | User answer of 2026-12-01 in this session accepting the SPEC-0246 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006 | User answer of 2026-12-01 in this session accepting the SPEC-0246 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-005, EVD-006 | User answer of 2026-12-01 in this session accepting the SPEC-0246 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the three criteria.
+- The user accepted AC-0001 to AC-0003 on 2026-12-01, and the Task is completed. The user chose to stay on 0.17.0.
 - Hosted checks passed on `8a47e4ea` (EVD-006).
 - The live checks in the Spec, before and after reconciliation, stay with
   the operator.
