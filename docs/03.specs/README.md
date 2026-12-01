@@ -116,6 +116,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0244-k8s-deployment-disposition/
 ├── 0245-eso-chart-upgrade/
 ├── 0246-eso-chart-0-17/
+├── 0247-istio-1-31-upgrade/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -149,6 +150,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0244 K8s Deployment Disposition](./0244-k8s-deployment-disposition/) | P13-T03에서 Wiki의 Kubernetes 배포를 이번 범위에서 선택하지 않음(NOT_SELECTED_FOR_CURRENT_SCOPE)으로 처분하고, 서버 B 실행·읽기 지식 입력·현재 외부 의존 계약을 인계하며, 배포 전용 항목과 운영 단계 확인을 조건부 미적용·미실행으로 남기는 변경 package다. |
 | [SPEC-0245 ESO Chart Upgrade](./0245-eso-chart-upgrade/) | External Secrets Operator chart를 0.14.4에서 0.16.2로 올리고 ESO manifest 13개 문서를 `external-secrets.io/v1`로 옮기며, 두 config Application에 retry를 더하고 reconcile 뒤에는 revert로 downgrade할 수 없다는 복구 경계와 live 사전 확인을 남기는 변경 package다. |
 | [SPEC-0246 ESO Chart 0.17](./0246-eso-chart-0-17/) | External Secrets Operator chart를 0.16.2에서 0.17.0으로 올리고(template·values 동일, `v1beta1` 미제공), 0.16.2와 0.14.4에서의 upgrade 경로·rollback 한계와 live 사전·사후 확인을 남기는 변경 package다. |
+| [SPEC-0247 Istio 1.31 Upgrade](./0247-istio-1-31-upgrade/) | ADR-0051을 저장소에 반영해 Istio base·cni·istiod chart를 1.25.2에서 1.31.4로 올리고 chart 저장소를 `blob.istio.io`로 옮기며, 운영 중인 mesh에서의 여섯 minor 단계 jump를 피하도록 병합을 재생성과 묶는 조건과 재생성 뒤 확인을 남기는 변경 package다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

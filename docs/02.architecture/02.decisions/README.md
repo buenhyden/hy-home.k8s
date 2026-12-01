@@ -95,7 +95,7 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 | [`./0046-external-services-over-host-addresses.md`](./0046-external-services-over-host-addresses.md) | External service transport 결정 |
 | [`./0049-external-data-service-contract-alignment.md`](./0049-external-data-service-contract-alignment.md) | 외부 데이터 서비스의 management/development 및 현행 K8s 소비 경계 한정 개정 |
 | [`./0050-ingress-nginx-replacement-with-traefik.md`](./0050-ingress-nginx-replacement-with-traefik.md) | 은퇴한 ingress-nginx를 Traefik ingress-nginx provider로 교체 |
-| [`./0051-istio-supported-release-upgrade.md`](./0051-istio-supported-release-upgrade.md) | Istio 1.31.2 이상으로 재구축하는 결정. 재구축은 미실행 상태이며 현재 GitOps 선언은 1.25.2다. |
+| [`./0051-istio-supported-release-upgrade.md`](./0051-istio-supported-release-upgrade.md) | Istio 1.31.2 이상으로 재구축하는 결정. GitOps 선언은 1.31.4(SPEC-0247)이며 재구축은 아직 관측되지 않았다. |
 | [`./0054-platform-decision-current-state-amendment.md`](./0054-platform-decision-current-state-amendment.md) | 플랫폼 ADR(0011, 0012, 0014, 0026, 0041, 0050)의 현행 불일치 조항을 운영자 승인으로 한정 개정 |
 
 ##### Owners
