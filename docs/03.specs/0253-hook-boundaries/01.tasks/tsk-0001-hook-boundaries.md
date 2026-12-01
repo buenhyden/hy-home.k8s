@@ -2,7 +2,7 @@
 title: "Hook Boundaries Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0253-TSK-0001"
@@ -123,6 +123,7 @@ No blocker is open. These decisions were taken:
 | EVD-007 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | Synthetic payloads through `.claude/hooks/k8s-pre-edit.sh` on this host, one cold and five warm runs each | bash; Python 3.12.3 | A non-document Write of 2,894 bytes and a document Edit of 126 bytes, before and after | 0 | PASS | Non-document: 0.354 s cold, 0.32 to 0.38 s warm before; 0.310 s cold, 0.29 to 0.40 s warm after. Document: unchanged near 0.33 s. The registry parse alone was 39.5 ms cold and 19 ms warm in process | true | none |
 | EVD-008 | [AC-0003](../spec.md#criteria) | WORK-001 | automated | `tests.test_document_scope_selection` and `tests.test_common_form_tree` on a clean `main@ddffe5e5` worktree, then on this branch | Pinned validation venv, `unittest` | `python -m unittest tests.test_document_scope_selection tests.test_common_form_tree` | 0 | PASS | On `main` two tests failed (the live incident README since PR #386, the AD-0007 interface row count since PR #372); on this branch both pass with the current state | true | none |
 | EVD-009 | [AC-0003](../spec.md#criteria) | WORK-001 | review | The guard, capture and adapter diff, without the author's conclusions | A separate `security-auditor` agent in a fresh context; read-only by instruction only (advisory, not enforced) | Focused security review | 0 | PASS | Approve with findings: the route skip cannot let a governed document through, the refusal order is kept, no new exit-0 path, no content in the spool. Applied: the bounded payload read and the drop-counter guard. Recorded without change: a concurrent burst over the file cap, a check-then-read gap for the same user. Enforcement: `unobserved`; source write: `unobserved` | true | none |
+| EVD-010 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #400, head `047fdca4` | GitHub Actions CI run 46646449481; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -134,15 +135,18 @@ EVD-003 closes EVD-002, and EVD-005 closes EVD-004.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-003, EVD-006, EVD-007 | Pending operator decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-005, EVD-006 | Pending operator decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-008, EVD-009 | Pending operator decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006, EVD-007, EVD-010 | User message of 2026-12-01 in this session accepting the SPEC-0253 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-005, EVD-006, EVD-010 | User message of 2026-12-01 in this session accepting the SPEC-0253 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-008, EVD-009, EVD-010 | User message of 2026-12-01 in this session accepting the SPEC-0253 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria.
+- This change is pull request buenhyden/hy-home.k8s#400, merged as
+  `e6db9857`.
+- The user accepted AC-0001 to AC-0003 on 2026-12-01, and the Task is
+  completed.
 - Native delivery of the changed adapters is not newly observed; the next
   sessions' capture status shows it.
 
