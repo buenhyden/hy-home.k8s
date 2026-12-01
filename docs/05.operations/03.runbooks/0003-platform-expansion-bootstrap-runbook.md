@@ -1,10 +1,10 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-01"
 artifact_id: "RUN-0003"
 ---
 
@@ -32,7 +32,7 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 ##### Trigger
 
-이 런북은 기본 플랫폼 위에 추가된 cert-manager, Istio(현재 1.25.2), Kiali를 부트스트랩하거나 복구하기 위한 즉시 실행 가능한 체크리스트와 증상별 복구 절차를 제공한다.
+이 런북은 기본 플랫폼 위에 추가된 cert-manager, Istio(Git 선언 1.31.4), Kiali를 부트스트랩하거나 복구하기 위한 즉시 실행 가능한 체크리스트와 증상별 복구 절차를 제공한다.
 
 - 신규 플랫폼 확장 컴포넌트 설치
 - host 재시작 또는 k3d 클러스터 재생성 후 복구
@@ -41,7 +41,7 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 ##### Targets
 
-Ingress controller는 Traefik이며 Istio 업그레이드(ADR-0051)는 아직 실행되지 않았다.
+Ingress controller는 Traefik이다. ADR-0051의 Istio 1.31.4 chart 고정은 Git에 반영됐지만, ADR이 정한 1.31로의 클러스터 재생성은 운영자 승인으로 실행하며 아직 관측되지 않았다. 실행 중인 1.25.2 mesh에 자동 sync로 1.31.4가 바로 적용되면 Istio가 지원하지 않는 여섯 minor 단계 jump가 되므로, 이 변경의 병합은 재생성과 함께 진행하거나 그 전까지 세 Istio Application의 자동 sync를 멈춘다. 재생성 뒤 STRICT mTLS, adminer canary(1.31의 native sidecar 주입으로 pod 모양이 바뀌는지 포함), Kiali·telemetry·tracing provider를 확인한다. Kiali 2.10.0과 Istio 1.31의 조합은 시험되지 않았다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다.
 
 기본 플랫폼 부트스트랩(`infrastructure/bootstrap-local.sh`, ArgoCD, ESO/OpenBao,
 외부 서비스 endpoint)은 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md),

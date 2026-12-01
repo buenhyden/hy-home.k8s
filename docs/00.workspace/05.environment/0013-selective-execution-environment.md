@@ -231,9 +231,9 @@ run token·label로 확인한 소유 자원에 한정한다.
 | platform-headlamp | chart `headlamp` 0.41.0 | headlamp | U: remote chart | unobserved | substitute; owned only |
 | platform-headlamp-config | local `gitops/platform/headlamp`, `main` | headlamp | R: namespaces | unobserved | substitute; owned only |
 | platform-ingress-routes | local `gitops/platform/ingress-routes`, `main` | traefik | R: namespaces | unobserved | substitute; owned only |
-| platform-istio-base | chart `base` 1.25.2 | istio-system | U: remote chart | unobserved | substitute; owned only |
-| platform-istio-cni | chart `cni` 1.25.2 | istio-system | U: remote chart | unobserved | substitute; owned only |
-| platform-istiod | chart `istiod` 1.25.2 | istio-system | U: remote chart | unobserved | substitute; owned only |
+| platform-istio-base | chart `base` 1.31.4 | istio-system | U: remote chart | unobserved | substitute; owned only |
+| platform-istio-cni | chart `cni` 1.31.4 | istio-system | U: remote chart | unobserved | substitute; owned only |
+| platform-istiod | chart `istiod` 1.31.4 | istio-system | U: remote chart | unobserved | substitute; owned only |
 | platform-kiali | chart `kiali-operator` 2.10.0 | istio-system | U: remote chart | unobserved | substitute; owned only |
 | platform-kiali-config | local `gitops/platform/kiali`, `main` | istio-system | U: external-secrets.io CRD | unobserved | substitute; owned only |
 | platform-monitoring | local `gitops/platform/monitoring`, `main` | monitoring | U: external-secrets.io CRD | unobserved | substitute; owned only |

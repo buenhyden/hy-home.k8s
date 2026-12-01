@@ -11,9 +11,9 @@ metadata:
 spec:
   project: platform
   source:
-    repoURL: https://istio-release.storage.googleapis.com/charts
+    repoURL: https://blob.istio.io/istio-release/charts
     chart: cni
-    targetRevision: 1.25.2
+    targetRevision: 1.31.4
     helm:
       releaseName: istio-cni
       values: |
@@ -23,7 +23,7 @@ spec:
         # chain의 istio-cni를 찾지 못해 kube-system 밖의 새 pod가 모두 sandbox
         # 생성에 실패하고, 실패마다 flannel IP가 회수되지 않는다.
         # chart의 platform profile은 명시한 cniBinDir보다 우선한다. k3d profile은
-        # /bin을 렌더하므로, 두 경로가 이 노드와 같은 k3s profile을 쓴다(1.25.2의
+        # /bin을 렌더하므로, 두 경로가 이 노드와 같은 k3s profile을 쓴다(1.25.2와 1.31.4의
         # 두 profile은 cniBinDir만 다르다). 두 경로도 명시적으로 남긴다.
         global:
           platform: k3s
