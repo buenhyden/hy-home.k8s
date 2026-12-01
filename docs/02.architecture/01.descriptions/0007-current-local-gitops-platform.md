@@ -1,6 +1,6 @@
 ---
 title: "Current Local GitOps Platform Architecture Description"
-version: "3.3.0"
+version: "3.3.1"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
@@ -219,9 +219,9 @@ not to this product description.
 Only 5 of the 20 root Applications can be selected for a test cluster:
 `platform-namespaces`, `platform-network-policies`,
 `platform-external-services`, `platform-headlamp-config` and
-`platform-ingress-routes`. The other 15 need a remote chart or a CRD from
-another Application and are refused, and the root App-of-Apps is never
-selected. None of the 5 starts a pod, and the `adminer` workload needs the
+`platform-ingress-routes`. Of the other 15, 14 need a remote chart or a CRD
+from another Application and are refused, and the root App-of-Apps
+`platform-cluster-config` is never selected. None of the 5 starts a pod, and the `adminer` workload needs the
 Argo Rollouts and Istio CRDs, so product workload readiness in a test cluster
 remains unobserved; a refused Application is not validated product scope.
 Supporting a chart or CRD is designed, pinned and checked for the Application
