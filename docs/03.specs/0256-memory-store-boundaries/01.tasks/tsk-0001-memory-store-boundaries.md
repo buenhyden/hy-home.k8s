@@ -2,7 +2,7 @@
 title: "Memory Store Boundaries Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0256-TSK-0001"
@@ -115,6 +115,7 @@ No blocker is open. These decisions were taken:
 | EVD-003 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | automated | Working tree after the change | Pinned validation venv, `unittest` | `python -m unittest tests.test_workspace_memory tests.test_session_capture tests.test_session_analysis` | 0 | PASS | 135 tests pass on synthetic stores: refused files keep their bytes and tables, expired items are absent and refused without a sweep, valid review and idempotent promotion succeed, a killed writer's journal and a killed creation's empty file recover | true | EVD-002 |
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | automated | Working tree | Pinned validation venv; Ruff | `run-contract-tests.py --suite tooling`; `validate-affected-surfaces.py`; `validate-agent-governance.py`; `ruff check` and `ruff format --check`; `git grep` for capture-denial wording | 0 | PASS | 194 tooling tests; 850 paths with none uncovered; governance passes; no lint or format finding; no remaining text denies the selected-content capture | true | none |
 | EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Claude Code session `7ee93fb0-68d8-4fad-ac9b-8c7ce7fcb9cc` on 2026-12-01; the provider's subagent transcripts and metadata | Claude Code native Agent delegation | Two units delegated in one message; first and last record times read from the provider's `subagents/agent-<id>.jsonl` | 0 | PASS | Child `a663b3aa2ac2f815d` 14:26:36.349Z to 14:30:22.559Z and child `ad710f96acd5769fa` 14:26:36.557Z to 14:30:15.092Z, both with session `7ee93fb0`, overlapped 218.535 s; each changed only its own module and tests, and the parent integrated them | false | none |
+| EVD-006 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | observation | Pull request #406, head `8bf65ad1` | GitHub Actions CI run 46670340462; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -126,16 +127,19 @@ EVD-003 closes EVD-002.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | EVD-003, EVD-004 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006 | User answer of 2026-12-01 in this session accepting the SPEC-0256 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006 | User answer of 2026-12-01 in this session accepting the SPEC-0256 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006 | User answer of 2026-12-01 in this session accepting the SPEC-0256 criteria | user | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-006 | User answer of 2026-12-01 in this session accepting the SPEC-0256 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria.
+- This change is pull request buenhyden/hy-home.k8s#406, merged as
+  `ae80297b`.
+- The user accepted AC-0001 to AC-0004 on 2026-12-01, and the Task is
+  completed.
 - The operator's runtime stores gain their purpose record on their next open;
   that is unobserved until a session or the analysis timer opens them.
 - No real restore has run; it needs the operator's approval reference.
