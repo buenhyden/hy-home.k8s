@@ -122,10 +122,11 @@ No blocker is open. These decisions were taken:
 | EVD-008 | [AC-0004](../spec.md#criteria) | WORK-001 | automated | The ledger after closing W10-H01 and W08-H03 on SPEC-0223 EVD-048 | Python 3.12.3 | `python3 scripts/validate-work-residue-ledger.py --root .` | 0 | PASS | `work residue ledger: 30 entries`; W10-H01 and W08-H03 terminal; AGENT-04 open for Codex compaction | true | none |
 | EVD-009 | [AC-0002](../spec.md#criteria) | WORK-001 | review | The VM removal diff, the deleted files and `HEAD`, without the author's conclusions | A separate `code-reviewer` agent in a fresh context; read-only by instruction only (advisory, not enforced) | Focused review of the removal | 0 | PASS | Approve with findings: no remaining consumer; the host `up`, `down`, `expire` and `sweep` paths unchanged; host tests kept. Recorded without change: a stale VM lease would be skipped by sweep (unobserved), the `VM_READY` prefix, the 1200 s cluster limit. Enforcement: `unobserved`; source write: `unobserved` | true | none |
 | EVD-010 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | Pull request #399, head `542e5e1e` | GitHub Actions CI run 46630482687 | Hosted pull request checks | 1 | FAIL | `style-pr` planning failed with `PR-PLAN`: the deleted `tests/test_test_cluster_vm.py` and `tests/test_test_cluster_vm_boundaries.py` had no validation owner, because their exact routes were removed and an exact route cannot name a missing file. A family regex route on the `test-cluster-tests` surface now owns them; the planner, `validate-affected-surfaces.py` (841 paths, 0 uncovered) and the `validation-routing` suite pass locally | true | none |
+| EVD-011 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | Pull request #399, head `700b8b7b` | GitHub Actions CI run 46631772479; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label and GitGuardian passed after the family regex route | true | EVD-010 |
 
 ##### Resolution Links
 
-EVD-003 closes EVD-002, and EVD-005 closes EVD-004.
+EVD-003 closes EVD-002, EVD-005 closes EVD-004, and EVD-011 closes EVD-010.
 
 #### Acceptance Decision
 
@@ -134,7 +135,7 @@ EVD-003 closes EVD-002, and EVD-005 closes EVD-004.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | pending | EVD-007 | Pending operator decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-005, EVD-006, EVD-009 | Pending operator decision | none | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | pending | EVD-005, EVD-006, EVD-009, EVD-011 | Pending operator decision | none | platform | none |
 | [AC-0003](../spec.md#criteria) | accept | pending | EVD-003 | Pending operator decision | none | platform | none |
 | [AC-0004](../spec.md#criteria) | accept | pending | EVD-008 | Pending operator decision | none | platform | none |
 
