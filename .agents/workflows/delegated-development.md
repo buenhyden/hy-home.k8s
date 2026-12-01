@@ -94,24 +94,23 @@ roster or tool inventory.
    paths or from an expired attempt, and reruns the integration check on the
    combined candidate. For command workers a clone separates files only: they
    still run with the caller's own permissions, outside any sandbox. A
-   worker's own PASS never replaces the integration check.
-   A plan unit may instead name provider `claude` or `codex` with a prompt, a
-   model and, for `claude`, a `budget_usd` cap. It starts only when
-   `run --request <id>` names a P08 request whose brief is recorded and
-   current. Each provider worker runs in its own systemd user scope that caps
-   memory, CPU, tasks and run time, and stopping the scope ends every
-   descendant. Inside it, bwrap mounts the host read-only except the clone and
-   a private `/tmp`, and starts from an empty environment in its own PID and
-   IPC namespaces, with `/run` and every other listening path socket hidden,
-   since a read-only mount still allows a socket connection. Host reads and
-   the network stay open because the provider needs its API, so abstract
-   sockets and local TCP services stay reachable, and disk use is checked
-   when the result is collected, not enforced as a quota. The run's
-   `report.json` keeps each unit's state, times, session, turns, usage and
-   the CLI's cost estimate, with the actual charge null; the provider's raw
-   output is deleted once parsed. Keep the report as the run's local fact
+   worker's own PASS never replaces the integration check. The run's
+   `report.json` keeps each unit's state and times as the run's local fact
    source, which `scripts/work_observe.py report --key` joins with the
    forecast and analysis records of the same Task.
+   Model work is delegated only to the current session's native subagents:
+   Claude's Agent tool or Codex's native subagents, named as the session's
+   own tool list exposes them. The parent splits the work into units with an
+   owner, dependencies, a disjoint write set, expected outputs and checks;
+   gives each child only the owning sources, its write set, its result shape
+   and its checks; starts independent units together; and collects each
+   child's provider-issued ID, its start and end, its result and the changed
+   paths before it integrates and runs the checks itself. A script never
+   launches `claude -p`, `codex exec` or a model API to stand in for a native
+   child, and never invents a child ID. A subscription session has no
+   per-call dollar control; time, concurrency, retries and cancellation bound
+   the work, and unreported usage is recorded as unmeasured. A surface without
+   native delegation runs its units in sequence (SPEC-0254).
 6. Require returning workers to report the
    [quality handoff fields](../../docs/00.workspace/04.quality/quality.md#handoff-evidence-contract).
    Review actual changes and commands; a worker's assertion alone is not

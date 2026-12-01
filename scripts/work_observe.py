@@ -3,12 +3,11 @@
 
 Read-only. Forecast records, parallel run reports and analysis candidates are
 read where their owners keep them; nothing is copied into a new store, and no
-transcript, prompt or provider output is read. A key is an artifact ID such as
+transcript or prompt is read. A key is an artifact ID such as
 `SPEC-0235`, optionally narrowed (`SPEC-0235 WORK-001`); a record matches when
 its task reference equals the key or continues it after a space. A source with
-nothing for the key is null with its reason, never zero. Cost stays split into
-the CLI's estimate and the account's charge, which is never observed here, and
-hosted CI timing stays in its run log, cited by run ID.
+nothing for the key is null with its reason, never zero. Hosted CI timing stays
+in its run log, cited by run ID.
 """
 
 from __future__ import annotations
@@ -25,18 +24,11 @@ STORE_DIR = ".workspace-memory"
 RUNTIME = ".workspace-test/parallel"
 REPORT_LIMIT = 4 * 1024 * 1024
 UNIT_FIELDS = (
-    "provider",
     "state",
     "reason",
     "attempts",
     "started",
     "finished",
-    "scope",
-    "session",
-    "cost_estimate_usd",
-    "charge_usd",
-    "cost_note",
-    "turns",
     "changed",
 )
 CANDIDATE_FIELDS = (
@@ -144,7 +136,6 @@ def report(root: Path, key: str) -> dict[str, Any]:
     result["limits"] = [
         "Only facts already kept locally are joined; hosted CI timing stays in "
         "its run log and is cited by run ID.",
-        "cost_estimate_usd is the CLI's own estimate; the actual charge is null.",
         "Counts are not summed across sources, and a missing source is not zero.",
     ]
     return result
