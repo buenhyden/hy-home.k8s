@@ -2,7 +2,7 @@
 title: "Skill Contracts Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0255-TSK-0001"
@@ -108,6 +108,7 @@ No blocker is open. These decisions were taken:
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | The twelve changed skills and references | Heading search in the runbook, postmortem and Plan templates; owner reads; skill text search | `grep` for each cited heading; reads of AD-0007, REQ-0004-FR-0003 and `gitops/platform/external-services/`; `git grep` for the stale phrases | 0 | PASS | All 17 cited headings exist once; Risks and Mitigations is an H6, not the H4 the skill named; each redirected owner says what the skill claims; no skill names `_workspace`, a retired ID rule, Git recovery as a precondition, the old section lists or `ADR-0049`, and one remaining Archived Lineage mention forbids its use as canon | true | none |
 | EVD-003 | [AC-0004](../spec.md#criteria) | WORK-001 | automated | Working tree | Pinned validation venv; markdownlint-cli2 | `validate-agent-governance.py`; `validate-markdown-profiles.py`; `validate-links-and-owners.py`; `validate-service-endpoints.py`; `markdownlint-cli2` on the changed files | 0 | PASS | 17 skills, 51 projections and the symlinks pass; no profile or link violation; the endpoint joins pass; no Markdown error | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Claude Code session `7ee93fb0-68d8-4fad-ac9b-8c7ce7fcb9cc` on 2026-12-01; the provider's subagent transcripts and metadata | Claude Code native Agent delegation | Three units delegated in one message; first and last record times read from the provider's `subagents/agent-<id>.jsonl` | 0 | PASS | Children `ab35c3513bbc26658` 13:30:21.014Z to 13:32:59.997Z, `af32fd02987ac3adf` 13:30:21.085Z to 13:34:14.443Z and `a551ce460c4b591d7` 13:30:21.238Z to 13:31:36.952Z, all with session `7ee93fb0`, ran together for 75.714 s; each changed only its own files and the parent integrated them | false | none |
+| EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | observation | Pull request #404, head `d0bf64b4` | GitHub Actions CI run 46660725100; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -119,16 +120,19 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002 | Pending operator decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-002 | Pending operator decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-002 | Pending operator decision | none | platform | none |
-| [AC-0004](../spec.md#criteria) | accept | pending | EVD-003 | Pending operator decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-005 | User answer of 2026-12-01 in this session accepting the SPEC-0255 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-005 | User answer of 2026-12-01 in this session accepting the SPEC-0255 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-002, EVD-005 | User answer of 2026-12-01 in this session accepting the SPEC-0255 criteria | user | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-003, EVD-005 | User answer of 2026-12-01 in this session accepting the SPEC-0255 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria.
+- This change is pull request buenhyden/hy-home.k8s#404, merged as
+  `97131e5f`.
+- The user accepted AC-0001 to AC-0004 on 2026-12-01, and the Task is
+  completed.
 - Whether a session follows the changed skills is runtime behavior and is
   unobserved.
 

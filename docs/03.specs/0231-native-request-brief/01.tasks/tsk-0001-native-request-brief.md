@@ -2,7 +2,7 @@
 title: "Native Request Brief Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-11-24"
 artifact_id: "SPEC-0231-TSK-0001"
@@ -116,13 +116,14 @@ later changes pass; the display is not repeated.
 | EVD-014 | [AC-0001](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Same generation 3 after switching back to the request's branch `main` | Claude Code (installed 2.1.331), tracked project settings | Same structured `Edit` of this Task on `main` | 0 | PASS | The edit was admitted with the brief in the hook output; the uncommitted change then moved to the work branch | true | none |
 | EVD-015 | [AC-0001](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | The user's message of 2026-11-24 after generation 3, quoting what the terminal showed | Claude Code (installed 2.1.331), interactive terminal | User report of the first admitted change's display | 0 | PASS | The user saw `PreToolUse:Edit says: Brief for request 49d94733dc6f2d4a (generation 3, claude):` on screen, confirming the hook's `systemMessage` reaches the user. The report quotes the header line only, so whether the remaining brief lines are shown in full or collapsed is unconfirmed | true | none |
 | EVD-016 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | Codex sessions in this workspace on 2026-12-01 05:02Z to 05:12Z, after the operator trusted the `user_prompt_submit` entry in `/hooks` at 05:01:50Z; recorded from the operator session's transcript by the C01 reconciliation | codex-cli 0.172.0, `codex exec --json` | Run 1 `codex exec -C docs/03.specs -s read-only`; run 5 with `--add-dir .git/request-briefs` | 0 | PASS | The intake hook created receipt `b27628805e25ad4a` (generation 1) at 05:03:37Z and the model quoted the brief's additional context; run 5 returned `PASS BRIEF-RECORDED: 84bf7ef65123ae7b` at 05:10:41Z. Not observed: the first-admitted-change `systemMessage`, because the guard does not see the probe's Python write. In `workspace-write` the receipt store under `.git` is read-only unless added with `--add-dir`, and `request_brief.py` then reports the write `OSError` as invalid JSON (handed to C02-NATIVE) | true | none |
+| EVD-017 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | The probe deferred in EVD-008 and the 2026-12-01 Codex session probe | Codex CLI | Route retirement: the `codex exec --sandbox workspace-write` probe of 2026-11-23 is replaced by the 2026-12-01 Codex session probe | 0 | PASS | The replacement probe EVD-016 passed for this criterion: Codex delivered the intake hook and the brief was shown and recorded; the first-admitted-change `systemMessage` was not observed, which AC-0003 allows when recorded as such | true | EVD-008 |
 
 ##### Resolution Links
 
 EVD-002 and EVD-003 were planned failing-first results, not required
 failures; EVD-004 and EVD-005 show the passing state. EVD-007 is the normal
-case following the refusal in EVD-006. EVD-008 is open: the Codex normal and refused cases need the user's
-`/hooks` trust of the new entry and an available Codex quota. EVD-010 is a
+case following the refusal in EVD-006. EVD-017 resolves EVD-008: the deferred Codex probe ran on 2026-12-01
+(EVD-016). EVD-010 is a
 residual: Claude Code also fires `UserPromptSubmit` for a background-task
 notification, so such a turn starts a new generation and asks for a fresh
 brief although the user sent nothing.
@@ -135,7 +136,7 @@ brief although the user sent nothing.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | accepted | EVD-004, EVD-005, EVD-007, EVD-011, EVD-012, EVD-014, EVD-015 | User message of 2026-11-24 in this session accepting the SPEC-0231 criteria | user | platform | none |
 | [AC-0002](../spec.md#criteria) | accept | accepted | EVD-004, EVD-005, EVD-006, EVD-010, EVD-011, EVD-013 | User message of 2026-11-24 in this session accepting the SPEC-0231 criteria | user | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-012, EVD-015, EVD-016, EVD-017 | User answer of 2026-12-01 in this session accepting AC-0003 with the Codex first-change notice recorded as unobserved | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -150,7 +151,8 @@ is then recorded and the Task completes. The user confirmed seeing the
 brief's `systemMessage` header on screen (EVD-015); whether its remaining
 lines are shown in full is unconfirmed. The Codex probe was observed on
 2026-12-01 (EVD-016): intake and brief display pass, the first-admitted-change
-`systemMessage` is not observed; the operator's AC-0003 decision remains.
+`systemMessage` is not observed. On 2026-12-01 the user accepted AC-0003
+with that notice recorded as unobserved, and the Task is completed.
 
 #### Handoff
 
