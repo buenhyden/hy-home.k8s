@@ -281,6 +281,51 @@ if ! kubectl -n argocd wait --for=condition=available deployment --all --timeout
   fail "ArgoCD control-plane did not become fully available"
 fi
 
+# SPEC-0251: Argo CD does not wait for Application health between waves, so a
+# Deployment in an injected namespace (Traefik) can start before istiod and
+# run without istio-proxy; STRICT mTLS then rejects its traffic. Once istiod is
+# available, restart the Deployments whose pods lack the sidecar.
+ensure_injected_sidecars() {
+  local deadline=$((SECONDS + 900)) namespaces ns pods rs owners owner deploy restarted=0
+  # istiod Available alone does not prove injection: wait for the webhook too.
+  until kubectl -n istio-system get deployment istiod >/dev/null 2>&1 &&
+    kubectl get mutatingwebhookconfiguration istio-sidecar-injector >/dev/null 2>&1; do
+    [ "$SECONDS" -lt "$deadline" ] || return 1
+    sleep 10
+  done
+  kubectl -n istio-system wait --for=condition=available deployment/istiod --timeout=600s || return 1
+  # Called under `if !`, so set -e is off here: every call checks its exit.
+  namespaces="$(kubectl get namespace -l istio-injection=enabled -o jsonpath='{.items[*].metadata.name}')" || return 1
+  for ns in $namespaces; do
+    # One line per pod: owner ReplicaSet, opt-out label and container names.
+    pods="$(kubectl -n "$ns" get pods -o jsonpath='{range .items[?(@.metadata.ownerReferences[0].kind=="ReplicaSet")]}{.metadata.ownerReferences[0].name}{" "}{.metadata.labels.sidecar\.istio\.io/inject}{" "}{.spec.initContainers[*].name}{" "}{.spec.containers[*].name}{"\n"}{end}')" || return 1
+    owners=""
+    for rs in $(printf '%s\n' "$pods" | awk 'NF && $2 != "false" && !/istio-proxy/ {print $1}' | sort -u); do
+      owner="$(kubectl -n "$ns" get replicaset "$rs" -o jsonpath='{.metadata.ownerReferences[0].kind}/{.metadata.ownerReferences[0].name}')" || return 1
+      owners="${owners}${owner}"$'\n'
+    done
+    # A Deployment mid-rollout has two ReplicaSets; restart it once.
+    for owner in $(printf '%s' "$owners" | sort -u); do
+      case "$owner" in
+      Deployment/?*)
+        deploy="${owner#Deployment/}"
+        echo "  - restart $ns/$deploy: started before istiod, no istio-proxy"
+        kubectl -n "$ns" rollout restart "deployment/$deploy" || return 1
+        kubectl -n "$ns" rollout status "deployment/$deploy" --timeout=300s || return 1
+        restarted=$((restarted + 1))
+        ;;
+      *) echo "[WARN] $ns $owner has pods without istio-proxy and is not a Deployment; restart it by hand" >&2 ;;
+      esac
+    done
+  done
+  echo "  - injected workloads restarted: $restarted"
+}
+
+echo "[10.5/11] Restart injected workloads that started before istiod"
+if ! ensure_injected_sidecars; then
+  echo "[WARN] istiod or a restart did not finish in time; check istio-proxy in the injected namespaces (RUN-0001 step 4)" >&2
+fi
+
 echo "[11/11] Done"
 echo "ArgoCD URL: https://$ARGOCD_HOST (k8s router $K8S_ROUTER_IP:443)"
 

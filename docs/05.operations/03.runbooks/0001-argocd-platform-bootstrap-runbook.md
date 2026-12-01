@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -173,6 +173,22 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    주소를 따로 확인한다. 노드가 다시 실패하면 container가 남아 있으므로
    `docker logs k3d-hyhome-agent-N 2>&1 | tail -50`으로 원인을 모은다.
 
+   **Istio sidecar 보정(`[10.5/11]`).** Argo CD는 Application 사이의 wave에서
+   health를 기다리지 않으므로, 주입 대상 namespace(`apps`, `traefik`)의
+   Deployment가 istiod보다 먼저 떠서 `istio-proxy` 없이 돌 수 있다. 그러면
+   STRICT mTLS가 그 요청을 거부해 Traefik 경유 요청이 502가 된다. bootstrap은
+   마지막에 istiod가 available이 되기를 기다린 뒤 sidecar가 없는 Deployment를
+   다시 시작한다(SPEC-0251). 주입 webhook `istio-sidecar-injector`가 생길
+   때까지도 기다린다. Deployment가 아닌 소유자(예: Argo Rollout)는 경고만
+   낸다. 시한을 넘기면 경고만 내므로, 그때는 아래로 확인하고 해당 workload를
+   다시 시작한다.
+
+   ```bash
+   kubectl -n traefik get pods -o 'custom-columns=NAME:.metadata.name,INIT:.spec.initContainers[*].name'
+   # operator-approved: only for a Deployment whose pods lack istio-proxy
+   kubectl -n traefik rollout restart deployment/traefik
+   ```
+
    **OpenBao 입력과 `.env`.** OpenBao는 hy-home.docker의 Docker 서비스이며,
    `bao` 명령은 hy-home.docker RUN-0096(k8s integration)이 정한 일회용 OpenBao
    client container 안에서 OIDC 로그인 뒤 실행한다. bootstrap은 token을
@@ -315,6 +331,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 | bootstrap `[2/11]` 단계가 `jq` 오류로 중단                                          | `platform/argocd`의 `valkey_password` 누락 또는 토큰 권한 부족 | OpenBao 운영자가 경로·키·정책을 확인한다                      | bootstrap 재실행                                                                          |
 | `WRONGPASS invalid username-password pair`                                         | ArgoCD secret과 OpenBao 값 불일치            | ExternalSecret 재조정 대기, 지속되면 [RUN-0002](./0002-argocd-eso-vault-recovery-runbook.md) | `kubectl -n argocd get externalsecret argocd-external-valkey` + ArgoCD 로그              |
 | Application이 `dial tcp 10.43.0.1:443: connect: connection refused`로 `Failed` | `docker network inspect k3d-hyhome`의 subnet이 NetworkPolicy API CIDR(`10.250.0.0/24`)과 다름 | cluster를 지우고 network가 사라진 것을 확인한 뒤, 고정값이 병합된 `main`에서 bootstrap 재실행(4단계 재구축 사전 점검) | Application Sync·Health와 network subnet 재확인 |
+| Traefik 경유 요청이 모두 502 | Traefik pod의 `initContainers`에 `istio-proxy`가 없음(istiod보다 먼저 시작) | `kubectl -n traefik rollout restart deployment/traefik`(4단계 sidecar 보정) | `INIT`에 `istio-validation,istio-proxy`, 요청이 200 |
 | `Node k3d-hyhome-agent-N failed to get ready ... context deadline exceeded` | host 부하로 노드 등록이 대기 시한 초과; k3d는 rollback함 | 한 번 재실행, 반복되면 `--timeout 600s --no-rollback`으로 직접 생성 후 bootstrap 재사용(4단계) | `kubectl get nodes` 4개 Ready |
 | `app path does not exist` (`root-platform`)                                        | `spec.source.path`와 원격 브랜치 구조 불일치 | `gitops/apps/root` 경로 확인 후 앱 재동기화                    | 절차 6의 `spec.source.path`·`spec.source.targetRevision` 정확한 값 비교 재실행              |
 
