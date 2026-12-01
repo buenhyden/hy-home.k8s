@@ -121,6 +121,7 @@ No blocker is open. These decisions were taken:
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | The same scratch copy as EVD-002, with the new rules | conftest 0.69.0 | `bash scripts/validate-policy-gates.sh .` in the scratch copy | 1 | PASS | It printed `NetworkPolicy must not allow the retired PG HA port 15432 (ADR-0049): allow-apps-egress-to-pg-router`. On the repository tree: 952 of 952 passed | true | EVD-002 |
 | EVD-005 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | GitHub branch protection of `main` on 2026-12-01 | `gh api` | `gh api repos/buenhyden/hy-home.k8s/branches/main/protection` | 0 | PASS | `required_status_checks.contexts`: `["ci-summary","style-pr"]`; no `independent-review` | true | none |
 | EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | review | SPEC-0239 Task at `fe9471c6`; this Task's validation table | Source read | Read the SPEC-0239 readiness verdict and check that every static result here is labelled as desired state | 0 | PASS | SPEC-0239 still records `cutover_ready: false`. Every runtime cell here is `NOT_OBSERVED`, and no reconciliation is claimed | true | none |
+| EVD-007 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #373, head `e4712784` | GitHub Actions CI run 46561260987; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (50 s), label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -141,7 +142,7 @@ EVD-004 closes EVD-002.
 These remain:
 
 - The operator decides the three criteria.
-- Hosted checks have not run yet.
+- Hosted checks passed on `e4712784` (EVD-007).
 - Reconciliation, sync and rollback stay unobserved.
 
 #### Handoff
