@@ -124,6 +124,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0252-native-environment-boundary/
 ├── 0253-hook-boundaries/
 ├── 0254-native-delegation/
+├── 0255-skill-contracts/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -165,6 +166,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0252 Native Environment Boundary](./0252-native-environment-boundary/) | C02-NATIVE: GDE-0013을 host 선택 검증과 agent 환경 경계로 정리하고, 퇴역한 VM 경로의 코드·시험을 제거하며, brief 영수증 저장 실패를 `BRIEF-STORE`로 보고하고, 2026-12-01 관측으로 W10-H01과 W08-H03을 닫는 변경 package다. |
 | [SPEC-0253 Hook Boundaries](./0253-hook-boundaries/) | C02A-HOOKS: 쓰기 guard 입력에 4 MiB 상한을 두고 문서가 아닌 경로에서는 문서 registry 해석을 생략하며, capture hook의 실패를 본문 없는 spool 기록으로 남겨 `status`와 `expire`가 보고·정리하게 하고, capture가 본문을 저장하지 않는다는 오래된 설명을 바로잡는 변경 package다. |
 | [SPEC-0254 Native Delegation](./0254-native-delegation/) | C03-PARALLEL: `work_parallel.py`의 `claude -p`·`codex exec` provider worker 경로를 제거하고 모델 작업을 현재 세션의 native 서브에이전트에 위임하는 절차로 바꾸며, 한 부모 아래 두 native 자식의 실제 ID·실행 구간 중첩·통합을 관측하는 변경 package다. |
+| [SPEC-0255 Skill Contracts](./0255-skill-contracts/) | C03A-SKILLS: 공용 skill 절차와 참고자료가 현재 template 제목, 지속 owner, 조건부 기술 사실을 따르게 고치는 변경 package다. 세 native 서브에이전트가 서로 겹치지 않는 skill 묶음을 동시에 고쳤다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

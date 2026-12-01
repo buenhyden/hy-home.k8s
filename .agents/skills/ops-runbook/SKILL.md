@@ -52,16 +52,17 @@ This skill takes no input beyond the user's request and the files its Steps name
    grammar and the form
    (registry entry; see [Stage 99 templates](../../../docs/99.templates/README.md)). Runbooks are
    Korean-first per the registry `document_language`. A read-only reviewer returns findings and writes nothing.
-2. Under Preconditions, state the required cluster state, credentials, and
-   environment variables.
-3. Under Steps > Actions, list every step with the exact command, expected
+2. Under Preflight, state the required authority under Authority and the
+   cluster state, credentials, and environment variables under Environment.
+3. Under Procedure > Steps, list every step with the exact command, expected
    output, and failure signal; put the stop and additional-approval conditions
    under Stop Conditions.
-4. Under Validation, include a check after each destructive or irreversible
-   action and the post-conditions that confirm success.
-5. Under Recovery, put non-rollback recovery under Recovery Procedures, undo
-   each step in reverse order under Rollback, and name the escalation owner
-   under Escalation.
+4. Under Verification > Expected Results, include a check after each
+   destructive or irreversible action and the post-conditions that confirm
+   success; name what stayed unchecked under Unverified Conditions.
+5. Under Escalation, name the escalation owner under Next Owner, put undoing
+   each step in reverse order or the forward repair under Recovery or Forward
+   Repair, and non-rollback recovery under Recovery Procedures.
 6. Link the relevant Argo CD apps, OpenBao paths, or
    ExternalSecret/ClusterSecretStore (`vault-backend`) resources inline by type:
    normative links in Preflight > Authority, evidence links in
@@ -70,8 +71,10 @@ This skill takes no input beyond the user's request and the files its Steps name
 7. An authorized author saves the file at the resolved runbook profile path.
 8. Update `docs/05.operations/03.runbooks/README.md` to include the new runbook link.
 
-Section names and order follow the Runbook form: Purpose; Preconditions;
-Steps; Validation; Recovery.
+Section names and order follow the current runbook payload of the `operation/runbook` template
+(see [Stage 99 templates](../../../docs/99.templates/README.md)): Trigger and
+Scope; Preflight; Procedure; Verification; Escalation. Read the template for
+the H5 names and do not copy an older section list.
 
 ### Failure Handling
 

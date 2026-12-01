@@ -104,8 +104,14 @@ env:
 
 **Secret age and rotation:**
 
-- Flag Secrets older than 90 days without rotation evidence
-- Flag Secrets with `immutable: false` that contain credentials
+- A fixed 90-day rotation interval has no project source here; treat it as a
+  project decision to be sourced, not a universal mandatory value. Ask for the
+  owner's rotation evidence against the interval the project sets.
+- Do not treat `immutable: false` on a Secret or ConfigMap as a defect by
+  default. Check whether External Secrets Operator (ESO) rotation, the
+  operating owner and real change needs require the object to stay mutable;
+  an immutable object can only change by delete and recreate.
+  Source: [Kubernetes Secrets](https://kubernetes.io/docs/concepts/configuration/secret/).
 
 ### 4. Container Security Context
 
