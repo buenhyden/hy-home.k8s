@@ -2,7 +2,7 @@
 title: "Document Reference Contracts Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0258-TSK-0001"
@@ -122,6 +122,7 @@ No blocker is open. These decisions were taken:
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | review | Working tree and the package's shared core | `sha256sum`, `cmp`, JSON comparison and `git grep` | Earlier digest against the binding; parsed difference of the two cores; byte comparison after the copy; searches for SSH or signature gates and for numeric version readers | 0 | PASS | The earlier digest `f5a36f93…` matched the binding and only `state` differed; the new core equals the shared core with digest `08972ca9…`; no SSH-only or signature acceptance gate exists; frontmatter versions are read by the exact `X.Y.Z` reader | true | none |
 | EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Claude Code session `7ee93fb0-68d8-4fad-ac9b-8c7ce7fcb9cc` on 2026-12-01; the provider's subagent transcripts | Claude Code native Agent delegation | Four units delegated; first and last record times read from the provider's `subagents/agent-<id>.jsonl` | 0 | PASS | Children ran 20:47:32Z to 21:12:29Z, 20:47:47Z to 20:53:04Z, 20:48:05Z to 20:50:30Z and 20:48:18Z to 20:49:08Z, all four together for 50.414 s; each changed only its own set and the parent integrated them | false | none |
 | EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | review | The durable lines where PR #409 replaced a temporary link with a plain identifier, after the operator asked on 2026-12-02 to restore the lost information | `git diff 9148d481 eaf41fdf`, file reads and the link parser | Each bare product identifier on those lines gained its document title; the k3d subnet contract was restated in the incident; the SPEC-0223 Task citations in REQ-0003 and ADR-0065 now name the ledger entry's owning Task; the eight glossary policy owners link the SDLC flow or the document lifecycle policy; stage lists name their folders; `validate-links-and-owners.py` | 0 | PASS | 32 identifiers titled, two subnet statements restated, three Task citations reworded, eight owner links and four folder names restored; the link check still reports no reference error and 110 pending references; the main protection record keeps the risk statement without its first-recording Task, which is provenance only | true | none |
+| EVD-007 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | observation | Pull requests #409, head `fca9689b`, and #410, head `52c55d26` | GitHub Actions CI runs 46751105402 and 46754733076; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label, greeting and GitGuardian passed on both | true | none |
 
 ##### Resolution Links
 
@@ -133,16 +134,15 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002, EVD-004 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002, EVD-003 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | EVD-004 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-004, EVD-007 | User answer of 2026-12-02 in this session accepting the SPEC-0258 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-007 | User answer of 2026-12-02 in this session accepting the SPEC-0258 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006, EVD-007 | User answer of 2026-12-02 in this session accepting the SPEC-0258 criteria | user | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-004, EVD-007 | User answer of 2026-12-02 in this session accepting the SPEC-0258 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria.
 - The 110 pending references leave with their Spec packages at P17; C11
   checks the final candidate in phase `current` with zero forbidden
   references, and C12 reviews the pending list.
@@ -162,8 +162,8 @@ contract; the binding carries the local core adoption.
 
 ##### Next Owner
 
-The platform owner records the hosted results, and the operator decides the
-criteria. The next input is `prompts/k8s/C07-QUALITY.md`.
+The operator accepted the four criteria on 2026-12-02. The next input is
+`prompts/k8s/C07-QUALITY.md`.
 
 ## 적용과 확인
 
