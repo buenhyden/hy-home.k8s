@@ -100,6 +100,7 @@ No blocker is open. These decisions were taken:
 | EVD-003 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Working tree with the step | Bash | `bash scripts/validate-infrastructure-contracts.sh` | 0 | PASS | `static contract verification passed`; `bash -n infrastructure/bootstrap-local.sh` passes | true | EVD-002 |
 | EVD-004 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | Live cluster `k3d-hyhome` on 2026-12-01, Traefik pod created before istiod | kubectl; the step's detection pipeline, read-only | Detection over namespaces labelled `istio-injection=enabled` | 0 | PASS | Selected `Deployment/traefik` (no `istio-proxy`); left `apps` alone (adminer has `istio-proxy`, owned by a Rollout); webhook `istio-sidecar-injector` present | true | none |
 | EVD-005 | [AC-0003](../spec.md#criteria) | WORK-001 | review | The diff against `main` and the live cluster, without the author's conclusions | A separate `code-reviewer` agent in a fresh context; read-only by instruction only (advisory, not enforced) | Medium-risk focused review (QUAL-R015) | 0 | PASS | Approve with findings. Applied: wait for the injector webhook (medium); explicit exit checks under `if !` (low-medium); restart once per Deployment (low); RUN-0001 states the Rollout limit. Recorded without change: `hostNetwork` pods that Istio never injects could be restarted needlessly (none today). No conflict expected with Argo CD selfHeal; not observed. Enforcement: `unobserved`; source write: `unobserved` | true | none |
+| EVD-006 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | Live cluster `k3d-hyhome` on 2026-12-01 after the operator restarted `deployment/traefik` | kubectl; curl with the public mkcert CA through router `192.168.0.14`; Tempo search API at `192.168.0.13:3200` | Before the restart: 40 GETs to `https://adminer.hy-k8s.home.arpa/`; after it: Traefik pod containers, 60 GETs, Tempo `service.name` values and a search for `traefik.traefik`; Kiali `/kiali/` and `/kiali/api/status` | 0 | PASS | Before: 40 of 40 returned 502 and Tempo held no mesh service. After: the new Traefik pod has `istio-validation,istio-proxy`; 60 of 60 returned 200; Tempo lists `traefik.traefik` and `adminer.apps`, and traces run from `traefik.traefik` (`adminer:8080/*`) into `adminer.apps` in 2 to 3 ms. Kiali `/kiali/` returned 200 and its status reported `v2.10.0` running with Kubernetes, Prometheus, Grafana and Tempo connected and no warning | true | none |
 
 ##### Resolution Links
 
@@ -112,7 +113,7 @@ EVD-003 closes EVD-002.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | pending | EVD-003 | Pending operator decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-004 | Pending operator decision | none | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | pending | EVD-004, EVD-006 | Pending operator decision | none | platform | none |
 | [AC-0003](../spec.md#criteria) | accept | pending | EVD-005 | Pending operator decision | none | platform | none |
 
 ##### Remaining Conditions
@@ -120,7 +121,11 @@ EVD-003 closes EVD-002.
 These remain:
 
 - The operator decides the criteria.
-- The restart path runs on the next bootstrap; it is not observed yet.
+- The bootstrap restart path runs on the next bootstrap; it is not observed
+  yet. The same restart, run by the operator, fixed the 502 and the trace
+  gap (EVD-006).
+- This change is pull request buenhyden/hy-home.k8s#395, merged as
+  `8970d53c`.
 
 #### Handoff
 
