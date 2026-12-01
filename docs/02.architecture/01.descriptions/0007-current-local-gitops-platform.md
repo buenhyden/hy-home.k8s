@@ -1,10 +1,10 @@
 ---
 title: "Current Local GitOps Platform Architecture Description"
-version: "3.2.1"
+version: "3.3.0"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-11-24"
+updated: "2026-12-01"
 artifact_id: "AD-0007"
 ---
 
@@ -293,6 +293,7 @@ The Istio CNI manifest is desired state and proves no actual admission or networ
 | Git manifests reconciled into the local cluster | Git repository | ArgoCD | [root Application](../../../gitops/clusters/local/root-application.yaml) | Fetch, render or admission failure prevents the affected desired state from reconciling; inspect Application conditions and fix the source or dependency through Git. A static PASS cannot close that runtime failure. |
 | `vault-backend` ClusterSecretStore to OpenBao paths | External OpenBao | External Secrets Operator | [ESO configuration](../../../gitops/platform/eso/) | DNS, TLS, authentication or missing-path failure prevents secret refresh; the operator restores the approved store boundary and checks readiness without copying a secret into Git or bypassing TLS. |
 | `Service` and `EndpointSlice` interface `valkey-external:6379` | External management Valkey at host `192.168.0.13:26379` | ArgoCD | [external service interfaces](../../../gitops/platform/external-services/) | Endpoint, network or credential failure makes ArgoCD's cache dependency unavailable; compare the declared tuple and secret readiness, then escalate external service recovery to its owner. An EndpointSlice patch requires the separate break-glass boundary. |
+| Read-only knowledge source for the Wiki | Tracked files of this repository at one fixed `main` commit | The LLM Wiki collector on server B (Linux 192.168.0.13), which runs under Docker; Kubernetes deployment of the Wiki is not selected | Read `gitops/`, `infrastructure/`, `policy/`, `examples/` and `docs/00.workspace`, `docs/01.requirements`, `docs/02.architecture`, `docs/05.operations` and `docs/90.references` at that commit, and label every fact as desired state with the commit. Exclude `secrets/`, `.secrets.baseline`, `docs/03.specs`, `docs/98.archive`, `docs/99.templates`, `CHANGELOG.md` and ignored paths. Observed state comes only from a separately approved cluster observation with its cluster identity and time; retired routes and host-loopback services stay out of any endpoint. The table rows above and the external service manifests are the facts it reads | A missing observation stays unobserved, never running. A changed commit is read again as a new source revision. Reading creates no deployment, Service or EndpointSlice. |
 
 #### Runtime Behavior
 
