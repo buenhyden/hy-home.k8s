@@ -244,7 +244,13 @@ team document, not a special automatic entry filename.
   hook, the entry runs only after the user trusts it in the `/hooks` review;
   until then the guard refuses detected changes for a missing receipt.
   Whether the installed client shows that message is a separate observation
-  recorded in the SPEC-0231 Task.
+  recorded in the SPEC-0231 Task. Observed on codex-cli 0.172.0
+  (2026-12-01, SPEC-0231 EVD-016): after the `/hooks` trust the intake
+  delivered its context and a brief was recorded, but the receipt store sits
+  under the Git common directory, which the `workspace-write` sandbox leaves
+  read-only, so `record` succeeds only when the session adds that directory
+  (`--add-dir .git/request-briefs`); otherwise it stops with `BRIEF-STORE`
+  (SPEC-0252).
 - Use the shared workspace memory store from
   [context and memory](../.agents/governance/context-and-memory.md) instead of
   native memory, and re-observe repository/task state on resume. Shared context and safety rules live in policies, not this note.

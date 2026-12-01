@@ -208,6 +208,27 @@ class RequestBriefTest(unittest.TestCase):
             )
         )
 
+    def test_a_receipt_store_write_failure_is_not_called_invalid_json(self):
+        # SPEC-0252: Codex workspace-write leaves the store under .git
+        # read-only; the operator must see a storage failure, not a JSON one.
+        import io
+
+        failure = PermissionError(30, "Read-only file system")
+        stdin = mock.Mock(buffer=io.BytesIO(json.dumps(BRIEF).encode()))
+        stderr = io.StringIO()
+        with (
+            mock.patch.object(brief_module, "record", side_effect=failure),
+            mock.patch.object(brief_module.sys, "stdin", stdin),
+            mock.patch.object(brief_module.sys, "stderr", stderr),
+        ):
+            code = brief_module.main(
+                ["record", "--request", "r1", "--root", self.root_text]
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("BRIEF-STORE", stderr.getvalue())
+        self.assertIn("Read-only file system", stderr.getvalue())
+        self.assertNotIn("not valid JSON", stderr.getvalue())
+
     def test_an_incomplete_brief_is_refused(self):
         receipt = self.intake()
         for broken in (
