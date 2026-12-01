@@ -46,7 +46,8 @@ reviewability determine the unit. Delegation still requires authorization.
 2. Define each independently reviewable logical unit with exact ownership,
    dependencies, acceptance, approval boundaries, and verification.
 3. Allocate an unused package-qualified Task ID using the Stage 99 registry.
-   Never reuse a retired ID.
+   Never duplicate an ID inside the current namespace; the P17 cutover starts
+   a new namespace at 0001, and nothing is renumbered before it.
 4. Read the registry-selected `sdlc/task` template and create its Task record
    under the Spec package. Use its initial status and legal lifecycle rather
    than a generic draft/completed convention. A role without write permission returns the draft and routes the write to `doc-writer`.

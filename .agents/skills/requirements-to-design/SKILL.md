@@ -49,9 +49,10 @@ durable choices; Spec owns change-specific implementation behavior. Use
    when no structural decision or view is needed.
 3. Trace each relevant requirement to architecture rationale and the owning
    Spec's behavior/acceptance contract. Executable OpenAPI, GraphQL, and Proto
-   definitions belong to that Spec package, not Stage 01. When the Spec
-   package was deleted, cite the Archived Lineage row of the current owning
-   document instead.
+   definitions belong to that Spec package, not Stage 01. A durable document
+   points to the current durable owner of the obligation (the requirement,
+   architecture or operations document), never to an owning Spec or an
+   Archived Lineage table as its canon.
 4. Report covered, partial, missing, or not-applicable relationships with
    evidence. Do not auto-create an ADR or implementation document.
 5. When authorized, update forward links to the current owners through the selected

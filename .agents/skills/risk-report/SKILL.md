@@ -35,8 +35,10 @@ This skill takes no input beyond the user's request and the files its Steps name
 
 #### Constraints
 
-- Record risks in the response or under the active Plan's Constraints, as its
-  Risks and Mitigations H4; no
+- Record risks in the response or under the active Plan's Constraints, under its
+  Risks and Mitigations heading, resolved from the current Plan template
+  (see [Stage 99 templates](../../../docs/99.templates/README.md)) rather than a
+  fixed level; no
   separate risk register exists.
 - Keep the report specific to `hy-home.k8s`.
 - Prefer repository and approved inspection evidence over generic risk lists.

@@ -26,8 +26,7 @@ The `incident-responder` agent leads timeline reconstruction → root cause anal
 #### Inputs
 
 Under the execution mode stated above, a read-only role returns the analysis in
-its response and writes nothing. Creating a scratch file under
-`_workspace/repo-support/analysis/` is a write like any other and needs
+its response and writes nothing. Creating a scratch file is a write like any other and needs
 authorization. A durable record takes its path, template, and required sections
 from the Stage 99 registry entry for the profile being written.
 
@@ -39,8 +38,10 @@ from the Stage 99 registry entry for the profile being written.
 
 #### Workspace Boundary
 
-`_workspace/repo-support/analysis/` is scratch-only for intermediate analysis
-(see `_workspace/README.md`). A durable fact record belongs to the
+Intermediate analysis is scratch; the
+[QA admission and retirement](../../../docs/00.workspace/04.quality/quality.md#qa-admission-and-retirement)
+rule sorts temporary from persistent material and moves a needed conclusion into
+its current owner. A durable fact record belongs to the
 `operation/incident` profile and its analysis to `operation/postmortem`. The
 Stage 99 registry (`docs/99.templates/registry.json`) owns the directory
 grammar, filename, template, and required sections for both; resolve the
@@ -107,9 +108,9 @@ impact fields; state estimates with their confidence.
 
 Group actions by horizon (immediate under 24 h, short-term under 2 weeks,
 long-term under 3 months). Each action item is SMART: owner, due date and
-success criterion. The postmortem template carries them under Corrective
-Actions (Actions and Verification); the closing approver goes in Evidence >
-Review Decision.
+success criterion. The postmortem template carries them under Actions >
+Prevention; owners and checks go under Actions > Owners and Checks, and the
+closing approver goes in Review Decision.
 
 ##### Phase 6: Final Postmortem Report
 

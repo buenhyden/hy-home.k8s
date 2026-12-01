@@ -79,8 +79,9 @@ governance beside an existing owner.
 ##### Disposition
 
 For each gap, separate what the audit may settle from what it must route.
-Remove a duplicate owner only when both tests pass: no consumer remains, and
-Git-backed recovery covers the removal. Execute approved gaps only, change
+Remove a duplicate owner only when both tests pass: every current obligation
+is promoted to its owner, and no actual consumer remains. Git-backed recovery
+is not a precondition for permanent deletion. Execute approved gaps only, change
 behavior in the owning Spec, and record priority, dependencies, file ownership,
 rollback, and deferred external work in the owning Plan/Task under its existing
 package IDs.

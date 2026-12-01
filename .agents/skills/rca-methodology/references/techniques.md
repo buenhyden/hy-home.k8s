@@ -95,12 +95,20 @@ Bad Config    Probe Failure
 **Probability Estimation:**
 
 ```
-OR gate:  P(A OR B)  = 1 - (1-P(A)) × (1-P(B))
-AND gate: P(A AND B) = P(A) × P(B)
+General:  P(A AND B) = P(A) × P(B|A)
+          P(A OR B)  = P(A) + P(B) - P(A AND B)
+Only when A and B are independent (P(B|A) = P(B)):
+          P(A AND B) = P(A) × P(B)
+          P(A OR B)  = 1 - (1-P(A)) × (1-P(B))
 
-Example: P(bad config)=0.2, P(probe failure)=0.3
+Example, assuming independence: P(bad config)=0.2, P(probe failure)=0.3
   P(crash loop) = 0.2 × 0.3 = 0.06 (6%)
 ```
+
+Causes that share a trigger (one bad rollout that also breaks the probe) are
+not independent; multiplying their estimates understates the joint
+probability. State the independence assumption, or estimate `P(B|A)`, and
+use no number that the evidence does not support.
 
 ## 4. Change Analysis
 

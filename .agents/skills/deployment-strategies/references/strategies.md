@@ -14,7 +14,7 @@ reviewable change.
 | **Canary**     | None     | Very Low | Slight     | Instant        | High-traffic / high-risk releases      |
 | **Recreate**   | Yes      | High     | None       | Slow           | Dev/staging only                       |
 | **A/B Test**   | None     | Low      | Slight     | Instant        | Feature experiments                    |
-| **Shadow**     | None     | None     | 2×         | N/A            | Performance / compatibility validation |
+| **Shadow**     | None     | Conditional (see section 5) | 2×         | N/A            | Performance / compatibility validation |
 
 ---
 
@@ -158,8 +158,13 @@ signal from a small share of traffic:
 
 ## 5. Shadow (Traffic Mirroring)
 
-- Production requests are mirrored to the new version; responses are discarded.
-- Zero user impact — used solely for performance, error rate, and compatibility validation.
+- Production requests are mirrored to the new version as fire-and-forget; the
+  mirrored responses are discarded (Istio behavior), so callers do not see them.
+- The shadow service still executes each mirrored request. Risk depends on
+  writes, side effects, external calls, data and resource isolation, and the
+  sampling percentage; it is not "None" or "zero user impact" by default.
+- Use it for performance, error rate, and compatibility validation in an
+  isolated target. Source: [Istio traffic mirroring](https://istio.io/latest/docs/tasks/traffic-management/mirroring/).
 - Kubernetes: Istio `VirtualService` mirror + mirrorPercentage.
 
 ---
