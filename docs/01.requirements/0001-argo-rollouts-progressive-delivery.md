@@ -42,7 +42,6 @@ With only ArgoCD's default `Deployment`-based delivery, a defective release reac
 
 This package is backfilled against the current contract; the operator approved it on 2026-11-05 as current requirement authority.
 The repository already declares the Rollouts controller and Dashboard, the AppProject scope, and one reference workload (`apps/adminer`) that uses a canary `Rollout` with a metric-based safety check; the operations runbook exists.
-SPEC-0004 completed the trace chain on 2026-05-18, and its package later left the tree under SPEC-0140 (see Archived Lineage).
 This document owns product intent and acceptance criteria; the linked downstream documents own the implementable contracts.
 
 ##### Stakeholders
@@ -118,7 +117,7 @@ This package declares no quality requirement member; every member above is a fun
 ##### Verification Links
 
 - **AD**: [`../02.architecture/01.descriptions/0004-argo-rollouts-progressive-delivery.md`](../02.architecture/01.descriptions/0004-argo-rollouts-progressive-delivery.md)
-- **Spec**: N/A — SPEC-0004 left the tree; Git history recovers it ([REQ-0001 Archived Lineage](./0001-argo-rollouts-progressive-delivery.md#archived-lineage))
+- **Spec**: N/A — no active Spec package ([REQ-0001 Archived Lineage](./0001-argo-rollouts-progressive-delivery.md#archived-lineage))
 - **ADR**: [`../02.architecture/02.decisions/0011-argo-rollouts-progressive-delivery.md`](../02.architecture/02.decisions/0011-argo-rollouts-progressive-delivery.md)
 - **ADR**: [`../02.architecture/02.decisions/0002-argocd-helm-and-gitops-model.md`](../02.architecture/02.decisions/0002-argocd-helm-and-gitops-model.md)
 
@@ -149,8 +148,6 @@ No separate verification method is stated: each requirement is verified by the e
 | N/A — Acceptance criterion 04 remains acceptance-only | The local gate records its Rollouts static result. The hosted acceptance requires the affected Rollouts check and its observed verdict for the pull request revision. |
 
 ##### Archived Lineage
-
-These documents were deleted from `docs/98.archive/` under SPEC-0140 and are recovered with `git show 69445fca:<path>`. Paths below are the archive paths at that commit; a completed Spec path is its package directory (`spec.md`, `plan.md`, `tasks/`).
 
 | Source | Kind | Summary | Original path |
 | --- | --- | --- | --- |

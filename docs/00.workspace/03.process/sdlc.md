@@ -229,7 +229,7 @@ nor a draft document supplies those missing results.
 The layers classify responsibility; they are not seven directories. On
 2026-11-18 the operator adopted `docs/00.workspace/` as the physical owner of
 W, and on 2026-11-19 the path cutover moved the W rows there together with the
-category renumbering of `docs/` (SPEC-0224). P03 retains that physical separation
+category renumbering of `docs/`. P03 retains that physical separation
 and gives common terms their own owner; the current architecture decision is
 listed in the [workspace decision index](../02.architecture/02.decisions/README.md).
 

@@ -13,24 +13,23 @@ retained_form: "adr-accepted-retained-form"
 
 ## Overview
 
-The operator decided on 2026-11-13 (W03-D37 to W03-D40) that the repository
+The operator decided on 2026-11-13 that the repository
 keeps one machine ledger for work residue: open handoffs, conflicts, adoption
 items and survey items. This scoped amendment narrows the no-ledger clauses of
 [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md),
 [ADR-0036](./0036-common-knowledge-and-prompt-surfaces.md),
 [ADR-0047](./0047-agent-contract-and-resource-ownership.md) and
 [ADR-0048](./0048-local-qa-and-semver-release-ownership.md) from "no ledger" to
-"no competing progress ledger of execution state". It narrows by dated
-clarification only, replaces no paragraph, and the four ADRs stay accepted for
-every other clause with their bodies as decision history. This record is
+"no competing progress ledger of execution state". The four
+ADRs state this narrowing in their own text and stay accepted for every other
+clause. This record is
 `accepted`; it changes no validator, registry, schema or ledger file.
 
-The current user accepted this decision on 2026-11-13. The acceptance is
-recorded in the SPEC-0185 Task. It accepts no SPEC-0185 criterion by itself.
+The current user accepted this decision on 2026-11-13. The acceptance is recorded in the owning Task. It accepts no criterion by itself.
 
 ## Context
 
-The v14.7 execution package asks for one machine ledger from which unfinished,
+The current requirements ask for one machine ledger from which unfinished,
 adoption and survey state is derived, and forbids a competing progress ledger.
 The accepted clauses read more broadly than that rule:
 
@@ -78,8 +77,7 @@ with this text.
    ledger entry is authoritative, and the Task Handoff rows point to it once
    the ledger exists.
 3. **Retirement.** A terminal entry is pruned no later than the owning
-   package's exit commit; its closure reference is valid only until then, and
-   Git history recovers it afterwards.
+   package's exit; its closure reference is valid only until then.
 4. **Location and name.** The ledger is the "work residue ledger"; the word
    "progress" is not used for it. It is not under `memory/`, no file is named
    `progress.*`, and a registered document route is required when the file lies
@@ -96,7 +94,7 @@ with this text.
 ## Explicit Non-goals
 
 - Building the ledger, its schema, the derivation script, the validator, the
-  seed or tests; package 2 of W03-H30 owns them.
+  seed or tests; a separate work item owns them.
 - Restoring the removed progress ledger, a `memory/` structure or any owner of
   execution state, status, evidence or acceptance other than the Task.
 - A ledger entry for hold, disposition or retention (REQ-0003-FR-0020) or for a
@@ -115,14 +113,14 @@ with this text.
 ## Alternatives
 
 - **Keep "no ledger" and carry residue in Task rows only**: rejected; the
-  v14.7 package asks for one machine ledger and Task rows cannot detect residue
+  requirements ask for one machine ledger and Task rows cannot detect residue
   that exists only in Markdown or only in JSON.
 - **A ledger that also holds Task status and evidence**: rejected; it competes
   with the Task for execution state.
 - **A committed generated view**: rejected; a copy drifts, so views are derived
   on demand.
-- **Superseding each of the four ADRs**: rejected by the same reasoning as in
-  ADR-0055; their other clauses stay current.
+- **Superseding each of the four ADRs**: rejected because their other clauses
+  stay current.
 
 ## Traceability
 
@@ -133,13 +131,13 @@ record.
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md)
   FR-0019 and FR-0022.
 - **Architecture**: [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md).
-- **Specification**: N/A — SPEC-0185 left the tree; Git history recovers it. Its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
+- **Specification**: N/A — no current Spec package; its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
 
 ### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md) | Narrows the execution-instance and roster clauses by clarification; every other clause stays | N/A — SPEC-0185 left the tree; Git history recovers it |
-| [ADR-0036](./0036-common-knowledge-and-prompt-surfaces.md) | Narrows the retired-memory-structure paragraph by clarification; every other clause stays | N/A — SPEC-0185 left the tree; Git history recovers it |
-| [ADR-0047](./0047-agent-contract-and-resource-ownership.md) | Narrows Decision 4's second-state-ledger clause and the central-ledger Non-goal by clarification; every other clause stays | N/A — SPEC-0185 left the tree; Git history recovers it |
-| [ADR-0048](./0048-local-qa-and-semver-release-ownership.md) | Narrows the permanent-progress-ledger Non-goal by clarification; every other clause stays | N/A — SPEC-0185 left the tree; Git history recovers it |
+| [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md) | Narrows the execution-instance and roster clauses by clarification; every other clause stays | N/A — no current Spec package |
+| [ADR-0036](./0036-common-knowledge-and-prompt-surfaces.md) | Narrows the retired-memory-structure paragraph by clarification; every other clause stays | N/A — no current Spec package |
+| [ADR-0047](./0047-agent-contract-and-resource-ownership.md) | Narrows Decision 4's second-state-ledger clause and the central-ledger Non-goal by clarification; every other clause stays | N/A — no current Spec package |
+| [ADR-0048](./0048-local-qa-and-semver-release-ownership.md) | Narrows the permanent-progress-ledger Non-goal by clarification; every other clause stays | N/A — no current Spec package |

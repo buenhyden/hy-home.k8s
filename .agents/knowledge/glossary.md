@@ -96,6 +96,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 | TERM-PROVIDER | Provider | 제공자 | The adapter contract for one agent runtime. | A neutral role | [Agent execution policy](../governance/agent-execution.md) | 1.0.0 |
 | TERM-ROLE | Role | 역할 | A neutral responsibility together with its allowed scope. | An agent instance | [Role registry](../roles/README.md) | 1.0.0 |
 | TERM-AGENT | Agent | 에이전트 | A running instance that acts in some role. | The role definition | [Role registry](../roles/README.md) | 1.0.0 |
+| TERM-NATIVE-SUBAGENT | Native Subagent | 네이티브 하위 에이전트 | A delegated worker started through the current session's own provider mechanism (Claude's Agent tool or Codex's native subagents) under a selected role. | A role definition; an external process | [Delegated Development](../workflows/delegated-development.md) | 0.1.0 |
 | TERM-SKILL | Skill | 스킬 | A reusable, invocable procedure. | A native registration | [Agent execution policy](../governance/agent-execution.md) | 1.0.0 |
 | TERM-HOOK | Hook | 훅 | A callback the runtime or Git fires on an event. | A quality gate | [Quality policy](../../docs/00.workspace/04.quality/quality.md) | 1.0.0 |
 | TERM-GATE | Gate | 게이트 | A quality decision that blocks progress when it fails. | The script that implements it | [Quality policy](../../docs/00.workspace/04.quality/quality.md) | 1.0.0 |

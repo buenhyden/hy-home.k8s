@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# request-intake.sh — Codex UserPromptSubmit adapter for the request brief (SPEC-0231).
+# request-intake.sh — Codex UserPromptSubmit adapter for the request brief.
 # It forwards the payload to scripts/request_brief.py, which keeps a digest of
 # the prompt, never its text, and returns the model instruction to show and
 # record a brief before the first change. The program is resolved from this

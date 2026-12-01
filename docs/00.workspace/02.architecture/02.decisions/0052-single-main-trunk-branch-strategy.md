@@ -110,4 +110,4 @@ and the revision policy
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| N/A — first branch-strategy decision; ADR-0029 and ADR-0048 constrain it as stated in Context | Supersedes no decision | N/A — SPEC-0127 left the tree; Git history recovers it |
+| N/A — first branch-strategy decision; ADR-0029 and ADR-0048 constrain it as stated in Context | Supersedes no decision | N/A — no current Spec package |

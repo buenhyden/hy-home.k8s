@@ -26,7 +26,7 @@ amended ADR-0053 and ADR-0055.
 
 The current user accepted this decision on 2026-11-11, after an independent
 code review of the implementing change passed. The acceptance is recorded in
-the SPEC-0159 Task. It authorizes no package disposition by itself.
+the owning Task. It authorizes no package disposition by itself.
 
 ## Context
 
@@ -37,7 +37,7 @@ Lineage records each file's recovery proof; then the package is deleted. Its
 Consequences say a bypass is not rejected automatically and that enforcement
 needs a separately designed follow-up.
 
-The W02 intake of the external v14.2 execution package (evidence only) found
+A review of the lifecycle comparison found
 that the lifecycle comparison reports nothing for deleted paths. An unfinished
 package, part of a package, a package without an Archived Lineage entry, and
 edits to a finished package's Spec or Plan all pass every check. A presence
@@ -95,11 +95,11 @@ forbids.
 
 - **Requirements:** [REQ-0003-FR-0015, REQ-0003-FR-0020 and REQ-0003-FR-0028](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md).
-- **Change:** N/A — SPEC-0159 left the tree; Git history recovers it. Its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
+- **Change:** N/A — no current Spec package; its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
 - **Policy:** [document lifecycle](../../03.process/document-lifecycle.md).
 
 ### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0056](./0056-manual-document-disposition-review.md) | Narrows only Decision 6's "validators do not enforce them" for the Stage 03 package exit shape; every other clause stays | N/A — SPEC-0159 left the tree; Git history recovers it |
+| [ADR-0056](./0056-manual-document-disposition-review.md) | Narrows only Decision 6's "validators do not enforce them" for the Stage 03 package exit shape; every other clause stays | N/A — no current Spec package |

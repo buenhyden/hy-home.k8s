@@ -64,7 +64,7 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 | ROLLOUT-R004 | skipAnalysis: true를 쓸 때 | **Required**: Analysis 결과 무시(`skipAnalysis: true`)는 플랫폼 오너 승인 필요 | Semantic review | none |
 | ROLLOUT-R005 | Always | **Required**: CRD 설치: `installCRDs: true` 유지 | RUN-0004 | none |
 | ROLLOUT-R006 | Always | **Required**: Rollouts Dashboard는 `rollouts.hy-k8s.home.arpa` + Traefik(`nginx` IngressClass) + TLS(`rollouts-dashboard-tls`) 유지 | RUN-0004 | none |
-| ROLLOUT-R007 | Always | **Required**: 완료·중단 알림은 Rollouts 컨트롤러의 notification engine이 보낸다([ADR-0054](../../02.architecture/02.decisions/0054-platform-decision-current-state-amendment.md) 조항 2). `platform-rollouts-app.yaml` chart values가 `service.slack`, `trigger.on-rollout-completed`/`on-rollout-aborted`, 대응 template과 `slack:hy-home-alerts` 구독을 소유하며, 이 알림에 ArgoCD Notifications 컨트롤러를 쓰지 않는다 | RUN-0004 | none |
+| ROLLOUT-R007 | Always | **Required**: 완료·중단 알림은 Rollouts 컨트롤러의 notification engine이 보낸다([ADR-0012](../../02.architecture/02.decisions/0012-argo-notifications-slack.md)). `platform-rollouts-app.yaml` chart values가 `service.slack`, `trigger.on-rollout-completed`/`on-rollout-aborted`, 대응 template과 `slack:hy-home-alerts` 구독을 소유하며, 이 알림에 ArgoCD Notifications 컨트롤러를 쓰지 않는다 | RUN-0004 | none |
 | ROLLOUT-R008 | 승인/증적 절차를 따를 때 | **Allowed**: 수동 Rollout promotion은 [Rollouts/Notifications/Headlamp 런북](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md)의 승인/증적 절차로 실행 | RUN-0004 | none |
 | ROLLOUT-R009 | Always | **Allowed**: canary/blue-green 전략 선택 | Semantic review | none |
 | ROLLOUT-R010 | Always | **Allowed**: Prometheus AnalysisTemplate 정의 (`https://prometheus.hy.home.arpa`, `apps/prometheus-api-auth`의 Basic Auth header, controller의 `hy-home-root-ca` 신뢰; ADR-0046) | Semantic review | none |
@@ -200,7 +200,6 @@ Rollout과 AnalysisTemplate 참조의 정적 검사는 REQ-0004 workload onboard
 - **ADR-0014**: [`../../02.architecture/decisions/0014-current-local-gitops-platform-contract.md`](../../02.architecture/02.decisions/0014-current-local-gitops-platform-contract.md)
 - **ADR-0011**: [`../../02.architecture/decisions/0011-argo-rollouts-progressive-delivery.md`](../../02.architecture/02.decisions/0011-argo-rollouts-progressive-delivery.md)
 - **ADR-0012**: [`../../02.architecture/decisions/0012-argo-notifications-slack.md`](../../02.architecture/02.decisions/0012-argo-notifications-slack.md)
-- **ADR-0054**: [`../../02.architecture/decisions/0054-platform-decision-current-state-amendment.md`](../../02.architecture/02.decisions/0054-platform-decision-current-state-amendment.md)
 
 ###### Responsibilities
 
@@ -212,14 +211,10 @@ Rollout과 AnalysisTemplate 참조의 정적 검사는 REQ-0004 workload onboard
 
 ##### Lifecycle Traceability
 
-- **Rollouts Spec**: SPEC-0004 (left the tree; Git history recovers it)
-- **Notifications Spec**: SPEC-0005 (left the tree; Git history recovers it)
-- **Rollouts notification delivery**: SPEC-0141 (left the tree; Git history recovers it)
-
 | Promoted owner | Control owner | Enforcement surface |
 | --- | --- | --- |
-| N/A — SPEC-0004 left the tree and is recovered from Git history, so no eligible upstream document is available to link as the promoting owner | Platform Owner for promotion approval, analysis exceptions, CRDs, dashboard, and rollback evidence | Argo Rollouts chart values, Rollout resources, AnalysisTemplate review, dashboard ingress/TLS, and runbook evidence |
-| N/A — SPEC-0005 left the tree and is recovered from Git history, so no eligible upstream document is available to link as the promoting owner | Platform Owner for subscription policy; secret owner for the Slack credential path | OpenBao-to-ESO secret contract, ArgoCD notifications ConfigMap and annotations, Rollouts controller notification values, controller logs, and plaintext-secret gates |
+| N/A — no eligible upstream document is available to link as the promoting owner | Platform Owner for promotion approval, analysis exceptions, CRDs, dashboard, and rollback evidence | Argo Rollouts chart values, Rollout resources, AnalysisTemplate review, dashboard ingress/TLS, and runbook evidence |
+| N/A — no eligible upstream document is available to link as the promoting owner | Platform Owner for subscription policy; secret owner for the Slack credential path | OpenBao-to-ESO secret contract, ArgoCD notifications ConfigMap and annotations, Rollouts controller notification values, controller logs, and plaintext-secret gates |
 
 ## 적용과 확인
 

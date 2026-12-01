@@ -213,7 +213,7 @@ git diff --check
 
 | Promoted owner | Trigger or control | Evidence or recovery owner |
 | --- | --- | --- |
-| N/A — SPEC-0054 (left the tree; Git history recovers it). It applied `docs/00.workspace/03.process/document-authoring.md` and selects a bounded Stage 90 reference or the canonical common-governance or Stage 01/02/03/05 owner. | A reference is added, refreshed, rerouted, or retired. | Reviewed diff and validator output; Git history recovers retired bodies. |
+| N/A — no promoted owner. The runbook applies `docs/00.workspace/03.process/document-authoring.md` and selects a bounded Stage 90 reference or the canonical common-governance or Stage 01/02/03/05 owner. | A reference is added, refreshed, rerouted, or retired. | Reviewed diff and validator output; Git history recovers retired bodies. |
 
 #### Escalation
 
@@ -228,7 +228,7 @@ git diff --check
 
 - 잘못된 분류는 redirect를 만들지 않고, 동일 변경을 revert하거나 canonical
   owner에 새 수정으로 바로잡는다.
-- 종료된 본문은 Task에 기록한 정확한 `git show <commit>:<path>`로 복구하며,
+- 종료된 본문은 Git에서 정확한 경로와 commit을 확인해 복구하며,
   현재 Stage에 되살리기 전 고유 목적과 consumer를 다시 검토한다.
 
 ##### Recovery Procedures

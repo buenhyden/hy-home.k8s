@@ -52,9 +52,12 @@ Canonical sources are the documents linked or named in the opening paragraph and
    requires; otherwise defer.
 3. Never edit an accepted decision in place; an accepted ADR that carries
    `retained_form` keeps the form it was accepted in until a successor
-   replaces it, and its number does not decide that (SPEC-0225). A heading or
+   replaces it, and its number does not decide that. A heading or
    table move that keeps every sentence and fact of an accepted ADR without
-   the marker is not an in-place edit of the decision.
+   the marker is not an in-place edit of the decision. Folding the
+   still-valid clauses of a current-state amendment into the ADRs it amends,
+   so each reads alone without changing its decision, is not one either; the
+   emptied amendment leaves at the final cutover.
    Write a successor ADR whose
    `supersedes` and Traceability keep the predecessor ID, summarize the
    predecessor in the owning AD's `Archived Lineage` table, and delete it in

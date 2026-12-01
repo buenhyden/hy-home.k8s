@@ -16,7 +16,7 @@ supersedes: "ADR-0040"
 ## Overview
 
 `docs/98.archive/` stops being a validated stage. No validator reads it, no
-migration is recorded or proved, and Git history alone recovers a document
+migration is recorded or proved, and Git alone recovers a document
 that left its stage. The directory keeps its README and disposition structure.
 
 ## Context
@@ -41,11 +41,12 @@ README and structure.
 - `docs/98.archive/**` is outside the document inventory. No profile, form,
   lifecycle, link, catalog, retention, citation, assessment, envelope or
   migration rule applies to it.
-- A change under it reruns only secret scanning. Its files are excluded from
-  formatters and Markdown lint, and a link into it is not checked.
+- A change under it reruns only secret scanning. Its files other than
+  `docs/98.archive/README.md` are excluded from formatters and Markdown lint;
+  the README stays formatted and linted as the stage index. A link into it is
+  not checked.
 - A document that is no longer current leaves its stage by deletion or by a
-  move into the archive. Neither needs a record; `git show <commit>:<path>`
-  recovers it.
+  move into the archive. Neither needs a record; Git recovers it.
 - A move between active stages keeps no migration record. Exact-blob renames
   stay denied by the lifecycle gate as before.
 - The archive keeps its README and disposition directories. Its earlier
@@ -62,7 +63,7 @@ README and structure.
 
 - QA no longer selects archive gates, and validators no longer carry frozen
   generation exemptions.
-- Nothing proves where an archived document came from; Git history is the
+- Nothing proves where an archived document came from; Git is the
   only record. A wrong deletion is recovered from Git, not from a catalog.
 - A current document links the current owner, not an archived file. An
   existing link into the archive stays unchecked, so a completed record that
@@ -80,12 +81,8 @@ README and structure.
 Requirement: REQ-0003-FR-0020 in
 [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 
-**Current-state clarification (2026-11-05).** `docs/98.archive/README.md` is
-still formatted and linted as the stage index; the operator-approved
-[ADR-0055](./0055-governance-decision-current-state-amendment.md) (clause 7) narrows the Decision's lint exclusion to the other files.
-
 ### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| ADR-0040 | Supersedes ADR-0040, removed from the decision log and summarized in AD-0006 Archived Lineage; no retention unit, catalog or citation table carries forward | N/A — SPEC-0140 left the tree; Git history recovers it |
+| ADR-0040 | Supersedes ADR-0040, removed from the decision log and summarized in AD-0006 Archived Lineage; no retention unit, catalog or citation table carries forward | N/A — no current Spec package |

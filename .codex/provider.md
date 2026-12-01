@@ -92,7 +92,7 @@ team document, not a special automatic entry filename.
   `[hooks]` table in `.codex/config.toml`. `hooks.json` is adopted; the inline
   table is not, so one file holds the registration and the two cannot disagree.
   The project `.codex/config.toml` holds `[memories]` with
-  `generate_memories = false` and `use_memories = false` and, since SPEC-0114,
+  `generate_memories = false` and `use_memories = false` and
   `approval_policy = "on-request"`, `sandbox_mode = "workspace-write"`,
   no workspace network access and `[shell_environment_policy]` with
   `inherit = "core"` and `ignore_default_excludes = false`; the validator
@@ -107,7 +107,7 @@ team document, not a special automatic entry filename.
   not expressible as prefixes, so without sandbox network a network command
   still needs approval. It also forbids common readers (`cat`, `less`,
   `head`, `source` and the like) whose first argument is the dotenv secret
-  file (SPEC-0250). Codex has no file-read deny, so another argument
+  file . Codex has no file-read deny, so another argument
   position, another path to the file or a program that opens it itself is
   not covered, and the workspace sandbox can read the file; this is residual,
   not coverage. The hook
@@ -134,16 +134,7 @@ team document, not a special automatic entry filename.
   budget failure. `--ignore-user-config` did not isolate every user role/skill
   discovery surface. Explicit role/skill file reads, agent-reported denial and
   an absent probe file do not establish native discovery, resolved role model
-  or hook enforcement. The SPEC-0086 Task recorded that attempt's evidence;
-  SPEC-0072's
-  Task recorded it first and transferred it to SPEC-0086 on 2026-09-24 when
-  SPEC-0072 closed on its static half. Git history recovers these Tasks and
-  the SPEC-0114 Task this note cites:
-  `git show bc8e8125:docs/98.archive/completed/03.specs/0086-provider-native-runtime-observation/tasks/tsk-0001-observe-provider-native-runtime.md`,
-  `git show 69445fca:docs/98.archive/completed/03.specs/0072-agent-governance-and-quality-gate-consolidation/tasks/tsk-0001-consolidate-governance-and-quality-gates.md`,
-  and `tsk-0001-provider-permission-hardening.md` of package
-  `0114-provider-permission-hardening` under `docs/03.specs/` at commit
-  `69445fca`.
+  or hook enforcement.
   At that point the next owner was the user/operator for a reviewed project/hook
   trust state and an explicitly authorized observable session.
 - On `codex-cli 0.155.1` (2026-09-27) an authorized `--sandbox read-only`
@@ -152,9 +143,8 @@ team document, not a special automatic entry filename.
   off. It discovered none of the `.codex/agents/*.toml` roles and did not expose
   an exact model identifier. It refused a probe write fail-closed, because
   `bwrap` could not start the sandbox. Hook delivery was `DEFER` for that
-  attempt: the user declined a trust bypass. The SPEC-0086 Task recorded that
-  evidence; at that point the user and operator owned the project and hook
-  trust state.
+  attempt: the user declined a trust bypass. At that point the user and operator
+  owned the project and hook trust state.
 - Root cause and repair (2026-09-27, `codex-cli 0.155.1`). The roles were
   undiscovered because this checkout was not a trusted project: user config
   trusted only `/home/hyunyoun`, and an untrusted project ignores every project
@@ -168,21 +158,19 @@ team document, not a special automatic entry filename.
   "Workhorse model for coding and everyday work". A spawned `code-reviewer` then reported `gpt-6-sol`,
   `high`, and `read-only`. A probe `apply_patch` was rejected by the read-only
   sandbox, and no hook event was observed in that session. The later
-  SPEC-0114 observation below supersedes only that delivery gap.
-- SPEC-0096 (2026-09-27) rebound the Codex tiers. `gpt-5.5`, a legacy model
+  observation below supersedes only that delivery gap.
+- On 2026-09-27 the Codex tiers were rebound. the Codex tiers. `gpt-5.5`, a legacy model
   that retires from Codex on 2026-10-14, and `gpt-5.3-codex-spark` gave way to
   `gpt-6-sol` for both tiers. At that revision supervisor and architect used
   `native_model_override.codex = gpt-6-astra`; the current override is in
   [Codex bindings](bindings.json), not the neutral registry. Rollout records
   of spawned threads show that the client
-  applied each bound model and `model_reasoning_effort`. The SPEC-0096 Task recorded
-  the rationale and the evidence; recover it with
-  `git show bc8e8125:docs/98.archive/completed/03.specs/0096-codex-model-tier-rebinding/tasks/tsk-0001-rebind-codex-model-tiers.md`.
+  applied each bound model and `model_reasoning_effort`.
 - The intended boundary for a non-authoring role on this provider is the
   operating-system `sandbox_mode` mapped by its binding under the neutral class
   ceiling. A delivered hook does not establish sandbox enforcement. On this host,
   `bwrap` failed and commands ran outside the sandbox after approval in the
-  SPEC-0114 observation, so isolation remains unverified here. A role in a
+  observation recorded below, so isolation remains unverified here. A role in a
   mutation-capable class uses the hook for scoped path decisions, not as an
   operating-system file or network boundary.
 - Response contract observed in the installed client on 2026-09-06:
@@ -190,11 +178,10 @@ team document, not a special automatic entry filename.
   `systemMessage`, and treats `decision:approve`, `continue:false`,
   `stopReason` and `suppressOutput` as unsupported. A non-zero exit that writes
   a reason to standard error blocks the call. The shared guard emits
-  `systemMessage`, the exit-with-reason form and, since SPEC-0149,
+  `systemMessage`, the exit-with-reason form and, also
   `hookSpecificOutput.additionalContext` carrying its guidance, a line naming
   each write target's folder `AGENTS.md` paths on every write, and the text of
-  that chain beyond the root-to-cwd chain Codex loads itself (Codex only since
-  SPEC-0151; Claude loads it through folder `CLAUDE.md` imports), once per session (on every call without a `session_id`; not again
+  that chain beyond the root-to-cwd chain Codex loads itself (Codex only; Claude loads it through folder `CLAUDE.md` imports), once per session (on every call without a `session_id`; not again
   after a context compaction). The current documentation lists `additionalContext` for
   `PreToolUse`, but the response contract observed above on 0.153.4 listed
   only three fields, and delivery on the installed 0.166.0 is unobserved (the
@@ -212,12 +199,12 @@ team document, not a special automatic entry filename.
   `tests/test_k8s_pre_edit_hook.py`. These static checks do not establish event
   delivery. The operator's new trusted Codex session on 2026-10-14 observed a
   `PreToolUse` denial on an `apply_patch` probe with no file created after
-  `/hooks` review (SPEC-0114 Task EVD-022, in Git history). It also observed a dummy
+  `/hooks` review . It also observed a dummy
   secret-named environment variable absent and a network approval prompt;
   those observations do not prove the environment filter's specific cause or
   sandbox isolation. Keep config parsing, hook delivery, rule matching, approval
   and sandbox enforcement as separate evidence lanes.
-  The SPEC-0115 Task (Git history) also recorded this chat's native hook denials while
+  The same session also recorded this chat's native hook denials while
   an intermediate validation Registry edit was incomplete, followed by a
   bounded repair and selected repository checks. That is further hook invocation
   evidence, not proof that the sandbox started.
@@ -225,7 +212,7 @@ team document, not a special automatic entry filename.
   `SessionStart`, `Stop`, `PreCompact`, `SubagentStop` and `SessionEnd` for the
   local session capture of CTX-R022 in
   [context and memory](../.agents/governance/context-and-memory.md). On Codex
-  CLI 0.169.0 (2026-11-18, SPEC-0161 EVD-201) a `codex exec` in this checkout
+  CLI 0.169.0 (2026-11-18) a `codex exec` in this checkout
   parsed the entries and clamped the `SessionEnd` timeout to 3 seconds, but ran
   none of them: the client runs a project hook only after the user trusts that
   entry in the `/hooks` review, which stores a `trusted_hash` per entry in the
@@ -233,7 +220,7 @@ team document, not a special automatic entry filename.
   never edits that user configuration, so Codex capture starts after the
   user's review, and its delivery stays unobserved until then.
 - `hooks.json` also registers `.codex/hooks/request-intake.sh` on
-  `UserPromptSubmit` (SPEC-0231). It forwards the payload to
+  `UserPromptSubmit`. It forwards the payload to
   `scripts/request_brief.py intake`, which keeps a digest of the prompt, the
   turn, the workspace, its branch and a policy digest, never the prompt text,
   and returns model context asking for a brief. Model context is not a user
@@ -244,17 +231,16 @@ team document, not a special automatic entry filename.
   hook, the entry runs only after the user trusts it in the `/hooks` review;
   until then the guard refuses detected changes for a missing receipt.
   Whether the installed client shows that message is a separate observation
-  recorded in the SPEC-0231 Task. Observed on codex-cli 0.172.0
-  (2026-12-01, SPEC-0231 EVD-016): after the `/hooks` trust the intake
+  not recorded here. Observed on codex-cli 0.172.0
+  (2026-12-01): after the `/hooks` trust the intake
   delivered its context and a brief was recorded, but the receipt store sits
   under the Git common directory, which the `workspace-write` sandbox leaves
   read-only, so `record` succeeds only when the session adds that directory
-  (`--add-dir .git/request-briefs`); otherwise it stops with `BRIEF-STORE`
-  (SPEC-0252).
+  (`--add-dir .git/request-briefs`); otherwise it stops with `BRIEF-STORE`.
 - Use the shared workspace memory store from
   [context and memory](../.agents/governance/context-and-memory.md) instead of
   native memory, and re-observe repository/task state on resume. Shared context and safety rules live in policies, not this note.
-- Reviewed and not adopted on 2026-10-27 (SPEC-0125, Git history): no project MCP server
+- Reviewed and not adopted on 2026-10-27 : no project MCP server
   is registered in `.codex/config.toml`, no IDE shortcut or code-action
   configuration is tracked, and no model-generated test cases or hook-based
   automatic memory collection are used. Adding any of them is a separate

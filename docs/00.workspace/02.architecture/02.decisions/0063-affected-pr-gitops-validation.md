@@ -63,16 +63,15 @@ read-only, no-secret job; style configuration and the Python dependency lock
 remain reviewed-base inputs. This is the new requested implementation scope,
 not retrospective acceptance or a new claim about the runs below. Current
 selection and evidence rules are owned by QUAL-R006 in the
-[quality policy](../../04.quality/quality.md#requirements); the SPEC-0223 Task
-records P01 implementation, review, hosted results and pending acceptance.
-
+[quality policy](../../04.quality/quality.md#requirements); the owning Task
+records implementation, review and hosted results.
 
 The operator accepted this decision on 2026-11-18, on the basis of the
 implemented workflow and the observed aggregate runs. The workflow is
-implemented in `.github/workflows/ci.yml` on `main` (EVD-166) with read-only
-repository permission and without persistent checkout credentials. The hosted
-aggregate was observed on PR runs with the CI lock and GitOps leaves skipped
-for absent affected paths; EVD-166 records the run on `c2243ef9`. A hosted run
+implemented in `.github/workflows/ci.yml` on `main` with read-only repository
+permission and without persistent checkout credentials. The hosted aggregate
+was observed on PR runs with the CI lock and GitOps leaves skipped for absent
+affected paths. A hosted run
 in which the CI lock or GitOps leaf is selected and executes remains
 unobserved, and the first PR that changes `gitops/` or the CI lock owns that
 observation. The workflow definition itself remains editable by a PR.
@@ -87,13 +86,13 @@ and [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md).
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0048 hosted validation clause](./0048-local-qa-and-semver-release-ownership.md#one-local-validation-graph) | Amends only the hosted validation clause; every other clause stays | [SPEC-0161](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage) |
+| [ADR-0048 hosted validation clause](./0048-local-qa-and-semver-release-ownership.md#one-local-validation-graph) | Amends only the hosted validation clause; every other clause stays | N/A — no current Spec package |
 
 ## Consequences
 
 ### Impacts
 
-Implemented in `.github/workflows/ci.yml` (EVD-166) and accepted by the
+Implemented in `.github/workflows/ci.yml` and accepted by the
 operator on 2026-11-18. The changed GitOps scope gets an additional static
 identity result on the exact PR merge input. A metadata edit still verifies
 applicable candidate checks when same-input hosted evidence cannot be
@@ -101,9 +100,7 @@ authenticated.
 
 ### Follow-up
 
-The topology update reached `main` through PR #290 before any change to the
-CI dependency lock. The owning Spec package's Task records the hosted
-aggregate, and required-check read-back in EVD-166.
-The GitOps leaf was inapplicable on that candidate. A hosted run in which the
+The topology update reached `main` before any change to the CI dependency
+lock, and the GitOps leaf was inapplicable on that candidate. A hosted run in which the
 CI lock or GitOps leaf is selected and executes remains unobserved; the first
 PR that changes `gitops/` or the CI lock owns that observation.

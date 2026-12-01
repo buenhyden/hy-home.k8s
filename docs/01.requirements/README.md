@@ -155,7 +155,7 @@ Requirement Package의 안정 ID는 `REQ-####`이고 경로 번호와 반드시
 1. 현재 로컬 GitOps 플랫폼 기준은 [`0004-current-local-gitops-platform.md`](./0004-current-local-gitops-platform.md)와 `gitops/**`, `infrastructure/**`, `scripts/**` 정적 검증 증적이 소유한다.
 2. `approved` 문서는 현재 요구 권위다. downstream AD/ADR/Spec과 구현 증적을 함께 확인한다.
 3. 구현·운영 적용·완료 판정 전에 적용되는 승인된 근거나 별도로 검증한 범위별 승인을 확인한다. 초안은 해당 범위의 참고 입력으로 두고 문서 상태를 유지한다. 권한과 증거의 확인 기준은 [Document Lifecycle](../00.workspace/03.process/document-lifecycle.md#requirements)을 따른다.
-4. 과거 문서가 필요한 경우 Git history에서 복구한다(`git show <commit>:<path>`). 대체·완료된 문서는 현재 소유 문서의 Archived Lineage 표에 요약된다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)).
+4. 과거 문서는 현재 권위가 아니다. 대체·완료된 문서는 현재 소유 문서의 Archived Lineage 표에 요약된다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)).
 
 ## 적용과 확인
 

@@ -21,24 +21,21 @@ Decision 1 of accepted [ADR-0059](./0059-registry-common-form-model.md) that
 name the integer, as ADR-0059 amended ADR-0033. Both ADRs keep their bodies and
 every other clause stays.
 
-This record is written in the ADR form of its day (W03-D69). The current user
-accepted this decision on 2026-11-14. The acceptance is recorded in the
-SPEC-0207 Task. It accepts no SPEC-0207 criterion by itself.
+This record is written in the retained accepted-ADR form. The current user
+accepted this decision on 2026-11-14. The acceptance is recorded in the owning
+Task. It accepts no criterion by itself.
 
 ## Context
 
-The external v14.7 execution package separates the Registry serialization
-version from the profile content version, and says an integer value moves by an
-explicit mapping after its consumers are analysed (REQ:862, REQ:890). On
-2026-11-14 the user decided that the W03 requirement text governs a conflict
-with a current rule (W03-D65, fourth resolution). The change was decided as
-W03-D66 and its ADR bound as W03-D69.
+The current requirements separate the Registry serialization version from the
+profile content version, and say an integer value moves by an explicit mapping
+after its consumers are analysed. On 2026-11-14 the user decided that the
+requirement text governs a conflict with a current rule.
 
-The repository named a generation by its integer from generation 1 (2026-07-12)
-to generation 10 (2026-10-05); the values were never SemVer. ADR-0033 says the
-current Registry is `schema_version` 10, and ADR-0059 Decision 1 says the value
-stays 10 when optional keys are added. An integer cannot carry the MINOR and
-PATCH steps of the bump rule (REQ:877 to REQ:882). The strict loader and the
+The Registry named a generation by an integer from 1 to 10; the values were
+never SemVer. ADR-0059 Decision 1 says the
+integer value stayed unchanged when optional keys were added. An integer cannot carry the MINOR and
+PATCH steps of the bump rule. The strict loader and the
 profile schema reject an unknown key, so a new top-level key is a breaking
 change. Three readers pin the value by equality: the strict loader, the history
 reader of the lifecycle validator and the pre-edit write guard, which fails
@@ -88,8 +85,7 @@ governance view.
 7. **Decision makers and confirmation.** The user decided the representation,
    the mapping and the current value on 2026-11-14 and decides acceptance of
    this record. Compliance is confirmed by the registry, Markdown profile,
-   links and lifecycle validators, the SPEC-0207 regression tests and the
-   SPEC-0207 Task.
+   links and lifecycle validators, the regression tests and the owning Task.
 
 ## Explicit Non-goals
 
@@ -115,7 +111,7 @@ governance view.
 
 ## Alternatives
 
-- **The integer 11 (W03-D63)**: rejected; an integer cannot carry MINOR and
+- **The integer 11**: rejected; an integer cannot carry MINOR and
   PATCH steps, and the user decided the string form.
 - **Convert every value to `1.0.0`**: rejected; it erases the generation order
   that code and history rely on.
@@ -128,11 +124,11 @@ governance view.
 
 - **Requirements:** [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md), [REQ-0003-FR-0027](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md).
-- **Change:** N/A — SPEC-0207 left the tree; Git history recovers it. Its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
+- **Change:** N/A — no current Spec package; its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
 
 ### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0033](./0033-common-document-contract-v9.md) | Amends only the current-state sentence that names the integer; every other clause stays | N/A — SPEC-0207 left the tree; Git history recovers it |
-| [ADR-0059](./0059-registry-common-form-model.md) | Amends only Decision 1's integer sentence; every other clause stays | N/A — SPEC-0207 left the tree; Git history recovers it |
+| [ADR-0033](./0033-common-document-contract-v9.md) | Amends only the current-state sentence that names the integer; every other clause stays | N/A — no current Spec package |
+| [ADR-0059](./0059-registry-common-form-model.md) | Amends only Decision 1's integer sentence; every other clause stays | N/A — no current Spec package |

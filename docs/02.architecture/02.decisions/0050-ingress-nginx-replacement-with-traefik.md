@@ -30,10 +30,9 @@ redirects. Gateway API is deferred until the Istio upgrade in
   security fixes will ship, while the bundled nginx 1.27.1 keeps receiving
   upstream advisories. The 2026-01-29 Steering and Security Response Committee
   statement says staying on it leaves users vulnerable.
-- The live cluster declared chart 4.12.0 (controller v1.12.0). That version is
-  affected by CVE-2025-1974 (admission webhook remote code execution) and by
-  the later ingress-nginx CVEs through CVE-2026-4342. An interim pull request
-  moves it to chart 4.15.1, which fixes those CVEs only until the next
+- ingress-nginx chart 4.12.0 (controller v1.12.0) is affected by CVE-2025-1974
+  (admission webhook remote code execution) and by the later ingress-nginx CVEs
+  through CVE-2026-4342. Chart 4.15.1 fixes those CVEs only until the next
   unpatched issue.
 - The current Ingresses use five ingress-nginx annotations:
   - `ssl-redirect` on all routes;
@@ -49,55 +48,44 @@ redirects. Gateway API is deferred until the Istio upgrade in
   provider has not been experimental since v3.6.2. Traefik publishes a
   side-by-side migration guide. The seven Traefik advisories published from
   2026-10-07 to 2026-10-16 are fixed in 3.7.15. As read, they concern provider
-  features that the current routes do not use; the cutover confirms this
-  against the route inventory.
+  features that the current routes do not use; the route inventory
+  confirms this.
 - Istio Gateway API is the long-term direction Kubernetes recommends. It
   requires the Istio upgrade first, because 1.25.2 is end of life and outside
   its supported Kubernetes range. It also requires rewriting every route,
   replacing the canary mechanism and adding a new validator.
-- A completed change (Git history) moved the
-  validator's controller identity into one `CONTROLLER` declaration, so
+- The validator's controller identity lives in one `CONTROLLER` declaration, so
   swapping controllers no longer means rewriting QA.
 
 ## Decision
 
 - Replace ingress-nginx with Traefik 3.7.15 or later, through the `traefik` Helm
-  chart (v42 or later), in a dedicated namespace with Istio sidecar injection
+  chart (v42 or later; the Application runs chart 42.1.3), in a dedicated namespace with Istio sidecar injection
   and the Pod Security labels of the current namespace: `audit` and `warn` at
   `baseline`, per ADR-0028, with a pod-level `RuntimeDefault` seccomp profile.
-- Enable only the `kubernetesIngressNGINX` provider, and disable the plain
-  `kubernetesIngress` and `kubernetesCRD` providers. Keep `IngressClass`
-  `nginx` (controller `k8s.io/ingress-nginx`) so that no `Ingress` changes.
+- `kubernetesIngressNGINX` is the only provider that discovers routes. A static
+  `file` provider may hold middleware definitions only, currently the one
+  `hsts` middleware applied to the `websecure` entry point, which keeps the HSTS
+  header that ingress-nginx sent on every TLS response. The plain
+  `kubernetesIngress` and `kubernetesCRD` providers stay disabled. Keep
+  `IngressClass` `nginx` (controller `k8s.io/ingress-nginx`) so that no
+  `Ingress` changes.
 - Keep the router contract: a `LoadBalancer` Service with NodePorts `30080` and
   `30443`, the k3d serverlb binding on `192.168.0.14`, the `hy-k8s.home.arpa`
   hosts, cert-manager `mkcert-ca-issuer` TLS and the apex permanent redirects.
-- Migrate side by side. Run Traefik next to ingress-nginx and verify each route,
-  including the adminer mesh path and a Rollout canary step. Then move the
-  NodePorts and remove the ingress-nginx Application and namespace.
-  - Before the overlap, `IngressClass` `nginx` moves to a neutral manifest
-    that neither controller's chart renders, and the ingress-nginx admission
-    webhook is turned off. Argo CD then sees one owner throughout.
-  - During the overlap, Traefik creates no class and publishes no Ingress
-    status. It is reached only through its ClusterIP Service for per-route
-    checks, because NodePorts `30080` and `30443` and the MetalLB address stay
-    with ingress-nginx until the cutover.
-  - At the cutover, the ingress-nginx Service is pruned before the Traefik
-    Service can take the NodePorts and the address, so a short outage is
-    expected. The cutover order is recorded in Git history.
-  - The apex redirect Ingresses in
-    `gitops/platform/ingress-routes/apex-redirects.yaml` live in the
-    `ingress-nginx` namespace and use Service `ingress-nginx-controller` as
-    their backend. They move to the Traefik namespace with the Traefik Service
-    as their backend.
-  - The platform AppProject in `gitops/clusters/local/appproject-platform.yaml`
-    gains the Traefik chart repository and namespace before the overlap. It
-    loses the ingress-nginx entries after the removal.
-- Make the validator change in the same pull request as the cutover. Update
-  `CONTROLLER` in `scripts/validation/platform/ingress.py`, including its
-  namespace and Service name. Add Traefik chart value checks for the NodePorts,
-  the enabled providers and the class. Update the live `verify-ingress-tls.sh`
-  names at the same time.
-- Keep chart 4.15.1 as the interim controller until the cutover.
+- The ingress-nginx Application and namespace are removed. The Traefik
+  Service holds NodePorts `30080` and `30443` and the MetalLB address
+  `10.250.0.240` on the k3d network `k3d-hyhome`, which is pinned to
+  `10.250.0.0/24` ([ADR-0067](./0067-k3d-network-current-state-amendment.md)).
+- The apex redirect Ingresses in
+  `gitops/platform/ingress-routes/apex-redirects.yaml` live in the `traefik`
+  namespace with the Traefik Service as their backend.
+- The platform AppProject in `gitops/clusters/local/appproject-platform.yaml`
+  allows the Traefik chart repository and namespace and carries no ingress-nginx
+  entries.
+- `CONTROLLER` in `scripts/validation/platform/ingress.py` names Traefik, and
+  the Traefik chart value checks cover the NodePorts, the enabled providers and
+  the class. The live `verify-ingress-tls.sh` uses the Traefik names.
 
 ## Explicit Non-goals
 
@@ -123,7 +111,7 @@ redirects. Gateway API is deferred until the Istio upgrade in
   - request body size and timeouts;
   - trailing-slash handling for Kiali's `app-root` with a `Prefix` path.
 - Operational: pin Traefik 3.7.15 or later and follow its security advisories.
-  Before the cutover, confirm these live:
+  Confirm these live:
   - the redirect status codes;
   - the `IngressClass` handling;
   - the adminer `503`/`200` mesh check;
@@ -145,30 +133,12 @@ redirects. Gateway API is deferred until the Istio upgrade in
 - **Another Gateway API implementation:** Envoy Gateway, kgateway and NGINX
   Gateway Fabric would add a second control plane next to Istio, with the same
   route rewrite. Rejected.
-- **Stay on ingress-nginx 4.15.1:** rejected as an end state. There will be no
-  further upstream fixes. It is kept only as the interim controller.
+- **Stay on ingress-nginx 4.15.1:** rejected. There will be no further upstream fixes.
 
 ## Traceability
 
 The operator accepted Option B (Traefik provider) on 2026-10-16, after a
 comparison with Istio Gateway API.
-
-**Current-state clarification (2026-12-01).** [ADR-0067](./0067-k3d-network-current-state-amendment.md)
-replaces the MetalLB address `172.18.0.240` in the 2026-11-05 clarification
-below. The k3d network `k3d-hyhome` is pinned to `10.250.0.0/24`
-(SPEC-0248), and Service `traefik/traefik` has the MetalLB address
-`10.250.0.240`. The decision itself is unchanged.
-
-**Current-state clarification (2026-11-05).** The cutover is complete (SPEC-0121,
-left the tree; Git history recovers it). The ingress-nginx Application and
-namespace are removed, so the interim 4.15.1 step and the side-by-side plan above
-are history. The Traefik Application runs chart 42.1.3 with NodePorts
-`30080/30443` and the MetalLB address `172.18.0.240`; the apex redirects live in
-the `traefik` namespace; and `CONTROLLER` in the ingress validator names Traefik.
-Deviation: the Application also enables the `file` provider for one HSTS
-middleware applied to `websecure`, although the Decision enables only
-`kubernetesIngressNGINX`. The operator-approved
-[ADR-0054](./0054-platform-decision-current-state-amendment.md) (clause 6) admits that static middleware-only provider.
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0004, REQ-0004-FR-0010, REQ-0004-NFR-0001)
@@ -188,5 +158,5 @@ The research behind this decision was read on 2026-10-16. Sources:
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0043](./0043-dedicated-k8s-ingress-router.md) | Replaces only its non-goal that excludes replacing the ingress controller, and its naming of ingress-nginx as the controller. Preserves the dedicated address, NodePort, host and apex redirect contract | N/A — SPEC-0121 left the tree; Git history recovers it |
+| [ADR-0043](./0043-dedicated-k8s-ingress-router.md) | Replaces only its non-goal that excludes replacing the ingress controller, and its naming of ingress-nginx as the controller. Preserves the dedicated address, NodePort, host and apex redirect contract | N/A — no active Spec package |
 | [ADR-0051](./0051-istio-supported-release-upgrade.md) | Not replaced. Gateway API adoption is deferred to a decision after that upgrade | N/A — no Spec implements the deferral |

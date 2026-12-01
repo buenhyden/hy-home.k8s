@@ -176,7 +176,7 @@ hook 연결과 커밋 메시지 검증 절차는
 
 | Promoted owner | Audience outcome | Operating surface |
 | --- | --- | --- |
-| N/A — SPEC-0054-TSK-0006 left the tree; Git history recovers it | 검증 결과의 범위와 한계를 구분해 handoff한다. | local validators, GitHub Actions, approved runtime evidence |
+| N/A — no promoted owner | 검증 결과의 범위와 한계를 구분해 handoff한다. | local validators, GitHub Actions, approved runtime evidence |
 
 ## 적용과 확인
 

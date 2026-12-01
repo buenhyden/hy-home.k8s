@@ -126,6 +126,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0254-native-delegation/
 ├── 0255-skill-contracts/
 ├── 0256-memory-store-boundaries/
+├── 0257-document-ownership/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -169,6 +170,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0254 Native Delegation](./0254-native-delegation/) | C03-PARALLEL: `work_parallel.py`의 `claude -p`·`codex exec` provider worker 경로를 제거하고 모델 작업을 현재 세션의 native 서브에이전트에 위임하는 절차로 바꾸며, 한 부모 아래 두 native 자식의 실제 ID·실행 구간 중첩·통합을 관측하는 변경 package다. |
 | [SPEC-0255 Skill Contracts](./0255-skill-contracts/) | C03A-SKILLS: 공용 skill 절차와 참고자료가 현재 template 제목, 지속 owner, 조건부 기술 사실을 따르게 고치는 변경 package다. 세 native 서브에이전트가 서로 겹치지 않는 skill 묶음을 동시에 고쳤다. |
 | [SPEC-0256 Memory Store Boundaries](./0256-memory-store-boundaries/) | C04-MEMORY-SESSIONS: 세션 수집·분석 저장소가 30·90일과 후보 기한을 정리 실행 여부와 무관하게 읽기·검토·승격 시점에 적용하고, `.workspace-memory`의 세 SQLite 파일을 쓰기 전에 읽기 전용으로 목적·schema·workspace에 결속하며, 같은 목적·workspace의 백업만 `restore`로 되돌리는 변경 package다. |
+| [SPEC-0257 Document Ownership](./0257-document-ownership/) | C05-DOCUMENT-OWNERSHIP: 지속 문서가 Git history나 임시 Spec 없이 현재 규칙을 스스로 설명하게 하고, Wiki 읽기 계약과 ESO·Istio 운영 점검을 지속 owner(REQ-0004-IF-0002, runbook 0003)로 옮기며, amendment ADR 0054·0055의 유효 조항을 owner ADR에 합친다. 파일 이동·분리·이름 변경은 P17 전환 목록으로 남긴다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

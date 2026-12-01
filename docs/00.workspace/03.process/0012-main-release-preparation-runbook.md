@@ -59,8 +59,8 @@ main에 통합된 공개 계약 변경을 릴리스하려는 경우 사용한다
 
 Python과 구현의 trusted resolver가 받아들이는 `git`, `git-cliff`, `gh`
 도구를 사전에 확인한다. 일반 PATH에서 명령이 보이는 것만으로 이 조건이
-충족되지는 않는다. 특히 `git-cliff`의 사용자별 NVM 경로가 거부된 과거
-관측은 Git history에서 복구한다. 운영자는 실제 도구 설치와 신뢰 경로를
+충족되지는 않는다. 특히 `git-cliff`의 사용자별 NVM 경로는 신뢰 경로로 받아들여지지
+않는다. 운영자는 실제 도구 설치와 신뢰 경로를
 준비하고 해당 릴리스 Task에 관측 결과를 기록한다. 환경 미확보는 그 실행의
 `DEFER`이며 업무 기한이나 검증 reserve 승인으로 바꾸지 않는다.
 
@@ -161,7 +161,7 @@ GitHub의 표시와 정적 workflow 설정은 서로 다른 입력이다. 실제
 
 | Promoted owner | Trigger or control | Evidence or recovery owner |
 | --- | --- | --- |
-| N/A — SPEC-0107 (left the tree; Git history recovers it) | Reviewed main release-preparation PR, one SemVer producer and external publication boundary | Release Task, Git history and observed GitHub Release/tag |
+| N/A — no promoted owner | Reviewed main release-preparation PR, one SemVer producer and external publication boundary | Release Task, Git history and observed GitHub Release/tag |
 
 #### Escalation
 

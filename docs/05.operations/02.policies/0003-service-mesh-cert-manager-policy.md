@@ -218,7 +218,7 @@ k8s router와 live 변경 예외의 공통 기준은 [POL-0001](./0001-k8s-gitop
 
 ##### Lifecycle Traceability
 
-- **Current control review**: SPEC-0106 (left the tree; Git history recovers it)의 과거 review는 이 정책을 istiod source와 비교했다. 원래 promotion 승인이나 live 도입 증적이 아니다.
+이 정책은 istiod source와 비교한 과거 review를 promotion 승인이나 live 도입 증적으로 쓰지 않는다.
 
 | Promoted owner | Control owner | Enforcement surface |
 | --- | --- | --- |

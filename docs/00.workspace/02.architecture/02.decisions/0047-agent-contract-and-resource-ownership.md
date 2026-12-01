@@ -17,16 +17,12 @@ retained_form: "adr-accepted-retained-form"
 Record a user-approved, scoped amendment to the ownership choices in
 [ADR-0036](0036-common-knowledge-and-prompt-surfaces.md): skill packages own
 resources dedicated to their procedure, common knowledge may own reviewed
-domain facts, and one common evaluation package owns its cases, responses and
-exclusive runner. Current execution authority remains in common governance and
+domain facts, and one common evaluation package owns its evaluation forms and
+results. Current execution authority remains in common governance and
 native adapters, independent of individual development records.
 
-The request owner approved this decision, SPEC-0102 and the execution Plan on
-2026-09-29. Commit `8e811506` records the initial `proposed` creation state;
-this reviewed change records `accepted` and version `1.0.0`. Implementation
-follows the approved Plan, without external or live authority.
-SPEC-0102, recovered from Git history,
-recorded the approved behavior, migration boundaries and acceptance criteria.
+The request owner approved this decision on 2026-09-29. It is implemented
+without external or live authority.
 
 The amendment concerns ADR-0036's skill-resource boundary, pointer-only
 knowledge restriction and evaluation location. It adds the current-authority
@@ -55,9 +51,9 @@ need revision are narrower:
 - Replacing a link to an individual development record with its plain path
   leaves the same authority dependency. Navigation and active-task evidence
   need different contracts from permanent execution instructions.
-- Agent evaluation cases, responses and their exclusive runner form one
-  behavior-evaluation concern. Their current separation across root trees
-  makes that concern harder to identify without adding independent consumers.
+- Agent evaluation forms and results form one behavior-evaluation concern.
+  Their separation across root trees makes that concern harder to identify
+  without adding independent consumers.
 
 These are ownership changes, not evidence that native discovery, model access,
 hook delivery or live operations work. Existing results keep their observed
@@ -106,27 +102,32 @@ scope and date.
    repository identity, source state and authorization before acting. Temporary
    provider summaries remain disposable and cannot grant approval.
 5. **Give homogeneous evaluations one package owner.**
-   `.agents/evaluations/` owns the agent-behavior case and response corpus and
-   its exclusive runner. Shared gate selection and reusable bounded-input
-   helpers remain under their existing shared owners. Independent regression
+   `.agents/evaluations/` owns the agent-behavior evaluation evidence: its
+   `harnesses/`, `templates/`, `README.md` and `results.md`. The package holds
+   no runner (see [ADR-0048](./0048-local-qa-and-semver-release-ownership.md)),
+   and `scripts/validation/registry.json` owns gate selection. Reusable
+   bounded-input helpers remain under their existing shared owners. Independent regression
    tests remain under top-level `tests/`. Ordinary infrastructure and tooling
-   tests do not move into this package. The migration preserves stable case
-   identity and each existing positive and negative verdict, updates every
-   runner and data consumer, and removes the old exclusive paths only after
-   consumer verification. Synthetic evaluation remains repository-static
+   tests do not move into this package. Stable case identity and each existing
+   positive and negative verdict are preserved. Synthetic evaluation remains repository-static
    evidence; it cannot certify actual provider behavior.
 
-These clauses describe the approved target. Existing implementation and
-validation contracts remain unchanged pending their authorized migration;
-recording approval establishes no implemented behavior or runtime enforcement.
+The knowledge-surface migration is implemented: its owners are
+`scripts/validate-knowledge-surface.py`, the domain-fact fields in
+`.agents/knowledge/domains.md`, and the skill-owned validator
+`.agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py`.
+This establishes no runtime enforcement.
 
 ## Explicit Non-goals
 
 This decision does not change operating permissions, model entitlement,
 provider trust, sandbox controls, credentials, or approval for external writes.
-It does not authorize cluster, Vault, cloud, Argo CD, publishing, paid calls or
-remote dispatch. It creates no central progress ledger, provider session store,
-new document taxonomy or parallel gate registry. It does not reopen completed
+It does not authorize cluster, OpenBao
+([ADR-0041](../../../02.architecture/02.decisions/0041-openbao-secret-backend.md)),
+cloud, Argo CD, publishing, paid calls or
+remote dispatch. It creates no competing progress ledger of execution state, provider session
+store, new document taxonomy or parallel gate registry; the work residue ledger
+of [ADR-0060](./0060-work-residue-ledger-amendment.md) is not such a ledger. It does not reopen completed
 packages, rewrite accepted decision history, or make implementation approval
 implicit in design approval.
 
@@ -157,10 +158,9 @@ visible rather than being concealed by a common folder layout.
 - **Move all scripts, tests and documentation below the agent tree.** This
   creates visual uniformity but obscures shared tooling and infrastructure
   owners and duplicates current authority. Rejected.
-- **Retain root evaluation data and its separate exclusive runner.** This
-  avoids path migration, but gives up cohesion for a single homogeneous
-  concern. The decision instead accepts a bounded move with verdict parity
-  and complete consumer cutover as acceptance conditions.
+- **Retain root evaluation data and a separate runner.** This avoids path
+  migration, but gives up cohesion for a single homogeneous concern. The
+  decision instead gives the evidence one package owner.
 
 ## Traceability
 
@@ -175,31 +175,10 @@ retain approval, evidence-depth and negative-test boundaries.
 
 [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md) describes
 the current platform. Implementing the approved amendment requires updating
-that view and the current ownership contracts together. SPEC-0102 supplied
-change-specific behavior, and its approved Plan and Tasks recorded execution
-order and evidence. This decision was accepted on 2026-09-29.
-
-**Current-state clarification (2026-11-13).** Decision 4's "without a second
-state ledger" and the Non-goal that creates "no central progress ledger" bar a
-competing progress ledger of execution state. The work residue ledger of
-[ADR-0060](./0060-work-residue-ledger-amendment.md) is not one; the knowledge
-surface of Decision 4 holds no residue state. Every other clause stays.
-
-**Current-state clarification (2026-11-05).** The migration this record
-describes as pending is implemented; the current owners are
-`scripts/validate-knowledge-surface.py`, the domain-fact fields in
-`.agents/knowledge/domains.md`, and the skill-owned validator
-`.agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py`.
-The clause giving `.agents/evaluations/` an "exclusive runner" is no longer
-current: [ADR-0048](./0048-local-qa-and-semver-release-ownership.md) retired
-that runner, and the package now holds `harnesses/`, `templates/`,
-`README.md` and `results.md`. The ADR-0048 Lifecycle Traceability records this lineage.
-The operator-approved [ADR-0055](./0055-governance-decision-current-state-amendment.md) (clauses 5-6)
-replaces the evaluation-ownership clause. Vault in the Non-goals now means the OpenBao backend
-([ADR-0041](../../../02.architecture/02.decisions/0041-openbao-secret-backend.md)).
+that view and the current ownership contracts together.
 
 ### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0036](0036-common-knowledge-and-prompt-surfaces.md) | User-approved scoped amendment for skill resources, knowledge facts and evaluation ownership, adding current-authority boundaries; ADR-0036 remains accepted for unchanged clauses, with no whole-document supersession | N/A — SPEC-0102 left the tree; Git history recovers it |
+| [ADR-0036](0036-common-knowledge-and-prompt-surfaces.md) | User-approved scoped amendment for skill resources, knowledge facts and evaluation ownership, adding current-authority boundaries; ADR-0036 remains accepted for unchanged clauses, with no whole-document supersession | N/A — no current Spec package |

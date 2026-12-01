@@ -62,7 +62,7 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 | GITOPS-R001 | Always | Required: External-service Service와 EndpointSlice desired state는 `gitops/platform/external-services/*.yaml`을 single source of truth로 삼는다. | PLAT-002 | none |
 | GITOPS-R002 | Always | Required: K8s가 소비하는 외부 서비스 인터페이스는 검토한 `192.168.0.13` 경로를 따른다. OpenBao는 외부 Traefik `443`, 필수 ArgoCD Valkey는 management `mng-valkey`의 `valkey-external:6379` → host `26379`다. 이전 `postgres-ha`/`pg-router` write/read `15432/15433`과 Valkey cluster는 현행 K8s 인터페이스에서 폐기한다. EndpointSlice의 존재만으로 실제 runtime 접근을 판정하지 않는다. | PLAT-002 | none |
 | GITOPS-R003 | Always | Required: 외부 Docker workspace의 `mng-pg`는 기본 `127.0.0.1:25432`, `dev-pg`는 기본 `127.0.0.1:25433`으로 host에 게시한다. `dev-valkey`는 Docker `dev_data_net` 내부 `6379`만 expose하고 host publish가 없다. 이 세 인터페이스는 K8s Service/EndpointSlice 대상이 아니다 ([ADR-0049](../../02.architecture/02.decisions/0049-external-data-service-contract-alignment.md)). PostgreSQL localhost publish를 LAN 또는 K8s가 직접 접근할 수 있다고 간주하거나 임의로 재지정하지 않는다. 현재 Adminer는 기본 DB 서버를 지정하지 않는다. K8s에서 관리/개발 PG를 사용하려면 별도 연결·NetworkPolicy·Secret 설계와 승인이 필요하다. | PLAT-002 | none |
-| GITOPS-R004 | Always | Required: OpenBao([ADR-0041](../../02.architecture/02.decisions/0041-openbao-secret-backend.md))는 시크릿의 단일 소스이며 문서, manifest, Git history에 평문 토큰, 비밀번호, API key를 저장하지 않는다. Kubernetes 식별자 `ClusterSecretStore` `vault-backend`와 ESO `vault` provider 이름은 유지한다. | PLAT-003 | none |
+| GITOPS-R004 | Always | Required: OpenBao([ADR-0041](../../02.architecture/02.decisions/0041-openbao-secret-backend.md))는 시크릿의 단일 소스이며 문서, manifest, Git 저장소(이력 포함)에 평문 토큰, 비밀번호, API key를 저장하지 않는다. Kubernetes 식별자 `ClusterSecretStore` `vault-backend`와 ESO `vault` provider 이름은 유지한다. | PLAT-003 | none |
 | GITOPS-R005 | Always | Required: 호스트와 cluster 내부 ESO 모두 `https://openbao.hy.home.arpa`를 쓴다. cluster 안의 이름 해석은 CoreDNS custom zone이, 인증서 검증은 `external-secrets/openbao-ca` ConfigMap이 맡는다. | PLAT-003 | none |
 | GITOPS-R006 | Always | Required: OpenBao Kubernetes auth는 현재 API endpoint, CA와 ESO token audience 경계를 소유 Runbook의 검증 대상으로 유지한다. | PLAT-003 | none |
 | GITOPS-R007 | Always | Required: ArgoCD host는 `argo.hy-k8s.home.arpa`, TLS secret은 `argocd-local-tls`다. | PLAT-004 | none |
@@ -205,11 +205,11 @@ NetworkPolicy, CI workflow 계약이 바뀔 때 즉시 검토한다. 고정된 j
 
 ##### Lifecycle Traceability
 
-SPEC-0008은 초기 구현 증적이며 트리를 떠났다(Git history로 복구). 현재 플랫폼 구조는 위 AD-0007이 소유한다.
+현재 플랫폼 구조는 위 AD-0007이 소유한다.
 
 | Promoted owner | Control owner | Enforcement surface |
 | --- | --- | --- |
-| N/A — SPEC-0008 left the tree; Git history recovers it | Platform Owner; Security Reviewer for secrets and exceptions | k3d topology, GitOps desired state, OpenBao/ESO, ingress, AppProject, NetworkPolicy, static and approved runtime evidence |
+| N/A — 승격 소유 문서가 없다; 현재 구조는 AD-0007이 소유한다 | Platform Owner; Security Reviewer for secrets and exceptions | k3d topology, GitOps desired state, OpenBao/ESO, ingress, AppProject, NetworkPolicy, static and approved runtime evidence |
 
 ## 적용과 확인
 

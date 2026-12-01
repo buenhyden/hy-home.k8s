@@ -119,16 +119,15 @@ the changed repository contract.
 
 ADR-0064 is removed through this authorized correction, with its accepted history
 and retained obligations summarized in [AD-0006 Archived Lineage](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage).
-Its acceptance remains historical evidence in SPEC-0224, not acceptance of this
-successor. Every ADR-0058 clause apart from the later location change is preserved.
+Its acceptance is not acceptance of this successor. Every ADR-0058 clause apart from the later location change is preserved.
 No approval or native-runtime result is inferred from replacement.
 
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [AD-0006 Archived Lineage](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage), ADR-0064 | Supersedes ADR-0064 under current P03 authority; retains W/A, architecture and identifier obligations | [SPEC-0223](../../../03.specs/0223-work-residue-handoff/spec.md); its Task holds separate P03 authority and evidence, while completed residue-transfer constraints stay historical |
-| [ADR-0058](0058-repository-vocabulary-in-knowledge-surface.md) | Preserves the common glossary admission and non-location obligations | [SPEC-0223](../../../03.specs/0223-work-residue-handoff/spec.md), separate P03 follow-up |
+| [AD-0006 Archived Lineage](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage), ADR-0064 | Supersedes ADR-0064 under the current authority; retains W/A, architecture and identifier obligations | N/A — no current Spec package |
+| [ADR-0058](0058-repository-vocabulary-in-knowledge-surface.md) | Preserves the common glossary admission and non-location obligations | N/A — no current Spec package |
 
 #### Consequences
 

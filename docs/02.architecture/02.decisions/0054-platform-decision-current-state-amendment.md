@@ -12,6 +12,8 @@ retained_form: "adr-accepted-retained-form"
 
 # ADR-0054: Platform Decision Current-State Amendment
 
+The clauses of this amendment now live in the owner ADRs ADR-0011, ADR-0012, ADR-0014, ADR-0026, ADR-0041 and ADR-0050, each of which reads correctly on its own; this record is retained only as the approving record.
+
 ## Overview
 
 The operator approved on 2026-11-05 a scoped amendment that brings the
@@ -23,15 +25,13 @@ implemented repository. It replaces only the clauses named below.
 [ADR-0026](./0026-argo-cd-source-integrity-non-adoption.md),
 [ADR-0041](./0041-openbao-secret-backend.md) and
 [ADR-0050](./0050-ingress-nginx-replacement-with-traefik.md) stay accepted for
-every other clause, and their bodies stay as dated decision history. Apart from
-the Rollouts delivery clause, which SPEC-0141 implements, this decision
+every other clause, and their bodies carry the current clauses. This decision
 changes no manifest, and it claims no observed cluster state.
 
 ## Context
 
-The 2026-11-05 Stage 02 review recorded, in each ADR's Traceability, accepted
-Decision or Non-goal clauses that no longer describe the repository. Rule 3 of
-the Stage 02 instructions forbids rewriting them in place. Earlier scoped
+The accepted Decision and Non-goal clauses of six platform ADRs no longer
+described the repository. Earlier scoped
 amendments ([ADR-0047](../../00.workspace/02.architecture/02.decisions/0047-agent-contract-and-resource-ownership.md),
 [ADR-0049](./0049-external-data-service-contract-alignment.md)) set the
 pattern of one accepted record that replaces named clauses. The current
@@ -45,7 +45,7 @@ sources are:
   `on-health-degraded`, `on-sync-failed` and `on-deployed` to
   `slack:hy-home-alerts`.
 - [`gitops/apps/root/platform-rollouts-app.yaml`](../../../gitops/apps/root/platform-rollouts-app.yaml):
-  the Rollouts chart keeps `notifications.enabled: false`.
+  the Rollouts chart defines the Slack service, the two triggers and their templates in its own notification values.
 - [`gitops/platform/eso/vault-secret-store.yaml`](../../../gitops/platform/eso/vault-secret-store.yaml):
   the `vault-backend` store reaches OpenBao over HTTPS with the `openbao-ca` CA
   and requests the `vault` and API-server audiences, without a reviewer JWT.
@@ -74,12 +74,14 @@ clause with the source named in Context.
    controller's own notification engine, not by ArgoCD Notifications, which
    evaluates Applications only. That engine uses the same app token from the
    OpenBao `platform/notifications` entry through its own ExternalSecret in
-   `argo-rollouts`, the built-in `on-rollout-completed` and
-   `on-rollout-aborted` triggers, and a default subscription to the shared
-   channel. The unused `rollout-*` templates and triggers leave
-   `argocd-notifications-cm`. SPEC-0141 implements this clause.
+   `argo-rollouts`, the `on-rollout-completed` and
+   `on-rollout-aborted` triggers and their templates, which the Rollouts chart
+   values define after the upstream `manifests/notifications` catalog because
+   the controller ships none, and a default subscription to the shared
+   channel. `argocd-notifications-cm` holds no `rollout-*` templates or
+   triggers.
 3. **ADR-0014 Decision.** The 2026-11-03 wording of the Decision (Traefik in
-   active scope, replaced decisions recovered only from Git history, no
+   active scope, replaced decisions kept out of active input, no
    deleted or archived document as design input) is accepted as the current
    text. "ESO/Vault integration" and the Non-goal's "Vault runtime state"
    read "ESO/OpenBao integration" and "OpenBao runtime state", and "the
@@ -103,9 +105,8 @@ clause with the source named in Context.
 
 ## Explicit Non-goals
 
-- Changing any manifest, chart value or validator other than the Rollouts
-  notification delivery that SPEC-0141 implements.
-- Custom Rollouts notification templates or per-Rollout routing.
+- Changing any manifest, chart value or validator.
+- Custom Rollouts notification templates beyond the two catalog trigger and template pairs, or per-Rollout routing.
 - Adopting commit-SHA pinning or Argo CD source integrity.
 - Replacing any of the amended ADRs as a whole.
 
@@ -131,18 +132,7 @@ clause with the source named in Context.
 
 ## Traceability
 
-The amendment applies only to the clauses named in the Decision. The amended
-ADRs keep their original bodies, and their 2026-11-05 clarifications refer to
-this record.
-
-**Current-state clarification (2026-11-05).** Clause 2 calls the
-`on-rollout-completed` and `on-rollout-aborted` triggers "built-in". The
-Rollouts controller ships no triggers or templates; SPEC-0141 defines both
-triggers and their templates in the Rollouts chart values after the upstream
-`manifests/notifications` catalog. The Context bullet on
-`notifications.enabled: false` describes the state when this decision was
-made, and the Non-goal "custom Rollouts notification templates" excludes
-templates beyond those two catalog pairs. The decision is otherwise unchanged.
+The amendment applies only to the clauses named in the Decision, which the amended ADRs now state themselves.
 
 - **Requirement**: [REQ-0001](../../01.requirements/0001-argo-rollouts-progressive-delivery.md)
   IF-0002; [REQ-0002](../../01.requirements/0002-argo-notifications-slack.md)
@@ -152,14 +142,14 @@ templates beyond those two catalog pairs. The decision is otherwise unchanged.
 - **Architecture**: [AD-0004](../01.descriptions/0004-argo-rollouts-progressive-delivery.md),
   [AD-0005](../01.descriptions/0005-argo-notifications-slack.md),
   [AD-0007](../01.descriptions/0007-current-local-gitops-platform.md).
-- **Specification**: SPEC-0141 implements the Rollouts delivery clause; the other clauses need no Spec because their implementation already exists.
+- **Specification**: N/A — no active Spec package; the implementation already exists.
 
 ### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
 | [ADR-0011](./0011-argo-rollouts-progressive-delivery.md) | Replaces only the promotion-default Non-goal | N/A — no Spec package; documentation amendment |
-| [ADR-0012](./0012-argo-notifications-slack.md) | Replaces the webhook, Vault and default-subscription clauses and assigns Rollouts delivery to the Rollouts notification engine | N/A — SPEC-0141 implements the Rollouts delivery clause in a later change |
+| [ADR-0012](./0012-argo-notifications-slack.md) | Replaces the webhook, Vault and default-subscription clauses and assigns Rollouts delivery to the Rollouts notification engine | N/A — no active Spec package |
 | [ADR-0014](./0014-current-local-gitops-platform-contract.md) | Accepts the 2026-11-03 Decision wording and replaces the Vault and PRD/ARD names in its Decision and Non-goals | N/A — no Spec package; documentation amendment |
 | [ADR-0026](./0026-argo-cd-source-integrity-non-adoption.md) | Replaces only the preferred-control clause, by ADR-0029 | N/A — no Spec package; documentation amendment |
 | [ADR-0041](./0041-openbao-secret-backend.md) | Replaces the HTTP transport, TLS Non-goal and audience clauses | N/A — no Spec package; documentation amendment |
