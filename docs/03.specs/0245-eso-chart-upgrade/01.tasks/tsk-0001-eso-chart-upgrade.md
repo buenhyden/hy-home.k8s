@@ -2,7 +2,7 @@
 title: "ESO Chart Upgrade Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "SPEC-0245-TSK-0001"
@@ -130,20 +130,20 @@ EVD-003 closes EVD-002.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-004, EVD-005 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-003, EVD-004 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-005, EVD-006 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-004, EVD-005, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0245 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0245 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-005, EVD-006, EVD-007 | User message of 2026-12-01 in this session accepting the SPEC-0245 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the three criteria.
+- The user accepted AC-0001 to AC-0003 on 2026-12-01, and the Task is completed.
 - Hosted checks passed on `8174775b` (EVD-007).
 - Before reconciliation, the operator checks the live `storedVersions` and
   backs up the ESO objects.
 - ExternalSecret readiness after reconciliation stays unobserved.
-- A later chart line (0.17 and later, 1.x, 2.x) is a separate change.
+- A later chart line (0.17 and later, 1.x, 2.x) is a separate change; the user asked for 0.17 on 2026-12-01.
 
 #### Handoff
 
