@@ -1,6 +1,6 @@
 ---
 title: "Git Policy"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -54,7 +54,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | GIT-R001 | Before staging | Before staging, inspect status and the relevant unstaged diff. Stage only the logical change and inspect `git diff --cached`. | Semantic review | none |
 | GIT-R002 | Always | Use Conventional Commits with an imperative, specific summary; include the reason when it is not obvious. Keep commits aligned to Plan/Task units. | `commitizen` hook of `.pre-commit-config.yaml` | none |
 | GIT-R003 | When committing | Commit through the active hooks: the `staged-qa` hook validates the exact index with the selected staged profile, which includes the selected lint and format gate, as one run. Local QA owns selected repository-static quality evidence. Follow the [quality sequence](../04.quality/quality.md#canonical-completion-sequence) and do not repeat an identical leaf across hook, command, push or delivery phases. Never use `--no-verify`. | `staged-qa` hook of `.pre-commit-config.yaml` | none |
-| GIT-R004 | For a prose-only authored document or README router commit | For a prose-only authored document or README router commit, keep the common diff, applicable style and Commitizen message checks and the selected document-content checks. Follow [ordinary document selection](../04.quality/quality.md#ordinary-document-selection); a governance, provider, native, schema, registry or executable change needs the focused contract checks its actual consumer selects. Preserve active hooks. | `document-contract-tests` | none |
+| GIT-R004 | For a prose-only authored document or README router commit | For a prose-only authored document or README router commit, keep the common diff, applicable style and Commitizen message checks and the selected document-content checks. Follow [ordinary document selection](../04.quality/quality.md#ordinary-document-selection); a governance prose edit keeps the governance and document checks without the document contract regressions, and a provider, native, schema, registry or executable change needs the focused contract checks its actual consumer selects. Preserve active hooks. | `document-contract-tests` | none |
 | GIT-R005 | Without explicit approval for that operation | Do not reset, restore away edits, clean, amend, rebase, force-push, delete branches, or remove worktrees without explicit approval for that operation. Prefer a forward corrective commit to rewriting shared history. | Semantic review | none |
 | GIT-R006 | When opening or merging a pull request | Determine the PR base and inspect its diff. State scope, motivation, risk, validation, rollback, and limitations. Creating a PR or merging it requires the user's selection; a passing check is not permission. | Semantic review | none |
 | GIT-R007 | After verified implementation | After verified implementation, honor the user's already selected finish action. If none is selected, ask; no passing check grants integration or cleanup authority. | Semantic review | none |
