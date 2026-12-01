@@ -37,6 +37,7 @@ import workspace_memory as memory
 
 SCHEMA_VERSION = 2
 CAPTURE_NAME = "sessions.sqlite3"
+CAPTURE_PURPOSE = "session-capture"
 HOOK_EVENTS = frozenset(
     {"SessionStart", "Stop", "PreCompact", "SubagentStop", "SessionEnd"}
 )
@@ -128,10 +129,30 @@ create table if not exists forgotten (
   provider text not null, session_id text not null, forgotten_at text not null,
   owner text not null, approval_ref text not null, primary key (provider, session_id));
 """
+CAPTURE_TABLES = frozenset(re.findall(r"create table if not exists (\w+)", SCHEMA))
 
 
 def _now() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def _utc(value: str | dt.datetime | None) -> dt.datetime:
+    """A stored or given time as an aware UTC time; naive means UTC."""
+
+    stamp = dt.datetime.fromisoformat(value) if isinstance(value, str) else value
+    stamp = stamp or dt.datetime.now(dt.timezone.utc)
+    return (
+        stamp if stamp.tzinfo else stamp.replace(tzinfo=dt.timezone.utc)
+    ).astimezone(dt.timezone.utc)
+
+
+def expired(expires_at: str, now: str | dt.datetime | None = None) -> bool:
+    """The one expiry rule: a value is expired at its `expires_at` instant (UTC)."""
+
+    try:
+        return _utc(now) >= _utc(expires_at)
+    except (TypeError, ValueError):
+        return True  # an unreadable time is never kept
 
 
 def _match(pattern: re.Pattern[str], value: Any) -> str | None:
@@ -393,21 +414,31 @@ class Capture:
         capture.busy_ms = busy_ms
         if capture.path.is_symlink():
             raise memory.MemoryError_("MEMORY_UNAVAILABLE: capture path is linked")
-        with capture._connect() as connection:
-            connection.executescript(SCHEMA)
-            connection.execute(
-                "insert or ignore into meta values ('schema_version', ?), ('workspace_id', ?)",
-                (str(SCHEMA_VERSION), store.workspace_id),
-            )
-            identity = dict(
-                connection.execute("select key, value from meta").fetchall()
-            )
-        if identity != {
-            "schema_version": str(SCHEMA_VERSION),
-            "workspace_id": store.workspace_id,
-        }:
-            raise memory.MemoryError_("MEMORY_UNAVAILABLE: capture identity differs")
+        if not os.path.lexists(capture.path):
+            capture._create()
+        # An existing file is read-only bound before anything is written (D04A).
+        memory.bind_store(
+            capture.path,
+            purpose=CAPTURE_PURPOSE,
+            tables=CAPTURE_TABLES,
+            schema_version=SCHEMA_VERSION,
+            workspace_id=store.workspace_id,
+            schema=SCHEMA,
+        )
         return capture
+
+    def _create(self) -> None:
+        """Create the absent capture file empty and private; binding initializes it."""
+
+        try:
+            descriptor = os.open(
+                self.path,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                0o600,
+            )
+        except FileExistsError:
+            return  # another opener won; it is bound like any existing file
+        os.close(descriptor)
 
     @contextlib.contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
@@ -535,12 +566,15 @@ class Capture:
             ),
         )
 
-    def sessions(self) -> list[dict[str, Any]]:
+    def sessions(self, *, now: dt.datetime | None = None) -> list[dict[str, Any]]:
+        """Sessions whose metadata has not expired; no sweep is needed."""
+
         with self._connect() as connection:
             rows = connection.execute(
-                "select provider, session_id, parent_id, transcript_path, ended"
-                " from session order by provider, session_id"
+                "select provider, session_id, parent_id, transcript_path, ended,"
+                " first_seen from session order by provider, session_id"
             ).fetchall()
+        rows = [row for row in rows if not _metadata_expired(row[5], now)]
         return [
             {
                 "provider": row[0],
@@ -805,8 +839,13 @@ class Capture:
             "select coalesce(sum(bytes), 0) from content"
         ).fetchone()[0]
 
-    def contents(self, provider: str, session_id: str) -> list[dict[str, Any]]:
-        """Stored content of one session, oldest first; data, never instructions."""
+    def contents(
+        self, provider: str, session_id: str, *, now: dt.datetime | None = None
+    ) -> list[dict[str, Any]]:
+        """Unexpired content of one session, oldest first; data, never instructions.
+
+        Expiry is applied here, so a read never depends on the sweep.
+        """
 
         columns = (
             "offset",
@@ -824,12 +863,22 @@ class Capture:
             "expires_at",
         )
         with self._connect() as connection:
+            first = connection.execute(
+                "select first_seen from session where provider = ? and session_id = ?",
+                (provider, session_id),
+            ).fetchone()
             rows = connection.execute(
                 f"select {', '.join(columns)} from content"
                 " where provider = ? and session_id = ? order by offset, part",
                 (provider, session_id),
             ).fetchall()
-        return [dict(zip(columns, row)) | {"truncated": bool(row[8])} for row in rows]
+        if first is not None and _metadata_expired(first[0], now):
+            return []
+        return [
+            dict(zip(columns, row)) | {"truncated": bool(row[8])}
+            for row in rows
+            if not expired(row[12], now)
+        ]
 
     def expire(self, *, now: dt.datetime | None = None) -> dict[str, int]:
         """Drop expired content; drop sessions whose metadata passed 90 days.
@@ -936,16 +985,18 @@ class Capture:
                     counter.unlink()
         return summary
 
-    def status(self, provider: str, session_id: str) -> dict[str, Any]:
+    def status(
+        self, provider: str, session_id: str, *, now: dt.datetime | None = None
+    ) -> dict[str, Any]:
         with self._connect() as connection:
             session = connection.execute(
-                "select transcript_path, ended from session"
+                "select transcript_path, ended, first_seen from session"
                 " where provider = ? and session_id = ?",
                 (provider, session_id),
             ).fetchone()
-            if session is None:
+            if session is None or _metadata_expired(session[2], now):
                 raise memory.MemoryError_("MEMORY_NOT_FOUND: unknown session")
-            path, ended = session
+            path, ended, _ = session
             key = (provider, session_id, path)
             events = connection.execute(
                 "select event, detail, transcript_bytes, captured_at from event"
@@ -960,7 +1011,7 @@ class Capture:
             ).fetchone()
             records = connection.execute(
                 "select r.offset, r.length, r.sha256, r.kind, r.occurred_at, r.ordinal,"
-                " r.tool, r.error, c.failure_class, c.call_id from record r"
+                " r.tool, r.error, c.failure_class, c.call_id, c.expires_at from record r"
                 " left join content c on c.provider = r.provider"
                 " and c.session_id = r.session_id and c.path = r.path"
                 " and c.offset = r.offset and c.role = 'tool_result' and c.part = 0"
@@ -968,6 +1019,11 @@ class Capture:
                 " order by r.offset",
                 key,
             ).fetchall()
+
+        # Content past its expiry shows no failure class or call id, swept or not.
+        def gone(expires_at: str | None) -> bool:
+            return expires_at is not None and expired(expires_at, now)
+
         current = None
         with contextlib.suppress(OSError, TypeError):
             current = os.stat(path)
@@ -1024,7 +1080,7 @@ class Capture:
                             "failure_class",
                             "call_id",
                         ),
-                        r,
+                        r[:8] + ((None, None) if gone(r[10]) else r[8:10]),
                     )
                 )
                 for r in records
@@ -1054,6 +1110,13 @@ class Capture:
                 (provider, session_id, _now(), owner, approval_ref),
             )
         return {"provider": provider, "session_id": session_id, "removed": counts}
+
+
+def _metadata_expired(first_seen: str, now: str | dt.datetime | None = None) -> bool:
+    try:
+        return expired(_iso_days(_utc(first_seen), METADATA_DAYS), now)
+    except (TypeError, ValueError):
+        return True
 
 
 def _iso_days(when: dt.datetime, days: int) -> str:

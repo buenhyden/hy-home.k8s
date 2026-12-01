@@ -99,7 +99,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | --- | --- |
 | `validate-agent-governance.py` | role·schema, native metadata, 권한, skill |
 | `prompt-input.py` | 선언된 계약에서 모델 호출 없이 prompt 요청을 조립 |
-| `workspace_memory.py` | Claude와 Codex 세션이 공유하는 workspace memory 저장소. memory는 결정 맥락일 뿐 Task 상태나 증거가 아니다. |
+| `workspace_memory.py` | Claude와 Codex 세션이 공유하는 workspace memory 저장소. memory는 결정 맥락일 뿐 Task 상태나 증거가 아니다. `.workspace-memory`의 세 파일(`memory`·`sessions`·`analysis`)은 각자 목적(`store_purpose`)·schema·workspace를 meta에 두며, 기존 파일은 읽기 전용으로 확인한 뒤에만 쓰고 모르는 파일은 바꾸지 않고 거절한다. Wiki 지식 DB가 아니며 하나로 합치지 않는다. `restore`는 같은 목적·workspace의 백업만 되돌린다. |
 | `session_capture.py` | 이 workspace의 Claude·Codex 세션 수명주기 hook과 transcript cursor scan으로 위치·구조와 선택 본문을 기록하는 로컬 세션 수집기. 선택·redact·상한 적용된 본문만 30·90일 보존하며(CTX-R022), 실패하거나 시간 초과한 hook 실행은 본문 없는 기록으로 `capture-spool/`에 남겨 `status`와 `expire`가 보고한다. memory나 Task 증거가 아니다. |
 | `session_analysis.py` | 세션 수집 기록을 Asia/Seoul 날짜별로 결정론적으로 집계해 개선 후보를 만드는 예약 분석. lease·재시도·취소·따라잡기를 갖추며, 후보는 검토 뒤에만 memory 후보나 Task 참조가 된다. |
 | `test_cluster.py` | 선택한 GitOps 앱 closure를 이 workspace 소유의 일회성 k3d 시험 클러스터에 올리고, 소유가 입증된 자원만 지우는 CLI 진입점. 전체·와일드카드·root 선택과, 운영자 승인을 `--authority`로 이름 붙이지 않은 `up`은 거부한다. `up`은 생성 전에 공용 자원을 예약하며, host 경로로 격리된 소유 네트워크에서 실행하며 디스크 사용량은 감시자가 제한한다. |
@@ -329,10 +329,17 @@ python3 scripts/run-validation-lane.py \
 공유 workspace memory 저장소(`.workspace-memory/memory.sqlite3`)를 백업에서
 되돌릴 때는 다음 순서를 따른다.
 
-1. 저장소에 쓰는 모든 세션을 멈춘다.
-2. 저장소 옆에 남은 `memory.sqlite3-journal`을 지운다.
-3. `memory.backup.sqlite3`을 저장소 파일 위에 복사한다.
-4. `pragma integrity_check`가 `ok`인지 확인한다. 복원한 저장소는 같은 기록을 읽는다.
+1. 저장소에 쓰는 모든 세션과 분석 timer를 멈춘다.
+2. `python3 scripts/workspace_memory.py restore --approval-ref <승인 근거>`를
+   실행한다. 백업은 읽기 전용으로 목적(`workspace-memory`)·schema·workspace를
+   확인한 뒤에만 쓰이고, SQLite가 저장소 자신의 잠금 아래에서 백업 내용을
+   옮긴다. journal을 지우거나 파일을 살아 있는 저장소 위에 복사하지 않는다.
+3. 다른 workspace나 다른 목적의 파일, 손상된 백업, 이후 `erase`된 기억을 다시
+   살릴 백업은 `MEMORY_RESTORE_REFUSED` 또는 `MEMORY_UNAVAILABLE`로 거절되고
+   저장소는 바뀌지 않는다.
+4. 저장소 파일 자체가 이 저장소로 확인되지 않으면 덮어쓰지 않는다. 그 파일을
+   지우지 말고 옆으로 옮겨 보관한 뒤 같은 명령을 다시 실행하면 백업에서 새로
+   만든다. 결과의 `revisions`와 `pragma integrity_check`가 `ok`인지 확인한다.
 
 `erase`로 지운 기억은 백업을 갱신한 뒤에는 백업에도 없다. `MEMORY_ERASE_BACKUP_STALE`이 보고된 이전 백업으로 되돌리면 지운 기억이 다시 나타나므로, 그 백업은 복원에 쓰지 않는다. 다른 schema 판본의
 저장소는 열리지 않으며, 변환은 운영자가 명시적으로 수행한다.
