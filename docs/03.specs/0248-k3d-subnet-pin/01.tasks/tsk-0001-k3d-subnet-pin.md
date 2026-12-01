@@ -109,6 +109,7 @@ No blocker is open. These decisions were taken:
 | EVD-005 | [AC-0002](../spec.md#criteria) | WORK-001 | automated | Four sample lines | GNU grep -P | The node-address guard pattern | 0 | PASS | Rejects `10.250.0.17` and `10.250.0.5/32`; allows `10.250.0.0/24` and `192.168.0.13` | true | none |
 | EVD-006 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Working tree | conftest 0.69.0; kustomize v5.8.1 | `validate-gitops-structure.sh`; `validate-k8s-manifests.sh`; `validate-policy-gates.sh`; `validate-infrastructure-contracts.sh`; `unittest tests.test_platform_ingress tests.test_platform_assurance` | 0 | PASS | Every gate exited 0, `static contract verification passed`, and the tests passed | true | none |
 | EVD-007 | [AC-0003](../spec.md#criteria) | WORK-001 | review | The diff against `main`, the host's Docker networks and the sibling repository, without the author's conclusions | A separate `code-reviewer` agent in a fresh context; read-only by instruction only (advisory, not enforced) | Medium-risk focused review (QUAL-R015) | 0 | PASS | Approve with findings. Applied: the reuse-path subnet check and the merge-before-rebuild order (medium); the `10.250.0.x` guard (low). Recorded without change: the hy-home.docker range overlap (operator chose to reserve it there), `.env.example` and the ADR-0042, ADR-0043 and ADR-0050 statements. Not verified: the k3d 5.9 schema for `subnet`. Enforcement: `unobserved`; source write: `unobserved` | true | none |
+| EVD-008 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #385, head `946814fe` | GitHub Actions CI run 46589846344; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (1 min 28 s), label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -120,14 +121,15 @@ EVD-003 closes EVD-002.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-003, EVD-006 | Pending operator decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-003, EVD-004, EVD-005 | Pending operator decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-007 | Pending operator decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | pending | EVD-003, EVD-006, EVD-008 | Pending operator decision | none | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | pending | EVD-003, EVD-004, EVD-005, EVD-008 | Pending operator decision | none | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | pending | EVD-007, EVD-008 | Pending operator decision | none | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
+- This change is pull request buenhyden/hy-home.k8s#385.
 - The operator decides the criteria.
 - The operator deleted the old cluster; the bootstrap at the merged commit
   creates the pinned network, and the live checks follow it.
