@@ -1,11 +1,12 @@
 ---
 title: "Argo CD Lost API Access After the K3d Rebuild"
-version: "0.3.0"
+version: "1.0.0"
 type: "operation/incident"
-status: "mitigated"
+status: "resolved"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "inc-2026-0001"
+resolved_at: "2026-12-01T18:09:14+09:00"
 ---
 
 # Incident: Argo CD Lost API Access After the K3d Rebuild
@@ -55,8 +56,8 @@ platform Application이 동기화되지 않았고, 20개 중 10개만 생성되�
 | --- | --- |
 | Severity | SEV-3 |
 | Started / detected | 2026-12-01 (bootstrap 11/11 완료 직후, 시각 미기록) / 2026-12-01 (Application 상태 점검 중) |
-| Current state | `mitigated` |
-| Next checkpoint | 채팅에 노출된 operator token의 회수가 확인된 때 |
+| Current state | `resolved` |
+| Next checkpoint | N/A — closed |
 
 ###### Current Status
 
@@ -87,6 +88,8 @@ token의 회수가 확인되지 않아 `resolved`로 닫지 않는다.
 | 2026-12-01T16:52+09:00 | 운영자가 RUN-0096 5.5로 `auth/kubernetes/config`에 새 CA를 다시 썼다. 직전 snapshot은 작업 디렉터리와 함께 지워졌다. | operator |
 | 2026-12-01T17:02+09:00 | ClusterSecretStore `vault-backend`가 Valid였고 ExternalSecret 7개가 모두 동기화됐다. | agent observation |
 | 2026-12-01T17:18+09:00 | 22개 Application이 Synced/Healthy였고 Istio 1.31.4와 ESO 0.17.0 live 점검이 통과했다. | agent observation |
+| 2026-12-01 | 운영자가 새 OpenBao raft snapshot을 만들어 보관했다(직전 snapshot 손실 보완). | operator |
+| 2026-12-01T18:00:06+09:00 | 채팅에 노출된 operator token이 최대 수명에 도달해 만료됐다. 14:00:06 KST에 OIDC role `home-admin`으로 발급됐고(lookup의 `creation_time 1796101206`, policies `default`, `hy-home-operator`), hy-home.docker 문서상 OIDC token의 최대 수명은 4시간이다. 운영자는 token 값을 알 수 없어 `revoke -self`를 하지 못했고, role 설정 읽기는 403이었다. | agent observation |
 
 ###### Decisions
 
@@ -107,7 +110,7 @@ token의 회수가 확인되지 않아 `resolved`로 닫지 않는다.
 | `k8s-bootstrap` token으로 bootstrap을 끝낸다(hy-home.docker RUN-0096 5.6–5.7로 발급) | operator | 11/11 완료, 4개 노드 Ready | 2026-12-01T16:22+09:00 bootstrap 11/11; 노드 4개 Ready(`10.250.0.2`–`.5`) |
 | OpenBao Kubernetes auth CA를 재등록한다 | operator | hy-home.docker RUN-0096 재구축 행 완료, ESO 인증 성공 | 5.5 write 성공과 `kubernetes_host` `https://192.168.0.13:6550`; store Valid, ExternalSecret 7/7(17:02 KST). 새 cluster CA SHA-256 `70:5C:…:F9:16`. 직전 snapshot은 보관되지 않았다 |
 | Argo CD 수렴과 Istio 1.31.4, ESO 0.17.0 live 점검을 기록한다 | platform | 모든 Application Synced/Healthy, 점검 결과 기록 | 17:18 KST: 22/22 Synced/Healthy. Istio: istiod·CNI `1.31.4`(CNI 4/4), `apps` PeerAuthentication STRICT, adminer의 `istio-proxy` 1.31.4가 native sidecar(`restartPolicy: Always`), `apps`·`traefik` 주입과 `monitoring` 비주입, Kiali Ready, `otel-tracing` provider가 `alloy-external:4317`. ESO: controller `v0.17.0`, 세 CRD가 `v1`만 저장·제공하고 `v1beta1` 미제공, conversion `None`, ExternalSecret 7/7 Ready. trace 도착과 Kiali UI는 관측하지 않았다 |
-| bootstrap token과 채팅에 노출된 operator token을 회수한다 | operator | 각 token의 `bao token lookup`이 실패 | bootstrap token은 2026-12-01 운영자가 `revoke -self`(Success). 채팅에 노출된 operator token은 확인되지 않음 |
+| bootstrap token과 채팅에 노출된 operator token을 회수한다 | operator | 각 token의 `bao token lookup`이 실패하거나 최대 수명이 지남 | bootstrap token은 2026-12-01 운영자가 `revoke -self`(Success). 채팅에 노출된 operator token은 14:00:06 KST 발급, 문서상 최대 수명 4시간(hy-home.docker GDE-0085, RUN-0085)이므로 18:00:06 KST에 만료. 18:09 KST 기준 만료 확인. live role 값은 읽기 권한이 없어 관측하지 못함 |
 | `.env`와 `.env.example`에서 `VAULT_TOKEN`과 `VAULT_SKIP_VERIFY`를 지우고 `.env.example`은 `VAULT_ADDR` 예시만 남긴다. bootstrap은 이 두 값을 쓰지 않는다 | operator | `grep -nE '^(VAULT_TOKEN\|VAULT_SKIP_VERIFY)=' .env .env.example` 결과 없음 | `.env.example`은 PR #389(SPEC-0249)에서 정리됨. 운영자 `.env`는 확인되지 않음 |
 | `.env.example`의 `172.18` 주소를 현행 계약으로 고친다 | operator | `grep -n '172\.18\.' .env.example` 결과 없음 | PR #389(SPEC-0249)에서 정리됨 |
 | ADR-0042, ADR-0043, ADR-0050의 현재 상태 `172.18.0.240` 문장을 고치는 보완 ADR을 쓴다 | platform | 보완 ADR 승인과 병합 | ADR-0067, 운영자가 2026-12-01 수용(PR #388) |
@@ -117,9 +120,12 @@ token의 회수가 확인되지 않아 `resolved`로 닫지 않는다.
 
 ##### Verified State
 
-플랫폼 복구 조건이 관측되었다. 2026-12-01T17:18+09:00 고정 subnet cluster에서
-22개 Application이 모두 Synced/Healthy였고 ESO가 인증했다(Actions 표). 채팅에
-노출된 operator token의 회수가 확인되면 `resolved`로 닫는다.
+해결되었다. 2026-12-01T17:18+09:00 고정 subnet cluster에서 22개 Application이
+모두 Synced/Healthy였고 ESO가 인증했다. 채팅에 노출된 operator token은
+18:00:06 KST에 최대 수명으로 만료됐고, 새 OpenBao snapshot이 보관됐다. 종료
+owner는 operator다. 남은 위험: token 만료는 hy-home.docker 문서의 OIDC 최대
+수명(4시간)에 근거하며, live role 값은 `hy-home-operator`로 읽을 수 없어
+관측하지 못했다.
 
 ##### Remaining Work
 
