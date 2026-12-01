@@ -1,8 +1,8 @@
 ---
 title: "Istio Decision Current-State Amendment"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "platform"
 updated: "2026-12-01"
 artifact_id: "ADR-0066"
@@ -107,8 +107,8 @@ accepted.
 
 ##### Authority and Effect
 
-The operator, as request owner, asked for this update on 2026-12-01. The
-record becomes effective when the operator accepts it. Compliance is
+The operator, as request owner, asked for this update on 2026-12-01 and
+accepted this record the same day in this session. Compliance is
 confirmed by the strict document checks and by comparing each clause with
 the Istio Applications, `gitops/clusters/local/appproject-platform.yaml` and
 `gitops/platform/namespaces/`.
