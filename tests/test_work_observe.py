@@ -63,15 +63,10 @@ class ObserveTest(unittest.TestCase):
         directory = self.root / ".workspace-test" / "parallel" / run
         directory.mkdir(parents=True)
         unit = {
-            "provider": "claude",
             "state": "promoted",
-            "session": "s-1",
-            "cost_estimate_usd": 0.07,
-            "charge_usd": None,
-            "cost_note": "estimate",
             "started": 0.5,
             "finished": 13.3,
-            "prompt": "never copied",
+            "command": ["never", "copied"],
         }
         (directory / "report.json").write_text(
             json.dumps(
@@ -114,9 +109,8 @@ class ObserveTest(unittest.TestCase):
         (run,) = result["parallel_runs"]
         self.assertEqual(run["run"], "aaaa1111")
         unit = run["units"]["router"]
-        self.assertEqual((unit["session"], unit["cost_estimate_usd"]), ("s-1", 0.07))
-        self.assertIsNone(unit["charge_usd"])
-        self.assertNotIn("prompt", unit, "only the listed facts are joined")
+        self.assertEqual((unit["state"], unit["started"]), ("promoted", 0.5))
+        self.assertNotIn("command", unit, "only the listed facts are joined")
         (candidate,) = result["candidates"]
         self.assertEqual(candidate["effect"]["state"], "unobserved")
         self.assertEqual(result["unobserved"], {})

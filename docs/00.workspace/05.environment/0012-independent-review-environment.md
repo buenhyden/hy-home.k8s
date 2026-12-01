@@ -162,8 +162,10 @@ timeout --kill-after=5s 595s "$CLAUDE_BIN" -p --restricted --safe-mode \
 Claude 결과와 비용은 [Task Results](../../03.specs/0228-independent-review-boundary/01.tasks/tsk-0001-independent-review-boundary.md#results)에
 남기며 이 절차 문서의 status로 표현하지 않는다.
 두 예시의 595초 실행과 최장 5초 강제 종료는 합계 600초 이내의
-로컬 호출 제한이다. 이 제한만으로 다른 프로세스의 악의적인 탈출이나
-P12 작업자 격리를 증명하지 않는다.
+로컬 호출 제한이다. 이 제한만으로 다른 프로세스의 악의적인 탈출을
+증명하지 않는다. 병렬 작업은 헤드리스 CLI 작업자가 아니라 현재 세션의
+네이티브 subagent에 위임하며([delegated development](../../../.agents/workflows/delegated-development.md)
+5번), 구독 세션에는 호출별 달러 통제가 없다.
 
 ##### Expected Results
 
