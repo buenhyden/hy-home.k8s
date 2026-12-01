@@ -3,7 +3,7 @@
 # 허용 egress:
 #   - Loki external (192.168.0.13:3100) — 로그 전송
 #   - Prometheus API via external Traefik (192.168.0.13:443) — 메트릭 remote write (ADR-0045, ADR-0046)
-#   - Kubernetes API server (172.18.0.0/24:6443) — pod/log/event watch, kubelet/cAdvisor proxy
+#   - Kubernetes API server (10.250.0.0/24:6443) — pod/log/event watch, kubelet/cAdvisor proxy
 #   - kube-dns (kube-system)
 #   - in-cluster pod-to-pod (10.42.0.0/16)
 apiVersion: networking.k8s.io/v1
@@ -29,7 +29,7 @@ spec:
     # Kubernetes API server (post-DNAT via k3d network)
     - to:
         - ipBlock:
-            cidr: 172.18.0.0/24
+            cidr: 10.250.0.0/24
       ports:
         - protocol: TCP
           port: 6443

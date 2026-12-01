@@ -166,6 +166,12 @@ if ! k3d cluster list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$CLUSTER_N
   echo "[1/11] Create k3d cluster"
   k3d cluster create --config "$K3D_CONFIG_TMP"
 else
+  # The NetworkPolicies, the MetalLB pool and Traefik's address depend on the
+  # pinned k3d subnet; a cluster created before the pin keeps its old network.
+  expected_subnet="$(awk -F'"' '/^subnet:/ {print $2}' "$ROOT_DIR/infrastructure/k3d/k3d-cluster.yaml")"
+  actual_subnet="$(docker network inspect "k3d-$CLUSTER_NAME" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null || true)"
+  [ "$actual_subnet" = "$expected_subnet" ] ||
+    fail "existing k3d network subnet ${actual_subnet:-unknown} differs from $expected_subnet; run 'k3d cluster delete $CLUSTER_NAME', confirm the k3d-$CLUSTER_NAME network is gone, and bootstrap again"
   echo "[1/11] Reuse existing k3d cluster: $CLUSTER_NAME"
 fi
 

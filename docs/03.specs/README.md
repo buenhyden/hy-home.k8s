@@ -117,6 +117,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0245-eso-chart-upgrade/
 ├── 0246-eso-chart-0-17/
 ├── 0247-istio-1-31-upgrade/
+├── 0248-k3d-subnet-pin/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -151,6 +152,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0245 ESO Chart Upgrade](./0245-eso-chart-upgrade/) | External Secrets Operator chart를 0.14.4에서 0.16.2로 올리고 ESO manifest 13개 문서를 `external-secrets.io/v1`로 옮기며, 두 config Application에 retry를 더하고 reconcile 뒤에는 revert로 downgrade할 수 없다는 복구 경계와 live 사전 확인을 남기는 변경 package다. |
 | [SPEC-0246 ESO Chart 0.17](./0246-eso-chart-0-17/) | External Secrets Operator chart를 0.16.2에서 0.17.0으로 올리고(template·values 동일, `v1beta1` 미제공), 0.16.2와 0.14.4에서의 upgrade 경로·rollback 한계와 live 사전·사후 확인을 남기는 변경 package다. |
 | [SPEC-0247 Istio 1.31 Upgrade](./0247-istio-1-31-upgrade/) | ADR-0051을 저장소에 반영해 Istio base·cni·istiod chart를 1.25.2에서 1.31.4로 올리고 chart 저장소를 `blob.istio.io`로 옮기며, 운영 중인 mesh에서의 여섯 minor 단계 jump를 피하도록 병합을 재생성과 묶는 조건과 재생성 뒤 확인을 남기는 변경 package다. |
+| [SPEC-0248 K3d Subnet Pin](./0248-k3d-subnet-pin/) | 자동 할당된 k3d network가 `172.23.0.0/16`을 받아 Argo CD의 API 접근이 막힌 문제를 고치려고 k3d subnet을 `10.250.0.0/24`로 고정하고, NetworkPolicy·MetalLB·Traefik 주소와 검증기를 그 범위로 옮기며, bootstrap이 다른 subnet의 기존 cluster 재사용을 거부하게 하는 변경 package다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

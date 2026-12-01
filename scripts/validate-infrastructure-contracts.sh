@@ -81,7 +81,7 @@ require_pattern 'targetRevision:\s*main' "$ROOT_APP"
 echo "[INFO] verify external service contracts"
 # External services are reached through host-published addresses (ADR-0046),
 # never through k3d-hyhome container addresses.
-if grep -rPn '172\.18\.0\.([0-9]|1[0-9])(/32)?$' \
+if grep -rPn '(172\.18\.0\.([0-9]|1[0-9])|10\.250\.0\.[0-9]{1,3})(/32)?$' \
   "$ROOT_DIR/gitops/platform/external-services" \
   "$ROOT_DIR/gitops/platform/network-policies"; then
   fail 'external service endpoints and egress must use the host address, not k3d-hyhome container addresses (ADR-0046)'
@@ -99,7 +99,7 @@ if grep -lP 'sync-wave:\s*"[1-9]' "$ROOT_DIR"/gitops/platform/{monitoring,kiali}
   fail 'ExternalSecrets for Alloy and Kiali must sync before their consumers (wave <= 0)'
 fi
 # The router Service keeps the MetalLB address the k8s router uses (ADR-0043).
-require_pattern 'metallb\.io/loadBalancerIPs:\s*172\.18\.0\.240$' "$INGRESS_APP"
+require_pattern 'metallb\.io/loadBalancerIPs:\s*10\.250\.0\.240$' "$INGRESS_APP"
 # istio-cni must install into the only CNI bin dir the k3s containerd reads.
 # The chart's platform profile overrides cniBinDir, so the k3s profile is pinned.
 require_pattern '^\s*platform:\s*k3s$' "$ROOT_DIR/gitops/apps/root/platform-istio-cni-app.yaml"
@@ -387,7 +387,7 @@ require_pattern '192\.168\.0\.13/32' "$ESO_EGRESS_NP"
 require_pattern 'port:\s*443' "$ESO_EGRESS_NP"
 require_multiline_pattern 'kubernetes\.io/metadata\.name:\s*kube-system\n([[:space:]].*\n)*[[:space:]]+k8s-app:\s*kube-dns' "$ESO_EGRESS_NP"
 require_pattern 'port:\s*53' "$ESO_EGRESS_NP"
-require_pattern '172\.18\.0\.0/24' "$ESO_EGRESS_NP"
+require_pattern '10\.250\.0\.0/24' "$ESO_EGRESS_NP"
 require_pattern 'port:\s*6443' "$ESO_EGRESS_NP"
 
 echo "[INFO] verify sample app ExternalSecret contract"

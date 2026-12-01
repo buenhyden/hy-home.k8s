@@ -13,7 +13,7 @@ import yaml
 
 HOST_SUFFIX = "hy-k8s.home.arpa"
 ISSUER = "mkcert-ca-issuer"
-ROUTER_ADDRESS = "172.18.0.240"
+ROUTER_ADDRESS = "10.250.0.240"
 
 # The one declaration of the ingress controller identity (SPEC-0119). A
 # controller swap edits it in the same change as the manifests.
