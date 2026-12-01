@@ -95,6 +95,7 @@ release candidate in the chart index.
 | EVD-003 | [AC-0002](../spec.md#criteria) | WORK-001 | automated | Charts 0.16.2 and 0.17.0 pulled on 2026-12-01; the 13 ESO documents | `helm pull`, `diff`, jsonschema Draft 7 | Compare the chart trees and the CRD versions, then validate each document against the 0.17.0 `v1` schema | 0 | PASS | Only `Chart.yaml`, README and the CRDs differ, so templates and values are identical. In 0.17.0, `v1` is served and stored, and `v1beta1` is defined but not served. The ExternalSecret `v1` schema is unchanged; ClusterSecretStore and SecretStore only add `onepasswordSDK`. 12 of 13 documents are valid, and the 13th is the known `examples/sample-app` placeholder | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Working tree | Python 3.12.3; conftest 0.69.0; kustomize v5.8.1 | `validate-gitops-structure.sh`; `validate-k8s-manifests.sh`; `validate-policy-gates.sh`; `validate-vault-eso-contracts.py`; `assurance.py` | 0 | PASS | Every gate exited 0, and assurance reports no FAIL | true | none |
 | EVD-005 | [AC-0003](../spec.md#criteria) | WORK-001 | review | The diff against `main`; charts 0.14.4, 0.16.2 and 0.17.0; the operator's requirement, without the author's conclusions | A separate `code-reviewer` agent in a fresh context; read-only by instruction only (advisory, not enforced) | Medium-risk focused review (QUAL-R015) | 0 | PASS | The verdict was approve with findings: 1 medium and 2 low. The medium one, extending the live pre-flight, was applied in the Spec. The low ones were the index row, added in this change, and confirmation of the schema claim. Both upgrade paths and the rollback to 0.16.2 were judged correct. Enforcement: `unobserved`; source write: `unobserved` | true | none |
+| EVD-006 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #379, head `8a47e4ea` | GitHub Actions CI run 46570035226; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr (1 min 14 s), label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -115,7 +116,7 @@ No earlier failure is open.
 These remain:
 
 - The operator decides the three criteria.
-- Hosted checks have not run yet.
+- Hosted checks passed on `8a47e4ea` (EVD-006).
 - The live checks in the Spec, before and after reconciliation, stay with
   the operator.
 
