@@ -18237,7 +18237,7 @@
             "kind": "local_h3",
             "condition": "a requirement summarizes the deleted or archived documents whose current meaning it owns, so that Git history recovers each of them",
             "owner": "platform",
-            "verification": "the package-exit check and the retired-identity reservation",
+            "verification": "optional history read by no check, removed at P17",
             "review": "when the Requirement form version changes",
             "removal": "when requirement lineage has another registered owner",
             "parent_id": "requirement.relations",
@@ -18895,7 +18895,7 @@
             "kind": "local_h3",
             "condition": "an architecture description summarizes the deleted or archived documents whose current meaning it owns, so that Git history recovers each of them",
             "owner": "platform",
-            "verification": "the retired-identity reservation",
+            "verification": "optional history read by no check, removed at P17",
             "review": "when the Architecture form version changes",
             "removal": "when architecture lineage has another registered owner",
             "parent_id": "architecture.decisions",
@@ -21643,7 +21643,7 @@
         "scripts/document_lifecycle.py",
         "scripts/validate-document-lifecycle.py"
       ],
-      "lifecycle": "Assigned when the document is created from its path; never reused.",
+      "lifecycle": "Assigned when the document is created from its path; above every ID of its kind in the comparison base (ADR-0068).",
       "migration": "None recorded; the key keeps its meaning and no package changes it.",
       "positive_test": {
         "module": "tests/test_frontmatter_key_contract.py",

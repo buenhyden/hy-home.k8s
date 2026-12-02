@@ -469,7 +469,7 @@ REQUIREMENT_EXTENSIONS = [
             "current meaning it owns, so that Git history recovers each of them"
         ),
         "owner": "platform",
-        "verification": ("the package-exit check and the retired-identity reservation"),
+        "verification": "optional history read by no check, removed at P17",
         "review": "when the Requirement form version changes",
         "removal": "when requirement lineage has another registered owner",
         "authority_ref": "ADR-0059",
@@ -552,7 +552,7 @@ ARCHITECTURE_EXTENSIONS = [
             "recovers each of them"
         ),
         "owner": "platform",
-        "verification": "the retired-identity reservation",
+        "verification": "optional history read by no check, removed at P17",
         "review": "when the Architecture form version changes",
         "removal": "when architecture lineage has another registered owner",
         "authority_ref": "ADR-0059",

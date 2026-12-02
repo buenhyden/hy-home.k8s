@@ -1,10 +1,10 @@
 ---
 title: "03.specs"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # 03.specs
@@ -133,6 +133,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0261-run-observation-links/
 ├── 0262-native-unit-start/
 ├── 0263-gitops-closure-results/
+├── 0264-cutover-preparation/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -183,12 +184,13 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0261 Run Observation Links](./0261-run-observation-links/) | C09-OBSERVABILITY: 실행 관측이 native 하위 단위의 시작·종료·실행 시간과 측정되지 않은 queue·setup을 함께 보이고, 세션 분석 상태가 날짜 기록 대신 실제 timer·예약/수동 실행·backlog를 읽게 하며, 예측이 범위를 줄이는 시한이 아님을 밝히는 변경 package다. |
 | [SPEC-0262 Native Unit Start](./0262-native-unit-start/) | Claude의 `SubagentStart`를 세션 수집에 등록해 native 하위 단위의 시작을 부모 포인터 행으로 남기고, 실행 관측이 시작부터 첫 활동까지의 setup 시간을 보이며 queue를 해당 없음으로 분류하는 변경 package다. |
 | [SPEC-0263 GitOps Closure Results](./0263-gitops-closure-results/) | C10-PRODUCT: GitOps 검사가 Argo CD Application source closure를 따라 영향 root를 고르고, 렌더·schema·server dry-run·rollout을 별도 결과로 남기며, 고정 schema가 없는 kind를 PASS가 아닌 SKIPPED/UNSUPPORTED로 기록하고, 퇴역 VM 잔재를 정리하는 변경 package다. |
+| [SPEC-0264 Cutover Preparation](./0264-cutover-preparation/) | C11-PREPARE-CUTOVER: 패키지 종료와 식별자 재사용을 Archived Lineage 대신 현재 namespace로 판정하고, 정확히 승인된 cutover 후보만 `--cutover-candidate`로 받으며, 격리 리허설로 최종 cutover에 남은 차단 요인을 기록한다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
 
-완료된 package는 그 Requirement Package의 `Archived Lineage` 표가 요약한다.
-최근 것은 SPEC-0162부터 SPEC-0220까지, SPEC-0154부터 SPEC-0160까지와 SPEC-0153, SPEC-0152다. 이들의 요약은
+완료된 package는 README를 갱신하고 지속 의무를 현재 소유 문서에 둔 채 tree를 떠나며, `Archived Lineage` 항목이나 `commit:path` 복구 증거를 요구하지 않는다.
+기존 `Archived Lineage` 표는 P17이 제거할 때까지 남아 있다. 그중 최근 것은 SPEC-0162부터 SPEC-0220까지, SPEC-0154부터 SPEC-0160까지와 SPEC-0153, SPEC-0152다. 이들의 요약은
 [REQ-0003의 Archived Lineage](../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage)에 있다.
 SPEC-0141의 요약은 [REQ-0002](../01.requirements/0002-argo-notifications-slack.md#archived-lineage)에 있다.
 
@@ -246,7 +248,7 @@ SPEC-0141의 요약은 [REQ-0002](../01.requirements/0002-argo-notifications-sla
 
 ##### Checks
 
-1. 끝난 package는 지속 계약을 현재 소유 문서로 승격하고 Requirement의 `Archived Lineage`에 요약한다. 대체되거나 철회된 단독 문서도 소유 문서에 요약한다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인하며, 원본은 확인된 Git 이력에서 복구한다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)). 개별 단순 처분마다 새 Spec을 만들지 않는다.
+1. 끝난 package는 지속 계약을 현재 소유 문서로 승격한 뒤 README를 갱신하고 tree를 떠난다. `Archived Lineage` 항목이나 `commit:path` 복구 증거는 요구하지 않는다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인하며, 원본은 Git 이력에 남는다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)). 개별 단순 처분마다 새 Spec을 만들지 않는다.
 
 ## 적용과 확인
 

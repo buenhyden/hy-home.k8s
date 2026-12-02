@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import functools
+import json
 import re
 from dataclasses import dataclass, field
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 from typing import Literal, Mapping, Sequence
 
 from document_authority import (
@@ -24,7 +24,6 @@ from document_contracts import (
     task_status,
     Registry,
     classify_path,
-    load_json_file,
     local_extension_names,
     registry_schema_version,
     task_criterion_ids,
@@ -130,7 +129,6 @@ class LifecycleEvidenceContext:
         PurePosixPath, tuple[tuple[tuple[str, str], ...], ...]
     ] = field(default_factory=dict)
     local_contract_issues: tuple[tuple[PurePosixPath, str, str, str, str], ...] = ()
-    retired_identities: Mapping[str, PurePosixPath] = field(default_factory=dict)
     # SPEC-0206: rule ID -> (path, Status) of every Rules table at each snapshot,
     # and the code section of each registry; `None` is a registry without one.
     base_policy_rules: Mapping[str, tuple[PurePosixPath, str]] = field(
@@ -569,53 +567,81 @@ def supersession_cycle_diagnostics(
     return tuple(diagnostics)
 
 
+# Top-level identities: one kind and one sequence number. A child such as
+# `SPEC-0001-PLAN-0001` follows its parent and is never numbered on its own.
+# AD and ADR share one sequence (docs/00.workspace/AGENTS.md); an incident
+# sequence runs per year.
+_TOP_LEVEL_IDENTITY = re.compile(
+    r"(?P<kind>REQ|AD|ADR|SPEC|GDE|POL|RUN|AUD|RES|DATA|inc-[0-9]{4})"
+    r"-(?P<number>[0-9]{4})"
+)
+
+
+def top_level_identity(artifact_id: str) -> tuple[str, int] | None:
+    """Return the namespace kind and number of a top-level identity, else None."""
+
+    match = _TOP_LEVEL_IDENTITY.fullmatch(artifact_id)
+    if match is None:
+        return None
+    kind = "AD" if match["kind"] == "ADR" else match["kind"]
+    return kind, int(match["number"])
+
+
 def artifact_identity_reuse_diagnostics(
     base_documents: Mapping[PurePosixPath, LifecycleDocument],
     proposed_documents: Mapping[PurePosixPath, LifecycleDocument],
     *,
     base_mode: LifecycleBaseMode,
-    retired: Mapping[str, PurePosixPath] | None = None,
+    cutover_identities: Mapping[str, str] | None = None,
 ) -> tuple[LifecycleDiagnostic, ...]:
-    """Reject new owners of identities reserved by the base or a lineage."""
+    """Reject a new identity the base already reserves or its namespace has passed.
 
-    retired = retired or {}
+    A new identity is one a document does not already hold at its own path. It
+    must be absent from every other base path and, when top-level, number above
+    every top-level identity of the same kind in the base (an empty kind admits
+    0001). `cutover_identities` (old -> new) admits exactly the renumbered
+    identities a cutover candidate record names; the candidate check owns
+    whether those match the renames.
+    """
+
+    admitted = frozenset((cutover_identities or {}).values())
     reserved: dict[str, set[PurePosixPath]] = {}
+    highest: dict[str, int] = {}
     for document in base_documents.values():
-        if document.artifact_id is not None:
-            reserved.setdefault(document.artifact_id, set()).add(document.path)
+        if document.artifact_id is None:
+            continue
+        reserved.setdefault(document.artifact_id, set()).add(document.path)
+        top = top_level_identity(document.artifact_id)
+        if top is not None:
+            highest[top[0]] = max(highest.get(top[0], 0), top[1])
     diagnostics: list[LifecycleDiagnostic] = []
     for path, document in sorted(
         proposed_documents.items(), key=lambda item: item[0].as_posix()
     ):
         artifact_id = document.artifact_id
-        if artifact_id is None:
+        if artifact_id is None or artifact_id in admitted:
             continue
         base = base_documents.get(path)
         if base is not None and base.artifact_id == artifact_id:
             continue
-        lineage = next(
-            (
-                identity
-                for identity in sorted(retired)
-                if artifact_id == identity or artifact_id.startswith(identity + "-")
-            ),
-            None,
-        )
-        if not reserved.get(artifact_id) and lineage is None:
+        top = top_level_identity(artifact_id)
+        if reserved.get(artifact_id):
+            observed = f"{artifact_id!r} reserved at another document path"
+        elif top is not None and top[1] <= highest.get(top[0], 0):
+            observed = (
+                f"{artifact_id!r} is not above the base maximum "
+                f"{highest[top[0]]:04d} of kind {top[0]}"
+            )
+        else:
             continue
         diagnostics.append(
             _diagnostic(
                 "LIFECYCLE-IDENTITY-REUSE",
                 path=path,
                 profile=document.profile_id,
-                expected="new artifact identity absent from the comparison base",
-                observed=(
-                    f"{artifact_id!r} reserved at another document path"
-                    if lineage is None
-                    else f"{artifact_id!r} reserved by retired identity "
-                    f"{lineage!r} in the Archived Lineage of "
-                    f"{retired[lineage].as_posix()}"
-                ),
+                expected="new artifact identity absent from the comparison base "
+                "and above its kind's base maximum",
+                observed=observed,
                 base_mode=base_mode,
                 evidence_gap="base identity provenance",
             )
@@ -1074,6 +1100,7 @@ def compare_lifecycle(
     evidence_context: LifecycleEvidenceContext | None = None,
     enforce_task_execution: bool = False,
     base_registry: Registry | None = None,
+    cutover_identities: Mapping[str, str] | None = None,
 ) -> tuple[LifecycleDiagnostic, ...]:
     """Compare independently classified snapshots with fixed event precedence.
 
@@ -1102,11 +1129,7 @@ def compare_lifecycle(
             identity_base,
             identity_proposed,
             base_mode=base_mode,
-            retired=(
-                evidence_context.retired_identities
-                if evidence_context is not None
-                else frozenset()
-            ),
+            cutover_identities=cutover_identities,
         )
     )
     consumed_base: set[PurePosixPath] = set()
@@ -1327,103 +1350,6 @@ LOCAL_CONTRACT_EVIDENCE_GAP = "current same-package Plan and Spec authority"
 
 _PACKAGE_DIR = re.compile(r"[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 _TERMINAL_TASK_STATES = frozenset({"completed", "cancelled"})
-# Level 5 is where the common envelope places a Requirement's lineage.
-_LINEAGE_HEADING = re.compile(r"^(#{2,5}) Archived Lineage[ \t]*$", re.MULTILINE)
-
-
-def _archived_lineage_text(text: str) -> str:
-    """Return the body of each level-2 to level-5 `Archived Lineage` section."""
-
-    sections = []
-    for match in _LINEAGE_HEADING.finditer(text):
-        level = len(match.group(1))
-        end = re.compile(rf"^#{{1,{level}}} ", re.MULTILINE).search(text, match.end())
-        sections.append(text[match.end() : end.start() if end else len(text)])
-    return "\n".join(sections)
-
-
-_HISTORICAL_IDENTITY = ("OPS-[0-9]{4}", "MIG-[0-9]{4}")
-_SCHEMA_PATH = Path(__file__).resolve().parents[1] / (
-    "docs/99.templates/01.contracts/frontmatter.schema.json"
-)
-_TABLE_SEPARATOR = re.compile(r"\s*:?-+:?\s*")
-
-
-@functools.lru_cache(maxsize=1)
-def _identity_branches() -> tuple[re.Pattern[str], ...]:
-    """Top-level alternatives of `terminalArtifactId` plus historical prefixes."""
-
-    pattern = load_json_file(_SCHEMA_PATH)["$defs"]["terminalArtifactId"]["pattern"]
-    body = pattern.removeprefix("^(?:").removesuffix(")$")
-    branches, depth, start = [], 0, 0
-    for index, character in enumerate(body):
-        depth += (character == "(") - (character == ")")
-        if character == "|" and depth == 0:
-            branches.append(body[start:index])
-            start = index + 1
-    branches.append(body[start:])
-    return tuple(re.compile(item) for item in (*branches, *_HISTORICAL_IDENTITY))
-
-
-def _table_cells(row: str) -> list[str]:
-    cells = re.split(r"(?<!\\)\|", row.strip().removeprefix("|"))
-    if not cells[-1].strip():
-        cells.pop()
-    return [cell.strip() for cell in cells]
-
-
-def _identity_tokens(cell: str) -> list[str]:
-    """Longest identity at each position not glued to a letter, digit or `-`."""
-
-    tokens, position = [], 0
-    while position < len(cell):
-        if position and re.match(r"[A-Za-z0-9-]", cell[position - 1]):
-            position += 1
-            continue
-        matches = [
-            match.group(0)
-            for branch in _identity_branches()
-            if (match := branch.match(cell, position))
-        ]
-        longest = max(matches, key=len, default="")
-        end = position + len(longest)
-        if longest and not re.match(r"[A-Za-z0-9]", cell[end : end + 1]):
-            tokens.append(longest)
-            position = end
-        else:
-            position += 1
-    return tokens
-
-
-def lineage_retired_identities(
-    texts: Mapping[PurePosixPath, str],
-) -> dict[str, PurePosixPath]:
-    """Identity tokens in the first cell of each `Archived Lineage` data row.
-
-    Each token maps to the first document, in path order, whose lineage names it.
-    """
-
-    retired: dict[str, PurePosixPath] = {}
-    for path, text in sorted(texts.items(), key=lambda item: item[0].as_posix()):
-        if "Archived Lineage" not in text:
-            continue
-        rows = [
-            line
-            for line in _archived_lineage_text(text).splitlines()
-            if line.lstrip().startswith("|")
-        ]
-        for index, row in enumerate(rows):
-            cells = _table_cells(row)
-            following = _table_cells(rows[index + 1]) if index + 1 < len(rows) else []
-            if (
-                not cells
-                or all(_TABLE_SEPARATOR.fullmatch(cell) for cell in cells)
-                or (following and all(_TABLE_SEPARATOR.fullmatch(c) for c in following))
-            ):
-                continue
-            for token in _identity_tokens(cells[0]):
-                retired.setdefault(token, path)
-    return retired
 
 
 def package_exit_diagnostics(
@@ -1436,7 +1362,9 @@ def package_exit_diagnostics(
 ) -> tuple[LifecycleDiagnostic, ...]:
     """Refuse a staged Stage 03 package exit in the wrong shape.
 
-    The inputs are full snapshots, so an unchanged Task is still judged.
+    The inputs are full snapshots, so an unchanged Task is still judged. Rules:
+    R1 unfinished package deletion, R2 partial deletion, R4 finished Spec or
+    Plan edit; a finished package leaves without a lineage record.
     Recovery proof, holds and authority stay manual (ADR-0056 Decision 6).
     """
 
@@ -1448,12 +1376,6 @@ def package_exit_diagnostics(
             and _PACKAGE_DIR.fullmatch(path.parts[2])
         ):
             packages.setdefault(path.parts[2], []).append(path)
-    lineage = "\n".join(
-        _archived_lineage_text(proposed_texts.get(path, ""))
-        for path, document in proposed_documents.items()
-        if document.profile_id == "sdlc/requirement"
-        and proposed_texts.get(path) != base_texts.get(path)
-    )
     diagnostics = []
     for name in sorted(packages):
         root = PurePosixPath("docs/03.specs", name)
@@ -1502,13 +1424,6 @@ def package_exit_diagnostics(
                     f"deletes {len(deleted)} of {len(paths)} package files",
                     "the whole package leaves in one change",
                 )
-            elif f"{root.as_posix()}/" not in lineage:
-                refuse(
-                    root,
-                    "R3",
-                    "no Requirement changed here names the package in Archived Lineage",
-                    "Archived Lineage entry in the same change",
-                )
             continue
         if tasks and tasks_terminal:
             for document in ("spec.md", "plan.md"):
@@ -1521,6 +1436,210 @@ def package_exit_diagnostics(
                         "finished package Spec and Plan unchanged",
                     )
     return tuple(diagnostics)
+
+
+CUTOVER_LEDGER_PATH = PurePosixPath("docs/03.specs/work-residue-ledger.json")
+_OBJECT_ID = re.compile(r"[0-9a-f]{40}")
+_CUTOVER_KEYS = frozenset(
+    {"snapshot", "deleted", "renamed", "identities", "approved_by", "approval_ref"}
+)
+
+
+@dataclass(frozen=True)
+class CutoverRecord:
+    """The untracked, operator-approved description of one cutover candidate."""
+
+    snapshot: str
+    deleted: frozenset[str]
+    renamed: Mapping[str, str]
+    identities: Mapping[str, str]
+    approved_by: str
+    approval_ref: str
+
+
+def parse_cutover_record(text: str) -> tuple[CutoverRecord | None, str]:
+    """Return the record, or None with the reason the text is not a valid one."""
+
+    try:
+        raw = json.loads(text)
+    except (ValueError, RecursionError) as error:
+        return None, f"not JSON: {error}"
+    if not isinstance(raw, dict) or set(raw) != _CUTOVER_KEYS:
+        return None, f"keys must be exactly {sorted(_CUTOVER_KEYS)}"
+
+    def text_map(name: str) -> bool:
+        value = raw[name]
+        return (
+            isinstance(value, dict)
+            and all(
+                isinstance(k, str) and k and isinstance(v, str) and v
+                for k, v in value.items()
+            )
+            and len(set(value.values())) == len(value)
+        )
+
+    def path_form(value: str) -> bool:
+        path = PurePosixPath(value)
+        return (
+            not path.is_absolute()
+            and ".." not in path.parts
+            and path.as_posix() == value
+        )
+
+    if not isinstance(raw["snapshot"], str) or not _OBJECT_ID.fullmatch(
+        raw["snapshot"]
+    ):
+        return None, "snapshot must be a 40-hex object id"
+    deleted = raw["deleted"]
+    if (
+        not isinstance(deleted, list)
+        or not all(
+            isinstance(item, str) and item and path_form(item) for item in deleted
+        )
+        or len(set(deleted)) != len(deleted)
+    ):
+        return None, "deleted must be a list of distinct repository paths"
+    if not text_map("renamed") or not all(
+        path_form(k) and path_form(v) for k, v in raw["renamed"].items()
+    ):
+        return None, "renamed must map distinct repository paths one to one"
+    if not text_map("identities"):
+        return None, "identities must map identity strings one to one"
+    for name in ("approved_by", "approval_ref"):
+        if not isinstance(raw[name], str) or not raw[name].strip():
+            return None, f"{name} must be a nonempty string"
+    return (
+        CutoverRecord(
+            snapshot=raw["snapshot"],
+            deleted=frozenset(deleted),
+            renamed=dict(raw["renamed"]),
+            identities=dict(raw["identities"]),
+            approved_by=raw["approved_by"],
+            approval_ref=raw["approval_ref"],
+        ),
+        "",
+    )
+
+
+def _set_difference(expected: object, actual: object) -> str:
+    missing = sorted(set(expected) - set(actual))  # type: ignore[call-overload]
+    extra = sorted(set(actual) - set(expected))  # type: ignore[call-overload]
+    return f"missing {missing}, unexpected {extra}"
+
+
+def cutover_candidate_diagnostics(
+    record: CutoverRecord | None,
+    record_issue: str,
+    *,
+    base_commit: str,
+    proposed_documents: Mapping[PurePosixPath, LifecycleDocument],
+    actual_deleted: frozenset[str],
+    actual_renames: Mapping[str, str],
+    actual_identities: Mapping[str, str],
+    ledger_text: str | None,
+    base_mode: LifecycleBaseMode,
+) -> tuple[LifecycleDiagnostic, ...]:
+    """Refuse a cutover candidate that differs from its approved record.
+
+    `actual_*` are observed from the comparison: deleted paths exclude renames,
+    and `actual_identities` maps the old to the new artifact ID of each renamed
+    document. A missing or malformed record is its own refusal, never a pass.
+    """
+
+    root = PurePosixPath(".")
+    found: list[LifecycleDiagnostic] = []
+
+    def refuse(
+        code: str, expected: str, observed: str, path: PurePosixPath = root
+    ) -> None:
+        found.append(
+            _diagnostic(
+                code,
+                path=path,
+                profile="",
+                expected=expected,
+                observed=observed,
+                base_mode=base_mode,
+                evidence_gap="cutover candidate record is operator-approved input",
+            )
+        )
+
+    if record is None:
+        refuse("CUTOVER-RECORD", "a well-formed candidate record", record_issue)
+        return tuple(found)
+    if record.snapshot != base_commit:
+        refuse(
+            "CUTOVER-SNAPSHOT",
+            f"comparison base equals recorded snapshot {record.snapshot}",
+            f"comparison base is {base_commit}",
+        )
+    if record.deleted != actual_deleted:
+        refuse(
+            "CUTOVER-DELETION",
+            "deleted paths equal the record",
+            _set_difference(record.deleted, actual_deleted),
+        )
+    if dict(record.renamed) != dict(actual_renames):
+        refuse(
+            "CUTOVER-RENAME",
+            "renames equal the record",
+            _set_difference(record.renamed.items(), actual_renames.items()),
+        )
+    if dict(record.identities) != dict(actual_identities):
+        refuse(
+            "CUTOVER-IDENTITY",
+            "identity renumbering of renamed documents equals the record",
+            _set_difference(record.identities.items(), actual_identities.items()),
+        )
+    owners: dict[str, list[PurePosixPath]] = {}
+    numbers: dict[str, list[int]] = {}
+    for path, document in sorted(proposed_documents.items()):
+        if document.artifact_id is None:
+            continue
+        owners.setdefault(document.artifact_id, []).append(path)
+        top = top_level_identity(document.artifact_id)
+        if top is not None:
+            numbers.setdefault(top[0], []).append(top[1])
+    for kind in sorted(numbers):
+        if sorted(numbers[kind]) != list(range(1, len(numbers[kind]) + 1)):
+            refuse(
+                "CUTOVER-CONTINUITY",
+                f"kind {kind} numbered continuously 1..{len(numbers[kind])}",
+                f"numbers {sorted(numbers[kind])}",
+            )
+    renumbered = set(record.renamed.values())
+    for old_id, new_id in sorted(record.identities.items()):
+        for path in owners.get(old_id, ()):
+            if old_id != new_id and path.as_posix() not in renumbered:
+                refuse(
+                    "CUTOVER-LEFTOVER",
+                    f"old identity {old_id!r} held only by its renamed successor",
+                    f"{old_id!r} remains at {path.as_posix()}",
+                    path,
+                )
+    for path, document in sorted(proposed_documents.items()):
+        if document.profile_id == "sdlc/task" and (
+            document.status not in _TERMINAL_TASK_STATES
+        ):
+            refuse(
+                "CUTOVER-ACTIVE-WORK",
+                "every Task completed or cancelled",
+                f"Task status {document.status!r}",
+                path,
+            )
+    if ledger_text is not None:
+        try:
+            entries = json.loads(ledger_text).get("entries")
+        except (ValueError, AttributeError, RecursionError):
+            entries = None
+        if entries != []:
+            refuse(
+                "CUTOVER-LEDGER",
+                f"{CUTOVER_LEDGER_PATH.as_posix()} holds no entries",
+                "unreadable ledger" if entries is None else f"{len(entries)} entries",
+                CUTOVER_LEDGER_PATH,
+            )
+    return tuple(found)
 
 
 def local_contract_diagnostics(

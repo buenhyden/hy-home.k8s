@@ -1,6 +1,6 @@
 ---
 title: "Agent and Document Governance Architecture Description (AD)"
-version: "4.0.0"
+version: "4.1.0"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
@@ -138,7 +138,7 @@ implementation and verification separately from the user's decision acceptance.
 | Execution | Stage 03 | Package-local Spec/Plan/Tasks; state, order, and validation evidence are not copied into a central roster, except residue pointers held in the work residue ledger |
 | Skill evaluation evidence | [Evaluation router](../../../../.agents/evaluations/README.md) | Same-task noSkill/withSkill observations and their scoring; evidence form belongs to Stage 99, Skill membership and runtime contracts remain with their existing owners |
 | Operations and reference | [Stage 05](../../../05.operations/README.md), [Stage 90](../../../90.references/README.md) | Operating procedures kept apart from observed evidence; a Reference does not substitute for approval or current policy |
-| Historical recovery | Reachable Git, the owning Task and profile-specific lineage owners | The [accepted manual-review decision](../02.decisions/0056-manual-document-disposition-review.md) keeps evidence in every owning Task, Archived Lineage for Stage 01-03, and existing profile relationships for other types; [Stage 98](../../../98.archive/README.md) remains unvalidated history under ADR-0053 and is not current authority or a reactivation path |
+| Historical recovery | Reachable Git, the owning Task and profile-specific lineage owners | The [accepted manual-review decision](../02.decisions/0056-manual-document-disposition-review.md) keeps evidence in every owning Task and existing profile relationships; [ADR-0068](../02.decisions/0068-package-exit-and-current-namespace-identity.md) makes Archived Lineage optional history until the final cutover for other types; [Stage 98](../../../98.archive/README.md) remains unvalidated history under ADR-0053 and is not current authority or a reactivation path |
 
 The number of roles and surfaces is derived from the common governance registry. The past local/Antigravity/Gemini proposals are not the current
 supported roster. `.agents/roles/` owns the current machine truth of common roles and skills,
@@ -235,8 +235,12 @@ history and does not implement the irreversible transition.
 
 Once its applicable conditions are met, a non-current document follows its
 existing type-specific route. Stage 01-03 documents have no superseded,
-retired or withdrawn state: their current semantic owner summarizes a
-completed disposition in Archived Lineage and Git recovers the source.
+retired or withdrawn state: their durable obligations move to the current
+semantic owner and Git history keeps the source. A finished Stage 03 package
+exits without an Archived Lineage entry or recovery proof, and the existing
+Archived Lineage tables are optional history that no check reads until the
+final cutover (P17) removes them
+([ADR-0068](../02.decisions/0068-package-exit-and-current-namespace-identity.md)).
 Other document types retain their profile's existing reciprocal lifecycle or
 disposition relationships without adding an Archived Lineage table. The owning
 Task records manual-review evidence for every type.
@@ -429,6 +433,7 @@ Each selected leaf runs once per identical input, and ordinary document edits do
 - **Accepted package exit shape amendment**: [ADR-0057](../02.decisions/0057-package-exit-shape-check.md) narrows only ADR-0056 Decision 6: in `staged` mode the lifecycle validator refuses a Stage 03 package exit in the wrong shape (`LIFECYCLE-PACKAGE-EXIT`), while recovery proof, holds, consumers and authority stay manual
 - **Work residue ledger amendment**: [ADR-0060](../02.decisions/0060-work-residue-ledger-amendment.md) narrows the no-ledger clauses of ADR-0031, ADR-0036, ADR-0047 and ADR-0048 to no competing progress ledger of execution state; the work residue ledger holds residue only
 - **Accepted affected PR validation amendment**: [ADR-0063](../02.decisions/0063-affected-pr-gitops-validation.md) amends only ADR-0048's hosted validation clause: the required `style-pr` job reports the selected style, CI lock and static GitOps identity checks of the cumulative PR change as one fail-closed aggregate; the operator accepted it on 2026-11-18
+- **Proposed package exit and identity amendment**: [ADR-0068](../02.decisions/0068-package-exit-and-current-namespace-identity.md) amends only the lineage clauses it names in ADR-0056 and ADR-0057, and the same lineage-summary wording in ADR-0030, ADR-0031 and ADR-0055: a finished Stage 03 package exits without an Archived Lineage entry or recovery proof, a new identifier is checked against the current namespace, numbering restarts only through the approved cutover candidate, and existing lineage tables are optional history until P17; it stays proposed until the operator accepts it
 - **Historical decisions**: [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md); earlier ADRs are in Archived Lineage
 
 ###### Requirement Mapping
@@ -453,7 +458,7 @@ separate agent CI topology of earlier descriptions are not current contracts.
 | AD-0010, shared assurance boundary | This AD: validation routing, CI/QA, approval and direct negative tests; AD-0007 retains platform-specific design | REQ-0003/0004 explicit member transfer |
 
 The replacement record and this responsibility table express semantic succession, not a new claim that historical
-ADRs originally served this AD. Superseded ADR bodies are summarized in Archived Lineage and deleted.
+ADRs originally served this AD. Superseded ADR bodies are deleted; the Archived Lineage rows that summarize earlier ones are optional history until P17, and a new exit needs none (ADR-0068).
 The existing requirement IDs retain their identity. ADR-0048 owns the selected local QA and release transition; predecessor decisions remain
 historical evidence rather than parallel operating instructions.
 
@@ -480,10 +485,10 @@ historical evidence rather than parallel operating instructions.
 | [REQ-0003-FR-0017](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Local QA, hosted metadata and the hosted PR aggregate of selected style and affected purpose checks use separate evidence; the aggregate binds the exact PR merge and both parents, retains reviewed-base style configuration and runs candidate purpose regressions with a read-only token. | [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md), [ADR-0063](../02.decisions/0063-affected-pr-gitops-validation.md) |
 | [REQ-0003-FR-0018](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Exact-index delivery, no repeated identical leaf, and W10 risk-based review routing | [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md), [ADR-0052](../02.decisions/0052-single-main-trunk-branch-strategy.md) |
 | [REQ-0003-FR-0019](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Package-local sequencing with unchanged historical program lineage | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md), [ADR-0047](../02.decisions/0047-agent-contract-and-resource-ownership.md), [ADR-0060](../02.decisions/0060-work-residue-ledger-amendment.md) |
-| [REQ-0003-FR-0020](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Ordinary manual hold, authority and exact-source recovery checks. Q07 owns the separately authorized final removal scope. | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md), [ADR-0031](../02.decisions/0031-current-corpus-retention-and-validation-ownership.md), [ADR-0053](../02.decisions/0053-unvalidated-archive.md), [ADR-0056](../02.decisions/0056-manual-document-disposition-review.md) |
+| [REQ-0003-FR-0020](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Ordinary manual hold, authority and exact-source recovery checks. Q07 owns the separately authorized final removal scope. | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md), [ADR-0031](../02.decisions/0031-current-corpus-retention-and-validation-ownership.md), [ADR-0053](../02.decisions/0053-unvalidated-archive.md), [ADR-0056](../02.decisions/0056-manual-document-disposition-review.md), [ADR-0068](../02.decisions/0068-package-exit-and-current-namespace-identity.md) |
 | [REQ-0003-FR-0021](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Reference provenance separated from current execution authority | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md), [ADR-0047](../02.decisions/0047-agent-contract-and-resource-ownership.md) |
 | [REQ-0003-FR-0022](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Ignored checkpoint state and the shared memory store versus Task-owned durable execution evidence | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md), [ADR-0047](../02.decisions/0047-agent-contract-and-resource-ownership.md), [ADR-0060](../02.decisions/0060-work-residue-ledger-amendment.md) |
-| [REQ-0003-FR-0023](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Profile-owned stable identity and source-preserving migration mapping | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md), [ADR-0033](../02.decisions/0033-common-document-contract-v9.md) |
+| [REQ-0003-FR-0023](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Profile-owned stable identity and source-preserving migration mapping | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md), [ADR-0033](../02.decisions/0033-common-document-contract-v9.md), [ADR-0068](../02.decisions/0068-package-exit-and-current-namespace-identity.md) |
 | [REQ-0003-FR-0024](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Consumer-zero removal of compatibility surfaces after semantic transfer | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md), [ADR-0031](../02.decisions/0031-current-corpus-retention-and-validation-ownership.md), [ADR-0047](../02.decisions/0047-agent-contract-and-resource-ownership.md), [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md) |
 | [REQ-0003-FR-0025](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Current Agent Registry and common governance risk, trust, and approval owners | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md) |
 | [REQ-0003-FR-0026](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Separate repository-static, provider-runtime, hosted-CI and live evidence | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md), [ADR-0047](../02.decisions/0047-agent-contract-and-resource-ownership.md), [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md) |

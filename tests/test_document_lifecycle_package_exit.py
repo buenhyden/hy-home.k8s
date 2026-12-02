@@ -45,17 +45,13 @@ PROFILES = {
     REQ_PATH: "sdlc/requirement",
 }
 PACKAGE = (SPEC_PATH, PLAN_PATH, TASK_PATH)
-LINEAGE = f"| SPEC-0042 | completed spec | Summary. | `{PKG}/` |\n"
 
 
 TRACEABILITY = form_body("requirement", {"Traceability": []}, partial=True)[0]
 
 
-def requirement(lineage: str = "", heading: str = "###") -> str:
-    return (
-        f"# Requirement\n\n{TRACEABILITY}\n\n{heading} Archived Lineage\n\n"
-        f"{lineage}\n## Other\n\n`{PKG}/`\n"
-    )
+def requirement(extra: str = "") -> str:
+    return f"# Requirement\n\n{TRACEABILITY}\n\n## Other\n\n{extra}\n"
 
 
 def snapshot(
@@ -87,7 +83,7 @@ def snapshot(
 
 
 def closed(**kwargs: object):
-    return snapshot(omit=PACKAGE, texts={REQ_PATH: requirement(LINEAGE)}, **kwargs)
+    return snapshot(omit=PACKAGE, **kwargs)
 
 
 class PackageExitRuleTest(unittest.TestCase):
@@ -130,22 +126,12 @@ class PackageExitRuleTest(unittest.TestCase):
         self.assertEqual(self.rules(base, proposed), [])
 
     def test_partial_deletion_is_refused(self) -> None:
-        proposed = snapshot(omit=(SPEC_PATH,), texts={REQ_PATH: requirement(LINEAGE)})
+        proposed = snapshot(omit=(SPEC_PATH,))
         self.assertEqual(self.rules(snapshot(), proposed), [(PKG, "R2")])
 
-    def test_deletion_without_staged_lineage_is_refused(self) -> None:
-        # A path mention outside Archived Lineage does not count.
-        proposed = snapshot(omit=PACKAGE)
-        self.assertEqual(self.rules(snapshot(), proposed), [(PKG, "R3")])
-        # Lineage after a following level-3 heading is outside the section.
-        proposed = snapshot(
-            omit=PACKAGE,
-            texts={REQ_PATH: requirement("\n### Next\n\n" + LINEAGE)},
-        )
-        self.assertEqual(self.rules(snapshot(), proposed), [(PKG, "R3")])
-        # Lineage already present at the base is not updated in this change.
-        base = snapshot(texts={REQ_PATH: requirement(LINEAGE)})
-        self.assertEqual(self.rules(base, closed()), [(PKG, "R3")])
+    def test_finished_package_leaves_without_a_lineage_record(self) -> None:
+        # No Requirement changes and no lineage section exists anywhere.
+        self.assertEqual(self.rules(snapshot(), snapshot(omit=PACKAGE)), [])
 
     def test_spec_or_plan_edit_after_terminal_task_is_refused(self) -> None:
         base = snapshot("cancelled")
@@ -155,25 +141,14 @@ class PackageExitRuleTest(unittest.TestCase):
 
     def test_admitted_shapes(self) -> None:
         cases = {
-            "closure with level-3 lineage": (snapshot(), closed()),
-            "closure with lineage before a following level-3 heading": (
-                snapshot(),
-                snapshot(
-                    omit=PACKAGE,
-                    texts={REQ_PATH: requirement(LINEAGE + "\n### Next\n\nx\n")},
-                ),
-            ),
-            "closure with level-2 lineage": (
-                snapshot(),
-                snapshot(omit=PACKAGE, texts={REQ_PATH: requirement(LINEAGE, "##")}),
-            ),
+            "closure of a finished package": (snapshot(), closed()),
             "freeze append to a terminal Task": (
                 snapshot(),
                 snapshot(texts={TASK_PATH: "frozen\n"}),
             ),
             "unrelated change while a finished package stays": (
                 snapshot(),
-                snapshot(texts={REQ_PATH: requirement("x\n")}),
+                snapshot(texts={REQ_PATH: requirement("x")}),
             ),
             "plan edit while the Task is open": (
                 snapshot("in-progress"),
@@ -247,18 +222,8 @@ class PackageExitStagedWiringTest(unittest.TestCase):
             result = VALIDATOR.main(["--root", str(self.root), "--mode", "staged"])
         return result, output.getvalue()
 
-    def test_staged_mode_refuses_lineageless_closure(self) -> None:
+    def test_staged_mode_admits_closure_without_lineage(self) -> None:
         self.git.run("rm", "--quiet", "-r", "--", PKG)
-        result, output = self.staged()
-        self.assertEqual(result, 1, output)
-        self.assertIn("LIFECYCLE-PACKAGE-EXIT", output)
-        self.assertIn("R3", output)
-
-    def test_staged_mode_admits_closure_with_lineage(self) -> None:
-        self.git.run("rm", "--quiet", "-r", "--", PKG)
-        path = self.root / REQ_PATH
-        path.write_text(path.read_text().replace("## Other", LINEAGE + "\n## Other"))
-        self.git.run("add", "--", REQ_PATH)
         result, output = self.staged()
         self.assertNotIn("LIFECYCLE-PACKAGE-EXIT", output)
         self.assertEqual(result, 0, output)

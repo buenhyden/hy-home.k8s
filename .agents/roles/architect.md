@@ -70,9 +70,9 @@ content is not a structural choice, is a different task.
 
 ##### Guardrails
 
-- Do not edit an accepted decision in place; write a successor that summarizes
-  the predecessor in the owning AD's Archived Lineage table and delete the
-  predecessor in the same change.
+- Do not edit an accepted decision in place; write a successor that names
+  the predecessor and delete the predecessor in the same change; no Archived
+  Lineage entry is required.
 - Do not record a decision that names no alternative and no forgone property.
 - Stop when the structural question is really an unstated requirement, and route
   it upstream.

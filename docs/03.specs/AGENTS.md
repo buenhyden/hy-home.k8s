@@ -67,10 +67,10 @@ Canonical sources are the documents linked or named in the opening paragraph and
 7. For ordinary completed-package disposition, promote each durable contract through the Plan's
    promotion table under Promotion Map > Durable Owners (Promotion ID,
    Target Owner, Acceptance, Evidence). Before its final source commit, its Task freezes the
-   consumer, hold, authority and method decision. After that commit, the
-   Requirement's `Archived Lineage` records each file's recovery proof and
-   summary, and the whole package is deleted in that same change with this
-   stage's README updated. Residue is written as a `Residue Handoff` row in the
+   consumer, hold, authority and method decision. A finished package leaves the tree
+   with this stage's README updated and its durable obligations already in
+   current owners; it needs no `Archived Lineage` entry or `commit:path`
+   recovery proof, and the whole package is deleted in that same change. Residue is written as a `Residue Handoff` row in the
    Task and an entry in the ledger in the same change, and a terminal entry is
    deleted no later than the exit commit of the package whose Task holds its
    closure row. An unresolved condition defers the deletion. The

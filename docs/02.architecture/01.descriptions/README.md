@@ -119,7 +119,7 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 
 ##### Checks
 
-1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지하고 AD Archived Lineage가 요약한다. 삭제 전에는 [문서 수명주기 정책](../../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다([ADR-0055](../../00.workspace/02.architecture/02.decisions/0055-governance-decision-current-state-amendment.md)).
+1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지한다. 삭제 전에는 [문서 수명주기 정책](../../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다([ADR-0055](../../00.workspace/02.architecture/02.decisions/0055-governance-decision-current-state-amendment.md)).
 
 ## 적용과 확인
 
