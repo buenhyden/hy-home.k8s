@@ -2,7 +2,7 @@
 title: "Native Unit Start Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0262-TSK-0001"
@@ -106,6 +106,7 @@ No blocker is open. These decisions were taken:
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | `tests/test_session_capture.py`, `tests/test_agent_governance.py`, `tests/test_work_observe.py` | Pinned validation venv, `unittest`; ruff; shellcheck | Before and after each change; `validate-agent-governance.py` | 0 | PASS | Capture and governance: 2 failures before, then OK; observation: 5 failures or errors before, then OK; forget cleanup: 1 failure before; review fixes: 2 failures and 1 error before; finally the three modules ran 134 tests, OK, and governance passed | true | none |
 | EVD-003 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Claude Code 2.1.334 session `7ee93fb0-68d8-4fad-ac9b-8c7ce7fcb9cc` on 2026-12-02 | Read-only query of `.workspace-memory/sessions.sqlite3`; `work_observe.py report --session` | One probe sub-agent launch after the settings change | 0 | PASS | The capture store recorded `SubagentStart` with the probe's agent ID at 02:58:09Z, and the reviewer's launch at 02:58:37Z; the report showed 115 native units, 27 scanned, 2 with a launch time and setup still null until their records are scanned | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | The uncommitted change | Native read-only security reviewer `a0a29243b7b4c2f02`, 02:58:41Z to 03:00:23Z on 2026-12-02; children ran 02:52:24Z to 02:57:00Z and 02:52:34Z to about 02:53:40Z | Content, ID validation, settings shape, governance, forget, read-only observation and the live claim | 0 | PASS | No blocking finding; no content stored, bound SQL, bounded fail-safe adapter, Codex unchanged; four warnings applied before the commit | true | none |
+| EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #420, head `78afc869` | GitHub Actions CI run 46800985979; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -117,15 +118,14 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002, EVD-004 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002, EVD-003 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-004, EVD-005 | User answer of 2026-12-02 in this session accepting the SPEC-0262 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-005 | User answer of 2026-12-02 in this session accepting the SPEC-0262 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003, EVD-005 | User answer of 2026-12-02 in this session accepting the SPEC-0262 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria.
 - Codex setup time stays unmeasured until Codex offers a start event.
 
 #### Handoff
@@ -136,8 +136,7 @@ The Claude provider note and CTX-R022 describe the new event.
 
 ##### Next Owner
 
-The platform owner records the hosted results, and the operator decides the
-criteria. The next input is `prompts/k8s/C10-PRODUCT.md`.
+The operator accepted the criteria on 2026-12-02. The next input is `prompts/k8s/C10-PRODUCT.md`.
 
 ## 적용과 확인
 
