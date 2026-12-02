@@ -2,7 +2,7 @@
 title: "Ledger Obligation Owners Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-03"
 artifact_id: "SPEC-0277-TSK-0001"
@@ -113,9 +113,9 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-004 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002 | User decision of 2026-12-03 in this session accepting SPEC-0277 AC-0001 to AC-0003 after the independent review | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003 | User decision of 2026-12-03 in this session accepting SPEC-0277 AC-0001 to AC-0003 after the independent review | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-004 | User decision of 2026-12-03 in this session accepting SPEC-0277 AC-0001 to AC-0003 after the independent review | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -137,11 +137,11 @@ P17 obligation, owner platform, resume at P17:
 
 ##### Promotion Receipt
 
-PROMO-001 to PROMO-003: the statements are in place (EVD-002); the acceptance is pending the operator.
+PROMO-001, PROMO-002 and PROMO-003: the statements are in place (EVD-002); the user accepted the criteria on 2026-12-03.
 
 ##### Next Owner
 
-The operator decides the criteria; the P17 owner closes the ledger entries above.
+The user accepted the criteria on 2026-12-03, and the Task is completed; the P17 owner closes the ledger entries above.
 
 ## 적용과 확인
 

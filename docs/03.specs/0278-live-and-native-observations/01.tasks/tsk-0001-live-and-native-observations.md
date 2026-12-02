@@ -110,7 +110,7 @@ the corrected skill in Codex.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User decision of 2026-12-03 in this session accepting SPEC-0278 AC-0001 after the independent review; AC-0002 and AC-0003 wait for the Codex re-run that resolves EVD-005 | user | platform | none |
 | [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
 | [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
 
@@ -127,7 +127,7 @@ the corrected skill in Codex.
 
 ##### Promotion Receipt
 
-PROMO-001 is not yet received: no criterion is accepted.
+PROMO-001 is not yet received: the user accepted AC-0001 on 2026-12-03; AC-0002 and AC-0003 wait for the Codex re-run that resolves EVD-005.
 
 ##### Next Owner
 
