@@ -18,6 +18,18 @@ REMOTE_REF = re.compile(r"^[^\s/@]+/[^\s@]+(?:/[^\s@]+)*@([0-9a-f]{40})$")
 DOCKER_REF = re.compile(r"^docker://[^\s@]+@sha256:([0-9a-f]{64})$")
 VERSION_COMMENT = re.compile(r"#\s*(v?[0-9]+(?:\.[0-9]+){0,2})\s*$")
 USES_LINE = re.compile(r"^\s*(?:-\s*)?uses\s*:\s*(?P<value>.+?)\s*$")
+# A bot or person name must never gate approval, secrets, checks or merge.
+# A text tripwire, not full enforcement: reading the raw event payload file
+# (GITHUB_EVENT_PATH) or toJSON(github) is not matched.
+ACTOR_IDENTITY = re.compile(
+    r"github\.(?:actor|triggering_actor)\b"
+    r"|github\[\s*['\"](?:actor|triggering_actor)['\"]\s*\]"
+    r"|\bGITHUB_(?:TRIGGERING_)?ACTOR\b"
+    r"|\.user\.(?:login|type|id)\b"
+    r"|\bsender\.(?:login|type|id)\b"
+    r"|[\w.-]+\[bot\]",
+    re.IGNORECASE,
+)
 FORBIDDEN_COMMANDS = (
     "kubectl apply",
     "kubectl patch",
@@ -176,6 +188,14 @@ def _validate_live_mutations(path: Path, lines: list[str]) -> list[str]:
     ]
 
 
+def _validate_actor_identity(path: Path, lines: list[str]) -> list[str]:
+    return [
+        _diagnostic(path, "workflow must not depend on actor identity", line_number)
+        for line_number, line in enumerate(lines, start=1)
+        if not line.lstrip().startswith("#") and ACTOR_IDENTITY.search(line)
+    ]
+
+
 def _validate_permissions(path: Path, data: dict) -> list[str]:
     errors: list[str] = []
     permissions = data.get("permissions")
@@ -267,6 +287,7 @@ def validate_workflow(path: Path, data: dict, lines: list[str]) -> list[str]:
         _validate_permissions(path, data)
         + _validate_uses(path, data, lines)
         + _validate_live_mutations(path, lines)
+        + _validate_actor_identity(path, lines)
     )
 
 

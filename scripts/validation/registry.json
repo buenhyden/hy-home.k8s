@@ -1078,7 +1078,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!docs/00\\.workspace/02\\.architecture/|docs/00\\.workspace/(?:03\\.process/(?:0012-main-release-preparation-runbook|document-authoring|document-lifecycle)|04\\.quality/0010-ci-cd-qa-reference-guide|05\\.environment/0011-local-validation-environment)\\.md$|\\.agents/governance/agent-execution\\.md$)(?!docs/00\\.workspace/(?:03\\.process|04\\.quality|05\\.environment|06\\.maintenance)/(?!0010-ci-cd-qa-reference-guide\\.md$|0011-local-validation-environment\\.md$|0012-main-release-preparation-runbook\\.md$)[0-9]{4}-[^/]+\\.md$)(?!.*(?:^|/)README\\.md$)(?:\\.agents/(?:README\\.md|governance/.*|workflows/.*|knowledge/.*|prompts/.*)|docs/00\\.workspace/(?!(?:.*/)?(?:AGENTS|CLAUDE)\\.md$).*)$"
+          "value": "^(?!docs/00\\.workspace/02\\.architecture/|docs/00\\.workspace/03\\.process/git\\.md$|docs/00\\.workspace/(?:03\\.process/(?:0012-main-release-preparation-runbook|document-authoring|document-lifecycle)|04\\.quality/0010-ci-cd-qa-reference-guide|05\\.environment/0011-local-validation-environment)\\.md$|\\.agents/governance/agent-execution\\.md$)(?!docs/00\\.workspace/(?:03\\.process|04\\.quality|05\\.environment|06\\.maintenance)/(?!0010-ci-cd-qa-reference-guide\\.md$|0011-local-validation-environment\\.md$|0012-main-release-preparation-runbook\\.md$)[0-9]{4}-[^/]+\\.md$)(?!.*(?:^|/)README\\.md$)(?:\\.agents/(?:README\\.md|governance/.*|workflows/.*|knowledge/.*|prompts/.*)|docs/00\\.workspace/(?!(?:.*/)?(?:AGENTS|CLAUDE)\\.md$).*)$"
         }
       ],
       "validators": [
@@ -1094,6 +1094,31 @@
       "fallback": {
         "status": "FAIL",
         "reason": "Common governance changes require governance validation; prose and rule text are checked by the document validators, and the document contract regressions run when a contract, form, parser or a document they read by name changes."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "git-policy",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "docs/00.workspace/03.process/git.md"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "ci-python-contract",
+        "document-contract-registry",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The Git policy carries the admitted branch prefixes of GIT-R009, so a change there also runs the CI contract check that compares them with ci.yml and the pull request template."
       },
       "evidenceLane": "repo-static"
     },

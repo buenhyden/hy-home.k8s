@@ -1,10 +1,10 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 # GitHub Configuration Hub
 
@@ -124,6 +124,18 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 | `ci.yml` | PR metadata, selected style and affected purpose checks. | `ci-summary` runs on main-centered `push`, `pull_request` and `workflow_dispatch`; `style-pr` runs only on PRs targeting main. | `ci-summary` checks the inline PR base/source prefix policy and binds the actual merge SHA/parents; trusted-base `.cz.toml` supplies one-line title and complete new-commit message grammar. Generated Merge/Revert shapes apply only to commits; PR targets are `NOT_APPLICABLE` on main push/manual; `style-pr` binds one cumulative PR plan and records selected style and purpose leaves at its exact merge SHA/run. | No blanket full QA; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
 | `greetings.yml` | Repository maintenance greeting automation. | Runs on issue or PR intake events. | Posts onboarding guidance only. | Not a QA gate, not a reviewer approval, and not deployment automation. |
 | `labeler.yml` | Repository maintenance labeling automation. | Runs on every opened or synchronized pull request; the action matches paths itself. | Applies labels from `.github/labeler.yml`. | Not a QA gate and must not replace CODEOWNERS or human review. |
+
+###### Bot Actors
+
+규칙은 [GIT-R017](../docs/00.workspace/03.process/git.md#requirements)이
+소유하고, 이 표는 2026-12-02에 읽은 실제 설정을 기록한다. actor 이름만으로
+승인, secret, 검사 생략이나 병합을 얻지 않는다.
+
+| Actor | State | Scope | Event and token | May do | Checks and merge |
+| --- | --- | --- | --- | --- | --- |
+| `dependabot[bot]` | Active | Version updates for the `github-actions` ecosystem, weekly and grouped with a 7-day cooldown (`dependabot.yml`); security updates for the hashed CI lock and the SHA-pinned Actions (repository setting enabled; earlier lock fixes arrived this way) | Opens pull requests from `dependabot/` branches; workflows receive the read-only default token plus the labeler and greeting jobs' own `pull-requests` or `issues` write, and no secrets (none are defined) | Propose a pinned SHA or lock update | `ci-summary` and `style-pr` like any pull request; the owner merges with a merge commit; auto-merge is off |
+| `github-actions[bot]` | Active | `greetings.yml` and `labeler.yml` only | Pull request and issue events; read-only default token plus the job's own `pull-requests` or `issues` write; workflows cannot approve reviews | Post a greeting, apply path labels | Opens no pull request, because workflows cannot create or approve pull requests; its comments and labels are not QA or review evidence |
+| Renovate | Inactive | Not applicable: its configuration was removed and Dependabot owns the GitHub Actions ecosystem | No branch prefix is admitted, so `ci-summary` fails a `renovate/` pull request | Nothing | Whether the Renovate app is still installed is an owner setting not readable here |
 
 ###### Security Boundary
 
