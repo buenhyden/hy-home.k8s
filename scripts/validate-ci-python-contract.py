@@ -19,6 +19,16 @@ LOCK_PATH = Path(".github/requirements/ci-validation.txt")
 WORKFLOW_PATH = Path(".github/workflows/ci.yml")
 PRE_COMMIT_CONFIG_PATH = Path(".pre-commit-config.yaml")
 PR_METADATA_SCRIPT_PATH = Path("scripts/validate-pr-metadata.py")
+PR_TEMPLATE_PATH = Path(".github/PULL_REQUEST_TEMPLATE.md")
+GIT_POLICY_PATH = Path("docs/00.workspace/03.process/git.md")
+BRANCH_REGEX_PATTERN = re.compile(r"allowed_branch_regex='\^\(([^)']*)\)/'")
+BRANCH_MESSAGE_PATTERN = re.compile(
+    r"PR source branch must start with one of: ([^'\n]*)'"
+)
+BRANCH_TEMPLATE_PATTERN = re.compile(
+    r"(?m)^- \[[ x]\] The source branch uses an approved prefix:([^\n]*)$"
+)
+BRANCH_POLICY_PATTERN = re.compile(r"head branch starts with one of ([^.]*)\.")
 ACTION_REF_PATTERN = re.compile(r"^actions/(checkout|setup-python)@[0-9a-f]{40}$")
 PIN_PATTERN = re.compile(
     r"^(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)"
@@ -1823,10 +1833,42 @@ def validate_workflow(workflow: dict[str, Any], root: Path | None = None) -> Non
     _validate_qa_execution(workflow)
 
 
+def validate_branch_prefixes(root: Path, workflow_text: str) -> None:
+    """Require one ordered branch-prefix set in every consumer of the regex."""
+    match = BRANCH_REGEX_PATTERN.search(workflow_text)
+    if match is None:
+        fail("CI-BRANCH-PREFIX", "ci.yml allowed_branch_regex literal is missing")
+    expected = [f"{prefix}/" for prefix in match.group(1).split("|")]
+    consumers = (
+        ("ci.yml failure message", workflow_text, BRANCH_MESSAGE_PATTERN),
+        (
+            f"{PR_TEMPLATE_PATH.as_posix()}",
+            _read_regular_text(root, PR_TEMPLATE_PATH, "CI-BRANCH-PREFIX"),
+            BRANCH_TEMPLATE_PATTERN,
+        ),
+        (
+            f"{GIT_POLICY_PATH.as_posix()} GIT-R009",
+            _read_regular_text(root, GIT_POLICY_PATH, "CI-BRANCH-PREFIX"),
+            BRANCH_POLICY_PATTERN,
+        ),
+    )
+    for name, text, pattern in consumers:
+        found = pattern.search(text)
+        # Prefixes are slash-terminated tokens; this ignores the prose around them.
+        actual = re.findall(r"[a-z]+/", found.group(1)) if found else None
+        if actual != expected:
+            fail(
+                "CI-BRANCH-PREFIX",
+                f"{name} must list the ci.yml branch prefixes in order: "
+                + ", ".join(expected),
+            )
+
+
 def validate_repository(root: Path) -> int:
     count = validate_dependencies(root)
     text = _read_regular_text(root, WORKFLOW_PATH, "CI-PYTHON-WORKFLOW")
     validate_workflow(_load_yaml(text, "CI-PYTHON-WORKFLOW", WORKFLOW_PATH), root)
+    validate_branch_prefixes(root, text)
     return count
 
 

@@ -322,6 +322,72 @@ class GitHubActionsSecurityFixtureTests(unittest.TestCase):
                     writer(root, value)
                     self.assertEqual(self.observed(root), expected)
 
+    def actor_findings(self, job_extra: str, step_extra: str = "") -> list[str]:
+        with tempfile.TemporaryDirectory(prefix="actions-security-actor-") as directory:
+            root = Path(directory)
+            path = root / ".github" / "workflows" / "ci.yml"
+            path.parent.mkdir(parents=True)
+            path.write_text(
+                "name: Actor fixture\n"
+                "'on': workflow_dispatch\n"
+                "permissions:\n"
+                "  contents: read\n"
+                "jobs:\n"
+                "  build:\n"
+                f"{job_extra}"
+                "    runs-on: ubuntu-latest\n"
+                "    timeout-minutes: 5\n"
+                "    steps:\n"
+                "      - run: 'true'\n"
+                f"{step_extra}",
+                encoding="utf-8",
+            )
+            return self.validator.validate_repository(root)
+
+    def test_actor_identity_conditions_are_rejected(self) -> None:
+        cases = (
+            ("job-bot", "    if: github.actor == 'dependabot[bot]'\n", ""),
+            (
+                "step-triggering-actor",
+                "",
+                "        if: ${{ github.triggering_actor == 'someone' }}\n",
+            ),
+            ("pr-author", "    if: github.event.pull_request.user.login == 'a'\n", ""),
+            ("sender", "", "        if: github.event.sender.login == 'a'\n"),
+            (
+                "literal-renovate",
+                "",
+                "        env:\n          WHO: renovate[bot]\n",
+            ),
+            (
+                "shell-actor-env",
+                "",
+                "        env:\n          WHO: ${GITHUB_ACTOR}\n",
+            ),
+            ("bracket-actor", "    if: github['actor'] == 'a'\n", ""),
+            (
+                "author-type",
+                "    if: github.event.pull_request.user.type == 'Bot'\n",
+                "",
+            ),
+            (
+                "head-user",
+                "",
+                "        if: github.event.pull_request.head.user.login == 'a'\n",
+            ),
+            ("sender-id", "    if: github.event.sender.id == 1\n", ""),
+        )
+        for name, job_extra, step_extra in cases:
+            with self.subTest(case=name):
+                findings = self.actor_findings(job_extra, step_extra)
+                self.assertEqual(
+                    [item.rsplit(": ", 1)[-1] for item in findings],
+                    ["workflow must not depend on actor identity"],
+                )
+
+    def test_actor_identity_comment_is_not_a_condition(self) -> None:
+        self.assertEqual(self.actor_findings("", "      # github.actor note\n"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

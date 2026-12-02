@@ -460,7 +460,53 @@ class CiPythonContractTests(unittest.TestCase):
         metadata.write_bytes(
             (REPO_ROOT / VALIDATOR.PR_METADATA_SCRIPT_PATH).read_bytes()
         )
+        for consumer in (VALIDATOR.PR_TEMPLATE_PATH, VALIDATOR.GIT_POLICY_PATH):
+            (root / consumer).parent.mkdir(parents=True, exist_ok=True)
+            (root / consumer).write_bytes((REPO_ROOT / consumer).read_bytes())
         return root
+
+    def edit_root_file(self, root: Path, relative: Path, old: str, new: str) -> None:
+        path = root / relative
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+    def test_branch_prefix_consumers_match_the_workflow_regex(self) -> None:
+        root = self.make_real_workflow_root()
+        self.assertEqual(VALIDATOR.validate_repository(root), 1)
+
+    def test_branch_prefix_consumers_reject_a_differing_set(self) -> None:
+        cases = (
+            (
+                "failure message",
+                VALIDATOR.WORKFLOW_PATH,
+                "claude/, dependabot/'",
+                "claude/'",
+            ),
+            (
+                "template",
+                VALIDATOR.PR_TEMPLATE_PATH,
+                "`claude/`, or `dependabot/`",
+                "`claude/`, or `renovate/`",
+            ),
+            (
+                "git policy",
+                VALIDATOR.GIT_POLICY_PATH,
+                "`feat/`, `fix/`, `docs/`, `refactor/`",
+                "`fix/`, `feat/`, `docs/`, `refactor/`",
+            ),
+        )
+        for name, relative, old, new in cases:
+            with self.subTest(consumer=name):
+                root = self.make_real_workflow_root()
+                self.edit_root_file(root, relative, old, new)
+                with self.assertRaises(VALIDATOR.ContractError) as raised:
+                    VALIDATOR.validate_repository(root)
+                self.assertEqual(raised.exception.rule_id, "CI-BRANCH-PREFIX")
+                self.assertIn(
+                    relative.name if name != "failure message" else "ci.yml",
+                    raised.exception.detail,
+                )
 
     def real_action_refs(self) -> tuple[str, str]:
         workflow = VALIDATOR._load_yaml(

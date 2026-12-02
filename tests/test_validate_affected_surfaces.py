@@ -404,6 +404,13 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 )
                 self.assertTrue(leaf <= selected, selected)
                 self.assertNotIn("document-contract-tests", selected)
+        # The Git policy holds the admitted branch prefixes of GIT-R009, so a
+        # change there runs the CI contract check that compares them.
+        selected = self.validator.select_paths(
+            self.contract, ["docs/00.workspace/03.process/git.md"], "affected", ROOT
+        )["validators"]
+        self.assertIn("ci-python-contract", selected)
+        self.assertNotIn("document-contract-tests", selected)
         # The workspace architecture, which the document suite reads by
         # folder, and the Stage 99 contracts keep the full regression.
         for path in (

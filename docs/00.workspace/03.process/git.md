@@ -1,6 +1,6 @@
 ---
 title: "Git Policy"
-version: "3.0.2"
+version: "3.1.0"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -64,6 +64,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | GIT-R014 | Always | Remote protection and rulesets are recorded in [`.github/rulesets/main-protection.md`](../../../.github/rulesets/main-protection.md) and are proven only by a dated read-back. | Semantic review | none |
 | GIT-R015 | Always | [`.cz.toml`](../../../.cz.toml) is the single Commitizen grammar owner for supported types, optional scope, subject and body/footer syntax of ordinary authored messages. [`.gitmessage`](../../../.gitmessage) explains that grammar to authors; a second commitlint grammar must not duplicate it. The configured commit-msg hook is the local enforcement point. Exact generated Git `Merge` and `Revert` syntax exceptions grant no merge or history rewrite authority. The pinned Commitizen hook accepts these two prefixes; the paired `scripts/commit-message-exceptions.py` hook narrows that acceptance using the generated patterns in `.cz.toml`. These checks validate syntax only: a manually authored message with the same shape also passes. They authenticate neither Git generation, an actual merge/revert, nor its provenance or authority. A prefix alone, `Pull request`, `fixup!`, `squash!`, or `amend!` does not receive an exception. The configured commit-msg stage permits an empty message so Git can abort the commit. | `commit-message-exceptions` hook of `.pre-commit-config.yaml` | none |
 | GIT-R016 | Always | Bind each Git point to its own subject: a commit to the exact staged index, a push to ref protection and transfer, a pull request to the cumulative `base..candidate` impact, and a merge to the new guarantee of the final candidate. Never select a check from only the last commit. Each event names its check, where it runs and its evidence lane in the table under this rule; a cell that reads `none` is a decision, not a gap. A hosted or remote lane is established only by an observed run or dated read-back. | Semantic review | none |
+| GIT-R017 | Always | A bot follows the same branch, check and merge rules as a person. Its actor name grants no approval, secret, skipped check or merge; a workflow never conditions a permission, secret or check on the actor's identity, and the GitHub Actions security check rejects the common identity expressions as a text check (reading the raw event payload is not detected). `dependabot[bot]` proposes version updates for the GitHub Actions ecosystem from `.github/dependabot.yml` and security updates for the hashed CI lock and the pinned Actions on `dependabot/` branches; `github-actions[bot]` only greets issues and pull requests and labels pull requests with the read-only default token plus the job's own `pull-requests` or `issues` write; Renovate is inactive and its branches are not admitted. A bot pull request passes `ci-summary` and `style-pr` and the owner merges it under GIT-R009. Changing the admitted branch prefixes changes `ci.yml`, its contract check, the pull request template and GIT-R009 together. [`.github/repository-surface.md`](../../../.github/repository-surface.md#bot-actors) records the actor table; its settings claims rest on that dated read-back, not on these checks. | `ci-python-contract`, `github-actions-security` | none |
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
@@ -80,6 +81,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | GIT-R014 | required | active |
 | GIT-R015 | required | active |
 | GIT-R016 | required | active |
+| GIT-R017 | required | active |
 
 ###### Branch and integration routing
 
