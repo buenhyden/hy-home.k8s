@@ -30,6 +30,7 @@ SCHEMA_VERSION = 2
 STORE_DIR = ".workspace-memory"
 STORE_NAME = "memory.sqlite3"
 BACKUP_NAME = "memory.backup.sqlite3"
+PRE_RESTORE_NAME = "memory.pre-restore.sqlite3"
 # D04A: each store file names its purpose; a file is written only after its
 # purpose, schema and workspace are read back read-only.
 STORE_PURPOSE = "workspace-memory"
@@ -1113,6 +1114,47 @@ class Store:
         return {"path": str(target), "revisions": revisions}
 
 
+def _pre_restore_copy(
+    live: sqlite3.Connection, target: Path, workspace_id: str
+) -> None:
+    """Copy the live store to its single pre-restore file before a restore.
+
+    An existing file there is replaced only when it is proven to be this
+    store's own copy (D04A); anything else stops the restore unchanged.
+    """
+
+    if target.is_symlink() or (target.exists() and not target.is_file()):
+        raise MemoryError_("MEMORY_RESTORE_REFUSED: the pre-restore path is not a file")
+    if target.exists():
+        try:
+            bind_store(
+                target,
+                purpose=STORE_PURPOSE,
+                tables=MEMORY_TABLES,
+                schema_version=SCHEMA_VERSION,
+                workspace_id=workspace_id,
+                migrate=False,
+            )
+        except MemoryError_ as exc:
+            raise MemoryError_(
+                "MEMORY_RESTORE_REFUSED: the pre-restore path holds another file"
+            ) from exc
+    fd, name = tempfile.mkstemp(prefix=PRE_RESTORE_NAME + ".", dir=target.parent)
+    os.close(fd)
+    temporary = Path(name)
+    try:
+        with contextlib.closing(sqlite3.connect(temporary)) as copy:
+            live.backup(copy)
+            if copy.execute("pragma integrity_check").fetchone()[0] != "ok":
+                raise MemoryError_(
+                    "MEMORY_RESTORE_REFUSED: the pre-restore copy is damaged"
+                )
+        os.replace(temporary, target)
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            temporary.unlink()
+
+
 def restore(cwd: Path, *, approval_ref: str) -> dict[str, Any]:
     """Return the store to its backup on approval; same purpose and workspace only.
 
@@ -1157,8 +1199,11 @@ def restore(cwd: Path, *, approval_ref: str) -> dict[str, Any]:
                         "MEMORY_RESTORE_REFUSED: the backup predates an erase;"
                         " erased memory would return"
                     )
+                pre_restore = path.parent / PRE_RESTORE_NAME
+                _pre_restore_copy(target, pre_restore, store.workspace_id)
                 copy.backup(target)
         else:
+            pre_restore = None
             os.close(
                 os.open(
                     path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
@@ -1179,6 +1224,7 @@ def restore(cwd: Path, *, approval_ref: str) -> dict[str, Any]:
     return {
         "path": str(path),
         "restored_from": str(source),
+        "pre_restore": None if pre_restore is None else str(pre_restore),
         "workspace_id": restored.workspace_id,
         "revisions": revisions,
     }

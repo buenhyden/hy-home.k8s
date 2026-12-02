@@ -498,6 +498,28 @@ class WorkspaceMemoryTest(unittest.TestCase):
             with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_SCHEMA"):
                 MEMORY.restore(self.root, approval_ref=approval)
 
+    def test_restore_keeps_a_copy_of_the_live_store_first(self) -> None:
+        self.write()
+        self.store.backup()
+        self.write()
+        with self.store._connect() as connection:
+            live = connection.execute("select count(*) from memory").fetchone()[0]
+        result = MEMORY.restore(self.root, approval_ref="user 2026-12-02")
+        snapshot = Path(result["pre_restore"])
+        self.assertEqual(snapshot.name, MEMORY.PRE_RESTORE_NAME)
+        with sqlite3.connect(f"file:{snapshot}?mode=ro", uri=True) as copy:
+            self.assertEqual(
+                copy.execute("select count(*) from memory").fetchone()[0], live
+            )
+        # A foreign file at the snapshot path is never replaced.
+        snapshot.unlink()
+        with sqlite3.connect(snapshot) as foreign:
+            foreign.execute("create table wiki_docs (body text)")
+        before = snapshot.read_bytes()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_RESTORE_REFUSED"):
+            MEMORY.restore(self.root, approval_ref="user 2026-12-02")
+        self.assertEqual(snapshot.read_bytes(), before)
+
     def test_restore_refuses_another_purpose_workspace_or_erased_memory(self) -> None:
         erased = self.write()
         backup = Path(self.store.backup()["path"])

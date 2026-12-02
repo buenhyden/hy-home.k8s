@@ -222,6 +222,12 @@ workspace is stamped with this workspace on first open; the forecast store
 reader has the same unbound-open shape and is outside D04A. `CUTOVER_COMPLETE`
 is not written before P17 finishes.
 
+On 2026-12-02 the user accepted four limits in this session: Codex
+compaction through the changed adapter, which cannot be triggered on demand,
+and the unmeasured Codex setup time stay accepted limits; the missing
+pre-restore copy and the unchecked forecast-store open were handled instead,
+in SPEC-0266.
+
 #### Handoff
 
 ##### Promotion Receipt

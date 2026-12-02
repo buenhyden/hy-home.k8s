@@ -361,6 +361,19 @@ class ObserveTest(unittest.TestCase):
 
 
 class ObserveAnalysisBindTest(unittest.TestCase):
+    def test_a_foreign_forecast_file_is_refused_unchanged(self) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="work-observe-forecast-")
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        (root / ".workspace-memory").mkdir()
+        path = root / ".workspace-memory" / "forecast.sqlite3"
+        with sqlite3.connect(path) as foreign:
+            foreign.execute("create table wiki_docs (body text)")
+        before = path.read_bytes()
+        with self.assertRaisesRegex(Exception, "FORECAST_UNAVAILABLE"):
+            OBSERVE._forecasts(root, "SPEC-0001")
+        self.assertEqual(path.read_bytes(), before)
+
     def test_a_foreign_analysis_file_is_refused_unchanged(self) -> None:
         temporary = tempfile.TemporaryDirectory(prefix="work-observe-bind-")
         self.addCleanup(temporary.cleanup)
