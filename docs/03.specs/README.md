@@ -143,6 +143,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0271-k8s-wiki-deployment-handoff/
 ├── 0272-eso-istio-live-check/
 ├── 0273-c01-c12-audit/
+├── 0274-p13-audit/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -203,6 +204,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0271 K8s Wiki Deployment Handoff](./0271-k8s-wiki-deployment-handoff/) | P13-T03(llm-wiki v6.5): Wiki의 Kubernetes 배포 미선택을 유지하고, 읽기 계약과 외부 의존을 P17에 사라질 임시 문서가 아닌 지속 정본으로만 인계한다. |
 | [SPEC-0272 ESO and Istio Live Check](./0272-eso-istio-live-check/) | runbook 0003의 ESO 0.17.0·Istio 1.31.4 운영 점검을 로컬 클러스터에서 읽기 전용으로 관측해 기록한다. |
 | [SPEC-0273 C01 to C12 Audit](./0273-c01-c12-audit/) | 실행된 C01~C12를 다시 실행하지 않고 감사해, 확인된 코드 결손을 고치고 현재 문서의 모순을 바로잡으며, 모든 발견에 처분을 기록한다. |
+| [SPEC-0274 P13 Audit](./0274-p13-audit/) | 실행된 P13 업무를 다시 실행하지 않고 감사해, 프로토콜만 적은 NetworkPolicy port 항목의 전체 포트 개방을 거절하고, Wiki 인계를 읽기 허용 경로로 제한하며, 모든 발견에 처분을 기록한다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

@@ -95,6 +95,16 @@ deny contains msg if {
 	msg := sprintf("NetworkPolicy must not allow all ports outside the cluster, which includes the retired PG HA ports (ADR-0049): %s", [resource_name])
 }
 
+# A port entry without a port opens every port of its protocol (R62-18).
+deny contains msg if {
+	input.kind == "NetworkPolicy"
+	some rule in input.spec.egress
+	some port in object.get(rule, "ports", [])
+	not port.port
+	reaches_outside_cluster(rule)
+	msg := sprintf("NetworkPolicy must not allow every %v port outside the cluster, which includes the retired PG HA ports (ADR-0049): %s", [object.get(port, "protocol", "TCP"), resource_name])
+}
+
 reaches_outside_cluster(rule) if count(object.get(rule, "to", [])) == 0
 
 reaches_outside_cluster(rule) if {
