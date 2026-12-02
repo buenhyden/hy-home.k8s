@@ -131,15 +131,22 @@ invocation. The common procedure retains the selected role and user scope.
   A `claude -p --resume` run on 2.1.327 (2026-11-18) ran
   the `SessionStart` hook for `resume` and received its additional context.
 - Tracked settings also register `.claude/hooks/session-capture.sh` on
-  `SessionStart`, `Stop`, `PreCompact`, `SubagentStop` and `SessionEnd`. It
+  `SessionStart`, `Stop`, `PreCompact`, `SubagentStart`, `SubagentStop` and
+  `SessionEnd`. It
   forwards the payload to `scripts/session_capture.py hook`, which records one
   pointer row and returns; [context and memory](../.agents/governance/context-and-memory.md)
-  CTX-R022 owns what it keeps. Observed on Claude Code 2.1.327 (2026-11-18): a `claude -p` run and its `--resume` delivered
+  CTX-R022 owns what it keeps. On `SubagentStart` (Claude Code 2.1.334) that
+  row belongs to the parent session and carries only the child's agent ID, no
+  content; it creates no child session, which `SubagentStop` still does, and a
+  start without a valid agent ID records nothing. Codex has no such event.
+  Observed on Claude Code 2.1.327 (2026-11-18): a `claude -p` run and its `--resume` delivered
   `SessionStart` (`startup`, `resume`), `Stop` and `SessionEnd`, and a scan
   then read the whole transcript as `complete`. The running session also
   picked up the changed settings and delivered `Stop` and `SubagentStop`, the
-  latter with the sub-agent's own transcript path. `PreCompact` delivery stays
-  unobserved.
+  latter with the sub-agent's own transcript path. On Claude Code 2.1.334
+  (2026-12-02) the running session picked up the `SubagentStart`
+  registration and recorded one parent row with the new sub-agent's ID.
+  `PreCompact` delivery stays unobserved.
 - Tracked settings also register `.claude/hooks/request-intake.sh` on
   `UserPromptSubmit`. It forwards the payload to
   `scripts/request_brief.py intake`, which keeps one receipt per session: a

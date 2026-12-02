@@ -21,7 +21,7 @@ spool_failure() {
   local provider="$1" status="$2" payload="$3" event=unknown common root dir name
   if [[ $payload =~ \"hook_event_name\"[[:space:]]*:[[:space:]]*\"([A-Za-z]+)\" ]]; then
     case "${BASH_REMATCH[1]}" in
-    SessionStart | Stop | PreCompact | SubagentStop | SessionEnd) event="${BASH_REMATCH[1]}" ;;
+    SessionStart | Stop | PreCompact | SubagentStart | SubagentStop | SessionEnd) event="${BASH_REMATCH[1]}" ;;
     esac
   fi
   common="$(git -C "$ADAPTER_DIR" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || return 0

@@ -55,12 +55,17 @@ PROVIDER_HOOK_PATHS = {
 LIFECYCLE_HOOK_EVENTS = frozenset(
     {"SessionStart", "Stop", "PreCompact", "SubagentStop", "SessionEnd"}
 )
+# Claude also delivers SubagentStart (SPEC-0262); Codex has no such event.
+PROVIDER_LIFECYCLE_HOOK_EVENTS = {
+    "claude": LIFECYCLE_HOOK_EVENTS | {"SubagentStart"},
+    "codex": LIFECYCLE_HOOK_EVENTS,
+}
 # UserPromptSubmit runs only the request intake adapter, which binds the
 # request for the brief the write guard admits (SPEC-0231).
 INTAKE_HOOK_EVENT = "UserPromptSubmit"
 PROVIDER_HOOK_EVENTS = {
-    "claude": frozenset({"PreToolUse", INTAKE_HOOK_EVENT}) | LIFECYCLE_HOOK_EVENTS,
-    "codex": frozenset({"PreToolUse", INTAKE_HOOK_EVENT}) | LIFECYCLE_HOOK_EVENTS,
+    provider: frozenset({"PreToolUse", INTAKE_HOOK_EVENT}) | events
+    for provider, events in PROVIDER_LIFECYCLE_HOOK_EVENTS.items()
 }
 INTAKE_HOOK_COMMANDS = {
     "claude": 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/request-intake.sh"',
@@ -1180,7 +1185,7 @@ def validate_provider_hooks(root: Path, provider: str, hooks: Any) -> None:
                 f"{provider}: {INTAKE_HOOK_EVENT} runs something other than "
                 f"{INTAKE_HOOK_COMMANDS[provider]}",
             )
-    for event in LIFECYCLE_HOOK_EVENTS:
+    for event in PROVIDER_LIFECYCLE_HOOK_EVENTS[provider]:
         for group in hooks.get(event) or []:
             handlers = group.get("hooks") if isinstance(group, dict) else None
             guidance = (

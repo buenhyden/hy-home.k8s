@@ -39,7 +39,14 @@ SCHEMA_VERSION = 2
 CAPTURE_NAME = "sessions.sqlite3"
 CAPTURE_PURPOSE = "session-capture"
 HOOK_EVENTS = frozenset(
-    {"SessionStart", "Stop", "PreCompact", "SubagentStop", "SessionEnd"}
+    {
+        "SessionStart",
+        "Stop",
+        "PreCompact",
+        "SubagentStart",
+        "SubagentStop",
+        "SessionEnd",
+    }
 )
 PROVIDERS = frozenset({"claude", "codex"})
 HOOK_INPUT_LIMIT = 1024 * 1024
@@ -48,6 +55,8 @@ SCAN_BUSY_TIMEOUT_MS = 5000
 SCAN_CHUNK_LIMIT = 4 * 1024 * 1024
 DATABASE_LIMIT = 256 * 1024 * 1024
 TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}")
+# A sub-agent ID names a child as `<parent>/agent/<id>`, so it holds no slash.
+AGENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 LABEL = re.compile(r"[a-z][a-z0-9_-]{0,31}")
 KIND = re.compile(r"[A-Za-z][A-Za-z0-9_.-]{0,63}")
 TOOL = re.compile(r"[A-Za-z][A-Za-z0-9_.:-]{0,63}")
@@ -491,7 +500,12 @@ class Capture:
         event = payload.get("hook_event_name")
         session_id = _match(TOKEN, payload.get("session_id"))
         cwd = payload.get("cwd")
+        agent = _match(AGENT, payload.get("agent_id"))
         if event not in HOOK_EVENTS or session_id is None or not isinstance(cwd, str):
+            return {"outcome": "ignored"}
+        # A child's start is one parent row whose detail is the child's agent id.
+        start = event == "SubagentStart"
+        if start and agent is None:
             return {"outcome": "ignored"}
         try:
             if memory.representative_root(Path(cwd)) != self.root:
@@ -514,21 +528,33 @@ class Capture:
                 size = info.st_size
         ended = {"SessionEnd": True, "SessionStart": False}.get(event)
         now = _now()
+        child = f"{session_id}/agent/{agent}"
         with self._write() as connection:
-            if self._forgotten(connection, provider, session_id):
+            # A forgotten child's start is refused like the rest of its capture.
+            if self._forgotten(connection, provider, session_id) or (
+                start and self._forgotten(connection, provider, child)
+            ):
                 return {"outcome": "ignored"}
             inserted = connection.execute(
                 "insert or ignore into event values (?, ?, ?, ?, ?, ?)",
-                (provider, session_id, event, detail, size, now),
+                (
+                    provider,
+                    session_id,
+                    event,
+                    agent if start else detail,
+                    size,
+                    # A start keeps milliseconds so setup time is not inflated.
+                    dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds")
+                    if start
+                    else now,
+                ),
             ).rowcount
             self._session(
                 connection, provider, session_id, None, transcript, now, ended
             )
-            agent = _match(TOKEN, payload.get("agent_id"))
             agent_transcript = transcript_path(
                 provider, payload.get("agent_transcript_path")
             )
-            child = f"{session_id}/agent/{agent}"
             if (
                 event == "SubagentStop"
                 and agent
@@ -1105,6 +1131,14 @@ class Capture:
                 ).rowcount
                 for table in ("content", "record", "cursor", "event", "session")
             }
+            # A forgotten child also leaves no SubagentStart pointer on its parent.
+            parent, marker, agent = session_id.rpartition("/agent/")
+            if marker and parent and agent:
+                counts["event"] += connection.execute(
+                    "delete from event where provider = ? and session_id = ?"
+                    " and event = 'SubagentStart' and detail = ?",
+                    (provider, parent, agent),
+                ).rowcount
             connection.execute(
                 "insert or replace into forgotten values (?, ?, ?, ?, ?)",
                 (provider, session_id, _now(), owner, approval_ref),
