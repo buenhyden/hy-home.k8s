@@ -2,7 +2,7 @@
 title: "Run Observation Links Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0261-TSK-0001"
@@ -110,6 +110,7 @@ No blocker is open. These decisions were taken:
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | `tests/test_work_observe.py` and `tests/test_session_analysis.py` | Pinned validation venv, `unittest`; ruff | Before and after each change, against the earlier script | 0 | PASS | Observation: 5 errors before the join, then 3 failures before the review fixes, then 11 tests OK; status: 50 errors before (the test setup patches the new runner), then 2 errors before the review fixes, then 52 tests OK; ruff clean | true | none |
 | EVD-003 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | observation | This host on 2026-12-02 | Pinned validation venv; read-only stores and `systemctl --user show` | `work_observe.py report --key SPEC-0257 --session 7ee93fb0-68d8-4fad-ac9b-8c7ce7fcb9cc`; `session_analysis.py status` | 0 | PASS | 108 native units of the session, 27 scanned and 81 not yet scanned with null times; timer `hy-home-k8s-session-analysis-83ced050` active, last firing 2026-12-02 03:00:01 KST with result success and exit 0, next 2026-12-03 03:00 KST; last scheduled run completed, no failure since; 14 candidates await review, no promotion pending | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | The uncommitted change | Native read-only reviewer `a9c4111f9fc53f2ce`, 01:55:20Z to 01:57:24Z on 2026-12-02; children ran 01:51:38Z to 01:52:45Z and 01:51:51Z to 01:53:19Z | Read scope, expiry, systemd handling, test isolation and correctness probes | 0 | PASS | No blocking finding; the capture store is opened read-only and no transcript or content table is read; five warnings applied before the commit | true | none |
+| EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #418, head `0560dd99` | GitHub Actions CI run 46792572159; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -121,17 +122,15 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002, EVD-003, EVD-004 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002, EVD-003, EVD-004 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-004 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-004, EVD-005 | User answer of 2026-12-02 in this session accepting the SPEC-0261 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-004, EVD-005 | User answer of 2026-12-02 in this session accepting the SPEC-0261 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-004, EVD-005 | User answer of 2026-12-02 in this session accepting the SPEC-0261 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria.
-- A native unit's queue and setup times stay unmeasured until a provider
-  reports them.
+- A native unit's queue and setup times are taken up by SPEC-0262.
 
 #### Handoff
 
@@ -141,8 +140,7 @@ These remain:
 
 ##### Next Owner
 
-The platform owner records the hosted results, and the operator decides the
-criteria. The next input is `prompts/k8s/C10-PRODUCT.md`.
+The operator accepted the criteria on 2026-12-02. The next input is `prompts/k8s/C10-PRODUCT.md`.
 
 ## 적용과 확인
 
