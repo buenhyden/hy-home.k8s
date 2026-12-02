@@ -143,6 +143,45 @@ test_network_policy_retired_pg_port_is_denied if {
 	}
 }
 
+test_network_policy_retired_pg_port_inside_a_range_is_denied if {
+	# The range covers both retired ports, so each is refused.
+	count(deny) == 2 with input as {
+		"kind": "NetworkPolicy",
+		"metadata": {"name": "range-over-pg"},
+		"spec": {"egress": [{
+			"to": [{"ipBlock": {"cidr": "192.168.0.13/32"}}],
+			"ports": [{"protocol": "TCP", "port": 15000, "endPort": 16000}],
+		}]},
+	}
+}
+
+test_network_policy_all_ports_to_an_external_address_is_denied if {
+	count(deny) == 1 with input as {
+		"kind": "NetworkPolicy",
+		"metadata": {"name": "all-ports-to-host"},
+		"spec": {"egress": [{"to": [{"ipBlock": {"cidr": "192.168.0.13/32"}}]}]},
+	}
+}
+
+test_network_policy_all_ports_inside_the_pod_network_is_allowed if {
+	count(deny) == 0 with input as {
+		"kind": "NetworkPolicy",
+		"metadata": {"name": "pods"},
+		"spec": {"egress": [{"to": [{"ipBlock": {"cidr": "10.42.0.0/16"}}]}]},
+	}
+}
+
+test_network_policy_range_without_retired_ports_is_allowed if {
+	count(deny) == 0 with input as {
+		"kind": "NetworkPolicy",
+		"metadata": {"name": "range-clear"},
+		"spec": {"egress": [{
+			"to": [{"ipBlock": {"cidr": "192.168.0.13/32"}}],
+			"ports": [{"protocol": "TCP", "port": 26379, "endPort": 26380}],
+		}]},
+	}
+}
+
 test_network_policy_current_port_is_allowed if {
 	count(deny) == 0 with input as {
 		"kind": "NetworkPolicy",

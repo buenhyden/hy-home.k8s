@@ -69,13 +69,43 @@ deny contains msg if {
 }
 
 # ADR-0049 retired the postgres-ha/pg-router write/read route on 15432/15433, so
-# no NetworkPolicy may open egress to it again.
+# no NetworkPolicy may open egress to it again: not by its port, not inside an
+# endPort range, and not by an all-ports rule to an address outside the
+# cluster's pod and service networks.
+retired_pg_ports := {15432, 15433}
+
+cluster_cidrs := ["10.42.0.0/16", "10.43.0.0/16"]
+
 deny contains msg if {
 	input.kind == "NetworkPolicy"
 	some rule in input.spec.egress
 	some port in rule.ports
-	port.port in {15432, 15433}
-	msg := sprintf("NetworkPolicy must not allow the retired PG HA port %v (ADR-0049): %s", [port.port, resource_name])
+	some retired in retired_pg_ports
+	is_number(port.port)
+	port.port <= retired
+	retired <= object.get(port, "endPort", port.port)
+	msg := sprintf("NetworkPolicy must not allow the retired PG HA port %v (ADR-0049): %s", [retired, resource_name])
+}
+
+deny contains msg if {
+	input.kind == "NetworkPolicy"
+	some rule in input.spec.egress
+	count(object.get(rule, "ports", [])) == 0
+	reaches_outside_cluster(rule)
+	msg := sprintf("NetworkPolicy must not allow all ports outside the cluster, which includes the retired PG HA ports (ADR-0049): %s", [resource_name])
+}
+
+reaches_outside_cluster(rule) if count(object.get(rule, "to", [])) == 0
+
+reaches_outside_cluster(rule) if {
+	some peer in rule.to
+	cidr := peer.ipBlock.cidr
+	not inside_cluster(cidr)
+}
+
+inside_cluster(cidr) if {
+	some network in cluster_cidrs
+	net.cidr_contains(network, cidr)
 }
 
 # Argo Rollouts rejects a Rollout whose canary analysis step references a

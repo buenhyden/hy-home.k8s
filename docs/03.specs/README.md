@@ -136,6 +136,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0264-cutover-preparation/
 ├── 0265-p17-entry-acceptance/
 ├── 0266-restore-copy-and-forecast-check/
+├── 0267-k8s-retirement-recheck/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -189,6 +190,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0264 Cutover Preparation](./0264-cutover-preparation/) | C11-PREPARE-CUTOVER: 패키지 종료와 식별자 재사용을 Archived Lineage 대신 현재 namespace로 판정하고, 정확히 승인된 cutover 후보만 `--cutover-candidate`로 받으며, 격리 리허설로 최종 cutover에 남은 차단 요인을 기록한다. |
 | [SPEC-0265 P17 Entry Acceptance](./0265-p17-entry-acceptance/) | C12-ACCEPT: C01~C11의 구현·합성 검사·기록된 관측·현재 관측·독립 검토·사용자 인수를 따로 판정하고, 오래된 준비 기록을 바로잡으며, `P17_READY`와 남은 필수 항목·담당·재개 조건을 기록한다. |
 | [SPEC-0266 Restore Copy and Forecast Check](./0266-restore-copy-and-forecast-check/) | C12 한계 처리: memory 복구가 살아 있는 저장소를 먼저 복사해 두고, 실행 보고가 forecast 저장소를 열기 전에 읽기 전용으로 형태를 확인한다. |
+| [SPEC-0267 K8s Retirement Recheck](./0267-k8s-retirement-recheck/) | P13-L01(llm-wiki v6.5): K8s legacy·deprecated·retired 자산을 현재 소비자로 다시 처분하고, 퇴역 PG 포트를 `endPort` 범위나 클러스터 밖 전체 포트 규칙으로 여는 NetworkPolicy도 거절한다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
