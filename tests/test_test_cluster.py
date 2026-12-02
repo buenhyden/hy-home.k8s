@@ -582,6 +582,103 @@ class TestClusterTest(unittest.TestCase):
         self.assertEqual(captured["profile"]["dummy_host"], "172.30.0.1")
         dummy.shutdown.assert_called_once()
 
+    def _guest(self, run, rendered=None):
+        environment = importlib.import_module("test_cluster_environment")
+        rendered = rendered or {
+            "a": [
+                {"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": "apps"}},
+                {
+                    "kind": "NetworkPolicy",
+                    "metadata": {"name": "p", "namespace": "apps"},
+                },
+                {
+                    "kind": "Deployment",
+                    "metadata": {"name": "web", "namespace": "apps"},
+                },
+            ]
+        }
+        profile = {"dummy_port": 49152, "dummy_nonce": "n", "dummy_host": "172.30.0.1"}
+        with mock.patch.object(
+            environment, "selected_namespace_probe", return_value={"namespace": "apps"}
+        ):
+            return environment.apply_selected_guest(
+                run,
+                ROOT,
+                {"a": {"uses": ["apps"]}},
+                ["a"],
+                rendered,
+                {},
+                "abc12345",
+                profile,
+            )
+
+    def test_guest_records_dry_run_and_apply_as_distinct_results(self):
+        calls = []
+
+        def run(command, **_kwargs):
+            calls.append(command)
+            return ""
+
+        result = self._guest(run)
+        # Namespace, its quota and limit range, the policy, the workload.
+        self.assertEqual((result["dry_run"], result["applied"]), (5, 5))
+        self.assertEqual(result["workload_ready"], ["deployment/web"])
+        applies = [c for c in calls if c[:2] == ["kubectl", "apply"]]
+        self.assertEqual(
+            [c[2] == "--dry-run=server" for c in applies], [True, False] * 5
+        )
+        rollout = calls.index(
+            [
+                "kubectl",
+                "rollout",
+                "status",
+                "deployment/web",
+                "-n",
+                "apps",
+                "--timeout=120s",
+            ]
+        )
+        self.assertGreater(rollout, calls.index(applies[-1]))
+
+    def test_guest_dry_run_rejection_stops_before_apply(self):
+        calls = []
+
+        def run(command, **kwargs):
+            calls.append(command)
+            if "--dry-run=server" in command and (
+                '"NetworkPolicy"' in kwargs["input_text"]
+            ):
+                raise RuntimeError("denied by admission")
+            return ""
+
+        with self.assertRaisesRegex(
+            ValueError, "^CLUSTER_ADMISSION: .*NetworkPolicy/p"
+        ):
+            self._guest(run)
+        self.assertEqual(calls[-1][:3], ["kubectl", "apply", "--dry-run=server"])
+        real = [c for c in calls if c[:2] == ["kubectl", "apply"] and len(c) == 4]
+        self.assertEqual(len(real), 3)  # namespace, quota and limit range only
+        self.assertFalse(any(c[:2] == ["kubectl", "rollout"] for c in calls))
+
+    def test_guest_apply_failure_is_its_own_stage(self):
+        def run(command, **kwargs):
+            if command == ["kubectl", "apply", "-f", "-"] and (
+                '"NetworkPolicy"' in kwargs["input_text"]
+            ):
+                raise RuntimeError("conflict")
+            return ""
+
+        with self.assertRaisesRegex(ValueError, "^CLUSTER_APPLY: .*NetworkPolicy/p"):
+            self._guest(run)
+
+    def test_guest_readiness_diagnostics_name_the_host_route(self):
+        unsupported = {"a": [{"kind": "CronJob", "metadata": {"name": "c"}}]}
+        with self.assertRaisesRegex(ValueError, "^HOST_READY: .*unsupported"):
+            self._guest(lambda *a, **k: "", unsupported)
+        nameless = {"a": [{"kind": "Deployment", "metadata": {"name": "web"}}]}
+        with self.assertRaisesRegex(ValueError, "^HOST_READY: .*identity"):
+            self._guest(lambda *a, **k: "", nameless)
+
     def test_host_archive_carries_the_pause_and_probe_images(self):
         """The isolated node cannot pull: k3s imports this one run archive."""
         environment = importlib.import_module("test_cluster_environment")

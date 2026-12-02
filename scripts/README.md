@@ -69,7 +69,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `validate-selected-style.py` | 변경 경로에 검토된 style hook을 일회용 저장소에서 실행해 검사한다. |
 | `validate-selected-nonstyle.py` | 검토된 non-style hook을 격리된 QA 스냅샷의 선택 경로에 실행한다. |
 | `qa.py` | 지원되는 QA 진입점. profile의 gate ID를 registry에서 해석해, 격리된 작업 트리나 정확한 index 스냅샷에서 실행한다. 한 실행에서 캡처한 스냅샷 트리를 gate 입력 identity에도 재사용한다. validator argv나 규칙 구현은 담지 않는다. |
-| `validation/` 규칙 module | 전용 validator가 아직 소유하지 않은 저장소 전체 규칙(repository/quality.py)과, 현재 실행 대상과 Git 우선 역사 복구의 구분(current_executable_references.py) |
+| `validation/` 규칙 module | 전용 validator가 아직 소유하지 않은 저장소 전체 규칙(repository/quality.py)과, 현재 실행 대상과 Git 우선 역사 복구의 구분(current_executable_references.py) platform 검사(`platform/assurance.py`)는 GitOps 영향 root의 렌더·schema·정책·제품 의미를 결과별로 나누는 platform 검사. Kustomize 역의존과 Argo CD Application의 source path로 영향 root를 고르고, Helm 외부 chart 렌더는 운영자 도구 몫이므로 `DEFER`로 남긴다. 고정 schema가 없는 알려진 CRD는 `SKIPPED`, 그 밖의 kind는 실패하는 `UNSUPPORTED`이며 둘 다 PASS가 아니다. |
 
 ###### Document owners
 
@@ -104,7 +104,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `session_analysis.py` | 세션 수집 기록을 Asia/Seoul 날짜별로 결정론적으로 집계해 개선 후보를 만드는 예약 분석. lease·재시도·취소·따라잡기를 갖추며, 후보는 검토 뒤에만 memory 후보나 Task 참조가 된다. `status`는 이 clone timer의 마지막·다음 실행과 결과를 systemd에서 직접 읽고, 예약 실행과 수동 실행을 나누며, 검토 대기 후보와 대기 중 승격 수를 보여 준다. 읽지 못하면 성공이 아니라 미관측으로 표시한다. |
 | `test_cluster.py` | 선택한 GitOps 앱 closure를 이 workspace 소유의 일회성 k3d 시험 클러스터에 올리고, 소유가 입증된 자원만 지우는 CLI 진입점. 전체·와일드카드·root 선택과, 운영자 승인을 `--authority`로 이름 붙이지 않은 `up`은 거부한다. `up`은 생성 전에 공용 자원을 예약하며, host 경로로 격리된 소유 네트워크에서 실행하며 디스크 사용량은 감시자가 제한한다. |
 | `environment_admission.py` | 클러스터와 병렬 작업자가 함께 쓰는 계정 범위 CPU·메모리·디스크 예약 및 소유 확인 후 해제 저장소. 예약은 실제 프로세스나 컨테이너의 물리적 자원 격리를 입증하지 않는다. |
-| `test_cluster_environment.py` | 선택형 클러스터의 소유 네트워크·만료 타이머·노드 CPU 설정, 디스크 감시자와 선택한 namespace의 네트워크 probe를 담당하는 보조 모듈. |
+| `test_cluster_environment.py` | 선택형 클러스터의 소유 네트워크·만료 타이머·노드 CPU 설정, 디스크 감시자와 선택한 namespace의 네트워크 probe를 담당하는 보조 모듈. 선택 workload는 server dry-run(`CLUSTER_ADMISSION`)을 apply(`CLUSTER_APPLY`)와 다른 단계로 기록하고, dry-run이 거절하면 apply하지 않는다. |
 | `work_forecast.py` | 작업 시작 전에 P30/P50/P80 예측을 도구 시계로 고정하고, 시작·결과를 한 번씩 기록한 뒤 유형·시간기준·단위별 coverage와 pinball 손실을 N과 함께 보고하는 로컬 저장소. 수정은 새 revision이며, 취소·실패는 censored로 따로 센다. 예측은 승인·기한·timeout이 아니다. |
 | `work_parallel.py` | 계획의 work unit을 입력·출력·의존성·공유 자원과 함께 받아, 겹치지 않는 unit만 각자의 clone에서 동시에 실행하고 통합 clone에서 통합 검사를 다시 실행하는 dispatcher. 잠금마다 fencing generation을 두어 만료·취소된 시도의 결과를 거부하고, 소유 경로 밖 변경을 거부하며, 동시 서비스 합집합을 `test_cluster.py` 한도로 묶는다. worker와 통합 실행은 clone 생성 전에 공용 자원을 예약하고, 소유 프로세스의 부재를 확인한 뒤 예약을 해제한다. 결과는 `candidate.patch`이며 원본 checkout은 쓰지 않는다. `sweep`은 죽은 dispatcher가 남긴 worker와 clone을 정리한다. 모델 작업은 worker 프로세스가 아니라 세션의 native 서브에이전트에 위임하므로, `provider`, `prompt`, `model`, `budget_usd`를 지정한 unit은 `PARALLEL_PLAN`으로 거부한다. command worker는 호출자 자신의 권한으로 sandbox 밖에서 실행되며, clone은 파일 분리일 뿐 sandbox가 아니다. |
 | `work_observe.py` | 이미 남아 있는 예측 기록, 병렬 실행 보고서, 해당 Task로 승격된 세션 분석 후보를 artifact key로 읽기 전용 연결하는 보고 도구. 새 저장소나 원문 사본을 만들지 않고, 기록이 없는 출처는 0이 아니라 null과 이유로 표시하며, hosted CI 시간은 run ID로 인용한다. `--session`을 주면 그 부모 세션의 native 하위 단위를 세션 수집 저장소에서 읽어 시작·종료·실행 시간을 보이고, native 위임이 제공하지 않는 queue·setup 시간은 null로 둔다. transcript는 읽지 않는다. |

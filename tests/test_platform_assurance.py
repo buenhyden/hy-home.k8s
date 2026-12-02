@@ -440,11 +440,185 @@ class PlatformAssuranceTests(unittest.TestCase):
                 ASSURANCE.load_schema(copied, "v1:Service")
 
     def test_unknown_gvk_cannot_become_schema_pass(self):
-        self.assertEqual(ASSURANCE.schema_class("example.io/v1:Gadget"), "FAIL")
+        self.assertEqual(ASSURANCE.schema_class("example.io/v1:Gadget"), "UNSUPPORTED")
         self.assertEqual(
-            ASSURANCE.schema_class("argoproj.io/v1alpha1:Rollout"), "DEFER"
+            ASSURANCE.schema_class("argoproj.io/v1alpha1:Rollout"), "SKIPPED"
         )
         self.assertEqual(ASSURANCE.schema_class("v1:Service"), "PASS")
+
+    def _argo_tree(self, root: Path, helm: str = "") -> None:
+        for name, body in {
+            "gitops/platform/holder": "resources: [app.yaml]\n",
+            "gitops/platform/base": "resources: [map.yaml]\n",
+        }.items():
+            directory = root / name
+            directory.mkdir(parents=True)
+            (directory / "kustomization.yaml").write_text(
+                "apiVersion: kustomize.config.k8s.io/v1beta1\n"
+                "kind: Kustomization\n" + body
+            )
+        (root / "gitops/platform/base/map.yaml").write_text("kind: ConfigMap\n")
+        (root / "gitops/platform/holder/app.yaml").write_text(
+            "apiVersion: argoproj.io/v1alpha1\nkind: Application\n"
+            "metadata: {name: base, namespace: argocd}\n"
+            "spec:\n  source:\n    path: gitops/platform/base\n"
+        )
+
+    def test_changed_base_selects_the_application_root_that_consumes_it(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            self._argo_tree(root)
+            self.assertEqual(
+                ASSURANCE.affected_roots(root, ["gitops/platform/base/map.yaml"]),
+                [Path("gitops/platform/base"), Path("gitops/platform/holder")],
+            )
+
+    def test_changed_application_selects_its_source_root(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            self._argo_tree(root)
+            self.assertEqual(
+                ASSURANCE.affected_roots(root, ["gitops/platform/holder/app.yaml"]),
+                [Path("gitops/platform/base"), Path("gitops/platform/holder")],
+            )
+            (root / "gitops/platform/holder/app.yaml").write_text(
+                "apiVersion: argoproj.io/v1alpha1\nkind: Application\n"
+                "spec: {source: [not, a, mapping]}\n"
+            )
+            with self.assertRaises(ASSURANCE.AssuranceError):
+                ASSURANCE.affected_roots(root, ["gitops/platform/base/map.yaml"])
+
+    def test_applicationset_directories_close_over_workload_roots(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            self._argo_tree(root)
+            workload = root / "gitops/workloads/app"
+            workload.mkdir(parents=True)
+            (workload / "kustomization.yaml").write_text(
+                "apiVersion: kustomize.config.k8s.io/v1beta1\n"
+                "kind: Kustomization\nresources: [map.yaml]\n"
+            )
+            (workload / "map.yaml").write_text("kind: ConfigMap\n")
+            (root / "gitops/platform/holder/app.yaml").write_text(
+                "apiVersion: argoproj.io/v1alpha1\nkind: ApplicationSet\n"
+                "spec:\n  generators:\n  - git:\n      directories:\n"
+                "      - path: gitops/workloads/*\n"
+                "  template:\n    spec:\n      source: {path: '{{path}}'}\n"
+            )
+            self.assertEqual(
+                ASSURANCE.affected_roots(root, ["gitops/workloads/app/map.yaml"]),
+                [Path("gitops/platform/holder"), Path("gitops/workloads/app")],
+            )
+
+    def test_applicationset_closure_fails_closed_on_unsupported_shapes(self):
+        def document(generators, path="{{path}}"):
+            return {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "ApplicationSet",
+                "spec": {
+                    "generators": generators,
+                    "template": {"spec": {"source": {"path": path}}},
+                },
+            }
+
+        roots = [Path("gitops/workloads/app")]
+        git = {"git": {"directories": [{"path": "gitops/workloads/*"}]}}
+        self.assertEqual(ASSURANCE._application_targets(document([git]), roots), roots)
+        for name, bad in {
+            "matrix": document([{"matrix": {"generators": [git]}}]),
+            "list": document([{"list": {"elements": []}}]),
+            "merge": document([{"merge": {"generators": [git]}}]),
+            "git-and-list": document([{**git, "list": {"elements": []}}]),
+            "git-files": document([{"git": {"files": [{"path": "x.json"}]}}]),
+            "templated-path": document([git], "{{path.path}}"),
+            "templated-prefix": document([git], "gitops/{{path.basename}}"),
+        }.items():
+            with self.subTest(name), self.assertRaises(ASSURANCE.AssuranceError):
+                ASSURANCE._application_targets(bad, roots)
+
+    def test_helm_value_files_and_parameters_are_unsupported(self):
+        source = {"chart": "c", "repoURL": "https://r", "targetRevision": "1"}
+        for key, value in (("valueFiles", ["v.yaml"]), ("parameters", [])):
+            with self.assertRaises(ASSURANCE.AssuranceError):
+                ASSURANCE._helm_options({**source, "helm": {key: value}})
+            application = {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Application",
+                "metadata": {"name": "chart", "namespace": "argocd"},
+                "spec": {"project": "p", "source": {**source, "helm": {key: value}}},
+            }
+            self.assertEqual(
+                ASSURANCE.validate_project_scope(
+                    {"gitops/platform/holder": [application]}
+                ),
+                {"gitops/platform/holder"},
+            )
+        ASSURANCE._helm_options({**source, "helm": {"releaseName": "x", "values": ""}})
+
+    def test_helm_application_yields_a_defer_render_row(self):
+        application = {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {"name": "chart", "namespace": "argocd"},
+            "spec": {
+                "source": {"chart": "c", "repoURL": "https://r", "targetRevision": "1"}
+            },
+        }
+        local = copy.deepcopy(application)
+        local["metadata"]["name"] = "local"
+        local["spec"]["source"] = {"path": "gitops/x"}
+        with (
+            mock.patch.object(
+                ASSURANCE,
+                "discover_roots",
+                return_value=[Path("gitops/platform/holder")],
+            ),
+            mock.patch.object(ASSURANCE, "_tool_is_pinned", return_value=True),
+            mock.patch.object(ASSURANCE, "_render", return_value=[application, local]),
+        ):
+            rows = ASSURANCE.run(ROOT, Path("/tmp/kustomize"))
+        helm = [row for row in rows if row["target"].endswith("#Application/chart")]
+        self.assertEqual(
+            [(row["depth"], row["result"]) for row in helm], [("render", "DEFER")]
+        )
+        self.assertNotEqual(helm[0]["fallback"], "none")
+        self.assertFalse([r for r in rows if r["target"].endswith("/local")])
+
+    def _schema_rows(self, document):
+        with (
+            mock.patch.object(
+                ASSURANCE, "discover_roots", return_value=[Path("gitops/platform/a")]
+            ),
+            mock.patch.object(ASSURANCE, "_tool_is_pinned", return_value=True),
+            mock.patch.object(ASSURANCE, "_render", return_value=[document]),
+        ):
+            rows = ASSURANCE.run(ROOT, Path("/tmp/kustomize"))
+        return [row for row in rows if row["depth"] == "schema-policy"]
+
+    def test_known_crd_without_schema_is_skipped_and_not_blocking(self):
+        (row,) = self._schema_rows(
+            {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "metadata": {"name": "r"},
+            }
+        )
+        self.assertEqual(row["result"], "SKIPPED")
+        self.assertEqual(row["fallback"], "external-crd-schema-unavailable")
+        self.assertNotIn(row["result"], ASSURANCE.BLOCKING_RESULTS)
+
+    def test_unknown_kind_is_unsupported_and_blocking(self):
+        (row,) = self._schema_rows(
+            {
+                "apiVersion": "example.io/v1",
+                "kind": "Gadget",
+                "metadata": {"name": "g"},
+            }
+        )
+        self.assertEqual(row["result"], "UNSUPPORTED")
+        self.assertEqual(row["fallback"], "no-pinned-schema")
+        self.assertIn(row["result"], ASSURANCE.BLOCKING_RESULTS)
+        self.assertIn("FAIL", ASSURANCE.BLOCKING_RESULTS)
 
     def test_cross_root_conflict_is_blocking_and_single_result(self):
         first = Path("gitops/platform/a")

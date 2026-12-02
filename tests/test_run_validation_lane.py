@@ -216,6 +216,102 @@ class StructuredPlatformResultTest(unittest.TestCase):
         self.assertIn('lane="staged"', output)
         self.assertIn("[NOT_APPLICABLE] platform-assurance-depth ", output)
 
+    def run_with_extra(self, *extra):
+        report = self.complete_report()
+        report["results"].extend(extra)
+        return self.run_report(json.dumps(report))
+
+    def schema_row(self, result, fallback, **changes):
+        return (
+            self.row(
+                target="gitops/apps/root#argoproj.io/v1alpha1:Rollout",
+                depth="schema-policy",
+                tool="none",
+                toolVersion="none",
+                fallback=fallback,
+                result=result,
+            )
+            | changes
+        )
+
+    def helm_row(self, **changes):
+        return (
+            self.row(
+                target="gitops/apps/root#Application/chart",
+                depth="render",
+                tool="none",
+                toolVersion="none",
+                fallback="operator-chart-render",
+                result="DEFER",
+            )
+            | changes
+        )
+
+    def test_blocking_results_match_the_producer(self):
+        spec = importlib.util.spec_from_file_location(
+            "platform_assurance_producer",
+            ROOT / "scripts/validation/platform/assurance.py",
+        )
+        module = importlib.util.module_from_spec(spec)
+        sys.path.insert(0, str(ROOT / "scripts/validation/platform"))
+        try:
+            spec.loader.exec_module(module)
+        finally:
+            sys.path.remove(str(ROOT / "scripts/validation/platform"))
+        self.assertEqual(RUNNER.PLATFORM_BLOCKING_RESULTS, module.BLOCKING_RESULTS)
+
+    def test_skipped_schema_row_is_accepted_and_not_blocking(self):
+        status, output = self.run_with_extra(
+            self.schema_row("SKIPPED", "external-crd-schema-unavailable")
+        )
+        self.assertEqual(status, 0)
+        self.assertIn("[SKIPPED] platform-assurance-depth ", output)
+        self.assertIn("[PASS] platform-assurance ", output)
+
+    def test_unsupported_schema_row_blocks_the_gate(self):
+        status, output = self.run_with_extra(
+            self.schema_row("UNSUPPORTED", "no-pinned-schema")
+        )
+        self.assertEqual(status, 1)
+        self.assertIn("[UNSUPPORTED] platform-assurance-depth ", output)
+        self.assertIn("[FAIL] platform-assurance ", output)
+        self.assertIn("structured_report=failed-depth", output)
+
+    def test_helm_application_render_row_is_accepted(self):
+        status, output = self.run_with_extra(self.helm_row())
+        self.assertEqual(status, 0)
+        self.assertIn('target="gitops/apps/root#Application/chart"', output)
+        self.assertIn('fallback="operator-chart-render"', output)
+
+    def test_malformed_new_shape_rows_are_rejected(self):
+        skipped = self.schema_row("SKIPPED", "external-crd-schema-unavailable")
+        unsupported = self.schema_row("UNSUPPORTED", "no-pinned-schema")
+        for name, row in {
+            "skipped-wrong-fallback": skipped | {"fallback": "no-pinned-schema"},
+            "skipped-none-fallback": skipped | {"fallback": "none"},
+            "unsupported-wrong-fallback": unsupported
+            | {"fallback": "external-crd-schema-unavailable"},
+            "skipped-on-render": self.row(
+                result="SKIPPED", fallback="external-crd-schema-unavailable"
+            ),
+            "helm-not-defer": self.helm_row(result="PASS"),
+            "helm-wrong-fallback": self.helm_row(fallback="operator-live-check"),
+            "helm-bad-name": self.helm_row(target="gitops/apps/root#Application/A_b"),
+            "helm-tool-claim": self.helm_row(tool="helm", toolVersion="3.0"),
+            "chart-fallback-on-plain-render": self.row(
+                tool="none",
+                toolVersion="none",
+                result="DEFER",
+                fallback="operator-chart-render",
+            ),
+            "application-target-on-schema": skipped
+            | {"target": "gitops/apps/root#Application/chart"},
+        }.items():
+            with self.subTest(name):
+                status, output = self.run_with_extra(row)
+                self.assertEqual(status, 1)
+                self.assertIn("structured_report=invalid", output)
+
     def test_old_syntax_fallback_cannot_impersonate_current_hook_owner(self):
         report = self.complete_report()
         report["results"] = [

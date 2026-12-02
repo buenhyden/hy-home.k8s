@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import hashlib
 from importlib.metadata import version
 import json
@@ -66,6 +67,15 @@ INGRESS_CONSUMER_ROOTS = frozenset(
 PROJECT_CONTROL_ROOTS = frozenset(
     {Path("gitops/apps/root"), Path("gitops/clusters/local")}
 )
+# Rows with these results block the run; SKIPPED and DEFER never do.
+BLOCKING_RESULTS = frozenset({"FAIL", "UNSUPPORTED"})
+ARGO_KINDS = frozenset({"Application", "ApplicationSet"})
+HELM_OPTION_TYPES: dict[str, type] = {
+    "releaseName": str,
+    "values": str,
+    "valuesObject": dict,
+    "skipCrds": bool,
+}
 SCOPED_DEPENDENCY_KEYS = frozenset(
     {"components", "patches", "patchesStrategicMerge", "patchesJson6902"}
 )
@@ -361,6 +371,97 @@ def _root_dependencies(root: Path, relative: Path) -> set[Path]:
     return dependencies
 
 
+def _application_targets(document: dict[str, Any], roots: Sequence[Path]) -> list[Path]:
+    """Return the local Kustomize roots an Application or ApplicationSet source names."""
+    spec = document.get("spec")
+    if not isinstance(spec, dict):
+        raise AssuranceError("unreadable Argo CD spec")
+    if document["kind"] == "Application":
+        if "sources" in spec:
+            raise AssuranceError("unsupported Application sources")
+        source = spec.get("source")
+        if not isinstance(source, dict):
+            raise AssuranceError("unreadable Application source")
+        path = source.get("path")
+        # A chart source has no local root.
+        return [] if path is None else [_changed_path(path)]
+    template, generators = spec.get("template"), spec.get("generators")
+    if (
+        not isinstance(template, dict)
+        or not isinstance(template.get("spec"), dict)
+        or not isinstance(template["spec"].get("source"), dict)
+        or not isinstance(generators, list)
+    ):
+        raise AssuranceError("unreadable ApplicationSet source")
+    path = template["spec"]["source"].get("path")
+    if path != "{{path}}":
+        if not isinstance(path, str) or "{" in path:
+            raise AssuranceError("unsupported ApplicationSet source template")
+        return [_changed_path(path)]
+    targets: list[Path] = []
+    for generator in generators:
+        # Only a plain git directories generator is understood; anything else
+        # (matrix, list, merge, nested, unknown) would hide source roots.
+        if not isinstance(generator, dict) or set(generator) != {"git"}:
+            raise AssuranceError("unsupported ApplicationSet generator")
+        git = generator["git"]
+        if isinstance(git, dict) and "files" in git:
+            raise AssuranceError("unsupported ApplicationSet generator")
+        directories = git.get("directories") if isinstance(git, dict) else None
+        if not isinstance(directories, list):
+            raise AssuranceError("unreadable ApplicationSet generator")
+        for entry in directories:
+            pattern = entry.get("path") if isinstance(entry, dict) else None
+            if not isinstance(pattern, str) or not pattern:
+                raise AssuranceError("unreadable ApplicationSet generator")
+            if entry.get("exclude") is True:
+                continue
+            depth = len(PurePosixPath(pattern).parts)
+            targets += [
+                relative
+                for relative in roots
+                if len(relative.parts) == depth
+                and fnmatch.fnmatchcase(relative.as_posix(), pattern)
+            ]
+    return targets
+
+
+def _application_files(
+    root: Path, roots: Sequence[Path], dependencies: dict[Path, set[Path]]
+) -> dict[Path, list[Path]]:
+    """Map each GitOps manifest file holding an Argo CD Application to its source roots."""
+    found: dict[Path, list[Path]] = {}
+    for files in dependencies.values():
+        for path in files:
+            if (
+                path in found
+                or path.name == "kustomization.yaml"
+                or path.suffix not in {".yaml", ".yml"}
+                or path.relative_to(root).parts[0] != "gitops"
+                or not (path.exists() or path.is_symlink())
+                or path.is_dir()
+            ):
+                continue
+            raw = _read_regular(path, 2_000_000)
+            if b"Application" not in raw:
+                continue
+            try:
+                documents = list(yaml.load_all(raw, Loader=UniqueSafeLoader))
+            except (yaml.YAMLError, UnicodeError) as exc:
+                raise AssuranceError("malformed Application manifest") from exc
+            targets: list[Path] = []
+            for document in documents:
+                if (
+                    isinstance(document, dict)
+                    and document.get("apiVersion") == "argoproj.io/v1alpha1"
+                    and document.get("kind") in ARGO_KINDS
+                ):
+                    targets += _application_targets(document, roots)
+            if targets:
+                found[path] = targets
+    return found
+
+
 def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
     """Select local Kustomize roots whose inputs or directory changed."""
     paths = [_changed_path(path) for path in changed_paths]
@@ -380,8 +481,10 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
     ):
         return roots
     selected = []
-    for relative in roots:
-        dependencies = _root_dependencies(root, relative)
+    all_dependencies = {
+        relative: _root_dependencies(root, relative) for relative in roots
+    }
+    for relative, dependencies in all_dependencies.items():
         if any(
             path.is_relative_to(relative)
             or any(
@@ -390,6 +493,22 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
             for path in paths
         ):
             selected.append(relative)
+    # Argo CD closure: a changed source root re-selects the root holding the
+    # Application that deploys it, and a changed Application selects its source.
+    chosen = set(selected)
+    grew = True
+    while grew:
+        grew = False
+        for file, targets in _application_files(root, roots, all_dependencies).items():
+            added: set[Path] = set()
+            if chosen & set(targets):
+                added |= {r for r, d in all_dependencies.items() if file in d}
+            if any((root / path).is_relative_to(file) for path in paths):
+                added |= set(targets) & set(roots)
+            if not added <= chosen:
+                chosen |= added
+                grew = True
+    selected = [relative for relative in roots if relative in chosen]
     if set(selected) & (INGRESS_CONSUMER_ROOTS | {Path("gitops/apps/root")}):
         selected = sorted(set(selected) | (INGRESS_CONSUMER_ROOTS & set(roots)))
     if selected and any(relative.parts[0] == "gitops" for relative in selected):
@@ -480,9 +599,10 @@ def _schema_manifest(corpus: Path) -> dict[str, Any]:
 
 
 def schema_class(gvk: str) -> str:
+    """PASS with a pinned schema; SKIPPED for a known CRD without one; else UNSUPPORTED."""
     if gvk in KNOWN_CR:
-        return "DEFER"
-    return "PASS" if gvk in _schema_manifest(SCHEMA_DIR) else "FAIL"
+        return "SKIPPED"
+    return "PASS" if gvk in _schema_manifest(SCHEMA_DIR) else "UNSUPPORTED"
 
 
 def load_schema(corpus: Path, gvk: str) -> dict[str, Any]:
@@ -653,6 +773,43 @@ def _raw_identity_index(
     return documents
 
 
+def _helm_options(source: dict[str, Any]) -> None:
+    """Reject Helm options this validator's closure cannot honor."""
+    helm = source.get("helm", {})
+    if not isinstance(helm, dict):
+        raise AssuranceError("invalid Helm options")
+    if {"valueFiles", "parameters"} & set(helm):
+        raise AssuranceError("unsupported Helm valueFiles/parameters")
+    for key, value in helm.items():
+        if key not in HELM_OPTION_TYPES or type(value) is not HELM_OPTION_TYPES[key]:
+            raise AssuranceError("unsupported Helm option")
+
+
+def _helm_render_rows(
+    target: str, documents: list[dict[str, Any]]
+) -> list[dict[str, str]]:
+    """One DEFER render row per chart Application; the chart render is not offline."""
+    # Reason: external chart render needs the pinned chart fetch
+    # (render-platform-chart-kinds.sh, operator-run).
+    return [
+        _row(
+            f"{target}#Application/{document['metadata']['name']}",
+            "render",
+            "none",
+            "none",
+            "operator-chart-render",
+            "DEFER",
+        )
+        for document in documents
+        if document.get("apiVersion") == "argoproj.io/v1alpha1"
+        and document.get("kind") == "Application"
+        and isinstance(document.get("spec"), dict)
+        and isinstance(document["spec"].get("source"), dict)
+        and "chart" in document["spec"]["source"]
+        and "path" not in document["spec"]["source"]
+    ]
+
+
 def validate_project_scope(
     rendered: dict[str, list[dict[str, Any]]],
     repository_roots: set[str] | None = None,
@@ -733,7 +890,8 @@ def validate_project_scope(
                         for key in ("chart", "repoURL", "targetRevision")
                     ):
                         raise AssuranceError("incomplete Helm source")
-                    continue  # The separate chart-kind validator owns Helm output.
+                    _helm_options(source)
+                    continue  # Helm output is a separate DEFER render row.
                 if set(source) != {"path", "repoURL", "targetRevision"}:
                     raise AssuranceError("unsupported local source options")
                 path = source["path"]
@@ -868,6 +1026,7 @@ def run(
         rows.append(
             _row(target, "render", "kustomize", KUSTOMIZE_VERSION, "none", "PASS")
         )
+        rows.extend(_helm_render_rows(target, documents))
         rendered_by_root[target] = documents
         grouped: dict[str, list[dict[str, Any]]] = {}
         for document in documents:
@@ -886,7 +1045,7 @@ def run(
         for gvk, entries in sorted(grouped.items()):
             row_target = f"{target}#{gvk}"
             classification = schema_class(gvk)
-            if classification == "DEFER":
+            if classification == "SKIPPED":
                 rows.append(
                     _row(
                         row_target,
@@ -894,12 +1053,19 @@ def run(
                         "none",
                         "none",
                         "external-crd-schema-unavailable",
-                        "DEFER",
+                        "SKIPPED",
                     )
                 )
-            elif classification == "FAIL":
+            elif classification == "UNSUPPORTED":
                 rows.append(
-                    _row(row_target, "schema-policy", "none", "none", "none", "FAIL")
+                    _row(
+                        row_target,
+                        "schema-policy",
+                        "none",
+                        "none",
+                        "no-pinned-schema",
+                        "UNSUPPORTED",
+                    )
                 )
             else:
                 try:
