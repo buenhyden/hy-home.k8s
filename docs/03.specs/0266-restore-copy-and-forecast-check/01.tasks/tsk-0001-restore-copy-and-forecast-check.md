@@ -2,7 +2,7 @@
 title: "Restore Copy and Forecast Check Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0266-TSK-0001"
@@ -104,8 +104,8 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002 | User answer of 2026-12-02 in this session accepting SPEC-0264 AC-0003, SPEC-0265 AC-0001 to AC-0004, SPEC-0266 AC-0001 and AC-0002 and SPEC-0273 AC-0001 to AC-0003 | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002 | User answer of 2026-12-02 in this session accepting SPEC-0264 AC-0003, SPEC-0265 AC-0001 to AC-0004, SPEC-0266 AC-0001 and AC-0002 and SPEC-0273 AC-0001 to AC-0003 | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -124,6 +124,7 @@ These remain:
 
 ##### Next Owner
 
+The user accepted the criteria on 2026-12-02, and the Task is completed.
 The operator decides the criteria. The next input stays
 `prompts/k8s/P17-FINAL-CUTOVER.md` once `P17_READY` is true.
 
