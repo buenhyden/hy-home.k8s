@@ -1,6 +1,6 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -133,7 +133,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 
 | Actor | State | Scope | Event and token | May do | Checks and merge |
 | --- | --- | --- | --- | --- | --- |
-| `dependabot[bot]` | Active | Version updates for the `github-actions` ecosystem, weekly and grouped with a 7-day cooldown (`dependabot.yml`); security updates for the hashed CI lock and the SHA-pinned Actions (repository setting enabled; earlier lock fixes arrived this way) | Opens pull requests from `dependabot/` branches; workflows receive the read-only default token plus the labeler and greeting jobs' own `pull-requests` or `issues` write, and no secrets (none are defined) | Propose a pinned SHA or lock update | `ci-summary` and `style-pr` like any pull request; the owner merges with a merge commit; auto-merge is off |
+| `dependabot[bot]` | Active | Version updates for the `github-actions` ecosystem, weekly and grouped with a 7-day cooldown (`dependabot.yml`); security updates for the hashed CI lock and the SHA-pinned Actions (repository setting enabled; earlier lock fixes arrived this way) | Opens pull requests from `dependabot/` branches; workflows run with GitHub's read-only token for Dependabot-triggered events and no secrets (none are defined); whether the labeler and greeting jobs can write on a Dependabot pull request is not observed | Propose a pinned SHA or lock update | `ci-summary` and `style-pr` like any pull request; the owner merges with a merge commit; auto-merge is off |
 | `github-actions[bot]` | Active | `greetings.yml` and `labeler.yml` only | Pull request and issue events; read-only default token plus the job's own `pull-requests` or `issues` write; workflows cannot approve reviews | Post a greeting, apply path labels | Opens no pull request, because workflows cannot create or approve pull requests; its comments and labels are not QA or review evidence |
 | Renovate | Inactive | Not applicable: its configuration was removed and Dependabot owns the GitHub Actions ecosystem | No branch prefix is admitted, so `ci-summary` fails a `renovate/` pull request | Nothing | The Renovate app is not installed; the owner checked the installed GitHub Apps on 2026-12-02 |
 
@@ -163,7 +163,7 @@ full·unit·문서 내용 QA, 배포 CD, live 클러스터·외부 Vault 변경 
 
 - 현재 workflow 계약은 `.github/workflows/*.yml`과 공통
   [Quality policy](../docs/00.workspace/04.quality/quality.md)가 소유한다.
-- 과거 SPEC-0103과 완료 증거는 Git history에서 복구한다. 완료 Spec을 현재 실행 권위로 사용하지 않는다.
+- 과거 완료 증거는 Git history에 남는다. 완료 Spec을 현재 실행 권위나 읽기 원천으로 사용하지 않는다.
 - 외부 도구 계약이 바뀌면 공식 출처를 확인하고 현재 소유자와 소비자를
   함께 갱신한다.
 

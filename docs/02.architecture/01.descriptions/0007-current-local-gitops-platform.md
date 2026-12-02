@@ -1,6 +1,6 @@
 ---
 title: "Current Local GitOps Platform Architecture Description"
-version: "3.3.1"
+version: "3.3.2"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
@@ -209,7 +209,7 @@ Product network policy and test clusters are separate boundaries. The
 product's NetworkPolicies allow egress to the external services on the host's
 LAN address `192.168.0.13` by design, and NetworkPolicy allowances are
 additive. A test cluster made by the workspace's selective runner runs on its
-own isolated Docker network or bounded VM, which denies the host and the LAN
+own isolated Docker network, which denies the host and the LAN
 below those policies; P07 observed that denial in namespace `apps` under the
 applied product policies and in a namespace without policy (SPEC-0229
 EVD-088 and EVD-089). The runner's mechanics, limits and procedure belong to

@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import re
 import os
 import sqlite3
 import stat
@@ -683,8 +684,12 @@ class SelectedContentTest(unittest.TestCase):
         start = CAPTURE.dt.datetime.fromisoformat(first)
         last = start + CAPTURE.dt.timedelta(days=CAPTURE.METADATA_DAYS)
         second = CAPTURE.dt.timedelta(seconds=1)
+        # The future source time no longer extends the content: it expires with
+        # the 30 days from capture, well before the metadata days end.
+        selected = start + CAPTURE.dt.timedelta(days=CAPTURE.SELECTED_DAYS)
+        hour = CAPTURE.dt.timedelta(hours=1)
         self.assertEqual(
-            len(self.capture.contents("claude", "s-1", now=last - second)), 1
+            len(self.capture.contents("claude", "s-1", now=selected - hour)), 1
         )
         self.assertEqual(self.capture.contents("claude", "s-1", now=last), [])
         self.assertEqual(len(self.capture.sessions(now=last - second)), 1)
@@ -692,6 +697,21 @@ class SelectedContentTest(unittest.TestCase):
         self.capture.status("claude", "s-1", now=last - second)
         with self.assertRaisesRegex(CAPTURE.memory.MemoryError_, "MEMORY_NOT_FOUND"):
             self.capture.status("claude", "s-1", now=last)
+
+    def test_a_future_source_time_never_extends_the_content_days(self) -> None:
+        self.hook("SessionStart", source="startup")
+        self.append(self.prompt("future prompt", "2030-01-01T00:00:00Z"))
+        self.capture.scan()
+        with self.capture._connect() as connection:
+            first = connection.execute("select first_seen from session").fetchone()[0]
+        edge = CAPTURE.dt.datetime.fromisoformat(first) + CAPTURE.dt.timedelta(
+            days=CAPTURE.SELECTED_DAYS
+        )
+        hour = CAPTURE.dt.timedelta(hours=1)
+        self.assertEqual(
+            len(self.capture.contents("claude", "s-1", now=edge - hour)), 1
+        )
+        self.assertEqual(self.capture.contents("claude", "s-1", now=edge + hour), [])
 
     def test_a_full_body_store_records_a_gap_not_the_text(self) -> None:
         self.hook("SessionStart", source="startup")
@@ -820,6 +840,19 @@ class SpoolTest(unittest.TestCase):
     """A failed or timed-out hook run leaves one content-free record."""
 
     SECRET = "prompt-secret-text"  # pragma: allowlist secret
+
+    def test_codex_bounds_fit_the_session_end_timeout(self) -> None:
+        """Codex runs SessionEnd for at most its registered timeout; the read and
+        capture bounds must end first so a failure is still spooled."""
+
+        adapter = (ROOT / ".codex/hooks/session-capture.sh").read_text()
+        run = re.search(r"bound=\(timeout ([0-9.]+)\)", adapter)
+        read = re.search(r"read_bound=\(timeout ([0-9.]+)\)", adapter)
+        hooks = json.loads((ROOT / ".codex/hooks.json").read_text())["hooks"]
+        limit = min(h["timeout"] for e in hooks["SessionEnd"] for h in e["hooks"])
+        self.assertIsNotNone(run)
+        self.assertIsNotNone(read)
+        self.assertLess(float(run.group(1)) + float(read.group(1)), limit)
 
     def setUp(self) -> None:
         temporary = tempfile.TemporaryDirectory(prefix="capture-spool-")

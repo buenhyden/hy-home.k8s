@@ -773,6 +773,22 @@ class Analysis:
             "timer": timer,
         }
 
+    def _refuse_forgotten_sources(self, refs: str) -> None:
+        """D04: a source withdrawn by forget stops review and promotion at once,
+        not only after the next analysis run drops its pointer."""
+
+        cited = json.loads(refs)
+        if not cited:
+            return
+        archive = capture.Capture.open(self.root)
+        with archive._connect() as connection:
+            for ref in cited:
+                provider, _, rest = str(ref).partition(":")
+                if archive._forgotten(connection, provider, rest.split(":", 1)[0]):
+                    raise AnalysisError(
+                        "ANALYSIS_SOURCE_FORGOTTEN: a cited session was forgotten"
+                    )
+
     def review(
         self,
         candidate_id: int,
@@ -796,6 +812,7 @@ class Analysis:
                 raise AnalysisError("ANALYSIS_PROMOTED: a promoted candidate is final")
             if _expired(row, moment):
                 raise AnalysisError("ANALYSIS_CANDIDATE_EXPIRED: the candidate expired")
+            self._refuse_forgotten_sources(row["source_refs"])
             if connection.execute(
                 "select 1 from promotion where candidate_id = ? and state = 'pending'",
                 (candidate_id,),
@@ -854,6 +871,7 @@ class Analysis:
                 raise AnalysisError("ANALYSIS_NOT_FOUND: unknown candidate")
             if row["decision"] != "accepted":
                 raise AnalysisError("ANALYSIS_NOT_ACCEPTED: review the candidate first")
+            self._refuse_forgotten_sources(row["source_refs"])
             if row["promoted_to"] is not None:
                 raise AnalysisError(
                     "ANALYSIS_PROMOTED: the candidate is already promoted"

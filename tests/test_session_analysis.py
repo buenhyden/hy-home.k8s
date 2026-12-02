@@ -321,6 +321,30 @@ class SessionAnalysisTest(unittest.TestCase):
         (kept,) = self.candidates()
         self.assertEqual((kept["decision"], kept["source_refs"]), ("accepted", []))
 
+    def test_a_candidate_citing_a_forgotten_session_is_refused_before_a_run(
+        self,
+    ) -> None:
+        self.session("s-1", 17, failures=3)
+        self.run_at(at(18))
+        (candidate,) = self.candidates()
+        identifier = candidate["candidate_id"]
+        self.capture.forget("claude", "s-1", owner="platform", approval_ref="user")
+        with self.assertRaisesRegex(
+            ANALYSIS.AnalysisError, "ANALYSIS_SOURCE_FORGOTTEN"
+        ):
+            self.analysis.review(identifier, decision="accepted", owner="r")
+        self.session("s-2", 17, failures=3)
+        self.run_at(at(18, 2))
+        (fresh,) = [c for c in self.candidates() if c["source_refs"]]
+        self.analysis.review(fresh["candidate_id"], decision="accepted", owner="r")
+        self.capture.forget("claude", "s-2", owner="platform", approval_ref="user")
+        with self.assertRaisesRegex(
+            ANALYSIS.AnalysisError, "ANALYSIS_SOURCE_FORGOTTEN"
+        ):
+            self.analysis.promote(
+                fresh["candidate_id"], to="task", owner="p", ref="tsk#EVD-9"
+            )
+
     def test_promotion_happens_once_and_review_is_then_fixed(self) -> None:
         self.session("s-1", 17, failures=3)
         self.run_at(at(18))

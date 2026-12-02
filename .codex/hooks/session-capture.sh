@@ -57,7 +57,9 @@ spool_failure() {
 # timeout still bounds the run.
 bound=()
 read_bound=()
-command -v timeout >/dev/null 2>&1 && bound=(timeout 2.5) && read_bound=(timeout 1)
+# Codex runs SessionEnd for at most 3 seconds (hooks.json), so the read and
+# capture bounds end at 2.6 seconds and a failure is still spooled.
+command -v timeout >/dev/null 2>&1 && bound=(timeout 2.2) && read_bound=(timeout 0.4)
 # The payload read is bounded too, so an open stdin cannot hold the hook.
 payload="$("${read_bound[@]}" head -c 1048576 2>/dev/null)"
 "${bound[@]}" python3 "$CAPTURE" hook --provider codex >/dev/null 2>&1 <<<"$payload"

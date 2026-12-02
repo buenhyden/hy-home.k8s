@@ -385,13 +385,18 @@ def select(provider: str, line: bytes) -> list[tuple[str, str, str | None, bool]
 
 
 def _event_time(occurred_at: str | None, now: str) -> dt.datetime:
-    for value in (occurred_at, now):
+    def parse(value: str | None) -> dt.datetime | None:
         with contextlib.suppress(TypeError, ValueError):
-            stamp = dt.datetime.fromisoformat(value)
+            stamp = dt.datetime.fromisoformat(value)  # type: ignore[arg-type]
             return (
                 stamp if stamp.tzinfo else stamp.replace(tzinfo=dt.timezone.utc)
             ).astimezone(dt.timezone.utc)
-    return dt.datetime.now(dt.timezone.utc)
+        return None
+
+    current = parse(now) or dt.datetime.now(dt.timezone.utc)
+    stamp = parse(occurred_at)
+    # D04: a future or unreadable source time never extends a retention limit.
+    return stamp if stamp is not None and stamp <= current else current
 
 
 def _lines(chunk: bytes) -> list[bytes]:

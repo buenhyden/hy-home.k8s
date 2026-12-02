@@ -228,6 +228,17 @@ and the unmeasured Codex setup time stay accepted limits; the missing
 pre-restore copy and the unchecked forecast-store open were handled instead,
 in SPEC-0266.
 
+Audit of 2026-12-02 (SPEC-0273): design D12 item 7 also requires the
+isolated candidate rehearsal to pass before P17, and the C11 rehearsal
+removed the packages without renumbering or admitting a new SPEC-0001 on
+this tree. That is a fourth required item: an isolated candidate that
+renames and relinks the documents, keeps continuous numbering and admits
+SPEC-0001 in the commit after the cutover commit; owner platform, resumed
+when the renumbering tool exists. The readiness rows for C05 and C10 now
+have a current observation (SPEC-0272, live ESO and Istio, 2026-12-02), and
+C09 has one (SPEC-0261 EVD-003); the steps still unobserved are listed in
+runbook 0003. `P17_READY` stays false.
+
 #### Handoff
 
 ##### Promotion Receipt

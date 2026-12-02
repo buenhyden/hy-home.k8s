@@ -1,10 +1,10 @@
 ---
 title: "Reference Maintenance Runbook"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "RUN-0011"
 ---
 
@@ -109,17 +109,13 @@ Reference
    따라 판단과 승인 범위를 기존 Task에 기록한다. Git-history-only 방식을
    고르면 삭제·이동 전에 현재 처분할 원형과 일치하는 정확한 원문
    `commit:path`의 도달 가능성을 확인하고 임시 위치에 복구해 현재 원형의
-   bytes와 비교한다. 미커밋 차이는 오래된 Git 객체로 보호되지 않는다. 해당 Task의 Results 표와
-   Stage 01~03은 현재 owner의 기존 Archived Lineage에, 다른 유형은 기존
-   관계·처분 기록에 복구 근거를 남긴 뒤 대상만 처분한다.
-   완료된 Stage 03 package에 증거 소유 Task 자체가 포함되면, 그 Task에는
-   package의 소비자·hold·권한·처분 방식 판단을 최종 원문 커밋 전에 확정한다.
-   Spec·Plan·Task 자신의 최종 bytes 복구 결과를 그 안에 다시 쓰면 원문이
-   달라지므로, 최종 커밋 후 어느 파일도 삭제하기 전에 종료할 세 파일 각각의
-   실제 `commit:path`, 도달 가능한 ref, 임시 복구 bytes 비교 결과를 살아남는
-   현재 owner의 기존 Archived Lineage에 기록하고 해당 Task 판단으로 연결한다.
-   이는 완료된 package의 후속 증거 위치에만 적용하며 복구·권한 조건을
-   생략하지 않는다.
+   bytes와 비교한다. 미커밋 차이는 오래된 Git 객체로 보호되지 않는다. 해당 Task의
+   Results 표나 다른 유형의 기존 관계·처분 기록에 복구 근거를 남긴 뒤 대상만
+   처분한다. Stage 01~02의 Archived Lineage 행은 최종 cutover 전까지 선택 이력이다.
+   완료된 Stage 03 package의 종료는 이 절차가 아니라
+   [Document Lifecycle Policy](../03.process/document-lifecycle.md)의 package
+   exit을 따른다. 지속 의무가 현재 owner에 있고 Stage 03 README가 같은 변경에서
+   갱신되면 Archived Lineage나 `commit:path` 복구 증거가 필요 없다(ADR-0068).
    하나라도 미해결이면 그 처분만 보류하고 원형은 그대로 둔다. archive 본문은
    검증 대상이 아니며, 현재 문서는 archive 파일 대신 현재 owner를 링크한다.
 
@@ -154,8 +150,7 @@ Reference
    복구본의 차이, 미확인 hold 또는 권한은 해당 처분 `DEFER`다. 여기서 확인한
    도달성은 입력한 로컬 ref에 한정되므로 원격 보존은 별도 관측 없이 주장하지
    않는다. Git 객체와 현재 원형의 해시, 검사 대상 ref, 명령 결과를 기존
-   Task의 Results 표에 남기되, 종료 단위에 Task 자체가 포함된 경우 위의 살아남는
-   Archived Lineage에 남긴다. 문서 본문은 로그에 복사하지 않는다.
+   Task의 Results 표에 남긴다. 문서 본문은 로그에 복사하지 않는다.
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
