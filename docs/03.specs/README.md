@@ -138,6 +138,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0266-restore-copy-and-forecast-check/
 ├── 0267-k8s-retirement-recheck/
 ├── 0268-k8s-feature-reuse-recheck/
+├── 0269-k8s-read-contract-binding/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -193,6 +194,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0266 Restore Copy and Forecast Check](./0266-restore-copy-and-forecast-check/) | C12 한계 처리: memory 복구가 살아 있는 저장소를 먼저 복사해 두고, 실행 보고가 forecast 저장소를 열기 전에 읽기 전용으로 형태를 확인한다. |
 | [SPEC-0267 K8s Retirement Recheck](./0267-k8s-retirement-recheck/) | P13-L01(llm-wiki v6.5): K8s legacy·deprecated·retired 자산을 현재 소비자로 다시 처분하고, 퇴역 PG 포트를 `endPort` 범위나 클러스터 밖 전체 포트 규칙으로 여는 NetworkPolicy도 거절한다. |
 | [SPEC-0268 K8s Feature Reuse Recheck](./0268-k8s-feature-reuse-recheck/) | P13-I01(llm-wiki v6.5): 수용된 K8s 입력·GitOps·선택 배포 기능을 현재 근거로 다시 평가해 재사용하고, 검증된 결손이나 같은 기준선의 이득 없이는 바꾸지 않는다. |
+| [SPEC-0269 K8s Read Contract Binding](./0269-k8s-read-contract-binding/) | P13-T01(llm-wiki v6.5): Wiki 수집기의 K8s 읽기 계약(REQ-0004-IF-0002)에 source 정책 digest를 결속하고, 선언·퇴역·미관측 상태를 나눈 입력 경계를 기록한다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
