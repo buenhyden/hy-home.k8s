@@ -1206,6 +1206,37 @@ class NativeBoundaryTests(unittest.TestCase):
             path.write_text(json.dumps(original))
         self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
 
+    def test_subagent_start_is_a_claude_only_capture_event(self):
+        """SPEC-0262: Claude delivers SubagentStart; Codex has no such event."""
+        import copy
+        import json
+
+        events = self.validator.PROVIDER_HOOK_EVENTS
+        self.assertIn("SubagentStart", events["claude"])
+        self.assertNotIn("SubagentStart", events["codex"])
+        path = self.root / ".claude/settings.json"
+        original = json.loads(path.read_text())
+        for case in ("missing", "other script"):
+            with self.subTest(provider="claude", case=case):
+                changed = copy.deepcopy(original)
+                if case == "missing":
+                    del changed["hooks"]["SubagentStart"]
+                else:
+                    changed["hooks"]["SubagentStart"][0]["hooks"][0]["command"] = (
+                        'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/k8s-pre-edit.sh"'
+                    )
+                path.write_text(json.dumps(changed))
+                self.assert_rejected("AGENT-NATIVE-HOOK")
+        path.write_text(json.dumps(original))
+        codex = self.root / ".codex/hooks.json"
+        codex.write_text(json.dumps(self.CODEX_HOOKS))
+        self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
+        with self.subTest(provider="codex", case="added"):
+            hooks = copy.deepcopy(self.CODEX_HOOKS)
+            hooks["hooks"]["SubagentStart"] = hooks["hooks"]["SubagentStop"]
+            codex.write_text(json.dumps(hooks))
+            self.assert_rejected("AGENT-NATIVE-HOOK")
+
     def test_registered_guard_command_carries_no_dead_environment(self):
         """A variable the guard never reads is residue, not configuration."""
         import json

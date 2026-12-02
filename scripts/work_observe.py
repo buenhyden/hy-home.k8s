@@ -30,12 +30,17 @@ RUNTIME = ".workspace-test/parallel"
 CAPTURE = "sessions.sqlite3"
 EVENT_VERSION = 1
 NATIVE_UNMEASURED = {
-    "queue_ms": "native delegation does not report queue time",
-    "setup_ms": "native delegation does not report setup time",
+    "setup_ms": "no SubagentStart record (provider without the event, or before"
+    " its registration)",
     "started_at": "child session has no scanned record with a time yet",
     "ended_at": "child session has no scanned record with a time yet",
     "execution_ms": "needs both a start and an end time",
 }
+NATIVE_NOT_APPLICABLE = {
+    "queue_ms": "native delegation has no queue; a child starts directly in the"
+    " parent session",
+}
+START_LIMIT = 10000
 REPORT_LIMIT = 4 * 1024 * 1024
 UNIT_FIELDS = (
     "state",
@@ -120,8 +125,19 @@ def _native_units(root: Path, session: str) -> list[dict[str, Any]] | None:
             " order by s.session_id",
             (session,),
         ).fetchall()
+        # The parent's SubagentStart rows: detail is the child's agent id.
+        starts = connection.execute(
+            "select detail, captured_at from event where provider = 'claude'"
+            " and session_id = ? and event = 'SubagentStart'"
+            " order by captured_at limit ?",
+            (session, START_LIMIT),
+        ).fetchall()
     finally:
         connection.close()
+    launches: dict[str, dt.datetime] = {}
+    for agent, captured in starts:
+        if (moment := _utc(captured)) is not None:
+            launches[agent] = min(moment, launches.get(agent, moment))
     # Times are compared as parsed UTC instants, never as strings: the capture
     # keeps `Z`, offset, naive and varying fraction forms.
     children: dict[tuple[str, str], dict[str, Any]] = {}
@@ -141,29 +157,81 @@ def _native_units(root: Path, session: str) -> list[dict[str, Any]] | None:
         times = entry["times"]
         start, end = (min(times), max(times)) if times else (None, None)
         ended, count = entry["ended"], entry["count"]
+        unit_id = child.rpartition("/agent/")[2]
+        launched = launches.get(unit_id)
         first = start.isoformat() if start else None
         last = end.isoformat() if end else None
         event = {
             "event_version": EVENT_VERSION,
-            "unit_id": child.rpartition("/agent/")[2],
+            "unit_id": unit_id,
             "run_id": child,
             "parent_run_id": session,
             "provider": provider,
             "stage": "native-delegation",
             "started_at": first,
             "ended_at": last,
+            "launched_at": launched.isoformat() if launched else None,
             "queue_ms": None,
-            "setup_ms": None,
+            "setup_ms": (
+                round((start - launched).total_seconds() * 1000)
+                if start and launched and start >= launched
+                else None
+            ),
             "execution_ms": (
                 round((end - start).total_seconds() * 1000) if start and end else None
             ),
             "outcome": "ended" if ended else "open",
             "scanned": bool(count),
         }
+        reasons = dict(NATIVE_UNMEASURED)
+        if launched is not None:
+            reasons["setup_ms"] = (
+                "child has no scanned record yet"
+                if start is None
+                else "first record precedes its SubagentStart"
+            )
         event["unmeasured"] = [
             f"{name}: {reason}"
-            for name, reason in NATIVE_UNMEASURED.items()
+            for name, reason in reasons.items()
             if event[name] is None
+        ]
+        event["not_applicable"] = [
+            f"{name}: {reason}" for name, reason in NATIVE_NOT_APPLICABLE.items()
+        ]
+        events.append(event)
+    # A child that started but has not stopped has no session row yet; it is
+    # still a unit, with only its launch known.
+    seen = {event["unit_id"] for event in events}
+    for agent, launched in sorted(launches.items()):
+        if agent in seen or capture._metadata_expired(launched.isoformat()):
+            continue
+        event = {
+            "event_version": EVENT_VERSION,
+            "unit_id": agent,
+            "run_id": f"{session}/agent/{agent}",
+            "parent_run_id": session,
+            "provider": "claude",
+            "stage": "native-delegation",
+            "started_at": None,
+            "ended_at": None,
+            "launched_at": launched.isoformat(),
+            "queue_ms": None,
+            "setup_ms": None,
+            "execution_ms": None,
+            "outcome": "started",
+            "scanned": False,
+        }
+        reasons = {
+            **NATIVE_UNMEASURED,
+            "setup_ms": "child has no scanned record yet",
+        }
+        event["unmeasured"] = [
+            f"{name}: {reason}"
+            for name, reason in reasons.items()
+            if event[name] is None
+        ]
+        event["not_applicable"] = [
+            f"{name}: {reason}" for name, reason in NATIVE_NOT_APPLICABLE.items()
         ]
         events.append(event)
     return events
@@ -270,9 +338,10 @@ def report(root: Path, key: str, session: str | None = None) -> dict[str, Any]:
         "Only facts already kept locally are joined; hosted CI timing stays in "
         "its run log and is cited by run ID.",
         "Counts are not summed across sources, and a missing source is not zero.",
-        "Queue and setup time are not reported by native delegation and stay "
-        "null; no transcript is read, so an unscanned child has null times and "
-        "scanned false, not zero.",
+        "Queue time is not applicable to native delegation (a child starts "
+        "directly in the parent session); setup is measured from SubagentStart "
+        "where the provider records it; no transcript is read, so an unscanned "
+        "child has null times and scanned false, not zero.",
     ]
     return result
 

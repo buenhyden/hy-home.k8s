@@ -96,6 +96,15 @@ class ObserveTest(unittest.TestCase):
                 (promoted_ref,),
             )
 
+    def start(self, agent: str, when: str, parent: str = PARENT, size: int = 0) -> None:
+        """One SubagentStart row, as the capture hook keeps it."""
+
+        with sqlite3.connect(self.store / "sessions.sqlite3") as connection:
+            connection.execute(
+                "insert into event values ('claude', ?, 'SubagentStart', ?, ?, ?)",
+                (parent, agent, size, when),
+            )
+
     def capture(self, children: dict[str, tuple[int, list[str]]]) -> None:
         """children: id -> (ended, record times); real session_capture schema."""
 
@@ -140,8 +149,14 @@ class ObserveTest(unittest.TestCase):
         self.assertEqual((unit["outcome"], unit["scanned"]), ("ended", True))
         self.assertIsNone(unit["queue_ms"])
         self.assertEqual(
-            [item.split(":")[0] for item in unit["unmeasured"]],
-            ["queue_ms", "setup_ms"],
+            [item.split(":")[0] for item in unit["unmeasured"]], ["setup_ms"]
+        )
+        self.assertEqual(
+            unit["not_applicable"],
+            [
+                "queue_ms: native delegation has no queue; a child starts "
+                "directly in the parent session"
+            ],
         )
         self.assertNotIn("transcript_path", unit)
         self.assertIn("no transcript is read", " ".join(result["limits"]))
@@ -164,6 +179,71 @@ class ObserveTest(unittest.TestCase):
         self.assertEqual(unit["started_at"], "2026-12-01T01:00:00+00:00")
         self.assertEqual(unit["ended_at"], "2026-12-01T01:00:30+00:00")
         self.assertEqual(unit["execution_ms"], 30000)
+
+    def test_setup_is_measured_from_the_subagent_start_row(self) -> None:
+        self.capture({"a5": (1, ["2026-12-01T01:00:02.500Z", "2026-12-01T01:00:09Z"])})
+        self.start("a5", "2026-12-01T01:00:00Z")
+        self.start(
+            "a5", "2026-12-01T01:00:01Z", size=9
+        )  # repeated: the earliest counts
+        self.start("a5", "2026-12-01T01:00:00Z", parent="someone-else")
+        (unit,) = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)["native_units"]
+        self.assertEqual(unit["launched_at"], "2026-12-01T01:00:00+00:00")
+        self.assertEqual(unit["setup_ms"], 2500)
+        self.assertEqual(unit["unmeasured"], [])
+        self.assertIn(
+            "SubagentStart",
+            " ".join(OBSERVE.report(self.root, "SPEC-0235", session=PARENT)["limits"]),
+        )
+
+    def test_setup_without_a_start_row_is_null_with_its_reason(self) -> None:
+        self.capture({"a6": (1, ["2026-12-01T01:00:02Z"])})
+        self.start("a6", "2026-12-01T01:00:00Z", parent="someone-else")
+        (unit,) = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)["native_units"]
+        self.assertIsNone(unit["launched_at"])
+        self.assertIsNone(unit["setup_ms"])
+        self.assertEqual(
+            unit["unmeasured"],
+            [
+                "setup_ms: no SubagentStart record (provider without the event,"
+                " or before its registration)"
+            ],
+        )
+
+    def test_a_start_without_a_scanned_record_has_no_setup_yet(self) -> None:
+        self.capture({"a7": (0, [])})
+        self.start("a7", "2026-12-01T01:00:00Z")
+        (unit,) = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)["native_units"]
+        self.assertEqual(unit["launched_at"], "2026-12-01T01:00:00+00:00")
+        self.assertIsNone(unit["setup_ms"])
+        self.assertIn("setup_ms: child has no scanned record yet", unit["unmeasured"])
+
+    def test_a_first_record_before_its_start_has_no_setup(self) -> None:
+        self.capture({"a9": (1, ["2026-12-01T01:00:00Z"])})
+        self.start("a9", "2026-12-01T01:00:01Z")
+        (unit,) = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)["native_units"]
+        self.assertIsNone(unit["setup_ms"])
+        self.assertIn(
+            "setup_ms: first record precedes its SubagentStart", unit["unmeasured"]
+        )
+
+    def test_a_started_child_without_a_stop_is_still_a_unit(self) -> None:
+        self.capture({"b1": (1, ["2026-12-01T01:00:00Z"])})
+        launched = dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds")
+        self.start("b2", launched)
+        units = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)["native_units"]
+        started = next(unit for unit in units if unit["unit_id"] == "b2")
+        self.assertEqual(started["outcome"], "started")
+        self.assertEqual(started["run_id"], f"{PARENT}/agent/b2")
+        self.assertIsNotNone(started["launched_at"])
+        self.assertFalse(started["scanned"])
+        self.assertIsNone(started["setup_ms"])
+
+    def test_setup_orders_mixed_time_formats_as_utc(self) -> None:
+        self.capture({"a8": (1, ["2026-12-01T01:00:05Z"])})
+        self.start("a8", "2026-12-01T10:00:03+09:00")
+        (unit,) = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)["native_units"]
+        self.assertEqual(unit["setup_ms"], 2000)
 
     def test_an_expired_child_is_not_shown(self) -> None:
         self.capture({"a4": (1, ["2026-12-01T01:00:00Z"])})

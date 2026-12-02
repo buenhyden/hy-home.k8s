@@ -131,6 +131,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0259-governance-prose-selection/
 ├── 0260-bot-actor-policy/
 ├── 0261-run-observation-links/
+├── 0262-native-unit-start/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -179,6 +180,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0259 Governance Prose Selection](./0259-governance-prose-selection/) | C07-QUALITY: 거버넌스 문서의 문구 변경이 문서 계약 회귀 전체를 고르지 않고 해당 문서·거버넌스 검사만 고르게 하며, 회귀가 이름으로 읽는 문서와 계약·reader 변경은 회귀를 유지하는 변경 package다. |
 | [SPEC-0260 Bot Actor Policy](./0260-bot-actor-policy/) | C08-RUNNERS-BOTS: 세 봇의 상태·범위·이벤트·권한·검사·병합을 실제 설정과 맞춰 기록하고, actor 이름에 기댄 workflow 조건과 허용 branch prefix 불일치를 검사로 거절하는 변경 package다. |
 | [SPEC-0261 Run Observation Links](./0261-run-observation-links/) | C09-OBSERVABILITY: 실행 관측이 native 하위 단위의 시작·종료·실행 시간과 측정되지 않은 queue·setup을 함께 보이고, 세션 분석 상태가 날짜 기록 대신 실제 timer·예약/수동 실행·backlog를 읽게 하며, 예측이 범위를 줄이는 시한이 아님을 밝히는 변경 package다. |
+| [SPEC-0262 Native Unit Start](./0262-native-unit-start/) | Claude의 `SubagentStart`를 세션 수집에 등록해 native 하위 단위의 시작을 부모 포인터 행으로 남기고, 실행 관측이 시작부터 첫 활동까지의 setup 시간을 보이며 queue를 해당 없음으로 분류하는 변경 package다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

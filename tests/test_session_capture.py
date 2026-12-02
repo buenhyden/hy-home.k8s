@@ -404,6 +404,62 @@ class SessionCaptureTest(unittest.TestCase):
         self.hook("SubagentStop", agent_id="a-1", agent_transcript_path=str(agent))
         self.assertEqual({s["session_id"] for s in self.capture.sessions()}, {"s-1"})
 
+    def test_subagent_start_is_one_parent_pointer_row(self) -> None:
+        """SPEC-0262: a child's start keeps its agent id only, on the parent."""
+        self.hook("SessionStart", source="startup")
+        outcomes = [
+            self.hook(
+                "SubagentStart",
+                agent_id="a-1",
+                agent_type="Explore",
+                prompt=PRIVATE_TEXT,
+            )["outcome"]
+            for _ in range(2)
+        ]
+        self.assertEqual(outcomes, ["recorded", "duplicate"])
+        self.capture.forget(
+            "claude", "s-1/agent/a-2", owner="platform", approval_ref="u"
+        )
+        for agent in (
+            {},
+            {"agent_id": ""},
+            {"agent_id": "../a"},
+            {"agent_id": "x/agent/y"},
+            {"agent_id": "a-2"},
+        ):
+            with self.subTest(agent=agent):
+                self.assertEqual(
+                    self.hook("SubagentStart", **agent)["outcome"], "ignored"
+                )
+        starts = [
+            event["detail"]
+            for event in self.capture.status("claude", "s-1")["events"]
+            if event["event"] == "SubagentStart"
+        ]
+        self.assertEqual(starts, ["a-1"])
+        stamps = [
+            event["captured_at"]
+            for event in self.capture.status("claude", "s-1")["events"]
+            if event["event"] == "SubagentStart"
+        ]
+        self.assertRegex(stamps[0], r"T\d{2}:\d{2}:\d{2}\.\d{3}\+00:00$")
+        self.assertEqual({s["session_id"] for s in self.capture.sessions()}, {"s-1"})
+        self.assertNotIn(PRIVATE_TEXT.encode(), self.stored_bytes())
+
+    def test_forgetting_a_child_removes_its_start_pointer(self) -> None:
+        self.hook("SessionStart", source="startup")
+        self.hook("SubagentStart", agent_id="a-1")
+        self.hook("SubagentStart", agent_id="a-3")
+        self.capture.forget(
+            "claude", "s-1/agent/a-1", owner="platform", approval_ref="u"
+        )
+        starts = [
+            event["detail"]
+            for event in self.capture.status("claude", "s-1")["events"]
+            if event["event"] == "SubagentStart"
+        ]
+        self.assertEqual(starts, ["a-3"])
+
     def test_cli_hook_reads_stdin_and_prints_nothing(self) -> None:
         result = subprocess.run(
             [
