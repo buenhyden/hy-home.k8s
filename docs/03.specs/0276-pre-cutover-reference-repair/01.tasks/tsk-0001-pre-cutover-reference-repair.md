@@ -2,7 +2,7 @@
 title: "Pre-Cutover Reference Repair Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0276-TSK-0001"
@@ -136,9 +136,9 @@ EVD-006 resolves EVD-005.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-004 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002 | User decision of 2026-12-02 in this session accepting SPEC-0276 AC-0001 to AC-0003 | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003 | User decision of 2026-12-02 in this session accepting SPEC-0276 AC-0001 to AC-0003 | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-004 | User decision of 2026-12-02 in this session accepting SPEC-0276 AC-0001 to AC-0003 | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -173,11 +173,11 @@ P17 obligations, owner platform, resume at P17:
 
 ##### Promotion Receipt
 
-PROMO-001: no REQ-0003 rule changes; the guard and exemption rules are stated in the Spec and `scripts/cutover_renumber.py`, and AD-0006 cites REQ-0003-FR-0032; the acceptance is pending the operator.
+PROMO-001: no REQ-0003 rule changes; the guard and exemption rules are stated in the Spec and `scripts/cutover_renumber.py`, and AD-0006 cites REQ-0003-FR-0032; the user accepted the criteria on 2026-12-02.
 
 ##### Next Owner
 
-The operator decides the criteria; the P17 owner works the obligations above.
+The user accepted the criteria on 2026-12-02, and the Task is completed; the P17 owner works the obligations above.
 
 ## 적용과 확인
 
