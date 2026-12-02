@@ -124,7 +124,7 @@ No row resolves another.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002, EVD-004 | none | none | platform | none |
 | [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002, EVD-004, EVD-005 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003 | User answer of 2026-12-02 in this session accepting SPEC-0264 AC-0003, SPEC-0265 AC-0001 to AC-0004, SPEC-0266 AC-0001 and AC-0002 and SPEC-0273 AC-0001 to AC-0003 | user | platform | none |
 
 ##### Remaining Conditions
 
