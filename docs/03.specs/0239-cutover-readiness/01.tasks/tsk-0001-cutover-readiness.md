@@ -4,7 +4,7 @@ version: "0.1.0"
 type: "sdlc/task"
 status: "completed"
 owner: "platform"
-updated: "2026-11-24"
+updated: "2026-12-02"
 artifact_id: "SPEC-0239-TSK-0001"
 parent_ids: ["SPEC-0239-PLAN-0001"]
 ---
@@ -205,6 +205,18 @@ delegation (C03, K26-01); Codex `PreCompact`; the operator's SPEC-0231
 AC-0003 decision; and the ledger closure of the observed residue. P15 and the
 2026-11-27 quota date no longer block. `cutover_ready` stays false; the
 accepted criteria are unchanged.
+
+C12 review on 2026-12-02 (prompt `C12-ACCEPT`): the list above is no longer
+current. The inputs C02 to C11 are merged (pull requests #399 to #423) and
+C01 to C10 are accepted; SPEC-0231 AC-0003 and SPEC-0235 AC-0004 were
+accepted on 2026-12-01. The C01 entry "Field-unobserved: Codex `PreCompact`"
+above is corrected: the capture store holds native Codex `PreCompact` and
+`SessionStart` (`compact`) rows from 2026-11-20 to 2026-11-23 that match the
+`compacted` records of the Codex transcript, so AGENT-04's resume condition is
+met. Its ledger closure moves to P17, because the SPEC-0223 Task that holds
+its row is a hash-pinned pending reference source.
+This Task stays completed and its `cutover_ready: false` record is history;
+the current P17 entry verdict and its reasons are in the SPEC-0265 Task.
 
 #### Handoff
 

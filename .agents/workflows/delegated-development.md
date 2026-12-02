@@ -1,10 +1,10 @@
 ---
 title: "Delegated Development"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/skill"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # Delegated Development
@@ -105,9 +105,11 @@ roster or tool inventory.
    gives each child only the owning sources, its write set, its result shape
    and its checks; starts independent units together; and collects each
    child's provider-issued ID, its start and end, its result and the changed
-   paths before it integrates and runs the checks itself. A script never
-   launches `claude -p`, `codex exec` or a model API to stand in for a native
-   child, and never invents a child ID. A subscription session has no
+   paths before it integrates and runs the checks itself. The dispatcher
+   never launches `claude -p`, `codex exec` or a model API to stand in for a
+   native child, and never invents a child ID; a command unit that runs such a
+   program is an ordinary command worker with the caller's permissions, not
+   a native child. A subscription session has no
    per-call dollar control; time, concurrency, retries and cancellation bound
    the work, and unreported usage is recorded as unmeasured. A surface without
    native delegation runs its units in sequence.

@@ -95,6 +95,14 @@ class ObserveTest(unittest.TestCase):
                 " '2026-11-19T00:00:00+00:00', 'task', ?)",
                 (promoted_ref,),
             )
+            connection.executemany(
+                "insert or replace into meta values (?, ?)",
+                [
+                    ("schema_version", str(ANALYSIS.SCHEMA_VERSION)),
+                    ("store_purpose", ANALYSIS.PURPOSE),
+                    ("workspace_id", "workspace-1"),
+                ],
+            )
 
     def start(self, agent: str, when: str, parent: str = PARENT, size: int = 0) -> None:
         """One SubagentStart row, as the capture hook keeps it."""
@@ -350,6 +358,25 @@ class ObserveTest(unittest.TestCase):
         printed = json.loads("".join(output))
         self.assertEqual(printed["key"], "SPEC-0235")
         self.assertIn("native_units", printed)
+
+
+class ObserveAnalysisBindTest(unittest.TestCase):
+    def test_a_foreign_analysis_file_is_refused_unchanged(self) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="work-observe-bind-")
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        store = root / ".workspace-memory"
+        store.mkdir()
+        path = store / "analysis.sqlite3"
+        with sqlite3.connect(path) as foreign:
+            foreign.execute("pragma journal_mode=wal")
+            foreign.execute("create table wiki_docs (body text)")
+        before = path.read_bytes()
+        with self.assertRaisesRegex(Exception, "ANALYSIS_UNAVAILABLE"):
+            OBSERVE._candidates(root, "SPEC-0001")
+        self.assertEqual(path.read_bytes(), before)
+        with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as reader:
+            self.assertEqual(reader.execute("pragma journal_mode").fetchone()[0], "wal")
 
 
 if __name__ == "__main__":

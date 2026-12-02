@@ -1041,6 +1041,22 @@ class Store:
                 fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
                 if target.is_symlink() or (target.exists() and not target.is_file()):
                     raise OSError("backup target is linked or not a regular file")
+                if target.exists():
+                    # D04A: replace only this store's own backup, never a
+                    # file whose purpose or workspace is not proven.
+                    try:
+                        bind_store(
+                            target,
+                            purpose=STORE_PURPOSE,
+                            tables=MEMORY_TABLES,
+                            schema_version=SCHEMA_VERSION,
+                            workspace_id=self.workspace_id,
+                            migrate=False,
+                        )
+                    except MemoryError_ as exc:
+                        raise OSError(
+                            "backup target is not this store's backup"
+                        ) from exc
                 fd, name = tempfile.mkstemp(
                     prefix=BACKUP_NAME + ".", dir=self.path.parent
                 )
