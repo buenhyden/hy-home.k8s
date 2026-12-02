@@ -1,10 +1,10 @@
 ---
 title: "Accepted Decision Retained Form"
-version: "1.0.3"
+version: "1.0.4"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-17"
+updated: "2026-12-02"
 artifact_id: "ADR-0062"
 ---
 
@@ -26,7 +26,7 @@ the change that moves the last role. [ADR-0061](./0061-registry-schema-version-s
 is the last accepted ADR written in the form of its day.
 
 On 2026-11-14 the user decided that the accepted-ADR exception is a retained
-form bounded by a closed identity range, and that the range is ADR-0001 to
+form bounded by a closed identity range, and that the range runs from the earliest ADR to
 ADR-0061. The sixty-one identities include numbers whose ADR has
 left the tree, which `LIFECYCLE-IDENTITY-REUSE` already refuses to mint again.
 [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md)
@@ -72,7 +72,7 @@ the list-mode checks stays with the change that moves the last role.
 
 ### Chosen Option
 
-1. **Retained form.** An accepted ADR whose identity is in ADR-0001 to ADR-0061
+1. **Retained form.** An accepted ADR whose identity is in the range from the earliest ADR to ADR-0061
    keeps the seven H2 it was accepted with (Overview, Context, Decision,
    Explicit Non-goals, Consequences, Alternatives, Traceability). The registry
    holds them as one `retained_form` extension of the ADR form, bounded by an

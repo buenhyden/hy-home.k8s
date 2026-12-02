@@ -209,7 +209,7 @@ require_pattern 'key:\s*platform/notifications' "$ROLLOUTS_NOTIFICATION_SECRET"
 require_pattern 'property:\s*slack_token' "$ROLLOUTS_NOTIFICATION_SECRET"
 
 # No workload reads postgres-app-secret and OpenBao has no platform/postgres-app
-# entry (RUN-0096 adds the KV only when an app uses it). Restore it with a consumer.
+# entry (hy-home.docker RUN-0096 adds the KV only when an app uses it). Restore it with a consumer.
 [ ! -e "$ROOT_DIR/gitops/platform/eso/postgres-app-secret.yaml" ] ||
   fail 'postgres-app-secret is not deployed until a workload consumes it'
 

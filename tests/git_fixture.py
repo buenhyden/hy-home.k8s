@@ -13,6 +13,17 @@ from pathlib import Path
 from typing import Any
 
 
+def ident(kind: str, number: int) -> str:
+    """An identifier built from its parts.
+
+    A literal such as `ADR-0002` in a test names whatever document holds that
+    number after the P17 renumbering; the tool rewrites it or refuses it. A
+    fixture whose meaning depends on a small number builds it here instead.
+    """
+
+    return f"{kind}-{number:04d}"
+
+
 def lifecycle_registry_fixture(raw: dict[str, Any]) -> dict[str, Any]:
     """Keep the document profiles and form predicates used by lifecycle fixtures."""
 

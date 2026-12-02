@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -198,7 +198,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    `VAULT_ADDR`를 내보낸 shell에서는 기본값 `https://openbao.hy.home.arpa`가
    덮어써지므로 실행 전에 확인한다.
 
-   **bootstrap token 발급.** RUN-0096 5.6–5.7로 `k8s-bootstrap` role token을
+   **bootstrap token 발급.** hy-home.docker RUN-0096 5.6–5.7로 `k8s-bootstrap` role token을
    client container의 `/s/k8s/k8s-bootstrap.token`(host `$K8S_WORK`)에
    발급하고, 그 token 자신으로 `secret/data/platform/argocd` 읽기가 되는지
    확인한다. bootstrap의 `Vault token:` 입력에는 이 token을 넣는다. 다른
@@ -206,18 +206,18 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    거부된다.
 
    **재구축 뒤 OpenBao Kubernetes auth CA 재등록.** 새 cluster는 새 API server
-   CA를 가지므로 ESO 인증 전에 RUN-0096의 "hy-home.k8s 클러스터 재구축(새 API
+   CA를 가지므로 ESO 인증 전에 hy-home.docker RUN-0096의 "hy-home.k8s 클러스터 재구축(새 API
    서버 CA)" 행(1, 5.1–5.3, 5.5, 5.6–5.7, 6, 7, 8단계)을 따른다. 그 런북이
    순서와 정확한 입력을 소유한다. 공개 CA는 host에서 `$K8S_WORK`로 내보내고,
    5.5는 client container 안에서 그 파일로 실행한다.
 
    ```bash
-   # operator-approved: write the public cluster CA for RUN-0096 5.5
+   # operator-approved: write the public cluster CA for hy-home.docker RUN-0096 5.5
    kubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d > "$K8S_WORK/k3d-ca.crt"
    ```
 
    ```sh
-   # operator-approved, inside the RUN-0096 OpenBao client container only
+   # operator-approved, inside the hy-home.docker RUN-0096 OpenBao client container only
    bao write auth/kubernetes/config kubernetes_host=https://192.168.0.13:6550 kubernetes_ca_cert=@/s/k8s/k3d-ca.crt disable_local_ca_jwt=true
    bao read -field=kubernetes_host auth/kubernetes/config
    ```
@@ -228,7 +228,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    회수한다.
 
    ```sh
-   # operator-approved, inside the RUN-0096 OpenBao client container only
+   # operator-approved, inside the hy-home.docker RUN-0096 OpenBao client container only
    BAO_TOKEN="$(cat /s/k8s/k8s-bootstrap.token)" bao token revoke -self
    rm /s/k8s/k8s-bootstrap.token
    ```
@@ -327,7 +327,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 | 에러 시그니처                                                                      | 진단 포인트                                  | 즉시 조치                                                      | 재검증                                                                                    |
 | ---------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `vault is sealed (status=503)`                                                     | OpenBao health code가 503                    | OpenBao unseal 수행 후 health 재확인                           | CA 검증을 사용하는 HTTPS health 요청                                                        |
-| bootstrap `[2/11]` 단계가 `curl: (22) ... error: 403`으로 중단 | `Vault token:`에 `k8s-bootstrap` token이 아닌 token이나 회수된 token을 입력 | RUN-0096 5.6–5.7로 token을 다시 발급하고 그 token 자신으로 읽기를 확인 | bootstrap 재실행(기존 cluster는 재사용) |
+| bootstrap `[2/11]` 단계가 `curl: (22) ... error: 403`으로 중단 | `Vault token:`에 `k8s-bootstrap` token이 아닌 token이나 회수된 token을 입력 | hy-home.docker RUN-0096 5.6–5.7로 token을 다시 발급하고 그 token 자신으로 읽기를 확인 | bootstrap 재실행(기존 cluster는 재사용) |
 | bootstrap `[2/11]` 단계가 `jq` 오류로 중단                                          | `platform/argocd`의 `valkey_password` 누락 또는 토큰 권한 부족 | OpenBao 운영자가 경로·키·정책을 확인한다                      | bootstrap 재실행                                                                          |
 | `WRONGPASS invalid username-password pair`                                         | ArgoCD secret과 OpenBao 값 불일치            | ExternalSecret 재조정 대기, 지속되면 [RUN-0002](./0002-argocd-eso-vault-recovery-runbook.md) | `kubectl -n argocd get externalsecret argocd-external-valkey` + ArgoCD 로그              |
 | Application이 `dial tcp 10.43.0.1:443: connect: connection refused`로 `Failed` | `docker network inspect k3d-hyhome`의 subnet이 NetworkPolicy API CIDR(`10.250.0.0/24`)과 다름 | cluster를 지우고 network가 사라진 것을 확인한 뒤, 고정값이 병합된 `main`에서 bootstrap 재실행(4단계 재구축 사전 점검) | Application Sync·Health와 network subnet 재확인 |
@@ -383,7 +383,7 @@ Application의 리비전·Sync·Health 및 해당 Expected Results를 다시 확
 ###### Address Coupling with hy-home.docker
 
 k3d network 범위 `10.250.0.0/24`는 hy-home.docker의 network 구획
-`10.250.0.0/16` 안에 있으며, hy-home.docker AD-0026과 GDE-0077이 그 범위를
+`10.250.0.0/16` 안에 있으며, hy-home.docker AD-0026과 hy-home.docker GDE-0077이 그 범위를
 k3d용으로 예약한다. MetalLB pool
 (`infrastructure/ipaddresspool.yaml`, 현재 `10.250.0.240`–`10.250.0.250`)이나
 Traefik LoadBalancer 주소(현재 `10.250.0.240`)를 바꾸는 변경은 같은 delivery

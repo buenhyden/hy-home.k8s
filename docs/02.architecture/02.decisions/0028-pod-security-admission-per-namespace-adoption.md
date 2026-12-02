@@ -1,32 +1,31 @@
 ---
 title: "Pod Security Admission Per-namespace Adoption"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0028"
 retained_form: "adr-accepted-retained-form"
-supersedes: "ADR-0027"
 ---
 
 # ADR-0028: Pod Security Admission Per-namespace Adoption
 
 ## Overview
 
-ADR-0027 declined to apply Pod
+A former decision declined to apply Pod
 Security Admission labels and recorded an ordering: install the Istio CNI node
 agent, then apply non-rejecting `warn` and `audit`, then apply `enforce` per
 namespace. Its reversal condition fired when the CNI agent was adopted.
 
-This decision takes the question again with evidence ADR-0027 did not have, and
+This decision takes the question again with evidence that decision did not have, and
 adopts labels — but not uniformly. Each namespace gets the strongest mode its own
 evidence supports, and three namespaces are deliberately held back.
 
 ## Context
 
-Four facts decide this, and two of them are constraints ADR-0027 could not see.
+Four facts decide this, and two of them are constraints that decision could not see.
 
 **Every workload now satisfies Restricted, except where Istio injects.** The
 compliance survey found six Restricted shortfalls; all six were closed. Every
@@ -162,7 +161,7 @@ first upgrade that regresses becomes a failed sync during an unrelated change.
 `audit` surfaces the same regression without coupling it to an upgrade window.
 
 **Keep `warn`/`audit` only, enforce nothing.** The conservative reading of
-ADR-0027. Rejected because it declines free safety: `monitoring` and `platform`
+the former decision. Rejected because it declines free safety: `monitoring` and `platform`
 are provably clean, independent of the CNI question and of any chart, and
 enforcement there cannot reject anything that exists.
 
@@ -195,8 +194,7 @@ there. The `audit`-only count is five, as noted on 2026-09-14.
 `external-secrets`, `headlamp`, `argo-rollouts` and `argocd`. The pod-level
 `seccompProfile` reversal trigger named below has already been met for the
 injected workloads, so the remaining barrier to Restricted there is live CNI
-verification. This record now carries the reciprocal `supersedes` link to
-ADR-0027.
+verification. This record replaces that former decision.
 
 Reversal condition: reopen this decision when the Baseline warning channel on
 `apps` and `ingress-nginx` is observed clean, which unblocks `enforce: baseline`
@@ -212,10 +210,10 @@ namespaces, which is the event those labels exist to surface.
 
 | Decision lineage                                                                    | Replacement relation                                                                                  | Affected Spec                                            |
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| ADR-0027 after its reversal fired | Supersedes ADR-0027's steps 2 and 3; ADR-0027 is retained as the reasoning that produced the ordering | N/A — standalone decision record with no execution scope |
+| The former staged-adoption decision after its reversal fired | Supersedes steps 2 and 3 of that decision, which Git history keeps as the reasoning that produced the ordering | N/A — standalone decision record with no execution scope |
 
 ### Related Documents
 
-- ADR-0027 — Pod Security Standards staged adoption (left the tree; Git history recovers it)
+- A former decision — Pod Security Standards staged adoption (left the tree; Git history recovers it)
 - [Kubernetes infrastructure and security research](../../90.references/01.research/0001-workspace-engineering/m0007-kubernetes-infrastructure-and-security.md)
 - [Istio CNI application](../../../gitops/apps/root/platform-istio-cni-app.yaml)

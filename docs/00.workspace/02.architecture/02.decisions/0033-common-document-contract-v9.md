@@ -1,6 +1,6 @@
 ---
 title: "Common Document Contract v9 and Governed Router Envelopes"
-version: "1.0.5"
+version: "1.0.6"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -22,7 +22,7 @@ local adapters: each maps one repository profile to a common document kind and
 adds the local path, frontmatter policy, sections, lifecycle binding,
 relationships and template binding. The decision keeps snake_case fields,
 governed identity-free README envelopes and profile-bound templates. It is a
-scoped amendment to the README and Registry-shape clauses of ADR-0015 (removed
+scoped amendment to the README and Registry-shape clauses of a former decision (removed
 from the tree) and [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md);
 their single-authority, current-corpus and package-local execution principles
 remain in force.
@@ -187,7 +187,7 @@ other workspaces also consume.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| ADR-0015 (removed from the tree), [ADR-0030](./0030-authority-first-sdlc-and-agent-governance-convergence.md), and [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md) | Scoped amendment of README envelope and public Registry-shape clauses; no full supersession | N/A — no current Spec package |
+| A former decision (removed from the tree), [ADR-0030](./0030-authority-first-sdlc-and-agent-governance-convergence.md), and [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md) | Scoped amendment of README envelope and public Registry-shape clauses; no full supersession | N/A — no current Spec package |
 
 ### Implementation Traceability
 

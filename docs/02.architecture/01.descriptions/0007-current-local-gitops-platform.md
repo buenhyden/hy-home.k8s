@@ -1,6 +1,6 @@
 ---
 title: "Current Local GitOps Platform Architecture Description"
-version: "3.3.2"
+version: "3.3.3"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
@@ -189,9 +189,9 @@ The executable sources own exact values and versions. These boundaries and the
 accepted decisions explain their purpose; neither a document nor a static PASS
 proves current external availability, secret provisioning or live reconciliation.
 
-###### Delivery assurance architecture transferred from AD-0010
+###### Delivery assurance architecture transferred from a former description
 
-This AD inherits AD-0010's boundaries for platform validation, interfaces, examples, source revisions, and namespace evidence.
+This AD inherits that description's boundaries for platform validation, interfaces, examples, source revisions, and namespace evidence.
 [AD-0006](../../00.workspace/02.architecture/01.descriptions/0006-workspace-agent-governance-platform.md) and
 [REQ-0003](../../01.requirements/0003-workspace-agent-governance-platform.md) co-own the common affected-path, CI, approval, and review obligations.
 [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) states the per-member succession of the current platform requirements.

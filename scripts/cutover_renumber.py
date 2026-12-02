@@ -10,6 +10,16 @@ maps them, sets the reference contract to phase `current`, and writes the record
 until every refusal has been checked, and no record is written while the work
 residue ledger holds an entry unless `--simulate-empty-ledger` (rehearsal only)
 empties the copy's ledger. It stages and commits nothing.
+
+Equal numbers of AD and ADR are ordered AD before ADR (the identity prefix), as the
+operator confirmed. An identifier that no document holds is kept as written; the tool
+refuses, naming file and token, when such an orphan outside an Archived Lineage
+section and outside `docs/03.specs/` would read as a document of the new numbering.
+`CHANGELOG.md` and a published `docs/90.references/` member are exempt and never
+rewritten: the release producer compares the released sections with their tags and a
+published member may change only its status, version, updated and links; the tool
+still warns about their orphans. A token right after `hy-home.docker ` names the other
+repository's document and is neither rewritten nor an orphan.
 """
 
 from __future__ import annotations
@@ -38,6 +48,10 @@ GIT_TIMEOUT = 120.0
 LEDGER = CUTOVER_LEDGER_PATH.as_posix()
 REGISTRY = "docs/99.templates/registry.json"
 README = "docs/03.specs/README.md"
+CHANGELOG = "CHANGELOG.md"
+REFERENCES = "docs/90.references/"
+PUBLISHED = re.compile(r'^status:\s*"?published"?\s*$', re.M)
+OTHER_REPOSITORY = re.compile(r"hy-home\.docker[ \n]\Z")
 PACKAGE = re.compile(r"docs/03\.specs/(\d{4}-[^/]+)/")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 ARTIFACT = re.compile(r'^artifact_id:\s*"?([^"\s]+)"?\s*$', re.M)
@@ -46,6 +60,7 @@ IDENTITY = re.compile(rf"(?P<top>{KINDS}-[0-9]{{4}})(?P<rest>-.+)?")
 TOKEN = re.compile(rf"(?<![A-Za-z0-9])({KINDS}-[0-9]{{4}})(?![0-9])", re.I)
 SEGMENT = re.compile(r"(?P<pre>inc-)?(?P<number>[0-9]{4})-(?P<tail>.+)")
 TREE_LINE = re.compile(r"\s*[├└]── (\d{4}-[^/\s]+)/\s*$")
+HEADING = re.compile(r"^(#{1,6})[ \t]+(.*?)[ \t]*$", re.M)
 ROW_LINK = re.compile(r"\]\(\./(\d{4}-[^/)]+)/\)")
 
 
@@ -105,6 +120,34 @@ def number_of(top: str) -> int:
     parsed = top_level_identity(top)
     assert parsed is not None
     return parsed[1]
+
+
+def lineage_spans(text: str) -> list[tuple[int, int]]:
+    """Character spans of the Archived Lineage sections, each to the next heading
+    of its own or a higher level."""
+
+    spans: list[tuple[int, int]] = []
+    start, level = -1, 0
+    for heading in HEADING.finditer(text):
+        if start >= 0 and len(heading[1]) <= level:
+            spans.append((start, heading.start()))
+            start = -1
+        if start < 0 and heading[2] == "Archived Lineage":
+            start, level = heading.start(), len(heading[1])
+    return [*spans, (start, len(text))] if start >= 0 else spans
+
+
+def cannot_be_reworded(path: str, text: str) -> bool:
+    """A file the tool never rewrites and whose orphans it never refuses."""
+
+    if path == CHANGELOG:
+        return True
+    front = FRONTMATTER.match(text)
+    return (
+        path.startswith(REFERENCES)
+        and front is not None
+        and PUBLISHED.search(front.group(1)) is not None
+    )
 
 
 def strip_package_lines(text: str, packages: set[str]) -> str:
@@ -290,11 +333,18 @@ def build(args: argparse.Namespace) -> list[str]:
     # Forms the mapping cannot rewrite, and references it cannot keep.
     stale: list[str] = []
     orphans: dict[str, set[str]] = defaultdict(set)
+    loose: dict[str, set[str]] = defaultdict(set)
     removed: dict[str, set[str]] = defaultdict(set)
     survivors = {top_of(identity) for identity in documents.values()}
     for path in kept:
         text = texts.get(path, "")
+        spans = lineage_spans(text)
+        frozen = path.startswith("docs/03.specs/") or cannot_be_reworded(path, text)
         for match in TOKEN.finditer(text):
+            if OTHER_REPOSITORY.search(
+                text[max(0, match.start() - 16) : match.start()]
+            ):
+                continue
             token = match.group(1)
             exact = token if token.startswith("inc-") else token.upper()
             if token in changed or token in survivors:
@@ -305,9 +355,29 @@ def build(args: argparse.Namespace) -> list[str]:
                 removed[token].add(path)
             elif token == exact and top_level_identity(token)[0] in sequences:  # type: ignore[index]
                 orphans[token].add(path)
+                if not frozen and not any(a <= match.start() < b for a, b in spans):
+                    loose[token].add(path)
         for package in packages:
             if package in text:
                 removed[package].add(path)
+
+    def collides(token: str) -> bool:
+        kind = top_level_identity(token)[0]  # type: ignore[index]
+        return number_of(token) <= len(sequences[kind])
+
+    clash = [
+        f"{path}: {token}"
+        for token, where in sorted(loose.items())
+        if collides(token)
+        for path in sorted(where)
+    ]
+    if clash:
+        extra = f" (+{len(clash) - 10} more)" if len(clash) > 10 else ""
+        raise Refusal(
+            "an orphan identifier would name a document of the new numbering: "
+            + "; ".join(clash[:10])
+            + extra
+        )
     if stale:
         extra = f" (+{len(stale) - 10} more)" if len(stale) > 10 else ""
         raise Refusal("; ".join(stale[:10]) + extra)
@@ -318,6 +388,8 @@ def build(args: argparse.Namespace) -> list[str]:
         if path not in texts:
             continue
         text = texts[path]
+        if cannot_be_reworded(path, text):
+            continue
         if path == README:
             text = strip_package_lines(text, packages)
         text = cutover_expected_text(text, identities, renamed)
@@ -361,9 +433,6 @@ def build(args: argparse.Namespace) -> list[str]:
         f"RECORD {record_path}: {len(deleted)} deleted, {len(renamed)} renamed, "
         f"{len(identities)} identities, base {snapshot}"
     )
-
-    def collides(token: str) -> bool:
-        return number_of(token) <= len(sequences[top_level_identity(token)[0]])  # type: ignore[index]
 
     lines += [
         f"WARN orphan reference {token} in {len(where)} files: no document holds it"

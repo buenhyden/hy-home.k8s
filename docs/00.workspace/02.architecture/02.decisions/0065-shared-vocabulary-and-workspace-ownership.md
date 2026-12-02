@@ -1,12 +1,11 @@
 ---
 title: "Shared Vocabulary and Workspace Ownership"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "ADR-0065"
-supersedes: "ADR-0064"
 ---
 
 # ADR-0065: Shared Vocabulary and Workspace Ownership
@@ -33,7 +32,7 @@ Inputs and assumptions remain in the cited upstream requirements, boundaries, an
 
 ##### Problem and Drivers
 
-ADR-0064 established the physical workspace policy owner and separated work-system
+A former decision established the physical workspace policy owner and separated work-system
 architecture from the GitOps product. Those boundaries remain useful. Its glossary
 location clause placed shared meanings and local terminology in one document. The
 current P03 request instead requires separate common and local meaning owners and
@@ -117,7 +116,7 @@ the changed repository contract.
 
 ###### Supersession
 
-ADR-0064 is removed through this authorized correction, with its accepted history
+That former decision is removed through this authorized correction, with its accepted history
 and retained obligations summarized in [AD-0006 Archived Lineage](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage).
 Its acceptance is not acceptance of this successor. Every ADR-0058 clause apart from the later location change is preserved.
 No approval or native-runtime result is inferred from replacement.
@@ -126,7 +125,7 @@ No approval or native-runtime result is inferred from replacement.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [AD-0006 Archived Lineage](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage), ADR-0064 | Supersedes ADR-0064 under the current authority; retains W/A, architecture and identifier obligations | N/A — no current Spec package |
+| [AD-0006 Archived Lineage](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage), a former decision | Supersedes that decision under the current authority; retains W/A, architecture and identifier obligations | N/A — no current Spec package |
 | [ADR-0058](0058-repository-vocabulary-in-knowledge-surface.md) | Preserves the common glossary admission and non-location obligations | N/A — no current Spec package |
 
 #### Consequences

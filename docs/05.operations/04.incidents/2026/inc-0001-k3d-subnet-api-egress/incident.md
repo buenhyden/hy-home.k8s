@@ -1,6 +1,6 @@
 ---
 title: "Argo CD Lost API Access After the K3d Rebuild"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/incident"
 status: "resolved"
 owner: "platform"
@@ -86,7 +86,7 @@ token의 회수가 확인되지 않아 `resolved`로 닫지 않는다.
 | 2026-12-01T16:12+09:00 | 다음 실행에서 MetalLB Helm 설치가 speaker image pull을 기다리다 시간 초과됐다. pod가 Ready가 된 뒤 다시 실행해 revision 2로 올라갔다. | operator |
 | 2026-12-01T16:22+09:00 | `k8s-bootstrap` token으로 bootstrap이 11/11을 마쳤고, 운영자가 그 token을 자기 자신으로 회수했다. | operator |
 | 2026-12-01T16:32+09:00 | 22개 Application이 생기고 API에 닿았다. ESO의 `auth/kubernetes/login`은 403이었다. OpenBao가 이 cluster의 CA를 갖고 있지 않았다. | agent observation |
-| 2026-12-01T16:52+09:00 | 운영자가 RUN-0096 5.5로 `auth/kubernetes/config`에 새 CA를 다시 썼다. 직전 snapshot은 작업 디렉터리와 함께 지워졌다. | operator |
+| 2026-12-01T16:52+09:00 | 운영자가 hy-home.docker RUN-0096 5.5로 `auth/kubernetes/config`에 새 CA를 다시 썼다. 직전 snapshot은 작업 디렉터리와 함께 지워졌다. | operator |
 | 2026-12-01T17:02+09:00 | ClusterSecretStore `vault-backend`가 Valid였고 ExternalSecret 7개가 모두 동기화됐다. | agent observation |
 | 2026-12-01T17:18+09:00 | 22개 Application이 Synced/Healthy였고 Istio 1.31.4와 ESO 0.17.0 live 점검이 통과했다. | agent observation |
 | 2026-12-01 | 운영자가 새 OpenBao raft snapshot을 만들어 보관했다(직전 snapshot 손실 보완). | operator |
@@ -105,13 +105,13 @@ token의 회수가 확인되지 않아 `resolved`로 닫지 않는다.
 | Action | Owner | Condition | Evidence |
 | --- | --- | --- | --- |
 | k3d subnet을 `10.250.0.0/24`로 고정하고 의존 주소를 옮긴다 | platform | `main` 병합 | PR #385 |
-| hy-home.docker에 `10.250.0.0/24`를 예약한다 | hy-home.docker owner | AD-0026, GDE-0077 갱신 병합 | buenhyden/hy-home.docker#1389 병합(`efe4621e9`); AD-0026이 hy-home.k8s#385를 참조하고, 겹치는 Compose subnet은 그쪽 가드 테스트가 막는다 |
+| hy-home.docker에 `10.250.0.0/24`를 예약한다 | hy-home.docker owner | hy-home.docker AD-0026, hy-home.docker GDE-0077 갱신 병합 | buenhyden/hy-home.docker#1389 병합(`efe4621e9`); hy-home.docker AD-0026이 hy-home.k8s#385를 참조하고, 겹치는 Compose subnet은 그쪽 가드 테스트가 막는다 |
 | 이전 cluster 잔여 container와 volume을 지운다 | operator | 세 `docker ... --filter name=k3d-hyhome` 목록이 비어 있음 | 2026-12-01 15:33 KST 점검에서 비어 있음 |
 | 고정 subnet으로 cluster를 만든다(시간 초과 시 RUN-0001 4단계 복구) | operator | network gateway `10.250.0.1` | 두 번째 시도의 k3d 출력; 2026-12-01T15:58+09:00 `docker network inspect k3d-hyhome`에서 subnet `10.250.0.0/24`, 노드 `.2`–`.5`, serverlb `.6` |
 | `k8s-bootstrap` token으로 bootstrap을 끝낸다(hy-home.docker RUN-0096 5.6–5.7로 발급) | operator | 11/11 완료, 4개 노드 Ready | 2026-12-01T16:22+09:00 bootstrap 11/11; 노드 4개 Ready(`10.250.0.2`–`.5`) |
 | OpenBao Kubernetes auth CA를 재등록한다 | operator | hy-home.docker RUN-0096 재구축 행 완료, ESO 인증 성공 | 5.5 write 성공과 `kubernetes_host` `https://192.168.0.13:6550`; store Valid, ExternalSecret 7/7(17:02 KST). 새 cluster CA SHA-256 `70:5C:…:F9:16`. 직전 snapshot은 보관되지 않았다 |
 | Argo CD 수렴과 Istio 1.31.4, ESO 0.17.0 live 점검을 기록한다 | platform | 모든 Application Synced/Healthy, 점검 결과 기록 | 17:18 KST: 22/22 Synced/Healthy. Istio: istiod·CNI `1.31.4`(CNI 4/4), `apps` PeerAuthentication STRICT, adminer의 `istio-proxy` 1.31.4가 native sidecar(`restartPolicy: Always`), `apps`·`traefik` 주입과 `monitoring` 비주입, Kiali Ready, `otel-tracing` provider가 `alloy-external:4317`. ESO: controller `v0.17.0`, 세 CRD가 `v1`만 저장·제공하고 `v1beta1` 미제공, conversion `None`, ExternalSecret 7/7 Ready. trace 도착과 Kiali UI는 관측하지 않았다 |
-| bootstrap token과 채팅에 노출된 operator token을 회수한다 | operator | 각 token의 `bao token lookup`이 실패하거나 최대 수명이 지남 | bootstrap token은 2026-12-01 운영자가 `revoke -self`(Success). 채팅에 노출된 operator token은 14:00:06 KST 발급, 문서상 최대 수명 4시간(hy-home.docker GDE-0085, RUN-0085)이므로 18:00:06 KST에 만료. 18:09 KST 기준 만료 확인. live role 값은 읽기 권한이 없어 관측하지 못함 |
+| bootstrap token과 채팅에 노출된 operator token을 회수한다 | operator | 각 token의 `bao token lookup`이 실패하거나 최대 수명이 지남 | bootstrap token은 2026-12-01 운영자가 `revoke -self`(Success). 채팅에 노출된 operator token은 14:00:06 KST 발급, 문서상 최대 수명 4시간(hy-home.docker GDE-0085, hy-home.docker RUN-0085)이므로 18:00:06 KST에 만료. 18:09 KST 기준 만료 확인. live role 값은 읽기 권한이 없어 관측하지 못함 |
 | `.env`와 `.env.example`에서 `VAULT_TOKEN`과 `VAULT_SKIP_VERIFY`를 지우고 `.env.example`은 `VAULT_ADDR` 예시만 남긴다. bootstrap은 이 두 값을 쓰지 않는다 | operator | `grep -nE '^(VAULT_TOKEN\|VAULT_SKIP_VERIFY)=' .env .env.example` 결과 없음 | `.env.example`은 PR #389에서 정리됨. 운영자 `.env`는 확인되지 않음 |
 | `.env.example`의 `172.18` 주소를 현행 계약으로 고친다 | operator | `grep -n '172\.18\.' .env.example` 결과 없음 | PR #389에서 정리됨 |
 | ADR-0042, ADR-0043, ADR-0050의 현재 상태 `172.18.0.240` 문장을 고치는 보완 ADR을 쓴다 | platform | 보완 ADR 승인과 병합 | ADR-0067, 운영자가 2026-12-01 수용(PR #388) |
@@ -167,4 +167,4 @@ Argo CD와 ESO 동작은 아직 관측되지 않았다.
 
 ### 외부 근거
 
-외부 자료는 채택하지 않았다. hy-home.docker의 AD-0026, GDE-0077, RUN-0096은 상대 저장소의 참조다.
+외부 자료는 채택하지 않았다. hy-home.docker AD-0026, hy-home.docker GDE-0077, hy-home.docker RUN-0096은 상대 저장소의 참조다.

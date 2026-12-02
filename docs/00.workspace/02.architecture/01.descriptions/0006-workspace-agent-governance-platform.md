@@ -1,6 +1,6 @@
 ---
 title: "Agent and Document Governance Architecture Description (AD)"
-version: "4.1.0"
+version: "4.1.1"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
@@ -254,7 +254,7 @@ archive-disposition/content check and does not reopen historical removals.
 The first-record approval exception above changes only the separate
 Spec/Plan creation-evidence contract.
 
-REQ-0005/0006 → REQ-0008 is the original supersession lineage (those requirements left the tree). REQ-0003 is the transitive
+The chain of former requirements that merged into REQ-0003 is the original supersession lineage (those requirements left the tree). REQ-0003 is the transitive
 current semantic successor of this convergence and does not rewrite the original decision target.
 
 ###### Skill comparison records
@@ -452,10 +452,10 @@ separate agent CI topology of earlier descriptions are not current contracts.
 
 | Original description | Retained current responsibility | Consumer transfer |
 | --- | --- | --- |
-| AD-0008 | This AD: document machine owner, form parity, purpose-specific README, affected routing, CI/security and review boundaries | REQ-0003 member-ID map; terminal ADRs retain original decision citations |
-| AD-0009 | This AD: lifecycle/profile evidence, legal recovery, package-local lineage, Reference/scratch and non-promotable evidence | REQ-0003 member-ID map; original follow-up and supersession chronology unchanged |
-| AD-0011 | This AD: authority planes, stable identity, current taxonomy, validator ownership, consumer-zero and lifecycle/body separation | REQ-0003; earlier Spec history is in Archived Lineage |
-| AD-0010, shared assurance boundary | This AD: validation routing, CI/QA, approval and direct negative tests; AD-0007 retains platform-specific design | REQ-0003/0004 explicit member transfer |
+| A former description of the document machine owner | This AD: document machine owner, form parity, purpose-specific README, affected routing, CI/security and review boundaries | REQ-0003 member-ID map; terminal ADRs retain original decision citations |
+| A former description of lifecycle and profile evidence | This AD: lifecycle/profile evidence, legal recovery, package-local lineage, Reference/scratch and non-promotable evidence | REQ-0003 member-ID map; original follow-up and supersession chronology unchanged |
+| A former description of authority planes and identity | This AD: authority planes, stable identity, current taxonomy, validator ownership, consumer-zero and lifecycle/body separation | REQ-0003; earlier Spec history is in Archived Lineage |
+| A former description of the shared assurance boundary | This AD: validation routing, CI/QA, approval and direct negative tests; AD-0007 retains platform-specific design | REQ-0003/0004 explicit member transfer |
 
 The replacement record and this responsibility table express semantic succession, not a new claim that historical
 ADRs originally served this AD. Superseded ADR bodies are deleted; the Archived Lineage rows that summarize earlier ones are optional history until P17, and a new exit needs none (ADR-0068).
@@ -497,6 +497,7 @@ historical evidence rather than parallel operating instructions.
 | [REQ-0003-FR-0029](../../../01.requirements/0003-workspace-agent-governance-platform.md) | One SemVer tag and GitHub Release producer prepared from a reviewed main release-preparation PR | [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md) |
 | [REQ-0003-FR-0030](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Retirement of CI/QA scripts, tests and `.github/` surfaces only after consumer and coverage transfer | [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md) |
 | [REQ-0003-FR-0031](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Paired Skill observations and one aggregate owner, with Stage 99 form and separate runtime authority | [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md) | One vocabulary owns term meanings with stable IDs; the common and local ownership split | [ADR-0058](../02.decisions/0058-repository-vocabulary-in-knowledge-surface.md), [ADR-0065](../02.decisions/0065-shared-vocabulary-and-workspace-ownership.md) |
 | [REQ-0003-NFR-0001](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Registry-derived admission rather than a frozen role/provider census | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md) |
 | [REQ-0003-NFR-0002](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Exact-input local validation, budget preflight and bounded reuse | [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md) |
 | [REQ-0003-NFR-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Primary-source traceability with repository conventions labeled separately | [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md) |

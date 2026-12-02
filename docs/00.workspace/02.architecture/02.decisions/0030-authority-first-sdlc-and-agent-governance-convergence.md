@@ -1,14 +1,13 @@
 ---
 title: "Authority-First SDLC and Agent Governance Convergence"
-version: "1.0.6"
+version: "1.0.7"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0030"
 retained_form: "adr-accepted-retained-form"
-supersedes: ["ADR-0013", "ADR-0015", "ADR-0018", "ADR-0019", "ADR-0023", "ADR-0024", "ADR-0025"]
 ---
 
 # ADR-0030: Authority-First SDLC and Agent Governance Convergence
@@ -309,11 +308,11 @@ governs the router envelope, and the agent-governance owners are
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| ADR-0013 | This decision replaces its provider-specific shared surfaces and custom-hook model while preserving its historical decision body and stable identity. | N/A — no current Spec package |
-| ADR-0015 | Partially supersedes its fixed metadata baseline and old profile inventory; preserves the declarative document registry as sole document machine authority. | N/A — no current Spec package |
-| ADR-0018 | Supersedes mandatory full-body, one-record-per-source, and no-Tombstone clauses; preserves explicit recovery and non-authoritative history. | N/A — no current Spec package |
-| ADR-0019 | Supersedes four-provider, Gemini/Antigravity, fixed 12/48, and harness-machine-owner clauses; preserves provider-native deltas, evidence classes, bounded execution, and least privilege. | N/A — no current Spec package |
-| ADR-0023 | Partially supersedes `tasks.md`, old agent-contract, and ArchiveEnvelope clauses; preserves Stage 03 co-location, retired Stage 04, stable Stage 05, no Release, and consumer-first migration. | N/A — no current Spec package |
-| ADR-0024 | Supersedes its terminal form split, prefixed AD path, mandatory child forms, exact Archive/census/SHA design, and fixed script inventory; preserves AD/ADR meaning, stable identity integrity, native interface contracts, consumer-zero, provenance, and recovery intent. | N/A — no current Spec package |
-| ADR-0025 | Partially supersedes only its old family table; preserves four-digit identity, lowercase Incident package, atomic migration, and immutable historical paths. | N/A — no current Spec package |
+| A former decision on provider-specific shared surfaces | This decision replaces its provider-specific shared surfaces and custom-hook model while preserving its historical decision body and stable identity. | N/A — no current Spec package |
+| A former decision on the metadata baseline and profile inventory | Partially supersedes its fixed metadata baseline and old profile inventory; preserves the declarative document registry as sole document machine authority. | N/A — no current Spec package |
+| A former decision on full-body, per-source and Tombstone records | Supersedes mandatory full-body, one-record-per-source, and no-Tombstone clauses; preserves explicit recovery and non-authoritative history. | N/A — no current Spec package |
+| A former decision on providers, the role and adapter census and the harness machine owner | Supersedes four-provider, Gemini/Antigravity, fixed 12/48, and harness-machine-owner clauses; preserves provider-native deltas, evidence classes, bounded execution, and least privilege. | N/A — no current Spec package |
+| A former decision on `tasks.md`, the agent contract and the ArchiveEnvelope | Partially supersedes `tasks.md`, old agent-contract, and ArchiveEnvelope clauses; preserves Stage 03 co-location, retired Stage 04, stable Stage 05, no Release, and consumer-first migration. | N/A — no current Spec package |
+| A former decision on the terminal form split, prefixed AD path and script inventory | Supersedes its terminal form split, prefixed AD path, mandatory child forms, exact Archive/census/SHA design, and fixed script inventory; preserves AD/ADR meaning, stable identity integrity, native interface contracts, consumer-zero, provenance, and recovery intent. | N/A — no current Spec package |
+| A former decision on the identity family table | Partially supersedes only its old family table; preserves four-digit identity, lowercase Incident package, atomic migration, and immutable historical paths. | N/A — no current Spec package |
 | [ADR-0031](./0031-current-corpus-retention-and-validation-ownership.md) | Scoped amendment only: top-level independent tests/fixtures and responsibility/risk-based module review replace the two validation-layout clauses named above; ADR-0030 remains accepted. | N/A — no current Spec package |

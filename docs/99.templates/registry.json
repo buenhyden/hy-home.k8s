@@ -21736,7 +21736,7 @@
         "scripts/validate-links-and-owners.py"
       ],
       "lifecycle": "Kept on a retained ADR until a successor replaces it; never added to a new ADR.",
-      "migration": "Added by SPEC-0225 to the 36 accepted ADRs that the former ID bound ADR-0001 to ADR-0061 selected.",
+      "migration": "Added by SPEC-0225 to the 36 accepted ADRs that the former ID bound the earliest ADR up to ADR-0061 selected.",
       "positive_test": {
         "module": "tests/test_frontmatter_key_contract.py",
         "test": "test_retained_form_accepted"

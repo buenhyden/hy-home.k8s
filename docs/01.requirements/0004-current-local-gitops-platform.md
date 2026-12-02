@@ -1,6 +1,6 @@
 ---
 title: "Local GitOps Platform and Delivery Assurance Requirements"
-version: "4.1.0"
+version: "4.1.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
@@ -66,7 +66,7 @@ Reading secrets, pushing, cloud work, and live mutation each need separate appro
 
 ###### Delivery assurance coverage and limits
 
-The repository checks structure, Kubernetes YAML, required policy tools, secret handling, the ESO/OpenBao boundary (the `vault-backend` ClusterSecretStore uses the Vault-API provider against OpenBao, ADR-0041) and product semantics. The current ingress is Traefik; `gitops/apps/root/platform-traefik-app.yaml` and `gitops/platform/ingress-routes/` own its desired state. Repository-static assurance of FR-0008 and FR-0010 is in place; the remaining custom CRD schema, generated-output and live-observation work stays DEFER under the owners in the trace below. The platform meaning of the former REQ-0007 program lives in this document and its common routing, approval, and QA meaning in REQ-0003. This succession does not declare any tranche complete.
+The repository checks structure, Kubernetes YAML, required policy tools, secret handling, the ESO/OpenBao boundary (the `vault-backend` ClusterSecretStore uses the Vault-API provider against OpenBao, ADR-0041) and product semantics. The current ingress is Traefik; `gitops/apps/root/platform-traefik-app.yaml` and `gitops/platform/ingress-routes/` own its desired state. Repository-static assurance of FR-0008 and FR-0010 is in place; the remaining custom CRD schema, generated-output and live-observation work stays DEFER under the owners in the trace below. The platform meaning of the former program requirement lives in this document and its common routing, approval, and QA meaning in REQ-0003. This succession does not declare any tranche complete.
 
 #### Requirements
 
@@ -218,29 +218,7 @@ or failover claim. This scenario refines REQ-0004-FR-0001 and NFR-0001.
 
 ##### Sources
 
-###### Reviewed member-ID transfer
-
-The table below records the succession of current meaning. Earlier member IDs are historical identifiers of the original decisions and program and are not reassigned.
-
-| Original member ID | Current semantic owner |
-| --- | --- |
-| REQ-0007-FR-0001 | REQ-0004-FR-0005 |
-| REQ-0007-FR-0002 | REQ-0004-FR-0006 |
-| REQ-0007-FR-0003 | REQ-0004-FR-0007 / REQ-0003-FR-0016 |
-| REQ-0007-FR-0004 | REQ-0003-FR-0017 |
-| REQ-0007-FR-0005 | REQ-0004-FR-0008 |
-| REQ-0007-FR-0006 | REQ-0004-FR-0010 |
-| REQ-0007-FR-0007 | REQ-0004-FR-0009 |
-| REQ-0007-FR-0008 | REQ-0003-FR-0028 |
-| REQ-0007-FR-0009 | REQ-0003-FR-0007 |
-| REQ-0007-FR-0010 | REQ-0004-FR-0011 / REQ-0003-FR-0018 / REQ-0003-FR-0019 |
-| REQ-0007-FR-0011 | REQ-0004-FR-0012 |
-| REQ-0007-FR-0012 | REQ-0004-FR-0013 |
-| REQ-0007-FR-0013 | REQ-0004-FR-0014 |
-| REQ-0007-NFR-0001 | REQ-0004-NFR-0003 |
-| REQ-0007-NFR-0002 | REQ-0003-FR-0014 |
-
-REQ-0004-FR-0009 also inherits the requirement of the former REQ-0005-FR-0006 (REQ-0005 was merged into REQ-0003; see its member-ID transfer and Archived Lineage) that examples sit beside their executable sources.
+REQ-0004-FR-0009 also inherits the requirement of a former member of a requirement merged into REQ-0003 (see the Reviewed member-ID transfer in its Archived Lineage) that examples sit beside their executable sources.
 
 - Current architecture: AD-0007 (Current Local GitOps Platform).
 - Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by AD-0007 (Current Local GitOps Platform).
@@ -314,6 +292,28 @@ These documents have left the tree; the table summarizes each one.
 | SPEC-0104 | completed spec | Closed the repository-static assurance of REQ-0004-FR-0008 and REQ-0004-FR-0010: evidence classification, rendered-manifest and API-schema checks, and bounded ingress and resource-kind cross-reference checks. Completed as a static contract; it asserts no live readiness. | `docs/98.archive/completed/03.specs/0104-platform-validation-assurance/` |
 | SPEC-0119 | completed spec | Centralized the ingress controller identity (class, namespace, Service, Application, annotation keys, NodePorts) that the platform validators spelled as literals, so a controller swap changes one place. No durable contract introduced; ADR-0050 owns the replacement decision. | `docs/03.specs/0119-ingress-controller-identity/` |
 | SPEC-0121 | completed spec | Cut over from the retired ingress-nginx controller to Traefik (Kubernetes Ingress-NGINX provider only) under ADR-0050: ingress-nginx gave up IngressClass ownership and its webhook, routes were verified through Traefik and the router contract moved to Traefik. No durable contract introduced beyond ADR-0050. | `docs/03.specs/0121-traefik-ingress-cutover/` |
+
+**Reviewed member-ID transfer**
+
+The table below records the succession of current meaning. Earlier member IDs are historical identifiers of the original decisions and program and are not reassigned.
+
+| Original member ID | Current semantic owner |
+| --- | --- |
+| REQ-0007-FR-0001 | REQ-0004-FR-0005 |
+| REQ-0007-FR-0002 | REQ-0004-FR-0006 |
+| REQ-0007-FR-0003 | REQ-0004-FR-0007 / REQ-0003-FR-0016 |
+| REQ-0007-FR-0004 | REQ-0003-FR-0017 |
+| REQ-0007-FR-0005 | REQ-0004-FR-0008 |
+| REQ-0007-FR-0006 | REQ-0004-FR-0010 |
+| REQ-0007-FR-0007 | REQ-0004-FR-0009 |
+| REQ-0007-FR-0008 | REQ-0003-FR-0028 |
+| REQ-0007-FR-0009 | REQ-0003-FR-0007 |
+| REQ-0007-FR-0010 | REQ-0004-FR-0011 / REQ-0003-FR-0018 / REQ-0003-FR-0019 |
+| REQ-0007-FR-0011 | REQ-0004-FR-0012 |
+| REQ-0007-FR-0012 | REQ-0004-FR-0013 |
+| REQ-0007-FR-0013 | REQ-0004-FR-0014 |
+| REQ-0007-NFR-0001 | REQ-0004-NFR-0003 |
+| REQ-0007-NFR-0002 | REQ-0003-FR-0014 |
 
 ## 적용과 확인
 
