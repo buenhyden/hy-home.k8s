@@ -1,6 +1,6 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -41,9 +41,9 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 ##### Targets
 
-Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 1.31.4로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 클러스터가 실제로 1.31.4를 실행하는지는 관측되지 않았으며, 클러스터 재생성은 운영자 승인으로 실행한다. 실행 중인 1.25.2 mesh에 자동 sync로 1.31.4가 바로 적용되면 Istio가 지원하지 않는 여섯 minor 단계 jump가 되므로, 선언 변경의 반영은 재생성과 함께 진행하거나 그 전까지 세 Istio Application의 자동 sync를 멈춘다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali 2.10.0과 Istio 1.31의 조합은 시험되지 않았다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 1.31.4 재구축 점검"을 따른다.
+Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 1.31.4로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 2026-12-02 `k3d-hyhome` 읽기 전용 관측에서 `istiod`와 `istio-cni`는 1.31.4로 실행 중이었고 세 Istio Application은 Synced/Healthy였다. 클러스터 재생성은 운영자 승인으로 실행하며, 이후 Istio 판본을 올릴 때도 Istio가 지원하는 minor 단계만 넘는다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali 2.10.0과 Istio 1.31의 조합은 시험되지 않았다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 1.31.4 재구축 점검"을 따른다.
 
-External Secrets Operator는 chart 0.17.0과 `external-secrets.io/v1` 문서로 선언돼 있다. 클러스터 반영 전후 확인은 아래 Steps의 "ESO chart 0.17.0 반영 점검"을 따른다.
+External Secrets Operator는 chart 0.17.0과 `external-secrets.io/v1` 문서로 선언돼 있다. 2026-12-02 읽기 전용 관측에서 controller·webhook·cert-controller가 v0.17.0으로 실행 중이었고, 핵심 CRD는 `v1`만 저장했으며, ExternalSecret 7개와 `vault-backend`가 Ready였다. 클러스터 반영 전후 확인은 아래 Steps의 "ESO chart 0.17.0 반영 점검"을 따른다.
 
 기본 플랫폼 부트스트랩(`infrastructure/bootstrap-local.sh`, ArgoCD, ESO/OpenBao,
 외부 서비스 endpoint)은 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md),
@@ -188,7 +188,8 @@ curl --fail --silent --show-error --cacert secrets/certs/rootCA.pem \
 
 ##### Unverified Conditions
 
-- **Unobserved until run**: ESO chart 0.17.0 반영 전후 점검(storedVersions, 백업, v1beta1 consumer, conversion, ExternalSecret Ready)과 Istio 1.31.4 재구축 점검(STRICT mTLS, adminer canary, Kiali·telemetry·tracing)은 운영자가 실행해 기록하기 전까지 관측되지 않은 상태다.
+- **Observed 2026-12-02 (read-only, `k3d-hyhome`)**: ESO storedVersions(핵심 CRD `v1`만), v0.17.0 controller, ExternalSecret 7개와 `vault-backend` Ready; Istio CRD 15개, `istiod`·`istio-cni` 1.31.4, Kiali 2.10.0, ESO·Istio Application Synced/Healthy, `apps`의 STRICT PeerAuthentication과 adminer의 `istio-proxy` sidecar.
+- **Unobserved until run**: 클러스터 밖의 `v1beta1` client, 반영 전 백업, CRD conversion 설정, plaintext 거부로 확인하는 mTLS, `istiod`의 CNI redirection, adminer canary Rollout 진행, Kiali·telemetry·tracing 연결은 운영자가 실행해 기록하기 전까지 관측되지 않은 상태다.
 - **Evidence to Capture**: static contract output, relevant Kubernetes events, cert-manager logs, Kiali Prometheus connection logs.
 
 ##### Lifecycle Traceability
