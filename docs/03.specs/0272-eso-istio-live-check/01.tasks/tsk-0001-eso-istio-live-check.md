@@ -2,7 +2,7 @@
 title: "ESO and Istio Live Check Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0272-TSK-0001"
@@ -115,8 +115,8 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002 | User message of 2026-12-02 in this session accepting SPEC-0272 AC-0001 and AC-0002 | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002 | User message of 2026-12-02 in this session accepting SPEC-0272 AC-0001 and AC-0002 | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -135,7 +135,8 @@ None; runbook 0003 already owns the checks.
 
 ##### Next Owner
 
-The operator decides the criteria; the runbook owner repeats the checks
+The user accepted the criteria on 2026-12-02, and the Task is completed;
+the runbook owner repeats the checks
 after a chart change.
 
 ## 적용과 확인
