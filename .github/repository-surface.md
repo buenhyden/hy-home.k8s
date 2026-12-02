@@ -64,7 +64,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
   2026-10-15 원격 read-back은 두 job 모두 GitHub Actions App `15368`의
   required check이고 strict가 `true`임을 확인했다. 한때 세 번째 required
   check였던 review App `5341483`의 `independent-review`는 2026-11-03 operator
-  요청으로 원격 설정에서 제거되었고, 두 check가 모두 통과해야 merge한다. 그 관측은 이후 변경의
+  요청으로 원격 설정에서 제거되었고 그 App은 2026-12-02 owner가 삭제했다. 두 check가 모두 통과해야 merge한다. 그 관측은 이후 변경의
   실행 결과나 독립적인 workflow-control 보증이 아니다.
 - `.github/requirements/ci-validation.txt`와
   `.pre-commit-config.yaml`은 로컬 Python 의존성·hook revision 계약을
