@@ -1,10 +1,10 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # Codex Provider Notes
@@ -218,7 +218,14 @@ team document, not a special automatic entry filename.
   entry in the `/hooks` review, which stores a `trusted_hash` per entry in the
   user configuration. Only the pre-tool entry was trusted. The repository
   never edits that user configuration, so Codex capture starts after the
-  user's review, and its delivery stays unobserved until then.
+  user's review, and its delivery stays unobserved until then. The capture
+  then recorded native Codex rows: `PreCompact` (auto) and `SessionStart`
+  (`compact`) from 2026-11-20 to 2026-11-23, matching the transcript's
+  `compacted` records (when that entry was first trusted is not recorded;
+  a review recorded on 2026-12-01 trusted the current entries), and
+  `SessionStart`, `Stop`, `SubagentStop` and `SessionEnd` on 2026-12-01,
+  including a session after the adapter change of that day. Compaction
+  through the changed adapter is not yet observed.
 - `hooks.json` also registers `.codex/hooks/request-intake.sh` on
   `UserPromptSubmit`. It forwards the payload to
   `scripts/request_brief.py intake`, which keeps a digest of the prompt, the

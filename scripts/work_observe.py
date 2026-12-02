@@ -295,9 +295,24 @@ def _parallel(root: Path, key: str) -> list[dict[str, Any]] | None:
 
 def _candidates(root: Path, key: str) -> list[dict[str, Any]] | None:
     path = root / STORE_DIR / "analysis.sqlite3"
+    if path.is_symlink():
+        raise ValueError("ANALYSIS_UNAVAILABLE: state path is linked")
     if not path.is_file():
         return None
     analysis = _load("_work_observe_analysis", "session_analysis.py")
+    # D04A: prove the file is this workspace's analysis store, read-only,
+    # before any connection may change it.
+    try:
+        analysis.memory.bind_store(
+            path,
+            purpose=analysis.PURPOSE,
+            tables=analysis.ANALYSIS_TABLES,
+            schema_version=analysis.SCHEMA_VERSION,
+            migrate=False,
+        )
+    except analysis.memory.MemoryError_ as exc:
+        detail = str(exc).partition(": ")[2] or str(exc)
+        raise ValueError(f"ANALYSIS_UNAVAILABLE: {detail}") from exc
     return [
         {k: candidate[k] for k in CANDIDATE_FIELDS}
         for candidate in analysis.Analysis(path, root).candidates()

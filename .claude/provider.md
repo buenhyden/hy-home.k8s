@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -146,7 +146,8 @@ invocation. The common procedure retains the selected role and user scope.
   latter with the sub-agent's own transcript path. On Claude Code 2.1.334
   (2026-12-02) the running session picked up the `SubagentStart`
   registration and recorded one parent row with the new sub-agent's ID.
-  `PreCompact` delivery stays unobserved.
+  One session recorded four `PreCompact` (auto) rows, three on 2026-12-01
+  and one on 2026-12-02, each followed by `SessionStart` (`compact`).
 - Tracked settings also register `.claude/hooks/request-intake.sh` on
   `UserPromptSubmit`. It forwards the payload to
   `scripts/request_brief.py intake`, which keeps one receipt per session: a

@@ -352,6 +352,17 @@ class WorkspaceMemoryTest(unittest.TestCase):
             len(os.listdir(self.store.path.parent)), MEMORY.RUNTIME_FILE_LIMIT
         )
 
+    def test_backup_never_replaces_a_foreign_file_at_its_target(self) -> None:
+        self.write()
+        target = self.store.path.parent / MEMORY.BACKUP_NAME
+        with sqlite3.connect(target) as foreign:
+            foreign.execute("create table wiki_docs (body text)")
+            foreign.execute("insert into wiki_docs values ('keep me')")
+        before = target.read_bytes()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_BACKUP_FAILED"):
+            self.store.backup()
+        self.assertEqual(target.read_bytes(), before)
+
     def test_only_an_approved_itemized_erase_removes_a_memory(self) -> None:
         self.assertEqual(
             [n for n in dir(MEMORY.Store) if "delete" in n or "purge" in n], []
