@@ -2,7 +2,7 @@
 title: "Live and Native Observations Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0278-TSK-0001"
@@ -81,7 +81,7 @@ that stays with the operator.
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | Operator observations (EVD-002 to EVD-006), repository checks (EVD-007) |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | PASS | Operator observations (EVD-002 to EVD-006), repository checks (EVD-007), reviews (EVD-008, EVD-009), Codex re-run (EVD-010) |
 
 #### Verification Evidence
 
@@ -98,11 +98,12 @@ that stays with the operator.
 | EVD-007 | [AC-0003](../spec.md#criteria), [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | Working tree and staged index of the seven WORK-001 files | Pinned validation venv (agent's own run, 2026-12-02 15:00-15:20Z); `unittest` suites; markdownlint-cli2 v0.23.0 | `run-contract-tests.py --suite agent-governance`, `--suite document-lifecycle`, `--suite document`; `unittest tests.test_native_skill_envelope`; the registry, lifecycle (staged), knowledge-surface, markdown-profiles, repository-quality and external-service-contracts validators; markdownlint | 0 | PASS | agent-governance 109 OK, document-lifecycle 95 OK, document 1274 OK (4 skipped), native skill envelope 3 OK; the six validators PASS; markdownlint 0 errors. No test pinned the old `python3 scripts/qa.py` text, so no test changed and no failing-first case exists. Not run by the agent: `validate-links-and-owners.py` fails only on this package's missing Stage 03 README row, which the parent adds before commit; `validate-work-residue-ledger.py` then failed only on a separate package outside this change. The corrected skill is not re-run in Codex or Claude; recorded in the working tree and index | true | none |
 | EVD-008 | [AC-0003](../spec.md#criteria) | WORK-001 | review | The `k8s-validate` 1.1.1 change and the WGOV-CORE extension "Kubernetes/GitOps/bootstrap/external-service procedures" in `docs/99.templates/registry.json` | Repository review | Read the extension's applicability, checks, review and retirement fields against the changed skill | 0 | PASS | The extension review that any `k8s-validate` change requires: the change names the validation interpreter only; the extension still applies, its checks are unchanged and its retirement condition is not met | true | none |
 | EVD-009 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | The uncommitted change of this package | Native read-only `code-reviewer` subagent | Independent review of the observations, attribution, limits and skill command | 0 | PASS | No blocking finding. Taken: the runbook names the existing cluster, the canary item says only the steady state was seen and the mTLS item says injected-to-injected plaintext was not tried; the Codex time carries `Z`; EVD-007 no longer depends on another package; the extension review is EVD-008. Not taken: EVD-003's chart render stays only in this Task, as the render is a check result, not a durable contract; other readers that still name `python3 scripts/qa.py` are outside this scope | true | none |
+| EVD-010 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Codex `$k8s-validate` run on 2026-12-03 at HEAD `e2094725`, after the corrected skill merged | Operator-run Codex, client version not recorded (source: operator) | `$k8s-validate` | none | PASS | Operator observation: no blocking failure; kube-linter passed through its pinned v0.8.3 hook, the path that failed in EVD-005; YAML syntax, GitOps structure, external Service and EndpointSlice, secret and Conftest checks passed; 14 Kustomize renders (v5.8.1) and 20 built-in schema targets (jsonschema 4.26.0, Kubernetes 1.35.0) passed. Limits: the changed-path `quick` profile selected nothing, the full `staged` profile was not run, 17 custom-resource schemas were skipped and 9 external chart renders and live state were deferred; recorded in `.codex/provider.md` 2.1.3 | true | EVD-005 |
 
 ##### Resolution Links
 
-No earlier failure is closed here. EVD-005 stays open until the operator re-runs
-the corrected skill in Codex.
+EVD-010 resolves EVD-005: the operator re-ran the corrected skill in Codex on
+2026-12-03, and the lane that failed passed.
 
 #### Acceptance Decision
 
@@ -111,13 +112,12 @@ the corrected skill in Codex.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User decision of 2026-12-03 in this session accepting SPEC-0278 AC-0001 after the independent review; AC-0002 and AC-0003 wait for the Codex re-run that resolves EVD-005 | user | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-004, EVD-006, EVD-010 | User decision of 2026-12-03 in this session accepting SPEC-0278 AC-0002 and AC-0003 after the Codex re-run resolved EVD-005 | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-007, EVD-008, EVD-010 | User decision of 2026-12-03 in this session accepting SPEC-0278 AC-0002 and AC-0003 after the Codex re-run resolved EVD-005 | user | platform | none |
 
 ##### Remaining Conditions
 
-- The corrected `k8s-validate` skill is not re-run in Codex or Claude; owner
-  operator.
+- The corrected `k8s-validate` skill is not re-run in Claude; owner operator.
 - Clients outside the cluster that call `external-secrets.io/v1beta1` are not
   excluded, because the API server counters are limited; owner operator.
 - The Server-B findings belong to `hy-home.docker` and were handed off outside
@@ -127,11 +127,11 @@ the corrected skill in Codex.
 
 ##### Promotion Receipt
 
-PROMO-001 is not yet received: the user accepted AC-0001 on 2026-12-03; AC-0002 and AC-0003 wait for the Codex re-run that resolves EVD-005.
+PROMO-001: the observed steps and limits are in runbook 0003, the native observations in the provider notes and the interpreter in the skill; the user accepted AC-0001 to AC-0003 on 2026-12-03.
 
 ##### Next Owner
 
-The operator reviews the evidence and decides each criterion; the platform owner
+The user accepted the criteria on 2026-12-03, and the Task is completed; the platform owner
 holds the remaining conditions above.
 
 ## 적용과 확인

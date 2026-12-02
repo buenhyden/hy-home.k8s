@@ -1,10 +1,10 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-03"
 ---
 
 # Codex Provider Notes
@@ -255,7 +255,13 @@ team document, not a special automatic entry filename.
   `python3` lacks `pre_commit`; the skill now names the validation environment
   interpreter that
   [guide 0011](../docs/00.workspace/05.environment/0011-local-validation-environment.md)
-  prepares. The corrected skill has not been re-run in Codex.
+  prepares. On 2026-12-03 (operator-run, client version not recorded, HEAD
+  `e2094725`) the corrected skill ran in Codex: kube-linter passed through
+  its pinned v0.8.3 hook, and YAML, GitOps structure, external-service,
+  secret and policy checks, 14 Kustomize renders and 20 built-in schema
+  targets passed. The changed-path `quick` profile selected nothing, the full
+  `staged` profile was not run, 17 custom-resource schemas were skipped, and
+  9 external chart renders and live state were deferred.
 - Use the shared workspace memory store from
   [context and memory](../.agents/governance/context-and-memory.md) instead of
   native memory, and re-observe repository/task state on resume. Shared context and safety rules live in policies, not this note.
