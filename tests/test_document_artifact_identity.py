@@ -17,6 +17,7 @@ import unittest
 from unittest import mock
 from pathlib import Path, PurePosixPath
 
+from tests.git_fixture import ident
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
@@ -366,8 +367,9 @@ class CurrentNamespaceIdentityTest(unittest.TestCase):
         )
 
     def test_ad_and_adr_share_one_sequence(self) -> None:
-        base = [self.document("docs/a/0005-a.md", "AD-0005", "sdlc/architecture")]
-        for artifact_id, refused in (("ADR-0004", True), ("ADR-0006", False)):
+        base = [self.document("docs/a/0005-a.md", ident("AD", 5), "sdlc/architecture")]
+        for number, refused in ((4, True), (6, False)):
+            artifact_id = ident("ADR", number)
             with self.subTest(artifact_id=artifact_id):
                 new = self.document("docs/d/0099-n.md", artifact_id)
                 self.assertEqual(bool(self.check(base, [new])), refused)

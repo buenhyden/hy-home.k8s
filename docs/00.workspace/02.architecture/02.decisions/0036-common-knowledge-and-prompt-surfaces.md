@@ -1,6 +1,6 @@
 ---
 title: "Common Knowledge and Prompt Surfaces"
-version: "1.0.7"
+version: "1.0.8"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -8,14 +8,13 @@ updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0036"
 retained_form: "adr-accepted-retained-form"
-supersedes: "ADR-0035"
 ---
 
 # ADR-0036: Common Knowledge and Prompt Surfaces
 
 ## Overview
 
-This decision supersedes ADR-0035. It replaces that decision's
+This decision supersedes a former decision. It replaces that decision's
 unadopted-directory clause and carries forward its authority-location,
 skill-routing, gateway, preservation and validation clauses unchanged,
 restating them here so this decision stands alone rather than by reference.
@@ -25,7 +24,7 @@ separately observable evidence.
 
 ## Context
 
-ADR-0035 decided that optional memory, rules, prompts, evaluations and scripts
+That former decision decided that optional memory, rules, prompts, evaluations and scripts
 folders are not created. That clause was written when no material in the
 repository needed those owners, so a blanket prohibition cost nothing and
 prevented speculative structure.
@@ -109,7 +108,7 @@ least one named consumer. A directory with no consumer is drift with a nicer
 path, so the adopting work is not complete when the directory exists.
 
 Keeping the memory, rule and script directories unadopted preserves one owner
-per concern. Two of the directories ADR-0035 refused are adopted here; the
+per concern. Two of the directories that decision refused are adopted here; the
 others keep that decision's answer and its reasoning, and evaluation evidence
 has its owner in `.agents/evaluations/`.
 
@@ -119,23 +118,23 @@ has its owner in `.agents/evaluations/`.
   but the prompt input and output contracts are left without an owner, and
   orientation material continues to accumulate inside policy documents that own
   a different subject. Rejected.
-- Adopt every optional directory ADR-0035 refused: internally consistent and
+- Adopt every optional directory the former decision refused: internally consistent and
   removes the need for a future successor, but it duplicates owners
   that already exist (`.agents/governance/`, `.agents/evaluations/` and
   `scripts/`) and creates directories with no consumer. Rejected.
-- Amend ADR-0035 in place: the smallest diff, but an accepted decision's body
+- Amend the former decision in place: the smallest diff, but an accepted decision's body
   is historical evidence of what was decided and when. Rejected in favour of
-  the successor pattern ADR-0035 itself used on ADR-0034.
+  the successor pattern that decision itself used on its own predecessor.
 
 ## Traceability
 
 Requirements: REQ-0003-FR-0001, REQ-0003-FR-0002 and REQ-0003-FR-0003 in
 [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md).
-This decision supersedes ADR-0035, whose body left the tree (see the
+This decision supersedes a former decision, whose body left the tree (see the
 Archived Lineage table in AD-0006).
 
 ### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| ADR-0035 | Revises the unadopted-directory clause to adopt a knowledge and a prompt surface; preserves the authority-location, skill-routing, gateway, preservation and validation clauses | N/A — no current Spec package |
+| A former decision on unadopted directories | Revises the unadopted-directory clause to adopt a knowledge and a prompt surface; preserves the authority-location, skill-routing, gateway, preservation and validation clauses | N/A — no current Spec package |

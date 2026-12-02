@@ -1,10 +1,10 @@
 ---
 title: "99.templates"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 # 99.templates
 
@@ -184,7 +184,7 @@ form 경로의 대응은 Registry만 소유한다.
   `template`인 profile은 `provider-native` role을 뺀 모든 경우에 form을 가져야
   한다(`REGISTRY_FORM_REQUIRED`). `native`나 `non-target` profile은 form이 없어도
   되며, 그때 Markdown profile 검증은 fence·frontmatter·placeholder 검사만 적용하고
-  heading 규칙은 적용하지 않는다. ADR-0001부터 ADR-0061까지의 accepted ADR은
+  heading 규칙은 적용하지 않는다. 가장 이른 ADR부터 ADR-0061까지의 accepted ADR은
   등록된 retained form의 H2 목록과 그 검사를 ADR-0062에 따라 유지한다.
   SPEC-0222에 따라 `common_forms.core`는 채택한 공통 core의 `contract_id`,
   `contract_version`, 원본 SHA-256을 기록한다. form의 `core_role`은 19개 core
@@ -249,7 +249,7 @@ form 경로의 대응은 Registry만 소유한다.
   기존 `Criteria`, `Work Breakdown`, 승격 표, `Lifecycle Traceability`,
   `Constraints`, `Quality Scenarios` 표는 `authority_ref: ADR-0059`인 독자 지역
   표로 남는다.
-  ADR-0001부터 ADR-0061까지의 accepted ADR은 승인된 일곱 H2를 등록된
+  가장 이른 ADR부터 ADR-0061까지의 accepted ADR은 승인된 일곱 H2를 등록된
   retained form으로 유지하며(W03-D02, W03-D52, W03-D69), 그 범위 뒤의 ADR은
   accepted를 포함한 모든 상태에서 공통 form을 쓴다.
 - **Spec forms** (`specs/`): `spec`, `plan`, `task` form이 요구 추적,
@@ -434,7 +434,7 @@ Registry의 profile·form·TemplateDefinition이 나누어 소유한다. 공통 
 하나이고 target은 단일 Markdown 링크다. 단순 탐색 링크는 표 밖에 둔다.
 
 Template은 만드는 문서의 envelope를 투영하므로 profile이 요구하는
-"artifact_id" placeholder를 포함한다. "layer"는 ADR-0001부터 ADR-0061까지의 accepted ADR에만 남으며 어떤
+"artifact_id" placeholder를 포함한다. "layer"는 가장 이른 ADR부터 ADR-0061까지의 accepted ADR에만 남으며 어떤
 template도 선언하지 않는다. Template 파일 자체의 revision과 destination
 identity는 Registry contract version과 Git history가 소유한다.
 README router에는 stable "artifact_id"가 없으며 reference pack anchor는

@@ -1,10 +1,10 @@
 ---
 title: "AWS Executable Examples"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-01"
+updated: "2026-12-02"
 ---
 # AWS Executable Examples
 
@@ -42,7 +42,7 @@ platform은 examples/aws의 진입 경로를 유지한다. 이 경로의 파일�
 
 ###### Current authority transfer
 
-원래의 REQ-0007 / AD-0010 program 계보는 역사적 맥락으로만 남는다.
+원래의 이전 요구사항·아키텍처 설명 program 계보는 역사적 맥락으로만 남는다.
 현재 플랫폼 요구사항과 아키텍처는 REQ-0004(`docs/01.requirements/README.md`)와
 AD-0007(`docs/02.architecture/01.descriptions/README.md`)이 소유하고 공통 routing, 승인, QA는 REQ-0003(`docs/01.requirements/README.md`)과
 AD-0006(`docs/00.workspace/02.architecture/01.descriptions/README.md`)이 소유한다. package 안의 실행 상태와 끝나지 않은

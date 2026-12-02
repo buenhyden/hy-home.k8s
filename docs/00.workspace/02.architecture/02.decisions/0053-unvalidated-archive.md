@@ -1,14 +1,13 @@
 ---
 title: "Unvalidated Archive"
-version: "1.0.1"
+version: "1.0.2"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0053"
 retained_form: "adr-accepted-retained-form"
-supersedes: "ADR-0040"
 ---
 
 # ADR-0053: Unvalidated Archive
@@ -21,7 +20,7 @@ that left its stage. The directory keeps its README and disposition structure.
 
 ## Context
 
-ADR-0040 kept retained
+A former decision kept retained
 units frozen, catalogued and re-verified: a Retention Catalog with Git
 envelopes, a Retention Assessment table, an ordered citation table, sealed
 migration ledgers and a dedicated integrity gate. On 2026-11-03 that model
@@ -85,4 +84,4 @@ Requirement: REQ-0003-FR-0020 in
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| ADR-0040 | Supersedes ADR-0040, removed from the decision log and summarized in AD-0006 Archived Lineage; no retention unit, catalog or citation table carries forward | N/A — no current Spec package |
+| A former decision on archive retention | Supersedes that decision, removed from the decision log and summarized in AD-0006 Archived Lineage; no retention unit, catalog or citation table carries forward | N/A — no current Spec package |

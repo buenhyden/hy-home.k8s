@@ -594,7 +594,7 @@ ARCHITECTURE_TABLE_KEYS = {
     ),
 }
 # SPEC-0198 (W03-D02, W03-D03, W03-D08, W03-D52, W03-D57, W03-D69): the ADR
-# form, its local H3 extension, its retained form for ADR-0001 to ADR-0061 and
+# form, its local H3 extension, its retained form for the closed ADR range and
 # its two tables; the decision profiles keep their body contract and carry no
 # H2 list. SPEC-0222 WORK-006 binds the form to the core `decision` role.
 ADR_TREE = (
@@ -603,7 +603,7 @@ ADR_TREE = (
     ("Decision", ("Chosen Option", "Authority and Effect")),
     ("Consequences", ("Impacts", "Follow-up")),
 )
-# The closed range ADR-0001 to ADR-0061 and nothing else.
+# The closed range from the first ADR to the sixty-first and nothing else.
 ADR_BOUND = "^ADR-(?:000[1-9]|00[1-5][0-9]|006[01])$"
 ADR_RETAINED_LISTS = {
     "required": [
@@ -3106,7 +3106,7 @@ class TableCheckTests(unittest.TestCase):
             "---\n"
             'title: "Guide"\nversion: "1.0.0"\ntype: "operation/guide"\n'
             'status: "active"\nowner: "platform"\nupdated: "2026-11-12"\n'
-            'artifact_id: "GDE-0001"\n---\n\n' + guide_body(wrong)
+            'artifact_id: "GDE-9001"\n---\n\n' + guide_body(wrong)
         )
 
         def rules(profile) -> list[str]:

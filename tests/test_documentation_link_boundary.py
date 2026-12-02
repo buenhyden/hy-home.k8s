@@ -649,7 +649,7 @@ AD_PATH = PurePosixPath("docs/02.architecture/01.descriptions/9001-synthetic.md"
 SPEC_PATH = PurePosixPath("docs/03.specs/9001-synthetic/spec.md")
 MEMBER = "REQ-9001-FR-0001"
 OTHER = "REQ-9001-NFR-0001"
-EXCLUSION = f"- {OTHER}: N/A — no description covers it yet; ADR-0001 decides it."
+EXCLUSION = f"- {OTHER}: N/A — no description covers it yet; ADR-9001 decides it."
 
 
 def _requirement(*, links: str = "", extra: str = "") -> str:

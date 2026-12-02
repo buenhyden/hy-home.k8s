@@ -12,7 +12,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path, PurePosixPath
 
-from tests.git_fixture import GitFixture, lifecycle_registry_fixture
+from tests.git_fixture import GitFixture, ident, lifecycle_registry_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
@@ -135,6 +135,16 @@ class CutoverExpectedTextTest(unittest.TestCase):
             text, {"SPEC-0002": "SPEC-0001", "SPEC-0003": "SPEC-0002"}, {}
         )
         self.assertEqual(mapped, "SPEC-0001 SPEC-0002-PLAN-0001 SPEC-00030 xSPEC-0003")
+
+    def test_an_identifier_of_the_other_repository_is_not_mapped(self) -> None:
+        mapped = cutover_expected_text(
+            "hy-home.docker SPEC-0002, hy-home.docker\nSPEC-0003 and SPEC-0002",
+            {"SPEC-0002": "SPEC-0001", "SPEC-0003": "SPEC-0002"},
+            {},
+        )
+        self.assertEqual(
+            mapped, "hy-home.docker SPEC-0002, hy-home.docker\nSPEC-0003 and SPEC-0001"
+        )
 
     def test_paths_map_in_full_and_by_differing_tails(self) -> None:
         mapped = cutover_expected_text(
@@ -392,7 +402,7 @@ class CutoverCommandTest(CutoverRepositoryCase):
             {path: self.adr(number) for number, path in self.paths.items()}
         )
         self.base = self.oid("HEAD")
-        # The candidate: ADR-0002 leaves and ADR-0005 closes the gap as ADR-0002.
+        # The candidate: the second ADR leaves and the fifth closes the gap as the second.
         self.new_path = f"{DECISIONS}/0002-fifth.md"
         self.git.run("rm", "--quiet", "--", self.paths[2], self.paths[5])
         self.git.commit_many({self.new_path: self.adr(5, identity=2)})
@@ -419,7 +429,7 @@ class CutoverCommandTest(CutoverRepositoryCase):
             "snapshot": self.base,
             "deleted": [self.paths[2]],
             "renamed": {self.paths[5]: self.new_path},
-            "identities": {"ADR-0005": "ADR-0002"},
+            "identities": {ident("ADR", 5): ident("ADR", 2)},
             "approved_by": "operator",
             "approval_ref": "approval-1",
         }
@@ -442,7 +452,9 @@ class CutoverCommandTest(CutoverRepositoryCase):
             "CUTOVER-SNAPSHOT": self.good(snapshot="c" * 40),
             "CUTOVER-DELETION": self.good(deleted=[self.paths[2], self.paths[1]]),
             "CUTOVER-RENAME": self.good(renamed={}),
-            "CUTOVER-IDENTITY": self.good(identities={"ADR-0005": "ADR-0003"}),
+            "CUTOVER-IDENTITY": self.good(
+                identities={ident("ADR", 5): ident("ADR", 3)}
+            ),
             "CUTOVER-RECORD": "{not json",
         }
         for code, value in cases.items():
@@ -452,9 +464,11 @@ class CutoverCommandTest(CutoverRepositoryCase):
                 self.assertIn(code, output)
 
     def test_a_wrong_identity_is_not_admitted_by_the_record(self) -> None:
-        # The record names a different renumbering, so ADR-0002 is no longer
+        # The record names a different renumbering, so the second ADR is no longer
         # admitted for this document and the ordinary reuse rule refuses it.
-        result, output = self.run_check(self.good(identities={"ADR-0005": "ADR-0003"}))
+        result, output = self.run_check(
+            self.good(identities={ident("ADR", 5): ident("ADR", 3)})
+        )
         self.assertEqual(result, 1, output)
         self.assertIn("LIFECYCLE-IDENTITY-REUSE", output)
 
@@ -588,7 +602,10 @@ class CutoverRenumberedStateTest(CutoverRepositoryCase):
             "snapshot": self.base,
             "deleted": sorted(self.gone.values()),
             "renamed": {self.kept[kind]: self.moved[kind] for kind in self.kept},
-            "identities": {"ADR-0002": "ADR-0001", "REQ-0002": "REQ-0001"},
+            "identities": {
+                ident("ADR", 2): ident("ADR", 1),
+                ident("REQ", 2): ident("REQ", 1),
+            },
             "approved_by": "operator",
             "approval_ref": "approval-1",
         }
@@ -633,8 +650,8 @@ class CutoverRenumberedStateTest(CutoverRepositoryCase):
         self.assertIn("CUTOVER-PAIR-CONTENT", output)
 
     def test_only_identity_and_path_tokens_may_differ_in_a_pair(self) -> None:
-        old = f"\nSee {self.kept['ADR']}, ./0002-kept.md and ADR-0002.\n"
-        new = f"\nSee {self.moved['ADR']}, ./0001-kept.md and ADR-0001.\n"
+        old = f"\nSee {self.kept['ADR']}, ./0002-kept.md and {ident('ADR', 2)}.\n"
+        new = f"\nSee {self.moved['ADR']}, ./0001-kept.md and {ident('ADR', 1)}.\n"
         self.rebuild(old, new)
         result, output = self.run_check(self.good())
         self.assertEqual(result, 0, output)
@@ -645,7 +662,12 @@ class CutoverRenumberedStateTest(CutoverRepositoryCase):
 
     def test_a_wrong_identity_is_refused(self) -> None:
         result, output = self.run_check(
-            self.good(identities={"ADR-0002": "ADR-0001", "REQ-0002": "REQ-0003"})
+            self.good(
+                identities={
+                    ident("ADR", 2): ident("ADR", 1),
+                    ident("REQ", 2): ident("REQ", 3),
+                }
+            )
         )
         self.assertEqual(result, 1, output)
         self.assertIn("CUTOVER-IDENTITY", output)

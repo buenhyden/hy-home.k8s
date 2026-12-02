@@ -1,6 +1,6 @@
 ---
 title: "Workspace Agent and Document Governance Requirements"
-version: "7.1.0"
+version: "7.1.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
@@ -153,77 +153,7 @@ Current rules are stated in the requirements above. [ADR-0063](../00.workspace/0
 
 ###### Unfinished execution and original lineage
 
-Withdrawn, completed and superseded packages are deleted; their retired designs are not current authority, and withdrawn work is not declared complete. REQ-0005, REQ-0006 and REQ-0008 were merged into this document; the [Reviewed member-ID transfer](#reviewed-member-id-transfer) table maps their member IDs. Custom CRD schema, generated output and live observations remain explicit DEFER under the owners in [REQ-0004](./0004-current-local-gitops-platform.md), which co-owns the platform-specific obligations.
-
-###### Reviewed member-ID transfer
-
-The table below records the succession of current meaning. Earlier member IDs are historical identifiers of the original decisions and program and are not reassigned.
-
-| Original member ID | Current semantic owner |
-| --- | --- |
-| REQ-0005-FR-0001 | REQ-0003-FR-0012 |
-| REQ-0005-FR-0002 | REQ-0003-FR-0013 |
-| REQ-0005-FR-0003 | REQ-0003-FR-0014 |
-| REQ-0005-FR-0004 | REQ-0003-FR-0012 |
-| REQ-0005-FR-0005 | REQ-0003-FR-0015 |
-| REQ-0005-FR-0006 | REQ-0004-FR-0009 |
-| REQ-0005-FR-0007 | REQ-0003-FR-0016 |
-| REQ-0005-FR-0008 | REQ-0003-FR-0017 |
-| REQ-0005-FR-0009 | REQ-0003-FR-0009 |
-| REQ-0005-FR-0010 | REQ-0003-FR-0018 |
-| REQ-0005-NFR-0001 | REQ-0003-NFR-0003 |
-| REQ-0005-NFR-0002 | REQ-0003-FR-0015 |
-| REQ-0006-FR-0001 | REQ-0003-FR-0012 |
-| REQ-0006-FR-0002 | REQ-0003-FR-0019 |
-| REQ-0006-FR-0003 | REQ-0003-FR-0012 |
-| REQ-0006-FR-0004 | REQ-0003-FR-0020 |
-| REQ-0006-FR-0005 | REQ-0003-FR-0020 |
-| REQ-0006-FR-0006 | REQ-0003-FR-0020 |
-| REQ-0006-FR-0007 | REQ-0003-FR-0019 |
-| REQ-0006-FR-0008 | REQ-0003-FR-0021 |
-| REQ-0006-FR-0009 | REQ-0003-FR-0022 |
-| REQ-0006-FR-0010 | REQ-0003-FR-0017 |
-| REQ-0006-FR-0011 | REQ-0003-FR-0018 |
-| REQ-0006-NFR-0001 | REQ-0003-FR-0007 |
-| REQ-0006-NFR-0002 | REQ-0003-FR-0014 |
-| REQ-0008-FR-0001 | REQ-0003-FR-0019 |
-| REQ-0008-FR-0002 | REQ-0003-FR-0023 |
-| REQ-0008-FR-0003 | REQ-0003-FR-0014 |
-| REQ-0008-FR-0004 | REQ-0003-FR-0023 |
-| REQ-0008-FR-0005 | REQ-0003-FR-0012 |
-| REQ-0008-FR-0006 | REQ-0003-FR-0013 |
-| REQ-0008-FR-0007 | REQ-0003-FR-0014 |
-| REQ-0008-FR-0008 | REQ-0003-FR-0015 |
-| REQ-0008-FR-0009 | REQ-0003-FR-0020 |
-| REQ-0008-FR-0010 | REQ-0003-FR-0024 |
-| REQ-0008-FR-0011 | REQ-0003-FR-0016 |
-| REQ-0008-FR-0012 | REQ-0003-FR-0024 |
-| REQ-0008-FR-0013 | REQ-0003-FR-0025 |
-| REQ-0008-FR-0014 | REQ-0003-FR-0026 |
-| REQ-0008-FR-0015 | REQ-0003-FR-0022 |
-| REQ-0008-FR-0016 | REQ-0003-NFR-0004 |
-| REQ-0008-FR-0017 | REQ-0003-FR-0027 |
-| REQ-0008-NFR-0001 | REQ-0003-FR-0019 |
-| REQ-0008-NFR-0002 | REQ-0003-FR-0007 |
-| REQ-0008-NFR-0003 | REQ-0003-FR-0012 / REQ-0003-FR-0023 |
-| REQ-0008-NFR-0004 | REQ-0003-FR-0023 |
-| REQ-0008-NFR-0005 | REQ-0003-FR-0020 / REQ-0003-FR-0015 |
-| REQ-0008-NFR-0006 | REQ-0003-FR-0024 |
-| REQ-0007-FR-0001 | REQ-0004-FR-0005 |
-| REQ-0007-FR-0002 | REQ-0004-FR-0006 |
-| REQ-0007-FR-0003 | REQ-0004-FR-0007 / REQ-0003-FR-0016 |
-| REQ-0007-FR-0004 | REQ-0003-FR-0017 |
-| REQ-0007-FR-0005 | REQ-0004-FR-0008 |
-| REQ-0007-FR-0006 | REQ-0004-FR-0010 |
-| REQ-0007-FR-0007 | REQ-0004-FR-0009 |
-| REQ-0007-FR-0008 | REQ-0003-FR-0028 |
-| REQ-0007-FR-0009 | REQ-0003-FR-0007 |
-| REQ-0007-FR-0010 | REQ-0004-FR-0011 / REQ-0003-FR-0018 / REQ-0003-FR-0019 |
-| REQ-0007-FR-0011 | REQ-0004-FR-0012 |
-| REQ-0007-FR-0012 | REQ-0004-FR-0013 |
-| REQ-0007-FR-0013 | REQ-0004-FR-0014 |
-| REQ-0007-NFR-0001 | REQ-0004-NFR-0003 |
-| REQ-0007-NFR-0002 | REQ-0003-FR-0014 |
+Withdrawn, completed and superseded packages are deleted; their retired designs are not current authority, and withdrawn work is not declared complete. Three former requirements were merged into this document; the Reviewed member-ID transfer table in [Archived Lineage](#archived-lineage) maps their member IDs. Custom CRD schema, generated output and live observations remain explicit DEFER under the owners in [REQ-0004](./0004-current-local-gitops-platform.md), which co-owns the platform-specific obligations.
 
 - Current architecture: [AD-0006](../00.workspace/02.architecture/01.descriptions/0006-workspace-agent-governance-platform.md).
 - Current integration: none.
@@ -1096,6 +1026,76 @@ This is local retained-ref recovery proof before disposition, not remote or host
 - `40da217245c565c60436706aa704d9518c664996:docs/03.specs/0226-common-document-contract/spec.md` — blob/source OID `9847a4fb7c3505488770031ea20fbfdb26e3cdb5`; SHA-256 `063902591eb80a65e62a4bdbb69f4f97477e283383bae257bc902be3011c9b89` (11058 bytes).
 
 This is local retained-ref recovery proof before disposition, not remote or hosted evidence. The closure commit is itself checked by `LIFECYCLE-PACKAGE-EXIT`. A newly discovered consumer or hold defers the affected disposition.
+
+**Reviewed member-ID transfer**
+
+The table below records the succession of current meaning. Earlier member IDs are historical identifiers of the original decisions and program and are not reassigned.
+
+| Original member ID | Current semantic owner |
+| --- | --- |
+| REQ-0005-FR-0001 | REQ-0003-FR-0012 |
+| REQ-0005-FR-0002 | REQ-0003-FR-0013 |
+| REQ-0005-FR-0003 | REQ-0003-FR-0014 |
+| REQ-0005-FR-0004 | REQ-0003-FR-0012 |
+| REQ-0005-FR-0005 | REQ-0003-FR-0015 |
+| REQ-0005-FR-0006 | REQ-0004-FR-0009 |
+| REQ-0005-FR-0007 | REQ-0003-FR-0016 |
+| REQ-0005-FR-0008 | REQ-0003-FR-0017 |
+| REQ-0005-FR-0009 | REQ-0003-FR-0009 |
+| REQ-0005-FR-0010 | REQ-0003-FR-0018 |
+| REQ-0005-NFR-0001 | REQ-0003-NFR-0003 |
+| REQ-0005-NFR-0002 | REQ-0003-FR-0015 |
+| REQ-0006-FR-0001 | REQ-0003-FR-0012 |
+| REQ-0006-FR-0002 | REQ-0003-FR-0019 |
+| REQ-0006-FR-0003 | REQ-0003-FR-0012 |
+| REQ-0006-FR-0004 | REQ-0003-FR-0020 |
+| REQ-0006-FR-0005 | REQ-0003-FR-0020 |
+| REQ-0006-FR-0006 | REQ-0003-FR-0020 |
+| REQ-0006-FR-0007 | REQ-0003-FR-0019 |
+| REQ-0006-FR-0008 | REQ-0003-FR-0021 |
+| REQ-0006-FR-0009 | REQ-0003-FR-0022 |
+| REQ-0006-FR-0010 | REQ-0003-FR-0017 |
+| REQ-0006-FR-0011 | REQ-0003-FR-0018 |
+| REQ-0006-NFR-0001 | REQ-0003-FR-0007 |
+| REQ-0006-NFR-0002 | REQ-0003-FR-0014 |
+| REQ-0008-FR-0001 | REQ-0003-FR-0019 |
+| REQ-0008-FR-0002 | REQ-0003-FR-0023 |
+| REQ-0008-FR-0003 | REQ-0003-FR-0014 |
+| REQ-0008-FR-0004 | REQ-0003-FR-0023 |
+| REQ-0008-FR-0005 | REQ-0003-FR-0012 |
+| REQ-0008-FR-0006 | REQ-0003-FR-0013 |
+| REQ-0008-FR-0007 | REQ-0003-FR-0014 |
+| REQ-0008-FR-0008 | REQ-0003-FR-0015 |
+| REQ-0008-FR-0009 | REQ-0003-FR-0020 |
+| REQ-0008-FR-0010 | REQ-0003-FR-0024 |
+| REQ-0008-FR-0011 | REQ-0003-FR-0016 |
+| REQ-0008-FR-0012 | REQ-0003-FR-0024 |
+| REQ-0008-FR-0013 | REQ-0003-FR-0025 |
+| REQ-0008-FR-0014 | REQ-0003-FR-0026 |
+| REQ-0008-FR-0015 | REQ-0003-FR-0022 |
+| REQ-0008-FR-0016 | REQ-0003-NFR-0004 |
+| REQ-0008-FR-0017 | REQ-0003-FR-0027 |
+| REQ-0008-NFR-0001 | REQ-0003-FR-0019 |
+| REQ-0008-NFR-0002 | REQ-0003-FR-0007 |
+| REQ-0008-NFR-0003 | REQ-0003-FR-0012 / REQ-0003-FR-0023 |
+| REQ-0008-NFR-0004 | REQ-0003-FR-0023 |
+| REQ-0008-NFR-0005 | REQ-0003-FR-0020 / REQ-0003-FR-0015 |
+| REQ-0008-NFR-0006 | REQ-0003-FR-0024 |
+| REQ-0007-FR-0001 | REQ-0004-FR-0005 |
+| REQ-0007-FR-0002 | REQ-0004-FR-0006 |
+| REQ-0007-FR-0003 | REQ-0004-FR-0007 / REQ-0003-FR-0016 |
+| REQ-0007-FR-0004 | REQ-0003-FR-0017 |
+| REQ-0007-FR-0005 | REQ-0004-FR-0008 |
+| REQ-0007-FR-0006 | REQ-0004-FR-0010 |
+| REQ-0007-FR-0007 | REQ-0004-FR-0009 |
+| REQ-0007-FR-0008 | REQ-0003-FR-0028 |
+| REQ-0007-FR-0009 | REQ-0003-FR-0007 |
+| REQ-0007-FR-0010 | REQ-0004-FR-0011 / REQ-0003-FR-0018 / REQ-0003-FR-0019 |
+| REQ-0007-FR-0011 | REQ-0004-FR-0012 |
+| REQ-0007-FR-0012 | REQ-0004-FR-0013 |
+| REQ-0007-FR-0013 | REQ-0004-FR-0014 |
+| REQ-0007-NFR-0001 | REQ-0004-NFR-0003 |
+| REQ-0007-NFR-0002 | REQ-0003-FR-0014 |
 
 ## 적용과 확인
 

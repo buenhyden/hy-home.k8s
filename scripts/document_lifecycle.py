@@ -1555,7 +1555,8 @@ def cutover_expected_text(
     renamed path maps in full and by each trailing run of segments that differs
     (so a relative link such as `../0005-c/spec.md` follows), by each differing
     trailing run of its folder, and by a changed file name. No other text may
-    differ.
+    differ. A token right after `hy-home.docker ` names the other repository's
+    document and stays.
     """
 
     ids = {old: new for old, new in identities.items() if old != new}
@@ -1582,7 +1583,11 @@ def cutover_expected_text(
 
     parts = []
     if ids:
-        parts.append(rf"(?<![A-Za-z0-9])(?P<id>{alternation(ids)})(?![0-9])")
+        # An identifier of the other repository (`hy-home.docker AD-0026`) is not ours.
+        parts.append(
+            rf"(?<!hy-home\.docker )(?<!hy-home\.docker\n)"
+            rf"(?<![A-Za-z0-9])(?P<id>{alternation(ids)})(?![0-9])"
+        )
     if paths:
         parts.append(
             rf"(?<![A-Za-z0-9._-])(?P<path>{alternation(paths)})(?![A-Za-z0-9_-])"

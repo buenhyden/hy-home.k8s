@@ -1,14 +1,13 @@
 ---
 title: "Current Corpus Retention and Validation Ownership"
-version: "1.0.6"
+version: "1.0.7"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0031"
 retained_form: "adr-accepted-retained-form"
-supersedes: ["ADR-0016", "ADR-0017", "ADR-0020", "ADR-0021", "ADR-0022"]
 ---
 
 # ADR-0031: Current Corpus Retention and Validation Ownership
@@ -21,8 +20,7 @@ authority in the active corpus; moves validation routing out of human
 governance; removes execution-instance rosters and mutable branch identity
 from permanent contracts; and makes Git the default terminal-history owner.
 
-This decision is the successor to ADR-0016, ADR-0017, ADR-0020, ADR-0021, and
-ADR-0022 (removed from the tree). It also makes exactly two scoped
+This decision is the successor to five former decisions (removed from the tree). It also makes exactly two scoped
 amendments to ADR-0030: validator tests and fixtures remain under top-level
 `tests/` rather than `validation/tests/`, and module review follows
 responsibility and risk rather than a mandatory above-800-line exception.
@@ -253,7 +251,7 @@ byte identity is meaningful.
 ## Traceability
 
 This ADR supersedes the current lineage and routing control-plane decisions of
-ADR-0016, ADR-0017, ADR-0020, ADR-0021 and ADR-0022, which are summarized in
+five former decisions, which are summarized in
 the Archived Lineage table of
 [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage).
 The agent topology owner is `.agents/roles/registry.json`.
@@ -274,5 +272,5 @@ narrower validation-routing and execution-instance boundaries.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| ADR-0016, ADR-0017, ADR-0020, ADR-0021, and ADR-0022 | Supersedes their current instance-roster and validation-routing authority; scoped amendment, not lifecycle supersession, of the two identified ADR-0030 validation-layout clauses | N/A — no current Spec package |
+| Five former decisions on instance rosters and validation routing | Supersedes their current instance-roster and validation-routing authority; scoped amendment, not lifecycle supersession, of the two identified ADR-0030 validation-layout clauses | N/A — no current Spec package |
 | [ADR-0030](./0030-authority-first-sdlc-and-agent-governance-convergence.md) | Preserves ADR-0030 as accepted while applying the reciprocal two-clause scoped amendment | N/A — no current Spec package |

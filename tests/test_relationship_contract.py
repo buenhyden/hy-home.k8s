@@ -570,49 +570,49 @@ class OperationSupersessionTests(unittest.TestCase):
 class SupersessionCycleTests(unittest.TestCase):
     def test_a_linear_chain_and_a_diamond_pass(self) -> None:
         chain = _tree(
-            _view("one", "POL-0001", status="superseded", superseded_by=("POL-0002",)),
-            _view("two", "POL-0002", supersedes=("POL-0001",)),
+            _view("one", "POL-9001", status="superseded", superseded_by=("POL-9002",)),
+            _view("two", "POL-9002", supersedes=("POL-9001",)),
         )
         self.assertEqual(_cycles(chain), set())
         diamond = _tree(
-            _view("one", "POL-0001", status="superseded"),
-            _view("two", "POL-0002", supersedes=("POL-0001",)),
-            _view("three", "POL-0003", supersedes=("POL-0001",)),
+            _view("one", "POL-9001", status="superseded"),
+            _view("two", "POL-9002", supersedes=("POL-9001",)),
+            _view("three", "POL-9003", supersedes=("POL-9001",)),
         )
         self.assertEqual(_cycles(diamond), set())
 
     def test_a_self_reference_fails(self) -> None:
         for field in ("supersedes", "superseded_by"):
             with self.subTest(field=field):
-                tree = _tree(_view("one", "POL-0001", **{field: ("POL-0001",)}))
+                tree = _tree(_view("one", "POL-9001", **{field: ("POL-9001",)}))
                 self.assertEqual(_cycles(tree), {"one"})
 
     def test_a_two_and_a_three_document_loop_of_current_documents_fails(self) -> None:
         two = _tree(
-            _view("one", "POL-0001", supersedes=("POL-0002",)),
-            _view("two", "POL-0002", supersedes=("POL-0001",)),
+            _view("one", "POL-9001", supersedes=("POL-9002",)),
+            _view("two", "POL-9002", supersedes=("POL-9001",)),
         )
         self.assertEqual(_cycles(two), {"one", "two"})
         three = _tree(
-            _view("one", "POL-0001", supersedes=("POL-0002",)),
-            _view("two", "POL-0002", supersedes=("POL-0003",)),
-            _view("three", "POL-0003", supersedes=("POL-0001",)),
-            _view("four", "POL-0004", supersedes=("POL-0001",)),
+            _view("one", "POL-9001", supersedes=("POL-9002",)),
+            _view("two", "POL-9002", supersedes=("POL-9003",)),
+            _view("three", "POL-9003", supersedes=("POL-9001",)),
+            _view("four", "POL-9004", supersedes=("POL-9001",)),
         )
         self.assertEqual(_cycles(three), {"one", "two", "three"})
 
     def test_a_loop_that_uses_only_superseded_by_fails(self) -> None:
         tree = _tree(
-            _view("one", "POL-0001", superseded_by=("POL-0002",)),
-            _view("two", "POL-0002", superseded_by=("POL-0001",)),
+            _view("one", "POL-9001", superseded_by=("POL-9002",)),
+            _view("two", "POL-9002", superseded_by=("POL-9001",)),
         )
         self.assertEqual(_cycles(tree), {"one", "two"})
 
     def test_a_reciprocal_pair_is_not_a_loop(self) -> None:
         tree = _tree(
-            _view("one", "POL-0001", status="superseded", superseded_by=("POL-0002",)),
-            _view("two", "POL-0002", supersedes=("POL-0001",)),
-            _view("three", "POL-0003", supersedes=("POL-0002",)),
+            _view("one", "POL-9001", status="superseded", superseded_by=("POL-9002",)),
+            _view("two", "POL-9002", supersedes=("POL-9001",)),
+            _view("three", "POL-9003", supersedes=("POL-9002",)),
         )
         self.assertEqual(_cycles(tree), set())
 
@@ -620,9 +620,9 @@ class SupersessionCycleTests(unittest.TestCase):
         tree = _tree(
             _view(
                 "one",
-                "POL-0001",
-                supersedes=("POL-0009",),
-                superseded_by=("POL-0009",),
+                "POL-9001",
+                supersedes=("POL-9009",),
+                superseded_by=("POL-9009",),
             )
         )
         self.assertEqual(_cycles(tree), {"one"})
@@ -631,13 +631,13 @@ class SupersessionCycleTests(unittest.TestCase):
         self,
     ) -> None:
         loop = [
-            _view("one", "POL-0001", supersedes=("POL-0002",)),
-            _view("two", "POL-0002", supersedes=("POL-0001",)),
+            _view("one", "POL-9001", supersedes=("POL-9002",)),
+            _view("two", "POL-9002", supersedes=("POL-9001",)),
         ]
-        other_path, other = _view("other", "POL-0005", status="active")
+        other_path, other = _view("other", "POL-9005", status="active")
         base = {path: view.document for path, view in loop}
         base[other_path] = LifecycleDocument(
-            other_path, "governance/rule", "draft", None, "POL-0005"
+            other_path, "governance/rule", "draft", None, "POL-9005"
         )
         tree = _tree(*loop, (other_path, other))
         context = LifecycleEvidenceContext(
@@ -672,13 +672,13 @@ class SupersessionCycleTests(unittest.TestCase):
         # the accepted predecessor is never edited and the successor alone names it.
         adr = {"status": "accepted", "profile": "sdlc/architecture-decision"}
         tree = _tree(
-            _view("one", "ADR-0001", **adr),
-            _view("two", "ADR-0002", supersedes=("ADR-0001",), **adr),
+            _view("one", "ADR-9001", **adr),
+            _view("two", "ADR-9002", supersedes=("ADR-9001",), **adr),
         )
         self.assertEqual(_cycles(tree), set())
         looped = _tree(
-            _view("one", "ADR-0001", supersedes=("ADR-0002",), **adr),
-            _view("two", "ADR-0002", supersedes=("ADR-0001",), **adr),
+            _view("one", "ADR-9001", supersedes=("ADR-9002",), **adr),
+            _view("two", "ADR-9002", supersedes=("ADR-9001",), **adr),
         )
         self.assertEqual(_cycles(looped), {"one", "two"})
 

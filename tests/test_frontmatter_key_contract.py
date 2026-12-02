@@ -227,14 +227,14 @@ class KeyProfileCheckTests(unittest.TestCase):
         )
 
     def test_supersedes_accepted(self) -> None:
-        self.accepted(GOV_PATH, {**GOV, "supersedes": '["POL-0001", "POL-0002"]'})
+        self.accepted(GOV_PATH, {**GOV, "supersedes": '["POL-9001", "POL-9002"]'})
 
     def test_supersedes_refused(self) -> None:
         self.refused(GOV_PATH, {**GOV, "supersedes": '"nope"'}, "FM-SCHEMA")
 
     def test_superseded_by_accepted(self) -> None:
         self.accepted(
-            GOV_PATH, {**GOV, "status": '"superseded"', "superseded_by": '"POL-0002"'}
+            GOV_PATH, {**GOV, "status": '"superseded"', "superseded_by": '"POL-9002"'}
         )
 
     def test_superseded_by_refused(self) -> None:

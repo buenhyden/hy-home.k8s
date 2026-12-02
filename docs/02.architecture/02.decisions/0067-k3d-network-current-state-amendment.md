@@ -1,10 +1,10 @@
 ---
 title: "K3d Network Current-State Amendment"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-01"
+updated: "2026-12-02"
 artifact_id: "ADR-0067"
 ---
 
@@ -47,8 +47,8 @@ held `172.18.0.0/16`. The NetworkPolicies allowed the API only on
 `172.18.0.0/24`, so Argo CD lost API access (inc-2026-0001). SPEC-0248 pinned
 the network to `10.250.0.0/24` and moved the MetalLB pool to
 `10.250.0.240`–`10.250.0.250` and Traefik's LoadBalancer address to
-`10.250.0.240`. hy-home.docker reserves that range in its AD-0026 and
-GDE-0077. The accepted decisions still say:
+`10.250.0.240`. hy-home.docker reserves that range in its hy-home.docker AD-0026 and
+hy-home.docker GDE-0077. The accepted decisions still say:
 
 - **ADR-0042:** the ingress LoadBalancer `172.18.0.240` does not change
   (Decision), and its 2026-11-05 clarification names `172.18.0.240` for
@@ -174,5 +174,5 @@ cluster state is claimed.
 
 ### 외부 근거
 
-No external source is adopted. hy-home.docker AD-0026 and GDE-0077 are
+No external source is adopted. hy-home.docker AD-0026 and hy-home.docker GDE-0077 are
 cross-repository references for the reservation.

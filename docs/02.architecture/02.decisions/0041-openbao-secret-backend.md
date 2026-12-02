@@ -1,14 +1,13 @@
 ---
 title: "OpenBao as the Runtime Secret Backend"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
+updated: "2026-12-02"
 layer: "architecture"
 artifact_id: "ADR-0041"
 retained_form: "adr-accepted-retained-form"
-supersedes: "ADR-0003"
 ---
 
 # ADR-0041: OpenBao as the Runtime Secret Backend
@@ -17,9 +16,9 @@ supersedes: "ADR-0003"
 
 This ADR moves the external backend for runtime secrets from HashiCorp Vault
 to OpenBao. The pattern of delivering secrets through the External Secrets
-Operator (ESO) and Kubernetes Auth carries over unchanged from ADR-0003; only
+Operator (ESO) and Kubernetes Auth carries over unchanged from a former decision; only
 the backend product and its access address change. This decision supersedes
-ADR-0003.
+that former decision.
 
 ## Context
 
@@ -113,4 +112,4 @@ ClusterSecretStore work unchanged.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| ADR-0003 | Supersedes ADR-0003; the ESO and Kubernetes Auth pattern carries over | N/A — no active Spec package |
+| A former decision on secret backends | Supersedes that decision; the ESO and Kubernetes Auth pattern carries over | N/A — no active Spec package |

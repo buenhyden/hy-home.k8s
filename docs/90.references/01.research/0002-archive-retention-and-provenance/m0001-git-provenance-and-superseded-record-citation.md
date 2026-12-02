@@ -1,10 +1,10 @@
 ---
 title: "Reference: Git Provenance and Superseded Record Citation"
-version: "1.0.0"
+version: "1.0.1"
 type: "reference/research"
 status: "draft"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 artifact_id: "RES-0002-m0001"
 ---
 
@@ -36,7 +36,7 @@ This dated reference records what primary sources say about naming and keeping
 Git objects, keeping superseded decisions and incident records, signalling moved
 or removed public URLs, removing sensitive data, validating conditional schema
 fields, and parsing Markdown links. It was written to bound the Stage 98 choices in
-ADR-0039. ADR-0039 and its successor ADR-0040 left the tree (Git history
+a former decision. That decision and its successor left the tree (Git history
 recovers them); on 2026-11-05 the current Stage 98 decision is
 [ADR-0053](../../../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md).
 
@@ -120,7 +120,7 @@ repository's local choices.
 
 - [Research pack](README.md)
 - [ADR-0053](../../../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)
-- Spec 0082, ADR-0039 and ADR-0040 left the tree; Git history recovers them (see the pack README)
+- Spec 0082 and two former ADRs left the tree; Git history recovers them (see the pack README)
 
 ##### Versions and Dates
 
@@ -135,7 +135,7 @@ truth stays with the governance and registry owners named above.
 
 **2026-09-28 Retention and Provenance Addendum**
 
-The earlier 2026-09-15 findings and source results above remain their dated evidence. The sources below were read directly on 2026-09-28 to assess the proposed Archive standard; they do not grant repository approval. The current local decision was ADR-0040 when this addendum was written; ADR-0040 has since left the tree and ADR-0053 (2026-11-05) supersedes it. The "frozen exact-byte bodies", "Archive index" and "successor decision" mentioned below describe that earlier local model, which ADR-0053 removed.
+The earlier 2026-09-15 findings and source results above remain their dated evidence. The sources below were read directly on 2026-09-28 to assess the proposed Archive standard; they do not grant repository approval. The current local decision was a former ADR when this addendum was written; it has since left the tree and ADR-0053 (2026-11-05) supersedes it. The "frozen exact-byte bodies", "Archive index" and "successor decision" mentioned below describe that earlier local model, which ADR-0053 removed.
 
 - Digital Preservation Coalition describes iterative retention review, documented responsibility, timing, circumstances and approval for de-accession, and retaining a catalogue entry and process record after disposal. Acquisition and appraisal considers context, value, long-term cost and access. Neither guide prescribes a Git layout, a fixed retention period, local status enum or exact-byte rule. Age alone is not an appraisal result.
 - AWS describes an ADR's context, decision and consequences, and a later ADR superseding an accepted decision. Its advice to mark an old ADR superseded must be reconciled with this repository's frozen exact-byte bodies; current judgment in the Archive index and successor decision is a local choice, not an AWS-prescribed form.
