@@ -28,8 +28,9 @@ HOST_BUDGET = {"cpu": 4, "memory_mib": 8192, "disk_mib": 8192, "instances": 2}
 # each run (SPEC-0229 EVD-075); the operator chose 3 of the 4-CPU host budget,
 # leaving 1 for the controller worker.
 RUN_BUDGET = {"cpu": 3, "memory_mib": 4096, "disk_mib": 4096, "instances": 1}
-# The cluster limit of 1200 s was set for the retired VM route (SPEC-0229);
-# the host route requests 600 s, and native runs keep 600 s.
+# The cluster ceiling of 1200 s is headroom above the 600 s the current host
+# route requests (scripts/test_cluster.py); native runs keep 600 s. Product
+# `cluster` and agent `native` runs share one host budget by design.
 SECONDS_LIMIT = {"cluster": 1200, "native": 600}
 BUDGET_KEYS = frozenset({*HOST_BUDGET, "seconds"})
 ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")

@@ -45,12 +45,16 @@ PLATFORM_FALLBACKS = frozenset(
     (
         "none",
         "external-crd-schema-unavailable",
+        "no-pinned-schema",
+        "operator-chart-render",
         "operator-live-check",
         "pre-commit-check-yaml",
         "separate-required-gate",
         "not-applicable",
     )
 )
+PLATFORM_BLOCKING_RESULTS = frozenset(("FAIL", "UNSUPPORTED"))
+PLATFORM_APPLICATION_TARGET = re.compile(r"Application/[a-z0-9][a-z0-9.-]{0,252}")
 GITLEAKS_EXECUTABLE_ENV = "HY_HOME_K8S_GITLEAKS_EXECUTABLE"
 CONFTEST_EXECUTABLE_ENV = "HY_HOME_K8S_CONFTEST_EXECUTABLE"
 VALIDATOR_TIMEOUT_SECONDS = 1_200.0
@@ -257,9 +261,14 @@ def parse_platform_report(
             or base not in allowed_roots
             or (
                 separator
-                and not re.fullmatch(
-                    r"(?:[a-z0-9][a-z0-9.-]*/)?v[0-9][A-Za-z0-9]*:[A-Z][A-Za-z0-9]*",
-                    gvk,
+                and not (
+                    re.fullmatch(
+                        r"(?:[a-z0-9][a-z0-9.-]*/)?v[0-9][A-Za-z0-9]*:[A-Z][A-Za-z0-9]*",
+                        gvk,
+                    )
+                    if row["depth"] == "schema-policy"
+                    else row["depth"] == "render"
+                    and PLATFORM_APPLICATION_TARGET.fullmatch(gvk)
                 )
             )
             or row["depth"] not in PLATFORM_DEPTHS
@@ -267,8 +276,47 @@ def parse_platform_report(
             or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}", row["toolVersion"])
             or row["fallback"] not in PLATFORM_FALLBACKS
             or (row["fallback"] == "pre-commit-check-yaml" and row["depth"] != "syntax")
-            or row["result"] not in {"PASS", "FAIL", "DEFER", "NOT_APPLICABLE"}
-            or (separator and row["depth"] != "schema-policy")
+            or row["result"]
+            not in {
+                "PASS",
+                "FAIL",
+                "DEFER",
+                "NOT_APPLICABLE",
+                "SKIPPED",
+                "UNSUPPORTED",
+            }
+            or (separator and row["depth"] not in {"schema-policy", "render"})
+            or (
+                separator
+                and row["depth"] == "render"
+                and (
+                    row["result"] != "DEFER"
+                    or row["tool"] != "none"
+                    or row["toolVersion"] != "none"
+                    or row["fallback"] != "operator-chart-render"
+                )
+            )
+            or (
+                row["fallback"] == "operator-chart-render"
+                and not (separator and row["depth"] == "render")
+            )
+            or (
+                row["result"] in {"SKIPPED", "UNSUPPORTED"}
+                and (
+                    row["depth"] != "schema-policy"
+                    or row["tool"] != "none"
+                    or row["toolVersion"] != "none"
+                    or row["fallback"]
+                    != (
+                        "external-crd-schema-unavailable"
+                        if row["result"] == "SKIPPED"
+                        else "no-pinned-schema"
+                    )
+                )
+            )
+            or (
+                row["fallback"] == "no-pinned-schema" and row["result"] != "UNSUPPORTED"
+            )
             or (not separator and row["depth"] == "schema-policy")
             or (
                 not separator
@@ -309,7 +357,8 @@ def parse_platform_report(
             raise ValueError("platform report row violates the closed contract")
         seen.add((target, row["depth"]))
         if separator:
-            schema_roots.add(base)
+            if row["depth"] == "schema-policy":
+                schema_roots.add(base)
         else:
             base_results.setdefault(base, {})[row["depth"]] = row["result"]
         rows.append(row)
@@ -2095,7 +2144,9 @@ def run_selected(
             and completed.returncode == 0
             and completed.cleanup_complete
             and not report_error
-            and not any(row["result"] == "FAIL" for row in platform_rows)
+            and not any(
+                row["result"] in PLATFORM_BLOCKING_RESULTS for row in platform_rows
+            )
             and (
                 not structured
                 or any(row["result"] == "PASS" for row in platform_rows)
@@ -2142,7 +2193,9 @@ def run_selected(
         if structured:
             if report_error:
                 limitation += ";structured_report=invalid"
-            elif any(row["result"] == "FAIL" for row in platform_rows):
+            elif any(
+                row["result"] in PLATFORM_BLOCKING_RESULTS for row in platform_rows
+            ):
                 limitation += ";structured_report=failed-depth"
             elif not any(row["result"] == "PASS" for row in platform_rows):
                 limitation += ";structured_report=no-static-pass"

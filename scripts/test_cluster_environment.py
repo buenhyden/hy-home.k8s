@@ -712,7 +712,7 @@ def apply_selected_guest(
     ]
     ready_kinds = {"Pod", "Deployment", "StatefulSet", "DaemonSet", "Job"}
     if any(item.get("kind") not in ready_kinds for item in products):
-        raise ValueError("VM_READY: selected workload readiness is unsupported")
+        raise ValueError("HOST_READY: selected workload readiness is unsupported")
     created: set[str] = set()
     infrastructure = [
         item
@@ -721,14 +721,27 @@ def apply_selected_guest(
         if item.get("kind") not in WORKLOAD_KINDS
     ]
 
+    stages = {"dry_run": 0, "applied": 0}
+
     def apply(item: dict[str, Any]) -> None:
+        # Server dry-run (admission) and apply are separate results; a
+        # rejection stops here, before the apply, under its own code.
         content = json.dumps(item)
-        run(
-            ["kubectl", "apply", "--dry-run=server", "-f", "-"],
-            env=env,
-            input_text=content,
-        )
-        run(["kubectl", "apply", "-f", "-"], env=env, input_text=content)
+        metadata = item.get("metadata", {})
+        label = f"{item.get('kind')}/{metadata.get('name')}"
+        for stage, code, command in (
+            (
+                "dry_run",
+                "CLUSTER_ADMISSION",
+                ["kubectl", "apply", "--dry-run=server", "-f", "-"],
+            ),
+            ("applied", "CLUSTER_APPLY", ["kubectl", "apply", "-f", "-"]),
+        ):
+            try:
+                run(command, env=env, input_text=content)
+            except Exception as exc:  # noqa: BLE001 - re-raised under its stage code
+                raise ValueError(f"{code}: {label}: {str(exc)[:200]}") from exc
+            stages[stage] += 1
 
     for item in (entry for entry in infrastructure if entry.get("kind") == "Namespace"):
         apply(item)
@@ -763,7 +776,7 @@ def apply_selected_guest(
         kind, metadata = item["kind"], item.get("metadata", {})
         name, target_ns = metadata.get("name"), metadata.get("namespace")
         if not isinstance(name, str) or not isinstance(target_ns, str):
-            raise ValueError("VM_READY: selected workload identity is unavailable")
+            raise ValueError("HOST_READY: selected workload identity is unavailable")
         apply(item)
         target = f"{kind.lower()}/{name}"
         if kind in {"Pod", "Job"}:
@@ -794,7 +807,7 @@ def apply_selected_guest(
                 env=env,
             )
         ready.append(target)
-    return {"network_probe": probe, "workload_ready": ready}
+    return {**stages, "network_probe": probe, "workload_ready": ready}
 
 
 def probe_policy(cidr: str) -> dict[str, Any]:
