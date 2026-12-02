@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -244,6 +244,18 @@ team document, not a special automatic entry filename.
   under the Git common directory, which the `workspace-write` sandbox leaves
   read-only, so `record` succeeds only when the session adds that directory
   (`--add-dir .git/request-briefs`); otherwise it stops with `BRIEF-STORE`.
+  Observed on codex-cli 0.172.0 (2026-12-02, operator-run, 11:36:58Z): after brief
+  `7a529a66` was recorded, the guard's `PreToolUse` context fired on a nested
+  `apply_patch` and admitted it. The operator had asked Codex to add one blank
+  line at the end of `README.md`, and reverted the change afterwards. That is
+  one admit path for one call, not a refusal path or coverage of other tools.
+- Observed on codex-cli 0.172.0 (2026-12-02, operator-run, 11:30-11:35Z):
+  `$k8s-validate` was discovered and ran. Its `selected-nonstyle` lane FAILED
+  because the skill told Codex to run `python3 scripts/qa.py`, and the system
+  `python3` lacks `pre_commit`; the skill now names the validation environment
+  interpreter that
+  [guide 0011](../docs/00.workspace/05.environment/0011-local-validation-environment.md)
+  prepares. The corrected skill has not been re-run in Codex.
 - Use the shared workspace memory store from
   [context and memory](../.agents/governance/context-and-memory.md) instead of
   native memory, and re-observe repository/task state on resume. Shared context and safety rules live in policies, not this note.

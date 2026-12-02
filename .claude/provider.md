@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -59,6 +59,11 @@ invocation. The common procedure retains the selected role and user scope.
   authorized delegation through the available runtime mechanism.
 - Read shared skills through `.claude/skills`, a view of the neutral owner.
   File presence alone does not prove native discovery or use.
+  Observed on Claude Code (2026-12-02, operator-run, 11:31-11:32Z):
+  `/k8s-validate` was discovered natively through the `.claude/skills` link and
+  ran: YAML 104 OK, assurance render 14 PASS and 9 DEFER, schema 20 PASS and
+  17 SKIPPED, kube-linter v0.8.3 PASS, structure, external-service and secrets
+  PASS. The client version was not recorded for that run.
 - Tracked permissions are the allow, ask and deny rules in
   `.claude/settings.json`.
   Deny is checked first and no allow can

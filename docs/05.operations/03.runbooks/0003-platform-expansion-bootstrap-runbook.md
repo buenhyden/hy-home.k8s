@@ -1,6 +1,6 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -154,6 +154,12 @@ Steps의 Checklist에서 CA 입력과 외부 의존성을 확인한다. CA 개�
 
 Ready가 아니면 중단하고 Escalation의 Next Owner를 따른다. 0.16.2에서 올린 경우의 되돌림(0.16.2 pin 복원)은 가능하다.
 
+관측 상태(2026-12-02, 운영자 실행 live, `k3d-hyhome`, 약 12:40-13:30Z):
+
+- 반영 전 3(저장소 밖 `v1beta1` client): 관측됨, 제한 있음. `kubectl get --raw /metrics`에서 `apiserver_request_total`을 `group="external-secrets.io"`, `version="v1beta1"`로 걸렀을 때 출력이 없었다. 계수기는 약 하루 전 API 서버 시작 이후만 담고, 제공하지 않는 version은 다른 label로 기록될 수 있어 소비자 부재의 증명은 아니다.
+- 반영 전 4(백업): 해당 없음. ESO 0.17.0이 이미 반영돼 있었다.
+- 반영 후 1(conversion): 관측됨. `externalsecrets`, `secretstores`, `clustersecretstores`, `clusterexternalsecrets`의 `external-secrets.io` CRD 네 개 모두 `spec.conversion.strategy`가 `None`이었다.
+
 ###### Istio 1.31.4 재구축 점검
 
 모든 항목은 클러스터 재생성 뒤 운영자가 실행하는 관측이며, 실행하기 전에는 미관측이다.
@@ -162,6 +168,15 @@ Ready가 아니면 중단하고 Escalation의 Next Owner를 따른다. 0.16.2에
 2. STRICT mTLS가 선언대로 적용되는지 확인한다(주입된 workload 간 plaintext 요청이 거부되는지 포함).
 3. `adminer` canary: 1.31의 native sidecar 주입으로 pod 모양이 바뀌어도 Rollout이 정상 진행되는지 확인한다.
 4. Kiali가 Prometheus·Grafana에 연결되는지, telemetry 지표가 수집되는지, tracing provider(Tempo, Alloy OTLP)로 trace가 도달하는지 확인한다. 연결 복구는 [RUN-0007](./0007-kiali-observability-connectivity-runbook.md)을 따른다.
+
+관측 상태(2026-12-02, 운영자 실행 live, 재생성하지 않은 기존 `k3d-hyhome`, 약 12:40-13:30Z):
+
+- 1(CNI redirection): 관측됨. 주입된 `apps/adminer`와 `traefik/traefik` pod의 init container는 `istio-validation,istio-proxy`이고 `istio-init`은 없으며, `istio-cni-node` pod는 네 개였다.
+- 2(STRICT mTLS plaintext 거부): 관측됨. 주입되지 않은 임시 namespace `mtls-probe`의 pod(curlimages/curl:8.11.1)에서 `curl http://adminer.apps.svc.cluster.local:8080`이 `000`, `Connection reset by peer`, exit 56으로 거부됐고 namespace는 이후 삭제했다. 주입된 workload 사이의 plaintext는 시험하지 않았다. 첫 `kubectl wait`는 image pull이 22.8초 걸려 시간 초과했다.
+- 3(adminer canary): 정상 상태만 관측됨; Rollout 진행은 실행하지 않았다. `kubectl -n apps get rollouts.argoproj.io`에서 adminer가 Healthy, ready 1, want 1이었다.
+- 4(Kiali): 관측됨. Kiali 그래프(운영자, 웹 UI)가 `apps`의 adminer 트래픽을 보여 줬고, Kiali 로그에 24시간 동안 prometheus·grafana·tracing 오류가 없었다.
+- 4(tracing end to end): 관측됨. istiod mesh config의 `defaultProviders.tracing`은 `[otel-tracing]`이고 `alloy-external.platform.svc.cluster.local:4317`을 가리킨다. adminer sidecar `config_dump`에 opentelemetry가 71회 나오고, sidecar `/clusters`의 `outbound|4317||alloy-external...::192.168.0.13:4317`은 cx_connect_fail 0, rq_total 4, rq_success 4, rq_error 0, healthy였다. Tempo(서버 B) 검색이 `traefik.traefik`(`adminer:8080/*`)을 root로 하고 `adminer.apps` span을 가진 trace `9b0bb30bf745e97dbd1c71da25faf07c`를 반환했으며, `resource.service.name` 값에 adminer.apps와 traefik.traefik이 있었다.
+- 저장소 밖 잔여: 서버 B 쪽에서 발견된 사항은 `hy-home.docker`로 저장소 밖에서 넘겼고, 이 런북은 그 결과를 소유하거나 주장하지 않는다.
 
 ##### Stop Conditions
 
@@ -189,7 +204,9 @@ curl --fail --silent --show-error --cacert secrets/certs/rootCA.pem \
 ##### Unverified Conditions
 
 - **Observed 2026-12-02 (read-only, `k3d-hyhome`)**: ESO storedVersions(핵심 CRD `v1`만), v0.17.0 controller, ExternalSecret 7개와 `vault-backend` Ready; Istio CRD 15개, `istiod`·`istio-cni` 1.31.4, Kiali 2.10.0, ESO·Istio Application Synced/Healthy, `apps`의 STRICT PeerAuthentication과 adminer의 `istio-proxy` sidecar.
-- **Unobserved until run**: 클러스터 밖의 `v1beta1` client, 반영 전 백업, CRD conversion 설정, plaintext 거부로 확인하는 mTLS, `istiod`의 CNI redirection, adminer canary Rollout 진행, Kiali·telemetry·tracing 연결은 운영자가 실행해 기록하기 전까지 관측되지 않은 상태다.
+- **Observed 2026-12-02 (operator-run live, `k3d-hyhome`, 약 12:40-13:30Z)**: ESO CRD conversion `None`(네 CRD), 저장소 밖 `v1beta1` client는 API 서버 계수기 출력 없음(계수기가 약 하루분이고 미제공 version의 label이 다를 수 있어 제한적), adminer canary Rollout Healthy(ready 1, want 1), `istiod` CNI redirection(`istio-init` 없음, `istio-cni-node` 4개), unmeshed pod의 plaintext 거부(`Connection reset by peer`, exit 56), Kiali 그래프와 24시간 무오류 로그, tracing end to end(Alloy OTLP `rq_success 4`, Tempo trace `9b0bb30bf745e97dbd1c71da25faf07c`). 세부는 Steps의 각 관측 상태 목록에 있다.
+- **Not applicable**: 반영 전 백업은 ESO 0.17.0이 이미 반영돼 있어 실행하지 않았다.
+- **Unobserved until run**: 클러스터 밖의 `v1beta1` client가 없다는 증명은 관측되지 않은 상태다(계수기 제한). 서버 B의 Tempo·Alloy 쪽 사항은 `hy-home.docker`로 넘겼으며 이 저장소에서 관측하지 않았다.
 - **Evidence to Capture**: static contract output, relevant Kubernetes events, cert-manager logs, Kiali Prometheus connection logs.
 
 ##### Lifecycle Traceability
