@@ -1,10 +1,10 @@
 ---
 title: "Delegated Development"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/skill"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-03"
 ---
 
 # Delegated Development
@@ -152,6 +152,12 @@ actual provider mechanism separately before claiming native delegation.
 ##### Limits
 
 The static checks do not confirm native delegation, because the actual provider mechanism must be confirmed separately. Tracked files do not prove that a runtime discovers, loads or enforces them, provider-native runtime evidence remains distinct from repository-static projection parity, and a higher capability tier does not grant broader permission.
+
+A command worker is not contained against itself: a process that calls
+`setsid` leaves the process group that cancellation kills and can write
+outside its clone, and disk use is checked only at collection, with no hard
+cap. Establish an OS boundary before an untrusted command worker is
+dispatched or a hard disk cap is required.
 
 ## 적용과 확인
 

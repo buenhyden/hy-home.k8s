@@ -1,10 +1,10 @@
 ---
 title: "독립 검토 읽기 전용 환경 가이드"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/guide"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-03"
 artifact_id: "GDE-0012"
 ---
 
@@ -192,6 +192,9 @@ workspace-write/null-profile은 아직 읽기 전용 증거가 아니다.
 해당 Task에
 남기고 사용 가능한 별도 CLI route의 결과와 섞지 않는다. 추가 계정·비용·
 권한 변경이 현재 요청을 벗어날 때만 운영자에게 해당 차이를 제시한다.
+원 Desktop→SSH 검토 경로는 실패한 경로로 남아 현재 고위험 검토에서
+제외한다. 다시 선택하려면 Desktop host 권한 필드나 client 수리가 제공된
+뒤 그 경로 자체의 실제 쓰기 거절 probe를 다시 실행한다.
 
 ##### Lifecycle Traceability
 
