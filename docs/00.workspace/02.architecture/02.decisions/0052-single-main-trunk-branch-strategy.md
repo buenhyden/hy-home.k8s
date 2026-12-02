@@ -25,7 +25,7 @@ existing rules said how to use `main`, not why `main` alone is enough.
 On 2026-10-27 the only long-lived branch on GitHub is `main`; the others
 are open feature branches. Each Spec package is
 developed on an owned feature branch, often in a linked worktree, and merged
-when `ci-summary`, `style-pr` and `independent-review` pass
+when the required `ci-summary` and `style-pr` checks pass
 ([main protection record](../../../../.github/rulesets/main-protection.md) and
 [Git policy](../../03.process/git.md)). One operator works with
 agents as additional concurrent writers.

@@ -109,6 +109,7 @@ No blocker is open. These decisions were taken:
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | automated | Working tree | Pinned validation venv; markdownlint-cli2 per file | `validate-github-actions-security.py`; `validate-ci-python-contract.py`; `validate-affected-surfaces.py`; `validate-markdown-profiles.py --mode strict`; `validate-links-and-owners.py`; `validate-document-contract-registry.py --mode strict` | 0 | PASS | Current workflows pass the actor guard; the four prefix lists agree; 864 paths covered once; no profile, link, registry or lint error | true | none |
 | EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | The uncommitted change | Native read-only Claude Code reviewer `af3dfe2a9230a176c`, 00:24:28Z to 00:31:04Z on 2026-12-02; child `a747a175fc3af5f75` ran 00:20:42Z to 00:22:20Z | Live read-back of every claim, bypass and over-match probes of the guard, drift probes of the prefix check | 0 | PASS | No blocking finding and no weakened gate; four warnings (token wording, evidence scope, guard bypass forms, Git policy route) applied before the commit; residual: raw event payload reads stay undetected | true | none |
 | EVD-006 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #415, head `e1354b84` | GitHub Actions CI run 46782326922; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label, greeting and GitGuardian passed | true | none |
+| EVD-007 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | The owner's installed GitHub Apps list on 2026-12-02 | GitHub account settings, read by the owner | The owner looked for Renovate in Settings, Integrations, Applications | 0 | PASS | Renovate is not listed, so the app is not installed; the Bot Actors table records it | false | none |
 
 ##### Resolution Links
 
@@ -126,10 +127,8 @@ No row resolves another.
 
 ##### Remaining Conditions
 
-These remain:
-
-- Whether the Renovate app is still installed is an owner setting; the
-  owner can uninstall it if it is.
+No condition remains: the owner confirmed on 2026-12-02 that the Renovate
+app is not installed (EVD-007).
 
 #### Handoff
 

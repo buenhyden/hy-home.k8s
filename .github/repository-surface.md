@@ -64,7 +64,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
   2026-10-15 원격 read-back은 두 job 모두 GitHub Actions App `15368`의
   required check이고 strict가 `true`임을 확인했다. 한때 세 번째 required
   check였던 review App `5341483`의 `independent-review`는 2026-11-03 operator
-  요청으로 원격 설정에서 제거되었고, 두 check가 모두 통과해야 merge한다. 그 관측은 이후 변경의
+  요청으로 원격 설정에서 제거되었고 그 App은 2026-12-02 owner가 삭제했다. 두 check가 모두 통과해야 merge한다. 그 관측은 이후 변경의
   실행 결과나 독립적인 workflow-control 보증이 아니다.
 - `.github/requirements/ci-validation.txt`와
   `.pre-commit-config.yaml`은 로컬 Python 의존성·hook revision 계약을
@@ -135,7 +135,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 | --- | --- | --- | --- | --- | --- |
 | `dependabot[bot]` | Active | Version updates for the `github-actions` ecosystem, weekly and grouped with a 7-day cooldown (`dependabot.yml`); security updates for the hashed CI lock and the SHA-pinned Actions (repository setting enabled; earlier lock fixes arrived this way) | Opens pull requests from `dependabot/` branches; workflows receive the read-only default token plus the labeler and greeting jobs' own `pull-requests` or `issues` write, and no secrets (none are defined) | Propose a pinned SHA or lock update | `ci-summary` and `style-pr` like any pull request; the owner merges with a merge commit; auto-merge is off |
 | `github-actions[bot]` | Active | `greetings.yml` and `labeler.yml` only | Pull request and issue events; read-only default token plus the job's own `pull-requests` or `issues` write; workflows cannot approve reviews | Post a greeting, apply path labels | Opens no pull request, because workflows cannot create or approve pull requests; its comments and labels are not QA or review evidence |
-| Renovate | Inactive | Not applicable: its configuration was removed and Dependabot owns the GitHub Actions ecosystem | No branch prefix is admitted, so `ci-summary` fails a `renovate/` pull request | Nothing | Whether the Renovate app is still installed is an owner setting not readable here |
+| Renovate | Inactive | Not applicable: its configuration was removed and Dependabot owns the GitHub Actions ecosystem | No branch prefix is admitted, so `ci-summary` fails a `renovate/` pull request | Nothing | The Renovate app is not installed; the owner checked the installed GitHub Apps on 2026-12-02 |
 
 ###### Security Boundary
 

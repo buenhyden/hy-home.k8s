@@ -98,7 +98,7 @@ The target requires two separate checks.
 `.github/repository-surface.md` explains their roles. A third check,
 `independent-review` from review App `5341483`, was removed from the remote
 setting on 2026-11-03 at the operator's request and is no longer a current
-check.
+check; the owner deleted that review App on 2026-12-02.
 
 - `ci-summary` (App `15368`)
 - `style-pr` (App `15368`)
