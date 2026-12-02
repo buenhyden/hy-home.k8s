@@ -1,8 +1,8 @@
 ---
 title: "Shared Vocabulary and Workspace Ownership"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "ADR-0065"
@@ -66,8 +66,8 @@ by scope and update their consumers together.
 
 ##### Chosen Option
 
-This proposed decision records boundaries implemented under the separate current
-user authorization:
+This decision records boundaries implemented under the separate current user
+authorization:
 
 1. `.agents/knowledge/glossary.md` owns shared Repository Vocabulary meanings,
    stable TERM IDs, scope and consumer/policy-owner links. It grants no permission
@@ -99,8 +99,8 @@ user authorization:
 
 The user's 2026-11-20 P03 request separately authorizes implementation and consumer
 repair, recorded in the authorization of the Task that owns the repair, which the work residue ledger names.
-That request overrides the old location clause; this proposed ADR is not execution
-authority. It remains `proposed` until the user accepts the decision itself.
+That request overrides the old location clause; this ADR is not execution
+authority. The user accepted the decision itself on 2026-12-02.
 Implementation, static checks, PR merge and acceptance are separate outcomes.
 Focused knowledge, profile, relationship, link and lifecycle checks confirm only
 the changed repository contract.
