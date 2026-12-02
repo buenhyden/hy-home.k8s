@@ -28,7 +28,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Iterator, Sequence
+from typing import Any, Callable, Iterator, Sequence
 from zoneinfo import ZoneInfo
 
 import session_capture as capture
@@ -45,6 +45,7 @@ FAILURE_THRESHOLD = 3
 COMPACTION_THRESHOLD = 2
 SOURCE_REF_LIMIT = 20
 UNIT_PREFIX = "hy-home-k8s-session-analysis"
+SYSTEMCTL_TIMEOUT = 5
 # D10: an unpromoted candidate expires 90 days after it was created or 30
 # days after its decision, whichever is first.
 CANDIDATE_DAYS = 90
@@ -708,16 +709,68 @@ class Analysis:
             )
         return result
 
-    def status(self) -> dict[str, Any]:
+    def status(
+        self,
+        *,
+        now: dt.datetime | None = None,
+        runner: Callable[[list[str]], subprocess.CompletedProcess[str]] | None = None,
+    ) -> dict[str, Any]:
+        """Live state: last runs by trigger, review backlog and this clone's timer.
+
+        Counts and run metadata only; no transcript or candidate content.
+        """
+
+        now = now or _now()
         with self._connect() as connection:
             connection.row_factory = sqlite3.Row
             last = connection.execute(
                 "select * from run order by run_id desc limit 1"
             ).fetchone()
             lease = connection.execute("select * from lease").fetchone()
+            runs: dict[str, Any] = {}
+            for trigger in ("scheduled", "manual"):
+                row = connection.execute(
+                    "select run_id, started_at, finished_at, state, error from run"
+                    " where trigger = ? order by run_id desc limit 1",
+                    (trigger,),
+                ).fetchone()
+                runs[f"last_{trigger}"] = dict(row) if row else None
+            # `running` and `busy` are not failures: one is in flight, the other
+            # a run refused by a held lease.
+            runs["failed_since_last_success"] = connection.execute(
+                "select count(*) from run where state in ('failed', 'cancelled',"
+                " 'abandoned') and run_id > coalesce((select max(run_id) from run"
+                " where state = 'completed'), 0)"
+            ).fetchone()[0]
+            candidates = connection.execute("select * from candidate").fetchall()
+            expired = sum(_expired(row, now) for row in candidates)
+            backlog = {
+                "awaiting_review": sum(
+                    row["decision"] not in ("accepted", "rejected")
+                    and not _expired(row, now)
+                    for row in candidates
+                ),
+                "expired_not_removed": expired,
+                "promotions_pending": connection.execute(
+                    "select count(*) from promotion where state = 'pending'"
+                ).fetchone()[0],
+            }
+        try:
+            name = unit_name(memory.Store.open(self.root).workspace_id)
+        except memory.MemoryError_ as exc:
+            timer: dict[str, Any] = {
+                "unit": None,
+                "observed": False,
+                "reason": f"workspace identity unreadable: {exc}"[:200],
+            }
+        else:
+            timer = timer_state(name, runner or _systemctl)
         return {
             "last_run": dict(last) if last else None,
             "lease": dict(lease) if lease else None,
+            "runs": runs,
+            "backlog": backlog,
+            "timer": timer,
         }
 
     def review(
@@ -920,6 +973,77 @@ def unit_name(workspace_id: str) -> str:
     """One timer per independent clone: the workspace ID is in the name (D10)."""
 
     return f"{UNIT_PREFIX}-{workspace_id[:8]}"
+
+
+def _systemctl(argv: list[str]) -> subprocess.CompletedProcess[str]:
+    """One bounded, read-only systemctl call; tests replace it."""
+
+    return subprocess.run(
+        argv, check=False, capture_output=True, text=True, timeout=SYSTEMCTL_TIMEOUT
+    )
+
+
+def _show(
+    runner: Callable[[list[str]], subprocess.CompletedProcess[str]],
+    unit: str,
+    properties: Sequence[str],
+) -> dict[str, str]:
+    argv = ["systemctl", "--user", "show", unit]
+    for prop in properties:
+        argv += ["-p", prop]
+    done = runner(argv)
+    if done.returncode != 0:
+        raise AnalysisError(f"systemctl exited {done.returncode}")
+    pairs = (line.partition("=") for line in done.stdout.splitlines())
+    return {key: value for key, sep, value in pairs if sep}
+
+
+def timer_state(
+    name: str, runner: Callable[[list[str]], subprocess.CompletedProcess[str]]
+) -> dict[str, Any]:
+    """The live state of this clone's timer and its last service result.
+
+    Read only. Any failure, timeout or unloaded unit is `observed: false`; a
+    missing observation is never reported as success.
+    """
+
+    try:
+        timer = _show(
+            runner,
+            f"{name}.timer",
+            ("LoadState", "ActiveState", "LastTriggerUSec", "NextElapseUSecRealtime"),
+        )
+        if timer.get("LoadState") == "not-found":
+            return {"unit": name, "observed": False, "reason": "unit not loaded"}
+        service = _show(
+            runner,
+            f"{name}.service",
+            ("Result", "ExecMainStatus", "ExecMainExitTimestamp"),
+        )
+    except (OSError, subprocess.SubprocessError, AnalysisError) as exc:
+        return {
+            "unit": name,
+            "observed": False,
+            "reason": f"{type(exc).__name__}: {exc}"[:200],
+        }
+
+    def present(value: str | None) -> str | None:
+        return value if value and value != "n/a" else None
+
+    # systemd reports `Result=success` for a service that never ran; without an
+    # exit time there is no result to report.
+    exited = present(service.get("ExecMainExitTimestamp"))
+    return {
+        "unit": name,
+        "observed": True,
+        "active_state": timer.get("ActiveState"),
+        "last_trigger": present(timer.get("LastTriggerUSec")),
+        "next_elapse": present(timer.get("NextElapseUSecRealtime")),
+        "ran": exited is not None,
+        "service_result": service.get("Result") if exited else None,
+        "service_exit_status": service.get("ExecMainStatus") if exited else None,
+        "service_exit_timestamp": exited,
+    }
 
 
 def unit_text(root: Path) -> tuple[str, str]:

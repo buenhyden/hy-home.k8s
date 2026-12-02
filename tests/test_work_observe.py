@@ -27,6 +27,8 @@ def _load(name: str, path: str):
 OBSERVE = _load("work_observe", "scripts/work_observe.py")
 FORECAST = _load("work_forecast_for_observe", "scripts/work_forecast.py")
 ANALYSIS = _load("session_analysis_for_observe", "scripts/session_analysis.py")
+CAPTURE = _load("session_capture_for_observe", "scripts/session_capture.py")
+PARENT = "parent-1"
 T0 = dt.datetime(2026, 11, 24, 3, 0, tzinfo=dt.timezone.utc)
 
 
@@ -94,6 +96,127 @@ class ObserveTest(unittest.TestCase):
                 (promoted_ref,),
             )
 
+    def capture(self, children: dict[str, tuple[int, list[str]]]) -> None:
+        """children: id -> (ended, record times); real session_capture schema."""
+
+        self.store.mkdir(exist_ok=True)
+        now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        with sqlite3.connect(self.store / "sessions.sqlite3") as connection:
+            connection.executescript(CAPTURE.SCHEMA)
+            for child, (ended, times) in children.items():
+                connection.execute(
+                    "insert into session values ('claude', ?, ?, 'secret/path', ?, ?)",
+                    (f"{PARENT}/agent/{child}", PARENT, now, ended),
+                )
+                for offset, when in enumerate(times):
+                    connection.execute(
+                        "insert into record values ('claude', ?, 'p', ?, 1, 'x',"
+                        " 'k', ?, null, null, null)",
+                        (f"{PARENT}/agent/{child}", offset, when),
+                    )
+            connection.execute(
+                "insert into session values ('claude', 'other', 'someone', null, ?, 0)",
+                (now,),
+            )
+
+    def test_native_units_list_children_with_start_end_and_execution(self) -> None:
+        self.capture(
+            {
+                "a1": (
+                    1,
+                    ["2026-12-01T01:00:00.500Z", "2026-12-01T01:00:09.000Z"],
+                )
+            }
+        )
+        result = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)
+        (unit,) = result["native_units"]
+        self.assertEqual(unit["unit_id"], "a1")
+        self.assertEqual(unit["run_id"], f"{PARENT}/agent/a1")
+        self.assertEqual(unit["parent_run_id"], PARENT)
+        self.assertEqual(unit["stage"], "native-delegation")
+        self.assertEqual(unit["started_at"], "2026-12-01T01:00:00.500000+00:00")
+        self.assertEqual(unit["ended_at"], "2026-12-01T01:00:09+00:00")
+        self.assertEqual(unit["execution_ms"], 8500)
+        self.assertEqual((unit["outcome"], unit["scanned"]), ("ended", True))
+        self.assertIsNone(unit["queue_ms"])
+        self.assertEqual(
+            [item.split(":")[0] for item in unit["unmeasured"]],
+            ["queue_ms", "setup_ms"],
+        )
+        self.assertNotIn("transcript_path", unit)
+        self.assertIn("no transcript is read", " ".join(result["limits"]))
+
+    def test_native_unit_times_are_ordered_as_utc_instants(self) -> None:
+        self.capture(
+            {
+                "a3": (
+                    1,
+                    [
+                        "2026-12-01T10:00:00+09:00",
+                        "2026-12-01T01:00:30Z",
+                        "2026-12-01T01:00:00.500Z",
+                        "2026-12-01T01:00:10",
+                    ],
+                )
+            }
+        )
+        (unit,) = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)["native_units"]
+        self.assertEqual(unit["started_at"], "2026-12-01T01:00:00+00:00")
+        self.assertEqual(unit["ended_at"], "2026-12-01T01:00:30+00:00")
+        self.assertEqual(unit["execution_ms"], 30000)
+
+    def test_an_expired_child_is_not_shown(self) -> None:
+        self.capture({"a4": (1, ["2026-12-01T01:00:00Z"])})
+        with sqlite3.connect(self.store / "sessions.sqlite3") as connection:
+            connection.execute(
+                "update session set first_seen = '2020-01-01T00:00:00+00:00'"
+                " where session_id like '%/agent/a4'"
+            )
+        result = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)
+        self.assertIsNone(result["native_units"])
+
+    def test_an_unscanned_child_has_null_times_and_scanned_false(self) -> None:
+        self.capture({"a2": (0, [])})
+        (unit,) = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)["native_units"]
+        self.assertEqual((unit["outcome"], unit["scanned"]), ("open", False))
+        for name in ("started_at", "ended_at", "execution_ms"):
+            self.assertIsNone(unit[name])
+            self.assertTrue(any(i.startswith(name) for i in unit["unmeasured"]))
+
+    def test_without_a_session_no_native_units_key_appears(self) -> None:
+        self.capture({"a1": (1, ["2026-12-01T01:00:00Z"])})
+        self.assertNotIn("native_units", OBSERVE.report(self.root, "SPEC-0235"))
+
+    def test_native_units_missing_store_or_children_is_unobserved(self) -> None:
+        result = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)
+        self.assertIsNone(result["native_units"])
+        self.assertIn("no local store", result["unobserved"]["native_units"])
+        self.assertFalse(self.store.exists(), "a read created a store")
+        self.capture({"a1": (1, [])})
+        result = OBSERVE.report(self.root, "SPEC-0235", session="no-such-parent")
+        self.assertIsNone(result["native_units"])
+        self.assertIn("no child", result["unobserved"]["native_units"])
+
+    def test_parallel_runs_carry_normalized_events(self) -> None:
+        self.parallel("aaaa1111", "SPEC-0235 WORK-001 request a")
+        path = self.root / ".workspace-test/parallel/aaaa1111/report.json"
+        body = json.loads(path.read_text())
+        body["timing"] = {"setup": 1.25, "workers": 40.0, "integration_seconds": 7.5}
+        path.write_text(json.dumps(body))
+        (run,) = OBSERVE.report(self.root, "SPEC-0235")["parallel_runs"]
+        events = run["events"]
+        self.assertEqual(
+            (events["queue_ms"], events["setup_ms"], events["execution_ms"]),
+            (None, 1250, None),
+        )
+        self.assertEqual(events["worker_ms_total"], 40000)
+        self.assertEqual(events["integration_seconds"], 7.5)
+        self.assertEqual(
+            events["units"],
+            [{"unit_id": "router", "started_at": 0.5, "ended_at": 13.3}],
+        )
+        self.assertEqual(run["timing"]["setup"], 1.25, "existing fields unchanged")
+
     def test_facts_for_the_key_are_joined_and_others_are_not(self) -> None:
         self.forecast("SPEC-0235 WORK-001 request a")
         self.forecast("SPEC-02350 WORK-001 request b")
@@ -139,11 +262,14 @@ class ObserveTest(unittest.TestCase):
         try:
             code = OBSERVE.main(
                 ["report", "--root", str(self.root), "--key", "SPEC-0235"]
+                + ["--session", PARENT]
             )
         finally:
             sys.stdout.write = original  # type: ignore[assignment]
         self.assertEqual(code, 0)
-        self.assertEqual(json.loads("".join(output))["key"], "SPEC-0235")
+        printed = json.loads("".join(output))
+        self.assertEqual(printed["key"], "SPEC-0235")
+        self.assertIn("native_units", printed)
 
 
 if __name__ == "__main__":

@@ -7,14 +7,19 @@ transcript or prompt is read. A key is an artifact ID such as
 `SPEC-0235`, optionally narrowed (`SPEC-0235 WORK-001`); a record matches when
 its task reference equals the key or continues it after a space. A source with
 nothing for the key is null with its reason, never zero. Hosted CI timing stays
-in its run log, cited by run ID.
+in its run log, cited by run ID. With `--session <parent id>` the children the
+session capture store lists for that parent join as `native_units`: only the
+`session` and `record` metadata tables are read, through a read-only
+connection; no transcript file and no `content` row is ever opened.
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import importlib.util
 import json
+import sqlite3
 import sys
 from pathlib import Path
 from typing import Any
@@ -22,6 +27,15 @@ from typing import Any
 SCRIPTS = Path(__file__).resolve().parent
 STORE_DIR = ".workspace-memory"
 RUNTIME = ".workspace-test/parallel"
+CAPTURE = "sessions.sqlite3"
+EVENT_VERSION = 1
+NATIVE_UNMEASURED = {
+    "queue_ms": "native delegation does not report queue time",
+    "setup_ms": "native delegation does not report setup time",
+    "started_at": "child session has no scanned record with a time yet",
+    "ended_at": "child session has no scanned record with a time yet",
+    "execution_ms": "needs both a start and an end time",
+}
 REPORT_LIMIT = 4 * 1024 * 1024
 UNIT_FIELDS = (
     "state",
@@ -71,6 +85,90 @@ def _forecasts(root: Path, key: str) -> list[dict[str, Any]] | None:
     return [row for row in rows if matches(row["task_ref"], key)]
 
 
+def _utc(value: Any) -> dt.datetime | None:
+    """A capture time as UTC; naive is UTC, as the capture owner reads it."""
+
+    if not isinstance(value, str):
+        return None
+    try:
+        moment = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        return moment.replace(tzinfo=dt.timezone.utc)
+    return moment.astimezone(dt.timezone.utc)
+
+
+def _seconds_ms(value: Any) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return round(value * 1000)
+
+
+def _native_units(root: Path, session: str) -> list[dict[str, Any]] | None:
+    path = root / STORE_DIR / CAPTURE
+    if not path.is_file():
+        return None
+    capture = _load("_work_observe_capture", "session_capture.py")
+    # mode=ro: never creates, binds or writes; only metadata tables are named.
+    connection = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=5)
+    try:
+        rows = connection.execute(
+            "select s.provider, s.session_id, s.ended, s.first_seen, r.occurred_at"
+            " from session s left join record r on r.provider = s.provider"
+            " and r.session_id = s.session_id where s.parent_id = ?"
+            " order by s.session_id",
+            (session,),
+        ).fetchall()
+    finally:
+        connection.close()
+    # Times are compared as parsed UTC instants, never as strings: the capture
+    # keeps `Z`, offset, naive and varying fraction forms.
+    children: dict[tuple[str, str], dict[str, Any]] = {}
+    for provider, child, ended, first_seen, occurred in rows:
+        entry = children.setdefault(
+            (provider, child),
+            {"ended": ended, "first_seen": first_seen, "count": 0, "times": []},
+        )
+        if occurred is not None:
+            entry["count"] += 1
+            if (moment := _utc(occurred)) is not None:
+                entry["times"].append(moment)
+    events = []
+    for (provider, child), entry in children.items():
+        if capture._metadata_expired(entry["first_seen"]):  # the owner's rule
+            continue
+        times = entry["times"]
+        start, end = (min(times), max(times)) if times else (None, None)
+        ended, count = entry["ended"], entry["count"]
+        first = start.isoformat() if start else None
+        last = end.isoformat() if end else None
+        event = {
+            "event_version": EVENT_VERSION,
+            "unit_id": child.rpartition("/agent/")[2],
+            "run_id": child,
+            "parent_run_id": session,
+            "provider": provider,
+            "stage": "native-delegation",
+            "started_at": first,
+            "ended_at": last,
+            "queue_ms": None,
+            "setup_ms": None,
+            "execution_ms": (
+                round((end - start).total_seconds() * 1000) if start and end else None
+            ),
+            "outcome": "ended" if ended else "open",
+            "scanned": bool(count),
+        }
+        event["unmeasured"] = [
+            f"{name}: {reason}"
+            for name, reason in NATIVE_UNMEASURED.items()
+            if event[name] is None
+        ]
+        events.append(event)
+    return events
+
+
 def _parallel(root: Path, key: str) -> list[dict[str, Any]] | None:
     runtime = root / RUNTIME
     if not runtime.is_dir():
@@ -85,6 +183,8 @@ def _parallel(root: Path, key: str) -> list[dict[str, Any]] | None:
         if not isinstance(report, dict) or not matches(report.get("task_ref"), key):
             continue
         units = report.get("units")
+        timing = report.get("timing") if isinstance(report.get("timing"), dict) else {}
+        run_units = units if isinstance(units, dict) else {}
         found.append(
             {
                 "run": report.get("run"),
@@ -95,8 +195,30 @@ def _parallel(root: Path, key: str) -> list[dict[str, Any]] | None:
                 "timing": report.get("timing"),
                 "units": {
                     uid: {k: unit.get(k) for k in UNIT_FIELDS}
-                    for uid, unit in (units if isinstance(units, dict) else {}).items()
+                    for uid, unit in run_units.items()
                     if isinstance(unit, dict)
+                },
+                "events": {
+                    "event_version": EVENT_VERSION,
+                    "run_id": report.get("run"),
+                    "stage": "parallel",
+                    "queue_ms": None,  # not measured by the runner
+                    "setup_ms": _seconds_ms(timing.get("setup")),
+                    # The runner sums worker time across concurrent units, so it
+                    # is not one execution span.
+                    "execution_ms": None,
+                    "worker_ms_total": _seconds_ms(timing.get("workers")),
+                    "integration_seconds": timing.get("integration_seconds"),
+                    "unit_clock": "seconds since run start, as the runner keeps them",
+                    "units": [
+                        {
+                            "unit_id": uid,
+                            "started_at": unit.get("started"),
+                            "ended_at": unit.get("finished"),
+                        }
+                        for uid, unit in run_units.items()
+                        if isinstance(unit, dict)
+                    ],
                 },
             }
         )
@@ -115,7 +237,7 @@ def _candidates(root: Path, key: str) -> list[dict[str, Any]] | None:
     ]
 
 
-def report(root: Path, key: str) -> dict[str, Any]:
+def report(root: Path, key: str, session: str | None = None) -> dict[str, Any]:
     if not key.strip() or key != key.strip():
         raise ValueError("OBSERVE_KEY: a key is a trimmed, non-empty task reference")
     sources = {
@@ -132,11 +254,25 @@ def report(root: Path, key: str) -> dict[str, Any]:
         elif not rows:
             unobserved[name] = f"{owner} holds no record for this key"
         result[name] = rows or None
+    if session is not None:
+        if not session.strip() or session != session.strip():
+            raise ValueError("OBSERVE_SESSION: a session is a trimmed, non-empty ID")
+        units = _native_units(root, session)
+        if units is None:
+            unobserved["native_units"] = "session_capture.py has no local store here"
+        elif not units:
+            unobserved["native_units"] = (
+                "session_capture.py lists no child of this session"
+            )
+        result["native_units"] = units or None
     result["unobserved"] = unobserved
     result["limits"] = [
         "Only facts already kept locally are joined; hosted CI timing stays in "
         "its run log and is cited by run ID.",
         "Counts are not summed across sources, and a missing source is not zero.",
+        "Queue and setup time are not reported by native delegation and stay "
+        "null; no transcript is read, so an unscanned child has null times and "
+        "scanned false, not zero.",
     ]
     return result
 
@@ -147,9 +283,10 @@ def main(argv: list[str] | None = None) -> int:
     joined = commands.add_parser("report")
     joined.add_argument("--root", type=Path, default=Path("."))
     joined.add_argument("--key", required=True)
+    joined.add_argument("--session", help="parent session ID for native_units")
     args = parser.parse_args(argv)
     try:
-        output = report(args.root.resolve(), args.key)
+        output = report(args.root.resolve(), args.key, args.session)
     except Exception as exc:  # noqa: BLE001 - each owner's refusal, as one line
         print(json.dumps({"error": str(exc)}), file=sys.stderr)
         return 2
