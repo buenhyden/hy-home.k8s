@@ -3,11 +3,11 @@ name: "k8s-validate"
 description: "Use when validating Kubernetes manifests, GitOps structure, and secret-handling checks in this cluster repository."
 metadata:
   title: "K8s Validate"
-  version: "1.1.0"
+  version: "1.1.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-11-17"
+  updated: "2026-12-02"
 disable-model-invocation: true
 ---
 
@@ -48,10 +48,14 @@ This skill takes no input beyond the user's request and the files its Steps name
 
 ### Steps
 
-Run the checks through `python3 scripts/qa.py quick` or
-`python3 scripts/qa.py staged`, selected and bounded as
+Run the checks through `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` or
+`"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, selected and bounded as
 [quality policy](../../../docs/00.workspace/04.quality/quality.md#validation-runner-envelope)
-defines; `python3 scripts/qa.py --list` shows what each profile reaches.
+defines; `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py --list` shows what each profile reaches.
+Use the validation environment interpreter that
+[the local validation environment guide](../../../docs/00.workspace/05.environment/0011-local-validation-environment.md)
+prepares: the system `python3` lacks `pre_commit`, so `selected-nonstyle` fails
+with `NONSTYLE-TOOL`.
 
 1. Check manifest YAML syntax for the changed scope. Offline Kustomize render
    and Kubernetes API-schema validation belong to the registered platform
