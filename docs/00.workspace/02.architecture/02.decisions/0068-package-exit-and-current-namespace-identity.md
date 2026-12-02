@@ -1,8 +1,8 @@
 ---
 title: "Package Exit and Current Namespace Identity"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "ADR-0068"
@@ -91,8 +91,8 @@ candidate.
 
 ##### Chosen Option
 
-This proposed decision records boundaries implemented under the operator's
-separate current authorization:
+This decision records boundaries implemented under the operator's separate
+current authorization:
 
 1. **Package exit without lineage.** A finished Stage 03 package leaves the
    tree in one change, with the Stage 03 README updated and its durable
@@ -151,8 +151,9 @@ The operator's request of 2026-12-02, which entered package prompt
 C11-PREPARE-CUTOVER and its design D11, is the authority for this decision and
 separately authorizes its implementation; the owning Task records that
 authorization. This record is `proposed`, the only state the ADR profile
-admits at creation, and is not execution authority by itself. It becomes
-`accepted` only through the operator's recorded acceptance of the decision.
+admits at creation, and is not execution authority by itself. The operator
+accepted it on 2026-12-02 in that session, after the independent review's
+findings were fixed and re-reviewed (SPEC-0264 EVD-006 to EVD-010).
 Implementation, static checks, merge and acceptance are separate outcomes.
 Compliance is confirmed by the lifecycle validator's package-exit, identity
 and cutover-candidate regressions and by the strict profile, link and
