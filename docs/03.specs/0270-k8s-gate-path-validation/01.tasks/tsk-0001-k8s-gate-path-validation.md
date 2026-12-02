@@ -2,7 +2,7 @@
 title: "K8s Gate Path Validation Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0270-TSK-0001"
@@ -134,8 +134,8 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-003 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002 | User message of 2026-12-02 in this session accepting SPEC-0269, SPEC-0270 and SPEC-0271 AC-0001 and AC-0002 | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003 | User message of 2026-12-02 in this session accepting SPEC-0269, SPEC-0270 and SPEC-0271 AC-0001 and AC-0002 | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -152,7 +152,7 @@ None; no durable contract changed.
 
 ##### Next Owner
 
-The operator decides the criteria. The next package input is the operator's
+The user accepted the criteria on 2026-12-02, and the Task is completed. The next package input is the operator's
 choice; this Task runs none.
 
 ## 적용과 확인
