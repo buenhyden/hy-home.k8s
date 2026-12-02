@@ -2,7 +2,7 @@
 title: "Document Ownership Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0257-TSK-0001"
@@ -124,6 +124,7 @@ No blocker is open. These decisions were taken:
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | review | The working-tree diff of the durable documents, the named ADRs and the glossaries | `git grep` and file comparison | Counts of `SPEC-####` and Git-history mentions before and after; `git status` for added, moved or deleted files; reads of REQ-0004-IF-0002, the AD-0007 row and runbook 0003 | 0 | PASS | Spec IDs fell from 104 to 0 in `docs/00.workspace`, 30 to 0 in `docs/05.operations` and 4 to 0 in `.agents`; the remainder sits in Archived Lineage tables and the hash-pinned Codex rules, and remaining Git mentions state recovery rules without commit pins. REQ-0004-IF-0002 carries the full contract and the allowlist without the temporary stages; runbook 0003 holds the ESO and Istio checks as unobserved operator checks; no file was added, moved or deleted except this package | true | none |
 | EVD-003 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | automated | Working tree | Pinned validation venv; markdownlint-cli2 per file | `validate-markdown-profiles.py`; `validate-links-and-owners.py`; `validate-document-lifecycle.py`; `validate-agent-governance.py`; `markdownlint-cli2` on each of the 63 changed files | 0 | PASS | No profile, link, lifecycle or governance violation; 63 files linted with no error | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | observation | Claude Code session `7ee93fb0-68d8-4fad-ac9b-8c7ce7fcb9cc` on 2026-12-01; the provider's subagent transcripts | Claude Code native Agent delegation | Five units delegated; first and last record times read from the provider's `subagents/agent-<id>.jsonl` | 0 | PASS | Children ran 15:04:49Z to 15:10:09Z, 15:05:00Z to 15:09:50Z, 15:05:10Z to 15:14:41Z, 15:05:21Z to 15:09:54Z and 15:05:32Z to 15:12:14Z, all in session `7ee93fb0`, and all five ran together for 257.984 s; each changed only its own set and the parent integrated them | false | none |
+| EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | observation | Pull request #408, head `e9210e97` | GitHub Actions CI run 46680007755; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -135,16 +136,15 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002, EVD-003 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002, EVD-003 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-002, EVD-003 | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | EVD-002, EVD-003 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-005 | User answer of 2026-12-02 in this session accepting the SPEC-0257 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-005 | User answer of 2026-12-02 in this session accepting the SPEC-0257 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-005 | User answer of 2026-12-02 in this session accepting the SPEC-0257 criteria | user | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-005 | User answer of 2026-12-02 in this session accepting the SPEC-0257 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria.
 - The external Wiki collector must adopt REQ-0004-IF-0002 and drop
   `docs/02.architecture` from its read list in its own repository; this
   change does not edit that repository. The ledger reads residue only from
@@ -162,8 +162,7 @@ moved content.
 
 ##### Next Owner
 
-The platform owner records the hosted results, and the operator decides the
-criteria. The next input is `prompts/k8s/C06-CONTRACTS.md`.
+The operator accepted the criteria on 2026-12-02. The next input is `prompts/k8s/C06-CONTRACTS.md`.
 
 ## 적용과 확인
 
