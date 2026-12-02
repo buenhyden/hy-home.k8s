@@ -2,5 +2,6 @@
   "tests.test_document_artifact_identity",
   "tests.test_document_lifecycle_package_exit",
   "tests.test_cutover_candidate",
+  "tests.test_cutover_renumber",
   "tests.test_policy_rule_history"
 ]
