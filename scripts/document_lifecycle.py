@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
-from typing import Literal, Mapping, Sequence
+from typing import Iterable, Literal, Mapping, Sequence
 
 from document_authority import (
     AuthorityError,
@@ -593,6 +593,7 @@ def artifact_identity_reuse_diagnostics(
     *,
     base_mode: LifecycleBaseMode,
     cutover_identities: Mapping[str, str] | None = None,
+    inherited_identities: Mapping[PurePosixPath, str] | None = None,
 ) -> tuple[LifecycleDiagnostic, ...]:
     """Reject a new identity the base already reserves or its namespace has passed.
 
@@ -601,7 +602,9 @@ def artifact_identity_reuse_diagnostics(
     every top-level identity of the same kind in the base (an empty kind admits
     0001). `cutover_identities` (old -> new) admits exactly the renumbered
     identities a cutover candidate record names; the candidate check owns
-    whether those match the renames.
+    whether those match the renames. `inherited_identities` (path -> identity)
+    are those a staged merge takes from its merged parent: they exist there, so
+    they are not new at the same path.
     """
 
     admitted = frozenset((cutover_identities or {}).values())
@@ -623,6 +626,12 @@ def artifact_identity_reuse_diagnostics(
             continue
         base = base_documents.get(path)
         if base is not None and base.artifact_id == artifact_id:
+            continue
+        # A merge-inherited identity is not new, but it may not take an
+        # identifier another base document already holds.
+        if (inherited_identities or {}).get(path) == artifact_id and not (
+            reserved.get(artifact_id)
+        ):
             continue
         top = top_level_identity(artifact_id)
         if reserved.get(artifact_id):
@@ -1101,6 +1110,7 @@ def compare_lifecycle(
     enforce_task_execution: bool = False,
     base_registry: Registry | None = None,
     cutover_identities: Mapping[str, str] | None = None,
+    inherited_identities: Mapping[PurePosixPath, str] | None = None,
 ) -> tuple[LifecycleDiagnostic, ...]:
     """Compare independently classified snapshots with fixed event precedence.
 
@@ -1130,6 +1140,7 @@ def compare_lifecycle(
             identity_proposed,
             base_mode=base_mode,
             cutover_identities=cutover_identities,
+            inherited_identities=inherited_identities,
         )
     )
     consumed_base: set[PurePosixPath] = set()
@@ -1457,11 +1468,22 @@ class CutoverRecord:
     approval_ref: str
 
 
+def _no_repeated_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Build a JSON object, refusing a key that appears twice at any level."""
+
+    found: dict[str, object] = {}
+    for key, value in pairs:
+        if key in found:
+            raise ValueError(f"repeated key {key!r}")
+        found[key] = value
+    return found
+
+
 def parse_cutover_record(text: str) -> tuple[CutoverRecord | None, str]:
     """Return the record, or None with the reason the text is not a valid one."""
 
     try:
-        raw = json.loads(text)
+        raw = json.loads(text, object_pairs_hook=_no_repeated_keys)
     except (ValueError, RecursionError) as error:
         return None, f"not JSON: {error}"
     if not isinstance(raw, dict) or set(raw) != _CUTOVER_KEYS:
@@ -1521,6 +1543,59 @@ def parse_cutover_record(text: str) -> tuple[CutoverRecord | None, str]:
     )
 
 
+def cutover_expected_text(
+    old_text: str, identities: Mapping[str, str], renamed: Mapping[str, str]
+) -> str:
+    """Return the old document text with the record's tokens renumbered.
+
+    A cutover pair is admitted only when the new text equals this result. Every
+    mapping is applied to the old text in one left-to-right pass, so a shifted
+    chain (3 -> 2 and 2 -> 1) never rewrites a token twice. Identity tokens
+    map as whole numbers (`SPEC-0005` also reaches `SPEC-0005-PLAN-0001`). A
+    renamed path maps in full and by each trailing run of segments that differs
+    (so a relative link such as `../0005-c/spec.md` follows), by each differing
+    trailing run of its folder, and by a changed file name. No other text may
+    differ.
+    """
+
+    ids = {old: new for old, new in identities.items() if old != new}
+    paths: dict[str, str] = {}
+    for old, new in sorted(renamed.items()):
+        before, after = PurePosixPath(old).parts, PurePosixPath(new).parts
+        paths.setdefault(old, new)
+        for count in range(1, min(len(before), len(after)) + 1):
+            tail = (before[-count:], after[-count:])
+            if tail[0] != tail[1]:
+                paths.setdefault("/".join(tail[0]), "/".join(tail[1]))
+        folders = (before[:-1], after[:-1])
+        for count in range(1, min(len(folders[0]), len(folders[1])) + 1):
+            tail = (folders[0][-count:], folders[1][-count:])
+            if tail[0] != tail[1]:
+                paths.setdefault("/".join(tail[0]), "/".join(tail[1]))
+    if not ids and not paths:
+        return old_text
+
+    def alternation(tokens: Iterable[str]) -> str:
+        return "|".join(
+            re.escape(item) for item in sorted(tokens, key=lambda x: (-len(x), x))
+        )
+
+    parts = []
+    if ids:
+        parts.append(rf"(?<![A-Za-z0-9])(?P<id>{alternation(ids)})(?![0-9])")
+    if paths:
+        parts.append(
+            rf"(?<![A-Za-z0-9._-])(?P<path>{alternation(paths)})(?![A-Za-z0-9_-])"
+        )
+    return re.sub(
+        "|".join(parts),
+        lambda match: (
+            ids[match["id"]] if match.groupdict().get("id") else paths[match["path"]]
+        ),
+        old_text,
+    )
+
+
 def _set_difference(expected: object, actual: object) -> str:
     missing = sorted(set(expected) - set(actual))  # type: ignore[call-overload]
     extra = sorted(set(actual) - set(expected))  # type: ignore[call-overload]
@@ -1532,12 +1607,14 @@ def cutover_candidate_diagnostics(
     record_issue: str,
     *,
     base_commit: str,
+    base_documents: Mapping[PurePosixPath, LifecycleDocument],
     proposed_documents: Mapping[PurePosixPath, LifecycleDocument],
     actual_deleted: frozenset[str],
     actual_renames: Mapping[str, str],
     actual_identities: Mapping[str, str],
     ledger_text: str | None,
     base_mode: LifecycleBaseMode,
+    pair_content_mismatches: Sequence[tuple[PurePosixPath, PurePosixPath]] = (),
 ) -> tuple[LifecycleDiagnostic, ...]:
     """Refuse a cutover candidate that differs from its approved record.
 
@@ -1572,6 +1649,14 @@ def cutover_candidate_diagnostics(
             "CUTOVER-SNAPSHOT",
             f"comparison base equals recorded snapshot {record.snapshot}",
             f"comparison base is {base_commit}",
+        )
+    for old, new in pair_content_mismatches:
+        refuse(
+            "CUTOVER-PAIR-CONTENT",
+            f"{new.as_posix()} equals {old.as_posix()} after the record's "
+            "identity and path renumbering",
+            "the body differs beyond renumbered identities and paths",
+            new,
         )
     if record.deleted != actual_deleted:
         refuse(
@@ -1625,6 +1710,21 @@ def cutover_candidate_diagnostics(
                 "CUTOVER-ACTIVE-WORK",
                 "every Task completed or cancelled",
                 f"Task status {document.status!r}",
+                path,
+            )
+    # A base Task that is not terminal and is gone from the proposed tree is
+    # active work removed by the cutover; a relocated Task is keyed at its new
+    # path by the caller and so stays present.
+    for path, document in sorted(base_documents.items()):
+        if (
+            document.profile_id == "sdlc/task"
+            and document.status not in _TERMINAL_TASK_STATES
+            and path not in proposed_documents
+        ):
+            refuse(
+                "CUTOVER-ACTIVE-WORK",
+                "no non-terminal base Task removed",
+                f"base Task status {document.status!r} absent from the proposed tree",
                 path,
             )
     if ledger_text is not None:

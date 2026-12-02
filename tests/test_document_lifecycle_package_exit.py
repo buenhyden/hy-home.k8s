@@ -228,6 +228,14 @@ class PackageExitStagedWiringTest(unittest.TestCase):
         self.assertNotIn("LIFECYCLE-PACKAGE-EXIT", output)
         self.assertEqual(result, 0, output)
 
+    def test_staged_mode_refuses_a_partial_package_removal(self) -> None:
+        # Only the Spec leaves; this fails if the staged call to
+        # package_exit_diagnostics is removed.
+        self.git.run("rm", "--quiet", "--", SPEC_PATH)
+        result, output = self.staged()
+        self.assertIn("LIFECYCLE-PACKAGE-EXIT", output)
+        self.assertEqual(result, 1, output)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -31,6 +31,7 @@ SPEC.loader.exec_module(VALIDATOR)
 from document_lifecycle import (  # noqa: E402
     LifecycleDocument,
     cutover_candidate_diagnostics,
+    cutover_expected_text,
     parse_cutover_record,
 )
 
@@ -110,11 +111,47 @@ class CutoverRecordParseTest(unittest.TestCase):
                 self.assertIsNone(parsed)
                 self.assertTrue(issue)
 
+    def test_a_repeated_key_is_refused_at_any_level(self) -> None:
+        good = json.dumps(record())
+        other = "b" * 40
+        cases = {
+            "top level": good[:-1] + f', "snapshot": "{other}"}}',
+            "inside identities": good.replace(
+                '"identities": {"SPEC-0005": "SPEC-0002"}',
+                '"identities": {"SPEC-0005": "SPEC-0002", "SPEC-0005": "SPEC-0003"}',
+            ),
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                parsed, issue = parse_cutover_record(text)
+                self.assertIsNone(parsed)
+                self.assertIn("repeated key", issue)
+
+
+class CutoverExpectedTextTest(unittest.TestCase):
+    def test_a_shifted_chain_is_mapped_in_one_pass(self) -> None:
+        text = "SPEC-0002 SPEC-0003-PLAN-0001 SPEC-00030 xSPEC-0003"
+        mapped = cutover_expected_text(
+            text, {"SPEC-0002": "SPEC-0001", "SPEC-0003": "SPEC-0002"}, {}
+        )
+        self.assertEqual(mapped, "SPEC-0001 SPEC-0002-PLAN-0001 SPEC-00030 xSPEC-0003")
+
+    def test_paths_map_in_full_and_by_differing_tails(self) -> None:
+        mapped = cutover_expected_text(
+            "docs/a/0005-c/spec.md ../0005-c/spec.md ../0005-c/ 0005-cc/x",
+            {},
+            {"docs/a/0005-c/spec.md": "docs/a/0002-c/spec.md"},
+        )
+        self.assertEqual(
+            mapped, "docs/a/0002-c/spec.md ../0002-c/spec.md ../0002-c/ 0005-cc/x"
+        )
+
 
 class CutoverDiagnosticsTest(unittest.TestCase):
     def check(self, **overrides: object) -> list[str]:
         arguments: dict[str, object] = {
             "base_commit": BASE,
+            "base_documents": {},
             "proposed_documents": tree(),
             "actual_deleted": frozenset({"docs/03.specs/0002-b/spec.md"}),
             "actual_renames": {
@@ -140,6 +177,7 @@ class CutoverDiagnosticsTest(unittest.TestCase):
             None,
             "unreadable",
             base_commit=BASE,
+            base_documents={},
             proposed_documents=tree(),
             actual_deleted=frozenset(),
             actual_renames={},
@@ -191,6 +229,18 @@ class CutoverDiagnosticsTest(unittest.TestCase):
             with self.subTest(code):
                 found = self.check(**overrides)
                 self.assertEqual(found.count(code.split()[0]), 1, found)
+
+    def test_a_deleted_open_base_task_is_active_work(self) -> None:
+        path = "docs/03.specs/0002-b/01.tasks/tsk-0001-x.md"
+        for status, expected in (("in-progress", 1), ("completed", 0)):
+            with self.subTest(status):
+                base = proposed((path, "sdlc/task", status, "SPEC-0002-TSK-0001"))
+                found = self.check(base_documents=base)
+                self.assertEqual(found.count("CUTOVER-ACTIVE-WORK"), expected, found)
+        # A Task that stays is judged once, by the remaining-Task rule.
+        kept = proposed((path, "sdlc/task", "in-progress", "SPEC-0002-TSK-0001"))
+        found = self.check(base_documents=kept, proposed_documents={**tree(), **kept})
+        self.assertEqual(found.count("CUTOVER-ACTIVE-WORK"), 1, found)
 
     def test_terminal_tasks_and_children_do_not_trip_the_checks(self) -> None:
         documents = tree(
@@ -452,12 +502,47 @@ class CutoverCommandTest(CutoverRepositoryCase):
         self.assertIn("CUTOVER-RECORD", output.getvalue())
 
 
+class CutoverDeletedTaskTest(CutoverRepositoryCase):
+    """A non-terminal base Task must not leave through the record."""
+
+    TASK = "docs/03.specs/0001-x/01.tasks/tsk-0001-x.md"
+
+    def commit_task(self, status: str) -> None:
+        text = f'---\ntype: "sdlc/task"\nstatus: "{status}"\n---\n\n# Body\n'
+        self.git.commit_many({self.TASK: text.encode()})
+        self.base = self.oid("HEAD")
+        self.git.run("rm", "--quiet", "--", self.TASK)
+        self.git.commit_many({"notes.txt": b"x\n"})
+        self.candidate = self.oid("HEAD")
+
+    def record(self) -> dict[str, object]:
+        return {
+            "snapshot": self.base,
+            "deleted": [self.TASK],
+            "renamed": {},
+            "identities": {},
+            "approved_by": "operator",
+            "approval_ref": "approval-1",
+        }
+
+    def test_a_deleted_open_task_is_refused(self) -> None:
+        self.commit_task("in-progress")
+        result, output = self.run_check(self.record())
+        self.assertEqual(result, 1, output)
+        self.assertIn("CUTOVER-ACTIVE-WORK", output)
+
+    def test_a_deleted_terminal_task_is_not_active_work(self) -> None:
+        self.commit_task("completed")
+        result, output = self.run_check(self.record())
+        self.assertNotIn("CUTOVER-ACTIVE-WORK", output)
+
+
 class CutoverRenumberedStateTest(CutoverRepositoryCase):
     """A renumbered document keeps its state: accepted, approved."""
 
     REQUIREMENTS = "docs/01.requirements"
 
-    def render(self, kind: str, number: int, identity: int) -> bytes:
+    def render(self, kind: str, number: int, identity: int, note: str = "") -> bytes:
         if kind == "ADR":
             text = self.template(
                 "02.architecture/decision.template.md",
@@ -468,7 +553,8 @@ class CutoverRenumberedStateTest(CutoverRepositoryCase):
                 "01.requirements/requirement-package.template.md",
                 ARTIFACT_ID=f"REQ-{identity:04d}",
             ).replace('status: "draft"', 'status: "approved"', 1)
-        return (text + f"\nUnique {kind} body {number} " + "z" * 2_000 + "\n").encode()
+        body = f"\nUnique {kind} body {number} " + "z" * 2_000 + "\n" + note
+        return (text + body).encode()
 
     def setUp(self) -> None:
         super().setUp()
@@ -517,6 +603,45 @@ class CutoverRenumberedStateTest(CutoverRepositoryCase):
         result, output = self.run_check(None, flag=False)
         self.assertEqual(result, 1, output)
         self.assertIn("LIFECYCLE-CREATE", output)
+
+    def rebuild(self, old_note: str, new_note: str, *, new_body: int = 2) -> None:
+        """Replay the base and candidate with notes on the kept documents."""
+
+        self.git.run("reset", "--quiet", "--hard", self.base + "^")
+        files = {}
+        for kind in ("ADR", "REQ"):
+            files[self.gone[kind]] = self.render(kind, 1, 1)
+            files[self.kept[kind]] = self.render(kind, 2, 2, old_note)
+        self.git.commit_many(files)
+        self.base = self.oid("HEAD")
+        for kind in ("ADR", "REQ"):
+            self.git.run("rm", "--quiet", "--", self.gone[kind], self.kept[kind])
+        self.git.commit_many(
+            {
+                self.moved[kind]: self.render(kind, new_body, 1, new_note)
+                for kind in ("ADR", "REQ")
+            }
+        )
+        self.candidate = self.oid("HEAD")
+
+    def test_a_replaced_body_under_a_renumbered_identity_is_refused(self) -> None:
+        # The exact record names the right paths and identities, but the new
+        # document is a different body, not the renumbered old one.
+        self.rebuild("", "", new_body=9)
+        result, output = self.run_check(self.good())
+        self.assertEqual(result, 1, output)
+        self.assertIn("CUTOVER-PAIR-CONTENT", output)
+
+    def test_only_identity_and_path_tokens_may_differ_in_a_pair(self) -> None:
+        old = f"\nSee {self.kept['ADR']}, ./0002-kept.md and ADR-0002.\n"
+        new = f"\nSee {self.moved['ADR']}, ./0001-kept.md and ADR-0001.\n"
+        self.rebuild(old, new)
+        result, output = self.run_check(self.good())
+        self.assertEqual(result, 0, output)
+        self.rebuild(old, new + "An added sentence.\n")
+        result, output = self.run_check(self.good())
+        self.assertEqual(result, 1, output)
+        self.assertIn("CUTOVER-PAIR-CONTENT", output)
 
     def test_a_wrong_identity_is_refused(self) -> None:
         result, output = self.run_check(
