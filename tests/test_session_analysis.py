@@ -63,6 +63,12 @@ class SessionAnalysisTest(unittest.TestCase):
         self.addCleanup(clock.stop)
         self.capture = CAPTURE.Capture.open(self.root)
         self.analysis = ANALYSIS.Analysis.open(self.root)
+        # Tests never reach the host's systemd; status() gets an absent one.
+        systemd = mock.patch.object(
+            ANALYSIS, "_systemctl", side_effect=FileNotFoundError("systemctl")
+        )
+        systemd.start()
+        self.addCleanup(systemd.stop)
 
     def session(self, session_id: str, day: int, failures: int = 0, end: bool = True):
         path = self.home / "projects" / "repo" / f"{session_id}.jsonl"
@@ -840,6 +846,133 @@ class SessionAnalysisTest(unittest.TestCase):
         self.assertIn("a b%%c", quoted)
         self.assertIn("TimeoutStartSec=", service)
         self.assertNotIn("claude", service + timer)
+
+    def run_row(self, trigger: str, state: str, error: str | None = None) -> None:
+        with self.analysis._write() as connection:
+            connection.execute(
+                "insert into run (trigger, started_at, finished_at, state, attempts,"
+                " windows, error, backend) values (?, ?, ?, ?, 1, '[]', ?, 'local')",
+                (
+                    trigger,
+                    "2026-12-01T18:00:00+00:00",
+                    "2026-12-01T18:00:05+00:00",
+                    state,
+                    error,
+                ),
+            )
+
+    def test_status_separates_scheduled_from_manual_runs(self) -> None:
+        self.run_row("scheduled", "completed")
+        self.run_row("manual", "failed", "boom")
+        runs = self.analysis.status(now=NOW)["runs"]
+        self.assertEqual(runs["last_scheduled"]["state"], "completed")
+        self.assertEqual(runs["last_manual"]["state"], "failed")
+        self.assertEqual(runs["last_manual"]["error"], "boom")
+        self.run_row("manual", "completed")
+        runs = self.analysis.status(now=NOW)["runs"]
+        self.assertEqual(runs["last_scheduled"]["state"], "completed")
+        self.assertEqual(runs["last_manual"]["state"], "completed")
+
+    def test_status_counts_failures_after_the_last_success(self) -> None:
+        self.run_row("scheduled", "failed")
+        self.assertEqual(
+            self.analysis.status(now=NOW)["runs"]["failed_since_last_success"], 1
+        )
+        self.run_row("scheduled", "completed")
+        self.assertEqual(
+            self.analysis.status(now=NOW)["runs"]["failed_since_last_success"], 0
+        )
+        for state in ("failed", "cancelled", "abandoned", "busy"):
+            self.run_row("scheduled", state)
+        self.assertEqual(
+            self.analysis.status(now=NOW)["runs"]["failed_since_last_success"], 3
+        )
+
+    def test_status_backlog_counts_only_what_awaits_review(self) -> None:
+        self.plant("2026-11-30", "fresh")
+        self.plant("2025-08-01", "old")
+        self.pending()
+        rejected = self.plant("2026-11-29", "rejected")
+        self.analysis.review(rejected, decision="rejected", owner="r", now=REVIEWED)
+        backlog = self.analysis.status(now=NOW)["backlog"]
+        self.assertEqual(backlog["awaiting_review"], 1)
+        self.assertEqual(backlog["expired_not_removed"], 1)
+        self.assertEqual(backlog["promotions_pending"], 1)
+
+    def test_status_reads_the_timer_through_the_runner(self) -> None:
+        calls = []
+
+        def runner(argv):
+            calls.append(argv)
+            if argv[3].endswith(".timer"):
+                out = (
+                    "LoadState=loaded\nActiveState=active\n"
+                    "LastTriggerUSec=Wed 2026-12-02 03:00:01 KST\n"
+                    "NextElapseUSecRealtime=Thu 2026-12-03 03:00:00 KST\n"
+                )
+            else:
+                out = (
+                    "Result=success\nExecMainStatus=0\n"
+                    "ExecMainExitTimestamp=Wed 2026-12-02 03:00:16 KST\n"
+                )
+            return subprocess.CompletedProcess(argv, 0, out, "")
+
+        timer = self.analysis.status(now=NOW, runner=runner)["timer"]
+        self.assertTrue(timer["observed"])
+        self.assertEqual(timer["service_result"], "success")
+        self.assertEqual(timer["next_elapse"], "Thu 2026-12-03 03:00:00 KST")
+        self.assertEqual(
+            [call[:3] for call in calls], [["systemctl", "--user", "show"]] * 2
+        )
+        self.assertTrue(calls[0][3].endswith(".timer"))
+        self.assertTrue(calls[1][3].endswith(".service"))
+
+    def test_status_never_reports_success_for_a_service_that_never_ran(self) -> None:
+        def runner(argv):
+            if argv[3].endswith(".timer"):
+                out = "LoadState=loaded\nActiveState=active\nLastTriggerUSec=n/a\n"
+            else:
+                out = "Result=success\nExecMainStatus=0\nExecMainExitTimestamp=\n"
+            return subprocess.CompletedProcess(argv, 0, out, "")
+
+        timer = self.analysis.status(now=NOW, runner=runner)["timer"]
+        self.assertTrue(timer["observed"])
+        self.assertFalse(timer["ran"])
+        self.assertIsNone(timer["service_result"])
+        self.assertIsNone(timer["last_trigger"])
+
+    def test_status_degrades_when_the_workspace_identity_is_unreadable(self) -> None:
+        with mock.patch.object(
+            ANALYSIS.memory.Store, "open", side_effect=ANALYSIS.memory.MemoryError_("x")
+        ):
+            status = self.analysis.status(now=NOW)
+        self.assertFalse(status["timer"]["observed"])
+        self.assertIn("runs", status)
+
+    def test_status_marks_an_unreadable_timer_unobserved(self) -> None:
+        def failing(argv):
+            return subprocess.CompletedProcess(argv, 1, "", "no bus")
+
+        def missing(argv):
+            raise FileNotFoundError("systemctl")
+
+        def slow(argv):
+            raise subprocess.TimeoutExpired(argv, 5)
+
+        def not_found(argv):
+            return subprocess.CompletedProcess(argv, 0, "LoadState=not-found\n", "")
+
+        for name, runner in (
+            ("failing", failing),
+            ("missing", missing),
+            ("slow", slow),
+            ("not-found", not_found),
+        ):
+            with self.subTest(runner=name):
+                timer = self.analysis.status(now=NOW, runner=runner)["timer"]
+                self.assertFalse(timer["observed"])
+                self.assertIn("reason", timer)
+        self.assertFalse(self.analysis.status(now=NOW)["timer"]["observed"])
 
 
 if __name__ == "__main__":
