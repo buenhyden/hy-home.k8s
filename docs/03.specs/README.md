@@ -133,6 +133,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0261-run-observation-links/
 ├── 0262-native-unit-start/
 ├── 0263-gitops-closure-results/
+├── 0264-cutover-preparation/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -183,6 +184,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0261 Run Observation Links](./0261-run-observation-links/) | C09-OBSERVABILITY: 실행 관측이 native 하위 단위의 시작·종료·실행 시간과 측정되지 않은 queue·setup을 함께 보이고, 세션 분석 상태가 날짜 기록 대신 실제 timer·예약/수동 실행·backlog를 읽게 하며, 예측이 범위를 줄이는 시한이 아님을 밝히는 변경 package다. |
 | [SPEC-0262 Native Unit Start](./0262-native-unit-start/) | Claude의 `SubagentStart`를 세션 수집에 등록해 native 하위 단위의 시작을 부모 포인터 행으로 남기고, 실행 관측이 시작부터 첫 활동까지의 setup 시간을 보이며 queue를 해당 없음으로 분류하는 변경 package다. |
 | [SPEC-0263 GitOps Closure Results](./0263-gitops-closure-results/) | C10-PRODUCT: GitOps 검사가 Argo CD Application source closure를 따라 영향 root를 고르고, 렌더·schema·server dry-run·rollout을 별도 결과로 남기며, 고정 schema가 없는 kind를 PASS가 아닌 SKIPPED/UNSUPPORTED로 기록하고, 퇴역 VM 잔재를 정리하는 변경 package다. |
+| [SPEC-0264 Cutover Preparation](./0264-cutover-preparation/) | C11-PREPARE-CUTOVER: 패키지 종료와 식별자 재사용을 Archived Lineage 대신 현재 namespace로 판정하고, 정확히 승인된 cutover 후보만 `--cutover-candidate`로 받으며, 격리 리허설로 최종 cutover에 남은 차단 요인을 기록한다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

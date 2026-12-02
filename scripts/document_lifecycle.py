@@ -1462,16 +1462,20 @@ def parse_cutover_record(text: str) -> tuple[CutoverRecord | None, str]:
 
     try:
         raw = json.loads(text)
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         return None, f"not JSON: {error}"
     if not isinstance(raw, dict) or set(raw) != _CUTOVER_KEYS:
         return None, f"keys must be exactly {sorted(_CUTOVER_KEYS)}"
 
     def text_map(name: str) -> bool:
         value = raw[name]
-        return isinstance(value, dict) and all(
-            isinstance(k, str) and k and isinstance(v, str) and v
-            for k, v in value.items()
+        return (
+            isinstance(value, dict)
+            and all(
+                isinstance(k, str) and k and isinstance(v, str) and v
+                for k, v in value.items()
+            )
+            and len(set(value.values())) == len(value)
         )
 
     def path_form(value: str) -> bool:
@@ -1498,9 +1502,9 @@ def parse_cutover_record(text: str) -> tuple[CutoverRecord | None, str]:
     if not text_map("renamed") or not all(
         path_form(k) and path_form(v) for k, v in raw["renamed"].items()
     ):
-        return None, "renamed must map repository paths to repository paths"
+        return None, "renamed must map distinct repository paths one to one"
     if not text_map("identities"):
-        return None, "identities must map identity strings to identity strings"
+        return None, "identities must map identity strings one to one"
     for name in ("approved_by", "approval_ref"):
         if not isinstance(raw[name], str) or not raw[name].strip():
             return None, f"{name} must be a nonempty string"
@@ -1626,7 +1630,7 @@ def cutover_candidate_diagnostics(
     if ledger_text is not None:
         try:
             entries = json.loads(ledger_text).get("entries")
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, RecursionError):
             entries = None
         if entries != []:
             refuse(

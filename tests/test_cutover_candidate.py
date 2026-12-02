@@ -97,6 +97,11 @@ class CutoverRecordParseTest(unittest.TestCase):
             "renamed value": record(renamed={"a.md": 1}),
             "identities empty value": record(identities={"SPEC-0005": ""}),
             "blank approver": record(approved_by=" "),
+            "deeply nested": "[" * 200_000,
+            "renamed shared target": record(renamed={"a.md": "c.md", "b.md": "c.md"}),
+            "identities shared target": record(
+                identities={"SPEC-0005": "SPEC-0001", "SPEC-0006": "SPEC-0001"}
+            ),
         }
         for name, value in cases.items():
             with self.subTest(name):
@@ -181,10 +186,11 @@ class CutoverDiagnosticsTest(unittest.TestCase):
             },
             "CUTOVER-LEDGER": {"ledger_text": '{"entries": [{"id": "X"}]}'},
         }
+        cases["CUTOVER-LEDGER nested"] = {"ledger_text": "[" * 200_000}
         for code, overrides in cases.items():
             with self.subTest(code):
                 found = self.check(**overrides)
-                self.assertEqual(found.count(code), 1, found)
+                self.assertEqual(found.count(code.split()[0]), 1, found)
 
     def test_terminal_tasks_and_children_do_not_trip_the_checks(self) -> None:
         documents = tree(

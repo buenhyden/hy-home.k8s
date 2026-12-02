@@ -36,9 +36,11 @@ withdrawal, and historical recovery across the repository.
 
 ##### Applies To
 
-Stable identities are append-only. A new artifact ID must be higher than every
-ID of its kind in the comparison base, so normal work never reuses a deleted
-number; an empty namespace starts again at 0001.
+A new artifact ID must be higher than every ID of its kind in the comparison
+base, so it never reuses a number that is still present. The base maximum is
+the only memory of earlier numbers: once the highest document of a kind has
+left, its number can return, and an emptied namespace starts again at 0001
+(ADR-0068 accepts this limit).
 `LIFECYCLE-IDENTITY-REUSE` checks this. A one-time cutover is admitted only through the
 explicit `--cutover-candidate` record checked by
 `validate-document-lifecycle.py`. Mutable and current

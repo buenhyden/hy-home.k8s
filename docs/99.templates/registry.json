@@ -21643,7 +21643,7 @@
         "scripts/document_lifecycle.py",
         "scripts/validate-document-lifecycle.py"
       ],
-      "lifecycle": "Assigned when the document is created from its path; never reused.",
+      "lifecycle": "Assigned when the document is created from its path; above every ID of its kind in the comparison base (ADR-0068).",
       "migration": "None recorded; the key keeps its meaning and no package changes it.",
       "positive_test": {
         "module": "tests/test_frontmatter_key_contract.py",

@@ -47,8 +47,9 @@ Canonical sources are the documents linked or named in the opening paragraph and
    release, disposition) in `02.architecture/02.decisions/`; a product
    platform decision belongs in `docs/02.architecture/02.decisions/`. AD and
    ADR numbers share one sequence across both; a new number exceeds every
-   number of the sequence, and numbering restarts only through the approved
-   cutover candidate (ADR-0068).
+   number of the sequence in the comparison base, and a renumbering of
+   existing documents is admitted only through the approved cutover candidate
+   (ADR-0068).
 4. Create a numbered category folder only when it holds a real document;
    update this stage's README in the same change.
 5. A move keeps document IDs, rule IDs and historical bodies (DOCLIFE-R023).
