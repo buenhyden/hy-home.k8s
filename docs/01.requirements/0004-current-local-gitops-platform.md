@@ -1,6 +1,6 @@
 ---
 title: "Local GitOps Platform and Delivery Assurance Requirements"
-version: "4.0.0"
+version: "4.1.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
@@ -89,7 +89,7 @@ The repository checks structure, Kubernetes YAML, required policy tools, secret 
 | REQ-0004-FR-0013 | The revision policy of the repository's own continuously reconciled source must be kept distinct from that of external release sources, and revisited when multiple operators or environments, or history rewriting, are introduced. | Serves direct executable-source versions and self-source/external-source distinction. | The self-source revision rule differs from the external release pin rule and names its revisit triggers. | must |
 | REQ-0004-FR-0014 | The Pod security enforcement level must be proportional to the workload evidence the repository owns and validates statically. Chart, injection, and runtime uncertainty is separated as audit/warn, and CNI desired state is not promoted to live evidence. | Serves namespace and artifact assurance. | Namespace Pod Security labels match the statically owned workload evidence. | must |
 | REQ-0004-IF-0001 | Historical records must be kept apart from current execution authority; a deleted or archived document is never used as current implementation guidance. | Serves the authority boundary between the active current contract and deleted or archived documents.; interface_refs: REQ-0004-FR-0006 | Acceptance criterion 04. | must |
-| REQ-0004-IF-0002 | The repository must offer a read-only knowledge-source interface for the LLM Wiki collector (server B, Linux 192.168.0.13, running under Docker). The source revision is one fixed `main` commit of the tracked files; a changed commit is read again as a new source revision. The collector reads `gitops/`, `infrastructure/`, `policy/`, `examples/`, `docs/00.workspace`, `docs/01.requirements`, `docs/05.operations` and `docs/90.references`, and excludes `secrets/`, `.secrets.baseline`, `docs/02.architecture`, `docs/03.specs`, `docs/98.archive`, `docs/99.templates`, `CHANGELOG.md` and every ignored path. Facts come from the manifests and the durable documents, and each is labelled desired state with its commit. Observed state comes only from a separately approved cluster observation recorded with its cluster identity and time; a missing observation stays unobserved, never running. Retired routes and host-loopback services are never presented as endpoints. Reading creates no Kubernetes object (no deployment, Service or EndpointSlice), and Kubernetes deployment of the Wiki is NOT_SELECTED. | Serves a durable, self-contained read contract that does not depend on temporary architecture or Spec documents and keeps desired state apart from observation.; interface_refs: REQ-0004-FR-0003, REQ-0004-NFR-0002 | Acceptance criterion 06. | must |
+| REQ-0004-IF-0002 | The repository must offer a read-only knowledge-source interface for the LLM Wiki collector (server B, Linux 192.168.0.13, running under Docker). The source revision is one fixed `main` commit of the tracked files; a changed commit is read again as a new source revision. The source policy is bound by the Git blob ID of this requirement file at that commit; a changed blob is a new policy revision, read before any file under it. The collector reads `gitops/`, `infrastructure/`, `policy/`, `examples/`, `docs/00.workspace`, `docs/01.requirements`, `docs/05.operations` and `docs/90.references`, and excludes `secrets/`, `.secrets.baseline`, `docs/02.architecture`, `docs/03.specs`, `docs/98.archive`, `docs/99.templates`, `CHANGELOG.md` and every ignored path. Facts come from the manifests and the durable documents, and each is labelled desired state with its commit. Observed state comes only from a separately approved cluster observation recorded with its cluster identity and time; a missing observation stays unobserved, never running. Retired routes and host-loopback services are never presented as endpoints. Reading creates no Kubernetes object (no deployment, Service or EndpointSlice), and Kubernetes deployment of the Wiki is NOT_SELECTED. | Serves a durable, self-contained read contract that does not depend on temporary architecture or Spec documents and keeps desired state apart from observation.; interface_refs: REQ-0004-FR-0003, REQ-0004-NFR-0002 | Acceptance criterion 06. | must |
 
 ##### Quality Requirements
 
@@ -263,7 +263,7 @@ and does not substitute a static PASS for unobserved remote or runtime state. Th
 - **Acceptance criterion 03**: Validate the syntax of tracked Kubernetes manifests.
 - **Acceptance criterion 04**: Validate that current documents link current owners and not archived or deleted documents.
 - **Acceptance criterion 05**: Review the six local product quality scenarios under Quality Requirements against their named source, measurement boundary and owner. A repository-static result does not satisfy a live or external measurement.
-- **Acceptance criterion 06**: Verify that the Wiki read contract (REQ-0004-IF-0002) names one fixed `main` commit, the read allowlist and exclusions above, desired-state labelling with the commit, observed state only from an approved observation with identity and time, and that no Kubernetes object is created by reading. A repository-static review does not establish that the collector follows it.
+- **Acceptance criterion 06**: Verify that the Wiki read contract (REQ-0004-IF-0002) names one fixed `main` commit and binds the source policy by this file's Git blob ID at that commit, the read allowlist and exclusions above, desired-state labelling with the commit, observed state only from an approved observation with identity and time, and that no Kubernetes object is created by reading. A repository-static review does not establish that the collector follows it.
 
 ###### Verification Method
 
@@ -291,7 +291,7 @@ No separate verification method is stated: each requirement is verified by the e
 | REQ-0004-NFR-0002 | No secret value, token or private key is found in Git, documents or logs. |
 | REQ-0004-NFR-0003 | No blanket digest conversion is made, and each provenance follow-up names consumer, owner and trigger. |
 | REQ-0004-IF-0001 | Current documents link current owners only; no deleted or archived document is cited as guidance. |
-| REQ-0004-IF-0002 | The Wiki read contract names the fixed `main` commit, the allowlist and exclusions, desired-state labelling, observation identity and time, and creates no Kubernetes object; the collector's adherence is not observed here. |
+| REQ-0004-IF-0002 | The Wiki read contract names the fixed `main` commit and the policy blob ID, the allowlist and exclusions, desired-state labelling, observation identity and time, and creates no Kubernetes object; the collector's adherence is not observed here. |
 
 ##### Archived Lineage
 
