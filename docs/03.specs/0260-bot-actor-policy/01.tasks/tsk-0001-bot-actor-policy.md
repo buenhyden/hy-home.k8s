@@ -2,7 +2,7 @@
 title: "Bot Actor Policy Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0260-TSK-0001"
@@ -108,6 +108,7 @@ No blocker is open. These decisions were taken:
 | EVD-003 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | automated | `tests/test_validate_github_actions_security.py`, `tests/test_validate_ci_python_contract.py`, `tests/test_validate_affected_surfaces.py` | Pinned validation venv, `unittest` | Before and after each guard change, then the `ci-metadata` and `validation-routing` suites | 0 | PASS | Actor guard: 5 failures before, then 5 more failing bypass cases before the wider pattern, then OK; prefix check: 10 errors before (missing constants), then OK; suites: ci-metadata 94 tests and validation-routing 177 tests passed | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | automated | Working tree | Pinned validation venv; markdownlint-cli2 per file | `validate-github-actions-security.py`; `validate-ci-python-contract.py`; `validate-affected-surfaces.py`; `validate-markdown-profiles.py --mode strict`; `validate-links-and-owners.py`; `validate-document-contract-registry.py --mode strict` | 0 | PASS | Current workflows pass the actor guard; the four prefix lists agree; 864 paths covered once; no profile, link, registry or lint error | true | none |
 | EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | The uncommitted change | Native read-only Claude Code reviewer `af3dfe2a9230a176c`, 00:24:28Z to 00:31:04Z on 2026-12-02; child `a747a175fc3af5f75` ran 00:20:42Z to 00:22:20Z | Live read-back of every claim, bypass and over-match probes of the guard, drift probes of the prefix check | 0 | PASS | No blocking finding and no weakened gate; four warnings (token wording, evidence scope, guard bypass forms, Git policy route) applied before the commit; residual: raw event payload reads stay undetected | true | none |
+| EVD-006 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | Pull request #415, head `e1354b84` | GitHub Actions CI run 46782326922; GitGuardian | Hosted pull request checks | 0 | PASS | ci-summary, style-pr, label, greeting and GitGuardian passed | true | none |
 
 ##### Resolution Links
 
@@ -119,15 +120,14 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002, EVD-005 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-003, EVD-004 | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-003, EVD-004 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-005, EVD-006 | User answer of 2026-12-02 in this session accepting the SPEC-0260 criteria | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-006 | User answer of 2026-12-02 in this session accepting the SPEC-0260 criteria | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-006 | User answer of 2026-12-02 in this session accepting the SPEC-0260 criteria | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The operator decides the criteria.
 - Whether the Renovate app is still installed is an owner setting; the
   owner can uninstall it if it is.
 
@@ -139,8 +139,7 @@ GIT-R017, the Bot Actors table and the two checks carry the bot policy.
 
 ##### Next Owner
 
-The platform owner records the hosted results, and the operator decides the
-criteria. The next input is `prompts/k8s/C09-OBSERVABILITY.md`.
+The operator accepted the criteria on 2026-12-02. The next input is `prompts/k8s/C09-OBSERVABILITY.md`.
 
 ## 적용과 확인
 
