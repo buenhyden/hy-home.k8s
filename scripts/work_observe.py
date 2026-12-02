@@ -16,6 +16,7 @@ connection; no transcript file and no `content` row is ever opened.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
 import importlib.util
 import json
@@ -82,9 +83,27 @@ def matches(ref: Any, key: str) -> bool:
 
 def _forecasts(root: Path, key: str) -> list[dict[str, Any]] | None:
     path = root / STORE_DIR / "forecast.sqlite3"
+    if path.is_symlink():
+        raise ValueError("FORECAST_UNAVAILABLE: store path is linked")
     if not path.is_file():
         return None
     forecast = _load("_work_observe_forecast", "work_forecast.py")
+    # Opening Forecasts applies its schema, so first prove read-only that the
+    # file holds exactly the forecast tables; a foreign file stays unchanged.
+    tables = "select name from sqlite_master where type = 'table'"
+    tables += " and name not like 'sqlite_%'"
+    with contextlib.closing(sqlite3.connect(":memory:")) as model:
+        model.executescript(forecast.SCHEMA)
+        expected = {row[0] for row in model.execute(tables)}
+    try:
+        with contextlib.closing(
+            sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+        ) as reader:
+            found = {row[0] for row in reader.execute(tables)}
+    except sqlite3.Error as exc:
+        raise ValueError(f"FORECAST_UNAVAILABLE: {exc}") from exc
+    if found != expected:
+        raise ValueError("FORECAST_UNAVAILABLE: not a forecast store")
     # records() recomputes every digest, so an edited row is refused, not shown.
     rows = forecast.Forecasts(path).records()
     return [row for row in rows if matches(row["task_ref"], key)]

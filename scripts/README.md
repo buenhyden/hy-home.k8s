@@ -1,10 +1,10 @@
 ---
 title: "scripts"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 # scripts
 
@@ -334,6 +334,9 @@ python3 scripts/run-validation-lane.py \
    실행한다. 백업은 읽기 전용으로 목적(`workspace-memory`)·schema·workspace를
    확인한 뒤에만 쓰이고, SQLite가 저장소 자신의 잠금 아래에서 백업 내용을
    옮긴다. journal을 지우거나 파일을 살아 있는 저장소 위에 복사하지 않는다.
+   되돌리기 직전의 저장소는 `memory.pre-restore.sqlite3` 하나로 먼저 복사되어,
+   백업 이후에 쓴 기억을 그 파일에서 다시 읽을 수 있다. 그 자리에 이 저장소의
+   복사본이 아닌 파일이 있으면 되돌리기를 거절하고 그 파일을 바꾸지 않는다.
 3. 다른 workspace나 다른 목적의 파일, 손상된 백업, 이후 `erase`된 기억을 다시
    살릴 백업은 `MEMORY_RESTORE_REFUSED` 또는 `MEMORY_UNAVAILABLE`로 거절되고
    저장소는 바뀌지 않는다.
