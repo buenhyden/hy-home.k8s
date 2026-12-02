@@ -128,8 +128,8 @@ Requirement Package의 안정 ID는 `REQ-####`이고 경로 번호와 반드시
 - Requirement Package는 관련 AD, ADR, Spec 링크를 가진다. Requirement는 downstream 링크 열을 쓰지 않는다. 각 요구 member는 소유한 AD 또는 Spec이 자신의 요구 열에서 인용하며, 인용하지 않는 member는 `Traceability` 아래 `Verification Links`에 `N/A —`와 사유를 적은 한 줄로만 허용된다.
 - AD와 Spec은 `REQ-####-(FR|NFR|IF)-####` 전체 요구 ID를 추적한다.
 - Agent 기능인 경우 사용 시나리오, 허용/금지 행동, human-in-the-loop 요구를 포함하고, 에이전트 실행 요구사항은 영어로 유지한다.
-- 후속 AD/ADR/Spec이 아직 없으면 없는 링크를 만들지 않고, 문서 인덱스와 Requirement Package의 `Traceability` 아래 `Verification Links`에 후속 갭으로 표시한다. 이미 삭제된 문서의 요약은 같은 `Traceability` 아래 `Archived Lineage`에 둔다.
-- 현재 구현과 맞지 않는 변경 한정 실행 계약을 Stage 01에 보존하지 않는다. 대체·완료된 문서는 현재 소유 문서의 Archived Lineage 표에 요약하고, 처분 조건을 확인한 뒤 삭제한다. 원본은 확인된 Git 이력에서 복구한다.
+- 후속 AD/ADR/Spec이 아직 없으면 없는 링크를 만들지 않고, 문서 인덱스와 Requirement Package의 `Traceability` 아래 `Verification Links`에 후속 갭으로 표시한다. 기존 `Archived Lineage`는 선택 이력이며 어떤 검사도 읽지 않고 P17에서 제거한다.
+- 현재 구현과 맞지 않는 변경 한정 실행 계약을 Stage 01에 보존하지 않는다. 대체·완료된 문서는 지속 의무를 현재 소유 문서에 둔 뒤 처분 조건을 확인하고 삭제하며, Archived Lineage 항목은 요구하지 않는다. 원본은 Git 이력에 남는다.
 
 ###### 예시
 
@@ -148,14 +148,14 @@ Requirement Package의 안정 ID는 `REQ-####`이고 경로 번호와 반드시
 
 ##### Checks
 
-1. 이 stage에는 superseded·retired·deprecated 상태를 두지 않는다. 대체되거나 철회된 요구는 후속 문서의 `supersedes`와 Traceability에 ID를 남기고, 현재 소유 문서의 `Archived Lineage` 표에 요약한다. 같은 변경에서 삭제하기 전에는 [Document Lifecycle](../00.workspace/03.process/document-lifecycle.md)의 소비자·보존·권한·복구 확인을 거친다.
+1. 이 stage에는 superseded·retired·deprecated 상태를 두지 않는다. 대체되거나 철회된 요구는 후속 문서의 `supersedes`와 Traceability에 ID를 남긴다. 같은 변경에서 삭제하기 전에는 [Document Lifecycle](../00.workspace/03.process/document-lifecycle.md)의 소비자·보존·권한·복구 확인을 거친다.
 
 ###### 요구사항 읽는 순서
 
 1. 현재 로컬 GitOps 플랫폼 기준은 [`0004-current-local-gitops-platform.md`](./0004-current-local-gitops-platform.md)와 `gitops/**`, `infrastructure/**`, `scripts/**` 정적 검증 증적이 소유한다.
 2. `approved` 문서는 현재 요구 권위다. downstream AD/ADR/Spec과 구현 증적을 함께 확인한다.
 3. 구현·운영 적용·완료 판정 전에 적용되는 승인된 근거나 별도로 검증한 범위별 승인을 확인한다. 초안은 해당 범위의 참고 입력으로 두고 문서 상태를 유지한다. 권한과 증거의 확인 기준은 [Document Lifecycle](../00.workspace/03.process/document-lifecycle.md#requirements)을 따른다.
-4. 과거 문서는 현재 권위가 아니다. 대체·완료된 문서는 현재 소유 문서의 Archived Lineage 표에 요약된다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)).
+4. 과거 문서는 현재 권위가 아니다. 대체·완료된 문서는 지속 의무가 현재 소유 문서에 있으며 Archived Lineage 항목이 필요 없다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)).
 
 ## 적용과 확인
 

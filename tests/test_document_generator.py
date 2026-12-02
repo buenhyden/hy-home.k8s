@@ -559,17 +559,21 @@ class IdentityParentAndStatusRefusalTests(TreeCase):
             "GENERATOR-IDENTITY", "operation/guide", SAMPLES["operation/guide"][0]
         )
 
-    def test_identity_reserved_by_an_archived_lineage(self) -> None:
-        lineage = (
-            "# Requirement\n\n### Archived Lineage\n\n"
-            "| Source | Kind | Summary | Path |\n| --- | --- | --- | --- |\n"
-            "| SPEC-0777 | spec | retired | `docs/03.specs/0777-x/spec.md` |\n"
+    def test_identity_below_the_current_namespace_maximum_is_refused(self) -> None:
+        target = SAMPLES["operation/guide"][0]
+        self.write(
+            "docs/05.operations/01.guides/9002-other.md",
+            '---\nartifact_id: "GDE-9002"\n---\n\n# Other\n',
         )
-        self.write("docs/01.requirements/0004-sample.md", lineage)
-        self.refuse("GENERATOR-IDENTITY", "sdlc/spec", "docs/03.specs/0777-x/spec.md")
-        # An extension of a reserved identity is reserved too.
-        self.write("docs/03.specs/0777-x/spec.md")
-        self.refuse("GENERATOR-IDENTITY", "sdlc/plan", "docs/03.specs/0777-x/plan.md")
+        self.refuse("GENERATOR-IDENTITY", "operation/guide", target)
+
+    def test_identity_above_the_current_namespace_maximum_is_admitted(self) -> None:
+        self.write(
+            "docs/05.operations/01.guides/9000-other.md",
+            '---\nartifact_id: "GDE-9000"\n---\n\n# Other\n',
+        )
+        text = self.generate("operation/guide", SAMPLES["operation/guide"][0])
+        self.assertIn('artifact_id: "GDE-9001"', text)
 
     def test_plan_and_task_without_a_parent_are_refused(self) -> None:
         self.refuse("GENERATOR-PARENT", "sdlc/plan", SAMPLES["sdlc/plan"][0])

@@ -1,10 +1,10 @@
 ---
 title: "03.specs"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # 03.specs
@@ -187,8 +187,8 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
 
-완료된 package는 그 Requirement Package의 `Archived Lineage` 표가 요약한다.
-최근 것은 SPEC-0162부터 SPEC-0220까지, SPEC-0154부터 SPEC-0160까지와 SPEC-0153, SPEC-0152다. 이들의 요약은
+완료된 package는 README를 갱신하고 지속 의무를 현재 소유 문서에 둔 채 tree를 떠나며, `Archived Lineage` 항목이나 `commit:path` 복구 증거를 요구하지 않는다.
+기존 `Archived Lineage` 표는 P17이 제거할 때까지 남아 있다. 그중 최근 것은 SPEC-0162부터 SPEC-0220까지, SPEC-0154부터 SPEC-0160까지와 SPEC-0153, SPEC-0152다. 이들의 요약은
 [REQ-0003의 Archived Lineage](../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage)에 있다.
 SPEC-0141의 요약은 [REQ-0002](../01.requirements/0002-argo-notifications-slack.md#archived-lineage)에 있다.
 
@@ -246,7 +246,7 @@ SPEC-0141의 요약은 [REQ-0002](../01.requirements/0002-argo-notifications-sla
 
 ##### Checks
 
-1. 끝난 package는 지속 계약을 현재 소유 문서로 승격하고 Requirement의 `Archived Lineage`에 요약한다. 대체되거나 철회된 단독 문서도 소유 문서에 요약한다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인하며, 원본은 확인된 Git 이력에서 복구한다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)). 개별 단순 처분마다 새 Spec을 만들지 않는다.
+1. 끝난 package는 지속 계약을 현재 소유 문서로 승격한 뒤 README를 갱신하고 tree를 떠난다. `Archived Lineage` 항목이나 `commit:path` 복구 증거는 요구하지 않는다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인하며, 원본은 Git 이력에 남는다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)). 개별 단순 처분마다 새 Spec을 만들지 않는다.
 
 ## 적용과 확인
 

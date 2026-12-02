@@ -1,10 +1,10 @@
 ---
 title: "Documentation Update Prompt Contract"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/prompt"
 status: "draft"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-02"
 ---
 
 # Documentation Update Prompt Contract
@@ -70,7 +70,7 @@ enforces the remaining conditions below.
 
 - No owner can be resolved for the statement, which means the owner must be
   decided before the text is written.
-- The target is a retired subject in an Archived Lineage row, a file under
+- The target is a retired subject, a file under
   unvalidated `docs/98.archive/`, or Git history, none of which is rewritten.
 - The proposal would create a second document stating the same contract.
 

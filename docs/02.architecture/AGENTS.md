@@ -46,8 +46,8 @@ Canonical sources are the documents linked or named in the opening paragraph and
    `proposed`, `accepted` and `rejected`. Moving an ADR to `accepted` needs
    the operator's recorded approval. `rejected` is the decision outcome that
    triggers the ADR's exit, not a state kept in the tree: once the manual
-   disposition review is satisfied, summarize the ADR in the owning AD's
-   `Archived Lineage` and delete it in the same change, as the
+   disposition review is satisfied, delete it in the same change (an
+   `Archived Lineage` summary is optional history until the final cutover), as the
    [document lifecycle policy](../00.workspace/03.process/document-lifecycle.md)
    requires; otherwise defer.
 3. Never edit an accepted decision in place; an accepted ADR that carries
@@ -59,9 +59,9 @@ Canonical sources are the documents linked or named in the opening paragraph and
    so each reads alone without changing its decision, is not one either; the
    emptied amendment leaves at the final cutover.
    Write a successor ADR whose
-   `supersedes` and Traceability keep the predecessor ID, summarize the
-   predecessor in the owning AD's `Archived Lineage` table, and delete it in
-   the same change. There is no `superseded` state in this stage.
+   `supersedes` and Traceability keep the predecessor ID, and delete the
+   predecessor in the same change; an `Archived Lineage` summary is optional
+   history until the final cutover. There is no `superseded` state in this stage.
 4. Trace every AD and ADR to full `REQ-####-(FR|NFR|IF)-####` IDs and to the
    affected Spec; a deleted Spec is written as
    `N/A — SPEC-xxxx left the tree; Git history recovers it`.

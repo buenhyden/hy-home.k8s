@@ -1,0 +1,530 @@
+"""Cutover candidate record: exact match passes, every mismatch is refused."""
+
+from __future__ import annotations
+
+import importlib.util
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path, PurePosixPath
+
+from tests.git_fixture import GitFixture, lifecycle_registry_fixture
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+SPEC = importlib.util.spec_from_file_location(
+    "validate_document_lifecycle_cutover_tested",
+    SCRIPTS / "validate-document-lifecycle.py",
+)
+if SPEC is None or SPEC.loader is None:  # pragma: no cover - import boundary
+    raise RuntimeError("cannot load document lifecycle validator")
+VALIDATOR = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = VALIDATOR
+SPEC.loader.exec_module(VALIDATOR)
+
+from document_lifecycle import (  # noqa: E402
+    LifecycleDocument,
+    cutover_candidate_diagnostics,
+    parse_cutover_record,
+)
+
+BASE = "a" * 40
+DECISIONS = "docs/02.architecture/02.decisions"
+
+
+def record(**changes: object) -> dict[str, object]:
+    value: dict[str, object] = {
+        "snapshot": BASE,
+        "deleted": ["docs/03.specs/0002-b/spec.md"],
+        "renamed": {"docs/03.specs/0005-c/spec.md": "docs/03.specs/0002-c/spec.md"},
+        "identities": {"SPEC-0005": "SPEC-0002"},
+        "approved_by": "operator",
+        "approval_ref": "approval-1",
+    }
+    value.update(changes)
+    return value
+
+
+def proposed(
+    *items: tuple[str, str, str, str],
+) -> dict[PurePosixPath, LifecycleDocument]:
+    """Each item is (path, profile, status, artifact_id)."""
+
+    return {
+        PurePosixPath(path): LifecycleDocument(
+            path=PurePosixPath(path),
+            profile_id=profile,
+            status=status,
+            artifact_id=artifact_id,
+        )
+        for path, profile, status, artifact_id in items
+    }
+
+
+def tree(*extra: tuple[str, str, str, str]):
+    return proposed(
+        ("docs/03.specs/0001-a/spec.md", "sdlc/spec", "approved", "SPEC-0001"),
+        ("docs/03.specs/0002-c/spec.md", "sdlc/spec", "approved", "SPEC-0002"),
+        *extra,
+    )
+
+
+class CutoverRecordParseTest(unittest.TestCase):
+    def test_a_complete_record_is_read(self) -> None:
+        parsed, issue = parse_cutover_record(json.dumps(record()))
+        self.assertEqual(issue, "")
+        self.assertEqual(parsed.identities, {"SPEC-0005": "SPEC-0002"})
+
+    def test_every_malformed_record_is_refused_with_a_reason(self) -> None:
+        missing = record()
+        del missing["approval_ref"]
+        cases = {
+            "not json": "{",
+            "not an object": [],
+            "missing key": missing,
+            "extra key": {**record(), "note": "x"},
+            "short snapshot": record(snapshot="abc"),
+            "upper snapshot": record(snapshot="A" * 40),
+            "deleted not a list": record(deleted="a.md"),
+            "deleted duplicate": record(deleted=["a.md", "a.md"]),
+            "deleted escaping": record(deleted=["../a.md"]),
+            "renamed value": record(renamed={"a.md": 1}),
+            "identities empty value": record(identities={"SPEC-0005": ""}),
+            "blank approver": record(approved_by=" "),
+        }
+        for name, value in cases.items():
+            with self.subTest(name):
+                text = value if isinstance(value, str) else json.dumps(value)
+                parsed, issue = parse_cutover_record(text)
+                self.assertIsNone(parsed)
+                self.assertTrue(issue)
+
+
+class CutoverDiagnosticsTest(unittest.TestCase):
+    def check(self, **overrides: object) -> list[str]:
+        arguments: dict[str, object] = {
+            "base_commit": BASE,
+            "proposed_documents": tree(),
+            "actual_deleted": frozenset({"docs/03.specs/0002-b/spec.md"}),
+            "actual_renames": {
+                "docs/03.specs/0005-c/spec.md": "docs/03.specs/0002-c/spec.md"
+            },
+            "actual_identities": {"SPEC-0005": "SPEC-0002"},
+            "ledger_text": '{"entries": []}',
+            "base_mode": "explicit-ref",
+        }
+        record_value = overrides.pop("record", record())
+        arguments.update(overrides)
+        parsed, issue = parse_cutover_record(json.dumps(record_value))
+        found = cutover_candidate_diagnostics(parsed, issue, **arguments)
+        return [item.rule_id for item in found]
+
+    def test_the_exact_candidate_passes(self) -> None:
+        self.assertEqual(self.check(), [])
+        self.assertEqual(self.check(ledger_text=None), [])
+
+    def test_a_malformed_record_is_never_a_silent_pass(self) -> None:
+        self.assertEqual(self.check(record={"snapshot": BASE}), ["CUTOVER-RECORD"])
+        found = cutover_candidate_diagnostics(
+            None,
+            "unreadable",
+            base_commit=BASE,
+            proposed_documents=tree(),
+            actual_deleted=frozenset(),
+            actual_renames={},
+            actual_identities={},
+            ledger_text=None,
+            base_mode="staged",
+        )
+        self.assertEqual([item.rule_id for item in found], ["CUTOVER-RECORD"])
+
+    def test_each_mismatch_has_its_own_code(self) -> None:
+        cases = {
+            "CUTOVER-SNAPSHOT": {"base_commit": "b" * 40},
+            "CUTOVER-DELETION": {
+                "actual_deleted": frozenset(
+                    {"docs/03.specs/0002-b/spec.md", "docs/03.specs/0009-z/spec.md"}
+                )
+            },
+            "CUTOVER-RENAME": {"actual_renames": {}},
+            "CUTOVER-IDENTITY": {"actual_identities": {"SPEC-0005": "SPEC-0003"}},
+            "CUTOVER-CONTINUITY": {
+                "proposed_documents": tree(
+                    (
+                        "docs/03.specs/0004-d/spec.md",
+                        "sdlc/spec",
+                        "approved",
+                        "SPEC-0004",
+                    )
+                )
+            },
+            "CUTOVER-LEFTOVER": {
+                "proposed_documents": tree(
+                    ("docs/03.specs/0009-z/spec.md", "sdlc/spec", "draft", "SPEC-0005")
+                )
+            },
+            "CUTOVER-ACTIVE-WORK": {
+                "proposed_documents": tree(
+                    (
+                        "docs/03.specs/0002-c/01.tasks/tsk-0001-x.md",
+                        "sdlc/task",
+                        "in-progress",
+                        "SPEC-0002-TSK-0001",
+                    )
+                )
+            },
+            "CUTOVER-LEDGER": {"ledger_text": '{"entries": [{"id": "X"}]}'},
+        }
+        for code, overrides in cases.items():
+            with self.subTest(code):
+                found = self.check(**overrides)
+                self.assertEqual(found.count(code), 1, found)
+
+    def test_terminal_tasks_and_children_do_not_trip_the_checks(self) -> None:
+        documents = tree(
+            (
+                "docs/03.specs/0002-c/01.tasks/tsk-0001-x.md",
+                "sdlc/task",
+                "completed",
+                "SPEC-0002-TSK-0001",
+            ),
+            (
+                "docs/03.specs/0002-c/plan.md",
+                "sdlc/plan",
+                "approved",
+                "SPEC-0002-PLAN-0001",
+            ),
+        )
+        self.assertEqual(self.check(proposed_documents=documents), [])
+
+    def test_a_shifted_chain_may_hold_an_old_identity_at_the_renamed_path(
+        self,
+    ) -> None:
+        # 3 -> 2 and 2 -> 1: SPEC-0002 is an old identity held by its successor.
+        value = record(
+            deleted=["docs/03.specs/0001-a/spec.md"],
+            renamed={
+                "docs/03.specs/0002-b/spec.md": "docs/03.specs/0001-b/spec.md",
+                "docs/03.specs/0003-c/spec.md": "docs/03.specs/0002-c/spec.md",
+            },
+            identities={"SPEC-0002": "SPEC-0001", "SPEC-0003": "SPEC-0002"},
+        )
+        documents = proposed(
+            ("docs/03.specs/0001-b/spec.md", "sdlc/spec", "approved", "SPEC-0001"),
+            ("docs/03.specs/0002-c/spec.md", "sdlc/spec", "approved", "SPEC-0002"),
+        )
+        self.assertEqual(
+            self.check(
+                record=value,
+                proposed_documents=documents,
+                actual_deleted=frozenset({"docs/03.specs/0001-a/spec.md"}),
+                actual_renames=value["renamed"],
+                actual_identities=value["identities"],
+            ),
+            [],
+        )
+
+    def test_an_empty_proposed_namespace_is_continuous(self) -> None:
+        self.assertEqual(
+            self.check(
+                record=record(identities={}, renamed={}),
+                proposed_documents={},
+                actual_renames={},
+                actual_identities={},
+            ),
+            [],
+        )
+
+
+class CutoverRepositoryCase(unittest.TestCase):
+    """A synthetic registry seed and a clone of it for each test."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="cutover-seed-")
+        cls.addClassCleanup(temporary.cleanup)
+        cls.seed = Path(temporary.name) / "repository"
+        cls.seed.mkdir()
+        registry_path = Path("docs/99.templates/registry.json")
+        raw = lifecycle_registry_fixture(json.loads((ROOT / registry_path).read_text()))
+        target = cls.seed / registry_path
+        target.parent.mkdir(parents=True)
+        target.write_text(json.dumps(raw))
+        for relative in {
+            "docs/99.templates/01.contracts/document-profile.schema.json",
+            "docs/99.templates/01.contracts/common-document-contract.json",
+            *(
+                item["template_source"]
+                for item in raw["profiles"]
+                if item["template_source"] is not None
+            ),
+        }:
+            copy = cls.seed / relative
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_bytes((ROOT / relative).read_bytes())
+        seed_git = GitFixture(cls.seed)
+        seed_git.run("add", "--", "docs/99.templates")
+        seed_git.run("commit", "--quiet", "-m", "registry")
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="cutover-")
+        self.addCleanup(temporary.cleanup)
+        self.scratch = Path(temporary.name)
+        self.root = self.scratch / "repository"
+        subprocess.run(
+            ["git", "clone", "--quiet", str(self.seed), str(self.root)],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        self.git = GitFixture(self.root)
+
+    def oid(self, ref: str) -> str:
+        return self.git.run("rev-parse", ref).decode("ascii").strip()
+
+    def template(self, relative: str, **fields: str) -> str:
+        text = (self.root / "docs/99.templates/02.templates" / relative).read_text()
+        for key, value in {
+            "TITLE": "Synthetic",
+            "OWNER": "platform",
+            "UPDATED": "2026-11-11",
+            "PREDECESSOR_ADR_ID": "N/A",
+            "AFFECTED_SPEC_LINK": "N/A",
+            **fields,
+        }.items():
+            text = text.replace("{{" + key + "}}", value)
+        return text
+
+    def run_check(self, value: object, *, flag: bool = True) -> tuple[int, str]:
+        arguments = [
+            "--root",
+            str(self.root),
+            "--mode",
+            "explicit-ref",
+            "--from-ref",
+            self.base,
+            "--to-ref",
+            self.candidate,
+        ]
+        if flag:
+            candidate = self.scratch / "candidate.json"
+            candidate.write_text(value if isinstance(value, str) else json.dumps(value))
+            arguments += ["--cutover-candidate", str(candidate)]
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            result = VALIDATOR.main(arguments)
+        return result, output.getvalue()
+
+
+class CutoverCommandTest(CutoverRepositoryCase):
+    """The flag on the command, over synthetic Git history."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.paths = {
+            1: f"{DECISIONS}/0001-first.md",
+            2: f"{DECISIONS}/0002-second.md",
+            5: f"{DECISIONS}/0005-fifth.md",
+        }
+        self.git.commit_many(
+            {path: self.adr(number) for number, path in self.paths.items()}
+        )
+        self.base = self.oid("HEAD")
+        # The candidate: ADR-0002 leaves and ADR-0005 closes the gap as ADR-0002.
+        self.new_path = f"{DECISIONS}/0002-fifth.md"
+        self.git.run("rm", "--quiet", "--", self.paths[2], self.paths[5])
+        self.git.commit_many({self.new_path: self.adr(5, identity=2)})
+        self.candidate = self.oid("HEAD")
+
+    def adr(self, number: int, *, identity: int | None = None) -> bytes:
+        template = (
+            self.root
+            / "docs/99.templates/02.templates/02.architecture/decision.template.md"
+        )
+        text = (
+            template.read_text()
+            .replace("{{TITLE}}", f"Synthetic decision {number}")
+            .replace("{{OWNER}}", "platform")
+            .replace("{{UPDATED}}", "2026-11-11")
+            .replace("{{ARTIFACT_ID}}", f"ADR-{identity or number:04d}")
+            .replace("{{PREDECESSOR_ADR_ID}}", "N/A")
+            .replace("{{AFFECTED_SPEC_LINK}}", "N/A")
+        )
+        return (text + f"\nUnique body {number} " + "z" * 2_000 + "\n").encode()
+
+    def good(self, **changes: object) -> dict[str, object]:
+        value: dict[str, object] = {
+            "snapshot": self.base,
+            "deleted": [self.paths[2]],
+            "renamed": {self.paths[5]: self.new_path},
+            "identities": {"ADR-0005": "ADR-0002"},
+            "approved_by": "operator",
+            "approval_ref": "approval-1",
+        }
+        value.update(changes)
+        return value
+
+    def test_the_exact_candidate_passes(self) -> None:
+        result, output = self.run_check(self.good())
+        self.assertEqual(result, 0, output)
+        self.assertNotIn("CUTOVER-", output)
+
+    def test_without_the_flag_the_renumbered_identity_is_refused(self) -> None:
+        result, output = self.run_check(None, flag=False)
+        self.assertEqual(result, 1, output)
+        self.assertIn("LIFECYCLE-IDENTITY-REUSE", output)
+        self.assertNotIn("CUTOVER-", output)
+
+    def test_each_record_mismatch_is_refused(self) -> None:
+        cases = {
+            "CUTOVER-SNAPSHOT": self.good(snapshot="c" * 40),
+            "CUTOVER-DELETION": self.good(deleted=[self.paths[2], self.paths[1]]),
+            "CUTOVER-RENAME": self.good(renamed={}),
+            "CUTOVER-IDENTITY": self.good(identities={"ADR-0005": "ADR-0003"}),
+            "CUTOVER-RECORD": "{not json",
+        }
+        for code, value in cases.items():
+            with self.subTest(code):
+                result, output = self.run_check(value)
+                self.assertEqual(result, 1, output)
+                self.assertIn(code, output)
+
+    def test_a_wrong_identity_is_not_admitted_by_the_record(self) -> None:
+        # The record names a different renumbering, so ADR-0002 is no longer
+        # admitted for this document and the ordinary reuse rule refuses it.
+        result, output = self.run_check(self.good(identities={"ADR-0005": "ADR-0003"}))
+        self.assertEqual(result, 1, output)
+        self.assertIn("LIFECYCLE-IDENTITY-REUSE", output)
+
+    def test_a_remaining_ledger_entry_is_refused(self) -> None:
+        ledger = "docs/03.specs/work-residue-ledger.json"
+        self.git.commit_many({ledger: b'{"entries": [{"id": "X"}]}'})
+        self.candidate = self.oid("HEAD")
+        result, output = self.run_check(self.good())
+        self.assertEqual(result, 1, output)
+        self.assertIn("CUTOVER-LEDGER", output)
+
+    def test_the_flag_is_refused_outside_comparison_modes(self) -> None:
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            result = VALIDATOR.main(
+                [
+                    "--root",
+                    str(self.root),
+                    "--mode",
+                    "snapshot",
+                    "--cutover-candidate",
+                    str(self.scratch / "none.json"),
+                ]
+            )
+        self.assertEqual(result, 2, output.getvalue())
+
+    def test_a_missing_record_file_is_refused_not_passed(self) -> None:
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            result = VALIDATOR.main(
+                [
+                    "--root",
+                    str(self.root),
+                    "--mode",
+                    "explicit-ref",
+                    "--from-ref",
+                    self.base,
+                    "--to-ref",
+                    self.candidate,
+                    "--cutover-candidate",
+                    str(self.scratch / "missing.json"),
+                ]
+            )
+        self.assertEqual(result, 1, output.getvalue())
+        self.assertIn("CUTOVER-RECORD", output.getvalue())
+
+
+class CutoverRenumberedStateTest(CutoverRepositoryCase):
+    """A renumbered document keeps its state: accepted, approved."""
+
+    REQUIREMENTS = "docs/01.requirements"
+
+    def render(self, kind: str, number: int, identity: int) -> bytes:
+        if kind == "ADR":
+            text = self.template(
+                "02.architecture/decision.template.md",
+                ARTIFACT_ID=f"ADR-{identity:04d}",
+            ).replace('status: "proposed"', 'status: "accepted"', 1)
+        else:
+            text = self.template(
+                "01.requirements/requirement-package.template.md",
+                ARTIFACT_ID=f"REQ-{identity:04d}",
+            ).replace('status: "draft"', 'status: "approved"', 1)
+        return (text + f"\nUnique {kind} body {number} " + "z" * 2_000 + "\n").encode()
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.gone = {
+            "ADR": f"{DECISIONS}/0001-gone.md",
+            "REQ": f"{self.REQUIREMENTS}/0001-gone.md",
+        }
+        self.kept = {
+            "ADR": f"{DECISIONS}/0002-kept.md",
+            "REQ": f"{self.REQUIREMENTS}/0002-kept.md",
+        }
+        self.moved = {
+            "ADR": f"{DECISIONS}/0001-kept.md",
+            "REQ": f"{self.REQUIREMENTS}/0001-kept.md",
+        }
+        files = {}
+        for kind in ("ADR", "REQ"):
+            files[self.gone[kind]] = self.render(kind, 1, 1)
+            files[self.kept[kind]] = self.render(kind, 2, 2)
+        self.git.commit_many(files)
+        self.base = self.oid("HEAD")
+        for kind in ("ADR", "REQ"):
+            self.git.run("rm", "--quiet", "--", self.gone[kind], self.kept[kind])
+        self.git.commit_many(
+            {self.moved[kind]: self.render(kind, 2, 1) for kind in ("ADR", "REQ")}
+        )
+        self.candidate = self.oid("HEAD")
+
+    def good(self, **changes: object) -> dict[str, object]:
+        value: dict[str, object] = {
+            "snapshot": self.base,
+            "deleted": sorted(self.gone.values()),
+            "renamed": {self.kept[kind]: self.moved[kind] for kind in self.kept},
+            "identities": {"ADR-0002": "ADR-0001", "REQ-0002": "REQ-0001"},
+            "approved_by": "operator",
+            "approval_ref": "approval-1",
+        }
+        value.update(changes)
+        return value
+
+    def test_an_exact_record_admits_the_renumbered_documents(self) -> None:
+        result, output = self.run_check(self.good())
+        self.assertEqual(result, 0, output)
+
+    def test_the_same_renumbering_without_a_record_is_refused(self) -> None:
+        result, output = self.run_check(None, flag=False)
+        self.assertEqual(result, 1, output)
+        self.assertIn("LIFECYCLE-CREATE", output)
+
+    def test_a_wrong_identity_is_refused(self) -> None:
+        result, output = self.run_check(
+            self.good(identities={"ADR-0002": "ADR-0001", "REQ-0002": "REQ-0003"})
+        )
+        self.assertEqual(result, 1, output)
+        self.assertIn("CUTOVER-IDENTITY", output)
+
+    def test_an_unlisted_move_is_refused(self) -> None:
+        renamed = {self.kept["ADR"]: self.moved["ADR"]}
+        result, output = self.run_check(self.good(renamed=renamed))
+        self.assertEqual(result, 1, output)
+        self.assertIn("CUTOVER-RENAME", output)
+
+
+if __name__ == "__main__":
+    unittest.main()

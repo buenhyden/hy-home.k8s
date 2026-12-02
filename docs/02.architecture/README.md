@@ -44,7 +44,7 @@ Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decision
 선언된 구현과 검사 범위의 근거다. 요구와 구현이 다르면
 [SDLC의 충돌 해결 순서](../00.workspace/03.process/sdlc.md#requirements)에 따라
 현재 사용자 요구와 승인된 계약을 기준으로 해당 소유자에서 바로잡는다. ADR을 포함해 더 이상 현재가 아닌 문서는 current consumer와 의미를
-승계한 뒤 이 stage를 떠난다. Architecture Description의 Archived Lineage 표에 요약하고 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)에 따른 처분 전 확인을 거쳐 삭제한다. 원본은 확인된 Git 이력에서 복구한다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)). Stage 98은
+승계한 뒤 이 stage를 떠난다. [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)에 따른 처분 전 확인을 거쳐 삭제하며 Archived Lineage 항목은 요구하지 않는다. 원본은 Git 이력에 남는다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)). Stage 98은
 검증하지 않는 기록 보관소이며 현재 실행 권위가 아니다.
 
 ###### Stage Readers
@@ -139,7 +139,7 @@ Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decision
 
 ##### Checks
 
-1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지하고 AD Archived Lineage가 요약한다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다.
+1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지한다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다.
 
 ## 적용과 확인
 

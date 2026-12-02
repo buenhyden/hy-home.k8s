@@ -36,7 +36,6 @@ from document_lifecycle import (  # noqa: E402
     LifecycleDocument,
     artifact_identity_reuse_diagnostics,
     creation_states,
-    lineage_retired_identities,
 )
 from frontmatter_yaml import FrontmatterError, load_frontmatter  # noqa: E402
 from common_document_contract import (  # noqa: E402
@@ -260,7 +259,6 @@ def _identity_refusal(
         base,
         proposed,
         base_mode="snapshot",
-        retired=lineage_retired_identities({q: t for q, _, t in documents}),
     )
     if found:
         raise Refusal("GENERATOR-IDENTITY", found[0].observed_transition)

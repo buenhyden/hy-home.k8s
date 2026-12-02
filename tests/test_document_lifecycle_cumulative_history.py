@@ -639,6 +639,8 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
                 result, output = self.invoke(mode, include_path=target.as_posix())
                 self.assertEqual(result, 1, output)
                 self.assertIn(f"LIFECYCLE-ADR-RETAINED {target}", output)
+        self.assertIn("authorized rejection removes the ADR", output)
+        self.assertNotIn("Archived Lineage", output)
 
         self.git.run("commit", "--quiet", "-m", "historical ADR rejection")
         rejected_commit = self.oid("HEAD")
@@ -646,15 +648,6 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
         self.assertEqual(result, 1, output)
         self.assertIn(f"LIFECYCLE-ADR-RETAINED {target}", output)
 
-        owner = "docs/02.architecture/02.decisions/0998-owner.md"
-        self.git.commit(owner, self.adr_document("ADR-0998"))
-        self.git.commit(owner, self.adr_document("ADR-0998", status="accepted"))
-        (self.root / owner).write_bytes(
-            self.lineage_owner("ADR-0999")
-            .replace(b'status: "proposed"', b'status: "accepted"', 1)
-            .replace(b"superseded", b"rejected")
-        )
-        self.git.run("add", "--", owner)
         self.git.run("rm", "--", target.as_posix())
         result, output = self.invoke("staged")
         self.assertEqual(result, 0, output)
@@ -746,36 +739,28 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
                 else:
                     self.assertIn("LIFECYCLE-CREATE", output)
 
-    def lineage_owner(self, retired: str) -> bytes:
-        """An ADR-shaped base document whose lineage names a retired identity."""
-        return (
-            self.adr_document("ADR-0998").decode()
-            + "\n### Archived Lineage\n\n| Source | Kind |\n| --- | --- |\n"
-            + f"| {retired} (superseded) | superseded decision |\n"
-        ).encode()
-
-    def test_explicit_ref_refuses_a_new_document_reusing_a_lineage_identity(
+    def test_explicit_ref_refuses_a_new_document_below_the_namespace_maximum(
         self,
     ) -> None:
         owner = PurePosixPath("docs/02.architecture/02.decisions/0998-owner.md")
         target = PurePosixPath("docs/02.architecture/02.decisions/0997-target.md")
-        self.git.commit(owner.as_posix(), self.lineage_owner("ADR-0997"))
+        self.git.commit(owner.as_posix(), self.adr_document("ADR-0998"))
         base = self.oid("HEAD")
         self.git.commit(target.as_posix(), self.adr_document("ADR-0997"))
         result, output = self.explicit(base, self.oid("HEAD"))
         self.assertNotEqual(result, 0, output)
         self.assertIn("LIFECYCLE-IDENTITY-REUSE", output)
         self.git.run("reset", "--hard", base)
-        self.git.commit(target.as_posix(), self.adr_document("ADR-0996"))
+        self.git.commit(target.as_posix(), self.adr_document("ADR-0999"))
         result, output = self.explicit(base, self.oid("HEAD"))
         self.assertEqual(result, 0, output)
 
-    def test_history_call_refuses_a_new_document_reusing_a_lineage_identity(
+    def test_history_call_refuses_a_new_document_below_the_namespace_maximum(
         self,
     ) -> None:
         owner = PurePosixPath("docs/02.architecture/02.decisions/0998-owner.md")
         target = PurePosixPath("docs/02.architecture/02.decisions/0997-target.md")
-        self.git.commit(owner.as_posix(), self.lineage_owner("ADR-0997"))
+        self.git.commit(owner.as_posix(), self.adr_document("ADR-0998"))
         base = self.oid("HEAD")
         self.git.commit(target.as_posix(), self.adr_document("ADR-0997"))
         commit = self.oid("HEAD")
@@ -785,7 +770,7 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
             self.root, self.registry, target, base, commit, None, after, cache
         )
         self.assertEqual([item.rule_id for item in found], ["LIFECYCLE-IDENTITY-REUSE"])
-        self.assertIn("Archived Lineage", found[0].observed_transition)
+        self.assertIn("base maximum", found[0].observed_transition)
 
     def test_ordinary_adr_edges_skip_full_context_but_supersession_keeps_it(
         self,

@@ -77,6 +77,7 @@ platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 �
 | [`./0062-accepted-decision-retained-form.md`](./0062-accepted-decision-retained-form.md) | Amendment that keeps the seven-H2 form for accepted ADRs in the closed range ADR-0001 to ADR-0061 as a registered retained form, gives every later ADR the common ADR form in every status, and narrows ADR-0059 Decision 5 for the ADR role |
 | [`./0063-affected-pr-gitops-validation.md`](./0063-affected-pr-gitops-validation.md) | PR의 누적 변경에 따라 기존 필수 job `style-pr`에서 style, CI lock, 정적 GitOps identity 검사를 선택해 fail-closed aggregate로 보고하도록 ADR-0048의 호스팅 검사 조항만 개정 (2026-11-18 승인). 선택된 CI lock·GitOps leaf가 실제로 실행된 호스팅 run은 아직 관측되지 않았다. |
 | [`./0065-shared-vocabulary-and-workspace-ownership.md`](./0065-shared-vocabulary-and-workspace-ownership.md) | ADR-0064의 W/A·workspace/product·번호 경계를 유지하면서 공통·로컬 용어와 환경 준비의 소유자를 바로잡는 후속안. P03 구현 권한과 이 ADR의 인수는 별도이며 상태는 proposed다. |
+| [`./0068-package-exit-and-current-namespace-identity.md`](./0068-package-exit-and-current-namespace-identity.md) | 끝난 Stage 03 package가 Archived Lineage 항목과 `commit:path` 복구 증명 없이 tree를 떠나고, 새 식별자는 현재 namespace와 비교하며, 번호 재시작은 승인된 단일 전환 후보로만 허용하도록 ADR-0056·ADR-0057의 lineage 조항만 개정하는 후속안. 기존 Archived Lineage 표는 선택 이력이며 P17에서 제거한다. 상태는 proposed다. |
 
 ##### Owners
 
@@ -84,7 +85,7 @@ platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 �
 | --- | --- |
 | 문서 계약·양식·Registry | 0033, 0059, 0061, 0062 |
 | 거버넌스·에이전트 | 0030, 0036, 0047, 0055, 0058, 0065 |
-| 처분·보존 | 0031, 0053, 0056, 0057, 0060 |
+| 처분·보존 | 0031, 0053, 0056, 0057, 0060, 0068 |
 | QA·CI·Git·릴리스 | 0048, 0052, 0063 |
 
 #### Usage

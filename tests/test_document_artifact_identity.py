@@ -303,179 +303,106 @@ class CreationStatesTest(unittest.TestCase):
         self.assertEqual(LIFECYCLE.creation_states(synthetic), ())
 
 
-class RetiredArtifactIdentityTest(unittest.TestCase):
-    @staticmethod
-    def document(path: str, artifact_id: str | None):
-        return LIFECYCLE.LifecycleDocument(
-            path=PurePosixPath(path),
-            profile_id="sdlc/architecture-decision",
-            status="accepted",
-            artifact_id=artifact_id,
-        )
-
-    def test_unrelated_new_path_cannot_reuse_base_identity(self) -> None:
-        old = self.document("docs/02.architecture/02.decisions/0072-old.md", "ADR-0072")
-        new = self.document("docs/02.architecture/02.decisions/0072-new.md", "ADR-0072")
-        diagnostics = LIFECYCLE.artifact_identity_reuse_diagnostics(
-            {old.path: old}, {new.path: new}, base_mode="staged"
-        )
-        self.assertEqual(
-            [item.rule_id for item in diagnostics], ["LIFECYCLE-IDENTITY-REUSE"]
-        )
-
-
-class LineageRetiredIdentityTest(unittest.TestCase):
-    """Identities named in an `Archived Lineage` first cell stay reserved."""
-
-    lineage_path = PurePosixPath("docs/01.requirements/0004-x.md")
-
-    @classmethod
-    def lineage(cls, *cells: str, heading: str = "### Archived Lineage") -> str:
-        rows = "".join(f"| {cell} | kind | summary | `path` |\n" for cell in cells)
-        # Arbitrary neighbours on purpose: the lineage reader keys on its own heading.
-        return (
-            "## Other\n\n| Source | Kind |\n| --- | --- |\n| SPEC-0999 | x |\n\n"
-            f"{heading}\n\nNote.\n\n| Source | Kind | Summary | Path |\n"
-            f"| --- | --- | --- | --- |\n{rows}\n## After\n\n"
-            "| Source |\n| --- |\n| SPEC-0998 |\n"
-        )
-
-    def retired(self, *cells: str, heading: str = "### Archived Lineage"):
-        text = self.lineage(*cells, heading=heading)
-        return frozenset(
-            LIFECYCLE.lineage_retired_identities({self.lineage_path: text})
-        )
+class CurrentNamespaceIdentityTest(unittest.TestCase):
+    """A new top-level identity must pass its kind's base maximum."""
 
     @staticmethod
-    def document(path: str, artifact_id: str):
+    def document(path: str, artifact_id: str | None, profile: str = "sdlc/spec"):
         return LIFECYCLE.LifecycleDocument(
             path=PurePosixPath(path),
-            profile_id="sdlc/spec",
+            profile_id=profile,
             status="approved",
             artifact_id=artifact_id,
         )
 
-    def diagnostics(self, base, proposed, retired):
+    def check(self, base, proposed, **kwargs):
         return LIFECYCLE.artifact_identity_reuse_diagnostics(
             {item.path: item for item in base},
             {item.path: item for item in proposed},
             base_mode="staged",
-            retired=dict.fromkeys(retired, PurePosixPath(self.lineage_path)),
+            **kwargs,
         )
 
-    def test_first_cell_shapes_reserve_whole_tokens(self) -> None:
-        # The common envelope puts a Requirement's lineage at level 5 (REQ-0003).
-        for heading in (
-            "### Archived Lineage",
-            "## Archived Lineage",
-            "##### Archived Lineage",
-        ):
-            with self.subTest(heading=heading):
-                self.assertEqual(
-                    self.retired(
-                        "SPEC-0165",
-                        "REQ-0001 (superseded)",
-                        "Some title (AD-0003)",
-                        "RES-0002-m0001",
-                        "inc-0001-0001-PM",
-                        "SPEC-0165-PLAN-0001",
-                        "OPS-0004",
-                        "MIG-0002",
-                        "Pipe \\| title (SPEC-0172)",
-                        "REQ-0004-FR-0009",
-                        "xSPEC-0170 -SPEC-0171 SPEC-01720 no token",
-                        heading=heading,
-                    ),
-                    frozenset(
-                        {
-                            "SPEC-0165",
-                            "REQ-0001",
-                            "AD-0003",
-                            "RES-0002-m0001",
-                            "inc-0001-0001-PM",
-                            "SPEC-0165-PLAN-0001",
-                            "OPS-0004",
-                            "MIG-0002",
-                            "SPEC-0172",
-                            "REQ-0004",
-                        }
-                    ),
+    def codes(self, base, proposed, **kwargs):
+        return [item.rule_id for item in self.check(base, proposed, **kwargs)]
+
+    def test_unrelated_new_path_cannot_reuse_base_identity(self) -> None:
+        old = self.document("docs/x/0072-old.md", "ADR-0072")
+        new = self.document("docs/x/0072-new.md", "ADR-0072")
+        found = self.check([old], [new])
+        self.assertEqual([item.rule_id for item in found], ["LIFECYCLE-IDENTITY-REUSE"])
+        self.assertIn("reserved at another", found[0].observed_transition)
+
+    def test_new_identity_must_exceed_the_base_maximum_of_its_kind(self) -> None:
+        base = [
+            self.document("docs/s/0003-a/spec.md", "SPEC-0003"),
+            self.document("docs/s/0007-b/spec.md", "SPEC-0007"),
+        ]
+        for number, refused in ((2, True), (5, True), (7, True), (8, False)):
+            with self.subTest(number=number):
+                new = self.document(
+                    f"docs/s/{number:04d}-n/spec.md", f"SPEC-{number:04d}"
                 )
+                found = self.check(base, [new])
+                self.assertEqual(bool(found), refused)
+                if refused and number != 7:
+                    self.assertEqual(found[0].rule_id, "LIFECYCLE-IDENTITY-REUSE")
+                    self.assertIn("0007", found[0].observed_transition)
 
-    def test_only_the_first_cell_of_a_data_row_in_the_section_is_read(self) -> None:
-        text = (
-            self.lineage("SPEC-0165")
-            .replace("| `path` |", "| `path` | ADR-0999 |")
-            .replace("| kind |", "| ADR-0998 |")
-        )
+    def test_other_kinds_do_not_raise_the_maximum(self) -> None:
+        base = [self.document("docs/r/0009-a.md", "REQ-0009", "sdlc/requirement")]
         self.assertEqual(
-            set(LIFECYCLE.lineage_retired_identities({self.lineage_path: text})),
-            {"SPEC-0165"},
-        )
-        self.assertEqual(
-            LIFECYCLE.lineage_retired_identities(
-                {self.lineage_path: "## Archived Lineage\n\nSPEC-0165 only prose.\n"}
-            ),
-            {},
+            self.codes(base, [self.document("docs/s/0001-n/spec.md", "SPEC-0001")]),
+            [],
         )
 
-    def test_new_document_cannot_reuse_a_retired_identity_or_child(self) -> None:
-        retired = frozenset({"SPEC-0165"})
-        for artifact_id in ("SPEC-0165", "SPEC-0165-PLAN-0001"):
+    def test_an_empty_namespace_admits_the_first_number(self) -> None:
+        new = self.document("docs/s/0001-n/spec.md", "SPEC-0001")
+        self.assertEqual(self.codes([], [new]), [])
+        self.assertEqual(
+            self.codes([], [self.document("docs/s/0002-n/spec.md", "SPEC-0002")]), []
+        )
+
+    def test_ad_and_adr_share_one_sequence(self) -> None:
+        base = [self.document("docs/a/0005-a.md", "AD-0005", "sdlc/architecture")]
+        for artifact_id, refused in (("ADR-0004", True), ("ADR-0006", False)):
             with self.subTest(artifact_id=artifact_id):
-                diagnostics = self.diagnostics(
-                    [],
-                    [self.document("docs/03.specs/0165-x/spec.md", artifact_id)],
-                    retired,
-                )
-                self.assertEqual(
-                    [item.rule_id for item in diagnostics],
-                    ["LIFECYCLE-IDENTITY-REUSE"],
-                )
-                self.assertIn("'SPEC-0165'", diagnostics[0].observed_transition)
-                self.assertIn(
-                    f"Archived Lineage of {self.lineage_path}",
-                    diagnostics[0].observed_transition,
-                )
-        self.assertEqual(
-            self.diagnostics(
-                [],
-                [self.document("docs/03.specs/0166-x/spec.md", "SPEC-0166")],
-                retired,
-            ),
-            (),
-        )
+                new = self.document("docs/d/0099-n.md", artifact_id)
+                self.assertEqual(bool(self.check(base, [new])), refused)
+
+    def test_children_follow_their_parent_and_are_not_numbered_alone(self) -> None:
+        base = [
+            self.document("docs/s/0009-a/spec.md", "SPEC-0009"),
+            self.document("docs/s/0009-a/plan.md", "SPEC-0009-PLAN-0003"),
+        ]
+        child = self.document("docs/s/0010-n/plan.md", "SPEC-0010-PLAN-0001")
+        self.assertEqual(self.codes(base, [child]), [])
+        self.assertEqual(LIFECYCLE.top_level_identity("SPEC-0010-PLAN-0001"), None)
+        self.assertEqual(LIFECYCLE.top_level_identity("RES-0002-m0001"), None)
+        self.assertEqual(LIFECYCLE.top_level_identity("inc-2026-0003-PM"), None)
+        self.assertEqual(LIFECYCLE.top_level_identity("inc-2026-0003"), ("inc-2026", 3))
 
     def test_unchanged_edited_and_exited_documents_pass(self) -> None:
-        retired = frozenset({"SPEC-0165", "SPEC-0165-PLAN-0001"})
-        spec = self.document("docs/03.specs/0165-x/spec.md", "SPEC-0165")
-        plan = self.document("docs/03.specs/0165-x/plan.md", "SPEC-0165-PLAN-0001")
+        spec = self.document("docs/s/0165-x/spec.md", "SPEC-0165")
         edited = dataclasses.replace(spec, status="completed")
-        self.assertEqual(self.diagnostics([spec], [spec], retired), ())
-        self.assertEqual(self.diagnostics([spec], [edited], retired), ())
-        self.assertEqual(self.diagnostics([spec, plan], [], retired), ())
+        self.assertEqual(self.codes([spec], [spec]), [])
+        self.assertEqual(self.codes([spec], [edited]), [])
+        self.assertEqual(self.codes([spec], []), [])
 
-    def test_member_and_incident_identities_are_read_whole(self) -> None:
-        retired = frozenset({"RES-0002-m0001", "inc-0001-0001-PM"})
-        for artifact_id, refused in (
-            ("RES-0002", False),
-            ("RES-0002-m0001", True),
-            ("inc-0001-0001", False),
-            ("inc-0001-0001-PM", True),
-        ):
-            with self.subTest(artifact_id=artifact_id):
-                found = self.diagnostics(
-                    [],
-                    [self.document("docs/x/doc.md", artifact_id)],
-                    retired,
-                )
-                self.assertEqual(bool(found), refused)
-
-    def test_base_reservation_still_fails_without_a_retired_set(self) -> None:
-        old = self.document("docs/03.specs/0165-x/spec.md", "SPEC-0165")
-        new = self.document("docs/03.specs/0165-y/spec.md", "SPEC-0165")
-        found = self.diagnostics([old], [new], frozenset())
-        self.assertEqual([item.rule_id for item in found], ["LIFECYCLE-IDENTITY-REUSE"])
+    def test_cutover_identities_admit_exactly_the_renumbered_values(self) -> None:
+        base = [
+            self.document("docs/s/0001-a/spec.md", "SPEC-0001"),
+            self.document("docs/s/0005-b/spec.md", "SPEC-0005"),
+        ]
+        moved = self.document("docs/s/0002-b/spec.md", "SPEC-0002")
+        other = self.document("docs/s/0003-c/spec.md", "SPEC-0003")
+        mapping = {"SPEC-0005": "SPEC-0002"}
+        self.assertEqual(self.codes(base, [moved], cutover_identities=mapping), [])
+        self.assertEqual(self.codes(base, [moved]), ["LIFECYCLE-IDENTITY-REUSE"])
+        self.assertEqual(
+            self.codes(base, [other], cutover_identities=mapping),
+            ["LIFECYCLE-IDENTITY-REUSE"],
+        )
 
 
 class ScopedDocumentMetadataTests(unittest.TestCase):
