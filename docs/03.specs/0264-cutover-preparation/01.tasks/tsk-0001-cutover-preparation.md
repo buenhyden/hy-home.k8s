@@ -2,7 +2,7 @@
 title: "Cutover Preparation Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0264-TSK-0001"
@@ -127,8 +127,8 @@ EVD-009 resolves the failed review EVD-006.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002, EVD-004 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002, EVD-004, EVD-005 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-004 | User answer of 2026-12-02 in this session accepting ADR-0068 and SPEC-0264 AC-0001 and AC-0002 after the review findings were fixed; both reviews were read-only by instruction, not by a verified boundary | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-004, EVD-005 | User answer of 2026-12-02 in this session accepting ADR-0068 and SPEC-0264 AC-0001 and AC-0002 after the review findings were fixed; both reviews were read-only by instruction, not by a verified boundary | user | platform | none |
 | [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003 | User answer of 2026-12-02 in this session accepting SPEC-0264 AC-0003, SPEC-0265 AC-0001 to AC-0004, SPEC-0266 AC-0001 and AC-0002 and SPEC-0273 AC-0001 to AC-0003 | user | platform | none |
 
 ##### Remaining Conditions
@@ -157,10 +157,12 @@ These remain for the final cutover:
 
 ##### Promotion Receipt
 
-ADR-0068, REQ-0003, AD-0006 and the lifecycle policy carry the rules.
+PROMO-001: ADR-0068 (accepted), REQ-0003, AD-0006 and the lifecycle policy carry the rules.
 
 ##### Next Owner
 
+The user accepted ADR-0068 and every criterion on 2026-12-02, and the Task is
+completed.
 The operator decides ADR-0068 and the criteria. The next input is
 `prompts/k8s/C12-ACCEPT.md`.
 
