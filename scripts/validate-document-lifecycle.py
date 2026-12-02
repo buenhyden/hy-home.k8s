@@ -57,6 +57,7 @@ from document_lifecycle import (
     PolicyCodeSection,
     CUTOVER_LEDGER_PATH,
     cutover_candidate_diagnostics,
+    cutover_expected_text,
     parse_cutover_record,
     artifact_identity_reuse_diagnostics,
     compare_lifecycle,
@@ -2904,8 +2905,8 @@ def _history_proves_cumulative_create(
         return False
 
 
-def _staged_merge_parent(root: Path, head: str) -> tuple[str, str] | None:
-    """Return the actual divergent merge parent and its unique common base."""
+def _merge_head(root: Path, head: str) -> str | None:
+    """Return the commit a merge in progress merges into HEAD, else None."""
 
     raw_path = _run_git(
         root, ("rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD")
@@ -2919,10 +2920,48 @@ def _staged_merge_parent(root: Path, head: str) -> tuple[str, str] | None:
     parent = raw.decode("ascii").strip()
     if parent == head or _resolve_commit(root, parent, "MERGE_HEAD") != parent:
         return None
+    return parent
+
+
+def _staged_merge_parent(root: Path, head: str) -> tuple[str, str] | None:
+    """Return the actual divergent merge parent and its unique common base."""
+
+    parent = _merge_head(root, head)
+    if parent is None:
+        return None
     common = _merge_base(root, head, parent)
     if common in {head, parent}:
         return None
     return common, parent
+
+
+def _merge_inherited_identities(
+    root: Path,
+    head: str,
+    base_blobs: Mapping[PurePosixPath, str],
+    proposed_blobs: Mapping[PurePosixPath, str],
+) -> Mapping[PurePosixPath, str]:
+    """Map each staged path that carries its MERGE_HEAD identity to that identity.
+
+    Only a path the merge changed against HEAD and whose staged identity equals
+    the one MERGE_HEAD holds at that path is inherited; every other new
+    identity stays judged as new.
+    """
+
+    parent = _merge_head(root, head)
+    if parent is None:
+        return {}
+    merged = _tree_blob_map(root, parent)
+    found: dict[PurePosixPath, str] = {}
+    for path, oid in proposed_blobs.items():
+        if base_blobs.get(path) == oid or path not in merged:
+            continue
+        identity = _artifact_identity(_blob_text(root, oid, path))
+        if isinstance(identity, str) and identity == _artifact_identity(
+            _blob_text(root, merged[path], path)
+        ):
+            found[path] = identity
+    return found
 
 
 def _admit_cumulative_create_diagnostics(
@@ -3343,14 +3382,22 @@ def _cutover_pairs(
     base_registry: Registry,
     registry: Registry,
     identities: Mapping[str, str],
+    renamed: Mapping[str, str],
     base_blobs: Mapping[PurePosixPath, str],
     proposed_blobs: Mapping[PurePosixPath, str],
-) -> tuple[dict[PurePosixPath, PurePosixPath], dict[str, str]]:
+) -> tuple[
+    dict[PurePosixPath, PurePosixPath],
+    dict[str, str],
+    list[tuple[PurePosixPath, PurePosixPath]],
+]:
     """Pair each recorded old identity at its base path with its new one.
 
     The pairing follows the record, never Git similarity. An identity held by
     no document, by two, or by documents of different profiles is left
-    unpaired, so the record then differs from what is observed.
+    unpaired, so the record then differs from what is observed. A pair is
+    admitted only when the new text equals the old text after the record's
+    identity and path renumbering (`cutover_expected_text`); any other body is
+    a different document and is returned as a content mismatch, unpaired.
     """
 
     def holders(
@@ -3367,6 +3414,7 @@ def _cutover_pairs(
     after = holders(proposed_blobs, set(identities.values()))
     pairs: dict[PurePosixPath, PurePosixPath] = {}
     paired: dict[str, str] = {}
+    mismatched: list[tuple[PurePosixPath, PurePosixPath]] = []
     for old_id, new_id in identities.items():
         old, new = before.get(old_id), after.get(new_id)
         if old is None or new is None or old in pairs:
@@ -3378,10 +3426,20 @@ def _cutover_pairs(
             )
         except DocumentContractError:
             continue
-        if same:
-            pairs[old] = new
-            paired[old_id] = new_id
-    return pairs, paired
+        if not same:
+            continue
+        old_text = _blob_text(root, base_blobs.get(old), old)
+        new_text = _blob_text(root, proposed_blobs.get(new), new)
+        if (
+            old_text is None
+            or new_text is None
+            or cutover_expected_text(old_text, identities, renamed) != new_text
+        ):
+            mismatched.append((old, new))
+            continue
+        pairs[old] = new
+        paired[old_id] = new_id
+    return pairs, paired, mismatched
 
 
 def _cutover_diagnostics(
@@ -3396,6 +3454,8 @@ def _cutover_diagnostics(
     proposed_blobs: Mapping[PurePosixPath, str],
     relocations: Mapping[PurePosixPath, PurePosixPath],
     pair_identities: Mapping[str, str],
+    pair_mismatches: Sequence[tuple[PurePosixPath, PurePosixPath]],
+    base_snapshot: Mapping[PurePosixPath, LifecycleDocument],
     proposed_snapshot: Mapping[PurePosixPath, LifecycleDocument],
 ) -> tuple[LifecycleDiagnostic, ...]:
     """Observe deletions and moves of governed Markdown, then judge them.
@@ -3418,6 +3478,7 @@ def _cutover_diagnostics(
         record,
         issue,
         base_commit=base_commit,
+        base_documents=base_snapshot,
         proposed_documents=proposed_snapshot,
         actual_deleted=deleted,
         actual_renames={
@@ -3426,6 +3487,7 @@ def _cutover_diagnostics(
             if old != new
         },
         actual_identities=pair_identities,
+        pair_content_mismatches=pair_mismatches,
         ledger_text=_blob_text(root, ledger_oid, CUTOVER_LEDGER_PATH),
         base_mode=mode,  # type: ignore[arg-type]
     )
@@ -3479,6 +3541,11 @@ def _evaluate_comparison(
         ) == _artifact_identity(_blob_text(root, proposed_blobs.get(new), new))
 
     raw_base_blobs = base_blobs
+    inherited_identities = (
+        _merge_inherited_identities(root, base_commit, base_blobs, proposed_blobs)
+        if mode == "staged"
+        else {}
+    )
     cutover_record, cutover_issue = (
         _read_cutover_record(cutover_candidate)
         if cutover_candidate is not None
@@ -3494,17 +3561,18 @@ def _evaluate_comparison(
     )
     # A valid record pairs renumbered documents by identity and relocates each
     # pair, so the document keeps its lifecycle state under its new number.
-    cutover_pairs, paired_identities = (
+    cutover_pairs, paired_identities, pair_mismatches = (
         _cutover_pairs(
             root,
             _history_registry(root, base_commit, registry),
             registry,
             cutover_record.identities,
+            cutover_record.renamed,
             raw_base_blobs,
             proposed_blobs,
         )
         if cutover_record is not None
-        else ({}, {})
+        else ({}, {}, [])
     )
     relocations.update(cutover_pairs)
     folders = _relocated_folders(relocations, frozenset(base_blobs))
@@ -3635,6 +3703,7 @@ def _evaluate_comparison(
         cutover_identities=None
         if cutover_record is None
         else cutover_record.identities,
+        inherited_identities=inherited_identities,
     )
     if cutover_candidate is not None:
         diagnostics += _cutover_diagnostics(
@@ -3648,6 +3717,8 @@ def _evaluate_comparison(
             proposed_blobs=proposed_blobs,
             relocations=relocations,
             pair_identities=paired_identities,
+            pair_mismatches=pair_mismatches,
+            base_snapshot=base_snapshot,
             proposed_snapshot=proposed_snapshot,
         )
     diagnostics += validate_current_task_evidence(

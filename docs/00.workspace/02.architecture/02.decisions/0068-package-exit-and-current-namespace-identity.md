@@ -1,6 +1,6 @@
 ---
 title: "Package Exit and Current Namespace Identity"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/architecture-decision"
 status: "proposed"
 owner: "platform"
@@ -109,16 +109,21 @@ separate current authorization:
    it, and a top-level identifier must number above every identifier of its
    kind in the base. AD and ADR stay one kind, so they keep one sequence across
    workspace and product architecture. Archived Lineage rows no longer reserve
-   identifiers. Identity uniqueness and path correspondence are unchanged.
+   identifiers. Identity uniqueness and path correspondence are unchanged. In
+   a staged merge, a path whose identifier equals the one the merged-in commit
+   holds at that path is inherited, not new.
 3. **One approved restart.** Numbering restarts only through the one-time
    cutover candidate checked by
    `validate-document-lifecycle.py --cutover-candidate`. The candidate is
    admitted only when the comparison base is the recorded snapshot, the
    deleted paths and the rename map equal the operator-approved record
-   exactly, every kind is numbered continuously 1..N, no Task is active and
-   the work residue ledger is empty. A missing or malformed record is a
-   refusal. The record admits only the renumbered identifiers it names and
-   suspends no other check. This candidate is the approved final-baseline
+   exactly, every kind is numbered continuously 1..N, no Task is active or
+   deleted while active, and the work residue ledger is empty. A missing or
+   malformed record, including one with a repeated key, is a refusal. A
+   renumbered document is admitted only when its text equals the old text with
+   the record's identifiers and paths mapped, so no other content enters under
+   a new number. The record admits only the renumbered identifiers it names,
+   each child identifier included, and suspends no other check. This candidate is the approved final-baseline
    allocation that REQ-0003-FR-0023 names.
 4. **Lineage is optional history.** Existing Archived Lineage tables are
    history that no check reads. No disposition of a Stage 01–03 document
@@ -129,7 +134,16 @@ separate current authorization:
 Known limit: the base maximum is the only memory of earlier numbers. A number
 above it can repeat one whose document already left, and a namespace emptied
 by ordinary deletion would restart at 0001. This is accepted, not checked:
-package exit stays one package at a time and visible in review.
+package exit stays one package at a time and visible in review. The record is
+operator input that the validator checks only for exact agreement with the
+change: `approved_by` and `approval_ref` are not verified, the record binds the
+base snapshot but not the candidate commit, and the option is never run in
+hosted CI or hooks. The current AD and ADR numbers already overlap, so the
+cutover renumbers both sequences together. The content mapping fails closed: it maps
+identifiers case-sensitively and whole paths and path tails, so a renumbered
+document that keeps an old identifier as history, carries a lowercase anchor of
+one, or shares a folder tail with another rename is refused and has to be
+adjusted in the candidate before the cutover.
 
 ##### Authority and Effect
 

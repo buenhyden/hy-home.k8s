@@ -40,6 +40,8 @@ MARKDOWN = load_module(
 )
 LIFECYCLE = importlib.import_module("document_lifecycle")
 
+from tests.git_fixture import GitFixture, lifecycle_registry_fixture  # noqa: E402
+
 
 class PathArtifactIdentityTest(unittest.TestCase):
     @classmethod
@@ -403,6 +405,108 @@ class CurrentNamespaceIdentityTest(unittest.TestCase):
             self.codes(base, [other], cutover_identities=mapping),
             ["LIFECYCLE-IDENTITY-REUSE"],
         )
+
+
+class StagedMergeIdentityTest(unittest.TestCase):
+    """A merge in progress treats the merged parent's identities as existing."""
+
+    DECISIONS = "docs/02.architecture/02.decisions"
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="identity-merge-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name) / "repository"
+        self.root.mkdir()
+        registry_path = Path("docs/99.templates/registry.json")
+        raw = lifecycle_registry_fixture(json.loads((ROOT / registry_path).read_text()))
+        target = self.root / registry_path
+        target.parent.mkdir(parents=True)
+        target.write_text(json.dumps(raw))
+        for relative in {
+            "docs/99.templates/01.contracts/document-profile.schema.json",
+            "docs/99.templates/01.contracts/common-document-contract.json",
+            *(
+                item["template_source"]
+                for item in raw["profiles"]
+                if item["template_source"] is not None
+            ),
+        }:
+            copy = self.root / relative
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_bytes((ROOT / relative).read_bytes())
+        self.git = GitFixture(self.root)
+        self.git.run("add", "--", "docs/99.templates")
+        self.git.run("commit", "--quiet", "-m", "registry")
+        self.git.run("branch", "-M", "main")
+        self.git.commit_many({self.path(1): self.adr(1)})
+
+    def path(self, number: int) -> str:
+        return f"{self.DECISIONS}/{number:04d}-decision.md"
+
+    def adr(self, number: int) -> bytes:
+        template = (
+            self.root
+            / "docs/99.templates/02.templates/02.architecture/decision.template.md"
+        )
+        text = (
+            template.read_text()
+            .replace("{{TITLE}}", f"Synthetic decision {number}")
+            .replace("{{OWNER}}", "platform")
+            .replace("{{UPDATED}}", "2026-11-11")
+            .replace("{{ARTIFACT_ID}}", f"ADR-{number:04d}")
+            .replace("{{PREDECESSOR_ADR_ID}}", "N/A")
+            .replace("{{AFFECTED_SPEC_LINK}}", "N/A")
+        )
+        return (text + f"\nUnique body {number} " + "z" * 2_000 + "\n").encode()
+
+    def staged(self) -> tuple[int, str]:
+        spec = importlib.util.spec_from_file_location(
+            "validate_document_lifecycle_identity_merge",
+            SCRIPTS / "validate-document-lifecycle.py",
+        )
+        validator = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = validator
+        spec.loader.exec_module(validator)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            result = validator.main(["--root", str(self.root), "--mode", "staged"])
+        return result, output.getvalue()
+
+    def merge_side_with_lower_identity(self) -> None:
+        self.git.run("checkout", "--quiet", "-b", "side", "HEAD")
+        self.git.commit_many({self.path(3): self.adr(3)})
+        self.git.run("checkout", "--quiet", "main")
+        self.git.commit_many({self.path(5): self.adr(5)})
+        self.git.run("merge", "--no-commit", "--no-ff", "side")
+
+    def test_an_identity_from_the_merged_parent_is_not_new(self) -> None:
+        self.merge_side_with_lower_identity()
+        result, output = self.staged()
+        self.assertNotIn("LIFECYCLE-IDENTITY-REUSE", output)
+        self.assertEqual(result, 0, output)
+
+    def test_a_new_identity_below_the_maximum_is_still_refused_in_a_merge(
+        self,
+    ) -> None:
+        self.merge_side_with_lower_identity()
+        (self.root / self.path(4)).write_bytes(self.adr(4))
+        self.git.run("add", "--", self.path(4))
+        result, output = self.staged()
+        self.assertEqual(result, 1, output)
+        self.assertIn("LIFECYCLE-IDENTITY-REUSE", output)
+        self.assertIn(self.path(4), output)
+
+    def test_a_merged_identity_held_at_another_base_path_is_refused(self) -> None:
+        other = f"{self.DECISIONS}/0003-other.md"
+        self.git.run("checkout", "--quiet", "-b", "side", "HEAD")
+        self.git.commit_many({other: self.adr(3)})
+        self.git.run("checkout", "--quiet", "main")
+        self.git.commit_many({self.path(3): self.adr(3)})
+        self.git.run("merge", "--no-commit", "--no-ff", "side")
+        result, output = self.staged()
+        self.assertEqual(result, 1, output)
+        self.assertIn("reserved at another document path", output)
+        self.assertIn(other, output)
 
 
 class ScopedDocumentMetadataTests(unittest.TestCase):
