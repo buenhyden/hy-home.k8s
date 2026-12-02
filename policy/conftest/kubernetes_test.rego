@@ -163,6 +163,36 @@ test_network_policy_all_ports_to_an_external_address_is_denied if {
 	}
 }
 
+test_network_policy_protocol_only_port_to_an_external_address_is_denied if {
+	count(deny) == 1 with input as {
+		"kind": "NetworkPolicy",
+		"metadata": {"name": "tcp-to-host"},
+		"spec": {"egress": [{
+			"to": [{"ipBlock": {"cidr": "192.168.0.13/32"}}],
+			"ports": [{"protocol": "TCP"}],
+		}]},
+	}
+}
+
+test_network_policy_protocol_only_port_without_peer_is_denied if {
+	count(deny) == 1 with input as {
+		"kind": "NetworkPolicy",
+		"metadata": {"name": "tcp-anywhere"},
+		"spec": {"egress": [{"ports": [{"protocol": "TCP"}]}]},
+	}
+}
+
+test_network_policy_protocol_only_port_inside_the_pod_network_is_allowed if {
+	count(deny) == 0 with input as {
+		"kind": "NetworkPolicy",
+		"metadata": {"name": "tcp-pods"},
+		"spec": {"egress": [{
+			"to": [{"ipBlock": {"cidr": "10.42.0.0/16"}}],
+			"ports": [{"protocol": "TCP"}],
+		}]},
+	}
+}
+
 test_network_policy_all_ports_inside_the_pod_network_is_allowed if {
 	count(deny) == 0 with input as {
 		"kind": "NetworkPolicy",

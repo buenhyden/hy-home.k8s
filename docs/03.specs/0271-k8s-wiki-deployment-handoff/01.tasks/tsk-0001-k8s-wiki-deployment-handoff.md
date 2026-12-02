@@ -135,6 +135,11 @@ These remain:
 - The Wiki work adopts the durable owners and the policy digest in its own
   repository.
 - Live cluster state is not observed here.
+- Audit of 2026-12-02 (SPEC-0274): the `.agents/` reference and the
+  external-service validator named in the handoff above lie outside the
+  REQ-0004-IF-0002 read allowlist; the Wiki's readable owners are
+  REQ-0004-IF-0002 and FR-0003, `gitops/README.md`, `infrastructure/README.md`
+  and `policy/conftest/kubernetes.rego`.
 
 #### Handoff
 
