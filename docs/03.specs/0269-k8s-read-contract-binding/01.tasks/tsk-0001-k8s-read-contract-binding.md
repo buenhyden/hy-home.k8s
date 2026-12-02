@@ -2,7 +2,7 @@
 title: "K8s Read Contract Binding Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-02"
 artifact_id: "SPEC-0269-TSK-0001"
@@ -137,8 +137,8 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002 | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002 | User message of 2026-12-02 in this session accepting SPEC-0269, SPEC-0270 and SPEC-0271 AC-0001 and AC-0002 | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002 | User message of 2026-12-02 in this session accepting SPEC-0269, SPEC-0270 and SPEC-0271 AC-0001 and AC-0002 | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -154,11 +154,11 @@ These remain:
 
 ##### Promotion Receipt
 
-REQ-0004 4.1.0 states the policy digest in IF-0002.
+PROMO-001: REQ-0004 4.1.0 states the policy digest in IF-0002.
 
 ##### Next Owner
 
-The operator decides the criteria; the collector owner adopts the digest.
+The user accepted the criteria on 2026-12-02, and the Task is completed; the collector owner adopts the digest.
 The next package input is the operator's choice; this Task runs none.
 
 ## 적용과 확인
