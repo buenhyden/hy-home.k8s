@@ -1,10 +1,10 @@
 ---
 title: "Context and Memory Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-03"
 ---
 
 # Context and Memory Policy
@@ -153,6 +153,19 @@ it. Use [quality policy](../../docs/00.workspace/04.quality/quality.md) for evid
 ##### Limits
 
 Temporary checkpoints and provider-local memory are advisory and confer no execution authority, and this policy grants no provider or runtime capability, execution permission or approval authority. Its checks look for stale owner links, duplicated task state and sensitive data, and conflicting memory is reported rather than used to rewrite the repository.
+
+The memory store authenticates neither `owner` nor `approval_ref`, which are
+caller-supplied strings, and any process of the same local account can open
+its file; an OS or broker boundary comes first when a second local account,
+an untrusted writer or a remote host must use it. Search (CTX-R021) is
+revisited when a real query misses because of a particle or inflection, or
+when current memories exceed 1,000 or live search p95 exceeds 100 ms. The
+analysis timer's catch-up after downtime (CTX-R023) is configured but not yet
+observed: after the host has been off across a 03:00 KST run, read
+`session_analysis.py status` and the journal for the catch-up run. Capture
+does not yet tell a deliberate negative test from another failed tool result
+(CTX-R022); revisit at the next capture schema change, or when a failure
+candidate cannot be acted on.
 
 #### Ownership
 
