@@ -1,6 +1,6 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.1.5"
+version: "2.1.6"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -41,9 +41,9 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 ##### Targets
 
-Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 1.31.4로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 2026-12-02 `k3d-hyhome` 읽기 전용 관측에서 `istiod`와 `istio-cni`는 1.31.4로 실행 중이었고 세 Istio Application은 Synced/Healthy였다. 클러스터 재생성은 운영자 승인으로 실행하며, 이후 Istio 판본을 올릴 때도 Istio가 지원하는 minor 단계만 넘는다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali 2.10.0과 Istio 1.31의 조합은 시험되지 않았다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 1.31.4 재구축 점검"을 따른다.
+Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 1.31.4로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 2026-12-02 `k3d-hyhome` 읽기 전용 관측에서 `istiod`와 `istio-cni`는 1.31.4로 실행 중이었고 세 Istio Application은 Synced/Healthy였다. 클러스터 재생성은 운영자 승인으로 실행하며, 이후 Istio 판본을 올릴 때도 Istio가 지원하는 minor 단계만 넘는다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali는 Istio 1.31이 요구하는 2.31 이상이다(Git 선언 2.35.0). chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 1.31.4 재구축 점검"을 따른다.
 
-External Secrets Operator는 chart 0.17.0과 `external-secrets.io/v1` 문서로 선언돼 있다. 2026-12-02 읽기 전용 관측에서 controller·webhook·cert-controller가 v0.17.0으로 실행 중이었고, 핵심 CRD는 `v1`만 저장했으며, ExternalSecret 7개와 `vault-backend`가 Ready였다. 클러스터 반영 전후 확인은 아래 Steps의 "ESO chart 0.17.0 반영 점검"을 따른다.
+External Secrets Operator는 chart 2.15.0과 `external-secrets.io/v1` 문서로 선언돼 있다. 1.x부터 ExternalSecret에 `externalsecrets.external-secrets.io/externalsecret-cleanup` finalizer가 붙는다. 0.17.0으로 되돌리면 이 finalizer를 처리할 controller가 없어, ExternalSecret을 삭제할 때 finalizer를 직접 지워야 한다. 아래 Steps의 "ESO chart 0.17.0 반영 점검"은 0.17.0으로 올릴 때의 절차이며, 반영 뒤 확인(각 ExternalSecret과 `vault-backend`의 Ready)은 이후 판본에도 그대로 쓴다.
 
 기본 플랫폼 부트스트랩(`infrastructure/bootstrap-local.sh`, ArgoCD, ESO/OpenBao,
 외부 서비스 endpoint)은 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md),
