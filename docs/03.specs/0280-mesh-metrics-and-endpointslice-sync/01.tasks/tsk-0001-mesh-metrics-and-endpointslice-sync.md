@@ -2,7 +2,7 @@
 title: "Mesh Metrics and EndpointSlice Sync Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-03"
 artifact_id: "SPEC-0280-TSK-0001"
@@ -130,9 +130,9 @@ and passed within the same row's run.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-008, EVD-012 | User decision of 2026-12-03 in this session accepting SPEC-0280 AC-0001 to AC-0003 after the live checks | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-010, EVD-011 | User decision of 2026-12-03 in this session accepting SPEC-0280 AC-0001 to AC-0003 after the live checks | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003, EVD-007 | User decision of 2026-12-03 in this session accepting SPEC-0280 AC-0001 to AC-0003 after the live checks | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -150,14 +150,16 @@ and passed within the same row's run.
 
 ##### Promotion Receipt
 
-PROMO-001 and PROMO-002: runbooks 0001 and 0009 carry the contract in this
-change; the live rows remain.
+PROMO-001 and PROMO-002: runbooks 0001 and 0009 carry the contract; the user
+accepted the criteria on 2026-12-03.
 
 ##### Next Owner
 
-The operator merges, runs the Argo CD upgrade and records EVD-004 to EVD-006;
-the platform owner then decides the criteria. Residual risk: until the
-upgrade, EndpointSlice changes still need the runbook 0001 fallback.
+The user accepted the criteria on 2026-12-03, and the Task is completed. The
+Argo CD values upgrade ran on 2026-12-03 (release revision 2); a new
+cluster gets the same values from the bootstrap. Residual risk: a bootstrap
+that drops the values file restores the default exclusion, which the
+contract check refuses in Git but cannot see live.
 
 ## 적용과 확인
 
