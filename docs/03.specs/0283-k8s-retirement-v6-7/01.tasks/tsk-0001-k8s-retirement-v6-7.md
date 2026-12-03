@@ -2,7 +2,7 @@
 title: "K8s Retirement Review v6.7 Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-03"
 artifact_id: "SPEC-0283-TSK-0001"
@@ -142,7 +142,7 @@ None; the contract script carries the pod-security check.
 
 ##### Next Owner
 
-The platform owner moves this Task to completed after its first record merges.
+The user accepted AC-0001 and the Task is completed.
 This Task runs no further package input.
 
 ## 적용과 확인
