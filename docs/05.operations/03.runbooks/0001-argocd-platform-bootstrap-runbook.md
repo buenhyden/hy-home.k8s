@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-03"
 artifact_id: "RUN-0001"
 ---
 
@@ -80,7 +80,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 - [ ] OpenBao(`https://openbao.hy.home.arpa`, Vault API 호환) 접근 가능 및 unseal 상태
 - [ ] 읽기 가능한 `VAULT_CA_FILE`과 대화형 `/dev/tty` 준비
 - [ ] OpenBao의 `eso-read-platform` role에 `bound_audiences=vault` 설정(ESO ServiceAccount token은 `vault`와 API server audience를 함께 요청한다)
-- [ ] OpenBao policy가 `infrastructure/vault/policies/eso-read.hcl`의 경로(`platform/argocd`, `platform/notifications`, `platform/prometheus-api`, `platform/grafana-api`)를 읽기 허용
+- [ ] OpenBao policy가 `infrastructure/vault/policies/eso-read.hcl`의 경로(`platform/argocd`, `platform/notifications`, `platform/prometheus-api`, `platform/grafana-api`, `platform/k8s-otlp`)를 읽기 허용
 - [ ] `secrets/certs/cert.pem`, `secrets/certs/key.pem` 존재 및 ArgoCD host SAN 포함
 - [ ] `secret/platform/argocd.valkey_password` 존재
 
@@ -264,8 +264,9 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    kubectl -n platform get svc valkey-external -o yaml
    ```
 
-   `gitops/platform/external-services`는 `valkey-external` 외에 Loki, Tempo,
-   Alloy OTLP Service/EndpointSlice를 포함한다. PostgreSQL 항목은 없다.
+   `gitops/platform/external-services`는 `valkey-external` 외에 Tempo와
+   인증 Alloy OTLP(`4322`) Service/EndpointSlice를 포함한다. Loki와 PostgreSQL
+   항목은 없다.
 
 9. 필수 management Valkey 경로를 클러스터 내부에서 확인한다(operator-approved
    일회성 probe Pod). localhost에

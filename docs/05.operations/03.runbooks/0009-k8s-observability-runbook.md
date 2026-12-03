@@ -1,10 +1,10 @@
 ---
 title: "k8s Observability 복구 Runbook"
-version: "3.0.1"
+version: "3.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-03"
 artifact_id: "RUN-0009"
 ---
 
@@ -32,14 +32,14 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 ##### Trigger
 
-이 런북은 cluster 안 Alloy(`monitoring/alloy-k8s-logs`)의 k8s 메트릭·로그 수집에
-장애가 났을 때 진단하고 복구하는 절차를 제공한다.
+이 런북은 cluster 안 Alloy(`monitoring/alloy-k8s-logs`)의 k8s 메트릭·로그·trace
+수집과 전송에 장애가 났을 때 진단하고 복구하는 절차를 제공한다.
 
 - 외부 Prometheus에서 `up{cluster="k3d-hyhome"}` 결과가 비었거나 job이 빠졌을 때
 - `argocd_app_info`, `kube_pod_*`, `istio_requests_total`이 조회되지 않을 때
-- Loki에서 `{cluster="k3d-hyhome"}` 쿼리 결과가 비어 있을 때
+- Loki에서 `{cluster="hy-k8s"}` 쿼리 결과가 비어 있거나 Tempo에 mesh trace가 없을 때
 - `alloy-k8s-logs` 파드가 `CrashLoopBackOff` 상태일 때
-- Alloy 로그에 remote write 오류가 반복될 때
+- Alloy 로그에 remote write 또는 `otelcol.exporter.otlphttp` 오류가 반복될 때
 
 주된 장애 원인:
 
@@ -48,11 +48,13 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
    write receiver가 꺼져 있다(404).
 2. **alloy-k8s-logs CrashLoop**: `readOnlyRootFilesystem` + storage 경로
    미설정, 또는 미지원 속성 사용
-3. **egress 차단**: `monitoring` NetworkPolicy가 `192.168.0.13`의 `3100`/`443`이나
+3. **egress 차단**: `monitoring` NetworkPolicy가 `192.168.0.13`의 `4322`/`443`이나
    API server `6443`을 허용하지 않는다.
-4. **target 누락**: component의 label, container port, annotation이 바뀌어
+4. **OTLP 인증 실패**: Secret `monitoring/k8s-otlp-token`이 없거나 값이 HOME의
+   token과 다르거나(401), 값 끝에 줄바꿈이 있어 header가 깨진다.
+5. **target 누락**: component의 label, container port, annotation이 바뀌어
    relabel 규칙에서 빠진다.
-5. **AppProject destinations 미포함**: `monitoring` 네임스페이스가 AppProject에 없어
+6. **AppProject destinations 미포함**: `monitoring` 네임스페이스가 AppProject에 없어
    Application 배포 실패
 
 ##### Targets
@@ -60,14 +62,24 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 ArgoCD component별 확인은
 [RUN-0008](./0008-argocd-metrics-prometheus-runbook.md)이 다룬다.
 
-수집 경로(ADR-0045,
-ADR-0046):
+수집 경로(ADR-0046, ADR-0069):
 
-- **로그와 event**: Kubernetes API → Alloy → `loki-external`(host `192.168.0.13:3100`)
+- **로그와 event**: Kubernetes API → Alloy → OTLP 변환(resource attribute
+  `k8s.namespace.name`, `k8s.pod.name`, `k8s.container.name`, `k8s.node.name`,
+  `service.name`, `deployment.environment`) → `alloy-external`(host
+  `192.168.0.13:4322`, OTLP/HTTP, bearer token). HOME 수신기가 이를 Loki label
+  `namespace`, `pod`, `container`, `node`, `app`, `service_name`, `env`로 바꾸고
+  `cluster="hy-k8s"`를 붙인다. event는 `job="kubernetes-events"`로 조회한다.
+- **trace**: Istio sidecar → `alloy-k8s-otlp.monitoring:4317`(gRPC) → Alloy →
+  같은 `alloy-external:4322`. Tempo에서 `cluster="hy-k8s"`로 구분된다.
+- **token**: ESO가 OpenBao `secret/platform/k8s-otlp`(property `token`)에서
+  `monitoring/k8s-otlp-token`을 만들고 Alloy가 `/etc/k8s-otlp/token`으로 읽는다.
+  OpenBao 값 끝에 줄바꿈이 없어야 한다. Alloy는 파일 내용을 그대로 header로 보낸다.
 - **메트릭**: Alloy가 pod IP와 API server proxy로 scrape한 뒤 외부 Traefik의
   Prometheus API `https://prometheus.hy.home.arpa/api/v1/write`로 remote write한다.
   Basic Auth는 `monitoring/prometheus-api-auth`(OpenBao `platform/prometheus-api`),
   CA는 `monitoring/hy-home-root-ca`다. 모든 series에 `cluster="k3d-hyhome"`가 붙는다.
+  메트릭의 cluster 값은 로그·trace의 `hy-k8s`와 다르다.
 
 | job | 대상 |
 | --- | --- |
@@ -110,7 +122,9 @@ remote write 복구, target 누락 복구 순서로 수행한다.
 | 외부 Prometheus job | `kubernetes-pods`, `kubelet`, `cadvisor`가 `cluster="k3d-hyhome"`로 존재 |
 | ArgoCD 메트릭 | `argocd_app_info{cluster="k3d-hyhome"}` 결과 수 ≥ `gitops/apps/root` Application 수 |
 | node 메트릭 | `kube_node_info{cluster="k3d-hyhome"}` 결과 4건 |
-| Loki k8s 로그 스트림 | `{cluster="k3d-hyhome"}` → 스트림 수 > 0 |
+| Loki k8s 로그 스트림 | `{cluster="hy-k8s"}` → 스트림 수 > 0, `pod`와 `container` label 존재 |
+| Loki k8s event | `{cluster="hy-k8s", job="kubernetes-events"}` → 스트림 수 > 0 |
+| Tempo mesh trace | `{ resource.service.name = "adminer.apps" }` → trace 존재 |
 | AppProject destinations | `monitoring` 포함 |
 
 ###### Procedure 1: 전체 상태 진단
@@ -140,11 +154,15 @@ echo "=== remote write 오류 ==="
 kubectl logs -n monitoring -l app.kubernetes.io/name=alloy-k8s-logs --since=10m \
   | rg -i 'remote_write|prometheus.remote_write|level=error' | tail -5
 
+echo "=== OTLP 전송 오류 (trace와 로그) ==="
+kubectl logs -n monitoring -l app.kubernetes.io/name=alloy-k8s-logs --since=10m \
+  | rg -i 'otlphttp|401|Unauthorized' | tail -5
+
 echo "=== Loki k8s 로그 ==="
 (
   set -o pipefail
   curl --fail --silent --show-error -G "$LOKI/loki/api/v1/query_range" \
-    --data-urlencode 'query={cluster="k3d-hyhome"}' \
+    --data-urlencode 'query={cluster="hy-k8s"}' \
     --data-urlencode "since=15m" --data-urlencode "limit=1" \
     | jq -er 'if .status == "success" and (.data.result | type == "array")
               then .data.result | length
@@ -222,7 +240,9 @@ kubectl describe pod -n monitoring -l app.kubernetes.io/name=alloy-k8s-logs
 | `mkdir data-alloy: read-only file system` | `--storage.path` 미설정 | args에 `--storage.path=/var/lib/alloy` 추가 |
 | `failed to list pods: Forbidden` | ClusterRole 권한 미할당 | ClusterRoleBinding 재적용 |
 | `nodes/proxy` `Forbidden` | kubelet/cAdvisor proxy 권한 누락 | ClusterRole의 `nodes/proxy` get 확인 |
-| `connection refused` to `loki-external` | host `3100` 미공개 또는 egress 차단 | Procedure 4 |
+| `connection refused` to `alloy-external` `4322` | host `4322` 미공개, LAN guard 또는 egress 차단 | Procedure 4 |
+| `otelcol.exporter.otlphttp` `401` | token Secret 없음, 값 불일치 또는 끝 줄바꿈 | Procedure 4의 token 복구 |
+| `/etc/k8s-otlp/token` `no such file` 또는 `MountVolume.SetUp failed` | ExternalSecret `k8s-otlp-token` 미동기화 | Procedure 4의 token 복구 |
 
 <a id="3-3-수정-후-재배포"></a>
 
@@ -249,22 +269,42 @@ argocd app sync platform-monitoring
 kubectl apply -f gitops/platform/monitoring/alloy-k8s-logs.yaml
 ```
 
-###### Procedure 4: remote write와 로그 전송 경로 복구
+###### Procedure 4: remote write와 OTLP 전송 경로 복구
 
 ```bash
 # 1. 외부 route: 인증 없이 401이면 route가 살아 있다 (Linux server host에서)
 curl -s -o /dev/null -w '%{http_code}\n' --cacert secrets/certs/rootCA.pem \
   https://prometheus.hy.home.arpa/api/v1/status/buildinfo
-docker ps --format '{{.Names}}\t{{.Ports}}' | rg 'infra-loki'
+curl -s -o /dev/null -w '%{http_code}\n' -X POST http://192.168.0.13:4322/v1/logs
 
 # 2. cluster 쪽 이름 해석, CA, 자격 증명
 kubectl -n kube-system get configmap coredns-custom -o yaml | rg prometheus
 kubectl -n monitoring get configmap hy-home-root-ca
-kubectl -n monitoring get externalsecret prometheus-api-auth
+kubectl -n monitoring get externalsecret prometheus-api-auth k8s-otlp-token
 
-# 3. Loki EndpointSlice와 monitoring egress(443, 3100)
-kubectl -n platform get endpointslice loki-external-1
+# 3. OTLP EndpointSlice와 monitoring egress(443, 4322)
+kubectl -n platform get endpointslice alloy-external-1
 kubectl -n monitoring get networkpolicy allow-egress-monitoring -o yaml | rg -A8 ipBlock
+```
+
+token 없이 보낸 `4322` 요청이 `401`이면 수신기와 LAN 경로가 살아 있다. 연결이
+안 되면 HOME `alloy`나 LAN guard 문제이고 외부 workspace가 소유한다.
+
+<a id="4-1-token-복구"></a>
+
+**4-1. token 복구**
+
+ExternalSecret `k8s-otlp-token`이 `SecretSynced`가 아니면 OpenBao
+`secret/platform/k8s-otlp`의 `token` property와 ESO read policy
+(`secret/data/platform/k8s-otlp`)를 확인한다. 값은 운영자가 OpenBao에 줄바꿈 없이
+기록하고, 이 런북은 값을 읽거나 출력하지 않는다. 값을 고친 뒤 즉시 동기화가
+필요하면 운영자가 아래를 수행한다. 교체한 token은 Alloy 재시작 뒤 읽힌다. ESO와
+kubelet의 자동 갱신 시점은 검증되지 않았다.
+
+```bash
+# operator-approved: ESO 즉시 재동기화와 Alloy 재시작
+kubectl -n monitoring annotate externalsecret k8s-otlp-token force-sync="$(date +%s)" --overwrite
+kubectl -n monitoring rollout restart deployment/alloy-k8s-logs
 ```
 
 판정 기준:
@@ -276,7 +316,9 @@ kubectl -n monitoring get networkpolicy allow-egress-monitoring -o yaml | rg -A8
 - `404`면 `--web.enable-remote-write-receiver`가 꺼져 있다. 외부 workspace가 소유한다.
 - `no such host`, `x509`면 [RUN-0002](./0002-argocd-eso-vault-recovery-runbook.md)의
   Steps 4단계로 `coredns-custom`이나 `hy-home-root-ca`를 재적용한다.
-- Loki EndpointSlice가 `192.168.0.13:3100`이 아니면
+- Alloy 로그의 OTLP 전송이 `401`이면 4-1 token 복구를 따른다. HOME 쪽 token
+  값은 외부 workspace와 운영자가 맞춘다.
+- `alloy-external` EndpointSlice가 `192.168.0.13:4322`가 아니면
   [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md)의 External Endpoint
   Recovery 절차를 따른다. NetworkPolicy가 틀렸으면 Git의
   `gitops/platform/network-policies/`를 고치고 reconciliation으로 반영한다.
@@ -304,10 +346,10 @@ kubectl get pods -n istio-system -l app=istiod \
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 전체 상태 진단: 외부 Prometheus, alloy-k8s-logs 파드, remote write 오류, Loki 로그를 조회한다. | 정상 상태 기준값 표와 일치한다(파드 `1/1 Running`, job 세 개 존재, Loki 스트림 수 > 0). | 승인된 조회 경로가 401, `x509` 오류를 내거나 응답하지 않으면 Procedure 4로 이동하고 인증·TLS 복구는 외부 observability owner에게 넘긴다. 인증된 조회 경로가 없으면 Prometheus 결과는 `DEFER`하고 Kubernetes 진단을 계속한다. 명령이 실패하면 빈 결과와 구분해 조회 오류를 기록한다. |
+| 1 | 전체 상태 진단: 외부 Prometheus, alloy-k8s-logs 파드, remote write와 OTLP 전송 오류, Loki 로그를 조회한다. | 정상 상태 기준값 표와 일치한다(파드 `1/1 Running`, job 세 개 존재, `{cluster="hy-k8s"}` Loki 스트림 수 > 0). | 승인된 조회 경로가 401, `x509` 오류를 내거나 응답하지 않으면 Procedure 4로 이동하고 인증·TLS 복구는 외부 observability owner에게 넘긴다. 인증된 조회 경로가 없으면 Prometheus 결과는 `DEFER`하고 Kubernetes 진단을 계속한다. 명령이 실패하면 빈 결과와 구분해 조회 오류를 기록한다. |
 | 2 | platform-monitoring ArgoCD App 배포 복구: AppProject가 `monitoring` namespace를 허용하는지 확인한다. | destination 조회가 `true`이고 `monitoring` 리소스가 배포된다. | 조회가 실패하거나 `false`면 먼저 AppProject 반영 상태를 해결한다. destination이 없으면 `platform-cluster-config`가 검토된 변경을 반영할 때까지 기다린다. |
-| 3 | alloy-k8s-logs CrashLoop 복구: 로그와 describe로 원인을 파악하고 오류 시그니처별로 조치한 뒤 재배포한다. | alloy-k8s-logs 파드가 `1/1 Running`이다. | 오류 시그니처별 조치 표를 따르고, `loki-external` `connection refused`는 Procedure 4로 이동한다. `checksum/config` 값이 다르면 `validate-infrastructure-contracts.sh`가 실패한다. |
-| 4 | remote write와 로그 전송 경로 복구: 외부 route, 이름 해석, CA, 자격 증명, Loki EndpointSlice, egress를 확인한다. | 해당 원인을 수정한 뒤 승인된 Prometheus 조회에서 대상 job이 확인되고 Loki 제한 조회가 오류 없이 스트림을 반환한다. 외부 조회가 없으면 각각 `DEFER`다. | 판정 기준을 따른다. route 무응답, `401`, `404`는 외부 workspace가 소유하고, `no such host`, `x509`는 RUN-0002 Steps 4단계로, EndpointSlice 불일치는 RUN-0001 External Endpoint Recovery로, NetworkPolicy 오류는 Git에서 고쳐 reconciliation으로 반영한다. |
+| 3 | alloy-k8s-logs CrashLoop 복구: 로그와 describe로 원인을 파악하고 오류 시그니처별로 조치한 뒤 재배포한다. | alloy-k8s-logs 파드가 `1/1 Running`이다. | 오류 시그니처별 조치 표를 따르고, `alloy-external` `connection refused`, OTLP `401`, token 파일 누락은 Procedure 4로 이동한다. `checksum/config` 값이 다르면 `validate-infrastructure-contracts.sh`가 실패한다. |
+| 4 | remote write와 OTLP 전송 경로 복구: 외부 route, `4322` 응답, 이름 해석, CA, 자격 증명과 token Secret, `alloy-external` EndpointSlice, egress를 확인한다. | 해당 원인을 수정한 뒤 승인된 Prometheus 조회에서 대상 job이 확인되고 `{cluster="hy-k8s"}` Loki 제한 조회가 오류 없이 스트림을 반환한다. 외부 조회가 없으면 각각 `DEFER`다. | 판정 기준을 따른다. route 무응답, remote write `401`, `404`, `4322` 무응답은 외부 workspace가 소유하고, OTLP `401`은 4-1 token 복구로, `no such host`, `x509`는 RUN-0002 Steps 4단계로, EndpointSlice 불일치는 RUN-0001 External Endpoint Recovery로, NetworkPolicy 오류는 Git에서 고쳐 reconciliation으로 반영한다. |
 | 5 | target 누락 복구: 빠진 component의 label과 port를 relabel 규칙과 비교한다. | `kubernetes-pods` job에 component가 `app` label별 target으로 나타난다(Verification > Expected Results). | chart 업그레이드로 이름이나 port가 바뀌었으면 해당 relabel 규칙을 고친다. |
 
 ##### Stop Conditions
@@ -336,7 +378,7 @@ Loki 스트림은 전체 상태 진단의 조회를 사용하고 실행 결과�
 | `count(argocd_app_info{cluster="k3d-hyhome"})` | 현재 root Application 수 이상 |
 | `count(kube_node_info{cluster="k3d-hyhome"})` | 현행 k3d 4개 노드 |
 
-- **Signals**: Alloy pod readiness, Alloy remote write errors, `up{cluster="k3d-hyhome"}` by job and app, Loki stream count.
+- **Signals**: Alloy pod readiness, Alloy remote write and OTLP export errors, `up{cluster="k3d-hyhome"}` by job and app, Loki stream count for `{cluster="hy-k8s"}`, Tempo traces for mesh services.
 
 ##### Unverified Conditions
 
@@ -348,7 +390,7 @@ Loki 스트림은 전체 상태 진단의 조회를 사용하고 실행 결과�
 
 | Promoted owner | Trigger or control | Evidence or recovery owner |
 | --- | --- | --- |
-| [Observability Platform Operations Policy](../02.policies/0005-observability-platform-operations-policy.md) | In-cluster metric collection, remote write, ArgoCD metrics, Alloy log/event collection, or monitoring AppProject admission is degraded. | Platform operator captures pod, remote write, job, Loki, and ArgoCD evidence; GitOps owner restores cluster resources and the observability owner restores external Prometheus/Loki publication and settings. |
+| [Observability Platform Operations Policy](../02.policies/0005-observability-platform-operations-policy.md) | In-cluster metric collection, remote write, ArgoCD metrics, Alloy log/event/trace collection, the authenticated OTLP export, or monitoring AppProject admission is degraded. | Platform operator captures pod, remote write, job, Loki, and ArgoCD evidence; GitOps owner restores cluster resources and the observability owner restores external Prometheus/Loki publication and settings. |
 
 #### Escalation
 

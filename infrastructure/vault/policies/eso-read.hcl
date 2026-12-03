@@ -32,3 +32,12 @@ path "secret/data/platform/grafana-api" {
 path "secret/metadata/platform/grafana-api" {
   capabilities = ["read", "list"]
 }
+
+# Bearer token for the in-cluster Alloy OTLP export to the HOME receiver (ADR-0069)
+path "secret/data/platform/k8s-otlp" {
+  capabilities = ["read", "list"]
+}
+
+path "secret/metadata/platform/k8s-otlp" {
+  capabilities = ["read", "list"]
+}

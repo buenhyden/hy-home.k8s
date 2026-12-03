@@ -1,6 +1,7 @@
-# Alloy in-cluster — k3d/k3s 파드 로그, Kubernetes 이벤트, 메트릭 수집
-# 역할: k3d 클러스터 내부에서 실행되어 로그는 외부 Loki로, 메트릭은 외부
-# Prometheus remote write로 push한다 (ADR-0045). 저장과 조회는 외부 workspace 소유.
+# Alloy in-cluster — k3d/k3s 파드 로그, Kubernetes 이벤트, Istio trace, 메트릭 수집
+# 역할: k3d 클러스터 내부에서 실행되어 로그와 trace는 HOME의 인증 OTLP 수신기
+# (alloy-external:4322, bearer token)로, 메트릭은 외부 Prometheus remote write로
+# push한다 (ADR-0045, ADR-0069). 저장과 조회는 외부 workspace 소유.
 # 외부 Docker Alloy는 Docker daemon 소켓 기반이라 containerd(k3d) 파드 로그를 볼 수 없음
 # 이 Alloy는 loki.source.kubernetes 컴포넌트로 k8s API 경유 로그 수집 수행
 ---
@@ -64,7 +65,7 @@ data:
     // ----------------------------------------------------------------
     // 1. Kubernetes 파드 로그 수집
     //    loki.source.kubernetes: k8s API 경유로 파드 로그 tail
-    //    → 외부 Loki(loki-external.platform.svc.cluster.local:3100)로 전송
+    //    → OTLP 변환 뒤 HOME 인증 수신기(alloy-external:4322)로 전송 (3-1)
     // ----------------------------------------------------------------
     discovery.kubernetes "pods" {
       role = "pod"
@@ -111,50 +112,117 @@ data:
         source_labels = ["__meta_kubernetes_pod_node_name"]
         target_label  = "node"
       }
-
-      rule {
-        target_label = "cluster"
-        replacement  = "k3d-hyhome"
-      }
-
-      rule {
-        target_label = "env"
-        replacement  = "dev"
-      }
     }
 
     loki.source.kubernetes "pods" {
       targets    = discovery.relabel.pod_logs.output
-      forward_to = [loki.write.external_loki.receiver]
+      forward_to = [otelcol.receiver.loki.pods.receiver]
+    }
+
+    // otelcol.receiver.loki는 Loki label을 log record attribute로 옮긴다.
+    // HOME 수신기는 resource attribute만 Loki label로 바꾸므로 여기서 옮기고,
+    // record attribute는 비운다. cluster는 수신기가 hy-k8s로 강제한다.
+    otelcol.receiver.loki "pods" {
+      output {
+        logs = [otelcol.processor.transform.pod_logs.input]
+      }
+    }
+
+    otelcol.processor.transform "pod_logs" {
+      error_mode = "ignore"
+
+      log_statements {
+        context    = "log"
+        statements = [
+          `set(resource.attributes["k8s.namespace.name"], attributes["namespace"])`,
+          `set(resource.attributes["k8s.pod.name"], attributes["pod"])`,
+          `set(resource.attributes["k8s.container.name"], attributes["container"])`,
+          `set(resource.attributes["k8s.node.name"], attributes["node"])`,
+          `set(resource.attributes["service.name"], attributes["container"])`,
+          `set(resource.attributes["service.name"], attributes["app"]) where attributes["app"] != nil and attributes["app"] != ""`,
+          `set(resource.attributes["deployment.environment"], "dev")`,
+          `delete_matching_keys(attributes, ".*")`,
+        ]
+      }
+
+      output {
+        logs = [otelcol.processor.batch.home.input]
+      }
     }
 
     // ----------------------------------------------------------------
     // 2. Kubernetes 이벤트 수집
     //    클러스터 이벤트(FailedScheduling, Evicted, OOMKilled 등)를 로그로 기록
+    //    service.name=kubernetes-events는 수신 측에서 job="kubernetes-events"가 된다.
     // ----------------------------------------------------------------
     loki.source.kubernetes_events "events" {
       namespaces = []
-      forward_to = [loki.process.events_label.receiver]
+      forward_to = [otelcol.receiver.loki.events.receiver]
     }
 
-    loki.process "events_label" {
-      stage.static_labels {
-        values = {
-          cluster = "k3d-hyhome",
-          env     = "dev",
-          job     = "kubernetes-events",
-        }
+    otelcol.receiver.loki "events" {
+      output {
+        logs = [otelcol.processor.transform.events.input]
       }
-      forward_to = [loki.write.external_loki.receiver]
+    }
+
+    otelcol.processor.transform "events" {
+      error_mode = "ignore"
+
+      log_statements {
+        context    = "log"
+        statements = [
+          `set(resource.attributes["service.name"], "kubernetes-events")`,
+          `set(resource.attributes["deployment.environment"], "dev")`,
+          `delete_matching_keys(attributes, ".*")`,
+        ]
+      }
+
+      output {
+        logs = [otelcol.processor.batch.home.input]
+      }
     }
 
     // ----------------------------------------------------------------
-    // 3. 외부 Loki 전송
-    //    loki-external.platform.svc.cluster.local: ExternalService (host 192.168.0.13:3100, ADR-0046)
+    // 3. Istio trace 수신과 HOME 전송
+    //    sidecar가 mesh 기본 provider otel-tracing으로 alloy-k8s-otlp:4317(gRPC)에
+    //    보낸다. 인증 없는 cluster 내부 수신이고, 밖으로는 3-1의 token으로 나간다.
     // ----------------------------------------------------------------
-    loki.write "external_loki" {
-      endpoint {
-        url = "http://loki-external.platform.svc.cluster.local:3100/loki/api/v1/push"
+    otelcol.receiver.otlp "istio" {
+      grpc {
+        endpoint = "0.0.0.0:4317"
+      }
+
+      output {
+        traces = [otelcol.processor.batch.home.input]
+      }
+    }
+
+    // 3-1. HOME 인증 OTLP 수신기 전송 (trace와 log)
+    //    alloy-external.platform.svc.cluster.local: ExternalService
+    //    (host 192.168.0.13:4322, OTLP/HTTP, bearer token, ADR-0046, ADR-0069)
+    //    token은 ESO가 OpenBao secret/platform/k8s-otlp(token)에서 만든
+    //    Secret k8s-otlp-token을 /etc/k8s-otlp에 mount한 파일이다.
+    otelcol.processor.batch "home" {
+      output {
+        logs   = [otelcol.exporter.otlphttp.home.input]
+        traces = [otelcol.exporter.otlphttp.home.input]
+      }
+    }
+
+    local.file "k8s_otlp_token" {
+      filename  = "/etc/k8s-otlp/token"
+      is_secret = true
+    }
+
+    otelcol.auth.bearer "home" {
+      token = local.file.k8s_otlp_token.content
+    }
+
+    otelcol.exporter.otlphttp "home" {
+      client {
+        endpoint = "http://alloy-external.platform.svc.cluster.local:4322"
+        auth     = otelcol.auth.bearer.home.handler
       }
     }
 
@@ -397,7 +465,7 @@ spec:
         # sha256 of the config.alloy data above. Alloy does not reload a mounted
         # file, so a config change must update this value to roll the pod; the
         # infrastructure contract checks that it matches.
-        checksum/config: 0119cb46e568561e2411840a70088777bf8a18ebe8f7127200eb975fc3f8b1e2
+        checksum/config: dee5d782d2b8aa57ac1cef098c41d50e66a9fedca79f557f4c5eb15505a3b372
     spec:
       serviceAccountName: alloy-k8s-logs
       automountServiceAccountToken: true
@@ -420,6 +488,8 @@ spec:
           ports:
             - name: http
               containerPort: 12345
+            - name: grpc-otlp
+              containerPort: 4317
           volumeMounts:
             - name: config
               mountPath: /etc/alloy
@@ -430,6 +500,9 @@ spec:
               readOnly: true
             - name: hy-home-root-ca
               mountPath: /etc/hy-home-ca
+              readOnly: true
+            - name: k8s-otlp-token
+              mountPath: /etc/k8s-otlp
               readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
@@ -468,3 +541,23 @@ spec:
         - name: hy-home-root-ca
           configMap:
             name: hy-home-root-ca
+        - name: k8s-otlp-token
+          secret:
+            secretName: k8s-otlp-token # pragma: allowlist secret
+---
+# Istio sidecars send traces here (meshConfig provider otel-tracing, ADR-0069).
+apiVersion: v1
+kind: Service
+metadata:
+  name: alloy-k8s-otlp
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: alloy-k8s-logs
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: alloy-k8s-logs
+  ports:
+    - name: grpc-otlp
+      port: 4317
+      targetPort: grpc-otlp

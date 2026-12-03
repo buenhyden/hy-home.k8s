@@ -194,9 +194,9 @@ require_file "$ROOT_CA_KEY_FILE"
 validate_cert_for_host "$CERT_FILE" "$ARGOCD_HOST"
 
 echo "[4/11] Pre-check observability endpoints (warn-only)"
-warn_tcp_dependency "loki" "$EXTERNAL_HOST_IP" "3100"
 warn_tcp_dependency "tempo" "$EXTERNAL_HOST_IP" "3200"
-warn_tcp_dependency "alloy" "$EXTERNAL_HOST_IP" "4317"
+# Authenticated OTLP receiver for k8s traces and logs (ADR-0069).
+warn_tcp_dependency "alloy" "$EXTERNAL_HOST_IP" "4322"
 # Prometheus API and Grafana are reached through the external Traefik on 443.
 
 echo "[5/11] Install MetalLB and configure IP pool"

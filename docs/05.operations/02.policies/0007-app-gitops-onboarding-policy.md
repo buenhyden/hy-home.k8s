@@ -1,10 +1,10 @@
 ---
 title: "앱 GitOps 온보딩 정책"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-03"
 artifact_id: "POL-0007"
 ---
 
@@ -79,7 +79,7 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 | ONBOARD-R017 | Always | **전제**: Pod에 Istio sidecar가 주입되어야 함 (`apps` namespace에 `istio-injection: enabled` 라벨) | RUN-0010 | none |
 | ONBOARD-R018 | 신규 외부 서비스 연결이 필요할 때 | GitOps의 [`allow-egress-apps` 정책](../../../gitops/platform/network-policies/apps-egress.yaml)은 `apps` namespace 전체에 다음 egress 경계를 선언한다. | 의미 검토 | none |
 | ONBOARD-R019 | management/development PostgreSQL 연결이 필요하면 | 현재 앱 egress에 폐기된 `postgres-ha` `15432/15433` 허용은 없다. management/development PostgreSQL은 host loopback 전용이므로 현재 K8s 앱의 DB 연결 대상이 아니다. 연결이 필요하면 서비스 노출, 인증/Secret, NetworkPolicy와 운영 권한을 별도 검토한다 | 의미 검토 | none |
-| ONBOARD-R020 | Always | Istio sidecar trace용 외부 Alloy OTLP(host `192.168.0.13:4317`) egress 허용 | 의미 검토 | none |
+| ONBOARD-R020 | Always | Istio sidecar trace용 in-cluster Alloy OTLP(`monitoring` namespace의 `alloy-k8s-logs` pod, TCP `4317`) egress 허용. host 주소로의 trace egress는 두지 않는다(ADR-0069). | 의미 검토 | none |
 | ONBOARD-R021 | Always | kube-dns egress 허용 | 의미 검토 | none |
 | ONBOARD-R022 | Always | Istiod(`15010`, `15012`, `15014`) egress 허용 | 의미 검토 | none |
 | ONBOARD-R023 | Always | cluster pod CIDR(`10.42.0.0/16`) egress 허용 (in-cluster mTLS 통신) | 의미 검토 | none |

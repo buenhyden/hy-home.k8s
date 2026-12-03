@@ -4,3 +4,4 @@ resources:
   - kube-state-metrics.yaml
   - alloy-k8s-logs.yaml
   - prometheus-api-auth-externalsecret.yaml
+  - k8s-otlp-token-externalsecret.yaml
