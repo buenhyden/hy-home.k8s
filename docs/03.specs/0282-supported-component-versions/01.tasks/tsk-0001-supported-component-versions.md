@@ -63,11 +63,11 @@ formal approval or criterion acceptance.
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
-| WORK-003 | WORK-003 | platform | in-progress | none |
-| WORK-004 | WORK-004 | platform | in-progress | none |
-| WORK-005 | WORK-005 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
+| WORK-003 | WORK-003 | platform | completed | none |
+| WORK-004 | WORK-004 | platform | completed | none |
+| WORK-005 | WORK-005 | platform | completed | none |
 
 The Results rows record each change and reading.
 
@@ -109,15 +109,14 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-005, EVD-006 | User answer of 2026-12-03 in this session accepting SPEC-0282 AC-0001 to AC-0003 | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-004, EVD-005, EVD-006 | User answer of 2026-12-03 in this session accepting SPEC-0282 AC-0001 to AC-0003 | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-007 | User answer of 2026-12-03 in this session accepting SPEC-0282 AC-0001 to AC-0003 | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- The user decides the criteria.
 - Kiali's connections to Prometheus and Grafana need a look at its UI.
 - Kubernetes 1.35 support ends on 2027-02-28; that upgrade is separate work.
 
@@ -129,7 +128,7 @@ Supported versions rule: REQ-0004-NFR-0004 in REQ-0004 4.2.0.
 
 ##### Next Owner
 
-The user decides the criteria.
+The user accepted the criteria on 2026-12-03, and the Task is completed.
 
 ## 적용과 확인
 
