@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.3.2"
+version: "2.3.3"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -206,10 +206,9 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    거부된다.
 
    **재구축 뒤 OpenBao Kubernetes auth CA 재등록.** 새 cluster는 새 API server
-   CA를 가지므로 ESO 인증 전에 hy-home.docker RUN-0096의 "hy-home.k8s 클러스터 재구축(새 API
-   서버 CA)" 행(1, 5.1–5.3, 5.5, 5.6–5.7, 6, 7, 8단계)을 따른다. 그 런북이
-   순서와 정확한 입력을 소유한다. 공개 CA는 host에서 `$K8S_WORK`로 내보내고,
-   5.5는 client container 안에서 그 파일로 실행한다.
+   CA를 가지므로 ESO 인증 전에 [RUN-0014의 클러스터 재구축](./0014-openbao-cluster-integration-runbook.md#cluster-rebuild)을
+   따른다. 원본 절차는 hy-home.docker RUN-0096이 소유한다. 공개 CA는 host에서
+   `$K8S_WORK`로 내보내고, 등록은 client container 안에서 그 파일로 실행한다.
 
    ```bash
    # operator-approved: write the public cluster CA for hy-home.docker RUN-0096 5.5

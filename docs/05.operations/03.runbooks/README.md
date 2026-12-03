@@ -85,6 +85,7 @@ platform은 docs/05.operations/03.runbooks의 탐색 경로를 유지한다. 소
 | [`./0008-argocd-metrics-prometheus-runbook.md`](./0008-argocd-metrics-prometheus-runbook.md) | ArgoCD component 메트릭(in-cluster 수집) 진단 런북 |
 | [`./0009-k8s-observability-runbook.md`](./0009-k8s-observability-runbook.md) | in-cluster Alloy 메트릭·로그·remote write·AppProject 진단 런북 |
 | [`./0010-github-app-gitops-onboarding-runbook.md`](./0010-github-app-gitops-onboarding-runbook.md) | 앱 GitOps 온보딩·검증·복구 런북 |
+| [`./0014-openbao-cluster-integration-runbook.md`](./0014-openbao-cluster-integration-runbook.md) | 클러스터 재구축(새 API 서버 CA) 등 OpenBao 연동 런북 |
 
 ##### Owners
 
