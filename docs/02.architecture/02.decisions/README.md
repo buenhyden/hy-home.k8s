@@ -99,6 +99,7 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 | [`./0066-istio-decision-current-state-amendment.md`](./0066-istio-decision-current-state-amendment.md) | ADR-0008·ADR-0051의 현행 불일치 조항(chart 출처·버전·ingress 공존·WSL2 자원 근거·재구축 상태)을 대체하는 amendment (2026-12-01 운영자 수용) |
 | [`./0067-k3d-network-current-state-amendment.md`](./0067-k3d-network-current-state-amendment.md) | ADR-0042·ADR-0043·ADR-0050의 현행 불일치 문장(k3d network와 Traefik MetalLB 주소 `172.18.0.240`)을 `10.250.0.0/24`·`10.250.0.240`으로 대체하는 amendment (2026-12-01 운영자 수용) |
 | [`./0069-authenticated-otlp-trace-and-log-export.md`](./0069-authenticated-otlp-trace-and-log-export.md) | k8s trace와 log를 in-cluster Alloy에서 HOME 인증 OTLP 수신기(`4322`, bearer token)로 보내고 metric은 remote write로 유지하는 결정. ADR-0045를 대체하며 proposed 상태다(수용 시 ADR-0045 삭제). |
+| [`./0070-component-version-clause-amendment.md`](./0070-component-version-clause-amendment.md) | ADR-0006·ADR-0037의 버전 문구를 "실제 선언 파일이 버전을 정한다"로 대체하는 amendment (proposed) |
 
 ##### Owners
 
