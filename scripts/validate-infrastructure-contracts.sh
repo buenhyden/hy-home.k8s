@@ -88,6 +88,9 @@ if grep -rPn '(172\.18\.0\.([0-9]|1[0-9])|10\.250\.0\.[0-9]{1,3})(/32)?$' \
 fi
 [ ! -e "$ROOT_DIR/gitops/platform/external-services/vault-external.yaml" ] ||
   fail 'vault-external is retired; ESO reaches OpenBao through https://openbao.hy.home.arpa (ADR-0046)'
+if grep -rn 'name: vault-external' "$ROOT_DIR/gitops" "$ROOT_DIR/examples"; then
+  fail 'no manifest may declare the retired vault-external route (ADR-0046)'
+fi
 require_pattern 'server:\s*"https://openbao\.hy\.home\.arpa"' "$VAULT_STORE"
 require_pattern 'name:\s*openbao-ca' "$VAULT_STORE"
 require_file "$COREDNS_CUSTOM"
@@ -311,6 +314,8 @@ if grep -qE '^\s+in_cluster_url:' "$KIALI_APP"; then
   fail 'Kiali must use internal_url instead of the deprecated in_cluster_url'
 fi
 require_pattern 'token:\s*secret:kiali-grafana-auth:token' "$KIALI_APP"
+# MESH-R022: Kiali trusts the gateway CA only through this ConfigMap.
+require_multiline_pattern 'create configmap kiali-cabundle \\\n\s+--from-file=additional-ca-bundle\.pem=' "$ROOT_DIR/infrastructure/bootstrap-local.sh"
 # The gateway serves Basic Auth only under /api/v1/; Kiali's default probe
 # (/-/healthy) is sent to the login page and keeps its metrics disabled.
 require_pattern 'health_check_url:\s*"https://prometheus\.hy\.home\.arpa/api/v1/' "$KIALI_APP"
