@@ -65,7 +65,6 @@ artifact_id: "RUN-0014"
   echo "$K8S_WORK"
   ```
 
-- 재구축이면 먼저 `kubectl --context k3d-hyhome get pvc -A`로 저장 볼륨을 확인한다. 볼륨이 있으면 백업하기 전에 멈춘다.
 
 #### Procedure
 
@@ -106,7 +105,13 @@ bao login -no-print -method=oidc -path=oidc role=home-admin
 
 새 클러스터는 API 서버 CA가 새로 만들어진다. OpenBao가 이전 CA를 들고 있으면 ESO 로그인이 실패한다.
 
-1. 기존 클러스터를 삭제한다. 세 목록이 모두 비어야 한다. 컨테이너 종료가 늦어 삭제가 실패하면, 컨테이너가 `Exited`가 된 뒤 같은 명령을 한 번 더 실행한다.
+1. 먼저 저장 볼륨을 확인한다. `No resources found`가 나와야 삭제할 수 있다. 볼륨이 있으면 백업을 끝낸 뒤에 삭제한다. 연결 오류는 볼륨이 없다는 뜻이 아니므로 중단한다.
+
+   ```bash
+   kubectl --context k3d-hyhome get pvc -A
+   ```
+
+   그다음 기존 클러스터를 삭제한다. 세 목록이 모두 비어야 한다. 컨테이너 종료가 늦어 삭제가 실패하면, 컨테이너가 `Exited`가 된 뒤 같은 명령을 한 번 더 실행한다.
 
    ```bash
    # operator-approved: deletes the cluster and every workload on it
@@ -141,8 +146,7 @@ bao login -no-print -method=oidc -path=oidc role=home-admin
 
    ```sh
    # operator-approved, inside the OpenBao client container only
-   bao operator raft snapshot save /s/k8s/pre-change.snap && test -s /s/k8s/pre-change.snap && bao write auth/kubernetes/config kubernetes_host=https://192.168.0.13:6550 kubernetes_ca_cert=@/s/k8s/k3d-ca.crt disable_local_ca_jwt=true
-   bao read -field=kubernetes_host auth/kubernetes/config
+   bao operator raft snapshot save /s/k8s/pre-change.snap && test -s /s/k8s/pre-change.snap && bao write auth/kubernetes/config kubernetes_host=https://192.168.0.13:6550 kubernetes_ca_cert=@/s/k8s/k3d-ca.crt disable_local_ca_jwt=true && bao read -field=kubernetes_host auth/kubernetes/config
    ```
 
 6. 2시간짜리 bootstrap 토큰을 파일로 발급한다.
@@ -158,21 +162,21 @@ bao login -no-print -method=oidc -path=oidc role=home-admin
    # operator-approved, inside the OpenBao client container only
    T="$(cat /s/k8s/k8s-bootstrap.token)"
    if [ -n "$T" ]; then
+     BAO_TOKEN="$T" bao token lookup >/dev/null 2>&1 && echo "lookup: ok"
      BAO_TOKEN="$T" bao read secret/data/platform/argocd >/dev/null 2>&1 && echo "allowed path: ok"
      if BAO_TOKEN="$T" bao read secret/data/hy-home/02-auth/keycloak >/dev/null 2>/tmp/c/forbidden.err; then echo "LEAK: revoke this token"; else grep -c 'permission denied' /tmp/c/forbidden.err; fi
    else echo "no token: issue it again"; fi
    unset T
    ```
 
-   `allowed path: ok`와 `1`이 나와야 한다. 다른 오류는 판정 불가이므로 중단한다.
+   `lookup: ok`, `allowed path: ok`와 `1`이 나와야 한다. `lookup: ok`가 있어야 10번의 거절이 폐기의 증거가 된다. 다른 오류는 판정 불가이므로 중단한다.
 
-8. **다른 터미널에서**, hy-home.k8s 저장소 루트로 이동해 bootstrap을 실행한다. 새 터미널에서는 Environment에서 출력한 경로로 `K8S_WORK`를 다시 지정한다. 아래 첫 명령은 토큰을 화면에 출력하지 않고 클립보드에 넣는다(OSC 52를 지원하는 터미널). `Vault token:`에 붙여 넣는다.
+8. **다른 터미널에서**, hy-home.k8s 저장소 루트로 이동해 bootstrap을 실행한다. `<path>`를 Environment에서 출력한 경로로 바꾸고 블록 전체를 한 번에 붙여 넣는다. 첫 줄들은 토큰을 화면에 출력하지 않고 클립보드에 넣는다(OSC 52). `Vault token:`에 붙여 넣는다. 터미널이 OSC 52를 지원하지 않으면 다른 창에서 `less "$K8S_WORK/k8s-bootstrap.token"`으로 열어 복사한다. `less`를 닫으면 화면에 남지 않는다.
 
    ```bash
    # bootstrap-only, operator-approved
-   printf '\033]52;c;%s\a' "$(base64 -w0 < "$K8S_WORK/k8s-bootstrap.token")"
-   export VAULT_CA_FILE="$PWD/secrets/certs/rootCA.pem"
-   ./infrastructure/bootstrap-local.sh
+   export K8S_WORK="<path>" VAULT_CA_FILE="$PWD/secrets/certs/rootCA.pem"
+   test -s "$K8S_WORK/k8s-bootstrap.token" && printf '\033]52;c;%s\a' "$(base64 -w0 < "$K8S_WORK/k8s-bootstrap.token")" && ./infrastructure/bootstrap-local.sh
    ```
 
    `[5/11]`에서 MetalLB 설치가 `context deadline exceeded`로 끝나면 같은 명령을 한 번 더 실행한다. 새 노드가 이미지를 처음 내려받느라 시한을 넘긴 경우다.
@@ -195,18 +199,18 @@ bao login -no-print -method=oidc -path=oidc role=home-admin
       if BAO_TOKEN="$(cat "$F")" bao token lookup >/dev/null 2>/tmp/c/revoked.err; then echo "NOT REVOKED: keep the file and retry"
       elif grep -qE 'permission denied|invalid token' /tmp/c/revoked.err; then rm "$F" && echo "revoked"
       else echo "INDETERMINATE: keep the file"; fi
-    fi
+    else echo "no token file: the token was not revoked here"; fi
     ```
 
 <a id="kiali-grafana-token"></a>
 
 ###### Kiali Grafana 토큰 재발급
 
-토큰은 90일 동안 유효하다. 발급은 Grafana 관리자 비밀번호가 필요하므로 hy-home.docker RUN-0096의 5.1a를 따른다. 결과는 `$K8S_WORK/grafana-kiali.token`이다. 이전 토큰은 새 토큰을 확인할 때까지 지우지 않는다. 먼저 [OpenBao client를 시작하고 로그인한다](#openbao-client).
+토큰은 90일 동안 유효하다. 발급은 Grafana 관리자 비밀번호가 필요하므로 hy-home.docker RUN-0096의 5.1a를 따른다. 결과는 `$K8S_WORK/grafana-kiali.token`이다. 이전 토큰은 새 토큰을 확인할 때까지 지우지 않는다. 파일이 준비되면 [OpenBao client를 시작하고 로그인한다](#openbao-client).
 
 ```sh
 # operator-approved, inside the OpenBao client container only
-bao kv put secret/platform/grafana-api token=@/s/k8s/grafana-kiali.token
+tr -d '\r\n' < /s/k8s/grafana-kiali.token > /tmp/c/value && test -s /tmp/c/value && bao kv put secret/platform/grafana-api token=@/tmp/c/value
 ```
 
 Kiali는 시작할 때 토큰을 읽으므로 pod도 다시 만든다.
@@ -223,12 +227,11 @@ Kiali가 Grafana에 연결되면 `$K8S_WORK/grafana-kiali.token`을 지운다.
 
 ###### Slack 토큰
 
-`$K8S_WORK/slack.token`을 편집기로 만든다. 토큰을 `echo`하지 않는다. Slack bot 토큰(`xoxb-`)이어야 한다. 먼저 [OpenBao client를 시작하고 로그인한다](#openbao-client).
+`$K8S_WORK/slack.token`을 편집기로 만든다. 토큰을 `echo`하지 않는다. Slack bot 토큰(`xoxb-`)이어야 한다. 파일이 준비되면 [OpenBao client를 시작하고 로그인한다](#openbao-client).
 
 ```sh
 # operator-approved, inside the OpenBao client container only
-tr -d '\r\n' < /s/k8s/slack.token > /s/k8s/slack.clean
-bao kv put secret/platform/notifications slack_token=@/s/k8s/slack.clean
+tr -d '\r\n' < /s/k8s/slack.token > /tmp/c/value && test -s /tmp/c/value && bao kv put secret/platform/notifications slack_token=@/tmp/c/value
 ```
 
 ```bash
@@ -238,17 +241,17 @@ kubectl --context k3d-hyhome -n argo-rollouts annotate externalsecret argo-rollo
 kubectl --context k3d-hyhome get externalsecrets -A | grep notification
 ```
 
-Argo CD와 Argo Rollouts가 같은 값을 쓴다. 확인한 뒤 `$K8S_WORK`의 `slack.token`과 `slack.clean`을 지운다.
+Argo CD와 Argo Rollouts가 같은 값을 쓴다. 확인한 뒤 `$K8S_WORK/slack.token`을 지운다.
 
 <a id="otlp-token"></a>
 
 ###### OTLP 토큰
 
-클러스터의 Alloy가 HOME Alloy(`192.168.0.13:4322`)로 보낼 때 쓰는 값이다. 원본은 hy-home.docker의 `secrets/observability/alloy/k8s_otlp_token.txt`이고, 두 값이 다르면 전송이 401로 거부된다. [OpenBao client](#openbao-client)의 `docker run`에 `-v "$PWD/secrets/observability/alloy/k8s_otlp_token.txt:/s/k8s-otlp:ro"`를 더해 실행한다.
+클러스터의 Alloy가 HOME Alloy(`192.168.0.13:4322`)로 보낼 때 쓰는 값이다. 원본은 hy-home.docker의 `secrets/observability/alloy/k8s_otlp_token.txt`이고, 두 값이 다르면 전송이 401로 거부된다. [OpenBao client](#openbao-client)의 `docker run`에 `-v "$PWD/secrets/observability/alloy/k8s_otlp_token.txt:/s/k8s-otlp:ro"`를 더해 시작하고 로그인한다.
 
 ```sh
 # operator-approved, inside the OpenBao client container only
-bao kv put secret/platform/k8s-otlp token=@/s/k8s-otlp
+tr -d '\r\n' < /s/k8s-otlp > /tmp/c/value && test -s /tmp/c/value && bao kv put secret/platform/k8s-otlp token=@/tmp/c/value
 ```
 
 ```bash
@@ -274,7 +277,7 @@ kubectl --context k3d-hyhome -n monitoring annotate externalsecret k8s-otlp-toke
 ##### Unverified Conditions
 
 - **Observed 2026-12-03 (`k3d-hyhome`, Kubernetes 1.36.6)**: 클러스터 재구축을 이 순서로 실행했다. 노드 4개 Ready, Application 22개 Synced/Healthy, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready였다. bootstrap 토큰 폐기는 운영자가 완료했다고 보고했다.
-- **Unobserved**: Kiali Grafana, Slack, OTLP 토큰 절차는 hy-home.docker RUN-0096(2.1.0)에서 옮겼고 아직 실행하지 않았다.
+- **Unobserved**: 2026-12-03 검토 뒤 고친 명령(CA 등록, 토큰 확인과 폐기, 클립보드 복사)은 아직 실행하지 않았다. Kiali Grafana, Slack, OTLP 토큰 절차는 hy-home.docker RUN-0096(2.1.0)에서 옮겼고 아직 실행하지 않았다.
 
 ##### Lifecycle Traceability
 
