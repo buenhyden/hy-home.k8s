@@ -164,7 +164,7 @@ run token·label로 확인한 소유 자원에 한정한다.
 | Application | Source and revision | Namespace | Current render and dependency | API/live/readiness | Secret and cleanup |
 | --- | --- | --- | --- | --- | --- |
 | platform-argocd-config | local `gitops/platform/argocd`, `main` | argocd | U: external-secrets.io CRD | unobserved | substitute; owned only |
-| platform-cert-manager | chart `cert-manager` v1.17.2 | cert-manager | U: remote chart | unobserved | substitute; owned only |
+| platform-cert-manager | chart `cert-manager` v1.18.6 | cert-manager | U: remote chart | unobserved | substitute; owned only |
 | platform-cert-manager-config | local `gitops/platform/cert-manager`, `main` | cert-manager | U: cert-manager.io CRD | unobserved | substitute; owned only |
 | platform-cluster-config | local `gitops/clusters/local`, `main` | argocd | X: App-of-Apps root | not selected | no startup |
 | platform-eso-config | local `gitops/platform/eso`, `main` | external-secrets | U: external-secrets.io CRD | unobserved | substitute; owned only |
