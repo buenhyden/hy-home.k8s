@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.3.0"
+version: "2.3.1"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -281,13 +281,33 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
      "nc -zvw3 valkey-external 6379"
    ```
 
-10. ArgoCD 접속 후 프로젝트 경계와 앱 상태를 확인한다.
+10. ArgoCD 접속 후 프로젝트 경계와 앱 상태를 확인한다. 로컬 `argocd` CLI는
+    서버(chart 10.4.0, Argo CD v3.5.1)와 같은 버전을 쓴다. `--core`는
+    kubeconfig 권한으로 Kubernetes API를 직접 읽으므로 비밀번호가 필요
+    없고, 서버 접속은 admin 비밀번호를 화면에 출력하지 않고 입력한다.
 
     ```bash
+    # CLI 설치(사용자 경로, 서버와 같은 버전)
     # operator-approved
-    argocd login argo.hy-k8s.home.arpa --grpc-web
+    curl -sSfL -o ~/.local/bin/argocd \
+      https://github.com/argoproj/argo-cd/releases/download/v3.5.1/argocd-linux-amd64
+    chmod +x ~/.local/bin/argocd
+    argocd version --client --short
+
+    # 연결 방법 1: kubeconfig로 직접 연결(비밀번호 없음). 기본 kubeconfig는
+    # 그대로 두고 namespace가 argocd인 CLI 전용 사본을 쓴다.
+    # operator-approved
+    cp ~/.kube/config ~/.kube/argocd-core
+    kubectl config set-context --current --namespace=argocd --kubeconfig ~/.kube/argocd-core
+    KUBECONFIG=~/.kube/argocd-core argocd login --core
+    KUBECONFIG=~/.kube/argocd-core argocd app list
+
+    # 연결 방법 2: 서버 로그인(비밀번호는 입력 프롬프트로)
+    # operator-approved
+    argocd login argo.hy-k8s.home.arpa --grpc-web --username admin
     argocd proj list
     argocd app list
+    argocd app diff platform-external-services
     ```
 
 | Step | Action | Expected Result | On Failure |

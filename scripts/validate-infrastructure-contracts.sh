@@ -125,6 +125,10 @@ require_pattern '^\s*resource\.exclusions:\s*\|' "$ARGOCD_VALUES"
 if grep -Pq '^\s*-\s*EndpointSlice\s*$' "$ARGOCD_VALUES"; then
   fail 'Argo CD resource.exclusions must not exclude EndpointSlice (platform/external-services)'
 fi
+# The API server stores an omitted endpoint condition as `conditions: {}`, so
+# a managed EndpointSlice stays OutOfSync unless that field is ignored.
+EXTERNAL_SERVICES_APP="$ROOT_DIR/gitops/apps/root/platform-external-services-app.yaml"
+require_multiline_pattern 'ignoreDifferences:\n\s+- group: discovery\.k8s\.io\n\s+kind: EndpointSlice\n\s+jqPathExpressions:\n\s+- \.endpoints\[\]\?\.conditions' "$EXTERNAL_SERVICES_APP"
 
 echo "[INFO] verify AppProject wildcard ban and allow-list"
 if grep -Pq 'group:\s*"\*"|kind:\s*"\*"' "$APPPROJECT_APPS"; then

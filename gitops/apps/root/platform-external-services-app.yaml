@@ -14,6 +14,13 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: platform
+  # The API server stores an omitted endpoint condition as `conditions: {}`
+  # (ready by default); ignore it so the managed EndpointSlices stay Synced.
+  ignoreDifferences:
+    - group: discovery.k8s.io
+      kind: EndpointSlice
+      jqPathExpressions:
+        - .endpoints[]?.conditions
   syncPolicy:
     automated:
       prune: true
