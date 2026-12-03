@@ -152,6 +152,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0280-mesh-metrics-and-endpointslice-sync/
 ├── 0281-k8s-feature-reuse-v6-7/
 ├── 0282-supported-component-versions/
+├── 0283-k8s-retirement-v6-7/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -221,6 +222,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0280 Mesh Metrics and EndpointSlice Sync](./0280-mesh-metrics-and-endpointslice-sync/) | istiod의 mesh 기본 metrics provider(`prometheus`)를 되살려 `istio_requests_total`을 복구하고, Argo CD `resource.exclusions`에서 EndpointSlice를 빼 `platform-external-services`가 EndpointSlice를 관리하게 한다. Argo CD 값은 운영자의 values upgrade 뒤에 반영된다. |
 | [SPEC-0281 K8s Feature Reuse Review v6.7](./0281-k8s-feature-reuse-v6-7/) | P13-I01(llm-wiki v6.7): SPEC-0268 이후 변경(SPEC-0280 포함)을 현재 근거로 다시 평가해 수용된 K8s 입력·GitOps·선택 배포 기능을 재사용하고, 검증된 결손이나 같은 기준선의 이득 없이는 바꾸지 않는다. |
 | [SPEC-0282 Supported Component Versions](./0282-supported-component-versions/) | 지원이 끝난 cert-manager, ESO, Kiali, kube-state-metrics와 보안 수정이 멈춘 Adminer를 지원되는 버전으로 차례로 올리고, 단계마다 클러스터 상태를 확인한다. |
+| [SPEC-0283 K8s Retirement Review v6.7](./0283-k8s-retirement-v6-7/) | P13-L01(llm-wiki v6.7): SPEC-0267 이후 새로 생긴 폐기 예정·퇴역 대상을 소비자와 보존 의무에 따라 처분하고, 퇴역한 경로와 검사는 되살리지 않는다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
