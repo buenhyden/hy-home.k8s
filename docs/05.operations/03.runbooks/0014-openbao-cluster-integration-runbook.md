@@ -1,8 +1,8 @@
 ---
 title: "OpenBao Cluster Integration Runbook"
-version: "0.1.0"
+version: "0.2.0"
 type: "operation/runbook"
-status: "draft"
+status: "in-review"
 owner: "platform"
 updated: "2026-12-03"
 artifact_id: "RUN-0014"
@@ -162,6 +162,8 @@ artifact_id: "RUN-0014"
    ./infrastructure/bootstrap-local.sh
    ```
 
+   `[5/11]`에서 MetalLB 설치가 `context deadline exceeded`로 끝나면 같은 명령을 한 번 더 실행한다. 새 노드가 이미지를 처음 내려받느라 시한을 넘긴 경우다.
+
 9. 새 CA 등록 **이후의** 동기화를 확인한다. 재구축 전의 Ready 상태는 증거가 아니다.
 
    ```bash
@@ -250,7 +252,8 @@ kubectl --context k3d-hyhome -n monitoring annotate externalsecret k8s-otlp-toke
 
 ##### Unverified Conditions
 
-이 런북의 명령은 hy-home.docker RUN-0096(2.1.0, 2026-12-03)에서 옮겨 정리했다. 이 문서대로 처음부터 끝까지 실행한 기록은 아직 없다. 2026-12-01 재구축에서는 RUN-0096으로 새 CA를 등록했다.
+- **Observed 2026-12-03 (`k3d-hyhome`, Kubernetes 1.36.6)**: 클러스터 재구축을 이 순서로 실행했다. 노드 4개 Ready, Application 22개 Synced/Healthy, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready였다. bootstrap 토큰 폐기는 운영자가 완료했다고 보고했다.
+- **Unobserved**: Kiali Grafana, Slack, OTLP 토큰 절차는 hy-home.docker RUN-0096(2.1.0)에서 옮겼고 아직 실행하지 않았다.
 
 ##### Lifecycle Traceability
 
