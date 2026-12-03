@@ -1,8 +1,8 @@
 ---
 title: "Authenticated OTLP Export of k8s Traces and Logs"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "platform"
 updated: "2026-12-03"
 artifact_id: "ADR-0069"
@@ -38,8 +38,8 @@ with a fixed receiver contract: an OTLP/HTTP receiver on `192.168.0.13:4322`
 for traces and logs only, with bearer authentication, a token in OpenBao
 `secret/platform/k8s-otlp` (property `token`), a resource-attribute to Loki
 label mapping, and a forced `cluster="hy-k8s"`. The operator asked this
-repository to move to it. ADR-0045 stays in the tree until the operator accepts
-this record; it is deleted in that change.
+repository to move to it. The operator accepted this record on 2026-12-03, and
+ADR-0045 was deleted in that change.
 
 ### 본문과 규칙
 
@@ -140,10 +140,9 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
 
 ##### Authority and Effect
 
-The operator, as request owner, asked for this change on 2026-12-03. The
-record stays `proposed` until the operator accepts it after the HOME
-prerequisites and the live checks of SPEC-0279; acceptance deletes ADR-0045 in
-the same change. Compliance is confirmed by
+The operator, as request owner, asked for this change on 2026-12-03 and
+accepted this record the same day, after the HOME prerequisites and the live
+checks of SPEC-0279; ADR-0045 was deleted in that change. Compliance is confirmed by
 `scripts/validate-infrastructure-contracts.sh`, the external-service
 verifier, the offline Alloy check recorded in the SPEC-0279 Task and the live
 checks named there.
@@ -156,7 +155,7 @@ and [REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform
 
 ###### Supersession
 
-This record supersedes [ADR-0045](./0045-in-cluster-telemetry-collection.md)
+This record supersedes ADR-0045
 as a whole. Clauses 1, 2, 3 and 9 carry its still-valid decisions and its
 2026-09-23 clarifications; clauses 4 to 8 replace its 2026-09-24 trace
 clarification and its log push. It keeps
@@ -167,7 +166,7 @@ decision and does not edit it.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0045](./0045-in-cluster-telemetry-collection.md) | Supersedes ADR-0045; carries its backend, collection, metric and NodePort decisions and replaces its trace and log paths | N/A — SPEC-0279 implements this decision; a Spec package may be referenced only inside its own package |
+| ADR-0045 | Supersedes ADR-0045; carries its backend, collection, metric and NodePort decisions and replaces its trace and log paths | N/A — SPEC-0279 implements this decision; a Spec package may be referenced only inside its own package |
 
 #### Consequences
 
@@ -195,8 +194,8 @@ HOME still serves them.
 
 ### 적용 방법
 
-Read this record for the current trace and log export; read ADR-0045 only as
-the predecessor until it leaves the tree.
+Read this record for the current trace and log export; ADR-0045, its
+predecessor, left the tree on acceptance and Git history recovers it.
 
 ### 확인 기준
 

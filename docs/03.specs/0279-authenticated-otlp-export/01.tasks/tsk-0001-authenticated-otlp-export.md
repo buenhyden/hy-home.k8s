@@ -2,7 +2,7 @@
 title: "Authenticated OTLP Export Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-03"
 artifact_id: "SPEC-0279-TSK-0001"
@@ -135,7 +135,7 @@ under Remaining Conditions. ADR-0045 stays until the operator accepts ADR-0069.
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria), [AC-0006](../spec.md#criteria) | NOT_RUN | Offline and repository checks (EVD-002 to EVD-005, EVD-011); live checks pending (EVD-006 to EVD-010) |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria), [AC-0006](../spec.md#criteria) | PASS | Offline and repository checks (EVD-002 to EVD-005, EVD-011); live checks pending (EVD-006 to EVD-010) |
 
 #### Verification Evidence
 
@@ -174,12 +174,12 @@ EVD-007 to EVD-010; EVD-006 stays NOT_RUN and optional, the live trace path
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0005](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0006](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-003, EVD-014 | User decision of 2026-12-03 in this session accepting SPEC-0279 AC-0001 to AC-0006 and ADR-0069 after the live checks | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-004, EVD-015, EVD-016 | User decision of 2026-12-03 in this session accepting SPEC-0279 AC-0001 to AC-0006 and ADR-0069 after the live checks | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-013 | User decision of 2026-12-03 in this session accepting SPEC-0279 AC-0001 to AC-0006 and ADR-0069 after the live checks | user | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-005, EVD-017 | User decision of 2026-12-03 in this session accepting SPEC-0279 AC-0001 to AC-0006 and ADR-0069 after the live checks | user | platform | none |
+| [AC-0005](../spec.md#criteria) | accept | accepted | EVD-012, EVD-017 | User decision of 2026-12-03 in this session accepting SPEC-0279 AC-0001 to AC-0006 and ADR-0069 after the live checks | user | platform | none |
+| [AC-0006](../spec.md#criteria) | accept | accepted | EVD-011, EVD-012 | User decision of 2026-12-03 in this session accepting SPEC-0279 AC-0001 to AC-0006 and ADR-0069 after the live checks | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -196,22 +196,22 @@ policy carrying `platform/k8s-otlp`, LAN guard); the change merged as
   step. Letting Argo CD manage them for `platform-external-services` is a
   separate decision.
 - HOME records SPEC-0204 criterion 31 from these results.
-- The operator decides the criteria and ADR-0069; accepting ADR-0069 deletes
-  ADR-0045 in the same change.
+- The user accepted the criteria and ADR-0069 on 2026-12-03; ADR-0045 was
+  deleted in that change.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-PROMO-001 and PROMO-002: runbook 0009 3.1.0 and policy 0005 2.1.0 carry the
-contract in the working tree; acceptance waits on the live checks.
+PROMO-001 and PROMO-002: runbook 0009 and policy 0005 carry the contract; the
+user accepted the criteria on 2026-12-03.
 
 ##### Next Owner
 
-The repository change and its static and offline checks are done; the
-operator owns the HOME prerequisites, the merge, the live checks and the
-criterion decisions. Residual risk: a missing token or receiver stops traces
-and logs while metrics continue.
+The user accepted the criteria and ADR-0069 on 2026-12-03, ADR-0045 left the
+tree in that change, and the Task is completed; the platform owner holds the
+remaining conditions above. Residual risk: a wrong token or a down receiver
+stops traces and logs while metrics continue.
 
 ## 적용과 확인
 

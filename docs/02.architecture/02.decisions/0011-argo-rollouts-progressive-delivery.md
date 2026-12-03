@@ -30,7 +30,7 @@ Argo Rollouts comes from the same ecosystem as ArgoCD (argoproj) and integrates 
 - The Rollouts Dashboard is enabled with it and exposed at `rollouts.hy-k8s.home.arpa`.
 - Controller metrics are enabled.
 - The platform imposes no promotion mode. Each application chooses manual promotion or timed steps gated by an approved Prometheus AnalysisTemplate in its own Rollout, and a failing check aborts the rollout.
-- The Prometheus analysis provider uses the external Prometheus endpoint, `https://prometheus.hy.home.arpa` ([ADR-0046](./0046-external-services-over-host-addresses.md)). The controller's own metrics are scraped by in-cluster Alloy ([ADR-0045](./0045-in-cluster-telemetry-collection.md)).
+- The Prometheus analysis provider uses the external Prometheus endpoint, `https://prometheus.hy.home.arpa` ([ADR-0046](./0046-external-services-over-host-addresses.md)). The controller's own metrics are scraped by in-cluster Alloy (ADR-0045, now ADR-0069).
 
 ### Decision status
 
