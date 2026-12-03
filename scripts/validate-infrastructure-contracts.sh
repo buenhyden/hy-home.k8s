@@ -295,6 +295,9 @@ require_pattern 'url:\s*"https://prometheus\.hy\.home\.arpa"' "$KIALI_APP"
 require_pattern 'password:\s*secret:kiali-prometheus-auth:password' "$KIALI_APP"
 require_pattern 'in_cluster_url:\s*"https://grafana\.hy\.home\.arpa"' "$KIALI_APP"
 require_pattern 'token:\s*secret:kiali-grafana-auth:token' "$KIALI_APP"
+# The gateway serves Basic Auth only under /api/v1/; Kiali's default probe
+# (/-/healthy) is sent to the login page and keeps its metrics disabled.
+require_pattern 'health_check_url:\s*"https://prometheus\.hy\.home\.arpa/api/v1/' "$KIALI_APP"
 # Server-side apply leaves ESO-defaulted fields in the live ExternalSecret;
 # only a server-side diff treats them as in sync.
 require_pattern 'compare-options:\s*ServerSideDiff=true' "$ROOT_DIR/gitops/apps/root/platform-monitoring-app.yaml"

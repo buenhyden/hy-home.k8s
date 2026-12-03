@@ -1,10 +1,10 @@
 ---
 title: "Kiali Observability 연결 복구 Runbook"
-version: "3.0.1"
+version: "3.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-03"
 artifact_id: "RUN-0007"
 ---
 
@@ -88,7 +88,9 @@ DNS 진단 Pod는 승인된 `istio-system` namespace와 사용 가능한 Pod 이
 **1-1. 외부 route와 host port 확인 (Linux server host에서)**
 
 ```bash
-# 인증 없이 401이면 Prometheus API route가 살아 있다
+# 인증 없이 401이거나 로그인으로 넘어가는 302면 gateway가 응답한 것이다.
+# Kiali 로그의 "Prometheus unreachable at [.../-/healthy]"는 health_check_url이
+# /api/v1/ 아래가 아닐 때 난다(gateway는 그 경로만 Basic Auth로 연다).
 curl -s -o /dev/null -w '%{http_code}\n' --cacert secrets/certs/rootCA.pem \
   https://prometheus.hy.home.arpa/api/v1/status/buildinfo
 curl -s -o /dev/null -w '%{http_code}\n' --cacert secrets/certs/rootCA.pem \
