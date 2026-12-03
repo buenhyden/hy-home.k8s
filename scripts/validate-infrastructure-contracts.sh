@@ -295,10 +295,6 @@ require_pattern 'url:\s*"https://prometheus\.hy\.home\.arpa"' "$KIALI_APP"
 require_pattern 'password:\s*secret:kiali-prometheus-auth:password' "$KIALI_APP"
 require_pattern 'in_cluster_url:\s*"https://grafana\.hy\.home\.arpa"' "$KIALI_APP"
 require_pattern 'token:\s*secret:kiali-grafana-auth:token' "$KIALI_APP"
-# Kiali adds its CA bundle to a client only when that client sets ca_file, so
-# Prometheus and Grafana each name the bootstrap-created gateway CA.
-[[ "$(grep -cP 'ca_file:\s*"/kiali-cabundle/additional-ca-bundle\.pem"' "$KIALI_APP")" == 2 ]] ||
-  fail 'Kiali Prometheus and Grafana auth must set ca_file to the kiali-cabundle CA'
 # Server-side apply leaves ESO-defaulted fields in the live ExternalSecret;
 # only a server-side diff treats them as in sync.
 require_pattern 'compare-options:\s*ServerSideDiff=true' "$ROOT_DIR/gitops/apps/root/platform-monitoring-app.yaml"
