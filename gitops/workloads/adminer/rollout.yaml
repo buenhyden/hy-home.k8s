@@ -23,15 +23,15 @@ spec:
         # SPEC-0121 VAL-TC-003: one canary step through the Traefik router.
         rollouts.hy-home/canary-check: "spec-0121-traefik"
     spec:
-      # UID 999는 추측이 아니라 이미지에서 직접 읽은 값이다:
-      # `/etc/passwd`에 `adminer:x:999:999::/home/adminer:/bin/sh`.
+      # UID 100은 추측이 아니라 이미지에서 직접 읽은 값이다:
+      # `/etc/passwd`에 `adminer:x:100:101::/home/adminer:/sbin/nologin`.
       # 이미지 config의 USER는 이름(`adminer`)이라 runAsUser 없이 runAsNonRoot만
       # 켜면 kubelet이 UID를 확인하지 못해 기동을 거부한다. 두 값을 함께 지정하고,
       # 이미지 자신의 UID/GID와 일치시켜 `/var/www/html` 소유권을 그대로 유지한다.
       securityContext:
         runAsNonRoot: true
-        runAsUser: 999
-        runAsGroup: 999
+        runAsUser: 100
+        runAsGroup: 101
         # pod 레벨에 두는 이유가 있다. 이 네임스페이스는 istio-injection이 켜져 있고,
         # Istio는 seccompProfile을 gateway 템플릿에만 설정한다 — istio-proxy와
         # istio-validation에는 설정하지 않는다. Restricted의 seccomp 규칙은 pod 레벨
@@ -41,7 +41,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: adminer
-          image: adminer:4.8.1
+          image: adminer:6.3.1
           # 아래 두 항목은 이미지의 UID나 파일시스템 쓰기 여부와 무관하게 성립한다.
           # 컨테이너는 이미 비루트(`USER adminer`)로 8080을 listen하므로 특권 상승도
           # 추가 capability도 필요하지 않다.
