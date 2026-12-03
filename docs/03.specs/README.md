@@ -150,6 +150,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0278-live-and-native-observations/
 ├── 0279-authenticated-otlp-export/
 ├── 0280-mesh-metrics-and-endpointslice-sync/
+├── 0281-k8s-feature-reuse-v6-7/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -217,6 +218,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0278 Live and Native Observations](./0278-live-and-native-observations/) | 2026-12-02 운영자 실행 live 점검(ESO·Istio·tracing)과 외부 chart render, native skill 실행과 guard 허용 경로 관측을 현재 소유 문서에 기록하고, `k8s-validate`가 검증 환경 interpreter를 쓰도록 고친다. |
 | [SPEC-0279 Authenticated OTLP Export](./0279-authenticated-otlp-export/) | k8s trace와 log를 in-cluster Alloy에서 HOME 인증 OTLP 수신기(`4322`, bearer token)로 보내고, 익명 `4317`·Loki `3100` 소비자를 은퇴시키며, metric remote write는 유지한다. HOME 선행 작업이 끝난 뒤 병합한다. |
 | [SPEC-0280 Mesh Metrics and EndpointSlice Sync](./0280-mesh-metrics-and-endpointslice-sync/) | istiod의 mesh 기본 metrics provider(`prometheus`)를 되살려 `istio_requests_total`을 복구하고, Argo CD `resource.exclusions`에서 EndpointSlice를 빼 `platform-external-services`가 EndpointSlice를 관리하게 한다. Argo CD 값은 운영자의 values upgrade 뒤에 반영된다. |
+| [SPEC-0281 K8s Feature Reuse Review v6.7](./0281-k8s-feature-reuse-v6-7/) | P13-I01(llm-wiki v6.7): SPEC-0268 이후 변경(SPEC-0280 포함)을 현재 근거로 다시 평가해 수용된 K8s 입력·GitOps·선택 배포 기능을 재사용하고, 검증된 결손이나 같은 기준선의 이득 없이는 바꾸지 않는다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
