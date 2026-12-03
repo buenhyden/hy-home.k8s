@@ -1,6 +1,6 @@
 ---
 title: "Current Local GitOps Platform Architecture Description"
-version: "3.4.1"
+version: "3.4.2"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
@@ -445,6 +445,7 @@ ADR links identify durable decisions; a Spec that left the tree does not own the
 | [REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md) | The explicit scope of the current platform component graph | [ADR 0014](../02.decisions/0014-current-local-gitops-platform-contract.md) |
 | [REQ-0004-NFR-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The trust boundary between ESO/Vault references and secret values | [ADR 0014](../02.decisions/0014-current-local-gitops-platform-contract.md) |
 | [REQ-0004-NFR-0003](../../01.requirements/0004-current-local-gitops-platform.md) | Namespace and artifact assurance | N/A — existing validators retain their current coverage; the conditional digest/SBOM/provenance follow-on is outside the deleted delivery Spec |
+| [REQ-0004-NFR-0004](../../01.requirements/0004-current-local-gitops-platform.md) | Pinned platform components stay on upstream-supported versions | N/A — the executable source owns each version; [ADR-0051](../02.decisions/0051-istio-supported-release-upgrade.md) owns the Istio choice |
 | [REQ-0004-IF-0001](../../01.requirements/0004-current-local-gitops-platform.md) | The authority boundary between the active current contract and deleted or archived documents | [ADR 0014](../02.decisions/0014-current-local-gitops-platform-contract.md) |
 | [REQ-0004-IF-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The read-only knowledge-source interface for the Wiki collector | [ADR 0014](../02.decisions/0014-current-local-gitops-platform-contract.md) |
 | N/A — [Acceptance criterion 01](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Repo-backed evidence owned by static contract verification | [ADR 0014](../02.decisions/0014-current-local-gitops-platform-contract.md) |

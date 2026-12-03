@@ -64,10 +64,10 @@ formal approval or criterion acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | ready | none |
-| WORK-003 | WORK-003 | platform | ready | none |
-| WORK-004 | WORK-004 | platform | ready | none |
-| WORK-005 | WORK-005 | platform | ready | none |
+| WORK-002 | WORK-002 | platform | in-progress | none |
+| WORK-003 | WORK-003 | platform | in-progress | none |
+| WORK-004 | WORK-004 | platform | in-progress | none |
+| WORK-005 | WORK-005 | platform | in-progress | none |
 
 The Results rows record each change and reading.
 
@@ -79,11 +79,11 @@ No blocker is open. The user chose ESO 1.3.2 and then 2.15.0.
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | NOT_RUN | Pending live reading |
-| WORK-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | NOT_RUN | Pending |
-| WORK-003 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | NOT_RUN | Pending |
-| WORK-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | NOT_RUN | Pending |
-| WORK-005 | [AC-0003](../spec.md#criteria) | NOT_RUN | Pending |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | PASS | EVD-003 |
+| WORK-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | PASS | EVD-004 |
+| WORK-003 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | PASS | EVD-005 |
+| WORK-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | PASS | EVD-006 |
+| WORK-005 | [AC-0003](../spec.md#criteria) | PASS | EVD-007 |
 
 #### Verification Evidence
 
@@ -93,6 +93,11 @@ No blocker is open. The user chose ESO 1.3.2 and then 2.15.0.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | observation | {"actor":"user","approval_ref":"Current human request of 2026-12-03 in this conversation approving the ordered merges, the read-only cluster checks and the two ESO steps","scope":["SPEC-0282","SPEC-0282-PLAN-0001","SPEC-0282-TSK-0001"],"reviewed_spec_sha256":"06628fb48a57427bcc5507f4f7ae50521ec902987631e625cccbdcbb9363a3e4","reviewed_plan_sha256":"d2241efe8c2c1df2ba1a627a456bd8484efb04241b1a42c9e901f862b552971e","request_revision":"9f4fc0eb5c358df29ba70552f6dd0840c328be0aaf730d5b2428fc9bc98001ff","validity":"confirmed","revocation":"none"} | Current trusted human request; request revision is the validator-defined digest of this Task's scope and work items; exact draft parent hashes | Scoped execution approval | none | PASS | Records the current execution scope only; no formal Spec or Plan approval or criterion acceptance follows | true | none |
 | EVD-002 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | `k3d-hyhome` before any change, 2026-12-03 | `kubectl`, read-only | Read nodes, Applications, ExternalSecrets, Certificates, pods and images | 0 | PASS | 22 Applications Synced and Healthy; 8 ExternalSecrets and 5 Certificates Ready; every pod running | true | none |
+| EVD-003 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | observation | Pull request #464 merged; `k3d-hyhome`, 2026-12-03 | `kubectl --context k3d-hyhome`, read-only | Read Applications, ExternalSecrets, Certificates, pods and images | 0 | PASS | kube-state-metrics 2.20.0 and Kiali 2.35.0 run; 22 Applications Synced and Healthy; every ExternalSecret and Certificate Ready. The operator replaced the Kiali Ingress once during the upgrade, and Argo CD restored it. Kiali's connections to Prometheus and Grafana were not read | true | none |
+| EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-002 | observation | Pull requests #465 to #468 merged in order | `kubectl --context k3d-hyhome`, read-only | The same reading after each step | 0 | PASS | cert-manager 1.18.6, 1.19.6, 1.20.5 and 1.21.3 each ran with the ClusterIssuer and 5 Certificates Ready | true | none |
+| EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-003 | observation | Pull requests #469 and #470 merged in order | `kubectl --context k3d-hyhome`, read-only | The same reading after each step, with ExternalSecret refresh times | 0 | PASS | ESO 1.3.2 and 2.15.0 each ran with 8 ExternalSecrets and `vault-backend` Ready. Secrets refreshed from OpenBao under 1.3.2 at 07:01Z and under 2.15.0 at 07:16Z | true | none |
+| EVD-006 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-004 | observation | Pull request #471 merged; a local run of the image with the planned settings | `kubectl --context k3d-hyhome`, read-only; Docker | The same reading, and the Rollout and its analysis | 0 | PASS | Adminer 6.3.1 is the stable version; the canary analysis succeeded and the Application is Healthy | true | none |
+| EVD-007 | [AC-0003](../spec.md#criteria) | WORK-005 | review | REQ-0004 4.2.0 | none | Read the added requirement | none | PASS | REQ-0004-NFR-0004 requires supported versions | true | none |
 
 ##### Resolution Links
 
@@ -110,17 +115,21 @@ No row resolves another.
 
 ##### Remaining Conditions
 
-The user decides the criteria after the last unit.
+These remain:
+
+- The user decides the criteria.
+- Kiali's connections to Prometheus and Grafana need a look at its UI.
+- Kubernetes 1.35 support ends on 2027-02-28; that upgrade is separate work.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-None yet.
+Supported versions rule: REQ-0004-NFR-0004 in REQ-0004 4.2.0.
 
 ##### Next Owner
 
-The platform owner continues with the next unit.
+The user decides the criteria.
 
 ## 적용과 확인
 
