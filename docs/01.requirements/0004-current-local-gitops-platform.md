@@ -1,10 +1,10 @@
 ---
 title: "Local GitOps Platform and Delivery Assurance Requirements"
-version: "4.1.1"
+version: "4.2.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-03"
 artifact_id: "REQ-0004"
 ---
 
@@ -98,6 +98,7 @@ The repository checks structure, Kubernetes YAML, required policy tools, secret 
 | REQ-0004-NFR-0001 | The local platform must provide the current integration scope of certificates, ingress, service mesh, observability UIs, progressive delivery, notifications, monitoring, and external secret integration. | Serves the explicit scope of the current platform component graph. | Acceptance criterion 01; quality scenarios Telemetry and Single-host recovery. | must |
 | REQ-0004-NFR-0002 | Secret values, tokens, and private keys must not be recorded in Git, documents, or logs. | Serves the trust boundary between ESO/Vault references and secret values. | Secret scanning finds no value in Git; quality scenario Secret TLS recovery. | must |
 | REQ-0004-NFR-0003 | Image and artifact assurance must stay fail-closed without an unvalidated blanket digest conversion, and follow-on provenance obligations must be stated with a consumer, owner, and trigger. | Serves namespace and artifact assurance. | Image checks fail closed and each provenance follow-up names consumer, owner and trigger. | must |
+| REQ-0004-NFR-0004 | Every pinned platform component must run a version that its upstream still supports. A component whose support ends must move to a supported version. | Serves continued security and compatibility fixes for the platform. | The upstream support status is read whenever a pin changes or a support period ends; a component without a published policy is recorded as such. | must |
 
 ###### Product quality measurement boundary
 
@@ -268,6 +269,7 @@ No separate verification method is stated: each requirement is verified by the e
 | REQ-0004-NFR-0001 | The listed integrations are declared in the desired state and pass the product static contract. |
 | REQ-0004-NFR-0002 | No secret value, token or private key is found in Git, documents or logs. |
 | REQ-0004-NFR-0003 | No blanket digest conversion is made, and each provenance follow-up names consumer, owner and trigger. |
+| REQ-0004-NFR-0004 | No pinned component stays on a version whose upstream support has ended. |
 | REQ-0004-IF-0001 | Current documents link current owners only; no deleted or archived document is cited as guidance. |
 | REQ-0004-IF-0002 | The Wiki read contract names the fixed `main` commit and the policy blob ID, the allowlist and exclusions, desired-state labelling, observation identity and time, and creates no Kubernetes object; the collector's adherence is not observed here. |
 
