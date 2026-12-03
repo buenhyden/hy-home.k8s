@@ -18,7 +18,7 @@ spec:
       releaseName: istio-cni
       values: |
         # k3s는 표준 CNI 경로를 쓰지 않는다. 노드 containerd의 CNI bin_dirs는
-        # /var/lib/rancher/k3s/data/cni 하나뿐이다(rancher/k3s:v1.35.0-k3s1,
+        # /var/lib/rancher/k3s/data/cni 하나뿐이다(rancher/k3s:v1.36.6-k3s1,
         # agent/etc/containerd/config.toml). 이전 k3d 이미지처럼 /bin에 설치하면
         # chain의 istio-cni를 찾지 못해 kube-system 밖의 새 pod가 모두 sandbox
         # 생성에 실패하고, 실패마다 flannel IP가 회수되지 않는다.

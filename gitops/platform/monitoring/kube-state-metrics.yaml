@@ -129,8 +129,8 @@ spec:
       containers:
         - name: kube-state-metrics
           image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0
-          # v2.20.0의 기본 집합은 admission policy 4종을 더 수집하는데, Kubernetes
-          # 1.35가 그중 일부를 제공하지 않을 수 있어 수집 대상을 명시한다.
+          # v2.20.0의 기본 집합은 쓰지 않는 admission policy 4종을 더 수집한다.
+          # 대상을 명시해 ClusterRole과 일치시킨다.
           args:
             - --resources=certificatesigningrequests,configmaps,cronjobs,daemonsets,deployments,endpointslices,horizontalpodautoscalers,ingresses,jobs,leases,limitranges,mutatingwebhookconfigurations,namespaces,networkpolicies,nodes,persistentvolumeclaims,persistentvolumes,poddisruptionbudgets,pods,replicasets,replicationcontrollers,resourcequotas,secrets,services,statefulsets,storageclasses,validatingwebhookconfigurations,volumeattachments
           ports:

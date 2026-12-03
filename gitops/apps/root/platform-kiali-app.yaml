@@ -33,17 +33,17 @@ spec:
                   password: secret:kiali-prometheus-auth:password # pragma: allowlist secret
               grafana:
                 enabled: true
-                in_cluster_url: "https://grafana.hy.home.arpa"
+                internal_url: "https://grafana.hy.home.arpa"
                 # Viewer service account token; Grafana allows no anonymous API.
                 auth:
                   type: bearer
                   token: secret:kiali-grafana-auth:token # pragma: allowlist secret
                   use_kiali_token: false
-                url: "https://grafana.hy.home.arpa"
+                external_url: "https://grafana.hy.home.arpa"
               tracing:
                 enabled: true
                 provider: "tempo"
-                in_cluster_url: "http://tempo-external.platform.svc.cluster.local:3200"
+                internal_url: "http://tempo-external.platform.svc.cluster.local:3200"
                 use_grpc: false
             server:
               web_root: "/kiali"

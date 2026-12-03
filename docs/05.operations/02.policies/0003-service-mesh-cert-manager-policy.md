@@ -1,10 +1,10 @@
 ---
 title: "Service Mesh & cert-manager Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-03"
 artifact_id: "POL-0003"
 ---
 
@@ -77,9 +77,9 @@ k8s router와 live 변경 예외의 공통 기준은 [POL-0001](./0001-k8s-gitop
 | MESH-R018 | Always | **Disallowed**: Ambient mesh 전환(로컬 플랫폼 스코프 외) | Semantic review | none |
 | MESH-R019 | Always | **Required**: auth: `anonymous` (로컬 전용) | Semantic review | none |
 | MESH-R020 | Always | **Required**: Prometheus: `https://prometheus.hy.home.arpa`, Basic Auth `secret:kiali-prometheus-auth:*` | RUN-0003 | none |
-| MESH-R021 | Always | **Required**: Grafana: `in_cluster_url`과 브라우저 링크 `url` 모두 `https://grafana.hy.home.arpa`, bearer `secret:kiali-grafana-auth:token`(Viewer service account) | RUN-0003 | none |
+| MESH-R021 | Always | **Required**: Grafana: `internal_url`과 브라우저 링크 `external_url` 모두 `https://grafana.hy.home.arpa`, bearer `secret:kiali-grafana-auth:token`(Viewer service account) | RUN-0003 | none |
 | MESH-R022 | Always | **Required**: gateway CA: `istio-system/kiali-cabundle` (bootstrap 생성) | `infrastructure-contracts` | none |
-| MESH-R023 | Always | **Required**: Tempo(Tracing): `in_cluster_url` `http://tempo-external.platform.svc.cluster.local:3200` | RUN-0003 | none |
+| MESH-R023 | Always | **Required**: Tempo(Tracing): `internal_url` `http://tempo-external.platform.svc.cluster.local:3200` | RUN-0003 | none |
 | MESH-R024 | Always | **Required**: egress NetworkPolicy: host 주소 `192.168.0.13/32`의 `443`, `3200` 허용 (ADR-0046) | `infrastructure-contracts` | none |
 | MESH-R025 | Always | **Required**: hostname: `kiali.hy-k8s.home.arpa`, TLS: cert-manager 발급 (`kiali-tls`) | RUN-0003 | none |
 | MESH-R026 | Always | **Disallowed**: 프로덕션에 anonymous auth 유지 | Semantic review | none |

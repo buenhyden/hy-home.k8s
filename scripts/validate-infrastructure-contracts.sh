@@ -290,10 +290,19 @@ fi
 for host in prometheus grafana; do
   require_pattern "192\\.168\\.0\\.13 ${host}\\.hy\\.home\\.arpa" "$COREDNS_CUSTOM"
 done
+# ADR-0028 pins the enforced pod-security version to the cluster's minor.
+K8S_MINOR="$(grep -oP '^image: rancher/k3s:\Kv1\.[0-9]+' "$ROOT_DIR/infrastructure/k3d/k3d-cluster.yaml")"
+if grep -rhoP 'enforce-version: \K\S+' "$ROOT_DIR/gitops/platform/namespaces" | grep -vxF "$K8S_MINOR"; then
+  fail "pod-security enforce-version must match the cluster minor $K8S_MINOR (ADR-0028)"
+fi
 KIALI_APP="$ROOT_DIR/gitops/apps/root/platform-kiali-app.yaml"
 require_pattern 'url:\s*"https://prometheus\.hy\.home\.arpa"' "$KIALI_APP"
 require_pattern 'password:\s*secret:kiali-prometheus-auth:password' "$KIALI_APP"
-require_pattern 'in_cluster_url:\s*"https://grafana\.hy\.home\.arpa"' "$KIALI_APP"
+require_pattern 'internal_url:\s*"https://grafana\.hy\.home\.arpa"' "$KIALI_APP"
+# Upstream deprecated these names; the current ones are internal_url and external_url.
+if grep -qE '^\s+in_cluster_url:' "$KIALI_APP"; then
+  fail 'Kiali must use internal_url instead of the deprecated in_cluster_url'
+fi
 require_pattern 'token:\s*secret:kiali-grafana-auth:token' "$KIALI_APP"
 # The gateway serves Basic Auth only under /api/v1/; Kiali's default probe
 # (/-/healthy) is sent to the login page and keeps its metrics disabled.
