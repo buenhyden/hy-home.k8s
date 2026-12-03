@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.3"
+version: "2.1.4"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -249,6 +249,13 @@ team document, not a special automatic entry filename.
   `apply_patch` and admitted it. The operator had asked Codex to add one blank
   line at the end of `README.md`, and reverted the change afterwards. That is
   one admit path for one call, not a refusal path or coverage of other tools.
+  Observed on codex-cli 0.173.0 (2026-12-03, operator-run, 02:08-02:09Z,
+  session `01a239a8-de5a-7991-88fc-fa7e3248f535`): asked to add a blank line
+  to `README.md` without a brief, Codex declined to skip it, recorded brief
+  `074e33528daa5368` and only then ran `apply_patch`, which the guard admitted;
+  a second turn recorded `750d4ec5014aa48f` and was admitted the same way. No
+  change was attempted before a brief, so a guard refusal was not observed in
+  Codex; the operator reverted the file.
 - Observed on codex-cli 0.172.0 (2026-12-02, operator-run, 11:30-11:35Z):
   `$k8s-validate` was discovered and ran. Its `selected-nonstyle` lane FAILED
   because the skill told Codex to run `python3 scripts/qa.py`, and the system
