@@ -290,6 +290,13 @@ fi
 for host in prometheus grafana; do
   require_pattern "192\\.168\\.0\\.13 ${host}\\.hy\\.home\\.arpa" "$COREDNS_CUSTOM"
 done
+# REQ-0004-IF-0002: text the Wiki reads must not present the retired PostgreSQL
+# route (ADR-0049) as an endpoint.
+if grep -rnE '192\.168\.0\.13:1543[23]' "$ROOT_DIR/README.md" "$ROOT_DIR/gitops" "$ROOT_DIR/infrastructure" \
+  "$ROOT_DIR/examples" "$ROOT_DIR/docs/00.workspace" "$ROOT_DIR/docs/01.requirements" \
+  "$ROOT_DIR/docs/05.operations" "$ROOT_DIR/docs/90.references"; then
+  fail 'the retired PostgreSQL route must not be presented as an endpoint (ADR-0049)'
+fi
 # ADR-0028 pins the enforced pod-security version to the cluster's minor.
 K8S_MINOR="$(grep -oP '^image: rancher/k3s:\Kv1\.[0-9]+' "$ROOT_DIR/infrastructure/k3d/k3d-cluster.yaml")"
 if grep -rhoP 'enforce-version: \K\S+' "$ROOT_DIR/gitops/platform/namespaces" | grep -vxF "$K8S_MINOR"; then
