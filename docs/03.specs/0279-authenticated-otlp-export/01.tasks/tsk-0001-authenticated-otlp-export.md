@@ -155,11 +155,18 @@ under Remaining Conditions. ADR-0045 stays until the operator accepts ADR-0069.
 | EVD-010 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | Loki after the switch | Operator-run | `{cluster="hy-k8s", job="kubernetes-events"}` | none | NOT_RUN | Pending — expected event streams; owner operator | true | none |
 | EVD-011 | [AC-0006](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | automated | Staged index of WORK-001 | Pinned validation venv; markdownlint-cli2 v0.23.0 (agent run, 2026-12-03) | `validate-document-lifecycle.py --mode staged`; `validate-links-and-owners.py`; `validate-markdown-profiles.py --mode strict`; `validate-affected-surfaces.py --root .`; `scripts/validation/repository/quality.py --root .`; markdownlint on the 13 changed Markdown files | 0 | PASS | Lifecycle PASS; links and profiles exit 0; affected surfaces 75/76, uncovered 0; repository quality exit 0; markdownlint 0 errors. Fixed before the pass: `layer` is not allowed on a proposed ADR, and an ADR may not link a Stage 03 package (REF-008). A leftover current-path scan finds only `.env.example` L23 and L25 (Remaining Conditions) and the dated 2026-12-02 observation in runbook 0003; recorded in the staged index | true | none |
 | EVD-012 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria), [AC-0006](../spec.md#criteria) | WORK-001 | review | The staged change of this package | Native `code-reviewer` subagent with shell access (not a verified read-only surface), 2026-12-03 | Independent review of the Alloy pipeline, Istio and network, ESO, validators and documents | 0 | PASS | No blocking finding. It read the Alloy v1.18.1 Loki receiver source: one resource per Loki entry, so the log-context resource transform never mixes pods. It confirmed bearer auth over plain OTLP/HTTP works, the metric section is byte-identical to HEAD, the checksum matches, `monitoring` is not injected and only `apps` is STRICT, and the receipts equal the staged blobs. Taken: three README lines still naming the retired Loki and anonymous Alloy paths (EVD-011's scan matched only literal tokens) are corrected; the OpenBao policy is the fourth merge gate and the cutover gap is recorded; `.secrets.baseline` leaves Forbidden Paths; a missing Secret is stated to stop metrics after an Alloy restart. Not taken: a redundant `apps` rule kept as documentation; per-entry resources and the unchanged 512Mi limit are watched in the live check; the cleartext token and the unauthenticated in-cluster 4317 receiver follow the HOME contract and the earlier path | true | none |
+| EVD-013 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | Merged `f37f38e9` on `k3d-hyhome`, 2026-12-03 about 00:30-00:50Z: the four Argo CD Applications, the ExternalSecret, the Alloy rollout, a tokenless probe pod in `monitoring` and the Alloy export logs | Operator-run kubectl and curlimages/curl:8.11.1 (source: operator) | Request to `http://alloy-external.platform.svc.cluster.local:4322/v1/logs` without a token, then Alloy export logs | 0 | PASS | Operator observation: `platform-network-policies`, `platform-external-services` and `platform-monitoring` at `f37f38e9` and `platform-istiod` Synced and Healthy; ExternalSecret `k8s-otlp-token` `SecretSynced`, the token 64 bytes without a trailing newline; rollout complete; `alloy-k8s-otlp` Service present. A tokenless POST to `http://192.168.0.13:4322/v1/traces` returned 401. Through the Service the probe and Alloy's export first got `connection refused` because the live EndpointSlice still carried 4317/4318 (EVD-017); after the operator applied the Git file, the Alloy log showed no refusal, no 401 and no `Exporting failed` | true | EVD-007 |
+| EVD-014 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | Tempo on the HOME host after 200 requests to `adminer.hy-k8s.home.arpa`, 2026-12-03 about 01:00Z; the adminer and traefik sidecar clusters; the Alloy metrics | Operator-run `pilot-agent request`, Alloy `/metrics`, Tempo `/api/search` (source: operator) | `{ resource.service.name = "adminer.apps" }` | 0 | PASS | Operator observation: the adminer sidecar tracer names cluster `outbound\|4317\|\|alloy-k8s-otlp.monitoring.svc.cluster.local` with `service_name adminer.apps`; adminer sent 5 and traefik 6 requests to it, all successful, so Istio's plaintext gRPC to the non-meshed Service works; Alloy accepted 44 spans, refused 0 and sent 44 to `4322/v1/traces` with no failed series; Tempo returned traces such as `22266e8a22cdfcff78fd6fb628a203bf` rooted at `traefik.traefik` `adminer:8080/*` with an `adminer.apps` span starting 01:00:17Z | true | EVD-008 |
+| EVD-015 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | Grafana Loki after the switch, 2026-12-03 | Operator-run Grafana Explore (source: operator) | `{cluster="hy-k8s"}` | 0 | PASS | Operator observation: `{cluster="hy-k8s"}` and `{cluster="hy-k8s", namespace="apps", container="adminer"}` return streams, so the `namespace` and `container` labels come from the resource attributes | true | EVD-009 |
+| EVD-016 | [AC-0002](../spec.md#criteria) | WORK-001 | observation | Grafana Loki after the switch, 2026-12-03 | Operator-run Grafana Explore (source: operator) | `{cluster="hy-k8s", job="kubernetes-events"}` | 0 | PASS | Operator observation: event streams are returned | true | EVD-010 |
+| EVD-017 | [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | WORK-001 | observation | The live EndpointSlice `alloy-external-1`, Argo CD `argocd-cm`, the orphan `loki-external-1` and Prometheus after the switch, 2026-12-03 | Operator-run kubectl and Grafana (source: operator) | `kubectl -n argocd get cm argocd-cm -o jsonpath='{.data.resource\.exclusions}'`; `kubectl apply -f gitops/platform/external-services/alloy-external.yaml`; `kubectl -n platform delete endpointslice loki-external-1`; `count(up{cluster="k3d-hyhome"})` | 0 | PASS | Finding missed by the Plan and the review: Argo CD's default `resource.exclusions` excludes `discovery.k8s.io/EndpointSlice`, so the applications showed Synced while the bootstrap-applied slice kept 4317/4318 and the Service port 4322 had no endpoint. The operator applied the Git file (break-glass) and the slice now carries `4322 http-otlp-auth`; the orphan `loki-external-1` was deleted after its Service was confirmed pruned. Runbooks 0001 2.2.3 and 0009 3.1.1 now carry this step. Metrics: `count(up{cluster="k3d-hyhome"})` returns data. `sum(rate(istio_requests_total{cluster="k3d-hyhome"}[5m]))` is empty, which predates this change (hy-home.docker reported no Istio request labels in HOME on 2026-12-03; the metric pipeline is byte-identical, EVD-012) and stays a separate open item | true | none |
 
 ##### Resolution Links
 
 No earlier failure is open; the failing-first cases in EVD-005 were observed
-and passed within the same row's run.
+and passed within the same row's run. EVD-013 to EVD-016 resolve the live rows
+EVD-007 to EVD-010; EVD-006 stays NOT_RUN and optional, the live trace path
+(EVD-014) covering it.
 
 #### Acceptance Decision
 
@@ -176,29 +183,21 @@ and passed within the same row's run.
 
 ##### Remaining Conditions
 
-The merge waits on the first four; owner operator unless named. `.secrets.baseline`
-takes this Task's receipt hashes in a separate commit by the parent.
+The HOME prerequisites were met and confirmed by hy-home.docker on 2026-12-03
+(receiver 401 without a token, OpenBao value, the HOME `eso-read-platform`
+policy carrying `platform/k8s-otlp`, LAN guard); the change merged as
+`f37f38e9` and the live checks passed (EVD-013 to EVD-017). These remain:
 
-- HOME Alloy with the 4322 receiver is applied (hy-home.docker).
-- The OpenBao value `secret/platform/k8s-otlp` (`token`) is written without a
-  trailing newline.
-- The LAN guard is applied on the host.
-- The operator confirms which policy file is applied to OpenBao (this
-  repository's `infrastructure/vault/policies/eso-read.hcl` or the HOME policy
-  hy-home.docker changed) and that it carries
-  `secret/data/platform/k8s-otlp`.
 - `.env.example` L23 and L25 still describe Loki 3100 and Alloy 4317/4318;
   stale comments left for the operator's decision.
-- The trace path end to end and Istio's plaintext gRPC export to the
-  non-meshed `alloy-k8s-otlp` Service are unverified until EVD-008.
-- The cutover has a short gap: Argo CD applies the network policies and
-  external services (wave 1) and istiod (wave 2) before monitoring (wave 3),
-  so between them logs lose their 3100 route and sidecars name a Service that
-  does not yet exist. A monitoring wave that stalls on the ExternalSecret
-  extends the gap until the token syncs.
-- The live checks EVD-007 to EVD-010 after merge; then HOME records SPEC-0204
-  criterion 31.
-- ADR-0069 acceptance, which deletes ADR-0045 in the same change.
+- `istio_requests_total` is absent from HOME Prometheus for this cluster; it
+  predates this change and is a separate item (owner platform).
+- Argo CD does not manage EndpointSlices; the runbooks now name the operator
+  step. Letting Argo CD manage them for `platform-external-services` is a
+  separate decision.
+- HOME records SPEC-0204 criterion 31 from these results.
+- The operator decides the criteria and ADR-0069; accepting ADR-0069 deletes
+  ADR-0045 in the same change.
 
 #### Handoff
 
