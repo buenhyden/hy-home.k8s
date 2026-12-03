@@ -1,17 +1,17 @@
 {
-  "commit": "8df8a883b68a24a104b4a9e43c1288090ae60b3b",
-  "kubernetesVersion": "1.35.0",
+  "commit": "e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1",
+  "kubernetesVersion": "1.36.6",
   "license": "Apache-2.0",
   "normalization": "append-one-final-newline-to-upstream-files",
-  "profile": "v1.35.0-standalone-strict",
+  "profile": "v1.36.6-standalone-strict",
   "schemas": {
     "apps/v1:Deployment": {
       "file": "deployment-apps-v1.json",
-      "sha256": "bac1fd92a08fe5655c9464d735a6d8edf18f6597b257f348e9dd05ba7b9ef262"
+      "sha256": "4bc71d0f5ab6117ef2739d95ed47fb94b26fbecc9764e86adf2e99dcb40a506c"
     },
     "discovery.k8s.io/v1:EndpointSlice": {
       "file": "endpointslice-discovery-v1.json",
-      "sha256": "145aa302ea5bc2506f774471305824f8a731a568474a729486b7fc0d4782d4e7"
+      "sha256": "d30f17a24dcab68ef098c484ea23e1da3132b93e023b6653af26c65896f2246c"
     },
     "networking.k8s.io/v1:Ingress": {
       "file": "ingress-networking-v1.json",
@@ -31,7 +31,7 @@
     },
     "rbac.authorization.k8s.io/v1:ClusterRoleBinding": {
       "file": "clusterrolebinding-rbac-v1.json",
-      "sha256": "2037928934677414237375bd5843f4af7f91e5a571bc66edba0e77728af82321"
+      "sha256": "84a1d73705927c9e0a370f1bcbc8c400dadd07e5a8e80cd79b16c9023d585149"
     },
     "v1:ConfigMap": {
       "file": "configmap-v1.json",
