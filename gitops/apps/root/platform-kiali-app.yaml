@@ -25,6 +25,8 @@ spec:
               # ConfigMap that bootstrap creates; Kiali trusts it for every client.
               prometheus:
                 url: "https://prometheus.hy.home.arpa"
+                # Basic Auth covers only /api/v1/, not the default /-/healthy probe.
+                health_check_url: "https://prometheus.hy.home.arpa/api/v1/status/buildinfo"
                 auth:
                   type: basic
                   username: secret:kiali-prometheus-auth:username
