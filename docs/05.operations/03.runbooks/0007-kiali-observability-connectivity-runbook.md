@@ -1,6 +1,6 @@
 ---
 title: "Kiali Observability 연결 복구 Runbook"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -159,11 +159,11 @@ Kiali의 외부 서비스 설정은 `gitops/apps/root/platform-kiali-app.yaml`�
 
 ```bash
 kubectl get app platform-kiali -n argocd -o jsonpath='{.spec.source.helm.values}'
-rg -n 'url|in_cluster_url' gitops/apps/root/platform-kiali-app.yaml
+rg -n 'url:' gitops/apps/root/platform-kiali-app.yaml
 kubectl get configmap kiali -n istio-system -o yaml | rg -A3 'grafana|prometheus|tracing'
 ```
 
-현재 계약은 Grafana의 `in_cluster_url`과 브라우저 링크 `url` 모두 외부 Traefik의 `https://grafana.hy.home.arpa`, Prometheus `url`은 `https://prometheus.hy.home.arpa`, Tempo `in_cluster_url`은 `http://tempo-external.platform.svc.cluster.local:3200`이다. 값이 다르면 그 Application 파일을 고쳐 PR로 반영한 뒤 reconciliation한다.
+현재 계약은 Grafana의 `internal_url`과 브라우저 링크 `external_url` 모두 외부 Traefik의 `https://grafana.hy.home.arpa`, Prometheus `url`은 `https://prometheus.hy.home.arpa`, Tempo `internal_url`은 `http://tempo-external.platform.svc.cluster.local:3200`이다. 값이 다르면 그 Application 파일을 고쳐 PR로 반영한 뒤 reconciliation한다.
 
 ```bash
 # operator-triggered reconciliation only
