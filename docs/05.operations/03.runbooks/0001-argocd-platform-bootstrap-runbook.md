@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -420,6 +420,21 @@ reconciliation이다.
 
 4. 적용 뒤 이 런북의 step 8, 9로 재검증하고, 직접 적용했다면 Git과 live
    상태가 같은지 ArgoCD diff로 확인한다.
+5. ArgoCD 기본 `resource.exclusions`는 `discovery.k8s.io/EndpointSlice`를
+   제외한다. 그래서 Service는 reconciliation으로 바뀌지만 EndpointSlice는
+   bootstrap 때 적용한 그대로 남고, ArgoCD diff에도 나오지 않는다. Git의
+   EndpointSlice를 바꾼 변경이 병합되면 운영자가 그 파일을 직접 적용하고,
+   Git에서 지운 Service의 EndpointSlice는 Service가 prune된 것을 확인한 뒤
+   지운다. 2026-12-03 SPEC-0279 전환에서 `alloy-external-1`이 옛 port로
+   남아 4322가 `connection refused`였다.
+
+   ```bash
+   kubectl -n platform get endpointslice -o 'custom-columns=NAME:.metadata.name,PORTS:.ports[*].port'
+   # human-approved break-glass only
+   kubectl apply -f gitops/platform/external-services/<file>.yaml
+   # human-approved break-glass only
+   kubectl -n platform delete endpointslice <removed-service>-1
+   ```
 
 ## 적용과 확인
 

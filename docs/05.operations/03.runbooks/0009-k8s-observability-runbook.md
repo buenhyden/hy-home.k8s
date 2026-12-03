@@ -1,6 +1,6 @@
 ---
 title: "k8s Observability 복구 Runbook"
-version: "3.1.0"
+version: "3.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -240,7 +240,7 @@ kubectl describe pod -n monitoring -l app.kubernetes.io/name=alloy-k8s-logs
 | `mkdir data-alloy: read-only file system` | `--storage.path` 미설정 | args에 `--storage.path=/var/lib/alloy` 추가 |
 | `failed to list pods: Forbidden` | ClusterRole 권한 미할당 | ClusterRoleBinding 재적용 |
 | `nodes/proxy` `Forbidden` | kubelet/cAdvisor proxy 권한 누락 | ClusterRole의 `nodes/proxy` get 확인 |
-| `connection refused` to `alloy-external` `4322` | host `4322` 미공개, LAN guard 또는 egress 차단 | Procedure 4 |
+| `connection refused` to `alloy-external` `4322` | live EndpointSlice `alloy-external-1`가 Git보다 오래됨(ArgoCD 기본 `resource.exclusions`가 EndpointSlice를 제외해 Git 변경이 반영되지 않는다), host `4322` 미공개, LAN guard 또는 egress 차단 | Procedure 4 |
 | `otelcol.exporter.otlphttp` `401` | token Secret 없음, 값 불일치 또는 끝 줄바꿈 | Procedure 4의 token 복구 |
 | `/etc/k8s-otlp/token` `no such file` 또는 `MountVolume.SetUp failed` | ExternalSecret `k8s-otlp-token` 미동기화 | Procedure 4의 token 복구 |
 
@@ -270,6 +270,18 @@ kubectl apply -f gitops/platform/monitoring/alloy-k8s-logs.yaml
 ```
 
 ###### Procedure 4: remote write와 OTLP 전송 경로 복구
+
+`alloy-external` Service로는 즉시 `connection refused`이고 host 주소
+`192.168.0.13:4322`로는 `401`이면, live EndpointSlice의 port가 Service와
+다르다. ArgoCD는 기본 `resource.exclusions`로 EndpointSlice를 관리하지
+않으므로 `Synced`로 보여도 Git의 slice 변경은 반영되지 않는다. port를
+대조한 뒤 Git 파일을 적용한다(2026-12-03 SPEC-0279 전환에서 관측).
+
+```bash
+kubectl -n platform get endpointslice alloy-external-1 -o 'custom-columns=PORTS:.ports[*].port,PNAMES:.ports[*].name'
+# human-approved break-glass only
+kubectl apply -f gitops/platform/external-services/alloy-external.yaml
+```
 
 ```bash
 # 1. 외부 route: 인증 없이 401이면 route가 살아 있다 (Linux server host에서)
