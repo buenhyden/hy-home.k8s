@@ -176,7 +176,7 @@ run token·label로 확인한 소유 자원에 한정한다.
 | platform-istio-base | chart `base` 1.31.4 | istio-system | U: remote chart | unobserved | substitute; owned only |
 | platform-istio-cni | chart `cni` 1.31.4 | istio-system | U: remote chart | unobserved | substitute; owned only |
 | platform-istiod | chart `istiod` 1.31.4 | istio-system | U: remote chart | unobserved | substitute; owned only |
-| platform-kiali | chart `kiali-operator` 2.10.0 | istio-system | U: remote chart | unobserved | substitute; owned only |
+| platform-kiali | chart `kiali-operator` 2.35.0 | istio-system | U: remote chart | unobserved | substitute; owned only |
 | platform-kiali-config | local `gitops/platform/kiali`, `main` | istio-system | U: external-secrets.io CRD | unobserved | substitute; owned only |
 | platform-monitoring | local `gitops/platform/monitoring`, `main` | monitoring | U: external-secrets.io CRD | unobserved | substitute; owned only |
 | platform-namespaces | local `gitops/platform/namespaces`, `main` | argocd | R: no local prerequisite | applied in `p07host2`; no pod | substitute; owned only |
