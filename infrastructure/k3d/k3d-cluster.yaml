@@ -2,7 +2,7 @@ apiVersion: k3d.io/v1alpha5
 kind: Simple
 metadata:
   name: hyhome
-image: rancher/k3s:v1.35.0-k3s1
+image: rancher/k3s:v1.36.6-k3s1
 # The k3d network is pinned to a range Docker never auto-assigns: the
 # NetworkPolicy API CIDR, the MetalLB pool and Traefik's address depend on it,
 # and an unpinned network took 172.23.0.0/16 once 172.18 was in use.

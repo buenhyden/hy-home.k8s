@@ -26,7 +26,7 @@ from validation.platform.ingress import validate as validate_ingress  # noqa: E4
 
 KUSTOMIZE_SHA256 = "f7b1605aa5143e0dcbd754a4d43c47ad7a560c540b1356b064d69fe236164494"
 KUSTOMIZE_VERSION = "v5.8.1"
-SCHEMA_SOURCE_COMMIT = "8df8a883b68a24a104b4a9e43c1288090ae60b3b"
+SCHEMA_SOURCE_COMMIT = "e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1"
 SOURCE_REPO = "https://github.com/buenhyden/hy-home.k8s.git"
 SOURCE_REVISION = "main"
 SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
@@ -590,7 +590,7 @@ def _schema_manifest(corpus: Path) -> dict[str, Any]:
         raise AssuranceError("invalid pinned schema manifest") from exc
     if not isinstance(data, dict) or (
         data.get("commit") != SCHEMA_SOURCE_COMMIT
-        or data.get("profile") != "v1.35.0-standalone-strict"
+        or data.get("profile") != "v1.36.6-standalone-strict"
         or data.get("normalization") != "append-one-final-newline-to-upstream-files"
         or not isinstance(data.get("schemas"), dict)
     ):
@@ -1078,7 +1078,7 @@ def run(
                         row_target,
                         "schema-policy",
                         "jsonschema",
-                        f"{version('jsonschema')}+k8s1.35.0",
+                        f"{version('jsonschema')}+k8s1.36.6",
                         "none",
                         "FAIL" if failed else "PASS",
                     )
