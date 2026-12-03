@@ -118,6 +118,13 @@ require_pattern 'domain:\s*argo\.hy-k8s\.home\.arpa' "$ARGOCD_VALUES"
 require_pattern 'hosts:\s*$' "$ARGOCD_VALUES"
 require_pattern 'argo\.hy-k8s\.home\.arpa' "$ARGOCD_VALUES"
 require_pattern 'secretName:\s*argocd-local-tls' "$ARGOCD_VALUES"
+# The chart default excludes EndpointSlice, so Git changes under
+# platform/external-services never reconcile; the override must stay and keep
+# EndpointSlice managed.
+require_pattern '^\s*resource\.exclusions:\s*\|' "$ARGOCD_VALUES"
+if grep -Pq '^\s*-\s*EndpointSlice\s*$' "$ARGOCD_VALUES"; then
+  fail 'Argo CD resource.exclusions must not exclude EndpointSlice (platform/external-services)'
+fi
 
 echo "[INFO] verify AppProject wildcard ban and allow-list"
 if grep -Pq 'group:\s*"\*"|kind:\s*"\*"' "$APPPROJECT_APPS"; then
@@ -405,7 +412,9 @@ require_pattern 'property:\s*token' "$K8S_OTLP_SECRET"
 # (ADR-0069); the injected namespaces must reach it.
 ISTIOD_APP="$ROOT_DIR/gitops/apps/root/platform-istiod-app.yaml"
 require_pattern 'service:\s*alloy-k8s-otlp\.monitoring\.svc\.cluster\.local' "$ISTIOD_APP"
-require_multiline_pattern 'defaultProviders:\n\s+tracing:\n\s+- otel-tracing' "$ISTIOD_APP"
+# Setting defaultProviders replaces the chart's {metrics: [prometheus]};
+# without it istiod builds no stats filter and istio_requests_total vanishes.
+require_multiline_pattern 'defaultProviders:\n\s+metrics:\n\s+- prometheus\n\s+tracing:\n\s+- otel-tracing' "$ISTIOD_APP"
 # kube-state-metrics labels name the object it describes; without
 # honor_labels the target's namespace wins and namespace="apps" matches nothing.
 require_multiline_pattern 'prometheus\.scrape "kube_state_metrics" \{[^}]*honor_labels\s*=\s*true' "$ALLOY_K8S"

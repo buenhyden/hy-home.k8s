@@ -1,6 +1,6 @@
 ---
 title: "k8s Observability 복구 Runbook"
-version: "3.1.1"
+version: "3.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -240,7 +240,8 @@ kubectl describe pod -n monitoring -l app.kubernetes.io/name=alloy-k8s-logs
 | `mkdir data-alloy: read-only file system` | `--storage.path` 미설정 | args에 `--storage.path=/var/lib/alloy` 추가 |
 | `failed to list pods: Forbidden` | ClusterRole 권한 미할당 | ClusterRoleBinding 재적용 |
 | `nodes/proxy` `Forbidden` | kubelet/cAdvisor proxy 권한 누락 | ClusterRole의 `nodes/proxy` get 확인 |
-| `connection refused` to `alloy-external` `4322` | live EndpointSlice `alloy-external-1`가 Git보다 오래됨(ArgoCD 기본 `resource.exclusions`가 EndpointSlice를 제외해 Git 변경이 반영되지 않는다), host `4322` 미공개, LAN guard 또는 egress 차단 | Procedure 4 |
+| `istio_requests_total` 없음(sidecar `15020` stats에도 없음) | istiod `meshConfig.defaultProviders`에 `metrics: [prometheus]`가 없어 stats filter가 생성되지 않음(값을 설정하면 chart 기본 metrics provider가 대체된다) | `gitops/apps/root/platform-istiod-app.yaml`의 `defaultProviders.metrics` 를 확인하고 `platform-istiod`를 reconciliation한 뒤 sidecar stats를 다시 조회한다(SPEC-0280) |
+| `connection refused` to `alloy-external` `4322` | live EndpointSlice `alloy-external-1`가 Git보다 오래됨(ArgoCD chart 기본 `resource.exclusions`가 EndpointSlice를 제외해, 운영자가 Argo CD values upgrade(RUN-0001)를 실행하기 전에는 Git 변경이 반영되지 않는다), host `4322` 미공개, LAN guard 또는 egress 차단 | Procedure 4 |
 | `otelcol.exporter.otlphttp` `401` | token Secret 없음, 값 불일치 또는 끝 줄바꿈 | Procedure 4의 token 복구 |
 | `/etc/k8s-otlp/token` `no such file` 또는 `MountVolume.SetUp failed` | ExternalSecret `k8s-otlp-token` 미동기화 | Procedure 4의 token 복구 |
 
@@ -273,13 +274,20 @@ kubectl apply -f gitops/platform/monitoring/alloy-k8s-logs.yaml
 
 `alloy-external` Service로는 즉시 `connection refused`이고 host 주소
 `192.168.0.13:4322`로는 `401`이면, live EndpointSlice의 port가 Service와
-다르다. ArgoCD는 기본 `resource.exclusions`로 EndpointSlice를 관리하지
-않으므로 `Synced`로 보여도 Git의 slice 변경은 반영되지 않는다. port를
-대조한 뒤 Git 파일을 적용한다(2026-12-03 SPEC-0279 전환에서 관측).
+다르다(2026-12-03 SPEC-0279 전환에서 관측). ArgoCD chart 기본
+`resource.exclusions`는 EndpointSlice를 제외해 `Synced`로 보여도 Git의 slice
+변경이 반영되지 않았다. `infrastructure/argocd/values-local.yaml`은 그
+제외를 없앤다(SPEC-0280). 운영자가 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md)
+External Endpoint Recovery step 5의 Argo CD values upgrade를 실행한 뒤에는
+`platform-external-services`가 slice를 관리하므로 Git 변경은 일반
+reconciliation으로 반영된다. 그 upgrade 전에만 port를 대조한 뒤 Git 파일을
+직접 적용한다.
 
 ```bash
 kubectl -n platform get endpointslice alloy-external-1 -o 'custom-columns=PORTS:.ports[*].port,PNAMES:.ports[*].name'
-# human-approved break-glass only
+# operator-triggered reconciliation only (after the Argo CD values upgrade)
+argocd app sync platform-external-services
+# human-approved break-glass only (before the Argo CD values upgrade)
 kubectl apply -f gitops/platform/external-services/alloy-external.yaml
 ```
 
