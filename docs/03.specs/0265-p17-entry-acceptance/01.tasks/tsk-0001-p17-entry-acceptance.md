@@ -175,6 +175,7 @@ These decisions were taken:
 | EVD-004 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | The uncommitted change against `6316e4ad` | Native read-only code reviewer `a6de72d406e4ada2f`, 06:05:06Z to 06:09:30Z on 2026-12-02; read-only by instruction, not by a verified boundary | Verdict, AGENT-04 evidence, provider lines, SPEC-0239 evidence integrity, D12 coverage | 0 | PASS | `P17_READY: false` and its required list confirmed; AGENT-04 evidence corroborated by the transcript match; findings applied: unbacked current cells, the pending-reference review, the missing D12 aspects and inventory rows, provider wording and the explicit C01 correction | true | none |
 | EVD-005 | [AC-0002](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | review | Merged pull requests #401 (`942e2a83`) and #406 (`ae80297b`) | Native read-only code reviewer `aa32cdaf627877a1b`, 06:13:17Z to 06:29:29Z on 2026-12-02; probes on synthetic stores in the session scratchpad only; read-only by instruction, not by a verified boundary | Data-loss and purpose-proof paths, silent passes, provider CLI launches, owned-path and cancel guarantees, test strength | 0 | PASS | #401: no provider CLI launch remains in the dispatcher and no cost-control claim; 68 tests OK; the workflow sentence overclaimed. #406: no silent refusal; 144 tests OK, and the new tests fail on the earlier scripts; two D04A breaks reproduced on synthetic stores (backup replacing a foreign target; the run report changing a foreign analysis file's journal mode). The reviewer briefly detached HEAD and returned to the branch; the working tree was unchanged | true | none |
 | EVD-006 | [AC-0004](../spec.md#criteria) | WORK-001 | automated | `tests/test_workspace_memory.py`, `tests/test_work_observe.py`; this workspace's memory and analysis stores, bound read-only | Pinned validation venv, `unittest`; ruff | Before and after the fix; `bind_store(..., migrate=False)` on the two real stores | 0 | PASS | Before: the foreign backup target and the foreign analysis file tests failed (2 of 61); after: memory, run report, analysis and capture suites 163 tests OK; ruff clean; the real analysis and memory stores bind as `session-analysis` and `workspace-memory` | true | none |
+| EVD-007 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | Current readings of 2026-12-03 for `buenhyden/hy-home.k8s` `main@7f5b99c8`: the four required items still open in the 2026-12-02 verdict | Operator-run Codex probe (codex-cli 0.173.0) and repository records (source: operator and agent) | Re-read each required item against current evidence | 0 | PASS | SPEC-0264 AC-0001 to AC-0003, ADR-0068 and SPEC-0265 AC-0001 to AC-0004 are accepted; skill discovery and a representative run are observed in Claude Code and Codex (SPEC-0278 EVD-004, EVD-010 and EVD-011); the isolated renumbering rehearsal passed (SPEC-0275, repairs in SPEC-0276). Codex write guard: in session `01a239a8-de5a-7991-88fc-fa7e3248f535` Codex would not attempt a change before a brief, recorded briefs `074e33528daa5368` and `750d4ec5014aa48f`, and both `apply_patch` calls were admitted; no refusal reached Codex. The user decided on 2026-12-03 to accept this item as met, keeping the live Codex refusal as a named limit: the shared guard refused changes without a brief in Claude sessions and its regressions cover the refusal path. Verdict: `P17_READY: true` | true | none |
 
 ##### Resolution Links
 
@@ -238,6 +239,12 @@ when the renumbering tool exists. The readiness rows for C05 and C10 now
 have a current observation (SPEC-0272, live ESO and Istio, 2026-12-02), and
 C09 has one (SPEC-0261 EVD-003); the steps still unobserved are listed in
 runbook 0003. `P17_READY` stays false.
+
+Verdict on 2026-12-03 for `main@7f5b99c8` (EVD-007): `P17_READY: true`.
+Every required item above is met; the Codex write-guard item is met by the
+user's decision of 2026-12-03, with a live Codex refusal kept as a limit.
+P17 is not started by this record, and the P17-owned items above stay with
+P17.
 
 #### Handoff
 
