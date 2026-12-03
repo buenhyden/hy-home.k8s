@@ -51,7 +51,13 @@ spec:
               opentelemetry:
                 service: alloy-k8s-otlp.monitoring.svc.cluster.local
                 port: 4317
+          # Setting defaultProviders replaces the chart default
+          # {metrics: [prometheus]}, so the metrics provider is restated here;
+          # without it istiod builds no stats filter and sidecars stop
+          # exporting istio_requests_total.
           defaultProviders:
+            metrics:
+              - prometheus
             tracing:
               - otel-tracing
   destination:

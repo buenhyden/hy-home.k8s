@@ -1,6 +1,6 @@
 ---
 title: "gitops"
-version: "1.1.1"
+version: "1.1.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -84,8 +84,10 @@ management/development PostgreSQL은 현재 K8s EndpointSlice 소비자가 없�
 호스트 loopback 서비스다.
 OpenBao·Prometheus·Grafana는 외부 HTTPS 이름으로 접근하며 이 디렉터리에서
 Service/EndpointSlice를 선언하지 않는다.
-ArgoCD resource exclusion 또는 runtime drift 때문에 직접 EndpointSlice
-patch/apply가 필요한 경우에도 이는 human-approved break-glass 예외이며,
+ArgoCD는 `infrastructure/argocd/values-local.yaml`의 `resource.exclusions`
+override로 EndpointSlice를 관리한다. 이 값은 운영자의 Argo CD `helm upgrade`
+뒤에만 live에 반영되며, 그 전이나 runtime drift 때문에 직접 EndpointSlice
+patch/apply가 필요한 경우에도 이는 human-approved break-glass 예외이고,
 실행 후 실제 endpoint 값을 Git과 운영 증적에 되돌려 맞춰야 한다.
 
 | Interface | Producer | Consumer | Contract | Failure |
