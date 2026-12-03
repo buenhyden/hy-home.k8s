@@ -1,8 +1,8 @@
 ---
 title: "OpenBao Cluster Integration Runbook"
-version: "0.2.0"
+version: "1.0.0"
 type: "operation/runbook"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-03"
 artifact_id: "RUN-0014"
