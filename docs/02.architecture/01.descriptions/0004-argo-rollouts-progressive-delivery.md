@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts Progressive Delivery Architecture Description"
-version: "3.1.0"
+version: "3.1.1"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-03"
 artifact_id: "AD-0004"
 ---
 
@@ -96,14 +96,14 @@ The platform owns the controller install, dashboard access, AppProject permissio
   - `VirtualService` / `DestinationRule`: Istio routing for mesh-aware workloads.
 - **Storage Strategy**:
   - Rollouts state is Kubernetes API state. No separate database is introduced.
-  - Controller metrics are scraped in-cluster by Alloy ([ADR-0045](../02.decisions/0045-in-cluster-telemetry-collection.md)) and remote-written to the external Prometheus; no metrics NodePort remains.
+  - Controller metrics are scraped in-cluster by Alloy ([ADR-0069](../02.decisions/0069-authenticated-otlp-trace-and-log-export.md)) and remote-written to the external Prometheus; no metrics NodePort remains.
 - **Data Boundaries**:
   - No credentials are introduced by Rollouts itself; the reference analysis consumes the ESO-synced `prometheus-api-auth` Secret and the `hy-home-root-ca` ConfigMap from the app namespace.
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | Rollouts dashboard `rollouts.hy-k8s.home.arpa` | `argo-rollouts` dashboard | Browser users | [Rollouts Application](../../../gitops/apps/root/platform-rollouts-app.yaml) | DNS, TLS or ingress failure prevents browser access; the operator checks the route and certificate separately from controller health before restoring the declared path. |
-| Controller metrics `argo-rollouts:8090` | Argo Rollouts controller | In-cluster Alloy, remote-written to the external Prometheus | [ADR-0045](../02.decisions/0045-in-cluster-telemetry-collection.md) | A failed scrape or remote-write leaves telemetry incomplete; inspect the Alloy target and backend path without treating missing metrics as a healthy controller or a failed Rollout. |
+| Controller metrics `argo-rollouts:8090` | Argo Rollouts controller | In-cluster Alloy, remote-written to the external Prometheus | [ADR-0069](../02.decisions/0069-authenticated-otlp-trace-and-log-export.md) | A failed scrape or remote-write leaves telemetry incomplete; inspect the Alloy target and backend path without treating missing metrics as a healthy controller or a failed Rollout. |
 | `Rollout` and `AnalysisTemplate` CRDs | Application teams through workload manifests | Argo Rollouts controller | [Reference Rollout](../../../gitops/workloads/adminer/rollout.yaml) | Missing CRDs or a rejected AppProject kind prevents reconciliation; correct the dependency or reviewed allow-list in Git before retrying, without bypassing project admission. |
 | Analysis queries to `https://prometheus.hy.home.arpa` | Reference `AnalysisTemplate` | External Prometheus | [Reference analysis](../../../gitops/workloads/adminer/analysis-template.yaml), [ADR-0046](../02.decisions/0046-external-services-over-host-addresses.md) | Transport, TLS, credential or query errors are not a passing measurement. Inspect the AnalysisRun and restore its dependency; a failed stability measurement follows the declared abort path instead of authorizing promotion. |
 

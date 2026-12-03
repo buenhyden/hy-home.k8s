@@ -1,6 +1,6 @@
 ---
 title: "Observability Platform Operations Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -58,7 +58,7 @@ Prometheus rule loading, Grafana 접근, AppProject destination을 다룬다.
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | OBSERV-R001 | Always | `gitops/platform/external-services/`의 Service와 EndpointSlice 포트 이름은 `<protocol>[-suffix]` 형식이어야 한다. 현재 외부 계약은 Alloy `http-otlp-auth`, Valkey `tcp-valkey`, Tempo의 `http`를 사용한다. suffix-only 이름이나 프로토콜이 없는 이름은 금지한다. | OBS-001 | none |
-| OBSERV-R002 | Always | k8s 메트릭의 기준 수집 경로는 cluster 안 Alloy다 (ADR-0045). Alloy는 pod IP와 API server proxy로 scrape하고 외부 Prometheus에 remote write한다. 저장, 조회, alert rule은 외부 workspace가 소유한다. 외부 Prometheus의 NodePort static scrape와 metrics NodePort Service(`30082-30092`)는 폐지되었다. `scripts/validate-infrastructure-contracts.sh`는 `gitops/platform`에 NodePort Service가 다시 생기면 실패한다. 수집을 위해 과도한 kubeconfig 권한을 외부에 부여하지 않는다. | OBS-006 | none |
+| OBSERV-R002 | Always | k8s 메트릭의 기준 수집 경로는 cluster 안 Alloy다 (ADR-0069). Alloy는 pod IP와 API server proxy로 scrape하고 외부 Prometheus에 remote write한다. 저장, 조회, alert rule은 외부 workspace가 소유한다. 외부 Prometheus의 NodePort static scrape와 metrics NodePort Service(`30082-30092`)는 폐지되었다. `scripts/validate-infrastructure-contracts.sh`는 `gitops/platform`에 NodePort Service가 다시 생기면 실패한다. 수집을 위해 과도한 kubeconfig 권한을 외부에 부여하지 않는다. | OBS-006 | none |
 | OBSERV-R003 | Always | in-cluster `alloy-k8s-logs`는 `monitoring` namespace에서 Kubernetes API를 통해 pod logs/events를 수집하고, Istio sidecar trace를 `alloy-k8s-otlp.monitoring:4317`로 받아, 둘 다 OTLP/HTTP와 bearer token(Secret `k8s-otlp-token`, OpenBao `secret/platform/k8s-otlp`)으로 `alloy-external.platform.svc.cluster.local:4322`에 전송한다. 로그와 trace의 cluster label은 수신 측이 붙이는 `hy-k8s`이고, 메트릭은 remote write의 `k3d-hyhome`을 유지한다(ADR-0069). | OBS-004 | none |
 | OBSERV-R004 | Always | Alloy는 read-only root filesystem과 전용 storage path를 유지하며, k3d containerd 로그를 Docker socket 또는 host file mount로 수집하지 않는다. | OBS-004 | none |
 | OBSERV-R005 | Always | Prometheus `rule_files`는 필요한 고정 파일을 명시적으로 나열한다. glob이 고정 파일의 존재를 암묵적으로 보장한다고 간주하지 않는다. | OBS-004 | none |
