@@ -1,8 +1,8 @@
 ---
 title: "Component Version Clause Amendment"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "platform"
 updated: "2026-12-03"
 artifact_id: "ADR-0070"
@@ -76,7 +76,7 @@ Everything else in both decisions stays accepted.
 
 ##### Authority and Effect
 
-This record is proposed. It takes effect when the operator accepts it.
+The operator accepted this record on 2026-12-03 in this session.
 Compliance is confirmed by comparing each clause with the two Applications.
 
 ###### Sources
