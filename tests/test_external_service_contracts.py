@@ -77,6 +77,12 @@ class ExternalServiceContractsTests(unittest.TestCase):
         service, first = list(
             yaml.safe_load_all((ROOT / PREFIX / "alloy-external.yaml").read_text())
         )
+        # The live route has one port; a synthetic second port gives the
+        # split-across-slices case its subject.
+        service["spec"]["ports"].append(
+            {"name": "http-extra", "port": 4400, "targetPort": 4400}
+        )
+        first["ports"].append({"name": "http-extra", "protocol": "TCP", "port": 4400})
         second = copy.deepcopy(first)
         second["metadata"]["name"] = "alloy-external-2"
         first["ports"] = first["ports"][:1]

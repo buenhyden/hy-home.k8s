@@ -148,6 +148,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0276-pre-cutover-reference-repair/
 ├── 0277-ledger-obligation-owners/
 ├── 0278-live-and-native-observations/
+├── 0279-authenticated-otlp-export/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -213,6 +214,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0276 Pre-Cutover Reference Repair](./0276-pre-cutover-reference-repair/) | SPEC-0275 리허설이 드러낸 의무를 P17 전에 고쳐, 고아 참조를 실제 트리에서 바로잡고 도구가 새 고아를 거부하게 하며 남은 P17 의무를 기록한다. |
 | [SPEC-0277 Ledger Obligation Owners](./0277-ledger-obligation-owners/) | 잔여 원장의 조건부 열린 항목이 가진 아직 유효한 조건을 현재 소유 문서로 옮기고, W06-H02 재개 조건 충족을 hosted 실행으로 보이며, 원장 행 종결을 P17 의무로 기록한다. |
 | [SPEC-0278 Live and Native Observations](./0278-live-and-native-observations/) | 2026-12-02 운영자 실행 live 점검(ESO·Istio·tracing)과 외부 chart render, native skill 실행과 guard 허용 경로 관측을 현재 소유 문서에 기록하고, `k8s-validate`가 검증 환경 interpreter를 쓰도록 고친다. |
+| [SPEC-0279 Authenticated OTLP Export](./0279-authenticated-otlp-export/) | k8s trace와 log를 in-cluster Alloy에서 HOME 인증 OTLP 수신기(`4322`, bearer token)로 보내고, 익명 `4317`·Loki `3100` 소비자를 은퇴시키며, metric remote write는 유지한다. HOME 선행 작업이 끝난 뒤 병합한다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

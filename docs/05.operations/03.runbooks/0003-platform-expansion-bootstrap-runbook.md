@@ -1,10 +1,10 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-03"
 artifact_id: "RUN-0003"
 ---
 
@@ -79,7 +79,9 @@ Steps의 Checklist에서 CA 입력과 외부 의존성을 확인한다. CA 개�
 - [ ] `rootCA.pem`이 로컬 신뢰 저장소에 등록됨
 - [ ] Prometheus API (Kiali): `https://prometheus.hy.home.arpa/api/v1/status/buildinfo`가 인증 없이 `401`(Basic Auth, ADR-0046)
 - [ ] Tempo 연결 (트레이싱): `nc -z 192.168.0.13 3200`
-- [ ] Istio trace용 Alloy OTLP 연결: `nc -z 192.168.0.13 4317`
+- [ ] trace·로그용 HOME 인증 OTLP 수신기 연결: `nc -z 192.168.0.13 4322`
+  (sidecar trace는 in-cluster `alloy-k8s-otlp.monitoring:4317`로 가고 Alloy가
+  token과 함께 `4322`로 보낸다, ADR-0069)
 - [ ] Grafana (Kiali용): `https://grafana.hy.home.arpa/api/health`가 `200`
 
 0. k8s router 이름 해석 확인
@@ -175,7 +177,7 @@ Ready가 아니면 중단하고 Escalation의 Next Owner를 따른다. 0.16.2에
 - 2(STRICT mTLS plaintext 거부): 관측됨. 주입되지 않은 임시 namespace `mtls-probe`의 pod(curlimages/curl:8.11.1)에서 `curl http://adminer.apps.svc.cluster.local:8080`이 `000`, `Connection reset by peer`, exit 56으로 거부됐고 namespace는 이후 삭제했다. 주입된 workload 사이의 plaintext는 시험하지 않았다. 첫 `kubectl wait`는 image pull이 22.8초 걸려 시간 초과했다.
 - 3(adminer canary): 정상 상태만 관측됨; Rollout 진행은 실행하지 않았다. `kubectl -n apps get rollouts.argoproj.io`에서 adminer가 Healthy, ready 1, want 1이었다.
 - 4(Kiali): 관측됨. Kiali 그래프(운영자, 웹 UI)가 `apps`의 adminer 트래픽을 보여 줬고, Kiali 로그에 24시간 동안 prometheus·grafana·tracing 오류가 없었다.
-- 4(tracing end to end): 관측됨. istiod mesh config의 `defaultProviders.tracing`은 `[otel-tracing]`이고 `alloy-external.platform.svc.cluster.local:4317`을 가리킨다. adminer sidecar `config_dump`에 opentelemetry가 71회 나오고, sidecar `/clusters`의 `outbound|4317||alloy-external...::192.168.0.13:4317`은 cx_connect_fail 0, rq_total 4, rq_success 4, rq_error 0, healthy였다. Tempo(서버 B) 검색이 `traefik.traefik`(`adminer:8080/*`)을 root로 하고 `adminer.apps` span을 가진 trace `9b0bb30bf745e97dbd1c71da25faf07c`를 반환했으며, `resource.service.name` 값에 adminer.apps와 traefik.traefik이 있었다.
+- 4(tracing end to end): 관측됨. istiod mesh config의 `defaultProviders.tracing`은 `[otel-tracing]`이고 `alloy-external.platform.svc.cluster.local:4317`을 가리킨다. adminer sidecar `config_dump`에 opentelemetry가 71회 나오고, sidecar `/clusters`의 `outbound|4317||alloy-external...::192.168.0.13:4317`은 cx_connect_fail 0, rq_total 4, rq_success 4, rq_error 0, healthy였다. Tempo(서버 B) 검색이 `traefik.traefik`(`adminer:8080/*`)을 root로 하고 `adminer.apps` span을 가진 trace `9b0bb30bf745e97dbd1c71da25faf07c`를 반환했으며, `resource.service.name` 값에 adminer.apps와 traefik.traefik이 있었다. 이 관측은 2026-12-02의 익명 `4317` 경로에 대한 것이다. SPEC-0279(ADR-0069) 반영 뒤 provider는 `alloy-k8s-otlp.monitoring.svc.cluster.local:4317`을 가리키고, 새 경로의 end-to-end는 아직 관측되지 않았다.
 - 저장소 밖 잔여: 서버 B 쪽에서 발견된 사항은 `hy-home.docker`로 저장소 밖에서 넘겼고, 이 런북은 그 결과를 소유하거나 주장하지 않는다.
 
 ##### Stop Conditions

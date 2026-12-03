@@ -1,7 +1,7 @@
 # apps namespace egress NetworkPolicy
 # 대상: apps namespace의 모든 파드 (현재: adminer)
 # 허용 egress:
-#   - OTLP traces from the Istio sidecar to the external Alloy (192.168.0.13:4317)
+#   - OTLP traces from the Istio sidecar to the in-cluster Alloy (monitoring:4317)
 #   - kube-dns (kube-system)
 #   - Istiod control plane (istio-system:15010/15012/15014)
 #   - in-cluster pod-to-pod (10.42.0.0/16) for Istio mTLS
@@ -15,10 +15,15 @@ spec:
   policyTypes:
     - Egress
   egress:
-    # OTLP traces to the external Alloy (ADR-0046)
+    # OTLP traces to the in-cluster Alloy, which exports them to the HOME
+    # receiver with a bearer token (ADR-0069)
     - to:
-        - ipBlock:
-            cidr: 192.168.0.13/32
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy-k8s-logs
       ports:
         - protocol: TCP
           port: 4317

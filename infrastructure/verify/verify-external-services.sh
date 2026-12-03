@@ -42,12 +42,9 @@ def check(items):
     # Frontend, backend, name and protocol are separate route contracts.
     expected = {
         "valkey-external": {("tcp-valkey", 6379, 26379, "TCP")},
-        "loki-external": {("http", 3100, 3100, "TCP")},
         "tempo-external": {("http", 3200, 3200, "TCP")},
-        "alloy-external": {
-            ("grpc-otlp", 4317, 4317, "TCP"),
-            ("http-otlp", 4318, 4318, "TCP"),
-        },
+        # Authenticated OTLP/HTTP receiver for traces and logs (ADR-0069).
+        "alloy-external": {("http-otlp-auth", 4322, 4322, "TCP")},
     }
     services = {}
     slices = {name: [] for name in expected}

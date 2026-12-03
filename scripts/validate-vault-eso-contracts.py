@@ -45,6 +45,8 @@ EXPECTED_POLICY_PATHS = (
     "secret/metadata/platform/prometheus-api",
     "secret/data/platform/grafana-api",
     "secret/metadata/platform/grafana-api",
+    "secret/data/platform/k8s-otlp",
+    "secret/metadata/platform/k8s-otlp",
 )
 
 

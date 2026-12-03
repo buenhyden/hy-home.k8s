@@ -89,12 +89,10 @@ if tool == "curl" and os.environ.get("STUB_UNTRUSTED_TLS") == "1":
 VALUES = {
     ("svc", "valkey-external", "{.spec.ports[0].port}"): "6379",
     ("svc", "valkey-external", "{.spec.ports[0].targetPort}"): "26379",
-    ("svc", "loki-external", "{.spec.ports[0].port}"): "3100",
     ("svc", "tempo-external", "{.spec.ports[0].port}"): "3200",
-    ("svc", "alloy-external", "{.spec.ports[0].port}"): "4317",
+    ("svc", "alloy-external", "{.spec.ports[0].port}"): "4322",
     ("endpointslice", "valkey-external-1", "{.ports[0].port}"): "26379",
     ("endpointslice", "valkey-external-1", "{.endpoints[0].addresses[0]}"): "192.168.0.13",
-    ("endpointslice", "loki-external-1", "{.endpoints[0].addresses[0]}"): "192.168.0.13",
     ("endpointslice", "tempo-external-1", "{.endpoints[0].addresses[0]}"): "192.168.0.13",
     ("endpointslice", "alloy-external-1", "{.endpoints[0].addresses[0]}"): "192.168.0.13",
     ("svc", "traefik", "{.spec.type}"): "LoadBalancer",
@@ -132,9 +130,8 @@ elif tool == "kubectl" and "version" not in args:
             "valkey-external": [
                 ("tcp-valkey", 6379, int(os.environ.get("STUB_VALKEY_TARGET_PORT", "26379")))
             ],
-            "loki-external": [("http", 3100, 3100)],
             "tempo-external": [("http", 3200, 3200)],
-            "alloy-external": [("grpc-otlp", 4317, 4317), ("http-otlp", 4318, 4318)],
+            "alloy-external": [("http-otlp-auth", 4322, 4322)],
         }
         items = []
         slices = {}
@@ -173,13 +170,6 @@ elif tool == "kubectl" and "version" not in args:
         if os.environ.get("STUB_EMPTY_SLICE"):
             name = os.environ["STUB_EMPTY_SLICE"]
             slices[name]["endpoints"] = []
-        if os.environ.get("STUB_SPLIT_ALLOY"):
-            items.append({
-                "kind": "EndpointSlice", "addressType": "IPv4",
-                "metadata": {"name": "alloy-external-2", "labels": {"kubernetes.io/service-name": "alloy-external"}},
-                "ports": [slices["alloy-external"]["ports"].pop()],
-                "endpoints": [{"addresses": ["192.168.0.13"]}],
-            })
         print(json.dumps({"items": items}))
     elif kind == "application" and "yaml" in args:
         print("metadata:\n  annotations:\n    note: 'path: gitops/apps/root targetRevision: main'\nspec:\n  source:\n    path: " + os.environ.get("STUB_GITOPS_SOURCE", "gitops/apps/root") + "\n    targetRevision: " + os.environ.get("STUB_GITOPS_REVISION", "main"))
@@ -218,8 +208,8 @@ FAILURES = {
         "root-platform path contract mismatch",
     ),
     "verify-external-services.sh": (
-        {"STUB_EXTRA_ADDRESS": "loki-external"},
-        "loki-external EndpointSlice address or readiness mismatch",
+        {"STUB_EXTRA_ADDRESS": "alloy-external"},
+        "alloy-external EndpointSlice address or readiness mismatch",
     ),
     "verify-ingress-tls.sh": (
         {"STUB_FAIL_TOOL": "curl"},
@@ -501,7 +491,7 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
     def test_external_services_reject_extra_routes(self) -> None:
         script = ROOT / "infrastructure/verify/verify-external-services.sh"
         for field, service in (
-            ("STUB_EXTRA_SLICE", "loki-external"),
+            ("STUB_EXTRA_SLICE", "tempo-external"),
             ("STUB_EXTRA_ADDRESS", "valkey-external"),
             ("STUB_EXTRA_PORT", "alloy-external"),
             ("STUB_EMPTY_SLICE", "tempo-external"),
@@ -515,16 +505,6 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stdout)
                 self.assertIn("[FAIL]", result.stderr)
                 self.assertEqual(list(tmpdir.iterdir()), [])
-
-    def test_external_services_accept_split_named_ports(self) -> None:
-        script = ROOT / "infrastructure/verify/verify-external-services.sh"
-        tmpdir = self.root / "split-alloy"
-        tmpdir.mkdir()
-        result = self.run_script(
-            script, tmpdir, self.root / "split-alloy.log", STUB_SPLIT_ALLOY="1"
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(list(tmpdir.iterdir()), [])
 
     def test_external_services_reject_non_clusterip_service_type(self) -> None:
         script = ROOT / "infrastructure/verify/verify-external-services.sh"
