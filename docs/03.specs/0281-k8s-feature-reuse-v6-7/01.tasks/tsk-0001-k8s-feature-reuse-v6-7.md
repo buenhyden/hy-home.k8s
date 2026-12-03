@@ -2,7 +2,7 @@
 title: "K8s Feature Reuse Review v6.7 Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-03"
 artifact_id: "SPEC-0281-TSK-0001"
@@ -189,8 +189,8 @@ None; no durable contract changed.
 
 ##### Next Owner
 
-The platform owner moves this Task to completed after its first record
-merges, and runs the chart support increment in its own package. The next
+The user accepted AC-0001 and the Task is completed. The platform owner runs
+the chart support increment in its own package. The next
 package input is the operator's choice; this Task runs none.
 
 ## 적용과 확인
