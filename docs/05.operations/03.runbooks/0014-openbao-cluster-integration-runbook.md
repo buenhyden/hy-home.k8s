@@ -1,10 +1,10 @@
 ---
 title: "OpenBao Cluster Integration Runbook"
-version: "1.1.0"
+version: "1.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-11"
 artifact_id: "RUN-0014"
 ---
 
@@ -227,7 +227,7 @@ Kiali가 Grafana에 연결되면 `$K8S_WORK/grafana-kiali.token`을 지운다.
 
 ###### Slack 토큰
 
-`$K8S_WORK/slack.token`을 편집기로 만든다. 토큰을 `echo`하지 않는다. Slack bot 토큰(`xoxb-`)이어야 한다. 파일이 준비되면 [OpenBao client를 시작하고 로그인한다](#openbao-client).
+`$K8S_WORK/slack.token`을 편집기로 만든다. 토큰을 `echo`하지 않는다. Slack app의 Bot User OAuth Token이어야 한다. 파일이 준비되면 [OpenBao client를 시작하고 로그인한다](#openbao-client).
 
 ```sh
 # operator-approved, inside the OpenBao client container only
