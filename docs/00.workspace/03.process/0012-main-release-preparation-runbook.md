@@ -1,10 +1,10 @@
 ---
 title: "Main Release Preparation"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-11"
 artifact_id: "RUN-0012"
 ---
 
@@ -161,7 +161,7 @@ GitHub의 표시와 정적 workflow 설정은 서로 다른 입력이다. 실제
 
 | Promoted owner | Trigger or control | Evidence or recovery owner |
 | --- | --- | --- |
-| N/A — no promoted owner | Reviewed main release-preparation PR, one SemVer producer and external publication boundary | Release Task, Git history and observed GitHub Release/tag |
+| N/A — no promoted owner | Reviewed main release-preparation PR, one SemVer producer and external publication boundary | Release Task and observed GitHub Release/tag |
 
 #### Escalation
 

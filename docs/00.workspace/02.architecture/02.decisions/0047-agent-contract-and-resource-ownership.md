@@ -1,10 +1,10 @@
 ---
 title: "Agent Contract and Resource Ownership"
-version: "1.0.3"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 layer: "architecture"
 artifact_id: "ADR-0047"
 retained_form: "adr-accepted-retained-form"
@@ -78,14 +78,19 @@ scope and date.
    narrow safety checks replace blanket bans without relaxing containment,
    bounded input, secret handling or failure semantics.
 3. **Keep current authority independent of individual stage records.**
-   Permanent files outside `docs/` navigate the documentation tree through
-   README entry points. They do not directly link individual stage documents
-   or depend on the same documents through plain paths, IDs, footnotes or
-   other syntax. Current rules belong to governance or the responsible native
-   adapter; reviewed domain facts belong to their current knowledge or
-   implementation owner. Individual requirements, decisions and work records
-   remain available for authorized investigation and internal documentation
-   traceability. An active task is resolved for that execution, rather than
+   Permanent files outside `docs/` may read and link the durable current
+   owners directly: `docs/00.workspace/` (including its architecture
+   descriptions and decisions) and `docs/05.operations/`, plus README entry
+   points. They do not link individual `docs/02.architecture/` or
+   `docs/03.specs/` records, which are transient, or depend on them through
+   plain paths, IDs, footnotes or other syntax. A meaning needed over the long
+   term is promoted to its durable owner and is not left in a transient
+   record. Current rules belong to governance or the responsible native
+   adapter, and the policy meaning of Stage 00 is linked to its owner and never
+   copied into `.agents/`; reviewed domain facts belong to their current
+   knowledge or implementation owner. Individual requirements, decisions and
+   work records remain available for authorized investigation and internal
+   documentation traceability. An active task is resolved for that execution, rather than
    hard-coded into permanent provider instructions. Necessary machine reads
    of a registry, schema or authoring template require an exact consumer,
    purpose and scope; there is no blanket exception for individual documents.

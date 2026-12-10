@@ -1,10 +1,10 @@
 ---
 title: "K8s GitOps Platform Operations Policy"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 artifact_id: "POL-0001"
 ---
 
@@ -61,12 +61,12 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 | --- | --- | --- | --- | --- |
 | GITOPS-R001 | Always | Required: External-service Service와 EndpointSlice desired state는 `gitops/platform/external-services/*.yaml`을 single source of truth로 삼는다. | PLAT-002 | none |
 | GITOPS-R002 | Always | Required: K8s가 소비하는 외부 서비스 인터페이스는 검토한 `192.168.0.13` 경로를 따른다. OpenBao는 외부 Traefik `443`, 필수 ArgoCD Valkey는 management `mng-valkey`의 `valkey-external:6379` → host `26379`다. 이전 `postgres-ha`/`pg-router` write/read `15432/15433`과 Valkey cluster는 현행 K8s 인터페이스에서 폐기한다. EndpointSlice의 존재만으로 실제 runtime 접근을 판정하지 않는다. | PLAT-002 | none |
-| GITOPS-R003 | Always | Required: 외부 Docker workspace의 `mng-pg`는 기본 `127.0.0.1:25432`, `dev-pg`는 기본 `127.0.0.1:25433`으로 host에 게시한다. `dev-valkey`는 Docker `dev_data_net` 내부 `6379`만 expose하고 host publish가 없다. 이 세 인터페이스는 K8s Service/EndpointSlice 대상이 아니다 (ADR-0049). PostgreSQL localhost publish를 LAN 또는 K8s가 직접 접근할 수 있다고 간주하거나 임의로 재지정하지 않는다. 현재 Adminer는 기본 DB 서버를 지정하지 않는다. K8s에서 관리/개발 PG를 사용하려면 별도 연결·NetworkPolicy·Secret 설계와 승인이 필요하다. | PLAT-002 | none |
-| GITOPS-R004 | Always | Required: OpenBao(ADR-0041)는 시크릿의 단일 소스이며 문서, manifest, Git 저장소(이력 포함)에 평문 토큰, 비밀번호, API key를 저장하지 않는다. Kubernetes 식별자 `ClusterSecretStore` `vault-backend`와 ESO `vault` provider 이름은 유지한다. | PLAT-003 | none |
+| GITOPS-R003 | Always | Required: 외부 Docker workspace의 `mng-pg`는 기본 `127.0.0.1:25432`, `dev-pg`는 기본 `127.0.0.1:25433`으로 host에 게시한다. `dev-valkey`는 Docker `dev_data_net` 내부 `6379`만 expose하고 host publish가 없다. 이 세 인터페이스는 K8s Service/EndpointSlice 대상이 아니다. PostgreSQL localhost publish를 LAN 또는 K8s가 직접 접근할 수 있다고 간주하거나 임의로 재지정하지 않는다. 현재 Adminer는 기본 DB 서버를 지정하지 않는다. K8s에서 관리/개발 PG를 사용하려면 별도 연결·NetworkPolicy·Secret 설계와 승인이 필요하다. K8s는 DB 서비스를 기동하지 않으며 K8s의 LLM Wiki 배포는 NOT_SELECTED이고 Wiki 읽기 계약은 [REQ-0004-IF-0002](../../01.requirements/0004-current-local-gitops-platform.md)가 소유한다. | PLAT-002 | none |
+| GITOPS-R004 | Always | Required: OpenBao는 시크릿의 단일 소스이며 문서, manifest, Git 저장소(이력 포함)에 평문 토큰, 비밀번호, API key를 저장하지 않는다. Kubernetes 식별자 `ClusterSecretStore` `vault-backend`와 ESO `vault` provider 이름은 유지한다. | PLAT-003 | none |
 | GITOPS-R005 | Always | Required: 호스트와 cluster 내부 ESO 모두 `https://openbao.hy.home.arpa`를 쓴다. cluster 안의 이름 해석은 CoreDNS custom zone이, 인증서 검증은 `external-secrets/openbao-ca` ConfigMap이 맡는다. | PLAT-003 | none |
 | GITOPS-R006 | Always | Required: OpenBao Kubernetes auth는 현재 API endpoint, CA와 ESO token audience 경계를 소유 Runbook의 검증 대상으로 유지한다. | PLAT-003 | none |
 | GITOPS-R007 | Always | Required: ArgoCD host는 `argo.hy-k8s.home.arpa`, TLS secret은 `argocd-local-tls`다. | PLAT-004 | none |
-| GITOPS-R008 | Always | Required: k8s 플랫폼 UI와 앱은 `<name>.hy-k8s.home.arpa`로만 노출하고, k8s 전용 router(k3d serverlb, `192.168.0.14:80/443` → Traefik NodePort `30080/30443`)를 거친다 (ADR-0043). `hy-k8s.home.arpa/<name>`은 `gitops/platform/ingress-routes/`의 301 redirect가 소유한다. 외부 서비스 workspace의 Traefik은 k8s route를 싣지 않는다. | PLAT-004 | none |
+| GITOPS-R008 | Always | Required: k8s 플랫폼 UI와 앱은 `<name>.hy-k8s.home.arpa`로만 노출하고, k8s 전용 router(k3d serverlb, `192.168.0.14:80/443` → Traefik NodePort `30080/30443`)를 거친다. `hy-k8s.home.arpa/<name>`은 `gitops/platform/ingress-routes/`의 301 redirect가 소유한다. 외부 서비스 workspace의 Traefik은 k8s route를 싣지 않는다. | PLAT-004 | none |
 | GITOPS-R009 | Always | Required: AppProject source/destination과 RBAC는 최소 allow-list, NetworkPolicy는 필요한 DNS·HTTPS·external-service egress만 허용한다. | PLAT-005 | none |
 | GITOPS-R010 | Always | Required: CD는 ArgoCD pull/reconciliation이 소유한다. GitHub Actions와 로컬 gate는 정적 검증 증적이며 배포 완료 증적을 대신하지 않는다. | PLAT-006 | none |
 | GITOPS-R011 | 검토된 변경일 때 | Allowed: 검토된 Git desired state 변경과 ArgoCD reconciliation | PLAT-006 | none |
@@ -77,6 +77,12 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 | GITOPS-R016 | Always | Disallowed: k3d agent 동시 재시작 또는 production HA로의 과장된 증적 표현 | PLAT-001 | none |
 | GITOPS-R017 | Always | Disallowed: Git desired state 없이 EndpointSlice를 상시 수동 관리 | PLAT-002 | none |
 | GITOPS-R018 | Always | Disallowed: 외부 서비스 workspace의 Traefik에 k8s route 추가 | PLAT-004 | none |
+| GITOPS-R019 | Always | Required: k3d network `k3d-hyhome`은 `infrastructure/k3d/k3d-cluster.yaml`에서 `10.250.0.0/24`로 고정하고, node 주소는 동적이므로 manifest에 개별 node IP를 쓰지 않는다. MetalLB pool은 `infrastructure/ipaddresspool.yaml`의 `10.250.0.240`–`10.250.0.250`이고 Traefik LoadBalancer 주소는 `10.250.0.240`이며, 브라우저 진입은 router `192.168.0.14`다. 이 대역은 외부 Docker host의 workspace가 k3d용으로 예약한 범위 안에 있으므로, pool이나 Traefik 주소를 바꾸는 변경은 같은 delivery에서 외부 workspace의 예약 기록 갱신을 요청하고, subnet을 바꾸는 변경은 NetworkPolicy API CIDR, 검증기, 외부 예약을 함께 바꾼 뒤 cluster를 재구축한다. 옛 `172.18` 주소는 현재 값이 아니다. | PLAT-001, PLAT-004 | none |
+| GITOPS-R020 | Always | Required: 플랫폼 baseline은 단일 Linux 서버의 native Docker Engine이다. host DNS, 방화벽, router 주소 할당은 운영자가 소유하며 저장소 정적 검증은 이를 관측하지 않으므로 실제 host 설정은 별도 관측 증적으로 기록한다. 자원 요청은 단일 host 예산 안에서 정하고 production 용량 보장으로 표현하지 않는다. | PLAT-001 | none |
+| GITOPS-R021 | Always | Required: 이 저장소를 가리키는 Application과 ApplicationSet은 `targetRevision: main`을 자동 reconcile하며, 이는 단일 운영자 lab의 의도된 배포 모델이다. 외부 chart는 정확한 버전으로 pin한다. Argo CD SourceIntegrity(GPG 서명), commit SHA pin, promotion branch는 채택하지 않으며 AppProject에 `sourceIntegrity`를 설정하지 않는다. 다중 운영자·다중 환경 전환, 서명 또는 `main` 이력 재작성을 포함하는 전달 방식이 생기면 이 선택을 다시 검토한다. | PLAT-005, Semantic review | none |
+| GITOPS-R022 | Always | Required: namespace의 Pod Security Admission 수준은 `gitops/platform/namespaces/namespace-*.yaml`의 `pod-security.kubernetes.io` label이 정본이며, namespace마다 자기 근거가 지지하는 가장 강한 mode를 쓴다. `enforce` label은 현재 Kubernetes minor에 `enforce-version`을 고정하고 `audit`/`warn`은 고정하지 않는다. `argocd` namespace는 `Prune=false`로 채택하며 `enforce`를 걸지 않는다. label 선언만으로 CNI 효과나 주입 pod 기동을 증명하지 않는다. | PLAT-005 | none |
+| GITOPS-R023 | Always | Required: component의 정확한 chart/application 버전은 각 Application manifest의 `targetRevision`과 `infrastructure/` 값 파일이 소유한다. 문서는 현재 버전을 상수로 복제하지 않고, 특정 시점의 관측 버전은 날짜와 관측 범위를 붙인 증적으로만 기록한다. | PLAT-006 | none |
+| GITOPS-R024 | Always | Required: ArgoCD는 operator-approved bootstrap에서 Helm으로 설치·업그레이드하고, root App-of-Apps(`gitops/clusters/local/root-application.yaml`)가 `gitops/apps/root`의 Application을, ApplicationSet이 앱 workload Application을 선언한다. AppProject는 platform/apps 최소권한 allow-list를 유지하고 새 bootstrap 구현을 만들지 않는다. | PLAT-005, PLAT-006 | none |
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
@@ -98,6 +104,12 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 | GITOPS-R016 | required | active |
 | GITOPS-R017 | required | active |
 | GITOPS-R018 | required | active |
+| GITOPS-R019 | required | active |
+| GITOPS-R020 | required | active |
+| GITOPS-R021 | required | active |
+| GITOPS-R022 | required | active |
+| GITOPS-R023 | required | active |
+| GITOPS-R024 | required | active |
 
 ###### Control Register
 
@@ -122,6 +134,12 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 - `GITOPS-R008`
 - `GITOPS-R009`
 - `GITOPS-R010`
+- `GITOPS-R019`
+- `GITOPS-R020`
+- `GITOPS-R021`
+- `GITOPS-R022`
+- `GITOPS-R023`
+- `GITOPS-R024`
 
 ###### Allowed
 
@@ -187,9 +205,7 @@ NetworkPolicy, CI workflow 계약이 바뀔 때 즉시 검토한다. 고정된 j
 
 ##### Owner
 
-이 정책이 근거로 삼는 상위 문서는 다음과 같다.
-
-- AD-0007 (Current Local GitOps Platform)
+현재 구조 설명과 소유 지도는 [로컬 GitOps 플랫폼 가이드](../01.guides/0014-local-gitops-platform.md)이고, 제품 요구는 [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md)가 소유한다.
 
 ###### Responsibilities
 
@@ -205,11 +221,11 @@ NetworkPolicy, CI workflow 계약이 바뀔 때 즉시 검토한다. 고정된 j
 
 ##### Lifecycle Traceability
 
-현재 플랫폼 구조는 위 AD-0007이 소유한다.
+현재 플랫폼 구조의 설명은 위 가이드가 담고, 통제 의미는 이 정책이 소유한다.
 
 | Promoted owner | Control owner | Enforcement surface |
 | --- | --- | --- |
-| N/A — 승격 소유 문서가 없다; 현재 구조는 AD-0007이 소유한다 | Platform Owner; Security Reviewer for secrets and exceptions | k3d topology, GitOps desired state, OpenBao/ESO, ingress, AppProject, NetworkPolicy, static and approved runtime evidence |
+| N/A — 이 정책이 현재 통제의 지속 owner이며 승격 대상 상위 문서가 없다 | Platform Owner; Security Reviewer for secrets and exceptions | k3d topology, GitOps desired state, OpenBao/ESO, ingress, AppProject, NetworkPolicy, static and approved runtime evidence |
 
 ## 적용과 확인
 

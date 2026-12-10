@@ -1,10 +1,10 @@
 ---
 title: "Service Mesh & cert-manager Operations Policy"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-11"
 artifact_id: "POL-0003"
 ---
 
@@ -43,6 +43,8 @@ k8s router와 live 변경 예외의 공통 기준은 [POL-0001](./0001-k8s-gitop
 - Istio(istiod) + sidecar 주입 정책
 - Kiali + 외부 Observability 연동
 
+cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이 정책은 버전을 복제하지 않는다. 인증서 발급은 mkcert CA ClusterIssuer 하나이며 ACME issuer는 채택하지 않는다.
+
 - **Systems**: `gitops/platform/{cert-manager,kiali}/`, `gitops/apps/root/platform-istio-base-app.yaml`, `gitops/apps/root/platform-istio-cni-app.yaml`, `gitops/apps/root/platform-istiod-app.yaml`, `infrastructure/bootstrap-local.sh`
 - **Agents**: 문서/운영 자동화 에이전트
 - **Environments**: Linux server local cluster
@@ -66,7 +68,7 @@ k8s router와 live 변경 예외의 공통 기준은 [POL-0001](./0001-k8s-gitop
 | MESH-R007 | Always | **Allowed**: ClusterIssuer 상태 확인은 [플랫폼 확장 런북](../03.runbooks/0003-platform-expansion-bootstrap-runbook.md)의 검증 절차로 수행 | RUN-0003 | none |
 | MESH-R008 | Always | **Disallowed**: `mkcert-root-ca` Secret 평문 커밋 | `policy-gates` | none |
 | MESH-R009 | Always | **Disallowed**: ClusterIssuer 다중 운영 (이름 오염 위험) | Semantic review | none |
-| MESH-R010 | Always | **Required**: IngressGateway를 선언하지 않는다 (istiod Application values에 gateway 없음, ADR-0008) | Semantic review | none |
+| MESH-R010 | Always | **Required**: IngressGateway를 선언하지 않는다 (istiod Application values에 gateway 없음) | Semantic review | none |
 | MESH-R011 | Always | **Required**: sidecar 주입 opt-in: namespace `istio-injection=enabled` 레이블 명시적 부여 | Semantic review | none |
 | MESH-R012 | Always | **Required**: istiod 자원 예산: `cpu: 100m, memory: 128Mi` (requests) | Semantic review | none |
 | MESH-R013 | Always | **Required**: sync-wave 순서 강제: `istio-base`·`istio-cni`(wave:1) → `istiod`(wave:2, `pilot.cni.enabled: true`) | Semantic review | none |
@@ -80,7 +82,7 @@ k8s router와 live 변경 예외의 공통 기준은 [POL-0001](./0001-k8s-gitop
 | MESH-R021 | Always | **Required**: Grafana: `internal_url`과 브라우저 링크 `external_url` 모두 `https://grafana.hy.home.arpa`, bearer `secret:kiali-grafana-auth:token`(Viewer service account) | RUN-0003 | none |
 | MESH-R022 | Always | **Required**: gateway CA: `istio-system/kiali-cabundle` (bootstrap 생성) | `infrastructure-contracts` | none |
 | MESH-R023 | Always | **Required**: Tempo(Tracing): `internal_url` `http://tempo-external.platform.svc.cluster.local:3200` | RUN-0003 | none |
-| MESH-R024 | Always | **Required**: egress NetworkPolicy: host 주소 `192.168.0.13/32`의 `443`, `3200` 허용 (ADR-0046) | `infrastructure-contracts` | none |
+| MESH-R024 | Always | **Required**: egress NetworkPolicy: host 주소 `192.168.0.13/32`의 `443`, `3200` 허용 | `infrastructure-contracts` | none |
 | MESH-R025 | Always | **Required**: hostname: `kiali.hy-k8s.home.arpa`, TLS: cert-manager 발급 (`kiali-tls`) | RUN-0003 | none |
 | MESH-R026 | Always | **Disallowed**: 프로덕션에 anonymous auth 유지 | Semantic review | none |
 | MESH-R027 | Always | **Disallowed**: Kiali egress를 `0.0.0.0/0` 등 광역 cidr로 확장 | Semantic review | none |
@@ -201,11 +203,7 @@ k8s router와 live 변경 예외의 공통 기준은 [POL-0001](./0001-k8s-gitop
 
 ##### Owner
 
-- **Architecture**: AD-0007 (Current Local GitOps Platform)
-- **ADR-0006 (cert-manager with mkcert CA as ClusterIssuer)**
-- **ADR-0008 (Istio Default Profile with Traefik Coexistence)**
-- **ADR-0009 (Kiali with External Observability Stack)**
-- **ADR-0014 (Current Local GitOps Platform Contract)**
+- **Guide**: [로컬 GitOps 플랫폼 가이드](../01.guides/0014-local-gitops-platform.md)
 - **Platform Policy**: [`./0001-k8s-gitops-operations-policy.md`](./0001-k8s-gitops-operations-policy.md)
 
 ###### Responsibilities

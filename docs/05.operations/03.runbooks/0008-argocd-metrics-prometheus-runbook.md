@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD 메트릭 Prometheus 수집 복구 Runbook"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-11"
 artifact_id: "RUN-0008"
 ---
 
@@ -49,7 +49,7 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 ##### Targets
 
 ArgoCD 메트릭은 cluster 안 Alloy가 pod IP로 scrape해 외부 Prometheus로 remote
-write한다(ADR-0069).
+write한다.
 job 이름은 `kubernetes-pods`이고 component는 `app` label로 구분한다. NodePort
 static scrape(`30082-30086`)는 폐지되었다. Alloy 자체, remote write, egress 장애는
 [RUN-0009](./0009-k8s-observability-runbook.md)가 소유한다.

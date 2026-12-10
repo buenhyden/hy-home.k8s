@@ -1,10 +1,10 @@
 ---
 title: "02.architecture/descriptions (AD)"
-version: "1.0.1"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 ---
 
 # 02.architecture/descriptions (AD)
@@ -37,7 +37,7 @@ platform은 docs/02.architecture/01.descriptions의 탐색 경로를 유지한�
 
 이 경로는 Requirement Package를 시스템 경계, 품질 속성, 데이터 흐름,
 보안·관측성·운영성 관점으로 해석하는 AD(Architecture Description) stage다.
-여기서 정의한 아키텍처 관점은 ADR과 Spec의 상위 입력으로 사용된다.
+여기서 정의한 아키텍처 관점은 임시 설계 입력이며, 현재 의미의 지속 owner는 `05.operations/`다. 제품 AD는 영구 운영 정본이 아니다.
 
 AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택 자체는 `../02.decisions/`의 ADR에 남기고,
 파일 단위 구현 설계나 운영 명령 절차는 각각 `../../03.specs/`, `../../05.operations/`로 넘긴다.
@@ -80,8 +80,8 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 | --- | --- |
 | [AD-0004](./0004-argo-rollouts-progressive-delivery.md) | Argo Rollouts 점진적 배포 구조. Argo Rollouts 구조의 소유자다. |
 | [AD-0005](./0005-argo-notifications-slack.md) | ArgoCD Notifications와 OpenBao/ESO credential 경계. Notifications 구조의 소유자다. |
-| [AD-0006](../../00.workspace/02.architecture/01.descriptions/0006-workspace-agent-governance-platform.md) | 공통 거버넌스 구조의 현재 소유자다. 이전 Spec package는 삭제되었고 Archived Lineage가 요약한다. |
-| [AD-0007](./0007-current-local-gitops-platform.md) | 로컬 GitOps 구조의 현재 소유자이며, 실행 가능한 desired state와 검증기가 구체적인 구현 계약을 소유한다. |
+| [AD-0006](../../00.workspace/02.architecture/01.descriptions/0006-workspace-agent-governance-platform.md) | 공통 거버넌스 구조의 현재 소유자다. 이전 Spec package는 삭제되었다. |
+| [AD-0007](./0007-current-local-gitops-platform.md) | 로컬 GitOps 구조의 임시 설계 원본이며 현재 구조 설명은 [운영 가이드](../../05.operations/01.guides/0014-local-gitops-platform.md)가 소유한다. 실행 가능한 desired state와 검증기가 구체적인 구현 계약을 소유한다. |
 
 ##### Owners
 
@@ -94,7 +94,7 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 1. 관련 `01.requirements/` 문서를 먼저 읽어 요구사항 경계를 고정한다.
 2. 새 AD는 `../../99.templates/02.templates/02.architecture/description.template.md`에서 시작하고, canonical target pattern은 `docs/02.architecture/01.descriptions/####-<system-or-domain>.md`다. 안정 ID `AD-####`는 frontmatter에 둔다.
 3. 주요 설계 결정은 `02.architecture/02.decisions/`에 별도 ADR로 연결한다.
-4. 구현 계약은 `03.specs/`에 두고, 그 계약을 작성하는 Spec에서 관련 AD를 인용한다. 역방향 탐색은 이 관계에서 파생한다.
+4. 구현 계약은 `03.specs/`에 둔다. AD는 Spec을 되돌려 인용하지 않으며 의미를 Spec에 의존하지 않는다.
 
 ###### Relative Link Rules
 

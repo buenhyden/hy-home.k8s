@@ -1,10 +1,10 @@
 ---
 title: "Approval and Safety Policy"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-11"
 ---
 
 # Approval and Safety Policy
@@ -76,6 +76,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | SAFE-R020 | When authority is missing | Missing authority stops the protected operation at its local draft, not independent approved authoring. | Semantic review | none |
 | SAFE-R021 | Always | Safety denial is an authorization boundary. Cost, time and output limits, and the rule that a technical resource limit is no secret/live approval, business deadline, session timebox or validation reserve, belong to [quality](quality.md#validation-runner-envelope). Preserve failures and obtain necessary native permission for actual resources without bypassing a guard or misreporting an unexecuted check. | Semantic review | none |
 
+
 | Rule ID | Level | Status |
 | --- | --- | --- |
 | SAFE-R001 | required | active |
@@ -120,6 +121,20 @@ Read-only reviewers report findings. Route a repair to an approved writer with
 the relevant Task and paths; review does not grant writes or authorization.
 Reuse valid approval for the same scope, subject and reviewed revision rather
 than asking the human to repeat a completed routine review.
+
+###### Same-request handoff and final cutover
+
+A same-request or same-Task move to another branch or linked worktree creates
+no new authority and removes none. Re-review the target before the first write
+and ask or block only for the changed impact; an unchanged, already approved
+scope proceeds. Delivery commands stay with the [Git policy](../03.process/git.md#same-request-handoff-and-dependency-cooldown)
+and the agent delivery owner, and numeric, command-line and native-provider
+settings stay with their own owners.
+
+The general ban on force push and history rewrite stays under GIT-R005 in the
+Git policy. The final cutover is a narrow exception that needs its own
+separate, explicit approval of that exact operation through the operator
+approval route below; it covers no other rewrite, branch or repository.
 
 ###### Operator approval route
 

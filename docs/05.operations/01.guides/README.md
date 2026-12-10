@@ -1,10 +1,10 @@
 ---
 title: "05.operations/guides"
-version: "1.0.1"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 ---
 # 05.operations/guides
 
@@ -52,7 +52,7 @@ platform은 docs/05.operations/01.guides의 탐색 경로를 유지한다. 소�
 - 온보딩/이해 중심 가이드
 - 선행 조건과 점검 명령
 - 공통 실패 패턴 및 회피 방법
-- Spec/Operations/Runbook 교차 링크
+- Requirement/Policy/Runbook 교차 링크
 
 <a id="out-of-scope"></a>
 
@@ -74,6 +74,7 @@ platform은 docs/05.operations/01.guides의 탐색 경로를 유지한다. 소�
 
 | Path | Purpose |
 | --- | --- |
+| [0014-local-gitops-platform.md](./0014-local-gitops-platform.md) | 현재 C4 context, container, deployment 설명과 정책·런북·소스 소유 지도 |
 
 ##### Owners
 
@@ -88,7 +89,7 @@ platform은 docs/05.operations/01.guides의 탐색 경로를 유지한다. 소�
 
 ##### Entry Points
 
-1. 현재 플랫폼 구조는 AD-0007 (Current Local GitOps Platform), 운영 통제와 절차는 관련 Policy/Runbook에서 확인한다.
+1. 현재 플랫폼 구조는 [로컬 GitOps 플랫폼 구조 가이드](./0014-local-gitops-platform.md), 운영 통제와 절차는 관련 Policy/Runbook에서 확인한다.
 2. 새 가이드 추가/수정 시 [guide.template.md](../../99.templates/02.templates/05.operations/guide.template.md)를 기반으로 작성한다.
 3. 실행 명령은 복붙 가능한 형태로 유지하고, 시크릿 값은 절대 직접 기재하지 않는다.
 4. 문서를 추가하거나 제거할 때 이 README의 문서 인덱스를 함께 갱신한다. 상태와 수정일은 각 문서의 frontmatter가 소유한다.
@@ -107,7 +108,7 @@ platform은 docs/05.operations/01.guides의 탐색 경로를 유지한다. 소�
 
 Guide 문서는 가능한 경우 다음 문서와 연결되어야 한다.
 
-- upstream 요구사항/아키텍처/스펙: Requirement, AD, ADR, Spec, Plan
+- upstream 요구사항: Requirement (제품 구조 설명은 이 collection의 가이드가 소유한다)
 - sibling 운영 문서: 관련 Policy, Runbook, Incident 경로
 - 하위 실행 증적: Task 또는 validation guide
 
@@ -117,17 +118,15 @@ Guide 문서는 가능한 경우 다음 문서와 연결되어야 한다.
 
 - 같은 폴더의 Guide 문서는 `./`로 시작한다.
 - sibling operations folder는 `../02.policies/`, `../03.runbooks/`, `../04.incidents/`로 연결한다.
-- upstream docs stage는 `../../01.requirements/`, `../../02.architecture/`, `../../03.specs/`로 연결한다.
+- 운영 문서는 현재 지속 owner로 의미를 완결하며 `docs/02.architecture/`(임시 제품 설계)와 `docs/03.specs/`에 의미를 의존하지 않는다. upstream 요구는 `../../01.requirements/`로 연결한다.
 
 ###### Upstream and Downstream
 
 - [Agent Governance Hub](../../../.agents/README.md)
-- Spec packages (`docs/03.specs/`)
 - [05.operations/policies](../02.policies/README.md)
 - [05.operations/runbooks](../03.runbooks/README.md)
 - [05.operations/incidents](../04.incidents/README.md)
 - [Requirement](../../01.requirements/0004-current-local-gitops-platform.md)
-- AD
 
 ###### Policy and Templates
 

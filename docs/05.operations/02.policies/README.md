@@ -1,10 +1,10 @@
 ---
 title: "05.operations/policies"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 ---
 # 05.operations/policies
 
@@ -98,7 +98,7 @@ platform은 docs/05.operations/02.policies의 탐색 경로를 유지한다. 소
 
 ##### Entry Points
 
-1. 정책 수정 전에 관련 Spec/Runbook을 확인한다.
+1. 정책 수정 전에 관련 Requirement/Runbook을 확인한다.
 2. [policy.template.md](../../99.templates/02.templates/05.operations/policy.template.md)를 기준으로 섹션을 유지한다.
 3. 통제 변경 시 검증 명령과 예외 승인 흐름을 함께 갱신한다.
 4. 문서 변경 후 이 README 인덱스를 동기화한다.
@@ -130,15 +130,13 @@ platform은 docs/05.operations/02.policies의 탐색 경로를 유지한다. 소
 
 - 같은 폴더의 Policy 문서는 `./`로 시작한다.
 - sibling operations folder는 `../01.guides/`, `../03.runbooks/`, `../04.incidents/`로 연결한다.
-- upstream docs stage는 `../../02.architecture/`, `../../03.specs/`로 연결한다.
+- 운영 문서는 현재 지속 owner로 의미를 완결하며 `docs/02.architecture/`(임시 제품 설계)와 `docs/03.specs/`에 의미를 의존하지 않는다. upstream 요구는 `../../01.requirements/`로 연결한다.
 
 ###### Upstream and Downstream
 
 - [05.operations/guides](../01.guides/README.md)
 - [05.operations/runbooks](../03.runbooks/README.md)
 - [05.operations/incidents](../04.incidents/README.md)
-- Spec packages (`docs/03.specs/`)
-- AD
 - [Runbook](../03.runbooks/0002-argocd-eso-vault-recovery-runbook.md)
 
 ###### Policy and Templates

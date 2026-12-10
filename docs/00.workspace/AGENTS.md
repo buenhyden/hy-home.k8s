@@ -22,9 +22,11 @@ reproducible local validation preparation (`05.environment/`) and maintenance
 
 #### Non-goals
 
-Product requirements, product architecture and operations stay in Stages 01,
-02 and 05; agent execution rules stay in `.agents/governance/`; provider values
-stay in `.claude/` and `.codex/`.
+Product requirements and operations stay in Stages 01 and 05; product design
+in Stage 02 is temporary and its durable facts move to a Stage 05 owner. Agent
+execution rules stay in `.agents/governance/`; provider values stay in
+`.claude/` and `.codex/`. Gemini is the third supported provider, and its
+capability is confirmed separately rather than assumed.
 
 ### Instruction Precedence
 

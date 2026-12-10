@@ -1,10 +1,10 @@
 ---
 title: "Current Corpus Retention and Validation Ownership"
-version: "1.0.7"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 layer: "architecture"
 artifact_id: "ADR-0031"
 retained_form: "adr-accepted-retained-form"
@@ -75,10 +75,15 @@ A current document remains tracked only when it has a distinct current owner,
 an active consumer, or a decision-log obligation. Conflicting predecessors,
 duplicate-purpose documents, legacy compatibility forms, and completed work
 packages leave the current corpus after lifecycle normalization, consumer-zero
-proof, and Git recovery proof. Accepted ADRs remain in Stage 02 because the
-decision log itself is their durable purpose; a superseded or withdrawn ADR is
-summarized in the owning AD's Archived Lineage table and deleted in the same
-change, and the successor names it in `supersedes` and Traceability.
+proof, and Git recovery proof. Accepted work-system ADRs remain in
+`00.workspace/02.architecture/` because the decision log itself is their
+durable purpose. A product ADR or Architecture Description in Stage 02 is
+transient design for the change in progress: once the change is complete, a
+meaning that must stay true is promoted to its durable owner (Stage 05 for an
+operating fact) and the Stage 02 file is retired by its own change. A
+superseded or withdrawn ADR is summarized in the owning AD's Archived Lineage
+table and deleted in the same change, and the successor names it in
+`supersedes` and Traceability.
 
 Historical status does not exempt a document from current governance. A
 historical body that is not a decision record and has no current consumer is
@@ -88,8 +93,8 @@ case, role, adapter, or entrypoint counts are observations, not policy.
 
 Current documents under Stages 00, 01, 02, 03, 05, and 90 neither cite nor
 cross-link Stage 98 records. They link to a current semantic owner when one
-exists and name Git, without an archive path, when historical recovery is
-relevant. Stage 98 is unvalidated, and its material never becomes a
+exists and state the needed meaning directly; a current document is
+understood without Git history or an archive path. Stage 98 is unvalidated, and its material never becomes a
 prerequisite for understanding or validating the current corpus.
 
 ### Package-local execution authority

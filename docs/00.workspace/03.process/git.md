@@ -1,10 +1,10 @@
 ---
 title: "Git Policy"
-version: "3.1.0"
+version: "3.2.0"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 ---
 
 # Git Policy
@@ -66,6 +66,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | GIT-R016 | Always | Bind each Git point to its own subject: a commit to the exact staged index, a push to ref protection and transfer, a pull request to the cumulative `base..candidate` impact, and a merge to the new guarantee of the final candidate. Never select a check from only the last commit. Each event names its check, where it runs and its evidence lane in the table under this rule; a cell that reads `none` is a decision, not a gap. A hosted or remote lane is established only by an observed run or dated read-back. | Semantic review | none |
 | GIT-R017 | Always | A bot follows the same branch, check and merge rules as a person. Its actor name grants no approval, secret, skipped check or merge; a workflow never conditions a permission, secret or check on the actor's identity, and the GitHub Actions security check rejects the common identity expressions as a text check (reading the raw event payload is not detected). `dependabot[bot]` proposes version updates for the GitHub Actions ecosystem from `.github/dependabot.yml` and security updates for the hashed CI lock and the pinned Actions on `dependabot/` branches; `github-actions[bot]` only greets issues and pull requests and labels pull requests with the read-only default token plus the job's own `pull-requests` or `issues` write; Renovate is inactive and its branches are not admitted. A bot pull request passes `ci-summary` and `style-pr` and the owner merges it under GIT-R009. Changing the admitted branch prefixes changes `ci.yml`, its contract check, the pull request template and GIT-R009 together. [`.github/repository-surface.md`](../../../.github/repository-surface.md#bot-actors) records the actor table; its settings claims rest on that dated read-back, not on these checks. | `ci-python-contract`, `github-actions-security` | none |
 
+
 | Rule ID | Level | Status |
 | --- | --- | --- |
 | GIT-R001 | required | active |
@@ -86,6 +87,23 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 ###### Branch and integration routing
 
 `GIT-R009`
+
+###### Same-request handoff and dependency cooldown
+
+A same-request or same-Task move to another branch or linked worktree carries
+the Task, scope and approvals it already has and grants no new push, merge,
+discard or protected-action authority. Re-review before the first write on the
+new branch or worktree: confirm its identity, base and status, and that the
+pending change still fits the approved write boundary. Ask or block only for the
+changed impact; do not re-ask what the request already decided.
+
+A bot's dependency version update follows this cooldown policy, which the bot
+configuration must follow; this text does not show that the configuration
+already applies it. A patch or minor update waits 7 days, a major update at
+least 14 days, and a security update 0 days. An explicit trusted allowlist of 1
+to 3 entries may use a shorter cooldown that the configuration names per entry.
+This does not enable the inactive Renovate and merges no pending bot pull
+request; GIT-R017 and GIT-R009 still govern every bot pull request.
 
 ###### Release ownership
 

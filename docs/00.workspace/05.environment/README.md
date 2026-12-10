@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/05.environment"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-11"
 ---
 
 # 00.workspace/05.environment
@@ -46,7 +46,7 @@ platform은 docs/00.workspace/05.environment의 탐색 경로를 유지한다. �
 Git hook 연결·실패 조건은 [Git Policy](../03.process/git.md), QA 명령과
 구현은 [scripts README](../../../scripts/README.md), native provider의
 권한·sandbox 설정은 `.claude/`와 `.codex/`가 소유한다. 이 collection은
-비밀 값, live cluster 접근, 전역 설정의 현재 값을 기록하지 않는다.
+비밀 값, live cluster 접근, 전역 설정의 현재 값을 기록하지 않는다. 이 stage의 영속 workspace 규칙, 임시 제품 설계와 지속하는 docs05 owner의 관계는 [Workspace README](../README.md#excluded-responsibilities)를 따르며 이 목록은 그 규칙을 복제하지 않는다. 세 번째 지원 제공자 Gemini의 capability는 별도로 확인한다.
 
 #### Current Contents
 

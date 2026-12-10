@@ -1,10 +1,10 @@
 ---
 title: "Quality and Evidence Policy"
-version: "4.2.0"
+version: "4.3.0"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 ---
 
 # Quality and Evidence Policy
@@ -256,6 +256,15 @@ from implementation regression, share parsing and Git reads inside one run,
 select by changed impact, then reuse only a narrowly proven result. Measure
 before claiming a cost or speed improvement. The selected registry contract,
 not a policy sentence, owns the exact gate list and per-check limits.
+
+###### Provider and SQLite repair selection
+
+A change to a provider handler or the shared SQLite workspace store selects its
+focused regressions with meaningful negative cases: a refused or malformed
+input, an unsupported provider or event, a missing or expired record, and a
+failure that must leave the store unchanged. A positive case alone is not
+enough. A measured cost is a current-run observation only, and an earlier failed
+two-sided comparison is never restated as a passing speed acceptance.
 
 ###### Ordinary document selection
 

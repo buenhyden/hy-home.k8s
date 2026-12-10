@@ -1,10 +1,10 @@
 ---
 title: "Common Knowledge and Prompt Surfaces"
-version: "1.0.8"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 layer: "architecture"
 artifact_id: "ADR-0036"
 retained_form: "adr-accepted-retained-form"
@@ -46,7 +46,12 @@ of execution state stays barred. The guards are
 `progress.md`, and `tests/test_common_agents_document_routes.py`. The work
 residue ledger of [ADR-0060](./0060-work-residue-ledger-amendment.md) is not
 such a ledger. The Git-ignored runtime store `.workspace-memory/` (managed by `scripts/workspace_memory.py`), added later, lives outside `.agents/`,
-holds decision context only and is not that retired structure.
+holds decision context only and is not that retired structure. The retired
+structure is not a ban on workspace SQLite stores: the shared memory, session
+and analysis stores under `.workspace-memory/` are owned by
+[context and memory](../../../../.agents/governance/context-and-memory.md)
+(CTX-R009 and CTX-R022), outside `.agents/`, and hold pointers and decision
+context, never a progress ledger of execution state.
 
 ## Decision
 
@@ -54,7 +59,10 @@ holds decision context only and is not that retired structure.
    `.agents/roles/` owns stable role metadata and neutral responsibilities.
 2. `.agents/skills/<id>/SKILL.md` owns existing callable procedures. Codex uses
    its project skill discovery path; Claude uses per-skill relative links in
-   `.claude/skills/`. The packages require explicit invocation, and their
+   `.claude/skills/`; Gemini, the third supported provider, discovers the same
+   common `.agents/skills/` path, and its native surface is added by its
+   implementing change. A standalone command-line run is not a native child
+   execution of any provider. The packages require explicit invocation, and their
    procedures preserve all role, user approval and secret boundaries.
 3. `.agents/workflows/` owns the two ordinary lifecycle/delegation procedures.
    Provider-only support notes live beside their native adapters. Two optional

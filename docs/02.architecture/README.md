@@ -1,10 +1,10 @@
 ---
 title: "02.architecture"
-version: "1.0.1"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 ---
 # 02.architecture
 
@@ -30,7 +30,7 @@ platform은 docs/02.architecture의 탐색 경로를 유지한다. 소유 파일
 
 ##### Purpose
 
-> 제품(로컬 k8s GitOps 플랫폼)의 요구를 아키텍처 구조와 결정 기록으로 연결하는 canonical architecture stage다.
+> 제품(로컬 k8s GitOps 플랫폼)의 요구를 아키텍처 구조와 결정 기록으로 연결하는 임시 제품 설계 stage다.
 
 작업 방식 자체(문서 계약, 에이전트 거버넌스, QA·CI, Git·릴리스, 문서 처분)의 구조와 결정은
 [작업 시스템 architecture](../00.workspace/02.architecture/README.md)가 소유한다. 이 stage는 클러스터,
@@ -39,12 +39,12 @@ GitOps, 네트워크, 보안, 시크릿, 관측 같은 제품 구조와 결정�
 `02.architecture/`는 요구사항을 시스템 구조와 의사결정으로 연결하는 아키텍처 허브다.
 Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decisions/`에 둔다.
 
-이 stage는 현재 구조와 결정을 보존한다.
+이 stage의 제품 AD/ADR은 임시 설계 문서이며 영구 운영 정본이 아니다. 아직 현재인 제품 의미는 [`../05.operations/`](../05.operations/)의 정책, 런북, 가이드가 지속 owner로 가지며, 임시 설계 문서는 최종 전환(P17)에서 이 stage를 떠난다.
 [`gitops/`](../../gitops/)와 [`정적 계약 검사`](../../scripts/validate-infrastructure-contracts.sh)는
 선언된 구현과 검사 범위의 근거다. 요구와 구현이 다르면
 [SDLC의 충돌 해결 순서](../00.workspace/03.process/sdlc.md#requirements)에 따라
 현재 사용자 요구와 승인된 계약을 기준으로 해당 소유자에서 바로잡는다. ADR을 포함해 더 이상 현재가 아닌 문서는 current consumer와 의미를
-승계한 뒤 이 stage를 떠난다. [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)에 따른 처분 전 확인을 거쳐 삭제하며 Archived Lineage 항목은 요구하지 않는다. 원본은 Git 이력에 남는다([ADR-0053](../00.workspace/02.architecture/02.decisions/0053-unvalidated-archive.md)). Stage 98은
+승계한 뒤 이 stage를 떠난다. [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)에 따른 처분 전 확인을 거쳐 삭제하며 Archived Lineage 항목은 요구하지 않는다. 지속 의미는 Git 이력이 아니라 운영 owner에 있어야 한다. Stage 98은
 검증하지 않는 기록 보관소이며 현재 실행 권위가 아니다.
 
 ###### Stage Readers
@@ -128,7 +128,7 @@ Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decision
 - [Requirements README](../01.requirements/README.md)
 - [Architecture Descriptions](./01.descriptions/README.md)
 - [Architecture Decisions](./02.decisions/README.md)
-- Specs README
+- `../03.specs/` (이 stage의 의미가 의존하지 않는다)
 - [Operations README](../05.operations/README.md)
 - [Archive Index](../98.archive/README.md)
 
