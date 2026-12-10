@@ -1,10 +1,10 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.1.7"
+version: "2.1.8"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-11"
 artifact_id: "RUN-0003"
 ---
 
@@ -177,7 +177,7 @@ Ready가 아니면 중단하고 Escalation의 Next Owner를 따른다. 0.16.2에
 - 2(STRICT mTLS plaintext 거부): 관측됨. 주입되지 않은 임시 namespace `mtls-probe`의 pod(curlimages/curl:8.11.1)에서 `curl http://adminer.apps.svc.cluster.local:8080`이 `000`, `Connection reset by peer`, exit 56으로 거부됐고 namespace는 이후 삭제했다. 주입된 workload 사이의 plaintext는 시험하지 않았다. 첫 `kubectl wait`는 image pull이 22.8초 걸려 시간 초과했다.
 - 3(adminer canary): 정상 상태만 관측됨; Rollout 진행은 실행하지 않았다. `kubectl -n apps get rollouts.argoproj.io`에서 adminer가 Healthy, ready 1, want 1이었다.
 - 4(Kiali): 관측됨. Kiali 그래프(운영자, 웹 UI)가 `apps`의 adminer 트래픽을 보여 줬고, Kiali 로그에 24시간 동안 prometheus·grafana·tracing 오류가 없었다.
-- 4(tracing end to end): 관측됨. istiod mesh config의 `defaultProviders.tracing`은 `[otel-tracing]`이고 `alloy-external.platform.svc.cluster.local:4317`을 가리킨다. adminer sidecar `config_dump`에 opentelemetry가 71회 나오고, sidecar `/clusters`의 `outbound|4317||alloy-external...::192.168.0.13:4317`은 cx_connect_fail 0, rq_total 4, rq_success 4, rq_error 0, healthy였다. Tempo(서버 B) 검색이 `traefik.traefik`(`adminer:8080/*`)을 root로 하고 `adminer.apps` span을 가진 trace `9b0bb30bf745e97dbd1c71da25faf07c`를 반환했으며, `resource.service.name` 값에 adminer.apps와 traefik.traefik이 있었다. 이 관측은 2026-12-02의 익명 `4317` 경로에 대한 것이다. SPEC-0279(ADR-0069) 반영 뒤 provider는 `alloy-k8s-otlp.monitoring.svc.cluster.local:4317`을 가리키고, 새 경로의 end-to-end는 아직 관측되지 않았다.
+- 4(tracing end to end): 관측됨. istiod mesh config의 `defaultProviders.tracing`은 `[otel-tracing]`이고 `alloy-external.platform.svc.cluster.local:4317`을 가리킨다. adminer sidecar `config_dump`에 opentelemetry가 71회 나오고, sidecar `/clusters`의 `outbound|4317||alloy-external...::192.168.0.13:4317`은 cx_connect_fail 0, rq_total 4, rq_success 4, rq_error 0, healthy였다. Tempo(서버 B) 검색이 `traefik.traefik`(`adminer:8080/*`)을 root로 하고 `adminer.apps` span을 가진 trace `9b0bb30bf745e97dbd1c71da25faf07c`를 반환했으며, `resource.service.name` 값에 adminer.apps와 traefik.traefik이 있었다. 이 관측은 2026-12-02의 익명 `4317` 경로에 대한 것이다. SPEC-0279(ADR-0069) 반영 뒤 provider는 `alloy-k8s-otlp.monitoring.svc.cluster.local:4317`을 가리키고, 새 경로는 2026-12-10 약 15:25Z(읽기 전용 관측, `k3d-hyhome`)에 end-to-end로 관측됐다. adminer Ingress로 보낸 요청의 trace `c25433c1cafb9a736ef5e79b43f21ca8`이 Tempo에서 `traefik.traefik` root와 `adminer.apps` span을 가졌다. 같은 관측에서 ESO는 2.15.0 controller 셋이 1/1이고 ExternalSecret 8개와 `vault-backend`가 Ready였다. <!-- pragma: allowlist secret -->
 - 저장소 밖 잔여: 서버 B 쪽에서 발견된 사항은 `hy-home.docker`로 저장소 밖에서 넘겼고, 이 런북은 그 결과를 소유하거나 주장하지 않는다.
 
 ##### Stop Conditions
