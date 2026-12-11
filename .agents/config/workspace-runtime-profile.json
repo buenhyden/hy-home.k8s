@@ -45,7 +45,7 @@
       "file": "sessions.sqlite3",
       "purpose": "session-capture",
       "adapter": "scripts/session_capture.py",
-      "storage_revision": 2
+      "storage_revision": 3
     },
     {
       "file": "analysis.sqlite3",
@@ -84,7 +84,7 @@
   "logical_core_mapping": {
     "status": "pending",
     "owner": "A04A part 3",
-    "note": "existing tables keep their current names and meaning until the explicit mapping and migration; the contract sections deferred under adoption.deferred_sections are adopted then"
+    "note": "sessions.sqlite3 storage revision 3 holds the core tables sessions, events, capture_cursors and session_relations under their contract names, with K8s-only values under extensions.k8s and the forgotten table kept as an extension; the other stores keep their current table names and meaning until their explicit mapping and migration, and the contract sections deferred under adoption.deferred_sections are adopted then"
   },
   "extensions": {
     "namespace": "extensions.k8s",

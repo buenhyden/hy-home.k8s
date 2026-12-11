@@ -35,7 +35,7 @@ from typing import Any, Iterator, Sequence
 
 import workspace_memory as memory
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 CAPTURE_NAME = "sessions.sqlite3"
 CAPTURE_PURPOSE = "session-capture"
 HOOK_EVENTS = frozenset(
@@ -117,35 +117,175 @@ SECRETS = (
 )
 SECRET_PATTERNS = tuple((kind, re.compile(rule)) for kind, rule in SECRETS)
 
+PARSER_VERSION = "k8s-session-capture/3"
+RELATION_KIND = "native_parent_child"
+FIELD_STATUSES = frozenset(
+    {"observed", "unobserved", "unsupported", "redacted", "expired", "not_applicable"}
+)
+LINEAGE_STATUSES = frozenset(
+    {"observed", "partial", "unobserved", "unsupported", "redacted", "expired"}
+)
+EVIDENCE_KINDS = frozenset(
+    {
+        "native_event",
+        "native_transcript",
+        "native_status",
+        "workspace_admission",
+        "process_wait",
+        "legacy_record",
+    }
+)
+EVIDENCE_FIELDS = (
+    "kind",
+    "source_ref",
+    "source_identity",
+    "source_cursor",
+    "observed_at",
+    "parser_version",
+)
+REASON = re.compile(r"[a-z][a-z0-9_]{0,63}")
+VERSION = re.compile(r"[0-9A-Za-z][0-9A-Za-z._+-]{0,63}")
+SESSION_FIELDS = (
+    "session_id",
+    "provider_version",
+    "terminal_event_id",
+    "provider_surface",
+)
+EVENT_FIELDS = (
+    "session_id",
+    "agent_id",
+    "task_id",
+    "request_revision",
+    "provider_version",
+    "outcome_subject_kind",
+    "outcome_subject_id",
+    "native_status",
+    "outcome",
+    "exit_code",
+    "provider_surface",
+    "model_name",
+    "model_provider",
+)
+EVENT_COLUMNS = (
+    "event_id",
+    "provider",
+    "provider_surface",
+    "model_name",
+    "model_provider",
+    "session_key",
+    "session_id",
+    "agent_id",
+    "task_id",
+    "request_revision",
+    "occurrence_id",
+    "native_kind",
+    "kind",
+    "provider_version",
+    "parser_version",
+    "occurred_at",
+    "observed_at",
+    "sequence",
+    "source_cursor",
+    "outcome_subject_kind",
+    "outcome_subject_id",
+    "native_status",
+    "outcome",
+    "exit_code",
+    "field_observations",
+    "selected_content",
+    "summary",
+    "content_expires_at",
+    "metadata_expires_at",
+    "extensions",
+)
+NO_TASK = "no_task_binding_in_source"
+NO_LINEAGE = {
+    "parent": {
+        "status": "unobserved",
+        "reason": "no_parent_in_source",
+        "evidence_refs": [],
+    },
+    "children": {
+        "status": "unobserved",
+        "reason": "no_subagent_event_observed",
+        "evidence_refs": [],
+    },
+}
+SESSION_REASONS = {
+    "session_id": "no_native_session_id_in_source",
+    "provider_version": "not_in_hook_payload",
+    "terminal_event_id": "no_terminal_status_observed",
+    "provider_surface": "surface_not_in_source",
+}
+# A hook names its event only: no status, exit code, model or version.
+LIFECYCLE_REASONS = {
+    "agent_id": "no_agent_id_in_hook_payload",
+    "task_id": NO_TASK,
+    "request_revision": NO_TASK,
+    "provider_version": "not_in_hook_payload",
+    "outcome_subject_kind": "no_status_in_hook_payload",
+    "outcome_subject_id": "no_status_in_hook_payload",
+    "native_status": "no_status_in_hook_payload",
+    "outcome": "no_status_in_hook_payload",
+    "exit_code": "no_exit_status_in_source",
+    "provider_surface": "surface_not_in_source",
+    "model_name": "not_in_hook_payload",
+    "model_provider": "model_provider_not_in_source",
+}
+LINE_REASONS = {
+    "session_id": "no_native_session_id_in_source",
+    "agent_id": "no_agent_id_in_source",
+    "task_id": NO_TASK,
+    "request_revision": NO_TASK,
+    "provider_version": "not_in_transcript_line",
+    "outcome_subject_kind": "no_failure_marker_in_source",
+    "outcome_subject_id": "no_failure_marker_in_source",
+    "native_status": "no_failure_marker_in_source",
+    "outcome": "no_failure_marker_in_source",
+    "exit_code": "no_exit_code_in_source",
+    "provider_surface": "surface_not_in_source",
+    "model_name": "not_in_transcript_line",
+    "model_provider": "model_provider_not_in_source",
+}
+
+# Storage revision 3: these tables are the shared logical core 2.0.0; `forgotten`
+# is the one K8s table. K8s-only values live under `extensions.k8s`.
 SCHEMA = """
 create table if not exists meta (key text primary key, value text not null);
-create table if not exists session (
-  provider text not null, session_id text not null, parent_id text,
-  transcript_path text, first_seen text not null, ended integer not null default 0,
-  primary key (provider, session_id));
-create table if not exists event (
-  provider text not null, session_id text not null, event text not null,
-  detail text not null, transcript_bytes integer not null, captured_at text not null,
-  primary key (provider, session_id, event, detail, transcript_bytes));
-create table if not exists cursor (
-  provider text not null, session_id text not null, path text not null,
-  device integer not null, inode integer not null, offset integer not null,
-  last_line_sha256 text, last_line_bytes integer, last_ordinal integer,
-  ordinal_gaps integer not null default 0, partial_tail integer not null default 0,
-  oversized_line integer not null default 0, modified integer not null default 0,
-  scanned_at text not null, primary key (provider, session_id, path));
-create table if not exists record (
-  provider text not null, session_id text not null, path text not null,
-  offset integer not null, length integer not null, sha256 text not null,
-  kind text not null, occurred_at text, ordinal integer, tool text, error integer,
-  primary key (provider, session_id, path, offset));
-create table if not exists content (
-  provider text not null, session_id text not null, path text not null,
-  offset integer not null, part integer not null, role text not null,
-  selection text not null, call_id text, failure_class text, text text,
-  bytes integer not null, truncated integer not null, gap text,
-  turn integer not null, event_time text not null, expires_at text not null,
-  editions text not null, primary key (provider, session_id, path, offset, part));
+create table if not exists sessions (
+  session_key text primary key, provider text not null, provider_surface text,
+  session_id text, origin_id text, provider_version text, parser_version text not null,
+  completeness text not null check (completeness in ('complete', 'partial', 'unavailable')),
+  lineage_observations text not null, terminal_event_id text,
+  field_observations text not null, metadata_expires_at text, withdrawn_at text,
+  extensions text not null default '{}');
+create table if not exists events (
+  event_id text primary key, provider text not null, provider_surface text,
+  model_name text, model_provider text, session_key text not null, session_id text,
+  agent_id text, task_id text, request_revision text, occurrence_id text,
+  native_kind text not null,
+  kind text not null check (kind in ('lifecycle', 'transcript_line')),
+  provider_version text, parser_version text not null, occurred_at text,
+  observed_at text not null, sequence integer, source_cursor text,
+  outcome_subject_kind text, outcome_subject_id text, native_status text,
+  outcome text, exit_code integer, field_observations text not null,
+  selected_content text, summary text, content_expires_at text,
+  metadata_expires_at text, extensions text not null default '{}');
+create index if not exists events_session on events (session_key);
+create index if not exists events_kind on events (provider, session_key, kind);
+create index if not exists events_content on events (content_expires_at);
+create table if not exists capture_cursors (
+  provider text not null, session_key text not null, session_id text,
+  source_identity text not null, source_format text not null,
+  offset_or_revision integer not null, head_digest text,
+  observed_generation integer not null, extensions text not null default '{}',
+  primary key (provider, session_key, source_identity));
+create table if not exists session_relations (
+  relation_id text primary key, relation_kind text not null,
+  parent_provider text not null, parent_session_key text, parent_session_id text,
+  parent_agent_id text, child_provider text not null, child_session_key text,
+  child_session_id text, child_agent_id text, source_event_id text,
+  evidence_refs text not null, observed_at text not null, metadata_expires_at text);
 create table if not exists forgotten (
   provider text not null, session_id text not null, forgotten_at text not null,
   owner text not null, approval_ref text not null, primary key (provider, session_id));
@@ -214,6 +354,10 @@ def describe(provider: str, line: bytes) -> dict[str, Any]:
         "ordinal": None,
         "tool": None,
         "error": None,
+        "call_id": None,
+        "exit_code": None,
+        "version": None,
+        "model": None,
     }
     try:
         data = json.loads(line)
@@ -236,10 +380,18 @@ def describe(provider: str, line: bytes) -> dict[str, Any]:
         code = payload.get("exit_code")
         if payload.get("type") == "exec_command_end" and type(code) is int:
             shape["error"] = int(code != 0)
+            # The real numeric code of a local command, never of the session.
+            shape["exit_code"] = code
+        if payload.get("type") == "exec_command_end" or payload.get("type") in (
+            CODEX_TOOL_OUTPUTS
+        ):
+            shape["call_id"] = _match(TOKEN, payload.get("call_id"))
         if type(data.get("ordinal")) is int:
             shape["ordinal"] = data["ordinal"]
         return shape
     message = data.get("message") if isinstance(data.get("message"), dict) else {}
+    shape["version"] = _match(VERSION, data.get("version"))
+    shape["model"] = _match(TOKEN, message.get("model"))
     content = message.get("content")
     for part in content if isinstance(content, list) else ():
         if not isinstance(part, dict):
@@ -249,6 +401,7 @@ def describe(provider: str, line: bytes) -> dict[str, Any]:
             break
         if part.get("type") == "tool_result":
             shape["error"] = int(part.get("is_error") is True)
+            shape["call_id"] = _match(TOKEN, part.get("tool_use_id"))
             break
     return shape
 
@@ -474,12 +627,254 @@ def _lines(chunk: bytes) -> list[bytes]:
     return [part + b"\n" for part in chunk.split(b"\n")[:-1]]
 
 
-def _selector(session_id: str) -> tuple[str, tuple[Any, ...]]:
-    prefix = session_id + "/agent/"
+def _key(provider: str, local: str) -> str:
+    """The shared core's session key: the provider and the local session ID."""
+
+    return f"{provider}:{local}"
+
+
+def _local(key: str) -> str:
+    return key.partition(":")[2]
+
+
+def _selector(key: str, column: str = "session_key") -> tuple[str, tuple[Any, ...]]:
+    prefix = key + "/agent/"
     return (
-        "provider = ? and (session_id = ? or substr(session_id, 1, ?) = ?)",
-        (session_id, len(prefix), prefix),
+        f"({column} = ? or substr({column}, 1, ?) = ?)",
+        (key, len(prefix), prefix),
     )
+
+
+def _digest(*parts: Any) -> str:
+    """sha256 of the canonical JSON of its parts: a stable ID for a source fact."""
+
+    text = json.dumps(parts, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _parts(*texts: str | None) -> list[dict[str, Any]]:
+    """The content parts held in `selected_content` and `summary` JSON arrays."""
+
+    return [part for text in texts if text for part in json.loads(text)]
+
+
+def _dump(parts: list[dict[str, Any]]) -> str | None:
+    return json.dumps(parts, ensure_ascii=False) if parts else None
+
+
+def _earliest(parts: list[dict[str, Any]]) -> str | None:
+    """The next instant a stored part expires; each part keeps its own `expires_at`."""
+
+    return min((part["expires_at"] for part in parts), default=None)
+
+
+def _store_body(
+    connection: sqlite3.Connection,
+    event_id: str,
+    selected: list[dict[str, Any]],
+    summary: list[dict[str, Any]],
+) -> None:
+    connection.execute(
+        "update events set selected_content = ?, summary = ?,"
+        " content_expires_at = ? where event_id = ?",
+        (_dump(selected), _dump(summary), _earliest(selected + summary), event_id),
+    )
+
+
+def _ref(
+    kind: str,
+    source_ref: str,
+    identity: str,
+    observed_at: str,
+    cursor: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    return {
+        "kind": kind,
+        "source_ref": source_ref,
+        "source_identity": identity,
+        "source_cursor": cursor,
+        "observed_at": observed_at,
+        "parser_version": PARSER_VERSION,
+    }
+
+
+def _valid_ref(ref: Any) -> bool:
+    return (
+        isinstance(ref, dict)
+        and set(ref) == set(EVIDENCE_FIELDS)
+        and ref["kind"] in EVIDENCE_KINDS
+        and all(
+            isinstance(ref[name], str) and ref[name]
+            for name in (
+                "source_ref",
+                "source_identity",
+                "observed_at",
+                "parser_version",
+            )
+        )
+        and (ref["source_cursor"] is None or isinstance(ref["source_cursor"], dict))
+    )
+
+
+def _check_entry(name: str, entry: Any, statuses: frozenset[str]) -> bool:
+    """Check one entry's shape; True when it is `observed`."""
+
+    if not isinstance(entry, dict) or set(entry) != {
+        "status",
+        "reason",
+        "evidence_refs",
+    }:
+        raise memory.MemoryError_(f"MEMORY_SCHEMA: {name} is not a typed observation")
+    refs, reason = entry["evidence_refs"], entry["reason"]
+    if entry["status"] not in statuses:
+        raise memory.MemoryError_(f"MEMORY_SCHEMA: {name} has an unknown status")
+    if not isinstance(refs, list) or not all(_valid_ref(ref) for ref in refs):
+        raise memory.MemoryError_(f"MEMORY_SCHEMA: {name} has an invalid evidence ref")
+    if entry["status"] == "observed":
+        if not refs or reason is not None:
+            raise memory.MemoryError_(
+                f"MEMORY_SCHEMA: {name} is observed without evidence"
+            )
+        return True
+    if not isinstance(reason, str) or not REASON.fullmatch(reason):
+        raise memory.MemoryError_(f"MEMORY_SCHEMA: {name} needs a reason code")
+    return False
+
+
+def validate_observations(
+    fields: Sequence[str], observations: Any, values: dict[str, Any]
+) -> None:
+    """Refuse a `field_observations` map that breaks the shared core's shape.
+
+    Exactly the required keys; `observed` needs a non-null value and evidence;
+    every other status needs a null value and a reason code.
+    """
+
+    if not isinstance(observations, dict) or set(observations) != set(fields):
+        raise memory.MemoryError_("MEMORY_SCHEMA: field_observations keys differ")
+    for name in fields:
+        observed = _check_entry(name, observations[name], FIELD_STATUSES)
+        if observed != (values.get(name) is not None):
+            raise memory.MemoryError_(
+                f"MEMORY_SCHEMA: {name} status and value disagree"
+            )
+
+
+def validate_lineage(lineage: Any) -> None:
+    """The parent and children coverage entries of `sessions.lineage_observations`."""
+
+    if not isinstance(lineage, dict) or set(lineage) != {"parent", "children"}:
+        raise memory.MemoryError_("MEMORY_SCHEMA: lineage_observations keys differ")
+    for name, entry in lineage.items():
+        _check_entry(name, entry, LINEAGE_STATUSES)
+
+
+def observation(value: Any, refs: Sequence[dict[str, Any]], reason: str) -> dict:
+    if value is None:
+        return {"status": "unobserved", "reason": reason, "evidence_refs": []}
+    return {"status": "observed", "reason": None, "evidence_refs": list(refs)}
+
+
+def build_observations(
+    fields: Sequence[str],
+    values: dict[str, Any],
+    refs: Sequence[dict[str, Any]],
+    reasons: dict[str, str],
+    evidence: dict[str, Sequence[dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
+    """The checked `field_observations` map of one row; `evidence` overrides `refs`."""
+
+    evidence = evidence or {}
+    result = {
+        name: observation(
+            values.get(name),
+            evidence.get(name, refs),
+            reasons.get(name, "not_in_source"),
+        )
+        for name in fields
+    }
+    validate_observations(fields, result, values)
+    return result
+
+
+def _admission(admission: Any) -> dict[str, Any]:
+    """The task and request revision an approved admission names, as stored."""
+
+    if admission is None:
+        return {}
+    if not isinstance(admission, dict):
+        raise memory.MemoryError_("MEMORY_SCHEMA: admission is not an object")
+    found: dict[str, Any] = {}
+    if "task_id" in admission:
+        found["task_id"] = _match(TOKEN, admission["task_id"])
+        if found["task_id"] is None:
+            raise memory.MemoryError_("MEMORY_SCHEMA: admission task_id is invalid")
+    revision = admission.get("request_revision")
+    if revision is not None:
+        if type(revision) is not int and _match(TOKEN, revision) is None:
+            raise memory.MemoryError_("MEMORY_SCHEMA: admission revision is invalid")
+        # JSON text keeps the integer and the string apart.
+        found["request_revision"] = json.dumps(revision)
+    if found:
+        # The binding's evidence is the request receipt, never a made-up reference.
+        source_ref = _match(TOKEN, admission.get("source_ref"))
+        observed_at = _match(ISO_TIME, admission.get("observed_at"))
+        if source_ref is None or observed_at is None:
+            raise memory.MemoryError_(
+                "MEMORY_SCHEMA: admission needs its receipt source_ref and observed_at"
+            )
+        identity = _match(TOKEN, admission.get("source_identity")) or source_ref
+        found["receipt"] = (source_ref, identity, observed_at)
+    return found
+
+
+def _completeness(
+    path: str | None, ended: bool, cursor: tuple[Any, ...] | None
+) -> tuple[str, os.stat_result | None]:
+    """The one completeness rule: the cursor reached the end of an ended session."""
+
+    current = None
+    with contextlib.suppress(OSError, TypeError):
+        current = os.stat(path)  # type: ignore[arg-type]
+    device, inode, offset, gaps, partial, oversized, modified = cursor or (
+        None,
+        None,
+        0,
+        0,
+        0,
+        0,
+        0,
+    )
+    if path is None or current is None:
+        return "unavailable", current
+    if (
+        ended
+        and cursor
+        and (device, inode, offset) == (current.st_dev, current.st_ino, current.st_size)
+        and not (gaps or partial or oversized or modified)
+    ):
+        return "complete", current
+    return "partial", current
+
+
+def _lineage(
+    rows: Sequence[Sequence[str]], found: str, reason: str | None, absent: str
+) -> dict[str, Any]:
+    refs: list[dict[str, Any]] = []
+    for (text,) in rows:
+        refs += [ref for ref in json.loads(text) if ref not in refs]
+    if not refs:
+        return {"status": "unobserved", "reason": absent, "evidence_refs": []}
+    return {"status": found, "reason": reason, "evidence_refs": refs}
+
+
+def _insert_event(connection: sqlite3.Connection, values: dict[str, Any]) -> int:
+    row = {name: values.get(name) for name in EVENT_COLUMNS}
+    return connection.execute(
+        f"insert or ignore into events ({', '.join(EVENT_COLUMNS)})"
+        f" values ({', '.join(':' + name for name in EVENT_COLUMNS)})",
+        row,
+    ).rowcount
 
 
 class Capture:
@@ -582,21 +977,37 @@ class Capture:
             for candidate in candidates
         )
 
-    def hook(self, provider: str, payload: dict[str, Any]) -> dict[str, str]:
-        """Record one lifecycle event; ignore anything outside this workspace."""
+    def hook(
+        self,
+        provider: str,
+        payload: dict[str, Any],
+        admission: dict[str, Any] | None = None,
+        *,
+        surface: str | None = None,
+    ) -> dict[str, str]:
+        """Record one lifecycle event; ignore anything outside this workspace.
+
+        `admission` is an approved request binding (`task_id`, `request_revision`);
+        hooks carry none today, so without it both stay unobserved.
+        """
 
         if provider not in PROVIDERS or not isinstance(payload, dict):
             return {"outcome": "ignored"}
+        found = _admission(admission)
+        model = None
         if provider == "antigravity":
-            envelope = antigravity_envelope(payload, self.root)
+            envelope = antigravity_envelope(payload, self.root, surface=surface)
             if envelope is None or envelope["event"] not in ANTIGRAVITY_EVENTS:
                 return {"outcome": "ignored"}
+            surface, model = envelope["provider_surface"], envelope["model"]
             payload = {
                 "hook_event_name": envelope["event"],
                 "session_id": envelope["session_id"],
                 "cwd": envelope["cwd"],
                 "transcript_path": envelope["transcript_path"],
             }
+        else:
+            surface = None  # no Claude or Codex hook payload names its surface
         event = payload.get("hook_event_name")
         session_id = _match(TOKEN, payload.get("session_id"))
         cwd = payload.get("cwd")
@@ -629,67 +1040,306 @@ class Capture:
         ended = {"SessionEnd": True, "SessionStart": False}.get(event)
         now = _now()
         child = f"{session_id}/agent/{agent}"
+        key = _key(provider, session_id)
+        detail = agent if start else detail
+        # The old primary key, so a re-delivered hook stays one row. A start
+        # already names its agent in `detail`; any other event adds the agent
+        # (two children's stops are two events), and an admission makes the same
+        # hook under another binding a separate event.
+        event_id = _digest(
+            provider,
+            session_id,
+            event,
+            detail,
+            size,
+            *([agent] if agent and not start else []),
+            *([found.get("task_id"), found.get("request_revision")] if found else []),
+        )
         with self._write() as connection:
             # A forgotten child's start is refused like the rest of its capture.
             if self._forgotten(connection, provider, session_id) or (
                 start and self._forgotten(connection, provider, child)
             ):
                 return {"outcome": "ignored"}
-            inserted = connection.execute(
-                "insert or ignore into event values (?, ?, ?, ?, ?, ?)",
-                (
-                    provider,
-                    session_id,
-                    event,
-                    agent if start else detail,
-                    size,
-                    # A start keeps milliseconds so setup time is not inflated.
-                    dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds")
-                    if start
-                    else now,
-                ),
-            ).rowcount
+            ref = _ref("native_event", event_id, transcript or key, now)
             self._session(
-                connection, provider, session_id, None, transcript, now, ended
+                connection,
+                provider,
+                session_id,
+                transcript=transcript,
+                now=now,
+                ended=ended,
+                native=session_id,
+                surface=surface,
+                refs=[ref],
             )
-            agent_transcript = transcript_path(
-                provider, payload.get("agent_transcript_path")
+            values: dict[str, Any] = {
+                "event_id": event_id,
+                "provider": provider,
+                "provider_surface": surface,
+                "model_name": model,
+                "session_key": key,
+                "session_id": session_id,
+                "agent_id": agent,
+                "task_id": found.get("task_id"),
+                "request_revision": found.get("request_revision"),
+                "native_kind": event,
+                "kind": "lifecycle",
+                "parser_version": PARSER_VERSION,
+                # A start keeps milliseconds so setup time is not inflated.
+                "occurred_at": dt.datetime.now(dt.timezone.utc).isoformat(
+                    timespec="milliseconds"
+                )
+                if start
+                else now,
+                "observed_at": now,
+                "metadata_expires_at": connection.execute(
+                    "select metadata_expires_at from sessions where session_key = ?",
+                    (key,),
+                ).fetchone()[0],
+                "extensions": json.dumps(
+                    {"k8s": {"detail": detail, "transcript_bytes": size}}
+                ),
+            }
+            admitted = [_ref("workspace_admission", *found["receipt"])] if found else []
+            values["field_observations"] = json.dumps(
+                build_observations(
+                    EVENT_FIELDS,
+                    values,
+                    [ref],
+                    LIFECYCLE_REASONS,
+                    {"task_id": admitted, "request_revision": admitted},
+                )
             )
+            inserted = _insert_event(connection, values)
             if (
-                event == "SubagentStop"
+                event in ("SubagentStart", "SubagentStop")
                 and agent
-                and agent_transcript
                 and not self._forgotten(connection, provider, child)
             ):
-                self._session(
-                    connection, provider, child, session_id, agent_transcript, now, True
+                agent_transcript = transcript_path(
+                    provider, payload.get("agent_transcript_path")
                 )
+                if event == "SubagentStop" and agent_transcript:
+                    self._session(
+                        connection,
+                        provider,
+                        child,
+                        parent=key,
+                        transcript=agent_transcript,
+                        now=now,
+                        ended=True,
+                    )
+                self._relate(
+                    connection, provider, session_id, agent, event_id, ref, now
+                )
+                self._refresh(connection, _key(provider, child))
+            self._refresh(connection, key)
         return {"outcome": "recorded" if inserted else "duplicate"}
+
+    @staticmethod
+    def _relate(
+        connection: sqlite3.Connection,
+        provider: str,
+        parent: str,
+        agent: str,
+        event_id: str,
+        ref: dict[str, Any],
+        now: str,
+    ) -> None:
+        """One native parent/child edge from a hook that names a real child agent."""
+
+        parent_key = _key(provider, parent)
+        child_key = _key(provider, f"{parent}/agent/{agent}")
+        collected = connection.execute(
+            "select 1 from sessions where session_key = ?", (child_key,)
+        ).fetchone()
+        relation_id = _digest(RELATION_KIND, provider, parent_key, agent)
+        row = connection.execute(
+            "select evidence_refs from session_relations where relation_id = ?",
+            (relation_id,),
+        ).fetchone()
+        if row is None:
+            native, expires = connection.execute(
+                "select session_id, metadata_expires_at from sessions"
+                " where session_key = ?",
+                (parent_key,),
+            ).fetchone()
+            connection.execute(
+                "insert into session_relations values"
+                " (?, ?, ?, ?, ?, null, ?, ?, null, ?, ?, ?, ?, ?)",
+                (
+                    relation_id,
+                    RELATION_KIND,
+                    provider,
+                    parent_key,
+                    native,
+                    provider,
+                    child_key if collected else None,
+                    agent,
+                    event_id,
+                    json.dumps([ref]),
+                    now,
+                    expires,
+                ),
+            )
+            return
+        refs = json.loads(row[0])
+        if ref["source_ref"] not in {item["source_ref"] for item in refs}:
+            refs.append(ref)
+        connection.execute(
+            "update session_relations set evidence_refs = ?,"
+            " child_session_key = coalesce(?, child_session_key)"
+            " where relation_id = ?",
+            (json.dumps(refs), child_key if collected else None, relation_id),
+        )
 
     @staticmethod
     def _session(
         connection: sqlite3.Connection,
         provider: str,
-        session_id: str,
-        parent: str | None,
-        transcript: str | None,
+        local: str,
+        *,
+        parent: str | None = None,
+        transcript: str | None = None,
         now: str,
-        ended: bool | None,
+        ended: bool | None = None,
+        native: str | None = None,
+        surface: str | None = None,
+        refs: Sequence[dict[str, Any]] = (),
     ) -> None:
+        """Create or update one session row; its metadata expiry never restarts."""
+
+        key = _key(provider, local)
+        row = connection.execute(
+            "select provider_surface, session_id, provider_version,"
+            " field_observations, metadata_expires_at, extensions, completeness,"
+            " lineage_observations from sessions where session_key = ?",
+            (key,),
+        ).fetchone()
+        if row is None:
+            known = (None, None, None, None)
+            k8s = {
+                "transcript_path": None,
+                "first_seen": now,
+                "ended": 0,
+                "parent_key": parent,
+            }
+            expires = _iso_days(_utc(now), METADATA_DAYS)
+            completeness, lineage = "unavailable", None
+        else:
+            known = (row[0], row[1], row[2], json.loads(row[3]))
+            k8s = json.loads(row[5])["k8s"]
+            expires, completeness, lineage = row[4], row[6], row[7]
+        old_surface, old_native, version, old = known
+        native, surface = native or old_native, surface or old_surface
+        k8s["transcript_path"] = transcript or k8s["transcript_path"]
+        k8s["parent_key"] = k8s["parent_key"] or parent
+        if ended is not None:
+            k8s["ended"] = int(ended)
+        values = {
+            "session_id": native,
+            "provider_version": version,
+            "terminal_event_id": None,
+            "provider_surface": surface,
+        }
+        kept = {
+            name: old[name]["evidence_refs"]
+            for name, before in (
+                ("session_id", old_native),
+                ("provider_version", version),
+                ("provider_surface", old_surface),
+            )
+            if old and before is not None and before == values[name]
+        }
+        observations = build_observations(
+            SESSION_FIELDS, values, refs, SESSION_REASONS, kept
+        )
         connection.execute(
-            "insert into session values (?, ?, ?, ?, ?, ?)"
-            " on conflict (provider, session_id) do update set"
-            " transcript_path = coalesce(excluded.transcript_path, transcript_path),"
-            " ended = coalesce(?, ended)",
+            "insert or replace into sessions (session_key, provider, provider_surface,"
+            " session_id, origin_id, provider_version, parser_version, completeness,"
+            " lineage_observations, terminal_event_id, field_observations,"
+            " metadata_expires_at, withdrawn_at, extensions)"
+            " values (?, ?, ?, ?, null, ?, ?, ?, ?, null, ?, ?, null, ?)",
             (
+                key,
                 provider,
-                session_id,
-                parent,
-                transcript,
-                now,
-                int(bool(ended)),
-                None if ended is None else int(ended),
+                surface,
+                native,
+                version,
+                PARSER_VERSION,
+                completeness,
+                lineage or json.dumps(NO_LINEAGE),
+                json.dumps(observations),
+                expires,
+                json.dumps({"k8s": k8s}),
             ),
+        )
+
+    @staticmethod
+    def _cursor(
+        connection: sqlite3.Connection, provider: str, key: str, path: str | None
+    ) -> tuple[Any, ...] | None:
+        """(device, inode, offset, gaps, partial, oversized, modified) of one cursor."""
+
+        row = connection.execute(
+            "select offset_or_revision, extensions from capture_cursors"
+            " where provider = ? and session_key = ? and source_identity = ?",
+            (provider, key, path),
+        ).fetchone()
+        if row is None:
+            return None
+        local = json.loads(row[1])["k8s"]
+        return (
+            local["device"],
+            local["inode"],
+            row[0],
+            local["ordinal_gaps"],
+            local["partial_tail"],
+            local["oversized_line"],
+            local["modified"],
+        )
+
+    def _refresh(self, connection: sqlite3.Connection, key: str) -> None:
+        """Recompute the derived columns: completeness and lineage coverage."""
+
+        row = connection.execute(
+            "select provider, extensions from sessions where session_key = ?", (key,)
+        ).fetchone()
+        if row is None:
+            return
+        local = json.loads(row[1])["k8s"]
+        cursor = self._cursor(connection, row[0], key, local["transcript_path"])
+        completeness, _ = _completeness(
+            local["transcript_path"], bool(local["ended"]), cursor
+        )
+        lineage = {
+            "parent": _lineage(
+                connection.execute(
+                    "select evidence_refs from session_relations"
+                    " where child_session_key = ?",
+                    (key,),
+                ).fetchall(),
+                "observed",
+                None,
+                "no_parent_in_source",
+            ),
+            "children": _lineage(
+                connection.execute(
+                    "select evidence_refs from session_relations"
+                    " where parent_session_key = ?",
+                    (key,),
+                ).fetchall(),
+                "partial",
+                "subagent_hook_events_only",
+                "no_subagent_event_observed",
+            ),
+        }
+        validate_lineage(lineage)
+        connection.execute(
+            "update sessions set completeness = ?, lineage_observations = ?"
+            " where session_key = ?",
+            (completeness, json.dumps(lineage), key),
         )
 
     def sessions(self, *, now: dt.datetime | None = None) -> list[dict[str, Any]]:
@@ -697,20 +1347,26 @@ class Capture:
 
         with self._connect() as connection:
             rows = connection.execute(
-                "select provider, session_id, parent_id, transcript_path, ended,"
-                " first_seen from session order by provider, session_id"
+                "select provider, session_key, extensions, metadata_expires_at"
+                " from sessions order by provider, session_key"
             ).fetchall()
-        rows = [row for row in rows if not _metadata_expired(row[5], now)]
-        return [
-            {
-                "provider": row[0],
-                "session_id": row[1],
-                "parent_id": row[2],
-                "transcript_path": row[3],
-                "ended": bool(row[4]),
-            }
-            for row in rows
-        ]
+        result = []
+        for provider, key, extensions, expires in rows:
+            if expired(expires, now):
+                continue
+            local = json.loads(extensions)["k8s"]
+            result.append(
+                {
+                    "provider": provider,
+                    "session_id": _local(key),
+                    "parent_id": _local(local["parent_key"])
+                    if local["parent_key"]
+                    else None,
+                    "transcript_path": local["transcript_path"],
+                    "ended": bool(local["ended"]),
+                }
+            )
+        return result
 
     def scan(self) -> dict[str, str]:
         """Advance every cursor; records and their cursor commit together."""
@@ -749,30 +1405,59 @@ class Capture:
     ) -> str:
         """One bounded transaction: re-check the session, then advance its cursor."""
 
-        key = (provider, session_id, path)
+        key = _key(provider, session_id)
         with self._write() as connection:
-            live = connection.execute(
-                "select 1 from session where provider = ? and session_id = ?",
-                (provider, session_id),
+            session = connection.execute(
+                "select session_id, provider_surface, field_observations,"
+                " metadata_expires_at from sessions where session_key = ?",
+                (key,),
             ).fetchone()
-            if live is None or self._forgotten(connection, provider, session_id):
+            if session is None or self._forgotten(connection, provider, session_id):
                 return "forgotten"
-            cursor = connection.execute(
-                "select device, inode, offset, last_line_sha256, last_line_bytes,"
-                " last_ordinal, ordinal_gaps, modified from cursor"
-                " where provider = ? and session_id = ? and path = ?",
-                key,
+            observed = json.loads(session[2])
+            relation = connection.execute(
+                "select child_agent_id, evidence_refs from session_relations"
+                " where child_session_key = ?",
+                (key,),
             ).fetchone()
-            (
-                device,
-                inode,
-                offset,
-                last_sha,
-                last_bytes,
-                last_ordinal,
-                gaps,
-                modified,
-            ) = cursor or (info.st_dev, info.st_ino, 0, None, None, None, 0, 0)
+            context = {
+                "provider": provider,
+                "key": key,
+                "path": path,
+                "values": {"session_id": session[0], "provider_surface": session[1]},
+                "evidence": {
+                    name: observed[name]["evidence_refs"]
+                    for name in ("session_id", "provider_surface")
+                    if observed[name]["status"] == "observed"
+                }
+                | (
+                    {"agent_id": json.loads(relation[1])}
+                    if relation is not None
+                    else {}
+                ),
+                "agent": relation[0] if relation is not None else None,
+                "expires": session[3],
+                "version": None,
+            }
+            cursor = connection.execute(
+                "select offset_or_revision, head_digest, extensions"
+                " from capture_cursors where provider = ? and session_key = ?"
+                " and source_identity = ?",
+                (provider, key, path),
+            ).fetchone()
+            if cursor is None:
+                device, inode, offset, last_sha = info.st_dev, info.st_ino, 0, None
+                last_bytes = last_ordinal = None
+                gaps = modified = 0
+            else:
+                offset, last_sha = cursor[0], cursor[1]
+                local = json.loads(cursor[2])["k8s"]
+                device, inode = local["device"], local["inode"]
+                last_bytes, last_ordinal = (
+                    local["last_line_bytes"],
+                    local["last_ordinal"],
+                )
+                gaps, modified = local["ordinal_gaps"], local["modified"]
             rewritten = (device, inode) != (
                 info.st_dev,
                 info.st_ino,
@@ -795,31 +1480,26 @@ class Capture:
             lines = _lines(chunk)
             oversized = int(not lines and len(chunk) == SCAN_CHUNK_LIMIT)
             position = offset
+            state = self._body_state(connection, key, offset)
             for line in lines:
                 digest = hashlib.sha256(line).hexdigest()
                 shape = describe(provider, line)
+                event_id = _digest(provider, key, path, position)
                 existing = connection.execute(
-                    "select sha256 from record where provider = ? and session_id = ?"
-                    " and path = ? and offset = ?",
-                    (*key, position),
+                    "select json_extract(source_cursor, '$.head_digest') from events"
+                    " where event_id = ?",
+                    (event_id,),
                 ).fetchone()
                 if existing is None:
-                    connection.execute(
-                        "insert into record values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                        (
-                            *key,
-                            position,
-                            len(line),
-                            digest,
-                            shape["kind"],
-                            shape["occurred_at"],
-                            shape["ordinal"],
-                            shape["tool"],
-                            shape["error"],
-                        ),
-                    )
-                    self._store_content(
-                        connection, key, position, line, shape["occurred_at"]
+                    self._line(
+                        connection,
+                        context,
+                        state,
+                        event_id,
+                        position,
+                        line,
+                        digest,
+                        shape,
                     )
                     if (
                         shape["ordinal"] is not None
@@ -836,134 +1516,337 @@ class Capture:
             at_end = offset + len(chunk) >= info.st_size
             partial = int(at_end and position < info.st_size)
             connection.execute(
-                "insert or replace into cursor values"
-                " (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "insert or replace into capture_cursors values"
+                " (?, ?, ?, ?, 'jsonl', ?, ?, ?, ?)",
                 (
-                    *key,
-                    info.st_dev,
-                    info.st_ino,
+                    provider,
+                    key,
+                    session[0],
+                    path,
                     position,
                     last_sha,
-                    last_bytes,
-                    last_ordinal,
-                    gaps,
-                    partial,
-                    oversized,
-                    modified,
-                    _now(),
+                    self.generation if self.generation is not None else 0,
+                    json.dumps(
+                        {
+                            "k8s": {
+                                "device": info.st_dev,
+                                "inode": info.st_ino,
+                                "last_line_bytes": last_bytes,
+                                "last_ordinal": last_ordinal,
+                                "ordinal_gaps": gaps,
+                                "partial_tail": partial,
+                                "oversized_line": oversized,
+                                "modified": modified,
+                                "scanned_at": _now(),
+                            }
+                        }
+                    ),
                 ),
             )
+            if context["version"] is not None:
+                self._note_version(connection, key, *context["version"])
+            self._refresh(connection, key)
         return "more" if lines and not at_end else "scanned"
 
-    def _store_content(
+    @staticmethod
+    def _note_version(
+        connection: sqlite3.Connection, key: str, version: str, ref: dict[str, Any]
+    ) -> None:
+        """Record the first provider version a transcript line carried."""
+
+        row = connection.execute(
+            "select session_id, provider_surface, provider_version,"
+            " field_observations from sessions where session_key = ?",
+            (key,),
+        ).fetchone()
+        if row is None or row[2] is not None:
+            return
+        observations = json.loads(row[3])
+        observations["provider_version"] = observation(version, [ref], "")
+        validate_observations(
+            SESSION_FIELDS,
+            observations,
+            {
+                "session_id": row[0],
+                "provider_surface": row[1],
+                "provider_version": version,
+            },
+        )
+        connection.execute(
+            "update sessions set provider_version = ?, field_observations = ?"
+            " where session_key = ?",
+            (version, json.dumps(observations), key),
+        )
+
+    def _line(
         self,
         connection: sqlite3.Connection,
-        key: tuple[str, str, str],
+        context: dict[str, Any],
+        state: dict[str, Any],
+        event_id: str,
+        position: int,
+        line: bytes,
+        digest: str,
+        shape: dict[str, Any],
+    ) -> None:
+        """One transcript line as one event: structure, outcome and selected content."""
+
+        provider, key, path = context["provider"], context["key"], context["path"]
+        now = _now()
+        where = {
+            "source_identity": path,
+            "source_format": "jsonl",
+            "offset_or_revision": position,
+            "head_digest": digest,
+        }
+        ref = _ref("native_transcript", event_id, path, now, where)
+        when = _event_time(shape["occurred_at"], now)
+        selected, summary = self._body(
+            connection, state, provider, event_id, position, line, when
+        )
+        failed = shape["error"] == 1
+        code = shape["exit_code"]
+        # A Codex command end names a local command and its real code; a failed
+        # Claude tool result names a tool call and carries no code.
+        if code is not None:
+            subject, status = "local_command", f"exit:{code}"
+            outcome = "succeeded" if code == 0 else "failed"
+        elif failed:
+            subject, status, outcome = "tool_call", "is_error:true", "failed"
+        else:
+            subject = status = outcome = None
+        values: dict[str, Any] = context["values"] | {
+            "event_id": event_id,
+            "provider": provider,
+            "model_name": shape["model"],
+            "session_key": key,
+            "agent_id": context["agent"],
+            "native_kind": shape["kind"],
+            "kind": "transcript_line",
+            "provider_version": shape["version"],
+            "parser_version": PARSER_VERSION,
+            "occurred_at": shape["occurred_at"],
+            "observed_at": now,
+            "sequence": shape["ordinal"],
+            "source_cursor": json.dumps(where),
+            "outcome_subject_kind": subject,
+            "outcome_subject_id": shape["call_id"] if subject else None,
+            "native_status": status,
+            "outcome": outcome,
+            "exit_code": code,
+            "selected_content": _dump(selected),
+            "summary": _dump(summary),
+            "content_expires_at": _earliest(selected + summary),
+            "metadata_expires_at": context["expires"],
+            "extensions": json.dumps(
+                {
+                    "k8s": {
+                        "length": len(line),
+                        "tool": shape["tool"],
+                        "error": shape["error"],
+                    }
+                }
+            ),
+        }
+        reasons = LINE_REASONS | (
+            {"outcome_subject_id": "no_call_id_in_source"} if subject else {}
+        )
+        values["field_observations"] = json.dumps(
+            build_observations(
+                EVENT_FIELDS, values, [ref], reasons, context["evidence"]
+            )
+        )
+        _insert_event(connection, values)
+        if shape["version"] is not None and context["version"] is None:
+            context["version"] = (shape["version"], ref)
+
+    @staticmethod
+    def _body_state(
+        connection: sqlite3.Connection, key: str, offset: int
+    ) -> dict[str, Any]:
+        """The running body size and the open turn at `offset`, read once per batch."""
+
+        # Capacity pressure first drops expired content (D10).
+        Capture._sweep(connection, _now())
+        total = connection.execute(
+            "select coalesce((select sum(json_extract(p.value, '$.bytes'))"
+            " from events e, json_each(e.selected_content) p), 0)"
+            " + coalesce((select sum(json_extract(p.value, '$.bytes'))"
+            " from events e, json_each(e.summary) p), 0)"
+        ).fetchone()[0]
+        rows = [
+            (event_id, _parts(selected), _parts(summary))
+            for event_id, selected, summary in connection.execute(
+                "select event_id, selected_content, summary from events"
+                " where session_key = ? and (selected_content is not null"
+                " or summary is not null)"
+                " order by json_extract(source_cursor, '$.offset_or_revision')",
+                (key,),
+            )
+        ]
+        turn = max(
+            (
+                part["offset"]
+                for _, held, _ in rows
+                for part in held
+                if part["role"] == "prompt" and part["offset"] < offset
+            ),
+            default=0,
+        )
+        return {
+            "body": total,
+            "turn": turn,
+            "spent": sum(
+                part["bytes"]
+                for _, _, kept in rows
+                for part in kept
+                if part["turn"] == turn
+            ),
+            "responses": [
+                (event_id, part["part"])
+                for event_id, held, _ in rows
+                for part in held
+                if part["role"] == "response"
+                and part["selection"] == "selected"
+                and part["turn"] == turn
+            ],
+        }
+
+    def _body(
+        self,
+        connection: sqlite3.Connection,
+        state: dict[str, Any],
+        provider: str,
+        event_id: str,
         offset: int,
         line: bytes,
-        occurred_at: str | None,
-    ) -> None:
-        """Select, redact, abridge, re-check, cap and store one line's content."""
+        when: dt.datetime,
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Select, redact, abridge, re-check and cap one line's content parts.
 
-        provider = key[0]
-        now = _now()
-        when = _event_time(occurred_at, now)
-        editions = json.dumps(
-            {"parser": PARSER_EDITION, "redaction": REDACTION_EDITION},
-            sort_keys=True,
-        )
-        where = "provider = ? and session_id = ? and path = ?"
+        Returns the selected parts (selected or gap) and the summary parts.
+        """
+
+        selected: list[dict[str, Any]] = []
+        summary: list[dict[str, Any]] = []
+        editions = {"parser": PARSER_EDITION, "redaction": REDACTION_EDITION}
         for part, (role, raw, call_id, error) in enumerate(select(provider, line)):
-            turn = (
-                offset
-                if role == "prompt"
-                else connection.execute(
-                    f"select coalesce(max(offset), 0) from content where {where}"
-                    " and role = 'prompt' and offset < ?",
-                    (*key, offset),
-                ).fetchone()[0]
-            )
-            redacted = redact(raw)
-            failure = failure_class(redacted, error)
-
-            def spent() -> int:
-                return connection.execute(
-                    f"select coalesce(sum(bytes), 0) from content where {where}"
-                    " and turn = ? and selection = 'summary'",
-                    (*key, turn),
-                ).fetchone()[0]
-
+            turn = offset if role == "prompt" else state["turn"]
+            if role == "prompt":
+                state.update(turn=offset, spent=0, responses=[])
+            failure = failure_class(redact(raw), error)
             if role == "response":
                 # A later response makes the earlier one of the turn a summary.
-                for row_offset, row_part, text in connection.execute(
-                    f"select offset, part, text from content where {where} and turn = ?"
-                    " and role = 'response' and selection = 'selected'",
-                    (*key, turn),
-                ).fetchall():
-                    room = SUMMARY_TURN_LIMIT - spent()
-                    short, cut = (
-                        clean(text, room) if room >= MIN_SUMMARY else (None, True)
-                    )
-                    connection.execute(
-                        f"update content set selection = ?, text = ?, bytes = ?,"
-                        " truncated = max(truncated, ?), gap = ?, expires_at = ?"
-                        f" where {where} and offset = ? and part = ?",
-                        (
-                            "summary" if short is not None else "gap",
-                            short,
-                            len(short.encode("utf-8")) if short is not None else 0,
-                            int(cut),
-                            None if short is not None else "summary_cap",
-                            _iso_days(when, SUMMARY_DAYS),
-                            *key,
-                            row_offset,
-                            row_part,
-                        ),
-                    )
-            summary = role == "tool_result" and not error
-            limit = SUMMARY_TURN_LIMIT - spent() if summary else SELECTED_LIMIT
+                self._downgrade(connection, state, event_id, selected, summary, when)
+            short = role == "tool_result" and not error
+            limit = SUMMARY_TURN_LIMIT - state["spent"] if short else SELECTED_LIMIT
             text, truncated = (
                 clean(raw, limit) if limit >= MIN_SUMMARY else (None, True)
             )
             gap = None
             if text is None:
-                gap = "summary_cap" if summary and limit < MIN_SUMMARY else "redaction"
-            elif (
-                self._body_bytes(connection, now) + len(text.encode("utf-8"))
-                > BODY_STORE_LIMIT
-            ):
+                gap = "summary_cap" if short and limit < MIN_SUMMARY else "redaction"
+            elif state["body"] + len(text.encode("utf-8")) > BODY_STORE_LIMIT:
                 text, gap = None, "capacity"
-            selection = "gap" if gap else ("summary" if summary else "selected")
-            days = SELECTED_DAYS if selection == "selected" else SUMMARY_DAYS
-            connection.execute(
-                "insert or ignore into content values"
-                " (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    *key,
-                    offset,
-                    part,
-                    role,
-                    selection,
-                    call_id,
-                    failure,
-                    text,
-                    len(text.encode("utf-8")) if text is not None else 0,
-                    int(truncated),
-                    gap,
-                    turn,
-                    when.isoformat(timespec="seconds"),
-                    _iso_days(when, days),
-                    editions,
+            selection = "gap" if gap else ("summary" if short else "selected")
+            size = len(text.encode("utf-8")) if text is not None else 0
+            body = {
+                "offset": offset,
+                "part": part,
+                "role": role,
+                "selection": selection,
+                "call_id": call_id,
+                "failure_class": failure,
+                "text": text,
+                "bytes": size,
+                "truncated": int(truncated),
+                "gap": gap,
+                "turn": turn,
+                "event_time": when.isoformat(timespec="seconds"),
+                "expires_at": _iso_days(
+                    when, SELECTED_DAYS if selection == "selected" else SUMMARY_DAYS
                 ),
-            )
+                "editions": editions,
+            }
+            state["body"] += size
+            if selection == "summary":
+                state["spent"] += size
+            if role == "response" and selection == "selected":
+                state["responses"].append((event_id, part))
+            (summary if selection == "summary" else selected).append(body)
+        return selected, summary
 
     @staticmethod
-    def _body_bytes(connection: sqlite3.Connection, now: str) -> int:
-        # Capacity pressure first drops expired content (D10).
-        connection.execute("delete from content where expires_at <= ?", (now,))
-        return connection.execute(
-            "select coalesce(sum(bytes), 0) from content"
-        ).fetchone()[0]
+    def _downgrade(
+        connection: sqlite3.Connection,
+        state: dict[str, Any],
+        event_id: str,
+        selected: list[dict[str, Any]],
+        summary: list[dict[str, Any]],
+        when: dt.datetime,
+    ) -> None:
+        """Turn the turn's earlier selected responses into bounded summaries."""
+
+        owners: dict[str, list[int]] = {}
+        for owner, part in state["responses"]:
+            owners.setdefault(owner, []).append(part)
+        state["responses"] = []
+        for owner, numbers in owners.items():
+            if owner == event_id:  # a part of the line being built
+                held, kept = selected, summary
+            else:
+                row = connection.execute(
+                    "select selected_content, summary from events where event_id = ?",
+                    (owner,),
+                ).fetchone()
+                held, kept = _parts(row[0]), _parts(row[1])
+            for body in [
+                p
+                for p in held
+                if p["part"] in numbers
+                and p["role"] == "response"
+                and p["selection"] == "selected"
+            ]:
+                room = SUMMARY_TURN_LIMIT - state["spent"]
+                short, cut = (
+                    clean(body["text"], room) if room >= MIN_SUMMARY else (None, True)
+                )
+                state["body"] -= body["bytes"]
+                body.update(
+                    selection="summary" if short is not None else "gap",
+                    text=short,
+                    bytes=len(short.encode("utf-8")) if short is not None else 0,
+                    truncated=max(body["truncated"], int(cut)),
+                    gap=None if short is not None else "summary_cap",
+                    expires_at=_iso_days(when, SUMMARY_DAYS),
+                )
+                state["body"] += body["bytes"]
+                if short is not None:
+                    state["spent"] += body["bytes"]
+                    held.remove(body)
+                    kept.append(body)
+            kept.sort(key=lambda part: part["part"])
+            if owner != event_id:
+                _store_body(connection, owner, held, kept)
+
+    @staticmethod
+    def _sweep(connection: sqlite3.Connection, stamp: str) -> int:
+        """Drop every content part past its own expiry; the metadata stays."""
+
+        removed = 0
+        for event_id, selected, summary in connection.execute(
+            "select event_id, selected_content, summary from events"
+            " where content_expires_at <= ?",
+            (stamp,),
+        ).fetchall():
+            held = [_parts(text) for text in (selected, summary)]
+            kept = [
+                [p for p in group if not expired(p["expires_at"], stamp)]
+                for group in held
+            ]
+            removed += sum(map(len, held)) - sum(map(len, kept))
+            _store_body(connection, event_id, *kept)
+        return removed
 
     def contents(
         self, provider: str, session_id: str, *, now: dt.datetime | None = None
@@ -973,6 +1856,19 @@ class Capture:
         Expiry is applied here, so a read never depends on the sweep.
         """
 
+        key = _key(provider, session_id)
+        with self._connect() as connection:
+            first = connection.execute(
+                "select metadata_expires_at from sessions where session_key = ?",
+                (key,),
+            ).fetchone()
+            rows = connection.execute(
+                "select selected_content, summary from events where session_key = ?"
+                " and (selected_content is not null or summary is not null)",
+                (key,),
+            ).fetchall()
+        if first is not None and expired(first[0], now):
+            return []
         columns = (
             "offset",
             "part",
@@ -988,52 +1884,63 @@ class Capture:
             "event_time",
             "expires_at",
         )
-        with self._connect() as connection:
-            first = connection.execute(
-                "select first_seen from session where provider = ? and session_id = ?",
-                (provider, session_id),
-            ).fetchone()
-            rows = connection.execute(
-                f"select {', '.join(columns)} from content"
-                " where provider = ? and session_id = ? order by offset, part",
-                (provider, session_id),
-            ).fetchall()
-        if first is not None and _metadata_expired(first[0], now):
-            return []
+        parts = sorted(
+            (
+                part
+                for row in rows
+                for part in _parts(*row)
+                if not expired(part["expires_at"], now)
+            ),
+            key=lambda part: (part["offset"], part["part"]),
+        )
         return [
-            dict(zip(columns, row)) | {"truncated": bool(row[8])}
-            for row in rows
-            if not expired(row[12], now)
+            {name: part[name] for name in columns}
+            | {"truncated": bool(part["truncated"])}
+            for part in parts
         ]
 
     def expire(self, *, now: dt.datetime | None = None) -> dict[str, int]:
         """Drop expired content; drop sessions whose metadata passed 90 days.
 
-        Cursors stay, so a later scan cannot store the expired lines again.
+        Cursors stay until their session goes, so a later scan cannot store
+        the expired lines again.
         """
 
         now = now or dt.datetime.now(dt.timezone.utc)
         stamp = now.isoformat(timespec="seconds")
-        cutoff = (now - dt.timedelta(days=METADATA_DAYS)).isoformat(timespec="seconds")
         with self._write() as connection:
-            removed = {
-                "content": connection.execute(
-                    "delete from content where expires_at <= ?", (stamp,)
-                ).rowcount
-            }
-            old = connection.execute(
-                "select provider, session_id from session where first_seen <= ?",
-                (cutoff,),
-            ).fetchall()
-            sessions = 0
-            for provider, session_id in old:
-                for table in ("content", "record", "event", "session"):
-                    connection.execute(
-                        f"delete from {table} where provider = ? and session_id = ?",
-                        (provider, session_id),
+            removed = {"content": self._sweep(connection, stamp)}
+            old = [
+                key
+                for (key,) in connection.execute(
+                    "select session_key from sessions where metadata_expires_at <= ?",
+                    (stamp,),
+                )
+            ]
+            parents = set()
+            for key in old:
+                parents.update(
+                    parent
+                    for (parent,) in connection.execute(
+                        "select parent_session_key from session_relations"
+                        " where child_session_key = ?",
+                        (key,),
                     )
-                sessions += 1
-            removed["sessions"] = sessions
+                )
+                # Cursors stay, so a resumed expired session is never read and
+                # stored again; only forget removes them.
+                for table in ("events", "sessions"):
+                    connection.execute(
+                        f"delete from {table} where session_key = ?", (key,)
+                    )
+                connection.execute(
+                    "delete from session_relations"
+                    " where parent_session_key = ? or child_session_key = ?",
+                    (key, key),
+                )
+            for parent in parents:
+                self._refresh(connection, parent)
+            removed["sessions"] = len(old)
         spool = self.spool(now=now, drain=True)
         removed["spool_expired"] = spool["expired"]
         removed["spool_invalid"] = spool["invalid"]
@@ -1115,46 +2022,38 @@ class Capture:
     def status(
         self, provider: str, session_id: str, *, now: dt.datetime | None = None
     ) -> dict[str, Any]:
+        key = _key(provider, session_id)
         with self._connect() as connection:
             session = connection.execute(
-                "select transcript_path, ended, first_seen from session"
-                " where provider = ? and session_id = ?",
-                (provider, session_id),
+                "select extensions, metadata_expires_at from sessions"
+                " where session_key = ?",
+                (key,),
             ).fetchone()
-            if session is None or _metadata_expired(session[2], now):
+            if session is None or expired(session[1], now):
                 raise memory.MemoryError_("MEMORY_NOT_FOUND: unknown session")
-            path, ended, _ = session
-            key = (provider, session_id, path)
+            local = json.loads(session[0])["k8s"]
+            path, ended = local["transcript_path"], local["ended"]
             events = connection.execute(
-                "select event, detail, transcript_bytes, captured_at from event"
-                " where provider = ? and session_id = ? order by rowid",
-                (provider, session_id),
+                "select native_kind, extensions, occurred_at, agent_id, task_id,"
+                " request_revision from events where session_key = ?"
+                " and kind = 'lifecycle' order by rowid",
+                (key,),
             ).fetchall()
-            cursor = connection.execute(
-                "select device, inode, offset, ordinal_gaps, partial_tail,"
-                " oversized_line, modified from cursor"
-                " where provider = ? and session_id = ? and path = ?",
-                key,
-            ).fetchone()
-            records = connection.execute(
-                "select r.offset, r.length, r.sha256, r.kind, r.occurred_at, r.ordinal,"
-                " r.tool, r.error, c.failure_class, c.call_id, c.expires_at from record r"
-                " left join content c on c.provider = r.provider"
-                " and c.session_id = r.session_id and c.path = r.path"
-                " and c.offset = r.offset and c.role = 'tool_result' and c.part = 0"
-                " where r.provider = ? and r.session_id = ? and r.path = ?"
-                " order by r.offset",
-                key,
-            ).fetchall()
-
-        # Content past its expiry shows no failure class or call id, swept or not.
-        def gone(expires_at: str | None) -> bool:
-            return expires_at is not None and expired(expires_at, now)
-
-        current = None
-        with contextlib.suppress(OSError, TypeError):
-            current = os.stat(path)
-        device, inode, offset, gaps, partial, oversized, modified = cursor or (
+            cursor = self._cursor(connection, provider, key, path)
+            lines = (
+                connection.execute(
+                    "select native_kind, occurred_at, sequence, source_cursor,"
+                    " extensions, selected_content, summary from events"
+                    " where session_key = ? and kind = 'transcript_line'"
+                    " and json_extract(source_cursor, '$.source_identity') = ?"
+                    " order by json_extract(source_cursor, '$.offset_or_revision')",
+                    (key, path),
+                ).fetchall()
+                if path is not None
+                else []
+            )
+        completeness, current = _completeness(path, bool(ended), cursor)
+        _, _, offset, gaps, partial, oversized, modified = cursor or (
             None,
             None,
             0,
@@ -1163,18 +2062,34 @@ class Capture:
             0,
             0,
         )
-        if path is None or current is None:
-            completeness = "unavailable"
-        elif (
-            ended
-            and cursor
-            and (device, inode, offset)
-            == (current.st_dev, current.st_ino, current.st_size)
-            and not (gaps or partial or oversized or modified)
-        ):
-            completeness = "complete"
-        else:
-            completeness = "partial"
+        records = []
+        for kind, occurred, ordinal, source, extensions, selected, summary in lines:
+            where, shape = json.loads(source), json.loads(extensions)["k8s"]
+            # Content past its expiry shows no failure class or call id, swept or not.
+            result = next(
+                (
+                    part
+                    for part in _parts(selected, summary)
+                    if part["role"] == "tool_result"
+                    and part["part"] == 0
+                    and not expired(part["expires_at"], now)
+                ),
+                None,
+            )
+            records.append(
+                {
+                    "offset": where["offset_or_revision"],
+                    "length": shape["length"],
+                    "sha256": where["head_digest"],
+                    "kind": kind,
+                    "occurred_at": occurred,
+                    "ordinal": ordinal,
+                    "tool": shape["tool"],
+                    "error": shape["error"],
+                    "failure_class": result and result["failure_class"],
+                    "call_id": result and result["call_id"],
+                }
+            )
         return {
             "provider": provider,
             "session_id": session_id,
@@ -1189,29 +2104,22 @@ class Capture:
             "modified": bool(modified),
             "spool": self.spool(),
             "events": [
-                dict(zip(("event", "detail", "transcript_bytes", "captured_at"), e))
-                for e in events
+                {
+                    "event": kind,
+                    "detail": json.loads(extensions)["k8s"]["detail"],
+                    "transcript_bytes": json.loads(extensions)["k8s"][
+                        "transcript_bytes"
+                    ],
+                    "captured_at": occurred,
+                    "agent_id": agent,
+                    "task_id": task,
+                    "request_revision": None
+                    if revision is None
+                    else json.loads(revision),
+                }
+                for kind, extensions, occurred, agent, task, revision in events
             ],
-            "records": [
-                dict(
-                    zip(
-                        (
-                            "offset",
-                            "length",
-                            "sha256",
-                            "kind",
-                            "occurred_at",
-                            "ordinal",
-                            "tool",
-                            "error",
-                            "failure_class",
-                            "call_id",
-                        ),
-                        r[:8] + ((None, None) if gone(r[10]) else r[8:10]),
-                    )
-                )
-                for r in records
-            ],
+            "records": records,
         }
 
     def forget(
@@ -1223,35 +2131,49 @@ class Capture:
             raise memory.MemoryError_(
                 "MEMORY_SCHEMA: forget needs the approval reference"
             )
-        selector, values = _selector(session_id)
-        keys = (provider, *values)
+        key = _key(provider, session_id)
+        selector, values = _selector(key)
+        parent_selector, parent_values = _selector(key, "parent_session_key")
+        child_selector, child_values = _selector(key, "child_session_key")
         with self._write() as connection:
             counts = {
-                table: connection.execute(
-                    f"delete from {table} where {selector}", keys
+                name: connection.execute(
+                    f"delete from {table} where {selector}", values
                 ).rowcount
-                for table in ("content", "record", "cursor", "event", "session")
+                for name, table in (
+                    ("events", "events"),
+                    ("cursors", "capture_cursors"),
+                )
             }
-            # A forgotten child also leaves no SubagentStart pointer on its parent.
+            counts["relations"] = connection.execute(
+                "delete from session_relations"
+                f" where {parent_selector} or {child_selector}",
+                parent_values + child_values,
+            ).rowcount
+            # A forgotten child also leaves no SubagentStart pointer or edge on its parent.
             parent, marker, agent = session_id.rpartition("/agent/")
             if marker and parent and agent:
-                counts["event"] += connection.execute(
-                    "delete from event where provider = ? and session_id = ?"
-                    " and event = 'SubagentStart' and detail = ?",
-                    (provider, parent, agent),
+                parent_key = _key(provider, parent)
+                # Every parent row that names the child, not only its start.
+                counts["events"] += connection.execute(
+                    "delete from events where session_key = ? and agent_id = ?",
+                    (parent_key, agent),
                 ).rowcount
+                counts["relations"] += connection.execute(
+                    "delete from session_relations where relation_kind = ?"
+                    " and parent_session_key = ? and child_agent_id = ?",
+                    (RELATION_KIND, parent_key, agent),
+                ).rowcount
+            counts["sessions"] = connection.execute(
+                f"delete from sessions where {selector}", values
+            ).rowcount
             connection.execute(
                 "insert or replace into forgotten values (?, ?, ?, ?, ?)",
                 (provider, session_id, _now(), owner, approval_ref),
             )
+            if marker and parent and agent:
+                self._refresh(connection, _key(provider, parent))
         return {"provider": provider, "session_id": session_id, "removed": counts}
-
-
-def _metadata_expired(first_seen: str, now: str | dt.datetime | None = None) -> bool:
-    try:
-        return expired(_iso_days(_utc(first_seen), METADATA_DAYS), now)
-    except (TypeError, ValueError):
-        return True
 
 
 def _iso_days(when: dt.datetime, days: int) -> str:

@@ -856,7 +856,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^_workspace/.+$"
+          "value": "^(?:\\.workspace|_workspace)/.+$"
         }
       ],
       "validators": [
@@ -865,7 +865,7 @@
       "protectedLevel": "review",
       "fallback": {
         "status": "FAIL",
-        "reason": "Nothing under the retired _workspace/ may be tracked."
+        "reason": "Nothing under .workspace/ or the retired _workspace/ may be tracked."
       },
       "evidenceLane": "repo-static"
     },

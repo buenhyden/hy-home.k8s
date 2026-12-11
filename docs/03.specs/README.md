@@ -162,6 +162,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0290-precutover-state-capture/
 ├── 0291-precutover-memory-layout/
 ├── 0292-precutover-workspace-path/
+├── 0293-precutover-sessions-core/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -241,6 +242,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0290 Precutover State Capture](./0290-precutover-state-capture/) | A04-MEMORY-SESSIONS(workspace-governance-precutover 6.1.0) 2부: 저장소 상태 다섯 가지의 허용·전이 통제와 Antigravity 세션 수집(공통 봉투, 정본 루트로 고른 작업공간)을 추가한다. 전사 내용 해석과 실제 저장소 결속은 각각 관측 이후와 A04A다. |
 | [SPEC-0291 Precutover Memory Layout](./0291-precutover-memory-layout/) | A04A-MEMORY-LAYOUT(workspace-governance-precutover 6.1.0) 1부: `identity.json`과 저장소 세대로 세 저장소의 모든 쓰기를 `active` 상태에 묶고, 공유 메모리 계약과 이 워크스페이스의 실행 profile을 채택하며, 실제 저장소를 세대 1로 한 번 옮긴다. `.workspace` 전환과 공통 논리 core는 2·3부다. |
 | [SPEC-0292 Precutover Workspace Path](./0292-precutover-workspace-path/) | A04A-MEMORY-LAYOUT(workspace-governance-precutover 6.1.0) 2부: 임시 작업 경로를 `_workspace/`에서 아무것도 추적하지 않는 `.workspace/<request-id>/`로 옮기고, Workspace README profile·form·template와 README 7개를 폐기하며, 규칙을 quality 정책으로 옮긴다. 기존 임시 자료는 지우지 않고 그대로 옮긴다. |
+| [SPEC-0293 Precutover Sessions Core](./0293-precutover-sessions-core/) | A04A-MEMORY-LAYOUT(workspace-governance-precutover 6.1.0) 3a부: `sessions.sqlite3`를 공통 논리 core 2.0.0(저장 revision 3)의 `sessions`·`events`·`capture_cursors`·`session_relations`와 필드별 관측 기록으로 옮기고, 실제 저장소를 세대 2로 이전한다. `.workspace/` 쓰기 경로 결함도 고친다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
