@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the `_workspace` boundary without reading its worktree children."""
+"""Validate the `.workspace` boundary without reading its worktree children."""
 
 from __future__ import annotations
 
@@ -17,30 +17,27 @@ from typing import NamedTuple
 GIT_TIMEOUT_SECONDS = 10
 MAX_ROOT_IGNORE_BYTES = 65_536
 GIT_EXECUTABLE = "/usr/bin/git"
-WORKSPACE_ROOT = "_workspace"
-# Each staging directory tracks only its README; every other child stays ignored.
-WORKSPACE_DIRECTORIES = (
-    WORKSPACE_ROOT,
-    "_workspace/diagnostics",
-    "_workspace/diagnostics/ci",
-    "_workspace/diagnostics/validation",
-    "_workspace/repo-support",
-    "_workspace/repo-support/analysis",
-    "_workspace/repo-support/previews",
+WORKSPACE_ROOT = ".workspace"
+# The retired temporary root; nothing may stay tracked under it either.
+LEGACY_ROOT = "_workspace"
+# Nothing under the temporary area is tracked, a README included (D16).
+WORKSPACE_PROBES = (
+    ".workspace/probe.log",
+    ".workspace/README.md",
+    ".workspace/request-1/scratch/probe.log",
+    ".workspace/request-2/README.md",
 )
-WORKSPACE_READMES = tuple(f"{path}/README.md" for path in WORKSPACE_DIRECTORIES)
-WORKSPACE_PROBES = tuple(f"{path}/probe.log" for path in WORKSPACE_DIRECTORIES)
 ROOT_IGNORE = ".gitignore"
 INDEX_ARGUMENTS = ("ls-files", "--stage", "-z", "--", WORKSPACE_ROOT)
+LEGACY_INDEX_ARGUMENTS = ("ls-files", "--stage", "-z", "--", LEGACY_ROOT)
 ROOT_IGNORE_INDEX_ARGUMENTS = ("ls-files", "--stage", "-z", "--", ROOT_IGNORE)
 ISOLATED_INIT_ARGUMENTS = ("init", "--quiet")
 IGNORE_QUERY = ("check-ignore", "--no-index", "--quiet", "--")
-IGNORE_ARGUMENTS = frozenset(
-    (*IGNORE_QUERY, path) for path in WORKSPACE_PROBES + WORKSPACE_READMES
-)
+IGNORE_ARGUMENTS = frozenset((*IGNORE_QUERY, path) for path in WORKSPACE_PROBES)
 ALLOWED_GIT_ARGUMENTS = frozenset(
     (
         INDEX_ARGUMENTS,
+        LEGACY_INDEX_ARGUMENTS,
         ROOT_IGNORE_INDEX_ARGUMENTS,
         ISOLATED_INIT_ARGUMENTS,
         *IGNORE_ARGUMENTS,
@@ -73,7 +70,9 @@ LITERAL_INDEX_GIT_ENVIRONMENT = {
 _INDEX_HEADER = re.compile(
     rb"(?P<mode>[0-9]{6}) (?P<object>[0-9a-f]+) (?P<stage>[0-9])\Z"
 )
-_SAFE_WORKSPACE_PATH = re.compile(r"_workspace(?:/[A-Za-z0-9._@+-]+)+\Z")
+_SAFE_WORKSPACE_PATH = re.compile(
+    r"(?:\.workspace|_workspace)(?:/[A-Za-z0-9._@+-]+)+\Z"
+)
 _FULL_OBJECT_ID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 
 
@@ -104,6 +103,8 @@ def _query_path(arguments: tuple[str, ...]) -> str:
         return arguments[-1]
     if arguments == INDEX_ARGUMENTS:
         return WORKSPACE_ROOT
+    if arguments == LEGACY_INDEX_ARGUMENTS:
+        return LEGACY_ROOT
     if arguments == ISOLATED_INIT_ARGUMENTS:
         return ROOT_IGNORE
     if arguments == ROOT_IGNORE_INDEX_ARGUMENTS or (
@@ -148,7 +149,8 @@ def _run_git(
         raise WorkspaceBoundaryError("WORKSPACE-GIT-QUERY", path)
     environment = (
         LITERAL_INDEX_GIT_ENVIRONMENT
-        if arguments in {INDEX_ARGUMENTS, ROOT_IGNORE_INDEX_ARGUMENTS}
+        if arguments
+        in {INDEX_ARGUMENTS, LEGACY_INDEX_ARGUMENTS, ROOT_IGNORE_INDEX_ARGUMENTS}
         else CLOSED_GIT_ENVIRONMENT
     )
     try:
@@ -227,25 +229,10 @@ def _parse_index(output: bytes, *, error_path: str) -> tuple[IndexEntry, ...]:
     return tuple(entries)
 
 
-def _validate_index(output: bytes) -> None:
-    entries = _parse_index(output, error_path=WORKSPACE_ROOT)
-    counts = dict.fromkeys(WORKSPACE_READMES, 0)
-    for entry in entries:
-        if entry.path not in counts:
-            raise WorkspaceBoundaryError("WORKSPACE-TRACKED-EXTRA", entry.path)
-        if entry.stage != 0:
-            raise WorkspaceBoundaryError("WORKSPACE-INDEX-CONFLICT", entry.path)
-        if entry.mode not in {"100644", "100755"}:
-            raise WorkspaceBoundaryError("WORKSPACE-TRACKED-NONREGULAR", entry.path)
-        if entry.mode != "100644":
-            raise WorkspaceBoundaryError("WORKSPACE-README-MODE", entry.path)
-        counts[entry.path] += 1
-
-    for path, count in counts.items():
-        if count == 0:
-            raise WorkspaceBoundaryError("WORKSPACE-README-MISSING", path)
-        if count != 1:
-            raise WorkspaceBoundaryError("WORKSPACE-README-CARDINALITY", path)
+def _validate_index(output: bytes, root: str) -> None:
+    entries = _parse_index(output, error_path=root)
+    if entries:
+        raise WorkspaceBoundaryError("WORKSPACE-TRACKED-EXTRA", entries[0].path)
 
 
 def _require_git_success(
@@ -299,7 +286,7 @@ def _validate_ignore_policy(blob: bytes, runner: GitRunner) -> None:
             _require_git_success(initialized, ROOT_IGNORE)
             (Path(isolated_root) / ROOT_IGNORE).write_bytes(blob)
 
-            for probe_path, readme_path in zip(WORKSPACE_PROBES, WORKSPACE_READMES):
+            for probe_path in WORKSPACE_PROBES:
                 probe = runner(isolated_root, (*IGNORE_QUERY, probe_path))
                 if not isinstance(probe, subprocess.CompletedProcess):
                     raise WorkspaceBoundaryError("WORKSPACE-GIT-FAILED", probe_path)
@@ -309,16 +296,6 @@ def _validate_ignore_policy(blob: bytes, runner: GitRunner) -> None:
                     )
                 if probe.returncode != 0:
                     raise WorkspaceBoundaryError("WORKSPACE-GIT-FAILED", probe_path)
-
-                readme = runner(isolated_root, (*IGNORE_QUERY, readme_path))
-                if not isinstance(readme, subprocess.CompletedProcess):
-                    raise WorkspaceBoundaryError("WORKSPACE-GIT-FAILED", readme_path)
-                if readme.returncode == 0:
-                    raise WorkspaceBoundaryError(
-                        "WORKSPACE-README-IGNORED", readme_path
-                    )
-                if readme.returncode != 1:
-                    raise WorkspaceBoundaryError("WORKSPACE-GIT-FAILED", readme_path)
     except WorkspaceBoundaryError:
         raise
     except OSError as exc:
@@ -332,16 +309,20 @@ def validate_workspace_boundary(
     """Validate index and ignore metadata without touching workspace children."""
 
     repository_root = _normalize_root(root)
-    index = runner(repository_root, INDEX_ARGUMENTS)
-    _require_git_success(index, WORKSPACE_ROOT)
-    _validate_index(index.stdout)
+    for arguments, path in (
+        (INDEX_ARGUMENTS, WORKSPACE_ROOT),
+        (LEGACY_INDEX_ARGUMENTS, LEGACY_ROOT),
+    ):
+        index = runner(repository_root, arguments)
+        _require_git_success(index, path)
+        _validate_index(index.stdout, path)
     root_ignore = _load_root_ignore_blob(repository_root, runner)
     _validate_ignore_policy(root_ignore, runner)
 
 
 def _parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Validate the Git-metadata-only _workspace boundary."
+        description="Validate the Git-metadata-only .workspace boundary."
     )
     parser.add_argument("--root", default=".")
     return parser.parse_args(argv)
@@ -351,7 +332,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     arguments = _parse_args(sys.argv[1:] if argv is None else argv)
     try:
         validate_workspace_boundary(arguments.root)
-        print(f"[PASS] workspace boundary: {len(WORKSPACE_READMES)} READMEs")
+        print(
+            f"[PASS] workspace boundary: nothing tracked, {len(WORKSPACE_PROBES)}"
+            " probes ignored"
+        )
     except WorkspaceBoundaryError as exc:
         print(f"ERR {exc}", file=sys.stderr)
         return 1

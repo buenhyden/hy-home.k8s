@@ -2345,7 +2345,7 @@ _BINDING_FIELDS = frozenset(
 )
 _REFERENCE_EXPECTED = {
     "REF-001": "no durable reference to a temporary artifact or its content",
-    "REF-003": "no reference to _workspace",
+    "REF-003": "no reference to .workspace",
     "REF-004": "no git-history content reference from a durable document",
     "REF-008": "Spec/Plan/Task references stay inside their own package",
     "REF-010": "temporary architecture content is referenced only inside its bundle",
@@ -2401,7 +2401,7 @@ def _protected_reference_path(path: PurePosixPath) -> bool:
     return (
         path.is_relative_to(_ARCHITECTURE_ROOT)
         or path.is_relative_to(_SPECS_ROOT)
-        or path.parts[:1] == ("_workspace",)
+        or path.parts[:1] == (".workspace",)
     )
 
 
@@ -2483,7 +2483,7 @@ def _reference_source_roles(
         roles.append(("stage-readme", None))
     if in_specs and len(rest) == 1 and path.name != "README.md":
         roles.append(("scaffold", None))
-    if path.parts[:1] == ("_workspace",):
+    if path.parts[:1] == (".workspace",):
         roles.append(("workspace", None))
     if path.is_relative_to(_REFERENCE_EVIDENCE_ROOT):
         roles.append(("reference", None))
@@ -2508,7 +2508,7 @@ def _reference_target_roles(
     in_specs = target.is_relative_to(_SPECS_ROOT)
     navigation = posix in roots and anchor is None
     roles: list[tuple[str, str | None, str | None]] = []
-    if target.parts[:1] == ("_workspace",):
+    if target.parts[:1] == (".workspace",):
         roles.append(("workspace", None, None))
     if navigation:
         roles.append(("stage-root", None, "02" if in_architecture else "03"))
@@ -2585,7 +2585,7 @@ def _reference_destination(
     if kind == "frontmatter" and _FRONTMATTER_PATH.fullmatch(value) is None:
         return None
     root_relative = kind in {"wikilink", "frontmatter"} and value.startswith(
-        ("docs/", "_workspace/")
+        ("docs/", ".workspace/")
     )
     destination, target = _local_destination(
         PurePosixPath("_") if root_relative else source, value, template=template

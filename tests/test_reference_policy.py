@@ -64,7 +64,7 @@ def entry(source: str, line: str, target: str, anchor: str | None = None) -> dic
 def binding(phase: str = "precutover", pending: tuple = ()) -> dict:
     return {
         "contract_id": "WORKSPACE-REFERENCE-POLICY",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "source": CONTRACT_RELATIVE,
         "content_digest": "sha256:" + hashlib.sha256(CONTRACT_BYTES).hexdigest(),
         "stage": "adopted",
@@ -199,7 +199,7 @@ class DecisionTests(unittest.TestCase):
         ):
             with self.subTest(source=source):
                 self.assertEqual(
-                    codes(source, f"[x]({prefix}_workspace/diagnostics/a.md)"),
+                    codes(source, f"[x]({prefix}.workspace/request-1/a.md)"),
                     ["REF-003"],
                 )
 

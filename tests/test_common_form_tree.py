@@ -54,7 +54,6 @@ FORM_IDS = (
     "service-readme",
     "agents",
     "skill",
-    "workspace-readme",
     "reference-pack-readme",
     "knowledge-map",
     "vocabulary",
@@ -86,7 +85,6 @@ ROLE_BINDINGS = {
     "common/folder-agents-guide": "agents",
     "governance/skill": "skill",
     "common/native-skill-package": "skill",
-    "common/readme-workspace-staging": "workspace-readme",
     "reference/research-pack": "reference-pack-readme",
     "reference/audit-pack": "reference-pack-readme",
     "reference/data-pack": "reference-pack-readme",
@@ -335,17 +333,6 @@ SKILL_EXTENSION = {
 SKILL_TABLE_KEYS = {
     "Steps": ("skill.procedure.1", ("Step", "Input", "Output"), 0, "Step")
 }
-WORKSPACE_FORM = (
-    "common/readme-workspace-staging",
-    "common/template-readme-workspace-staging",
-)
-WORKSPACE_FORM_TREE = (
-    ("Overview", ()),
-    ("Scope", ("Permitted Artifacts", "Forbidden Local State")),
-    ("Structure", ()),
-    ("Usage", ("Promotion and Cleanup", "Tracking Rules")),
-    ("Related Documents", ()),
-)
 PACK_FORM = (
     "reference/research-pack",
     "common/template-readme-research-pack",
@@ -1163,7 +1150,6 @@ def slug(title: str) -> str:
 
 
 LOCAL_LINK_ONLY = {
-    "workspace-readme": {"workspace-readme-related-documents"},
     "reference-pack-readme": {"reference-pack-readme-related-documents"},
     **{
         form_id: {f"{form_id}-{slug(link)}"}
@@ -1413,7 +1399,6 @@ FORM_PROFILES = (
     + AGENTS
     + SKILL_GOVERNANCE
     + SKILL_NATIVE
-    + WORKSPACE_FORM
     + PACK_FORM
     + KNOWLEDGE_FORM
     + VOCABULARY_FORM
@@ -1448,7 +1433,6 @@ FORM_TEMPLATES = (
     AGENTS[1],
     SKILL_GOVERNANCE[1],
     SKILL_NATIVE[1],
-    WORKSPACE_FORM[1],
     PACK_FORM[1],
     PACK_FORM[3],
     PACK_FORM[5],
@@ -1854,14 +1838,6 @@ class RepositoryRegistryTests(unittest.TestCase):
                 None,
             ),
             (
-                "workspace-readme",
-                WORKSPACE_FORM_TREE,
-                [],
-                {},
-                WORKSPACE_FORM,
-                None,
-            ),
-            (
                 "reference-pack-readme",
                 PACK_FORM_TREE,
                 PACK_EXTENSIONS,
@@ -2099,7 +2075,6 @@ class RepositoryRegistryTests(unittest.TestCase):
             ],
             "agents": [],
             "skill": ["Steps"],
-            "workspace-readme": [],
             "reference-pack-readme": [],
             "requirement": [
                 "Requirements",
@@ -2146,7 +2121,6 @@ class RepositoryRegistryTests(unittest.TestCase):
                             ("policy", POLICY_GOVERNANCE + POLICY_OPERATIONS),
                             ("agents", AGENTS),
                             ("skill", SKILL_GOVERNANCE + SKILL_NATIVE),
-                            ("workspace-readme", WORKSPACE_FORM),
                             ("reference-pack-readme", PACK_FORM),
                             ("requirement", REQUIREMENT),
                             ("architecture", ARCHITECTURE),
@@ -4675,7 +4649,6 @@ class NativeSkillFormTests(SkillFormBody):
                 self.assertIsNone(by_id[profile_id].form)
 
 
-WORKSPACE_PATH = PurePosixPath("_workspace/diagnostics/README.md")
 PACK_PATH = PurePosixPath("docs/90.references/01.research/0001-example/README.md")
 LOCAL_FORM_CONSUMERS = (
     "docs/99.templates/registry.json",
@@ -4843,53 +4816,6 @@ class LocalReadmeForm(unittest.TestCase):
             self.tree(self.under("## Related Documents", "### Stray\n\nText.")),
             ["BODY-H3-UNSUPPORTED"],
         )
-
-
-class WorkspaceReadmeFormTests(LocalReadmeForm):
-    """SPEC-0178 VAL-LOCALREADME-001: the Workspace README form."""
-
-    PATH = WORKSPACE_PATH
-    PROFILES = WORKSPACE_FORM
-    FORM_ID = "workspace-readme"
-    FORM_TITLE = "Workspace README"
-    TREE = WORKSPACE_FORM_TREE
-    BODY = workspace_body()
-
-    def test_the_form_has_no_extension(self) -> None:
-        self.assertEqual(self.raw_form()["extensions"], [])
-
-    def test_a_router_profile_leaves_empty_sections_to_review(self) -> None:
-        self.assertEqual(self.profile.mode, "router")
-        bare = re.sub(r"(## Structure\n\n)[^\n]*", r"\1", self.BODY)
-        self.assertEqual(self.tree(bare), [])
-        links = re.sub(r"(## Structure\n\n)[^\n]*", r"\1- [a](a.md)", self.BODY)
-        self.assertEqual(self.tree(links), [])
-
-    def test_a_missing_or_renamed_form_h3_fails_the_tree(self) -> None:
-        self.assertEqual(
-            self.tree(self.BODY.replace("### Tracking Rules", "### Tracking")),
-            ["BODY-H3-REQUIRED", "BODY-H3-UNSUPPORTED"],
-        )
-        self.assertEqual(
-            self.tree(self.under("## Structure", "### Stray\n\nText.")),
-            ["BODY-H3-UNSUPPORTED"],
-        )
-
-    def test_the_seven_workspace_readmes_resolve_to_the_profile(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
-        for path in (
-            "_workspace/README.md",
-            "_workspace/diagnostics/README.md",
-            "_workspace/diagnostics/ci/README.md",
-            "_workspace/diagnostics/validation/README.md",
-            "_workspace/repo-support/README.md",
-            "_workspace/repo-support/analysis/README.md",
-            "_workspace/repo-support/previews/README.md",
-        ):
-            with self.subTest(path=path):
-                profile = CONTRACTS.classify_path(registry, PurePosixPath(path))
-                self.assertEqual(profile.profile_id, WORKSPACE_FORM[0])
-                self.assertEqual(profile.document_role, "workspace-readme")
 
 
 class ReferencePackFormTests(LocalReadmeForm):

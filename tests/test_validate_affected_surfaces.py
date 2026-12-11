@@ -243,7 +243,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             ),
             ("docs/99.templates/registry.json", {"affected-surface-contract"}),
             ("gitops/apps/root/kustomization.yaml", {"platform-assurance"}),
-            ("_workspace/README.md", {"workspace-boundary"}),
+            (".gitignore", {"workspace-boundary"}),
         )
         for lane in ("affected", "staged"):
             for path, required in cases:

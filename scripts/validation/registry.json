@@ -852,6 +852,24 @@
   ],
   "surfaces": [
     {
+      "id": "workspace-boundary",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^_workspace/.+$"
+        }
+      ],
+      "validators": [
+        "workspace-boundary"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Nothing under the retired _workspace/ may be tracked."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "root-config",
       "routes": [
         {
@@ -919,7 +937,8 @@
         "agent-governance",
         "ci-python-contract",
         "repository-quality",
-        "tooling-ownership-tests"
+        "tooling-ownership-tests",
+        "workspace-boundary"
       ],
       "protectedLevel": "review",
       "fallback": {
@@ -952,28 +971,6 @@
       "fallback": {
         "status": "FAIL",
         "reason": "Provider gateways must remain thin and aligned."
-      },
-      "evidenceLane": "repo-static"
-    },
-    {
-      "id": "workspace-boundary",
-      "routes": [
-        {
-          "kind": "regex",
-          "value": "^_workspace/(?:diagnostics/(?:ci/|validation/)?|repo-support/(?:analysis/|previews/)?)?README\\.md$"
-        }
-      ],
-      "validators": [
-        "document-contract-registry",
-        "document-lifecycle",
-        "links-and-owners",
-        "markdown-profiles",
-        "workspace-boundary"
-      ],
-      "protectedLevel": "review",
-      "fallback": {
-        "status": "FAIL",
-        "reason": "Ignored scratch children are not tracked inputs."
       },
       "evidenceLane": "repo-static"
     },

@@ -75,7 +75,6 @@ DOCUMENT_TEXT_MAX_BYTES = 16 * 1024 * 1024
 _LS_FILES_MODES = {b"100644", b"100755", b"120000", b"160000"}
 ROOT_FILES = ("AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "README.md")
 TARGET_ROOTS = (
-    "_workspace",
     ".agents",
     ".claude",
     ".codex",
@@ -1104,7 +1103,6 @@ FormId = Literal[
     "service-readme",
     "agents",
     "skill",
-    "workspace-readme",
     "reference-pack-readme",
     "knowledge-map",
     "vocabulary",
@@ -1139,7 +1137,6 @@ DocumentRole = Literal[
     "service-readme",
     "agents",
     "skill",
-    "workspace-readme",
     "reference-pack-readme",
     "research",
     "audit",
