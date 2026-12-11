@@ -1061,7 +1061,8 @@ class Capture:
             "invalid": 0,
         }
         try:
-            if folder.is_symlink() or not folder.is_dir():
+            # No component below the store may be a link: drain deletes here.
+            if folder.parent.is_symlink() or folder.is_symlink() or not folder.is_dir():
                 return summary
             names = sorted(n for n in os.listdir(folder) if n.endswith(".json"))
         except OSError:

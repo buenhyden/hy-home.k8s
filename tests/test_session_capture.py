@@ -172,6 +172,14 @@ class SessionCaptureTest(unittest.TestCase):
             CAPTURE.Capture.open(self.root)
         self.assertFalse(os.path.lexists(self.capture.path))
 
+    def test_an_empty_capture_file_is_not_initialized_while_fenced(self) -> None:
+        self.capture.path.unlink()
+        self.capture.path.write_bytes(b"")
+        MEMORY.move_state(self.capture.path.parent, "maintenance")
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "WRITE_FENCED"):
+            CAPTURE.Capture.open(self.root)
+        self.assertEqual(self.capture.path.read_bytes(), b"")
+
     def test_a_hook_on_a_fenced_store_names_the_code(self) -> None:
         MEMORY.move_state(self.capture.path.parent, "maintenance")
         payload = {
@@ -1098,6 +1106,16 @@ class SpoolTest(unittest.TestCase):
         self.assertEqual((self.spool / "dropped").stat().st_size, 2)
         summary = CAPTURE.Capture.open(self.root).spool()
         self.assertEqual(summary["dropped"], 2)
+
+    def test_a_linked_spool_parent_is_never_drained(self) -> None:
+        elsewhere = self.root.parent / "elsewhere"
+        (elsewhere / "capture").mkdir(parents=True)
+        victim = elsewhere / "capture" / "20200101T0000-claude-Stop-1.json"
+        victim.write_text("{}", encoding="utf-8")
+        (self.root / ".workspace-memory" / "spool").symlink_to(elsewhere)
+        capture = CAPTURE.Capture.open(self.root)
+        self.assertEqual(capture.spool(drain=True)["examined"], 0)
+        self.assertTrue(victim.exists())
 
     def test_no_memory_root_means_no_spool_and_no_failure(self) -> None:
         (self.root / ".workspace-memory" / "memory.sqlite3").unlink()

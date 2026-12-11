@@ -464,6 +464,8 @@ def _initialize_empty(
             if connection.execute("select count(*) from sqlite_master").fetchone()[0]:
                 connection.execute("rollback")
                 return
+            # Initializing is a write: admitted only while the store is active.
+            require_write(path.parent, workspace_id, generation)
             for statement in schema.split(";"):
                 if statement.strip():
                     connection.execute(statement)
@@ -476,6 +478,7 @@ def _initialize_empty(
                     ("generation", str(generation)),
                 ],
             )
+            require_write(path.parent, workspace_id, generation)
         except BaseException:
             connection.execute("rollback")
             raise

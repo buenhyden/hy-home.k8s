@@ -69,6 +69,8 @@ class NativeBoundaryTests(unittest.TestCase):
             ".agents/hooks.json",
             ".agents/providers/antigravity/provider.md",
             ".agents/config/interaction-policy.schema.json",
+            ".agents/config/shared-memory-contract.json",
+            ".agents/config/workspace-runtime-profile.json",
             ".agents/workflows/delegated-development.md",
             "AGENTS.md",
             ".claude/CLAUDE.md",
