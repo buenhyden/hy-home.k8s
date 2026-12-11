@@ -48,7 +48,10 @@ HOOK_EVENTS = frozenset(
         "SessionEnd",
     }
 )
-PROVIDERS = frozenset({"claude", "codex"})
+PROVIDERS = frozenset({"claude", "codex", "antigravity"})
+# Antigravity events kept as lifecycle rows; its Stop ends a turn, not a session.
+ANTIGRAVITY_EVENTS = frozenset({"SessionStart", "Stop"})
+ANTIGRAVITY_SURFACES = frozenset({"app", "ide", "ide_extension", "cli"})
 HOOK_INPUT_LIMIT = 1024 * 1024
 HOOK_BUSY_TIMEOUT_MS = 2000
 SCAN_BUSY_TIMEOUT_MS = 5000
@@ -173,6 +176,8 @@ def session_root(provider: str) -> Path:
 
     if provider == "codex":
         return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "sessions"
+    if provider == "antigravity":
+        return Path(os.environ.get("ANTIGRAVITY_HOME") or Path.home() / ".gemini")
     home = os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"
     return Path(home) / "projects"
 
@@ -209,6 +214,10 @@ def describe(provider: str, line: bytes) -> dict[str, Any]:
         return shape
     shape["kind"] = _match(KIND, data.get("type")) or "other"
     shape["occurred_at"] = _match(ISO_TIME, data.get("timestamp"))
+    if provider == "antigravity":
+        # No Antigravity JSONL row schema has been observed: tools, errors and
+        # ordinals stay unobserved rather than guessed from another provider.
+        return shape
     if provider == "codex":
         payload = data.get("payload") if isinstance(data.get("payload"), dict) else {}
         if "type" in payload:
@@ -320,7 +329,8 @@ def select(provider: str, line: bytes) -> list[tuple[str, str, str | None, bool]
         data = json.loads(line)
     except ValueError:
         return []
-    if not isinstance(data, dict):
+    if not isinstance(data, dict) or provider == "antigravity":
+        # Antigravity content waits for an observed row schema.
         return []
     parts: list[tuple[str, str, str | None, bool]] = []
     if provider == "codex":
@@ -382,6 +392,56 @@ def select(provider: str, line: bytes) -> list[tuple[str, str, str | None, bool]
                 if isinstance(part.get("text"), str) and part["text"].strip():
                     parts.append(("response", part["text"], None, False))
     return parts
+
+
+def antigravity_envelope(
+    payload: dict[str, Any], root: Path, *, surface: str | None = None
+) -> dict[str, Any] | None:
+    """The common envelope of one Antigravity hook payload, or None.
+
+    The workspace is the one listed path whose canonical root is this
+    workspace, never the first entry by default. Fields the payload does not
+    carry, such as a parent or an exit status, stay unobserved.
+    """
+
+    paths = payload.get("workspacePaths")
+    cwd = payload.get("cwd")
+    if not isinstance(paths, list) or not isinstance(cwd, str):
+        return None
+
+    def canonical(value: Any) -> Path | None:
+        if not isinstance(value, str) or not os.path.isabs(value):
+            return None
+        try:
+            return memory.representative_root(Path(value))
+        except memory.MemoryError_:
+            return None
+
+    matches = [path for path in paths if canonical(path) == root]
+    if len(matches) != 1 or canonical(cwd) != root:
+        return None
+    tool = payload.get("toolCall") if isinstance(payload.get("toolCall"), dict) else {}
+    user_input = payload.get("lastUserInput")
+    return {
+        "provider": "antigravity",
+        "provider_surface": surface if surface in ANTIGRAVITY_SURFACES else None,
+        "session_id": _match(TOKEN, payload.get("conversationId")),
+        "event": _match(KIND, payload.get("hookEventName")),
+        "workspace": str(root),
+        "cwd": cwd,
+        "transcript_path": transcript_path(
+            "antigravity", payload.get("transcriptPath")
+        ),
+        "model": _match(TOKEN, payload.get("modelName")),
+        "tool_call_id": _match(TOKEN, tool.get("id")),
+        # The prompt itself is never kept; only its digest.
+        "user_input_sha256": hashlib.sha256(user_input.encode("utf-8")).hexdigest()
+        if isinstance(user_input, str)
+        else None,
+        "parent_id": None,
+        "exit_status": None,
+        "unobserved": ["parent_id", "exit_status"],
+    }
 
 
 def _event_time(occurred_at: str | None, now: str) -> dt.datetime:
@@ -502,6 +562,16 @@ class Capture:
 
         if provider not in PROVIDERS or not isinstance(payload, dict):
             return {"outcome": "ignored"}
+        if provider == "antigravity":
+            envelope = antigravity_envelope(payload, self.root)
+            if envelope is None or envelope["event"] not in ANTIGRAVITY_EVENTS:
+                return {"outcome": "ignored"}
+            payload = {
+                "hook_event_name": envelope["event"],
+                "session_id": envelope["session_id"],
+                "cwd": envelope["cwd"],
+                "transcript_path": envelope["transcript_path"],
+            }
         event = payload.get("hook_event_name")
         session_id = _match(TOKEN, payload.get("session_id"))
         cwd = payload.get("cwd")

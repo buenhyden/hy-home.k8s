@@ -14,6 +14,7 @@ import contextlib
 import datetime as dt
 import fcntl
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -204,6 +205,126 @@ def recover_store(
         schema_version=schema_version,
         workspace_id=workspace_id,
     )
+
+
+# D16 store state. The five lowercase values are the only serialized states;
+# the transition owner writes them, and a state alone grants nothing.
+STATES = ("uninitialized", "maintenance", "fenced", "verify_only", "active")
+TRANSITIONS = frozenset(
+    {
+        ("uninitialized", "maintenance"),
+        ("maintenance", "fenced"),
+        ("fenced", "verify_only"),
+        ("verify_only", "active"),
+        ("active", "maintenance"),
+        ("verify_only", "fenced"),
+        ("fenced", "maintenance"),
+    }
+)
+# Work each state admits; owner work also needs the transition owner.
+ADMITTED = {
+    "uninitialized": frozenset({"initialize"}),
+    "maintenance": frozenset({"drain", "control"}),
+    "fenced": frozenset({"control", "purpose-check"}),
+    "verify_only": frozenset({"verify"}),
+    "active": frozenset({"write"}),
+}
+OWNER_WORK = frozenset({"initialize", "drain", "control"})
+
+
+def _generation(value: Any) -> int | None:
+    """A generation is a non-negative int; a bool, float or text is none."""
+
+    return value if type(value) is int and value >= 0 else None
+
+
+VERIFY_LIFETIME = dt.timedelta(hours=24)
+
+
+def admit(
+    identity: dict[str, Any],
+    *,
+    workspace_id: str,
+    generation: Any,
+    work: str = "write",
+    owner: bool = False,
+    token: dict[str, str] | None = None,
+    operation: str | None = None,
+    now: dt.datetime | None = None,
+) -> dict[str, str]:
+    """Admit one unit of work against the store identity, or refuse it.
+
+    A writer calls this again just before its commit. It returns the
+    verification binding (run ID and token fingerprint) for `verify` work and
+    an empty binding otherwise; it never returns the token itself.
+    """
+
+    state = identity.get("state")
+    known = {w for v in ADMITTED.values() for w in v}
+    if (
+        not isinstance(state, str)
+        or state not in STATES
+        or not isinstance(work, str)
+        or work not in known
+    ):
+        raise MemoryError_(f"STATE_DISALLOWED: {work!r} in state {state!r}")
+    store = identity.get("workspace_id")
+    if not isinstance(store, str) or not store or store != workspace_id:
+        raise MemoryError_("STATE_DISALLOWED: store workspace differs")
+    current = _generation(identity.get("generation"))
+    if current is None or _generation(generation) != current:
+        raise MemoryError_("STALE_GENERATION: admission generation is not current")
+    if work not in ADMITTED[state]:
+        if work == "write" and state != "uninitialized":
+            raise MemoryError_(f"WRITE_FENCED: writers wait while the store is {state}")
+        raise MemoryError_(f"STATE_DISALLOWED: {work} in state {state}")
+    if work in OWNER_WORK and owner is not True:
+        raise MemoryError_(f"STATE_DISALLOWED: {work} needs the transition owner")
+    if work != "verify":
+        return {}
+    grant = identity.get("verification")
+    secret = token.get("secret") if isinstance(token, dict) else None
+    if not isinstance(grant, dict) or not isinstance(secret, str) or not secret:
+        raise MemoryError_("VERIFY_TOKEN_INVALID: no verification grant")
+    fingerprint = hashlib.sha256(secret.encode("utf-8")).hexdigest()
+    expected = grant.get("fingerprint")
+    operations = grant.get("operations")
+    run_id = grant.get("run_id")
+    moment = now or dt.datetime.now(dt.timezone.utc)
+    try:
+        expires = dt.datetime.fromisoformat(str(grant.get("expires_at")))
+        # An unlimited token is refused: at most one day from now.
+        fresh = moment < expires <= moment + VERIFY_LIFETIME
+    except (TypeError, ValueError):
+        fresh = False
+    if (
+        not isinstance(expected, str)
+        or not hmac.compare_digest(fingerprint.encode(), expected.encode("utf-8"))
+        or _generation(grant.get("generation")) != current
+        or not isinstance(operations, list)
+        or not all(isinstance(item, str) for item in operations)
+        or not isinstance(operation, str)
+        or operation not in operations
+        or not isinstance(run_id, str)
+        or not run_id
+        or not fresh
+    ):
+        raise MemoryError_("VERIFY_TOKEN_INVALID: token does not grant this operation")
+    return {"verification_run_id": run_id, "fingerprint": fingerprint}
+
+
+def transition(identity: dict[str, Any], state: str, *, owner: bool) -> dict[str, Any]:
+    """The identity in its next state; only the owner moves along a D16 edge.
+
+    Any verification grant is dropped; the owner installs a fresh one.
+    """
+
+    edge = (identity.get("state"), state)
+    if owner is not True or not isinstance(state, str) or edge not in TRANSITIONS:
+        raise MemoryError_(f"STATE_DISALLOWED: {edge[0]!r} to {state!r}")
+    moved = dict(identity, state=state)
+    moved.pop("verification", None)
+    return moved
 
 
 def _initialize_empty(

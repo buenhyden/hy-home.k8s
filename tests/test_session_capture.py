@@ -50,11 +50,13 @@ class SessionCaptureTest(unittest.TestCase):
         MEMORY.Store.init(self.root)
         self.claude_home = self.base / "claude-home"
         self.codex_home = self.base / "codex-home"
+        self.antigravity_home = self.base / "antigravity-home"
         environment = mock.patch.dict(
             os.environ,
             {
                 "CLAUDE_CONFIG_DIR": str(self.claude_home),
                 "CODEX_HOME": str(self.codex_home),
+                "ANTIGRAVITY_HOME": str(self.antigravity_home),
             },
         )
         environment.start()
@@ -153,6 +155,98 @@ class SessionCaptureTest(unittest.TestCase):
         )
         self.assertIn("recover --file sessions.sqlite3", err.getvalue())
         self.assertEqual((self.capture.path.read_bytes(), journal.read_bytes()), before)
+
+    def antigravity(self, event: str = "SessionStart", **fields) -> dict:
+        other = self.base / "other"
+        other.mkdir(exist_ok=True)
+        git(other, "init", "-q")
+        transcript = self.antigravity_home / "antigravity-cli" / "c-1.jsonl"
+        transcript.parent.mkdir(parents=True, exist_ok=True)
+        transcript.touch()
+        return {
+            "conversationId": "c-1",
+            "hookEventName": event,
+            # Another workspace first: selection must not take the first entry.
+            "workspacePaths": [str(other), str(self.root)],
+            "cwd": str(self.root),
+            "transcriptPath": str(transcript),
+            "modelName": "model-x",
+            "lastUserInput": PRIVATE_TEXT,
+        } | fields
+
+    def test_antigravity_envelope_maps_fields_and_keeps_no_prompt_text(self) -> None:
+        payload = self.antigravity("PreToolUse", toolCall={"id": "t-9", "args": {}})
+        envelope = CAPTURE.antigravity_envelope(payload, self.root, surface="cli")
+        self.assertEqual(envelope["session_id"], "c-1")
+        self.assertEqual(envelope["workspace"], str(self.root))
+        self.assertEqual(envelope["provider_surface"], "cli")
+        self.assertEqual(envelope["tool_call_id"], "t-9")
+        self.assertTrue(envelope["transcript_path"].endswith("c-1.jsonl"))
+        self.assertIsNone(envelope["exit_status"])
+        self.assertIn("exit_status", envelope["unobserved"])
+        self.assertNotIn(PRIVATE_TEXT, json.dumps(envelope))
+        for fields in (
+            {"workspacePaths": [str(self.base / "other")]},
+            {"workspacePaths": [str(self.root), str(self.root / ".")]},
+            {"cwd": str(self.base / "other")},
+        ):
+            with self.subTest(fields=fields):
+                self.assertIsNone(
+                    CAPTURE.antigravity_envelope(self.antigravity(**fields), self.root)
+                )
+        outside = self.antigravity(transcriptPath=str(self.claude_file("x.jsonl")))
+        self.assertIsNone(
+            CAPTURE.antigravity_envelope(outside, self.root)["transcript_path"]
+        )
+        link = self.antigravity_home / "antigravity-cli" / "link.jsonl"
+        link.symlink_to(self.antigravity_home / "antigravity-cli" / "c-1.jsonl")
+        linked = self.antigravity(transcriptPath=str(link))
+        self.assertIsNone(
+            CAPTURE.antigravity_envelope(linked, self.root)["transcript_path"]
+        )
+        # A subdirectory of the workspace resolves to its canonical root.
+        (self.root / "sub").mkdir()
+        nested = self.antigravity(workspacePaths=[str(self.root / "sub")])
+        self.assertEqual(
+            CAPTURE.antigravity_envelope(nested, self.root)["workspace"], str(self.root)
+        )
+
+    def test_antigravity_hook_records_lifecycle_rows_only(self) -> None:
+        text = json.dumps(self.antigravity())
+        self.assertEqual(
+            CAPTURE.run_hook("antigravity", text, root=self.root)["outcome"], "recorded"
+        )
+        ignored = json.dumps(self.antigravity("PreToolUse"))
+        self.assertEqual(
+            CAPTURE.run_hook("antigravity", ignored, root=self.root)["outcome"],
+            "ignored",
+        )
+        stop = json.dumps(self.antigravity("Stop"))
+        self.assertEqual(
+            CAPTURE.run_hook("antigravity", stop, root=self.root)["outcome"], "recorded"
+        )
+        events = self.capture.status("antigravity", "c-1")["events"]
+        self.assertEqual(sorted(e["event"] for e in events), ["SessionStart", "Stop"])
+        # Stop ends a turn, not the session: the session is never marked ended.
+        (session,) = [
+            s for s in self.capture.sessions() if s["provider"] == "antigravity"
+        ]
+        self.assertFalse(session["ended"])
+        self.assertNotIn(PRIVATE_TEXT.encode(), self.stored_bytes())
+
+    def test_antigravity_rows_keep_structure_and_no_content(self) -> None:
+        line = json.dumps(
+            {
+                "type": "message",
+                "timestamp": "2026-12-11T00:00:00Z",
+                "text": PRIVATE_TEXT,
+            }
+        ).encode()
+        shape = CAPTURE.describe("antigravity", line)
+        self.assertEqual(shape["kind"], "message")
+        self.assertIsNone(shape["tool"])
+        self.assertIsNone(shape["error"])
+        self.assertEqual(CAPTURE.select("antigravity", line), [])
 
     def test_transcript_outside_the_provider_session_directory_is_never_read(
         self,
