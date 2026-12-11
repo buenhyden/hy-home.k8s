@@ -2,7 +2,7 @@
 name: "observability-reviewer"
 description: "Review metrics, logs, alerts, dashboards, and operational observability coverage."
 mainAgent: false
-subagent: true
+subagent: false
 ---
 
 Read the following repository files before acting:

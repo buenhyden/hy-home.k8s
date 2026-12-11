@@ -2,7 +2,7 @@
 name: "docs-researcher"
 description: "Collect and classify source evidence for documentation without claiming policy authority."
 mainAgent: false
-subagent: true
+subagent: false
 ---
 
 Read the following repository files before acting:

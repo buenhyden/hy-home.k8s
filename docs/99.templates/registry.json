@@ -2086,8 +2086,7 @@
           "subagent"
         ],
         "constants": {
-          "mainAgent": false,
-          "subagent": true
+          "mainAgent": false
         }
       },
       "lifecycle": null,
@@ -21618,7 +21617,7 @@
       "migration": "None recorded; the key keeps its meaning and no package changes it.",
       "positive_test": {
         "module": "tests/test_agent_governance.py",
-        "test": "test_antigravity_projection_flags_are_constants"
+        "test": "test_antigravity_projection_flags_follow_the_permission_class"
       },
       "negative_test": {
         "module": "tests/test_agent_governance.py",
@@ -21627,12 +21626,12 @@
     },
     {
       "key": "subagent",
-      "purpose": "Marks an Antigravity agent projection as invocable as a subagent.",
+      "purpose": "Marks an Antigravity agent projection as invocable as a subagent; false for a role whose class cannot mutate until its scope binds explicit tools.",
       "data_type": "boolean",
       "condition": "",
       "authoring_owner": "derived",
-      "derived_from": ".agents/providers/antigravity/bindings.json agent_fields.",
-      "duplicate_source": ".agents/providers/antigravity/bindings.json agent_fields.",
+      "derived_from": ".agents/roles/registry.json permission_classes allows_mutation and .agents/providers/antigravity/bindings.json permission_scopes.",
+      "duplicate_source": ".agents/roles/registry.json permission_classes.",
       "consumer_paths": [
         "scripts/validate-agent-governance.py",
         "scripts/validate-markdown-profiles.py"
@@ -21641,7 +21640,7 @@
       "migration": "None recorded; the key keeps its meaning and no package changes it.",
       "positive_test": {
         "module": "tests/test_agent_governance.py",
-        "test": "test_antigravity_projection_flags_are_constants"
+        "test": "test_antigravity_projection_flags_follow_the_permission_class"
       },
       "negative_test": {
         "module": "tests/test_agent_governance.py",

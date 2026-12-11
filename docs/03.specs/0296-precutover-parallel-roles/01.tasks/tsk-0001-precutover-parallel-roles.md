@@ -97,7 +97,12 @@ grants no formal approval or criterion acceptance.
   read class of `run_command` is advisory.
 - Antigravity does not enforce a permission ceiling from these files: their
   tool, command-policy and skill values are undocumented and left out, and
-  a child takes its parent's tools.
+  a child takes its parent's tools. After an automated security review
+  (EVD-008) the projections fail closed: `subagent` follows the permission
+  class, so the eight roles whose class cannot mutate are `false` until
+  their scope binds explicit tools, and the validator refuses `true` for
+  them. Stage 99 now accepts a bare boolean for a key whose key-table type
+  is boolean, so `subagent` is no longer a profile constant.
 
 ##### Blockers and Decisions
 
@@ -109,7 +114,7 @@ this workspace.
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
 | WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-002, EVD-004 |
-| WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-006, EVD-007 |
+| WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-006, EVD-007, EVD-008 |
 | WORK-003 | [AC-0003](../spec.md#criteria) | PASS | EVD-003 |
 | WORK-004 | [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-005 |
 
@@ -126,6 +131,7 @@ this workspace.
 | EVD-005 | [AC-0004](../spec.md#criteria) | WORK-004 | observation | An operator-started Antigravity session in this workspace | Antigravity native subagents and the capture hooks | two independent children of one parent, then the same read-only query | none | NOT_RUN | Needs an Antigravity session that only the operator can start | true | none |
 | EVD-006 | [AC-0002](../spec.md#criteria) | WORK-002 | automated | Working tree of this change | pinned `hyhome-validation` venv | `python -m unittest tests.test_frontmatter_key_contract`; `run-contract-tests.py --suite agent-governance`; `validate-agent-governance.py`, `validate-document-contract-registry.py --mode strict`, strict markdown profiles on the projections | 0 | PASS | 52 key-contract tests, agent-governance 114, 17 roles, 539 registry paths, 0 profile violations | true | none |
 | EVD-007 | [AC-0002](../spec.md#criteria) | WORK-002 | review | The diff, the projections and the binding | separate code-reviewer agent | one review round, the fixes in round 2 and the EVD-002 commands | 0 | PASS | No blocking finding; three runner timing gaps, a loose boolean check and an unstated advisory classification fixed. The reviewer had a shell, so this is an ordinary review, not a verified read-only boundary | true | none |
+| EVD-008 | [AC-0002](../spec.md#criteria) | WORK-002 | review | The pushed commit of PR 515 | automated security review (security-guidance plugin) and the EVD-006 commands | commit security review; `validate-agent-governance.py`, agent-governance and key-contract tests, `validate-document-contract-registry.py --mode strict`, strict markdown profiles | 0 | PASS | One finding: read-only and orchestration projections were invocable with the parent's tools. Fixed: `subagent` follows the class, the validator refuses `true` for a non-mutating role without bound tools; 124 tests, 17 roles, 559 registry paths and 0 profile violations pass | true | none |
 
 ##### Resolution Links
 
@@ -138,7 +144,7 @@ No row resolves another.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-004 | Awaiting the operator's decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-006, EVD-007 | Awaiting the operator's decision | none | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | pending | EVD-006, EVD-007, EVD-008 | Awaiting the operator's decision | none | platform | none |
 | [AC-0003](../spec.md#criteria) | accept | pending | EVD-003 | Awaiting the operator's decision | none | platform | none |
 | [AC-0004](../spec.md#criteria) | accept | pending | EVD-005 | Awaiting an Antigravity session and the operator's decision | none | platform | none |
 

@@ -79,8 +79,11 @@ folder `AGENTS.md` below the root by itself.
   `UNKNOWN` and only row structure is kept.
 - `.agents/agents/<role>.md` holds one projection for each registry role;
   the operator approved all of them, `governance-steward` included. Each
-  sets only `name`, `description` and the `mainAgent: false` and
-  `subagent: true` values that [Antigravity bindings](bindings.json) own,
+  sets only `name`, `description`, the `mainAgent: false` value that
+  [Antigravity bindings](bindings.json) own and a `subagent` value derived
+  from the role's permission class: `true` only when the class allows
+  mutation or its binding scope names explicit tools, so the eight
+  read-only and orchestration roles are `false` and cannot be invoked,
   and its body lists the common role, the registry, the work lifecycle and
   the role's skill procedures as reads. `model`, `tools`,
   `commandExecutionPolicy`, `skills`, `mcpServers` and `plugins` are left
@@ -92,8 +95,10 @@ folder `AGENTS.md` below the root by itself.
   `run_command` as a read tool for a binding's class ceiling; that is
   advisory, as for Claude's `Bash`, because a shell can write. Until those values are
   observed, Antigravity does not enforce the permission ceiling from these
-  files: a child takes its parent's tools and permissions, and a read-only
-  class holds only through the role text. Loading of the projections and
+  files: a child takes its parent's tools and permissions. A read-only or
+  orchestration role is therefore not invocable until its read tool names
+  are observed and bound, and a mutating role holds its scope only through
+  the role text. Loading of the projections and
   their use through `invoke_subagent` are `NOT_RUN` until an
   operator-started Antigravity session observes them.
 - Native rules under `.agents/rules/` are not added yet; they follow with

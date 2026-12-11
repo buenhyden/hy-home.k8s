@@ -2,7 +2,7 @@
 name: "code-reviewer"
 description: "Review repository changes for correctness, maintainability, regression risk, and policy alignment."
 mainAgent: false
-subagent: true
+subagent: false
 ---
 
 Read the following repository files before acting:

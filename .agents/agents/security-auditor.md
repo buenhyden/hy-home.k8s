@@ -2,7 +2,7 @@
 name: "security-auditor"
 description: "Audit repository changes for secret exposure, privilege escalation, isolation failure, and policy violations."
 mainAgent: false
-subagent: true
+subagent: false
 ---
 
 Read the following repository files before acting:

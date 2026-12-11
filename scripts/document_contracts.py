@@ -1406,6 +1406,8 @@ class DocumentProfile:
     tables: tuple[TableContract, ...] = ()
     # SPEC-0194: set on the authored profiles of the policy role only.
     policy_rule_ids: PolicyRuleIds | None = None
+    # Allowed keys whose key-table data type is boolean; they may be bare.
+    boolean_keys: tuple[str, ...] = ()
 
     def body_contract_location(
         self, status: str, identity: str = "", marked: bool = False
@@ -2373,6 +2375,7 @@ def _profile_from_mapping(
     *,
     lifecycle_domain: LifecycleDomain | None,
     form: CommonForm | None = None,
+    boolean_keys: frozenset[str] = frozenset(),
 ) -> DocumentProfile:
     """Type one registry profile."""
 
@@ -2420,6 +2423,11 @@ def _profile_from_mapping(
         form=form,
         template_definition=raw.get("template_definition"),
         tables=_tables_from_definition(raw.get("template_definition")),
+        boolean_keys=tuple(
+            key
+            for key in frontmatter["required"] + frontmatter["optional"]
+            if key in boolean_keys
+        ),
     )
 
 
@@ -4831,11 +4839,18 @@ def _typed_registry_from_mapping(raw: Mapping[str, Any]) -> Registry:
     )
     forms_by_role = {form.form_id: form for form in forms}
 
+    boolean_keys = frozenset(
+        item["key"]
+        for item in raw.get("frontmatter_keys", ())
+        if item.get("data_type") == "boolean"
+    )
+
     def typed_profile(profile: Mapping[str, Any]) -> DocumentProfile:
         return _profile_from_mapping(
             profile,
             lifecycle_domain=domains_by_profile.get(profile["id"]),
             form=forms_by_role.get(profile.get("document_role")),
+            boolean_keys=boolean_keys,
         )
 
     profiles = tuple(typed_profile(profile) for profile in raw["profiles"])

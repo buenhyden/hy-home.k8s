@@ -2,7 +2,7 @@
 name: "gitops-reviewer"
 description: "Review GitOps manifests and reconciliation behavior without assuming mutation authority."
 mainAgent: false
-subagent: true
+subagent: false
 ---
 
 Read the following repository files before acting:

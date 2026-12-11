@@ -1420,7 +1420,7 @@ def validate_antigravity_projections(root: Path, registry: dict[str, Any]) -> No
         or data["schema_version"] != 1
         or data["provider"] != "antigravity"
         or not isinstance(data["agent_fields"], dict)
-        or set(data["agent_fields"]) != {"mainAgent", "subagent"}
+        or set(data["agent_fields"]) != {"mainAgent"}
         or not all(isinstance(value, bool) for value in data["agent_fields"].values())
         or not isinstance(data["permission_scopes"], dict)
         or set(data["permission_scopes"]) != set(permissions)
@@ -1465,15 +1465,21 @@ def validate_antigravity_projections(root: Path, registry: dict[str, Any]) -> No
                 f"{role['id']}: tools and command policy must equal the native "
                 f"scope for {role['permission_class']}",
             )
+        # Antigravity gives a child its parent's tools, so a class that cannot
+        # mutate is invocable only once its scope binds explicit tools.
         expected = {
             "name": role["id"],
             "description": role["responsibility"],
             **data["agent_fields"],
+            "subagent": bool(
+                permissions[role["permission_class"]]["allows_mutation"]
+                or "tools" in scope
+            ),
             **scope,
         }
         # `==` treats 0 and 1 as False and True, so the flags also need a bool type.
         if metadata != expected or any(
-            type(metadata.get(key)) is not bool for key in data["agent_fields"]
+            type(metadata.get(key)) is not bool for key in ("mainAgent", "subagent")
         ):
             fail("AGENT-NATIVE-METADATA", "native identity or keys differ")
         _validate_canonical_reads(root, body, _canonical_reads(role, skills))

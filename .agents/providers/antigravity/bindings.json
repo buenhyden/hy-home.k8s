@@ -2,8 +2,7 @@
   "schema_version": 1,
   "provider": "antigravity",
   "agent_fields": {
-    "mainAgent": false,
-    "subagent": true
+    "mainAgent": false
   },
   "permission_scopes": {
     "read-only-evidence": {},

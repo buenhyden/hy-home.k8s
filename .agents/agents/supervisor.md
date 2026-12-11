@@ -2,7 +2,7 @@
 name: "supervisor"
 description: "Route bounded work, preserve approval and ownership boundaries, and reconcile final evidence."
 mainAgent: false
-subagent: true
+subagent: false
 ---
 
 Read the following repository files before acting:

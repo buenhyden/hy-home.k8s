@@ -654,10 +654,12 @@ class NativeBoundaryTests(unittest.TestCase):
         (path.parent / "orphan.md").write_text(original)
         self.assert_rejected("AGENT-REGISTRY-PROJECTION")
 
-    def test_antigravity_projection_flags_are_constants(self):
+    def test_antigravity_projection_flags_follow_the_permission_class(self):
+        # code-reviewer cannot mutate and its scope binds no tools, so it is not
+        # invocable; Antigravity would otherwise hand it the parent's tools.
         text = (self.root / self.ANTIGRAVITY_PROJECTION).read_text()
         self.assertIn("mainAgent: false\n", text)
-        self.assertIn("subagent: true\n", text)
+        self.assertIn("subagent: false\n", text)
         self.validator.validate_registry(self.root)
 
     def test_antigravity_projection_cannot_widen_tools_or_set_a_model(self):
@@ -671,12 +673,12 @@ class NativeBoundaryTests(unittest.TestCase):
         ):
             with self.subTest(line=line):
                 path.write_text(
-                    original.replace("subagent: true\n", f"subagent: true\n{line}\n")
+                    original.replace("subagent: false\n", f"subagent: false\n{line}\n")
                 )
                 self.assert_rejected(code)
         for old, new in (
-            ("subagent: true", "subagent: false"),
-            ("subagent: true", "subagent: 1"),
+            ("subagent: false", "subagent: true"),
+            ("subagent: false", "subagent: 0"),
             ("mainAgent: false", "mainAgent: 0"),
         ):
             with self.subTest(flag=new):
@@ -697,24 +699,32 @@ class NativeBoundaryTests(unittest.TestCase):
                 binding.write_text(json.dumps(data))
                 path.write_text(
                     path.read_text().replace(
-                        "subagent: true\n",
+                        "subagent: false\n",
                         f"subagent: true\ntools: {json.dumps(tools)}\n",
                     )
                 )
                 self.assert_rejected("AGENT-NATIVE-PERMISSION")
                 path.write_text(
-                    path.read_text().replace(f"tools: {json.dumps(tools)}\n", "")
+                    path.read_text().replace(
+                        f"subagent: true\ntools: {json.dumps(tools)}\n",
+                        "subagent: false\n",
+                    )
                 )
         data["permission_scopes"]["read-only-evidence"] = {"model": "synthetic"}
         binding.write_text(json.dumps(data))
         self.assert_rejected("AGENT-NATIVE-BINDING")
-        # A binding and projection that stay inside the class agree and pass.
+        # A read-only scope that binds explicit tools inside the class makes the
+        # role invocable; without the flag change it is refused.
         data["permission_scopes"]["read-only-evidence"] = {"tools": ["run_command"]}
         binding.write_text(json.dumps(data))
         path.write_text(
             path.read_text().replace(
-                "subagent: true\n", 'subagent: true\ntools: ["run_command"]\n'
+                "subagent: false\n", 'subagent: false\ntools: ["run_command"]\n'
             )
+        )
+        self.assert_rejected("AGENT-NATIVE-METADATA")
+        path.write_text(
+            path.read_text().replace("subagent: false\n", "subagent: true\n")
         )
         self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
 
