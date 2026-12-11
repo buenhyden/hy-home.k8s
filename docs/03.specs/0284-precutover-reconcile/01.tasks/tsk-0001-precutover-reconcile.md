@@ -1,8 +1,8 @@
 ---
 title: "Precutover Reconcile Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-11"
 artifact_id: "SPEC-0284-TSK-0001"
@@ -121,6 +121,22 @@ A07-SKILLS, A08-QUALITY-GIT, A09-RUNNERS-BOTS, A10-FORECAST-OBSERVABILITY,
 A11-PRODUCT, A12-PREPARE-CUTOVER, A13-ACCEPT, then P17-FINAL-CUTOVER after
 its own approval.
 
+Package 6.1.0 differences, read on 2026-12-11 at `main@5dda6d5d` after pull
+requests 490 to 492:
+
+- The third provider is Antigravity, not Gemini. The Gemini hold the
+  operator placed during A03 is superseded; A02 aligns the Gemini wording and
+  A03 adds the Antigravity surface, which no earlier Claude or Codex
+  observation covers.
+- The shared memory contract becomes 2.0.0 (provider and surface, legacy
+  preservation), owned by A04 and A04A.
+- The reviewed but uncommitted A03 candidate in `.worktrees/a03-native`
+  (same-request handoff, per-task question ledger, lock adapter) is reused by
+  A03.
+- `.workspace` is still absent; 39 tracked files outside Stage 03 and the
+  archive and 21 Stage 03 files still name `_workspace`, for A04A.
+- The ownership contract patch 1.0.1 is owned by A02A; the core stays 1.1.1.
+
 ##### Blockers and Decisions
 
 No blocker is open. These decisions were taken:
@@ -146,6 +162,7 @@ No blocker is open. These decisions were taken:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | observation | {"actor":"user","approval_ref":"Current human request of 2026-12-11 in this conversation to run the sixteen K8s prompts of package workspace-governance-precutover 6.0.0 in order, each delivered by commit/push/PR/merge","scope":["SPEC-0284","SPEC-0284-PLAN-0001","SPEC-0284-TSK-0001"],"reviewed_spec_sha256":"8c56772a68f359e474d351e738074257c795ba801ad824d0c6f5c29b79cde229","reviewed_plan_sha256":"dc7d73b470250ab5938ae478febff7c03773016a60ea945184188948e11d4561","request_revision":"c09354cd83e5114e34ad21e9b5d765ce06c0d789fd35924d70aa4c1395ef0868","validity":"confirmed","revocation":"none"} | Current trusted human request; request revision is the validator-defined digest of this Task's scope and work items; exact draft parent hashes | Scoped execution approval | none | PASS | Records the current execution scope only; no formal Spec or Plan approval or criterion acceptance follows | true | none |
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | observation | `main@615c8ab6`; `origin`; the package audit, decisions and execution contract | Git, `gh`; read-only | `git worktree list`; `git stash list`; `git ls-remote --heads --tags origin`; `gh pr list --state open`; `git grep -l _workspace`; listings of `_workspace`, `.workspace`, `.worktrees` and `.workspace-memory`; provider `--version` | 0 | PASS | As tabled under Work Performed; no ref, path, store or cluster was changed | true | none |
+| EVD-003 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | observation | `main@5dda6d5d`; package 6.1.0 K8s audit and stage delta | Git; read-only | `git log`; `git grep -l _workspace`; listing of `.workspace` | 0 | PASS | The 6.1.0 differences under Work Performed; nothing re-run, no ref or store changed | true | none |
 
 ##### Resolution Links
 
@@ -157,8 +174,8 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User answer of 2026-12-11 in this session accepting the SPEC-0284 criteria on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User answer of 2026-12-11 in this session accepting the SPEC-0284 criteria on their recorded evidence | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -175,7 +192,8 @@ None; no durable contract was introduced.
 
 ##### Next Owner
 
-The operator decides the criteria; the next input is A02-DOCUMENTS.
+The user accepted the criteria on 2026-12-11 and the Task is completed; the
+next input is A02-DOCUMENTS of package 6.1.0.
 
 ## 적용과 확인
 
