@@ -350,7 +350,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
                 self.store.backup()
         with sqlite3.connect(result["path"]) as copy:
             self.assertEqual(
-                copy.execute("select count(*) from revision").fetchone()[0], 2
+                copy.execute("select count(*) from memory_revisions").fetchone()[0], 2
             )
         self.assertLessEqual(
             len(os.listdir(self.store.path.parent)), MEMORY.RUNTIME_FILE_LIMIT
@@ -470,7 +470,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
         self.addCleanup(holder.close)
         holder.execute("pragma journal_mode=wal")
         holder.execute("begin")
-        holder.execute("select count(*) from memory").fetchone()
+        holder.execute("select count(*) from memory_records").fetchone()
         with mock.patch.object(MEMORY, "BUSY_TIMEOUT_MS", 0):
             with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_UNAVAILABLE"):
                 self.store.get("mem-any")
@@ -507,13 +507,15 @@ class WorkspaceMemoryTest(unittest.TestCase):
         self.store.backup()
         self.write()
         with self.store._connect() as connection:
-            live = connection.execute("select count(*) from memory").fetchone()[0]
+            live = connection.execute("select count(*) from memory_records").fetchone()[
+                0
+            ]
         result = MEMORY.restore(self.root, approval_ref="user 2026-12-02")
         snapshot = Path(result["pre_restore"])
         self.assertEqual(snapshot.name, MEMORY.PRE_RESTORE_NAME)
         with sqlite3.connect(f"file:{snapshot}?mode=ro", uri=True) as copy:
             self.assertEqual(
-                copy.execute("select count(*) from memory").fetchone()[0], live
+                copy.execute("select count(*) from memory_records").fetchone()[0], live
             )
         # A foreign file at the snapshot path is never replaced.
         snapshot.unlink()
@@ -686,7 +688,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
         result = self.store.backup()
         with sqlite3.connect(result["path"]) as copy:
             self.assertEqual(
-                copy.execute("select count(*) from conflict").fetchone()[0], 1
+                copy.execute("select count(*) from memory_conflicts").fetchone()[0], 1
             )
             self.assertEqual(
                 copy.execute(
@@ -711,7 +713,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
         with sqlite3.connect(self.store.path.parent / MEMORY.BACKUP_NAME) as copy:
             self.assertEqual(copy.execute("pragma integrity_check").fetchone()[0], "ok")
             self.assertEqual(
-                copy.execute("select count(*) from revision").fetchone()[0], 1
+                copy.execute("select count(*) from memory_revisions").fetchone()[0], 1
             )
 
     def test_rollback_journal_is_used(self) -> None:
@@ -854,6 +856,251 @@ class WorkspaceMemoryTest(unittest.TestCase):
         )
         self.assertEqual(missing.returncode, 2)
         self.assertIn("MEMORY_NOT_FOUND", missing.stderr)
+
+
+class SharedCoreTest(unittest.TestCase):
+    """Storage revision 3: the tables are the shared core with K8s extensions."""
+
+    setUp = WorkspaceMemoryTest.setUp
+    write = WorkspaceMemoryTest.write
+
+    CORE = {
+        "memory_records": [
+            "id",
+            "tier",
+            "kind",
+            "domain_id",
+            "current_revision",
+            "lifecycle",
+            "source_refs",
+            "valid_from",
+            "expires_at",
+            "extensions",
+        ],
+        "memory_revisions": [
+            "memory_id",
+            "revision",
+            "envelope",
+            "payload_bytes",
+            "idempotency_key",
+            "created_at",
+            "extensions",
+        ],
+        "memory_conflicts": [
+            "id",
+            "memory_id",
+            "expected_revision",
+            "actual_revision",
+            "candidate_envelope",
+            "created_at",
+            "extensions",
+        ],
+        "memory_sources": [
+            "memory_id",
+            "revision",
+            "owner_path",
+            "content_digest",
+            "source_kind",
+        ],
+    }
+
+    def rows(self, sql: str, *args) -> list[dict]:
+        with contextlib.closing(sqlite3.connect(self.store.path)) as connection:
+            connection.row_factory = sqlite3.Row
+            return [dict(row) for row in connection.execute(sql, args)]
+
+    def test_the_tables_are_exactly_the_shared_core(self) -> None:
+        self.assertEqual(MEMORY.SCHEMA_VERSION, 3)
+        names = {
+            row["name"]
+            for row in self.rows("select name from sqlite_master where type = 'table'")
+        }
+        self.assertEqual(names, set(MEMORY.MEMORY_TABLES))
+        for table, columns in self.CORE.items():
+            self.assertEqual(
+                [r["name"] for r in self.rows(f"pragma table_info({table})")], columns
+            )
+        self.assertEqual(
+            [
+                r["name"]
+                for r in self.rows("select name from sqlite_master where type = 'view'")
+            ],
+            ["memory_usage"],
+        )
+
+    def test_a_revision_envelope_is_the_canonical_body_owner_and_sources(self) -> None:
+        (self.root / "policy.md").write_text("v1\n", encoding="utf-8")
+        first = self.write(source_refs=["policy.md"], owner="platform")
+        conflict = self.write(
+            memory_id=first["memory_id"],
+            expected_revision=0,
+            body=SHORT | {"narrative": "late"},
+        )
+        self.assertEqual(conflict["outcome"], "conflict")
+        digest = hashlib.sha256(b"v1\n").hexdigest()
+        refs = [{"path": "policy.md", "sha256": digest}]
+        (revision,) = self.rows("select * from memory_revisions")
+        envelope = MEMORY._canonical(
+            {"body": SHORT, "owner": "platform", "source_refs": refs}
+        )
+        self.assertEqual(revision["envelope"], envelope)
+        self.assertEqual(revision["payload_bytes"], len(envelope.encode("utf-8")))
+        self.assertEqual(list(json.loads(envelope)), ["body", "owner", "source_refs"])
+        (record,) = self.rows("select * from memory_records")
+        self.assertEqual(
+            (record["id"], record["lifecycle"], record["kind"], record["expires_at"]),
+            (first["memory_id"], "candidate", None, None),
+        )
+        self.assertEqual(json.loads(record["source_refs"]), refs)
+        self.assertEqual(record["valid_from"], revision["created_at"])
+        local = json.loads(record["extensions"])["k8s"]
+        self.assertEqual(
+            (local["owner"], local["sensitivity"], local["created_at"]),
+            ("platform", "internal", record["valid_from"]),
+        )
+        (stored,) = self.rows("select * from memory_conflicts")
+        self.assertEqual(stored["actual_revision"], 1)
+        self.assertEqual(
+            json.loads(stored["candidate_envelope"]),
+            {
+                "body": SHORT | {"narrative": "late"},
+                "owner": "platform",
+                "source_refs": [],
+            },
+        )
+        # A conflict's size is its envelope's; nothing else is stored for it.
+        self.assertEqual(stored["extensions"], "{}")
+        # The reads keep their meaning over the envelope.
+        history = self.store.history(first["memory_id"])
+        self.assertEqual(history["revisions"][0]["source_refs"], refs)
+        self.assertEqual(history["conflicts"][0]["body"]["narrative"], "late")
+
+    def test_a_body_kind_is_kept_only_when_the_body_carries_one(self) -> None:
+        self.write(body=SHORT | {"kind": "decision"})
+        self.write()
+        self.assertEqual(
+            sorted(
+                r["kind"] or "" for r in self.rows("select kind from memory_records")
+            ),
+            ["", "decision"],
+        )
+
+    def test_each_revision_keeps_its_own_source_rows_and_erase_removes_them(
+        self,
+    ) -> None:
+        marker = "unique-source-5b1e.md"
+        (self.root / marker).write_text("only here\n", encoding="utf-8")
+        first = self.write(source_refs=["policy.md"])
+        self.write(
+            memory_id=first["memory_id"],
+            expected_revision=1,
+            source_refs=["policy.md", marker],
+        )
+        kept = self.write(source_refs=["policy.md"])
+        digest = hashlib.sha256(b"only here\n").hexdigest()
+        rows = self.rows(
+            "select memory_id, revision, owner_path, source_kind from memory_sources"
+            " order by memory_id, revision, owner_path"
+        )
+        mine = [r for r in rows if r["memory_id"] == first["memory_id"]]
+        self.assertEqual(
+            [(r["revision"], r["owner_path"]) for r in mine],
+            [(1, "policy.md"), (2, "policy.md"), (2, marker)],
+        )
+        self.assertEqual({r["source_kind"] for r in rows}, {"repository_file"})
+        self.assertEqual(
+            self.rows(
+                "select content_digest from memory_sources where owner_path = ?", marker
+            ),
+            [{"content_digest": digest}],
+        )
+        self.store.erase(first["memory_id"], owner="platform", approval_ref="user")
+        self.assertEqual(
+            [r["memory_id"] for r in self.rows("select memory_id from memory_sources")],
+            [kept["memory_id"]],
+        )
+        data = self.store.path.read_bytes()
+        self.assertNotIn(marker.encode(), data)
+        self.assertNotIn(digest.encode(), data)
+
+    def test_the_usage_view_equals_usage(self) -> None:
+        first = self.write()
+        self.write(
+            memory_id=first["memory_id"],
+            expected_revision=1,
+            body=SHORT | {"narrative": "two"},
+        )
+        self.write(memory_id=first["memory_id"], expected_revision=0)  # a conflict
+        self.write(
+            tier="long-term",
+            body={"claim": "c", "reason": "r", "applicability": "a"},
+        )
+        usage = self.store.usage()["tiers"]
+        view = {r["scope"]: r["bytes"] for r in self.rows("select * from memory_usage")}
+        self.assertEqual(
+            {tier: view[tier] for tier in usage},
+            {t: u["bytes"] for t, u in usage.items()},
+        )
+        self.assertEqual(view["total"], sum(u["bytes"] for u in usage.values()))
+        self.assertEqual(view["domain"], 0)
+        self.assertGreater(view["short-term"], 0)
+        with contextlib.closing(sqlite3.connect(self.store.path)) as connection:
+            with self.assertRaises(sqlite3.OperationalError):
+                connection.execute("insert into memory_usage values ('x', 1)")
+
+    def test_a_conflict_counts_by_its_envelope_whatever_its_extensions_hold(
+        self,
+    ) -> None:
+        first = self.write(body=SHORT | {"narrative": "né 한글"})
+        self.write(
+            memory_id=first["memory_id"],
+            expected_revision=0,
+            body=SHORT | {"narrative": "late 한글"},
+        )
+        counted = self.store.usage()["tiers"]["short-term"]["bytes"]
+        (revision,) = self.rows("select payload_bytes from memory_revisions")
+        (conflict,) = self.rows("select candidate_envelope from memory_conflicts")
+        # Bytes, not characters: the envelope holds multibyte text.
+        size = len(conflict["candidate_envelope"].encode("utf-8"))
+        self.assertGreater(size, len(conflict["candidate_envelope"]))
+        self.assertEqual(counted, revision["payload_bytes"] + size)
+        with contextlib.closing(sqlite3.connect(self.store.path)) as connection:
+            connection.execute(
+                "update memory_conflicts set extensions = '{\"k8s\": {}}'"
+            )
+            connection.commit()
+        self.assertEqual(self.store.usage()["tiers"]["short-term"]["bytes"], counted)
+        view = {r["scope"]: r["bytes"] for r in self.rows("select * from memory_usage")}
+        self.assertEqual(view["short-term"], counted)
+        # The limit sees it too: a tier that only the conflict fills is full.
+        with (
+            mock.patch.dict(MEMORY.TIER_LIMITS, {"short-term": counted + 1}),
+            self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_CAPACITY_EXCEEDED"),
+        ):
+            self.write()
+
+    def test_a_revision_names_the_idempotency_key_that_wrote_it(self) -> None:
+        first = self.write(idempotency_key="key-1")
+        replay = self.write(idempotency_key="key-1")
+        self.assertEqual(replay, first)
+        second = self.write(
+            memory_id=first["memory_id"], expected_revision=1, idempotency_key="key-2"
+        )
+        third = self.write(memory_id=first["memory_id"], expected_revision=2)
+        self.assertEqual(second["revision"], 2)
+        self.assertEqual(third["revision"], 3)
+        self.assertEqual(
+            [
+                (r["revision"], r["idempotency_key"])
+                for r in self.rows(
+                    "select revision, idempotency_key from memory_revisions order by revision"
+                )
+            ],
+            [(1, "key-1"), (2, "key-2"), (3, None)],
+        )
+        for key, revision in (("key-1", 1), ("key-2", 2)):
+            (stored,) = self.rows("select result from idempotency where key = ?", key)
+            self.assertEqual(json.loads(stored["result"])["revision"], revision)
 
 
 class CommonMemoryMeaningTest(unittest.TestCase):

@@ -520,7 +520,9 @@ class SessionAnalysisTest(unittest.TestCase):
 
     def memories(self):
         with sqlite3.connect(MEMORY.Store.open(self.root).path) as connection:
-            return connection.execute("select count(*) from memory").fetchone()[0]
+            return connection.execute("select count(*) from memory_records").fetchone()[
+                0
+            ]
 
     def test_promotion_needs_the_content_that_was_reviewed(self) -> None:
         identifier = self.accepted()
@@ -557,7 +559,9 @@ class SessionAnalysisTest(unittest.TestCase):
                 self.analysis.promote(identifier, to="memory", owner="platform")
         store = MEMORY.Store.open(self.root)
         with sqlite3.connect(store.path) as connection:
-            (memory_id,) = connection.execute("select memory_id from memory").fetchone()
+            (memory_id,) = connection.execute(
+                "select id from memory_records"
+            ).fetchone()
         store.erase(memory_id, owner="platform", approval_ref="user:test")
         for _ in range(2):
             with self.assertRaisesRegex(

@@ -27,7 +27,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Iterator, Sequence
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 STORE_DIR = ".workspace-memory"
 STORE_NAME = "memory.sqlite3"
 BACKUP_NAME = "memory.backup.sqlite3"
@@ -76,27 +76,49 @@ COMMON_STATE = {
 RETENTION = "until-approved-erase"
 SENSITIVITY = ("public", "internal")
 IDENTIFIER = re.compile(r"[a-z][a-z0-9-]{0,63}")
+SOURCE_KIND = "repository_file"
 
+# Storage revision 3: these tables are the shared logical core 2.0.0 for the
+# memory store; `idempotency`, `review` and `erasure` are K8s extension tables.
+# K8s-only values live under `extensions.k8s`. `memory_usage` is a read-only view
+# of the logical bytes the tier limits count: every revision and every conflict.
 SCHEMA = """
 create table if not exists meta (key text primary key, value text not null);
-create table if not exists memory (
-  memory_id text primary key, tier text not null, domain_id text,
-  owner text not null, created_at text not null, eligibility text not null,
-  sensitivity text not null, current_revision integer not null);
-create table if not exists revision (
-  memory_id text not null references memory(memory_id), revision integer not null,
-  created_at text not null, owner text not null, source_refs text not null,
-  body text not null, payload_bytes integer not null,
+create table if not exists memory_records (
+  id text primary key, tier text not null, kind text, domain_id text,
+  current_revision integer not null, lifecycle text not null,
+  source_refs text not null, valid_from text not null, expires_at text,
+  extensions text not null default '{}');
+create table if not exists memory_revisions (
+  memory_id text not null references memory_records(id), revision integer not null,
+  envelope text not null, payload_bytes integer not null, idempotency_key text,
+  created_at text not null, extensions text not null default '{}',
   primary key (memory_id, revision));
-create table if not exists conflict (
-  conflict_id integer primary key, memory_id text not null references memory(memory_id),
-  expected_revision integer not null, current_revision integer not null,
-  created_at text not null, owner text not null, source_refs text not null,
-  body text not null, payload_bytes integer not null);
+create table if not exists memory_conflicts (
+  id integer primary key, memory_id text not null references memory_records(id),
+  expected_revision integer not null, actual_revision integer not null,
+  candidate_envelope text not null, created_at text not null,
+  extensions text not null default '{}');
+create table if not exists memory_sources (
+  memory_id text not null, revision integer not null, owner_path text not null,
+  content_digest text not null, source_kind text not null,
+  primary key (memory_id, revision, owner_path));
+create view if not exists memory_usage as
+  with bytes (tier, size) as (
+    select m.tier, r.payload_bytes from memory_revisions r
+      join memory_records m on m.id = r.memory_id
+    union all
+    select m.tier, length(cast(c.candidate_envelope as blob))
+      from memory_conflicts c join memory_records m on m.id = c.memory_id)
+  select tiers.scope, coalesce(sum(bytes.size), 0) as bytes
+    from (select 'short-term' as scope union all select 'long-term'
+          union all select 'domain') tiers
+    left join bytes on bytes.tier = tiers.scope group by tiers.scope
+  union all select 'total', coalesce(sum(size), 0) from bytes;
 create table if not exists idempotency (
   key text primary key, result text not null, request_hash text not null);
 create table if not exists review (
-  memory_id text not null references memory(memory_id), revision integer not null,
+  memory_id text not null references memory_records(id), revision integer not null,
   from_eligibility text not null, to_eligibility text not null,
   owner text not null, created_at text not null);
 create table if not exists erasure (
@@ -110,7 +132,16 @@ class MemoryError_(Exception):
 
 
 MEMORY_TABLES = frozenset(
-    {"meta", "memory", "revision", "conflict", "idempotency", "review", "erasure"}
+    {
+        "meta",
+        "memory_records",
+        "memory_revisions",
+        "memory_conflicts",
+        "memory_sources",
+        "idempotency",
+        "review",
+        "erasure",
+    }
 )
 
 
@@ -536,6 +567,13 @@ def _now() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
 
+def _kind(body: dict[str, Any]) -> str | None:
+    """The body's own kind when it carries one; never invented."""
+
+    kind = body.get("kind")
+    return kind if isinstance(kind, str) and kind.strip() else None
+
+
 def _canonical(value: Any) -> str:
     # Typed: true, 1 and 1.0 and null and a missing key stay distinct; a
     # non-finite number has no canonical form and is refused (D09).
@@ -786,9 +824,11 @@ class Store:
         connection: sqlite3.Connection, tier: str, domain: str | None
     ) -> tuple[int, int]:
         query = """select coalesce(sum(p), 0) from (
-            select r.payload_bytes p, m.tier t, m.domain_id d from revision r join memory m using (memory_id)
+            select r.payload_bytes p, m.tier t, m.domain_id d from memory_revisions r
+              join memory_records m on m.id = r.memory_id
             union all
-            select c.payload_bytes, m.tier, m.domain_id from conflict c join memory m using (memory_id))
+            select length(cast(c.candidate_envelope as blob)), m.tier, m.domain_id
+              from memory_conflicts c join memory_records m on m.id = c.memory_id)
             where t = ? {}"""
         tier_bytes = connection.execute(query.format(""), (tier,)).fetchone()[0]
         domain_bytes = (
@@ -821,8 +861,9 @@ class Store:
     ) -> dict[str, Any]:
         self._validate(tier, body, sensitivity, domain_id)
         refs = [self._source_ref(raw) for raw in source_refs]
-        payload = _canonical({"body": body, "source_refs": refs, "owner": owner})
-        size = len(payload.encode("utf-8"))
+        # The envelope is the one canonical form of a revision and of a conflict.
+        envelope = _canonical({"body": body, "owner": owner, "source_refs": refs})
+        size = len(envelope.encode("utf-8"))
         request_hash = hashlib.sha256(
             _canonical(
                 {
@@ -862,16 +903,35 @@ class Store:
                 if not self._fits(connection, tier, domain_id, size):
                     raise MemoryError_("MEMORY_CAPACITY_EXCEEDED: tier or domain limit")
                 memory_id = f"mem-{uuid.uuid4().hex[:16]}"
+                stamp = _now()
                 connection.execute(
-                    "insert into memory values (?, ?, ?, ?, ?, 'candidate', ?, 1)",
-                    (memory_id, tier, domain_id, owner, _now(), sensitivity),
+                    "insert into memory_records (id, tier, kind, domain_id,"
+                    " current_revision, lifecycle, source_refs, valid_from, extensions)"
+                    " values (?, ?, ?, ?, 1, 'candidate', ?, ?, ?)",
+                    (
+                        memory_id,
+                        tier,
+                        _kind(body),
+                        domain_id,
+                        _canonical(refs),
+                        stamp,
+                        _canonical(
+                            {
+                                "k8s": {
+                                    "owner": owner,
+                                    "sensitivity": sensitivity,
+                                    "created_at": stamp,
+                                }
+                            }
+                        ),
+                    ),
                 )
                 revision = 1
             else:
                 row = self._live(
                     connection,
                     memory_id,
-                    "tier, domain_id, current_revision, eligibility",
+                    "tier, domain_id, current_revision, lifecycle",
                 )
                 if (row[0], row[1]) != (tier, domain_id):
                     raise MemoryError_("MEMORY_SCHEMA: tier and domain never change")
@@ -879,18 +939,15 @@ class Store:
                     stored = self._fits(connection, tier, domain_id, size)
                     if stored:
                         connection.execute(
-                            "insert into conflict (memory_id, expected_revision, current_revision,"
-                            " created_at, owner, source_refs, body, payload_bytes)"
-                            " values (?, ?, ?, ?, ?, ?, ?, ?)",
+                            "insert into memory_conflicts (memory_id, expected_revision,"
+                            " actual_revision, candidate_envelope, created_at)"
+                            " values (?, ?, ?, ?, ?)",
                             (
                                 memory_id,
                                 expected_revision or 0,
                                 row[2],
+                                envelope,
                                 _now(),
-                                owner,
-                                _canonical(refs),
-                                _canonical(body),
-                                size,
                             ),
                         )
                     result = {
@@ -912,8 +969,9 @@ class Store:
                 # A review covers only the revision it saw.
                 eligibility = "needs-review" if row[3] == "current" else row[3]
                 connection.execute(
-                    "update memory set current_revision = ?, eligibility = ? where memory_id = ?",
-                    (revision, eligibility, memory_id),
+                    "update memory_records set current_revision = ?, lifecycle = ?,"
+                    " kind = ?, source_refs = ? where id = ?",
+                    (revision, eligibility, _kind(body), _canonical(refs), memory_id),
                 )
                 if eligibility != row[3]:
                     connection.execute(
@@ -921,16 +979,17 @@ class Store:
                         (memory_id, revision, row[3], eligibility, owner, _now()),
                     )
             connection.execute(
-                "insert into revision values (?, ?, ?, ?, ?, ?, ?)",
-                (
-                    memory_id,
-                    revision,
-                    _now(),
-                    owner,
-                    _canonical(refs),
-                    _canonical(body),
-                    size,
-                ),
+                "insert into memory_revisions (memory_id, revision, envelope,"
+                " payload_bytes, idempotency_key, created_at) values (?, ?, ?, ?, ?, ?)",
+                (memory_id, revision, envelope, size, idempotency_key, _now()),
+            )
+            # One row per source of the revision, in the same transaction.
+            connection.executemany(
+                "insert or ignore into memory_sources values (?, ?, ?, ?, ?)",
+                [
+                    (memory_id, revision, ref["path"], ref["sha256"], SOURCE_KIND)
+                    for ref in refs
+                ],
             )
             result = {
                 "outcome": "written",
@@ -959,7 +1018,7 @@ class Store:
         if eligibility not in ELIGIBILITY or expected_eligibility not in ELIGIBILITY:
             raise MemoryError_("MEMORY_SCHEMA: unknown eligibility")
         with self._write() as connection:
-            row = self._live(connection, memory_id, "current_revision, eligibility")
+            row = self._live(connection, memory_id, "current_revision, lifecycle")
             result = {
                 "memory_id": memory_id,
                 "eligibility": eligibility,
@@ -970,7 +1029,7 @@ class Store:
             if row != (expected_revision, expected_eligibility):
                 raise MemoryError_("MEMORY_CONFLICT: revision or eligibility changed")
             connection.execute(
-                "update memory set eligibility = ? where memory_id = ?",
+                "update memory_records set lifecycle = ? where id = ?",
                 (eligibility, memory_id),
             )
             connection.execute(
@@ -991,7 +1050,7 @@ class Store:
         connection: sqlite3.Connection, memory_id: str, columns: str
     ) -> tuple[Any, ...]:
         row = connection.execute(
-            f"select {columns} from memory where memory_id = ?", (memory_id,)
+            f"select {columns} from memory_records where id = ?", (memory_id,)
         ).fetchone()
         if row is not None:
             return tuple(row)
@@ -1017,11 +1076,14 @@ class Store:
                 require_write(self.path.parent, self.workspace_id, self.generation)
                 self._live(connection, memory_id, "1")
                 counts = {
-                    table: connection.execute(
+                    name: connection.execute(
                         f"select count(*) from {table} where memory_id = ?",
                         (memory_id,),
                     ).fetchone()[0]
-                    for table in ("revision", "conflict")
+                    for name, table in (
+                        ("revision", "memory_revisions"),
+                        ("conflict", "memory_conflicts"),
+                    )
                 }
                 # Keep a body-free replay marker so a retried request cannot recreate it.
                 connection.execute(
@@ -1031,10 +1093,18 @@ class Store:
                         memory_id,
                     ),
                 )
-                for table in ("review", "conflict", "revision", "memory"):
+                for table in (
+                    "review",
+                    "memory_sources",
+                    "memory_conflicts",
+                    "memory_revisions",
+                ):
                     connection.execute(
                         f"delete from {table} where memory_id = ?", (memory_id,)
                     )
+                connection.execute(
+                    "delete from memory_records where id = ?", (memory_id,)
+                )
                 connection.execute(
                     "insert into erasure values (?, ?, ?, ?, ?, ?)",
                     (
@@ -1134,20 +1204,22 @@ class Store:
             "common": common,
         }
 
-    _COLUMNS = """select m.memory_id, m.tier, m.domain_id, m.owner, m.eligibility, m.sensitivity,
-        r.revision, r.source_refs, r.body, r.created_at,
-        (select count(*) from conflict c where c.memory_id = m.memory_id
-         and c.current_revision = m.current_revision)"""
+    _COLUMNS = """select m.id, m.tier, m.domain_id,
+        json_extract(m.extensions, '$.k8s.owner'), m.lifecycle,
+        json_extract(m.extensions, '$.k8s.sensitivity'),
+        r.revision, m.source_refs, json_extract(r.envelope, '$.body'), r.created_at,
+        (select count(*) from memory_conflicts c where c.memory_id = m.id
+         and c.actual_revision = m.current_revision)"""
     _CURRENT = (
         _COLUMNS
-        + """ from memory m join revision r
-        on r.memory_id = m.memory_id and r.revision = m.current_revision"""
+        + """ from memory_records m join memory_revisions r
+        on r.memory_id = m.id and r.revision = m.current_revision"""
     )
 
     def get(self, memory_id: str) -> dict[str, Any]:
         with self._connect() as connection:
             row = connection.execute(
-                self._CURRENT + " where m.memory_id = ?", (memory_id,)
+                self._CURRENT + " where m.id = ?", (memory_id,)
             ).fetchone()
             if row is None:
                 self._live(connection, memory_id, "1")
@@ -1164,8 +1236,8 @@ class Store:
 
         with self._connect() as connection:
             rows = connection.execute(
-                self._CURRENT + " where m.eligibility = 'current'"
-                " and (? is null or m.tier = ?) order by m.memory_id",
+                self._CURRENT + " where m.lifecycle = 'current'"
+                " and (? is null or m.tier = ?) order by m.id",
                 (tier, tier),
             ).fetchall()
         records = [self._record(row[:10], row[10]) for row in rows]
@@ -1198,8 +1270,8 @@ class Store:
             raise MemoryError_("MEMORY_SCHEMA: search needs at least one term")
         with self._connect() as connection:
             rows = connection.execute(
-                self._CURRENT + " where m.eligibility = 'current'"
-                " and (? is null or m.tier = ?) order by m.memory_id",
+                self._CURRENT + " where m.lifecycle = 'current'"
+                " and (? is null or m.tier = ?) order by m.id",
                 (tier, tier),
             ).fetchall()
         results = []
@@ -1244,13 +1316,18 @@ class Store:
                 (memory_id,),
             ).fetchall()
             revisions = connection.execute(
-                "select revision, created_at, owner, source_refs, body from revision"
+                "select revision, created_at, json_extract(envelope, '$.owner'),"
+                " json_extract(envelope, '$.source_refs'),"
+                " json_extract(envelope, '$.body') from memory_revisions"
                 " where memory_id = ? order by revision",
                 (memory_id,),
             ).fetchall()
             conflicts = connection.execute(
-                "select expected_revision, current_revision, created_at, owner, source_refs, body from conflict"
-                " where memory_id = ? order by conflict_id",
+                "select expected_revision, actual_revision, created_at,"
+                " json_extract(candidate_envelope, '$.owner'),"
+                " json_extract(candidate_envelope, '$.source_refs'),"
+                " json_extract(candidate_envelope, '$.body') from memory_conflicts"
+                " where memory_id = ? order by id",
                 (memory_id,),
             ).fetchall()
         return {
@@ -1295,7 +1372,8 @@ class Store:
             for tier, limit in TIER_LIMITS.items():
                 used, _ = self._usage(connection, tier, None)
                 count = connection.execute(
-                    "select count(*) from revision join memory using (memory_id) where tier = ?",
+                    "select count(*) from memory_revisions join memory_records"
+                    " on id = memory_id where tier = ?",
                     (tier,),
                 ).fetchone()[0]
                 tiers[tier] = {"bytes": used, "limit": limit, "revisions": count}
@@ -1366,9 +1444,10 @@ class Store:
                                     f"select count(*) from {table}"
                                 ).fetchone()[0]
                                 for table in (
-                                    "memory",
-                                    "revision",
-                                    "conflict",
+                                    "memory_records",
+                                    "memory_revisions",
+                                    "memory_conflicts",
+                                    "memory_sources",
                                     "idempotency",
                                     "review",
                                     "erasure",
@@ -1386,7 +1465,7 @@ class Store:
                         raise OSError("backup integrity check failed")
                     if state(copy) != expected or state(source) != expected:
                         raise OSError("backup schema, identity or records differ")
-                    revisions = expected[2][1]
+                    revisions = expected[2][1]  # memory_revisions
                 if target.is_symlink():
                     raise OSError("backup target became linked")
                 os.replace(temporary, target)
@@ -1516,7 +1595,9 @@ def restore(cwd: Path, *, approval_ref: str) -> dict[str, Any]:
     with restored._connect() as connection:
         if connection.execute("pragma integrity_check").fetchone()[0] != "ok":
             raise MemoryError_("MEMORY_RESTORE_REFUSED: the restored store is damaged")
-        revisions = connection.execute("select count(*) from revision").fetchone()[0]
+        revisions = connection.execute(
+            "select count(*) from memory_revisions"
+        ).fetchone()[0]
     return {
         "path": str(path),
         "restored_from": str(source),
