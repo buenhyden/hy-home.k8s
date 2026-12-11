@@ -565,11 +565,13 @@ class Analysis:
 
         with archive._connect() as connection:
             rows = connection.execute(
-                "select provider, session_id, min(captured_at), count(*),"
-                " sum(event = 'PreCompact') from event group by provider, session_id"
+                "select provider, session_key, min(occurred_at), count(*),"
+                " sum(native_kind = 'PreCompact') from events"
+                " where kind = 'lifecycle' group by provider, session_key"
             ).fetchall()
         sessions = []
-        for provider, session_id, first, events, compactions in rows:
+        for provider, key, first, events, compactions in rows:
+            session_id = key.partition(":")[2]
             status = archive.status(provider, session_id, now=now)
             sessions.append(
                 {

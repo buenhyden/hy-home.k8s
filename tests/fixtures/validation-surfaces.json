@@ -7,6 +7,16 @@
       "expectedSurface": "workspace-boundary"
     },
     {
+      "name": "workspace-readme",
+      "path": ".workspace/README.md",
+      "expectedSurface": "workspace-boundary"
+    },
+    {
+      "name": "workspace-scratch-child",
+      "path": ".workspace/request-1/scratch/run.log",
+      "expectedSurface": "workspace-boundary"
+    },
+    {
       "name": "gitignore",
       "path": ".gitignore",
       "expectedSurface": "root-config"
@@ -562,20 +572,6 @@
     }
   ],
   "rejectionCases": [
-    {
-      "name": "workspace-scratch-child",
-      "paths": [
-        ".workspace/request-1/scratch/run.log"
-      ],
-      "expectedError": "SURFACE-PATH-UNMATCHED"
-    },
-    {
-      "name": "workspace-readme",
-      "paths": [
-        ".workspace/README.md"
-      ],
-      "expectedError": "SURFACE-PATH-UNMATCHED"
-    },
     {
       "name": "parent-segment",
       "paths": [

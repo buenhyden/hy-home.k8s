@@ -459,7 +459,9 @@ class SessionCaptureTest(unittest.TestCase):
         self.append({"type": "user"}, {"type": "user"})
         self.capture.scan()
         with self.capture._connect() as connection:
-            connection.execute("update cursor set offset = 0, last_line_sha256 = null")
+            connection.execute(
+                "update capture_cursors set offset_or_revision = 0, head_digest = null"
+            )
         self.capture.scan()
         status = self.capture.status("claude", "s-1")
         self.assertEqual((len(status["records"]), status["modified"]), (2, False))
@@ -523,7 +525,12 @@ class SessionCaptureTest(unittest.TestCase):
         self.capture.scan()
         self.assertEqual(self.capture.sessions(), [])
         with self.capture._connect() as connection:
-            for table in ("record", "cursor", "event"):
+            for table in (
+                "events",
+                "capture_cursors",
+                "session_relations",
+                "sessions",
+            ):
                 self.assertEqual(
                     connection.execute(f"select count(*) from {table}").fetchone()[0], 0
                 )
@@ -537,7 +544,7 @@ class SessionCaptureTest(unittest.TestCase):
         )
         with self.capture._connect() as connection:
             self.assertEqual(
-                connection.execute("select count(*) from record").fetchone()[0], 0
+                connection.execute("select count(*) from events").fetchone()[0], 0
             )
 
     def test_forgetting_one_session_keeps_another_on_the_same_file(self) -> None:
@@ -829,7 +836,12 @@ class SelectedContentTest(unittest.TestCase):
         self.assertEqual(failure(edge), [("command_failed", "c1")])
         self.assertEqual(failure(edge + 2 * step), [(None, None)])
         with self.capture._connect() as connection:
-            stored = connection.execute("select count(*) from content").fetchone()[0]
+            stored = sum(
+                len(CAPTURE._parts(*row))
+                for row in connection.execute(
+                    "select selected_content, summary from events"
+                )
+            )
         self.assertEqual(stored, 2)  # nothing was swept
 
     def test_a_session_past_its_metadata_days_is_not_read_before_any_sweep(
@@ -839,7 +851,9 @@ class SelectedContentTest(unittest.TestCase):
         self.append(self.prompt("far prompt", "2030-01-01T00:00:00Z"))
         self.capture.scan()
         with self.capture._connect() as connection:
-            first = connection.execute("select first_seen from session").fetchone()[0]
+            first = connection.execute(
+                "select json_extract(extensions, '$.k8s.first_seen') from sessions"
+            ).fetchone()[0]
         start = CAPTURE.dt.datetime.fromisoformat(first)
         last = start + CAPTURE.dt.timedelta(days=CAPTURE.METADATA_DAYS)
         second = CAPTURE.dt.timedelta(seconds=1)
@@ -862,7 +876,9 @@ class SelectedContentTest(unittest.TestCase):
         self.append(self.prompt("future prompt", "2030-01-01T00:00:00Z"))
         self.capture.scan()
         with self.capture._connect() as connection:
-            first = connection.execute("select first_seen from session").fetchone()[0]
+            first = connection.execute(
+                "select json_extract(extensions, '$.k8s.first_seen') from sessions"
+            ).fetchone()[0]
         edge = CAPTURE.dt.datetime.fromisoformat(first) + CAPTURE.dt.timedelta(
             days=CAPTURE.SELECTED_DAYS
         )
@@ -882,6 +898,562 @@ class SelectedContentTest(unittest.TestCase):
             [(r["selection"], r["gap"]) for r in rows][-1], ("gap", "capacity")
         )
         self.assertNotIn(b"second", self.stored_bytes())
+
+
+class SharedCoreTest(unittest.TestCase):
+    """Storage revision 3: the tables are the shared core with typed observations."""
+
+    setUp = SessionCaptureTest.setUp
+    claude_file = SessionCaptureTest.claude_file
+    codex_file = SessionCaptureTest.codex_file
+    hook = SessionCaptureTest.hook
+    append = SessionCaptureTest.append
+
+    SESSION_COLUMNS = [
+        "session_key",
+        "provider",
+        "provider_surface",
+        "session_id",
+        "origin_id",
+        "provider_version",
+        "parser_version",
+        "completeness",
+        "lineage_observations",
+        "terminal_event_id",
+        "field_observations",
+        "metadata_expires_at",
+        "withdrawn_at",
+        "extensions",
+    ]
+    EVENT_COLUMNS = [
+        "event_id",
+        "provider",
+        "provider_surface",
+        "model_name",
+        "model_provider",
+        "session_key",
+        "session_id",
+        "agent_id",
+        "task_id",
+        "request_revision",
+        "occurrence_id",
+        "native_kind",
+        "kind",
+        "provider_version",
+        "parser_version",
+        "occurred_at",
+        "observed_at",
+        "sequence",
+        "source_cursor",
+        "outcome_subject_kind",
+        "outcome_subject_id",
+        "native_status",
+        "outcome",
+        "exit_code",
+        "field_observations",
+        "selected_content",
+        "summary",
+        "content_expires_at",
+        "metadata_expires_at",
+        "extensions",
+    ]
+
+    def rows(self, sql: str, *args) -> list[dict]:
+        with self.capture._connect() as connection:
+            connection.row_factory = sqlite3.Row
+            return [dict(row) for row in connection.execute(sql, args)]
+
+    def lines(self) -> list[dict]:
+        return self.rows(
+            "select * from events where kind = 'transcript_line'"
+            " order by json_extract(source_cursor, '$.offset_or_revision')"
+        )
+
+    @staticmethod
+    def failed_result(call: str = "c1") -> dict:
+        return {
+            "type": "user",
+            "message": {
+                "content": [
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": call,
+                        "is_error": True,
+                        "content": "boom",
+                    }
+                ]
+            },
+        }
+
+    RECEIPT_TIME = "2026-12-11T00:00:00+00:00"
+
+    def admit(self, task: str, revision) -> dict:
+        return {
+            "task_id": task,
+            "request_revision": revision,
+            "source_ref": f"receipt-{task}",
+            "observed_at": self.RECEIPT_TIME,
+        }
+
+    def payload(self, event: str, **fields) -> dict:
+        return {
+            "hook_event_name": event,
+            "session_id": "s-1",
+            "cwd": str(self.root),
+        } | fields
+
+    def test_tables_are_exactly_the_shared_core(self) -> None:
+        self.assertEqual(
+            CAPTURE.CAPTURE_TABLES,
+            {
+                "meta",
+                "sessions",
+                "events",
+                "capture_cursors",
+                "session_relations",
+                "forgotten",
+            },
+        )
+        columns = {
+            table: [row["name"] for row in self.rows(f"pragma table_info({table})")]
+            for table in ("sessions", "events", "capture_cursors", "session_relations")
+        }
+        self.assertEqual(columns["sessions"], self.SESSION_COLUMNS)
+        self.assertEqual(columns["events"], self.EVENT_COLUMNS)
+        self.assertEqual(
+            columns["capture_cursors"],
+            [
+                "provider",
+                "session_key",
+                "session_id",
+                "source_identity",
+                "source_format",
+                "offset_or_revision",
+                "head_digest",
+                "observed_generation",
+                "extensions",
+            ],
+        )
+        self.assertEqual(CAPTURE.SCHEMA_VERSION, 3)
+
+    def test_a_hook_event_id_is_the_digest_of_its_old_primary_key(self) -> None:
+        for _ in range(2):
+            self.hook("Stop")
+        (row,) = self.rows("select * from events")
+        self.assertEqual(
+            row["event_id"], CAPTURE._digest("claude", "s-1", "Stop", "", 0)
+        )
+        self.assertEqual(
+            (row["kind"], row["native_kind"], row["parser_version"]),
+            ("lifecycle", "Stop", CAPTURE.PARSER_VERSION),
+        )
+
+    def test_one_session_keeps_each_task_and_revision_binding(self) -> None:
+        bindings = [
+            ("SessionStart", self.admit("task-a", 1)),
+            ("PreCompact", self.admit("task-a", 2)),
+            ("Stop", self.admit("task-b", "r7")),
+            ("SessionEnd", None),
+        ]
+        for event, admission in bindings:
+            self.capture.hook("claude", self.payload(event), admission)
+        events = self.capture.status("claude", "s-1")["events"]
+        self.assertEqual(
+            [(e["event"], e["task_id"], e["request_revision"]) for e in events],
+            [
+                ("SessionStart", "task-a", 1),
+                ("PreCompact", "task-a", 2),
+                ("Stop", "task-b", "r7"),
+                ("SessionEnd", None, None),
+            ],
+        )
+        rows = self.rows("select field_observations from events order by rowid")
+        bound, unbound = (json.loads(rows[i]["field_observations"]) for i in (0, 3))
+        self.assertEqual(bound["task_id"]["status"], "observed")
+        (receipt,) = bound["task_id"]["evidence_refs"]
+        self.assertEqual(
+            (receipt["kind"], receipt["source_ref"], receipt["observed_at"]),
+            ("workspace_admission", "receipt-task-a", self.RECEIPT_TIME),
+        )
+        self.assertEqual(
+            (unbound["task_id"]["status"], unbound["task_id"]["reason"]),
+            ("unobserved", "no_task_binding_in_source"),
+        )
+        # The session row never takes a single latest task.
+        self.assertNotIn("task_id", self.SESSION_COLUMNS)
+        outcome = self.capture.hook(
+            "claude", self.payload("Stop"), self.admit("task-b", "r7")
+        )
+        self.assertEqual(outcome["outcome"], "duplicate")
+
+    def test_an_admission_needs_its_receipt_reference(self) -> None:
+        for name, admission in {
+            "no receipt": {"task_id": "task-a", "request_revision": 1},
+            "no time": {"task_id": "task-a", "source_ref": "receipt-1"},
+            "bad time": self.admit("task-a", 1) | {"observed_at": "yesterday"},
+            "bad receipt": self.admit("task-a", 1) | {"source_ref": ""},
+        }.items():
+            with self.subTest(name):
+                with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_SCHEMA"):
+                    self.capture.hook("claude", self.payload("Stop"), admission)
+        self.assertEqual(self.rows("select * from events"), [])
+
+    def test_a_native_child_agent_makes_one_edge_and_no_id_makes_none(self) -> None:
+        agent = self.claude_file("agent.jsonl")
+        self.append({"type": "assistant"}, path=agent)
+        self.hook("SessionStart", source="startup")
+        outcomes = [self.hook("SubagentStart", agent_id="a-1")["outcome"] for _ in "ab"]
+        self.assertEqual(outcomes, ["recorded", "duplicate"])
+        (edge,) = self.rows("select * from session_relations")
+        self.assertEqual(
+            (
+                edge["relation_kind"],
+                edge["parent_session_key"],
+                edge["parent_session_id"],
+                edge["child_agent_id"],
+                edge["child_session_key"],
+                edge["child_session_id"],
+            ),
+            ("native_parent_child", "claude:s-1", "s-1", "a-1", None, None),
+        )
+        self.hook("SubagentStop", agent_id="a-1", agent_transcript_path=str(agent))
+        self.hook("SubagentStop", agent_id="a-1", agent_transcript_path=str(agent))
+        (edge,) = self.rows("select * from session_relations")
+        self.assertEqual(edge["child_session_key"], "claude:s-1/agent/a-1")
+        self.assertEqual(len(json.loads(edge["evidence_refs"])), 2)
+        # No native agent ID, no edge: the stop is recorded, the start is ignored.
+        self.hook("SubagentStop", agent_transcript_path=str(agent))
+        self.assertEqual(self.hook("SubagentStart")["outcome"], "ignored")
+        self.assertEqual(len(self.rows("select * from session_relations")), 1)
+        self.hook("SubagentStart", agent_id="a-2")
+        self.assertEqual(len(self.rows("select * from session_relations")), 2)
+        sessions = {
+            row["session_key"]: json.loads(row["lineage_observations"])
+            for row in self.rows("select * from sessions")
+        }
+        self.assertEqual(sessions["claude:s-1"]["children"]["status"], "partial")
+        self.assertEqual(
+            sessions["claude:s-1/agent/a-1"]["parent"]["status"], "observed"
+        )
+        # Zero edges is a coverage gap, never "root" or "no children".
+        self.hook("SessionStart", session_id="s-2")
+        self.assertEqual(
+            sessions["claude:s-1"]["parent"],
+            {
+                "status": "unobserved",
+                "reason": "no_parent_in_source",
+                "evidence_refs": [],
+            },
+        )
+        lone = {
+            row["session_key"]: json.loads(row["lineage_observations"])
+            for row in self.rows("select * from sessions")
+        }["claude:s-2"]
+        self.assertEqual(lone["children"]["reason"], "no_subagent_event_observed")
+
+    def test_forgetting_a_child_removes_its_edge_and_keeps_the_marker(self) -> None:
+        agent = self.claude_file("agent.jsonl")
+        self.hook("SessionStart")
+        self.hook("SubagentStop", agent_id="a-1", agent_transcript_path=str(agent))
+        self.capture.forget(
+            "claude", "s-1/agent/a-1", owner="platform", approval_ref="user"
+        )
+        self.assertEqual(self.rows("select * from session_relations"), [])
+        self.assertEqual(len(self.rows("select * from forgotten")), 1)
+        (parent,) = self.rows("select * from sessions")
+        self.assertEqual(
+            json.loads(parent["lineage_observations"])["children"]["status"],
+            "unobserved",
+        )
+
+    def test_failed_result_stop_and_missing_value_carry_different_metadata(
+        self,
+    ) -> None:
+        self.hook("SessionStart", source="startup")
+        self.append(self.failed_result("c1"), {"type": "user"})
+        self.hook("Stop")
+        self.capture.scan()
+        failed, plain = self.lines()
+        self.assertEqual(
+            (
+                failed["outcome_subject_kind"],
+                failed["outcome_subject_id"],
+                failed["native_status"],
+                failed["outcome"],
+                failed["exit_code"],
+            ),
+            ("tool_call", "c1", "is_error:true", "failed", None),
+        )
+        stop = [
+            r for r in self.rows("select * from events") if r["native_kind"] == "Stop"
+        ]
+        for row in (plain, stop[0]):
+            self.assertEqual(
+                (row["outcome"], row["outcome_subject_kind"], row["exit_code"]),
+                (None, None, None),
+            )
+        observed = {
+            name: json.loads(row["field_observations"])
+            for name, row in (("failed", failed), ("plain", plain), ("stop", stop[0]))
+        }
+        self.assertEqual(observed["failed"]["outcome"]["status"], "observed")
+        self.assertEqual(
+            observed["failed"]["outcome"]["evidence_refs"][0]["kind"],
+            "native_transcript",
+        )
+        self.assertEqual(
+            observed["plain"]["outcome"]["reason"], "no_failure_marker_in_source"
+        )
+        self.assertEqual(
+            observed["stop"]["outcome"]["reason"], "no_status_in_hook_payload"
+        )
+        for each in observed.values():
+            self.assertEqual(each["exit_code"]["status"], "unobserved")
+        (session,) = self.rows("select * from sessions")
+        self.assertIsNone(session["terminal_event_id"])
+        self.assertEqual(
+            json.loads(session["field_observations"])["terminal_event_id"]["reason"],
+            "no_terminal_status_observed",
+        )
+
+    def test_a_codex_command_end_keeps_its_real_code_for_the_command_only(self) -> None:
+        rollout = self.codex_file("rollout-exit.jsonl")
+        self.hook("SessionStart", provider="codex", transcript_path=str(rollout))
+        self.append(
+            {
+                "type": "event_msg",
+                "payload": {
+                    "type": "exec_command_end",
+                    "call_id": "k1",
+                    "exit_code": 2,
+                },
+            },
+            {
+                "type": "event_msg",
+                "payload": {
+                    "type": "exec_command_end",
+                    "call_id": "k2",
+                    "exit_code": 0,
+                },
+            },
+            {"type": "event_msg", "payload": {"type": "exec_command_end"}},
+            path=rollout,
+        )
+        self.capture.scan()
+        failed, ok, missing = self.lines()
+        self.assertEqual(
+            (
+                failed["outcome_subject_kind"],
+                failed["outcome_subject_id"],
+                failed["outcome"],
+                failed["exit_code"],
+            ),
+            ("local_command", "k1", "failed", 2),
+        )
+        self.assertEqual(
+            (failed["native_status"], ok["native_status"]), ("exit:2", "exit:0")
+        )
+        self.assertEqual((ok["outcome"], ok["exit_code"]), ("succeeded", 0))
+        self.assertEqual((missing["outcome"], missing["exit_code"]), (None, None))
+        self.assertEqual(
+            json.loads(failed["field_observations"])["exit_code"]["status"], "observed"
+        )
+        self.assertEqual(
+            json.loads(missing["field_observations"])["exit_code"]["reason"],
+            "no_exit_code_in_source",
+        )
+
+    def test_metadata_stays_queryable_after_selected_content_expires(self) -> None:
+        self.hook("SessionStart", source="startup")
+        self.append(
+            {"type": "user", "message": {"content": "keep until expiry"}},
+            self.failed_result("c1"),
+        )
+        self.capture.scan()
+        later = CAPTURE.dt.datetime.now(CAPTURE.dt.timezone.utc) + CAPTURE.dt.timedelta(
+            days=CAPTURE.SELECTED_DAYS + 1
+        )
+        self.capture.expire(now=later)
+        prompt, failed = self.lines()
+        self.assertIsNone(prompt["selected_content"])
+        self.assertIsNone(failed["selected_content"])
+        self.assertEqual(self.capture.contents("claude", "s-1", now=later), [])
+        self.assertEqual(
+            (failed["outcome"], failed["outcome_subject_id"], failed["native_status"]),
+            ("failed", "c1", "is_error:true"),
+        )
+        self.assertEqual(
+            json.loads(failed["field_observations"])["outcome"]["status"], "observed"
+        )
+        self.assertEqual(len(self.capture.sessions(now=later)), 1)
+        # Past the metadata days nothing is left to reuse as evidence.
+        self.capture.expire(now=later + CAPTURE.dt.timedelta(days=61))
+        self.assertEqual(self.rows("select * from events"), [])
+        self.assertEqual(self.rows("select * from sessions"), [])
+
+    def test_model_and_version_are_observed_only_when_the_line_carries_them(
+        self,
+    ) -> None:
+        self.hook("SessionStart", source="startup")
+        self.append(
+            {
+                "type": "assistant",
+                "version": "2.1.9",
+                "message": {"model": "claude-x", "content": []},
+            },
+            {"type": "user"},
+        )
+        self.capture.scan()
+        carried, bare = self.lines()
+        self.assertEqual(
+            (carried["model_name"], carried["provider_version"]), ("claude-x", "2.1.9")
+        )
+        seen = json.loads(carried["field_observations"])
+        for name in ("model_name", "provider_version"):
+            self.assertEqual(seen[name]["status"], "observed")
+            self.assertEqual(
+                seen[name]["evidence_refs"][0]["kind"], "native_transcript"
+            )
+        self.assertEqual(
+            (bare["model_name"], bare["provider_version"], bare["provider_surface"]),
+            (None, None, None),
+        )
+        self.assertEqual(
+            json.loads(bare["field_observations"])["model_provider"]["status"],
+            "unobserved",
+        )
+        (session,) = self.rows("select * from sessions")
+        self.assertEqual(session["provider_version"], "2.1.9")
+        cursor = json.loads(carried["source_cursor"])
+        self.assertEqual(
+            (cursor["source_format"], cursor["offset_or_revision"]), ("jsonl", 0)
+        )
+
+    def test_each_childs_stop_is_its_own_event_and_edge_source(self) -> None:
+        self.hook("SessionStart")
+        for agent in ("a-1", "a-2", "a-1"):
+            self.hook("SubagentStop", agent_id=agent)
+        stops = self.rows(
+            "select event_id, agent_id from events where native_kind = 'SubagentStop'"
+        )
+        self.assertEqual(sorted(row["agent_id"] for row in stops), ["a-1", "a-2"])
+        owner = {row["event_id"]: row["agent_id"] for row in stops}
+        edges = self.rows(
+            "select child_agent_id, source_event_id from session_relations"
+        )
+        self.assertEqual(len(edges), 2)
+        for edge in edges:
+            self.assertEqual(owner[edge["source_event_id"]], edge["child_agent_id"])
+
+    def test_forgetting_a_child_leaves_its_agent_id_only_in_the_marker(self) -> None:
+        agent = self.claude_file("agent.jsonl")
+        self.append({"type": "assistant"}, path=agent)
+        child_id = "agent-child_id-77"
+        self.hook("SessionStart")
+        self.hook("SubagentStart", agent_id=child_id)
+        self.hook("SubagentStop", agent_id=child_id, agent_transcript_path=str(agent))
+        self.hook("Stop", agent_id=child_id)
+        self.hook("Stop", agent_id="other-agent")
+        self.capture.scan()
+        self.capture.forget(
+            "claude", f"s-1/agent/{child_id}", owner="platform", approval_ref="user"
+        )
+        self.assertEqual(
+            self.rows("select * from events where agent_id = ?", child_id), []
+        )
+        self.assertEqual(self.rows("select * from session_relations"), [])
+        self.assertEqual(
+            self.rows(
+                "select * from capture_cursors where session_key like '%/agent/%'"
+            ),
+            [],
+        )
+        # The forgotten marker is the one place the ID stays, so a later hook is refused.
+        (marker,) = self.rows("select session_id from forgotten")
+        self.assertEqual(marker["session_id"], f"s-1/agent/{child_id}")
+        # Bytes: the marker row and its primary-key index copy, nothing else.
+        data = self.capture.path.read_bytes()
+        self.assertEqual(
+            data.count(child_id.encode()), data.count(f"s-1/agent/{child_id}".encode())
+        )
+        self.assertLessEqual(data.count(child_id.encode()), 2)
+        self.assertEqual(
+            self.rows("select count(*) n from events where agent_id = 'other-agent'")[
+                0
+            ]["n"],
+            1,
+        )
+
+    def test_expiry_keeps_the_cursor_so_an_expired_session_is_not_read_again(
+        self,
+    ) -> None:
+        self.hook("SessionStart", source="startup")
+        self.append({"type": "user", "message": {"content": "expired prompt"}})
+        self.capture.scan()
+        later = CAPTURE.dt.datetime.now(CAPTURE.dt.timezone.utc) + CAPTURE.dt.timedelta(
+            days=CAPTURE.METADATA_DAYS + 1
+        )
+        self.capture.expire(now=later)
+        self.assertEqual(self.rows("select * from events"), [])
+        self.assertEqual(self.rows("select * from sessions"), [])
+        self.assertEqual(len(self.rows("select * from capture_cursors")), 1)
+        self.hook("SessionStart", source="resume")
+        self.assertEqual(self.capture.scan(), {"claude:s-1": "scanned"})
+        self.assertEqual(self.lines(), [])
+        self.assertEqual(self.capture.contents("claude", "s-1"), [])
+        self.assertNotIn(b"expired prompt", self.capture.path.read_bytes())
+
+    def test_field_observations_shape_is_enforced(self) -> None:
+        ref = CAPTURE._ref("native_event", "e1", "path", "2026-12-11T00:00:00+00:00")
+        fields = CAPTURE.SESSION_FIELDS
+
+        def entry(status, reason=None, refs=()):
+            return {"status": status, "reason": reason, "evidence_refs": list(refs)}
+
+        def full(**overrides):
+            base = {name: entry("unobserved", "not_in_source") for name in fields}
+            return base | overrides
+
+        good = full(session_id=entry("observed", None, [ref]))
+        CAPTURE.validate_observations(fields, good, {"session_id": "s"})
+        CAPTURE.validate_observations(
+            fields,
+            full(provider_surface=entry("unsupported", "capability_checked")),
+            {},
+        )
+        broken = {
+            "observed without evidence": (
+                full(session_id=entry("observed")),
+                {"session_id": "s"},
+            ),
+            "observed with a null value": (good, {}),
+            "non-observed with a value": (full(), {"session_id": "s"}),
+            "non-observed without a reason": (
+                full(session_id=entry("unobserved")),
+                {},
+            ),
+            "reason that is not a code": (
+                full(session_id=entry("unobserved", "Not A Code")),
+                {},
+            ),
+            "unknown status": (full(session_id=entry("success", "x")), {}),
+            "unknown evidence kind": (
+                full(session_id=entry("observed", None, [ref | {"kind": "guess"}])),
+                {"session_id": "s"},
+            ),
+            "missing key": ({k: v for k, v in good.items() if k != "session_id"}, {}),
+            "extra key": (good | {"extra": entry("unobserved", "x")}, {}),
+        }
+        for name, (observations, values) in broken.items():
+            with self.subTest(name):
+                with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_SCHEMA"):
+                    CAPTURE.validate_observations(fields, observations, values)
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_SCHEMA"):
+            CAPTURE.build_observations(fields, {"session_id": "s"}, [], {})
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_SCHEMA"):
+            CAPTURE.validate_lineage(
+                {"parent": entry("observed"), "children": entry("partial", "x")}
+            )
 
 
 class CaptureBindingTest(unittest.TestCase):
@@ -1178,10 +1750,7 @@ class SpoolTest(unittest.TestCase):
     def test_status_reports_the_spool(self) -> None:
         capture = CAPTURE.Capture.open(self.root)
         with capture._write() as connection:
-            connection.execute(
-                "insert into session values ('claude', 's-1', null, null, ?, 0)",
-                (CAPTURE._now(),),
-            )
+            capture._session(connection, "claude", "s-1", now=CAPTURE._now())
         self.put("20260101T0000-claude-Stop-1.json", "", 1)
         spool = capture.status("claude", "s-1")["spool"]
         self.assertEqual(spool["failures"], {"claude/Stop": 1})

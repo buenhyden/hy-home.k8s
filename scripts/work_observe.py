@@ -174,17 +174,19 @@ def _native_units(root: Path, session: str) -> list[dict[str, Any]] | None:
     connection = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=5)
     try:
         rows = connection.execute(
-            "select s.provider, s.session_id, s.ended, s.first_seen, r.occurred_at"
-            " from session s left join record r on r.provider = s.provider"
-            " and r.session_id = s.session_id where s.parent_id = ?"
-            " order by s.session_id",
+            "select s.provider, s.session_key,"
+            " json_extract(s.extensions, '$.k8s.ended'), s.metadata_expires_at,"
+            " e.occurred_at from sessions s left join events e"
+            " on e.session_key = s.session_key and e.kind = 'transcript_line'"
+            " where json_extract(s.extensions, '$.k8s.parent_key')"
+            " = s.provider || ':' || ? order by s.session_key",
             (session,),
         ).fetchall()
-        # The parent's SubagentStart rows: detail is the child's agent id.
+        # The parent's SubagentStart rows: agent_id is the child's native agent id.
         starts = connection.execute(
-            "select detail, captured_at from event where provider = 'claude'"
-            " and session_id = ? and event = 'SubagentStart'"
-            " order by captured_at limit ?",
+            "select agent_id, occurred_at from events where provider = 'claude'"
+            " and session_key = 'claude:' || ? and native_kind = 'SubagentStart'"
+            " order by occurred_at limit ?",
             (session, START_LIMIT),
         ).fetchall()
     finally:
@@ -196,10 +198,11 @@ def _native_units(root: Path, session: str) -> list[dict[str, Any]] | None:
     # Times are compared as parsed UTC instants, never as strings: the capture
     # keeps `Z`, offset, naive and varying fraction forms.
     children: dict[tuple[str, str], dict[str, Any]] = {}
-    for provider, child, ended, first_seen, occurred in rows:
+    for provider, key, ended, expires, occurred in rows:
+        child = key.partition(":")[2]
         entry = children.setdefault(
             (provider, child),
-            {"ended": ended, "first_seen": first_seen, "count": 0, "times": []},
+            {"ended": ended, "expires": expires, "count": 0, "times": []},
         )
         if occurred is not None:
             entry["count"] += 1
@@ -207,7 +210,7 @@ def _native_units(root: Path, session: str) -> list[dict[str, Any]] | None:
                 entry["times"].append(moment)
     events = []
     for (provider, child), entry in children.items():
-        if capture._metadata_expired(entry["first_seen"]):  # the owner's rule
+        if capture.expired(entry["expires"]):  # the owner's rule
             continue
         times = entry["times"]
         start, end = (min(times), max(times)) if times else (None, None)
@@ -258,7 +261,9 @@ def _native_units(root: Path, session: str) -> list[dict[str, Any]] | None:
     # still a unit, with only its launch known.
     seen = {event["unit_id"] for event in events}
     for agent, launched in sorted(launches.items()):
-        if agent in seen or capture._metadata_expired(launched.isoformat()):
+        if agent in seen or capture.expired(
+            capture._iso_days(launched, capture.METADATA_DAYS)
+        ):  # the owner's rule: 90 days after the launch
             continue
         event = {
             "event_version": EVENT_VERSION,

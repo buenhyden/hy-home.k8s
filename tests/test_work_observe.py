@@ -139,8 +139,18 @@ class ObserveTest(unittest.TestCase):
 
         with sqlite3.connect(self.store / "sessions.sqlite3") as connection:
             connection.execute(
-                "insert into event values ('claude', ?, 'SubagentStart', ?, ?, ?)",
-                (parent, agent, size, when),
+                "insert into events (event_id, provider, session_key, agent_id,"
+                " native_kind, kind, parser_version, occurred_at, observed_at,"
+                " field_observations) values (?, 'claude', ?, ?, 'SubagentStart',"
+                " 'lifecycle', ?, ?, ?, '{}')",
+                (
+                    CAPTURE._digest("claude", parent, "SubagentStart", agent, size),
+                    f"claude:{parent}",
+                    agent,
+                    CAPTURE.PARSER_VERSION,
+                    when,
+                    when,
+                ),
             )
 
     def capture(self, children: dict[str, tuple[int, list[str]]]) -> None:
@@ -159,21 +169,49 @@ class ObserveTest(unittest.TestCase):
                     ("generation", "1"),
                 ],
             )
-            for child, (ended, times) in children.items():
+            expires = CAPTURE._iso_days(CAPTURE._utc(now), CAPTURE.METADATA_DAYS)
+
+            def session(key: str, parent: str | None, path: str | None, ended: int):
                 connection.execute(
-                    "insert into session values ('claude', ?, ?, 'secret/path', ?, ?)",
-                    (f"{PARENT}/agent/{child}", PARENT, now, ended),
+                    "insert into sessions (session_key, provider, parser_version,"
+                    " completeness, lineage_observations, field_observations,"
+                    " metadata_expires_at, extensions) values (?, 'claude', ?,"
+                    " 'partial', '{}', '{}', ?, ?)",
+                    (
+                        key,
+                        CAPTURE.PARSER_VERSION,
+                        expires,
+                        json.dumps(
+                            {
+                                "k8s": {
+                                    "transcript_path": path,
+                                    "first_seen": now,
+                                    "ended": ended,
+                                    "parent_key": parent,
+                                }
+                            }
+                        ),
+                    ),
                 )
+
+            for child, (ended, times) in children.items():
+                key = f"claude:{PARENT}/agent/{child}"
+                session(key, f"claude:{PARENT}", "secret/path", ended)
                 for offset, when in enumerate(times):
                     connection.execute(
-                        "insert into record values ('claude', ?, 'p', ?, 1, 'x',"
-                        " 'k', ?, null, null, null)",
-                        (f"{PARENT}/agent/{child}", offset, when),
+                        "insert into events (event_id, provider, session_key,"
+                        " native_kind, kind, parser_version, occurred_at, observed_at,"
+                        " field_observations) values (?, 'claude', ?, 'k',"
+                        " 'transcript_line', ?, ?, ?, '{}')",
+                        (
+                            CAPTURE._digest(key, offset),
+                            key,
+                            CAPTURE.PARSER_VERSION,
+                            when,
+                            now,
+                        ),
                     )
-            connection.execute(
-                "insert into session values ('claude', 'other', 'someone', null, ?, 0)",
-                (now,),
-            )
+            session("claude:other", "claude:someone", None, 0)
 
     def test_native_units_list_children_with_start_end_and_execution(self) -> None:
         self.capture(
@@ -296,8 +334,8 @@ class ObserveTest(unittest.TestCase):
         self.capture({"a4": (1, ["2026-12-01T01:00:00Z"])})
         with sqlite3.connect(self.store / "sessions.sqlite3") as connection:
             connection.execute(
-                "update session set first_seen = '2020-01-01T00:00:00+00:00'"
-                " where session_id like '%/agent/a4'"
+                "update sessions set metadata_expires_at = '2020-04-01T00:00:00+00:00'"
+                " where session_key like '%/agent/a4'"
             )
         result = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)
         self.assertIsNone(result["native_units"])
