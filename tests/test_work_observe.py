@@ -28,6 +28,7 @@ OBSERVE = _load("work_observe", "scripts/work_observe.py")
 FORECAST = _load("work_forecast_for_observe", "scripts/work_forecast.py")
 ANALYSIS = _load("session_analysis_for_observe", "scripts/session_analysis.py")
 CAPTURE = _load("session_capture_for_observe", "scripts/session_capture.py")
+MEMORY = CAPTURE.memory
 PARENT = "parent-1"
 T0 = dt.datetime(2026, 11, 24, 3, 0, tzinfo=dt.timezone.utc)
 
@@ -82,8 +83,25 @@ class ObserveTest(unittest.TestCase):
             )
         )
 
-    def candidate(self, promoted_ref: str) -> None:
+    def identity(self) -> None:
+        """The memory store names the workspace every other store must match."""
         self.store.mkdir(exist_ok=True)
+        path = self.store / MEMORY.STORE_NAME
+        if path.exists():
+            return
+        with sqlite3.connect(path) as connection:
+            connection.executescript(MEMORY.SCHEMA)
+            connection.executemany(
+                "insert into meta values (?, ?)",
+                [
+                    ("schema_version", str(MEMORY.SCHEMA_VERSION)),
+                    ("store_purpose", MEMORY.STORE_PURPOSE),
+                    ("workspace_id", "workspace-1"),
+                ],
+            )
+
+    def candidate(self, promoted_ref: str) -> None:
+        self.identity()
         with sqlite3.connect(self.store / "analysis.sqlite3") as connection:
             connection.executescript(ANALYSIS.SCHEMA)
             connection.execute(
@@ -116,10 +134,18 @@ class ObserveTest(unittest.TestCase):
     def capture(self, children: dict[str, tuple[int, list[str]]]) -> None:
         """children: id -> (ended, record times); real session_capture schema."""
 
-        self.store.mkdir(exist_ok=True)
+        self.identity()
         now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         with sqlite3.connect(self.store / "sessions.sqlite3") as connection:
             connection.executescript(CAPTURE.SCHEMA)
+            connection.executemany(
+                "insert or replace into meta values (?, ?)",
+                [
+                    ("schema_version", str(CAPTURE.SCHEMA_VERSION)),
+                    ("store_purpose", CAPTURE.CAPTURE_PURPOSE),
+                    ("workspace_id", "workspace-1"),
+                ],
+            )
             for child, (ended, times) in children.items():
                 connection.execute(
                     "insert into session values ('claude', ?, ?, 'secret/path', ?, ?)",
@@ -274,6 +300,18 @@ class ObserveTest(unittest.TestCase):
     def test_without_a_session_no_native_units_key_appears(self) -> None:
         self.capture({"a1": (1, ["2026-12-01T01:00:00Z"])})
         self.assertNotIn("native_units", OBSERVE.report(self.root, "SPEC-0235"))
+
+    def test_a_capture_store_of_another_workspace_is_refused_unchanged(self) -> None:
+        self.capture({"a": (1, [])})
+        path = self.store / "sessions.sqlite3"
+        with sqlite3.connect(path) as connection:
+            connection.execute(
+                "update meta set value = 'workspace-2' where key = 'workspace_id'"
+            )
+        before = path.read_bytes()
+        with self.assertRaisesRegex(Exception, "CAPTURE_UNAVAILABLE"):
+            OBSERVE._native_units(self.root, PARENT)
+        self.assertEqual(path.read_bytes(), before)
 
     def test_native_units_missing_store_or_children_is_unobserved(self) -> None:
         result = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)

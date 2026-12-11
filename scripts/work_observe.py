@@ -129,11 +129,41 @@ def _seconds_ms(value: Any) -> int | None:
     return round(value * 1000)
 
 
+def _workspace_id(root: Path, code: str) -> str:
+    """The workspace identity, read-only from the memory store; a store that
+    cannot name it makes the dependent source unavailable under `code`."""
+    memory = _load("_work_observe_memory", "workspace_memory.py")
+    try:
+        return memory.verify_store(
+            root / STORE_DIR / memory.STORE_NAME,
+            purpose=memory.STORE_PURPOSE,
+            tables=memory.MEMORY_TABLES,
+            schema_version=memory.SCHEMA_VERSION,
+        )["workspace_id"]
+    except memory.MemoryError_ as exc:
+        detail = str(exc).partition(": ")[2] or str(exc)
+        raise ValueError(f"{code}: workspace identity: {detail}") from exc
+
+
 def _native_units(root: Path, session: str) -> list[dict[str, Any]] | None:
     path = root / STORE_DIR / CAPTURE
     if not path.is_file():
         return None
     capture = _load("_work_observe_capture", "session_capture.py")
+    # Prove read-only that this is this workspace's capture store before any
+    # query; a foreign or unreadable file is refused, never opened read-write.
+    workspace = _workspace_id(root, "CAPTURE_UNAVAILABLE")
+    try:
+        capture.memory.verify_store(
+            path,
+            purpose=capture.CAPTURE_PURPOSE,
+            tables=capture.CAPTURE_TABLES,
+            schema_version=capture.SCHEMA_VERSION,
+            workspace_id=workspace,
+        )
+    except capture.memory.MemoryError_ as exc:
+        detail = str(exc).partition(": ")[2] or str(exc)
+        raise ValueError(f"CAPTURE_UNAVAILABLE: {detail}") from exc
     # mode=ro: never creates, binds or writes; only metadata tables are named.
     connection = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=5)
     try:
@@ -320,21 +350,22 @@ def _candidates(root: Path, key: str) -> list[dict[str, Any]] | None:
         return None
     analysis = _load("_work_observe_analysis", "session_analysis.py")
     # D04A: prove the file is this workspace's analysis store, read-only,
-    # before any connection may change it.
+    # and read it read-only; nothing here may change it.
+    workspace = _workspace_id(root, "ANALYSIS_UNAVAILABLE")
     try:
-        analysis.memory.bind_store(
+        analysis.memory.verify_store(
             path,
             purpose=analysis.PURPOSE,
             tables=analysis.ANALYSIS_TABLES,
             schema_version=analysis.SCHEMA_VERSION,
-            migrate=False,
+            workspace_id=workspace,
         )
     except analysis.memory.MemoryError_ as exc:
         detail = str(exc).partition(": ")[2] or str(exc)
         raise ValueError(f"ANALYSIS_UNAVAILABLE: {detail}") from exc
     return [
         {k: candidate[k] for k in CANDIDATE_FIELDS}
-        for candidate in analysis.Analysis(path, root).candidates()
+        for candidate in analysis.Analysis(path, root).candidates(read_only=True)
         if matches(candidate["promoted_ref"], key)
     ]
 

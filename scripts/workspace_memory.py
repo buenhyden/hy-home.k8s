@@ -107,9 +107,10 @@ MEMORY_TABLES = frozenset(
 def _read_identity(path: Path, tables: frozenset[str]) -> dict[str, str]:
     """A store's table names and meta, read without writing anything.
 
-    A hot journal left by an interrupted write cannot be rolled back read-only;
-    only then one read-write read lets SQLite roll it back, with no DDL or
-    pragma write, and the read-only read is repeated.
+    A hot journal left by an interrupted write cannot be rolled back
+    read-only. The store and its journal are then left untouched and the read
+    is refused as needing explicit recovery: no reader reopens a file
+    read-write before its purpose and workspace are known.
     """
 
     if path.parent.is_symlink() or path.is_symlink():
@@ -121,39 +122,88 @@ def _read_identity(path: Path, tables: frozenset[str]) -> dict[str, str]:
         raise MemoryError_(
             "MEMORY_UNAVAILABLE: run init at the workspace root"
         ) from exc
-    for attempt in (1, 2):
-        try:
-            with contextlib.closing(
-                sqlite3.connect(
-                    path.as_uri() + "?mode=ro", uri=True, isolation_level=None
+    try:
+        with contextlib.closing(
+            sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, isolation_level=None)
+        ) as connection:
+            connection.execute(f"pragma busy_timeout={BUSY_TIMEOUT_MS}")
+            names = {
+                row[0]
+                for row in connection.execute(
+                    "select name from sqlite_master where type = 'table'"
+                    " and name not like 'sqlite_%'"
                 )
-            ) as connection:
-                connection.execute(f"pragma busy_timeout={BUSY_TIMEOUT_MS}")
-                names = {
-                    row[0]
-                    for row in connection.execute(
-                        "select name from sqlite_master where type = 'table'"
-                        " and name not like 'sqlite_%'"
-                    )
-                }
-                if names != tables:
-                    raise MemoryError_("MEMORY_UNAVAILABLE: store purpose differs")
-                return dict(connection.execute("select key, value from meta"))
-        except sqlite3.OperationalError as exc:
-            if (
-                attempt == 1
-                and getattr(exc, "sqlite_errorname", "") == "SQLITE_READONLY_ROLLBACK"
-            ):
-                with contextlib.closing(
-                    sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)
-                ) as recovery:
-                    recovery.execute(f"pragma busy_timeout={BUSY_TIMEOUT_MS}")
-                    recovery.execute("select count(*) from sqlite_master").fetchone()
-                continue
-            raise MemoryError_(f"MEMORY_UNAVAILABLE: {exc}") from exc
-        except sqlite3.DatabaseError as exc:
-            raise MemoryError_("MEMORY_UNAVAILABLE: store purpose differs") from exc
-    raise MemoryError_("MEMORY_UNAVAILABLE: interrupted write was not rolled back")
+            }
+            if names != tables:
+                raise MemoryError_("MEMORY_UNAVAILABLE: store purpose differs")
+            return dict(connection.execute("select key, value from meta"))
+    except sqlite3.OperationalError as exc:
+        if getattr(exc, "sqlite_errorname", "") == "SQLITE_READONLY_ROLLBACK":
+            raise MemoryError_(
+                "MEMORY_RECOVERY_REQUIRED: an interrupted write left a hot journal;"
+                f" with no writer running, run `workspace_memory.py recover"
+                f" --file {path.name} --purpose <purpose>`"
+            ) from exc
+        raise MemoryError_(f"MEMORY_UNAVAILABLE: {exc}") from exc
+    except sqlite3.DatabaseError as exc:
+        raise MemoryError_("MEMORY_UNAVAILABLE: store purpose differs") from exc
+
+
+def verify_store(
+    path: Path,
+    *,
+    purpose: str,
+    tables: frozenset[str],
+    schema_version: int,
+    workspace_id: str | None = None,
+) -> dict[str, str]:
+    """Prove read-only that a store is exactly this purpose and workspace.
+
+    Readers call this before any query. Nothing is migrated or written; a
+    store without its purpose and workspace recorded is refused, not adopted.
+    """
+
+    meta = _read_identity(path, tables)
+    if meta.get("store_purpose") != purpose:
+        raise MemoryError_("MEMORY_UNAVAILABLE: store purpose differs")
+    if meta.get("schema_version") != str(schema_version):
+        raise MemoryError_("MEMORY_UNAVAILABLE: store schema differs")
+    found = meta.get("workspace_id")
+    if not found or (workspace_id is not None and found != workspace_id):
+        raise MemoryError_("MEMORY_UNAVAILABLE: store workspace differs")
+    return meta
+
+
+def recover_store(
+    path: Path,
+    *,
+    purpose: str,
+    tables: frozenset[str],
+    schema_version: int,
+    workspace_id: str | None,
+) -> dict[str, str]:
+    """Roll back a hot journal of an owned store, then prove its identity.
+
+    Only an explicit operator call reaches this, with no writer running; the
+    rollback is one read-write read with no DDL or pragma write.
+    """
+
+    if path.parent.is_symlink() or path.is_symlink():
+        raise MemoryError_("MEMORY_UNAVAILABLE: store path is linked")
+    if not stat.S_ISREG(os.lstat(path).st_mode):
+        raise MemoryError_("MEMORY_UNAVAILABLE: store is not a regular file")
+    with contextlib.closing(
+        sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)
+    ) as recovery:
+        recovery.execute(f"pragma busy_timeout={BUSY_TIMEOUT_MS}")
+        recovery.execute("select count(*) from sqlite_master").fetchone()
+    return verify_store(
+        path,
+        purpose=purpose,
+        tables=tables,
+        schema_version=schema_version,
+        workspace_id=workspace_id,
+    )
 
 
 def _initialize_empty(
@@ -1230,6 +1280,64 @@ def restore(cwd: Path, *, approval_ref: str) -> dict[str, Any]:
     }
 
 
+def _recover_command(root: Path, name: str, purpose: str) -> dict[str, str]:
+    """Recover one of this workspace's own stores; the purpose is stated."""
+
+    scripts = str(Path(__file__).resolve().parent)
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    if name == STORE_NAME:
+        owner = (STORE_PURPOSE, MEMORY_TABLES, SCHEMA_VERSION)
+    elif name == "analysis.sqlite3":
+        import session_analysis  # noqa: PLC0415
+
+        owner = (
+            session_analysis.PURPOSE,
+            session_analysis.ANALYSIS_TABLES,
+            session_analysis.SCHEMA_VERSION,
+        )
+    else:
+        import session_capture  # noqa: PLC0415
+
+        owner = (
+            session_capture.CAPTURE_PURPOSE,
+            session_capture.CAPTURE_TABLES,
+            session_capture.SCHEMA_VERSION,
+        )
+    if purpose != owner[0]:
+        raise MemoryError_(f"MEMORY_UNAVAILABLE: {name} holds {owner[0]}")
+    directory = representative_root(Path(root)) / STORE_DIR
+    if not os.path.lexists(directory / name):
+        raise MemoryError_(f"MEMORY_UNAVAILABLE: {name} does not exist")
+    identity = None if name == STORE_NAME else _owner_workspace(directory / STORE_NAME)
+    return recover_store(
+        directory / name,
+        purpose=owner[0],
+        tables=owner[1],
+        schema_version=owner[2],
+        workspace_id=identity,
+    )
+
+
+def _owner_workspace(memory_path: Path) -> str:
+    """The workspace ID that the other stores must carry, from the memory store."""
+
+    try:
+        return verify_store(
+            memory_path,
+            purpose=STORE_PURPOSE,
+            tables=MEMORY_TABLES,
+            schema_version=SCHEMA_VERSION,
+        )["workspace_id"]
+    except MemoryError_ as exc:
+        if not str(exc).startswith("MEMORY_RECOVERY_REQUIRED"):
+            raise
+        raise MemoryError_(
+            "MEMORY_RECOVERY_REQUIRED: recover memory.sqlite3 first; its"
+            " workspace identity names the other stores"
+        ) from exc
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
@@ -1269,6 +1377,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     eligibility.add_argument("--expected-revision", type=int, required=True)
     eligibility.add_argument("--expected-eligibility", required=True)
     eligibility.add_argument("--owner", required=True)
+    recover = commands.add_parser("recover")
+    recover.add_argument(
+        "--file",
+        required=True,
+        choices=("memory.sqlite3", "sessions.sqlite3", "analysis.sqlite3"),
+    )
+    recover.add_argument("--purpose", required=True)
     erase = commands.add_parser("erase")
     erase.add_argument("memory_id")
     erase.add_argument("--owner", required=True)
@@ -1280,6 +1395,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             result: Any = {"path": str(store.path), "workspace_id": store.workspace_id}
         elif args.command == "restore":
             result = restore(args.root, approval_ref=args.approval_ref)
+        elif args.command == "recover":
+            result = _recover_command(args.root, args.file, args.purpose)
         else:
             store = Store.open(args.root)
             if args.command == "resolve":

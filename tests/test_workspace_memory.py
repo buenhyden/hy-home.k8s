@@ -593,7 +593,36 @@ class WorkspaceMemoryTest(unittest.TestCase):
         MEMORY.Store.open(self.root)
         self.assertEqual(self.store.path.read_bytes(), after)
 
-    def test_interrupted_write_journal_is_rolled_back_on_open(self) -> None:
+    def test_verify_store_refuses_without_writing(self) -> None:
+        self.write()
+        path = self.store.path
+        before = path.read_bytes()
+        verify = MEMORY.verify_store
+        args = {"tables": MEMORY.MEMORY_TABLES}
+        meta = verify(
+            path,
+            purpose=MEMORY.STORE_PURPOSE,
+            schema_version=MEMORY.SCHEMA_VERSION,
+            **args,
+        )
+        for purpose, version, workspace in (
+            ("session-capture", MEMORY.SCHEMA_VERSION, None),
+            (MEMORY.STORE_PURPOSE, MEMORY.SCHEMA_VERSION + 1, None),
+            (MEMORY.STORE_PURPOSE, MEMORY.SCHEMA_VERSION, "another"),
+        ):
+            with self.subTest(purpose=purpose, version=version, workspace=workspace):
+                with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_UNAVAILABLE"):
+                    verify(
+                        path,
+                        purpose=purpose,
+                        schema_version=version,
+                        workspace_id=workspace,
+                        **args,
+                    )
+        self.assertEqual(meta["workspace_id"], self.store.workspace_id)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_interrupted_write_journal_needs_explicit_recovery(self) -> None:
         kept = self.write()
         script = (
             "import os, sqlite3\n"
@@ -605,10 +634,33 @@ class WorkspaceMemoryTest(unittest.TestCase):
             "os._exit(9)\n"
         )
         subprocess.run([sys.executable, "-c", script], check=False)
-        self.assertTrue(Path(str(self.store.path) + "-journal").exists())
+        journal = Path(str(self.store.path) + "-journal")
+        self.assertTrue(journal.exists())
+        before = (self.store.path.read_bytes(), journal.read_bytes())
+        # No reader rolls a hot journal back on its own: the store and its
+        # journal stay exactly as the interrupted writer left them.
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_RECOVERY_REQUIRED"):
+            MEMORY.Store.open(self.root)
+        self.assertEqual((self.store.path.read_bytes(), journal.read_bytes()), before)
+        # Run from a subdirectory: recover resolves the workspace root itself.
+        nested = self.root / "nested"
+        nested.mkdir()
+        wrong = ["--root", str(nested), "recover", "--file", MEMORY.STORE_NAME]
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "holds workspace-memory"):
+            MEMORY._recover_command(nested, MEMORY.STORE_NAME, "session-capture")
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "does not exist"):
+            MEMORY._recover_command(nested, "analysis.sqlite3", "session-analysis")
+        self.assertTrue(journal.exists())
+        MEMORY.main(
+            [
+                *wrong,
+                "--purpose",
+                MEMORY.STORE_PURPOSE,
+            ]
+        )
+        self.assertFalse(journal.exists())
         reopened = MEMORY.Store.open(self.root)
         self.assertEqual(reopened.get(kept["memory_id"])["body"], SHORT)
-        self.assertFalse(Path(str(self.store.path) + "-journal").exists())
 
     def test_backup_rejects_existing_target_symlink(self) -> None:
         external = self.root.parent / "external-backup"
