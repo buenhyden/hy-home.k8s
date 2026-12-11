@@ -1183,7 +1183,14 @@ def run_hook(provider: str, text: str, *, root: Path | None = None) -> dict[str,
         capture = Capture.open(expected, busy_ms=HOOK_BUSY_TIMEOUT_MS)
         return capture.hook(provider, payload)
     except Exception as exc:  # noqa: BLE001 - a capture failure must not stop the session
-        return {"outcome": "failed", "error": type(exc).__name__}
+        failure = {"outcome": "failed", "error": type(exc).__name__}
+        code = str(exc).partition(":")[0]
+        if code == "MEMORY_RECOVERY_REQUIRED":
+            # A hot journal stops capture until the operator recovers it; say
+            # so instead of failing silently on every later session.
+            failure["error"] = code
+            print(f"session capture: {exc}", file=sys.stderr)
+        return failure
 
 
 def main(argv: Sequence[str] | None = None) -> int:

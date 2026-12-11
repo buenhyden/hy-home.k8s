@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import io
 import json
@@ -123,6 +124,35 @@ class SessionCaptureTest(unittest.TestCase):
         }
         result = CAPTURE.run_hook("claude", json.dumps(payload), root=self.root)
         self.assertEqual(result["outcome"], "failed")
+
+    def test_a_hot_journal_stops_capture_and_is_named(self) -> None:
+        self.hook("Stop")
+        script = (
+            "import os, sqlite3\n"
+            f"c = sqlite3.connect({str(self.capture.path)!r}, isolation_level=None)\n"
+            "c.execute('pragma cache_size=1')\n"
+            "c.execute('begin immediate')\n"
+            "c.execute('create table filler (body text)')\n"
+            "c.executemany('insert into filler values (?)',"
+            " [('x' * 512,) for _ in range(4000)])\n"
+            "os._exit(9)\n"
+        )
+        subprocess.run([sys.executable, "-c", script], check=False)
+        journal = Path(str(self.capture.path) + "-journal")
+        self.assertTrue(journal.exists())
+        before = (self.capture.path.read_bytes(), journal.read_bytes())
+        payload = {
+            "hook_event_name": "Stop",
+            "session_id": "s-1",
+            "cwd": str(self.root),
+        }
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            result = CAPTURE.run_hook("claude", json.dumps(payload), root=self.root)
+        self.assertEqual(
+            result, {"outcome": "failed", "error": "MEMORY_RECOVERY_REQUIRED"}
+        )
+        self.assertIn("recover --file sessions.sqlite3", err.getvalue())
+        self.assertEqual((self.capture.path.read_bytes(), journal.read_bytes()), before)
 
     def test_transcript_outside_the_provider_session_directory_is_never_read(
         self,

@@ -292,6 +292,18 @@ class Analysis:
             connection.close()
 
     @contextlib.contextmanager
+    def _read(self) -> Iterator[sqlite3.Connection]:
+        """A read-only connection: no journal mode, no create, no write."""
+        connection = sqlite3.connect(
+            self.path.as_uri() + "?mode=ro", uri=True, isolation_level=None
+        )
+        try:
+            connection.execute("pragma busy_timeout=5000")
+            yield connection
+        finally:
+            connection.close()
+
+    @contextlib.contextmanager
     def _write(self) -> Iterator[sqlite3.Connection]:
         with self._connect() as connection:
             connection.execute("pragma secure_delete=on")
@@ -677,9 +689,11 @@ class Analysis:
             **text,
         }
 
-    def candidates(self, *, now: dt.datetime | None = None) -> list[dict[str, Any]]:
+    def candidates(
+        self, *, now: dt.datetime | None = None, read_only: bool = False
+    ) -> list[dict[str, Any]]:
         now = now or _now()
-        with self._connect() as connection:
+        with self._read() if read_only else self._connect() as connection:
             connection.row_factory = sqlite3.Row
             rows = connection.execute(
                 "select * from candidate order by window, pattern, subject"
