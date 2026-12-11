@@ -24,21 +24,34 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import fcntl
 import hashlib
 import json
 import os
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+try:  # POSIX lock; Windows uses msvcrt below. Neither changes the contract.
+    import fcntl
+except ImportError:  # pragma: no cover - exercised by the adapter test
+    fcntl = None
 
 PROVIDERS = ("claude", "codex")
 STATE_ENV = "HYK8S_REQUEST_BRIEF_STATE_DIR"
 STATE_NAME = "request-briefs"
 GIT_TIMEOUT_SECONDS = 5
 BYTE_LIMIT = 64 * 1024
+LOCK_SECONDS = 10
+LEDGER_LIMIT = 256 * 1024
+MAX_LEGS = 16
+MAX_AFFECTED = 32
+MAX_BLOCKED = 32
+MAX_PARENT_DEPTH = 8
+MAX_RELEASES = 2
+TASK_BRANCH_PREFIXES = ("claude/", "codex/")
 # The files whose change makes an earlier brief stale before its first change.
 POLICY_FILES = (
     "AGENTS.md",
@@ -51,6 +64,7 @@ POLICY_FILES = (
     ".codex/hooks.json",
     ".codex/config.toml",
     "scripts/request_brief.py",
+    ".agents/config/interaction-policy.json",
 )
 BRIEF_LISTS = ("scope", "keep", "change", "questions", "checks")
 REQUIRED_LISTS = ("scope", "change", "checks")
@@ -112,7 +126,8 @@ def state_dir(root: str) -> Path:
         directory = Path(common) / STATE_NAME
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     status = os.lstat(directory)
-    if status.st_uid != os.geteuid() or status.st_mode & 0o077:
+    owner = os.geteuid() if hasattr(os, "geteuid") else status.st_uid
+    if status.st_uid != owner or status.st_mode & 0o077:
         raise Refusal("BRIEF-STATE", "the receipt directory is not private")
     return directory
 
@@ -120,9 +135,28 @@ def state_dir(root: str) -> Path:
 @contextlib.contextmanager
 def _locked(directory: Path):
     # Parallel hook calls carry no order, so every read-modify-write holds it.
-    with open(directory / ".lock", "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        yield
+    with open(directory / ".lock", "a+b") as lock:
+        if fcntl is not None:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+            return
+        import msvcrt  # noqa: PLC0415 - only where fcntl is missing
+
+        deadline = time.monotonic() + LOCK_SECONDS
+        while True:
+            lock.seek(0)
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                if time.monotonic() >= deadline:
+                    raise Refusal("BRIEF-STORE", "the receipt lock is busy") from None
+                time.sleep(0.05)
+        try:
+            yield
+        finally:
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def _path(directory: Path, provider: str, session: str) -> Path:
@@ -140,6 +174,21 @@ def _load(path: Path) -> dict | None:
     except (OSError, ValueError):
         return None
     return value if isinstance(value, dict) else None
+
+
+def _load_strict(path: Path, limit: int = BYTE_LIMIT) -> dict | None:
+    """None only when absent; an unreadable existing file is a refusal."""
+    if not path.exists():
+        return None
+    value = None
+    try:
+        if path.stat().st_size <= limit:
+            value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        value = None
+    if not isinstance(value, dict):
+        raise Refusal("BRIEF-STORE", f"{path.name} is unreadable; it is never reset")
+    return value
 
 
 def _save(path: Path, receipt: dict) -> None:
@@ -165,7 +214,7 @@ def intake(payload: dict, provider: str, root: str) -> dict:
     directory = state_dir(root)
     path = _path(directory, provider, session)
     with _locked(directory):
-        previous = _load(path) or {}
+        previous = _load_strict(path) or {}
         generation = int(previous.get("generation", 0)) + 1
         request_digest = hashlib.sha256(prompt.encode()).hexdigest()
         receipt = {
@@ -173,6 +222,9 @@ def intake(payload: dict, provider: str, root: str) -> dict:
                 f"{provider}\0{session}\0{generation}\0{request_digest}".encode()
             ).hexdigest()[:16],
             "request_digest": request_digest,
+            # One session is one task: later prompts resume it and never
+            # reset its question budget.
+            "task_id": previous.get("task_id") or previous.get("request_id"),
             "provider": provider,
             "session": session,
             "surface": os.environ.get("CLAUDE_CODE_ENTRYPOINT", "cli"),
@@ -185,6 +237,7 @@ def intake(payload: dict, provider: str, root: str) -> dict:
             "received_at": _now(),
             "state": "received",
         }
+        receipt["task_id"] = receipt["task_id"] or receipt["request_id"]
         _save(path, receipt)
     return receipt
 
@@ -235,7 +288,7 @@ def _unchanged(receipt: dict) -> None:
         )
 
 
-def record(request_id: str, brief: object, root: str) -> dict:
+def record(request_id: str, brief: object, root: str, nonce: str = "") -> dict:
     """Bind a brief the model has shown to the current request of its session."""
     brief = _validate_brief(brief)
     directory = state_dir(root)
@@ -250,15 +303,351 @@ def record(request_id: str, brief: object, root: str) -> dict:
         _unchanged(receipt)
         if receipt["state"] == "admitted":
             raise Refusal("BRIEF-STALE", "the request already made its first change")
+        if receipt.get("handoff_nonce"):
+            if Path(root).resolve() != Path(receipt["root"]):
+                raise Refusal("BRIEF-WORKSPACE", "record the brief at the handoff root")
+            if nonce != receipt["handoff_nonce"]:
+                raise Refusal("BRIEF-HANDOFF", "the handoff nonce does not match")
+        prior = receipt.get("prior_brief")
+        if prior is not None and any(
+            not set(brief[key]) <= set(prior[key])
+            for key in ("scope", "change", "keep")
+        ):
+            raise Refusal(
+                "BRIEF-SCOPE-WIDENED",
+                "a handoff never widens scope, change or keep; that needs a new request",
+            )
         encoded = json.dumps(brief, sort_keys=True, ensure_ascii=False)
         receipt.update(
             brief=brief,
             brief_digest=hashlib.sha256(encoded.encode()).hexdigest(),
             recorded_at=_now(),
             state="recorded",
+            handoff_nonce=None,
         )
         _save(path, receipt)
     return receipt
+
+
+def _current(directory: Path, request_id: str) -> tuple[Path, dict]:
+    """The session receipt whose current request is `request_id`."""
+    for path in sorted(directory.glob("*.json")):
+        receipt = _load(path)
+        if receipt and receipt.get("request_id") == request_id:
+            return path, receipt
+    raise Refusal("BRIEF-STALE", "the request is unknown or superseded")
+
+
+def _git_checked(root: str, *arguments: str) -> tuple[int, str]:
+    result = subprocess.run(
+        ["git", "-C", root, *arguments],
+        capture_output=True,
+        text=True,
+        timeout=GIT_TIMEOUT_SECONDS,
+    )
+    return result.returncode, result.stdout.strip()
+
+
+def _owned_destination(root: str) -> str:
+    """A task branch (claude/ or codex/) at a worktree root, never the trunk."""
+    if _git(root, "rev-parse", "--show-toplevel") != root:
+        raise Refusal("BRIEF-HANDOFF", "the destination is not a worktree root")
+    name = _git(root, "symbolic-ref", "--short", "-q", "HEAD")
+    if not name.startswith(TASK_BRANCH_PREFIXES):
+        raise Refusal(
+            "BRIEF-HANDOFF",
+            f"{name or 'a detached HEAD'} is not a task branch "
+            f"({', '.join(TASK_BRANCH_PREFIXES)})",
+        )
+    code, upstream = _git_checked(
+        root, "for-each-ref", "--format=%(upstream:short)", f"refs/heads/{name}"
+    )
+    if code != 0 or upstream not in ("", f"origin/{name}"):
+        raise Refusal("BRIEF-HANDOFF", f"{name} does not track its own branch")
+    code, listing = _git_checked(root, "worktree", "list", "--porcelain")
+    owners = [
+        block.splitlines()[0].removeprefix("worktree ")
+        for block in listing.split("\n\n")
+        if f"branch refs/heads/{name}" in block.splitlines()
+    ]
+    if code != 0 or owners != [root]:
+        raise Refusal("BRIEF-HANDOFF", f"{name} is checked out elsewhere")
+    return name
+
+
+def handoff(request_id: str, destination: str, origin: str) -> dict:
+    """Move the current, not yet admitted request from the root that holds it
+    to an owned task worktree of the same workspace. The request and its
+    authority stay; the destination snapshot and a one-time nonce are bound,
+    and the brief is recorded again there, never wider than before."""
+    destination = str(Path(destination).resolve())
+    origin = str(Path(origin).resolve())
+    directory = state_dir(origin)
+    with _locked(directory):
+        path, receipt = _current(directory, request_id)
+        if receipt.get("root") != origin:
+            raise Refusal("BRIEF-WORKSPACE", "hand the request off from its own root")
+        if destination == origin:
+            raise Refusal("BRIEF-HANDOFF", "the destination is the current root")
+        if receipt.get("state") == "admitted":
+            raise Refusal("BRIEF-STALE", "the request already made its first change")
+        if len(receipt.get("legs", [])) >= MAX_LEGS:
+            raise Refusal("BRIEF-HANDOFF", "the request has moved too often")
+        _same_workspace(receipt, destination)
+        _unchanged(receipt)
+        name = _owned_destination(destination)
+        snapshot = {
+            "root": destination,
+            "branch": name,
+            "head": _git(destination, "rev-parse", "HEAD"),
+            "policy_digest": policy_digest(destination),
+        }
+        origin_snapshot = {
+            key: receipt.get(key) for key in ("root", "branch", "head", "policy_digest")
+        }
+        receipt.setdefault("legs", []).append(
+            {"from": origin_snapshot, "to": snapshot, "at": _now()}
+        )
+        prior = receipt.get("brief") or receipt.get("prior_brief")
+        for key in ("brief", "brief_digest", "recorded_at", "admitted_at"):
+            receipt.pop(key, None)
+        receipt.update(
+            snapshot,
+            handoff_nonce=os.urandom(16).hex(),
+            prior_brief=prior,
+            state="received",
+        )
+        _save(path, receipt)
+    return receipt
+
+
+POLICY_SCOPE = ["workspace_id", "generation", "task_id"]
+
+
+def _interaction_policy(root: str) -> int:
+    """The per-task question ceiling of policy 2.0.0; anything else is an error."""
+    path = Path(root, ".agents/config/interaction-policy.json")
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+        rule = value["clarification"]
+        ceiling = rule["max_questions_per_task"]
+        valid = (
+            value["schema_version"] == "2.0.0"
+            and rule["budget_scope"] == "task"
+            and rule["on_exhausted"] == "block_affected_mutations"
+            and rule["include_delegated_questions"] is True
+            and rule["do_not_repeat_answered"] is True
+            and rule["count_question_items_not_tool_calls"] is True
+            and rule["atomic_reservation_required"] is True
+            and rule["plain_text_bypass"] is False
+            and rule["ledger_scope"] == POLICY_SCOPE
+            and type(ceiling) is int
+            and ceiling >= 0
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        valid = False
+    if not valid:
+        raise Refusal("BRIEF-POLICY", f"{path.name} is missing or malformed")
+    return ceiling
+
+
+def _ledger_path(directory: Path, task: str) -> Path:
+    key = hashlib.sha256(task.encode("utf-8", "surrogatepass")).hexdigest()[:32]
+    folder = directory / "tasks"
+    folder.mkdir(mode=0o700, exist_ok=True)
+    return folder / f"{key}.json"
+
+
+def _ledger(directory: Path, task: str) -> dict:
+    return _load_strict(_ledger_path(directory, task), LEDGER_LIMIT) or {
+        "task_id": task
+    }
+
+
+def _budget_owner(
+    directory: Path, task: str, parent: str | None, persist: bool = True
+) -> dict:
+    """The ledger whose budget a task spends; parent links are write-once."""
+    own = _ledger(directory, task)
+    linked = False
+    if parent and parent != task and own.get("parent") != parent:
+        if own.get("parent") or own.get("questions"):
+            raise Refusal(
+                "BRIEF-QUESTION-PARENT",
+                f"{task} already has a parent or spent questions",
+            )
+        own["parent"] = parent
+        linked = True
+    chain = [task]
+    current = own
+    while current.get("parent"):
+        if current["parent"] in chain or len(chain) > MAX_PARENT_DEPTH:
+            raise Refusal("BRIEF-QUESTION-PARENT", "the parent links form a cycle")
+        chain.append(current["parent"])
+        current = _ledger(directory, current["parent"])
+    if linked and persist:
+        _save(_ledger_path(directory, task), own)
+    current["_link"] = (task, own) if linked else None
+    current.setdefault("questions", {})
+    current.setdefault("blocked", [])
+    return current
+
+
+def _task_of(directory: Path, request_id: str, root: str) -> tuple[str, dict]:
+    """A request's task, asked from the request's own root only."""
+    _, receipt = _current(directory, request_id)
+    _same_workspace(receipt, root)
+    if Path(root).resolve() != Path(receipt["root"]):
+        raise Refusal("BRIEF-WORKSPACE", "ask questions from the request's root only")
+    return receipt.get("task_id") or receipt["request_id"], receipt
+
+
+def _items(keys: list[str]) -> list[str]:
+    if (
+        not keys
+        or len(set(keys)) != len(keys)
+        or any(not 0 < len(key) <= 256 for key in keys)
+    ):
+        raise Refusal("BRIEF-QUESTION-SHAPE", "name each question item once")
+    return keys
+
+
+def question_reserve(
+    root: str,
+    request_id: str,
+    keys: list[str],
+    affected: list[str],
+    parent: str | None = None,
+) -> dict:
+    """Reserve every item of one question emission, all or none.
+
+    Each item counts on its own, whether or not one tool call carries it. A
+    reserved item counts until it is issued, answered or released as never
+    asked; a reservation whose emission was lost stays counted (unknown).
+    """
+    keys = _items(keys)
+    if len(affected) > MAX_AFFECTED or any(len(item) > 256 for item in affected):
+        raise Refusal("BRIEF-QUESTION-SHAPE", "the affected list is too long")
+    directory = state_dir(root)
+    with _locked(directory):
+        task, receipt = _task_of(directory, request_id, root)
+        current = _interaction_policy(root)
+        if policy_digest(root) != receipt.get("policy_digest"):
+            raise Refusal(
+                "BRIEF-POLICY",
+                "the policy changed after the request; questions need a new request",
+            )
+        ledger = _budget_owner(directory, task, parent, persist=False)
+        link = ledger.pop("_link", None)
+        here = workspace(root)
+        if ledger.setdefault("workspace_id", here) != here:
+            raise Refusal("BRIEF-WORKSPACE", "the ledger belongs to another workspace")
+        ceiling = min(current, ledger.setdefault("ceiling", current))
+        ledger["ceiling"] = ceiling
+        entries = [f"{task}\0{key}" for key in keys]
+        known = [ledger["questions"].get(entry) for entry in entries]
+        answered = [
+            k for k, item in zip(keys, known) if item and item["state"] == "answered"
+        ]
+        if answered:
+            raise Refusal(
+                "BRIEF-QUESTION-ANSWERED", f"{', '.join(answered)} already answered"
+            )
+        fresh = [entry for entry, item in zip(entries, known) if item is None]
+        if len(ledger["questions"]) + len(fresh) > ceiling:
+            if len(ledger["blocked"]) < MAX_BLOCKED:
+                ledger["blocked"].append([keys, affected])
+                _save(_ledger_path(directory, ledger["task_id"]), ledger)
+            raise Refusal(
+                "BRIEF-QUESTIONS-EXHAUSTED",
+                f"the task has {ceiling - len(ledger['questions'])} of {ceiling} "
+                f"questions left and this emission needs {len(fresh)}; the "
+                "changes that depend on it stay blocked",
+            )
+        if link:
+            _save(_ledger_path(directory, link[0]), link[1])
+        for entry, key in zip(entries, keys):
+            ledger["questions"].setdefault(
+                entry,
+                {
+                    "task": task,
+                    "key": key,
+                    "state": "reserved",
+                    "affected": affected,
+                    "reserved_at": _now(),
+                },
+            )
+        _save(_ledger_path(directory, ledger["task_id"]), ledger)
+    return {"task": ledger["task_id"], "counted": len(ledger["questions"])}
+
+
+def _transition(
+    root: str, request_id: str, keys: list[str], allowed: set[str], change: dict | None
+) -> dict:
+    keys = _items(keys)
+    directory = state_dir(root)
+    with _locked(directory):
+        task, _ = _task_of(directory, request_id, root)
+        ledger = _budget_owner(directory, task, None)
+        ledger.pop("_link", None)
+        if change is None:
+            used = ledger.get("released", 0) + len(keys)
+            if used > MAX_RELEASES:
+                raise Refusal(
+                    "BRIEF-QUESTION-STATE",
+                    f"a task may release at most {MAX_RELEASES} unshown items",
+                )
+        entries = [f"{task}\0{key}" for key in keys]
+        for entry, key in zip(entries, keys):
+            item = ledger["questions"].get(entry)
+            if item is None or item["state"] not in allowed:
+                raise Refusal(
+                    "BRIEF-QUESTION-STATE",
+                    f"{key} is {item['state'] if item else 'unknown to the ledger'}",
+                )
+        if change is None:
+            ledger["released"] = used
+        for entry in entries:
+            if change is None:
+                del ledger["questions"][entry]
+            else:
+                ledger["questions"][entry].update(change, updated_at=_now())
+        _save(_ledger_path(directory, ledger["task_id"]), ledger)
+    return ledger
+
+
+def question_emit(root: str, request_id: str, keys: list[str]) -> dict:
+    """The items were shown to the user; a retry changes nothing."""
+    return _transition(
+        root, request_id, keys, {"reserved", "issued"}, {"state": "issued"}
+    )
+
+
+def question_answer(root: str, request_id: str, key: str, source: str) -> dict:
+    if not 0 < len(source) <= 64:
+        raise Refusal("BRIEF-QUESTION-SHAPE", "the source is too long")
+    return _transition(
+        root,
+        request_id,
+        [key],
+        {"reserved", "issued"},
+        {"state": "answered", "answer_source": source},
+    )
+
+
+def question_release(root: str, request_id: str, keys: list[str]) -> dict:
+    """Return only reservations confirmed never shown to the user."""
+    return _transition(root, request_id, keys, {"reserved"}, None)
+
+
+def question_status(root: str, request_id: str) -> dict:
+    directory = state_dir(root)
+    with _locked(directory):
+        ledger = _budget_owner(
+            directory, _task_of(directory, request_id, root)[0], None
+        )
+        ledger.pop("_link", None)
+        return ledger
 
 
 def display(receipt: dict) -> str:
@@ -287,6 +676,11 @@ def admit(payload: dict, provider: str, root: str) -> str | None:
         turn = payload.get("turn_id")
         if turn is not None and turn != receipt.get("turn"):
             raise Refusal("BRIEF-STALE", "the change belongs to another turn")
+        if Path(root).resolve() != Path(receipt["root"]):
+            raise Refusal(
+                "BRIEF-WORKSPACE",
+                "the change is outside the request's root; hand the request off first",
+            )
         state = receipt.get("state")
         if state == "admitted":
             return None
@@ -324,6 +718,19 @@ def main(argv: list[str] | None = None) -> int:
     recorder = commands.add_parser("record")
     recorder.add_argument("--request", required=True)
     recorder.add_argument("--root", default="")
+    recorder.add_argument("--nonce", default="")
+    mover = commands.add_parser("handoff")
+    mover.add_argument("--request", required=True)
+    mover.add_argument("--to", required=True)
+    asker = commands.add_parser("question")
+    asker.add_argument(
+        "action", choices=("reserve", "emit", "answer", "release", "status")
+    )
+    asker.add_argument("--request", required=True)
+    asker.add_argument("--key", action="append", default=[])
+    asker.add_argument("--parent", default=None)
+    asker.add_argument("--affected", action="append", default=[])
+    asker.add_argument("--source", default="user")
     arguments = parser.parse_args(argv)
 
     if arguments.command == "intake":
@@ -350,9 +757,41 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
+    if arguments.command in ("handoff", "question"):
+        root = project_root("claude")
+        try:
+            if arguments.command == "handoff":
+                moved = handoff(arguments.request, arguments.to, root)
+                print(
+                    f"PASS BRIEF-HANDOFF: {moved['request_id']} -> {moved['branch']}; "
+                    "show the brief again and record it there with "
+                    f"--root {moved['root']} --nonce {moved['handoff_nonce']}"
+                )
+                return 0
+            action, request, keys = arguments.action, arguments.request, arguments.key
+            if action == "reserve":
+                result = question_reserve(
+                    root, request, keys, arguments.affected, parent=arguments.parent
+                )
+            elif action == "emit":
+                result = question_emit(root, request, keys)
+            elif action == "answer":
+                if len(keys) != 1:
+                    raise Refusal("BRIEF-QUESTION-SHAPE", "answer one item at a time")
+                result = question_answer(root, request, keys[0], arguments.source)
+            elif action == "release":
+                result = question_release(root, request, keys)
+            else:
+                result = question_status(root, request)
+        except Refusal as refusal:
+            print(f"[FAIL] {refusal}", file=sys.stderr)
+            return 1
+        print(json.dumps(result, sort_keys=True))
+        return 0
+
     root = str(Path(arguments.root or project_root("codex")).resolve())
     try:
-        receipt = record(arguments.request, _read_stdin(), root)
+        receipt = record(arguments.request, _read_stdin(), root, arguments.nonce)
     except Refusal as refusal:
         print(f"[FAIL] {refusal}", file=sys.stderr)
         return 1

@@ -65,6 +65,8 @@ class NativeBoundaryTests(unittest.TestCase):
             self.validator.REGISTRY_SCHEMA_PATH.as_posix(),
             *(provider["bindings"] for provider in self.registry["providers"]),
             ".agents/README.md",
+            ".agents/config/interaction-policy.json",
+            ".agents/config/interaction-policy.schema.json",
             ".agents/workflows/delegated-development.md",
             "AGENTS.md",
             ".claude/CLAUDE.md",
@@ -289,6 +291,7 @@ class NativeBoundaryTests(unittest.TestCase):
             ".agents/hooks.json",
             ".agents/extra",
             ".agents/workflows/SKILL.md",
+            ".agents/config/extra.json",
         ):
             with self.subTest(path=relative):
                 path = self.root / relative

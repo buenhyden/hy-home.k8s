@@ -1423,6 +1423,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
         ".agents",
         {
             "README.md": stat.S_IFREG,
+            "config": stat.S_IFDIR,
             "evaluations": stat.S_IFDIR,
             "governance": stat.S_IFDIR,
             "knowledge": stat.S_IFDIR,
@@ -1430,6 +1431,15 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             "roles": stat.S_IFDIR,
             "skills": stat.S_IFDIR,
             "workflows": stat.S_IFDIR,
+        },
+        code="AGENT-GOVERNANCE-OWNER",
+    )
+    _validate_directory_entries(
+        root,
+        ".agents/config",
+        {
+            "interaction-policy.json": stat.S_IFREG,
+            "interaction-policy.schema.json": stat.S_IFREG,
         },
         code="AGENT-GOVERNANCE-OWNER",
     )

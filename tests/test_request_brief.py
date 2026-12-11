@@ -243,5 +243,316 @@ class RequestBriefTest(unittest.TestCase):
         self.assertEqual((broken.returncode, broken.stdout), (0, ""))
 
 
+class SameRequestHandoffTest(RequestBriefTest):
+    """A normal move to an owned task worktree keeps the request (A03)."""
+
+    def worktree(self, name="task", branch="claude/task"):
+        target = self.root.parent / name
+        _git(self.root, "worktree", "add", "-q", "-b", branch, str(target))
+        return str(target.resolve())
+
+    def moved(self, brief=BRIEF):
+        receipt = self.intake()
+        brief_module.record(receipt["request_id"], brief, self.root_text)
+        target = self.worktree()
+        moved = brief_module.handoff(receipt["request_id"], target, self.root_text)
+        return receipt["request_id"], target, moved["handoff_nonce"]
+
+    def test_handoff_rebinds_the_request_and_confines_its_writes(self):
+        request, target, nonce = self.moved()
+        # The origin may move on; the request now follows the destination.
+        (self.root / "AGENTS.md").write_text("policy merged on main\n")
+        self.refused(
+            "BRIEF-NOT-SHOWN",
+            brief_module.admit,
+            {"session_id": "s1"},
+            "claude",
+            target,
+        )
+        self.refused(
+            "BRIEF-HANDOFF", brief_module.record, request, BRIEF, target, "wrong"
+        )
+        brief_module.record(request, BRIEF, target, nonce)
+        self.refused(
+            "BRIEF-WORKSPACE",
+            brief_module.admit,
+            {"session_id": "s1"},
+            "claude",
+            self.root_text,
+        )
+        shown = brief_module.admit({"session_id": "s1"}, "claude", target)
+        self.assertIn(request, shown)
+        # Admission stays confined after the first change too.
+        self.refused(
+            "BRIEF-WORKSPACE",
+            brief_module.admit,
+            {"session_id": "s1"},
+            "claude",
+            self.root_text,
+        )
+
+    def test_handoff_refuses_foreign_trunk_untagged_or_detached_destinations(self):
+        receipt = self.intake()
+        request = receipt["request_id"]
+        brief_module.record(request, BRIEF, self.root_text)
+        for destination, code in (
+            (str(self.other.resolve()), "BRIEF-WORKSPACE"),
+            (self.root_text, "BRIEF-HANDOFF"),
+            (self.worktree("plain", "feature"), "BRIEF-HANDOFF"),
+        ):
+            with self.subTest(destination=destination):
+                self.refused(
+                    code, brief_module.handoff, request, destination, self.root_text
+                )
+        target = self.worktree()
+        _git(Path(target), "switch", "-q", "--detach")
+        self.refused(
+            "BRIEF-HANDOFF", brief_module.handoff, request, target, self.root_text
+        )
+
+    def test_handoff_refuses_a_superseded_admitted_or_stale_request(self):
+        first = self.intake("first")
+        self.intake("second")
+        target = self.worktree()
+        self.refused(
+            "BRIEF-STALE",
+            brief_module.handoff,
+            first["request_id"],
+            target,
+            self.root_text,
+        )
+        current = self.intake("third")
+        brief_module.record(current["request_id"], BRIEF, self.root_text)
+        (self.root / "AGENTS.md").write_text("changed before the move\n")
+        self.refused(
+            "BRIEF-STALE",
+            brief_module.handoff,
+            current["request_id"],
+            target,
+            self.root_text,
+        )
+        (self.root / "AGENTS.md").write_text("policy\n")
+        brief_module.admit({"session_id": "s1"}, "claude", self.root_text)
+        self.refused(
+            "BRIEF-STALE",
+            brief_module.handoff,
+            current["request_id"],
+            target,
+            self.root_text,
+        )
+
+    def test_a_handoff_never_widens_scope_change_or_keep(self):
+        request, target, nonce = self.moved()
+        for key, value in (
+            ("scope", ["docs/a.md", "scripts/b.py"]),
+            ("change", ["one link", "a new script"]),
+        ):
+            with self.subTest(key=key):
+                self.refused(
+                    "BRIEF-SCOPE-WIDENED",
+                    brief_module.record,
+                    request,
+                    dict(BRIEF, **{key: value}),
+                    target,
+                    nonce,
+                )
+        brief_module.record(request, BRIEF, target, nonce)
+
+    def test_an_unreadable_receipt_is_never_reset(self):
+        self.intake()
+        stored = brief_module.state_dir(self.root_text)
+        next(iter(stored.glob("*.json"))).write_text("{broken")
+        self.refused("BRIEF-STORE", self.intake)
+
+    def test_the_lock_adapter_works_without_fcntl(self):
+        directory = Path(self.temporary.name) / "locks"
+        directory.mkdir()
+        calls = []
+        fake = mock.Mock(LK_NBLCK=2, LK_UNLCK=0)
+        fake.locking.side_effect = lambda _fd, mode, _size: calls.append(mode)
+        with (
+            mock.patch.object(brief_module, "fcntl", None),
+            mock.patch.dict(sys.modules, {"msvcrt": fake}),
+        ):
+            with brief_module._locked(directory):
+                self.assertEqual(calls, [2])
+        self.assertEqual(calls, [2, 0])
+
+    def test_a_busy_msvcrt_lock_is_a_refusal_not_a_crash(self):
+        directory = Path(self.temporary.name) / "busy"
+        directory.mkdir()
+        fake = mock.Mock(LK_NBLCK=2, LK_UNLCK=0)
+        fake.locking.side_effect = OSError("busy")
+        with (
+            mock.patch.object(brief_module, "fcntl", None),
+            mock.patch.dict(sys.modules, {"msvcrt": fake}),
+            mock.patch.object(brief_module, "LOCK_SECONDS", 0),
+        ):
+            with self.assertRaises(brief_module.Refusal):
+                with brief_module._locked(directory):
+                    pass
+
+
+class QuestionBudgetTest(RequestBriefTest):
+    """Policy 2.0.0: five question items per task, reserved atomically (A03)."""
+
+    def setUp(self):
+        super().setUp()
+        self.policy(5)
+
+    def policy(self, ceiling, **changes):
+        config = self.root / ".agents/config"
+        config.mkdir(parents=True, exist_ok=True)
+        rule = {
+            "max_questions_per_task": ceiling,
+            "budget_scope": "task",
+            "include_delegated_questions": True,
+            "do_not_repeat_answered": True,
+            "on_exhausted": "block_affected_mutations",
+            "count_question_items_not_tool_calls": True,
+            "ledger_scope": ["workspace_id", "generation", "task_id"],
+            "atomic_reservation_required": True,
+            "plain_text_bypass": False,
+        }
+        rule.update(changes)
+        (config / "interaction-policy.json").write_text(
+            json.dumps({"schema_version": "2.0.0", "clarification": rule})
+        )
+
+    def ask(self, *keys, session="s1", parent=None):
+        return brief_module.question_reserve(
+            self.root_text,
+            self.current[session],
+            list(keys),
+            ["docs/a.md"],
+            parent=parent,
+        )
+
+    def start(self, session="s1", prompt="fix it"):
+        receipt = self.intake(prompt, session=session)
+        self.current = getattr(self, "current", {})
+        self.current[session] = receipt["request_id"]
+        return receipt
+
+    def test_five_items_then_the_sixth_is_refused(self):
+        self.start()
+        for index in range(5):
+            self.assertEqual(self.ask(f"q{index}")["counted"], index + 1)
+        self.refused("BRIEF-QUESTIONS-EXHAUSTED", self.ask, "q5")
+        ledger = brief_module.question_status(self.root_text, self.current["s1"])
+        self.assertEqual(ledger["blocked"], [[["q5"], ["docs/a.md"]]])
+
+    def test_items_of_one_call_count_each_and_reserve_all_or_none(self):
+        self.start()
+        self.assertEqual(self.ask("a", "b", "c")["counted"], 3)
+        self.refused("BRIEF-QUESTIONS-EXHAUSTED", self.ask, "d", "e", "f")
+        self.assertEqual(self.ask("d", "e")["counted"], 5)
+
+    def test_emit_retry_release_and_lost_emission(self):
+        self.start()
+        request = self.current["s1"]
+        self.ask("shown", "dropped", "lost")
+        brief_module.question_emit(self.root_text, request, ["shown"])
+        brief_module.question_emit(self.root_text, request, ["shown"])
+        brief_module.question_release(self.root_text, request, ["dropped"])
+        self.refused(
+            "BRIEF-QUESTION-STATE",
+            brief_module.question_release,
+            self.root_text,
+            request,
+            ["shown"],
+        )
+        ledger = brief_module.question_status(self.root_text, request)
+        states = {item["key"]: item["state"] for item in ledger["questions"].values()}
+        # A reservation whose emission was never confirmed stays counted.
+        self.assertEqual(states, {"shown": "issued", "lost": "reserved"})
+
+    def test_a_resend_is_free_and_an_answered_question_is_not_asked_again(self):
+        self.start()
+        self.ask("q0")
+        self.assertEqual(self.ask("q0")["counted"], 1)
+        brief_module.question_answer(self.root_text, self.current["s1"], "q0", "user")
+        self.refused("BRIEF-QUESTION-ANSWERED", self.ask, "q0")
+
+    def test_a_resume_and_a_child_spend_the_same_budget(self):
+        parent = self.start()
+        self.ask("p0", "p1", "p2")
+        self.start(prompt="resumed request")
+        self.ask("p3")
+        self.start(session="child", prompt="child work")
+        self.ask("c0", session="child", parent=parent["task_id"])
+        self.refused("BRIEF-QUESTIONS-EXHAUSTED", self.ask, "p4")
+
+    def test_re_parenting_and_cycles_never_open_a_new_budget(self):
+        first = self.start()
+        self.start(session="s2", prompt="other")
+        self.ask("q0", session="s2")
+        with self.assertRaises(brief_module.Refusal) as caught:
+            self.ask("q1", session="s2", parent=first["task_id"])
+        self.assertEqual(caught.exception.code, "BRIEF-QUESTION-PARENT")
+        third = self.start(session="s3", prompt="third")
+        self.ask("x", session="s3", parent=first["task_id"])
+        with self.assertRaises(brief_module.Refusal) as caught:
+            self.ask("y", parent=third["task_id"])
+        self.assertEqual(caught.exception.code, "BRIEF-QUESTION-PARENT")
+
+    def test_a_raised_ceiling_or_a_corrupt_ledger_grants_nothing(self):
+        self.start()
+        self.ask("q0", "q1", "q2", "q3", "q4")
+        self.policy(9)
+        self.refused("BRIEF-POLICY", self.ask, "q5")
+        self.policy(5)
+        self.refused("BRIEF-QUESTIONS-EXHAUSTED", self.ask, "q5")
+        stored = brief_module.state_dir(self.root_text) / "tasks"
+        next(iter(stored.glob("*.json"))).write_text("{broken")
+        self.refused("BRIEF-STORE", self.ask, "q6")
+
+    def test_questions_bind_to_the_request_root_and_its_policy(self):
+        self.start()
+        other = self.root.parent / "sibling"
+        _git(self.root, "worktree", "add", "-q", "-b", "claude/sibling", str(other))
+        with self.assertRaises(brief_module.Refusal) as caught:
+            brief_module.question_reserve(
+                str(other.resolve()), self.current["s1"], ["q0"], []
+            )
+        self.assertEqual(caught.exception.code, "BRIEF-WORKSPACE")
+        self.policy(500)
+        self.refused("BRIEF-POLICY", self.ask, "q0")
+
+    def test_release_is_capped_and_a_refused_reserve_saves_no_parent(self):
+        parent = self.start()
+        request = self.current["s1"]
+        self.ask("a", "b", "c")
+        brief_module.question_release(self.root_text, request, ["a", "b"])
+        self.refused(
+            "BRIEF-QUESTION-STATE",
+            brief_module.question_release,
+            self.root_text,
+            request,
+            ["c"],
+        )
+        self.start(session="child", prompt="child work")
+        self.ask("x", "y", "z", "w", session="child", parent=parent["task_id"])
+        with self.assertRaises(brief_module.Refusal):
+            self.ask("x", "y", "z", "w", "v", session="child", parent="ghost")
+        status = brief_module.question_status(self.root_text, self.current["child"])
+        self.assertEqual(status["task_id"], parent["task_id"])
+
+    def test_an_oversized_or_repeated_key_is_refused(self):
+        self.start()
+        self.refused("BRIEF-QUESTION-SHAPE", self.ask, "k" * 300)
+        self.refused("BRIEF-QUESTION-SHAPE", self.ask, "k", "k")
+
+    def test_an_old_or_permissive_policy_is_an_error_not_unlimited(self):
+        self.start()
+        for changes in ({"plain_text_bypass": True}, {"budget_scope": "request"}):
+            with self.subTest(changes=changes):
+                self.policy(5, **changes)
+                self.refused("BRIEF-POLICY", self.ask, "q0")
+        path = self.root / ".agents/config/interaction-policy.json"
+        path.write_text('{"schema_version": "1.0.0", "clarification": {}}')
+        self.refused("BRIEF-POLICY", self.ask, "q0")
+
+
 if __name__ == "__main__":
     unittest.main()

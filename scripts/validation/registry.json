@@ -982,7 +982,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)\\.agents/(roles|skills)/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)\\.agents/(roles|skills|config)/.*$"
         }
       ],
       "validators": [
