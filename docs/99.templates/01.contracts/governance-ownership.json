@@ -1,6 +1,6 @@
 {
   "contract_id": "WORKSPACE-GOVERNANCE-OWNERSHIP",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "entries": [
     {
       "rule_id": "DOC-CORE",

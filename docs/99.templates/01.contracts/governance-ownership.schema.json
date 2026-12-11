@@ -14,7 +14,7 @@
       "const": "WORKSPACE-GOVERNANCE-OWNERSHIP"
     },
     "version": {
-      "const": "1.0.0"
+      "const": "1.0.1"
     },
     "entries": {
       "type": "array",
@@ -79,8 +79,7 @@
               ],
               "properties": {
                 "path": {
-                  "type": "string",
-                  "minLength": 1
+                  "$ref": "#/$defs/workspaceRelativePath"
                 },
                 "format": {
                   "enum": [
@@ -95,8 +94,7 @@
                   "$ref": "#/$defs/source"
                 },
                 "generator": {
-                  "type": "string",
-                  "minLength": 1
+                  "$ref": "#/$defs/workspaceRelativePath"
                 }
               }
             }
@@ -106,6 +104,12 @@
     }
   },
   "$defs": {
+    "workspaceRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![\\s\\S]*(?:^|/)\\.\\.(?:/|(?![\\s\\S])))[^\\\\:\\u0000-\\u001F\\u007F]+(?![\\s\\S])",
+      "description": "워크스페이스 정본 루트에 상대적인 파일 경로. 구분자는 /만 사용하며 절대경로·Windows drive/UNC·URI·상위 이동·제어문자를 허용하지 않는다. 환경변수·~·URI decode를 수행하지 않는다. 이 문법 검사는 파일 실존·정규 경로의 root containment·symlink/junction 안전성을 증명하지 않으며 해당 소비자가 별도로 확인한다."
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
@@ -115,9 +119,7 @@
       ],
       "properties": {
         "path": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+          "$ref": "#/$defs/workspaceRelativePath"
         },
         "format": {
           "enum": [

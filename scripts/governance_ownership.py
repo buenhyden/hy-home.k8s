@@ -70,6 +70,24 @@ def _resolve_pointer(document: Any, pointer: str) -> bool:
     return True
 
 
+def _contained(root: Path, relative: str) -> bool:
+    """The resolved target, or its nearest existing parent, stays in root.
+
+    Containment compares path components after symlinks resolve, never a
+    string prefix; the schema has already refused absolute, drive, UNC, URI,
+    parent and control-character forms.
+    """
+    base = root.resolve()
+    candidate = root / relative
+    while not candidate.exists() and candidate != root:
+        candidate = candidate.parent
+    try:
+        candidate.resolve().relative_to(base)
+    except ValueError:
+        return False
+    return True
+
+
 def check(root: Path) -> list[OwnershipDiagnostic]:
     found: list[OwnershipDiagnostic] = []
 
@@ -81,6 +99,13 @@ def check(root: Path) -> list[OwnershipDiagnostic]:
         schema = _load_json(root, SCHEMA)
     except (OSError, ValueError) as exc:
         fail("OWNERSHIP-SCHEMA", "a readable JSON register and schema", str(exc))
+        return found
+    if isinstance(register, dict) and register.get("version") == "1.0.0":
+        fail(
+            "OWNERSHIP-SCHEMA",
+            "a 1.0.1 register",
+            "1.0.0; migrate the instance to the 1.0.1 path contract",
+        )
         return found
     errors = schema_errors(schema, register)
     if errors:
@@ -110,8 +135,13 @@ def check(root: Path) -> list[OwnershipDiagnostic]:
                     ("projection", {"path": item["path"]}),
                     ("generated_from", item["generated_from"]),
                 ]
+                if "generator" in item:
+                    sources.append(("generator", {"path": item["generator"]}))
         for role, source in sources:
             target = root / source["path"]
+            if not _contained(root, source["path"]):
+                fail("OWNERSHIP-PATH", f"{rule} {role} inside the root", source["path"])
+                continue
             if not target.is_file():
                 fail("OWNERSHIP-PATH", f"{rule} {role} exists", source["path"])
                 continue

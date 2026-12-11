@@ -47,7 +47,7 @@ class GovernanceOwnershipTests(unittest.TestCase):
     def run_check(self, *entries: dict[str, object]) -> set[str]:
         register = {
             "contract_id": "WORKSPACE-GOVERNANCE-OWNERSHIP",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "entries": list(entries),
         }
         (self.root / OWNERSHIP.REGISTER).write_text(json.dumps(register))
@@ -96,6 +96,67 @@ class GovernanceOwnershipTests(unittest.TestCase):
 
     def test_active_entry_without_consumer_fails(self) -> None:
         self.assertEqual(self.run_check(_entry(consumers=[])), {"OWNERSHIP-CONSUMER"})
+
+    def test_every_path_field_refuses_paths_outside_the_root(self) -> None:
+        for bad in (
+            "/etc/passwd",
+            "C:/policy.md",
+            "C:policy.md",
+            "\\\\server\\share\\policy.md",
+            "https://example.invalid/policy.md",
+            "../policy.md",
+            "docs/../../policy.md",
+            "policy.md\n",
+            "policy\u0007.md",
+        ):
+            for field in ("normative_owner", "consumer", "projection", "generator"):
+                with self.subTest(path=bad, field=field):
+                    entry = _entry()
+                    if field == "normative_owner":
+                        entry["normative_owner"] = {"path": bad, "format": "markdown"}
+                    elif field == "consumer":
+                        entry["consumers"] = [{"path": bad, "format": "native"}]
+                    else:
+                        entry["projections"] = [
+                            {
+                                "path": bad if field == "projection" else "out.md",
+                                "format": "markdown",
+                                "generated_from": {
+                                    "path": "policy.md",
+                                    "format": "markdown",
+                                },
+                                "generator": bad
+                                if field == "generator"
+                                else "reader.py",
+                            }
+                        ]
+                    self.assertEqual(self.run_check(entry), {"OWNERSHIP-SCHEMA"})
+
+    def test_a_relative_name_with_spaces_and_hangul_passes(self) -> None:
+        (self.root / "정책 문서.md").write_text("# 정책\n")
+        owner = {"path": "정책 문서.md", "format": "markdown"}
+        self.assertEqual(self.run_check(_entry(normative_owner=owner)), set())
+
+    def test_a_symlink_that_leaves_the_root_is_refused(self) -> None:
+        outside = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, outside)
+        (outside / "policy.md").write_text("# outside\n")
+        (self.root / "linked").symlink_to(outside)
+        owner = {"path": "linked/policy.md", "format": "markdown"}
+        self.assertEqual(
+            self.run_check(_entry(normative_owner=owner)), {"OWNERSHIP-PATH"}
+        )
+
+    def test_a_1_0_0_register_must_migrate(self) -> None:
+        register = {
+            "contract_id": "WORKSPACE-GOVERNANCE-OWNERSHIP",
+            "version": "1.0.0",
+            "entries": [_entry()],
+        }
+        (self.root / OWNERSHIP.REGISTER).write_text(json.dumps(register))
+        self.assertEqual(
+            {item.rule_id for item in OWNERSHIP.check(self.root)}, {"OWNERSHIP-SCHEMA"}
+        )
 
     def test_schema_violation_fails_closed(self) -> None:
         broken = copy.deepcopy(_entry())
