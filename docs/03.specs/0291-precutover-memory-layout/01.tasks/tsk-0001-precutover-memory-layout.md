@@ -67,7 +67,7 @@ formal approval or criterion acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | completed | none |
-| WORK-002 | WORK-002 | platform | in-progress | Awaits the operator's decision on AC-0003; next owner user |
+| WORK-002 | WORK-002 | platform | completed | none |
 
 - `scripts/workspace_memory.py` adds `identity.json` (`load_identity`,
   `write_identity`, `require_write`, `move_state`) and a `generation` key in
@@ -155,9 +155,9 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-003 | Awaiting the operator's decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator's decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-007 | Awaiting the operator's decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User message of 2026-12-11 in this session accepting the SPEC-0291 criteria on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002 | User message of 2026-12-11 in this session accepting the SPEC-0291 criteria on their recorded evidence | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-007 | User message of 2026-12-11 in this session accepting the SPEC-0291 criteria on their recorded evidence | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -166,8 +166,8 @@ These remain:
 - A04A parts 2 and 3.
 - Kept recovery material: `.workspace-memory/backups/generation-0/` (the
   three generation-0 stores). Owner platform; it is the rollback before
-  cleanup, and it is deleted once the operator accepts AC-0003 and no later
-  than P17.
+  cleanup. The operator accepted AC-0003 on 2026-12-11, so it may now be
+  deleted; the agent cannot delete it here, and it goes no later than P17.
 - Residue: one synthetic `Stop` row for session `migration-check` in the
   live capture store, written by the post-migration hook check. Removing it
   takes `forget` with the operator's approval; otherwise its metadata leaves
