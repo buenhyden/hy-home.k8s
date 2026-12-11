@@ -1,10 +1,10 @@
 ---
 title: "00.workspace"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 ---
 # 00.workspace
 
@@ -60,10 +60,9 @@ SDLC-R036이 소유하며, 2026-11-19 경로 전환으로 W 계층 문서가 이
 
 ##### Excluded Responsibilities
 
-제품 요구는 [`../01.requirements/`](../01.requirements/), 제품 구조와 결정은
-`../02.architecture/`, 제품 운영은
+제품 요구는 [`../01.requirements/`](../01.requirements/), 제품 구조와 결정은 임시 설계이며 지속하는 제품 사실과 제품 운영은
 [`../05.operations/`](../05.operations/)가 소유한다. 에이전트의 실행 차이(A 계층)는
-[`.agents/`](../../.agents/), 제공자 고유 값은 `.claude/`와 `.codex/`,
+[`.agents/`](../../.agents/), 제공자 고유 값은 `.claude/`와 `.codex/`(세 번째 지원 제공자 Gemini의 capability는 별도로 확인하며 설정된 것으로 쓰지 않는다),
 문서 형식·profile·양식은 [`../99.templates/`](../99.templates/)가 소유한다.
 이 stage는 그 내용을 복사하지 않고 링크한다.
 

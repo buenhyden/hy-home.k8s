@@ -1,10 +1,10 @@
 ---
 title: "GitHub 앱 GitOps 온보딩 런북"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-11"
 artifact_id: "RUN-0010"
 ---
 
@@ -44,7 +44,7 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 `examples/sample-app/`은 최소 온보딩 템플릿이고,
 `gitops/workloads/adminer/`는 stable/canary Service와 Istio routing까지 포함한 현재 active reference다.
-플랫폼은 promotion 방식을 강제하지 않으며(REQ-0001-IF-0002, ADR-0011), 두 예시 모두 분석과
+플랫폼은 promotion 방식을 강제하지 않으며(REQ-0001-IF-0002), 두 예시 모두 분석과
 시간 기반 pause를 가진 canary Rollout이다.
 
 관련 문서: **ESO/OpenBao Recovery**: [`./0002-argocd-eso-vault-recovery-runbook.md`](./0002-argocd-eso-vault-recovery-runbook.md), **예시 템플릿**: [`../../../examples/sample-app`](../../../examples/sample-app), [`../../../gitops/workloads/adminer`](../../../gitops/workloads/adminer) — fuller active reference pattern
@@ -75,7 +75,7 @@ kubectl get peerauthentication -n apps
 kubectl -n argo-rollouts get pods | grep argo-rollouts
 # 출력: argo-rollouts-<hash>   1/1   Running
 
-# Prometheus API 접근 전제 (AnalysisTemplate, ADR-0046)
+# Prometheus API 접근 전제 (AnalysisTemplate)
 # controller는 https://prometheus.hy.home.arpa를 Basic Auth header로 호출한다.
 kubectl -n apps get externalsecret prometheus-api-auth
 kubectl -n argo-rollouts get configmap hy-home-root-ca
@@ -333,8 +333,7 @@ kubectl argo rollouts get rollout ${APP} -n apps
 
 GitOps manifest 수정이 필요하면 이미지 태그 또는 설정을 수정한다.
 수정 PR도 1-3의 merge 전 검토와 자동 reconciliation 경계를 따른다. Rollout abort와
-완료는 Argo Rollouts 컨트롤러의 알림 엔진이 `slack:hy-home-alerts`로 보낸다
-(ADR-0012).
+완료는 Argo Rollouts 컨트롤러의 알림 엔진이 `slack:hy-home-alerts`로 보낸다.
 
 ##### Recovery Procedures
 

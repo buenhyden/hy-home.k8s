@@ -1,10 +1,10 @@
 ---
 title: "Formatting and Linting Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-11"
 ---
 
 # Formatting and Linting Policy
@@ -60,7 +60,7 @@ Exclusions of files from formatters and linters are stated under Requirements.
 | --- | --- | --- | --- | --- |
 | FMT-R001 | Always | Keep one semantic owner for each rule. Project it only where a complementary layer needs it: `.gitattributes` for Git normalization, `.editorconfig` for editor hints, and hook or tool configuration for validation and rewriting. Mirrored values across those layers are not separate rules; document their purpose and validate that the committed result agrees. | Semantic review | none |
 | FMT-R002 | For an ordinary authored document or README router edit | For an ordinary authored document or README router edit, select only the applicable document-facing style rules on changed files. Keep the common diff and commit-message checks and the active hook chain; do not add shell, Python, infrastructure or whole-tree formatting merely because the file is Markdown. A change to a formatting rule or hook configuration needs its own focused contract regression under [quality](quality.md#ordinary-document-selection). | `document-contract-tests` | none |
-| FMT-R003 | Always | The selected lint and format rules run on the final logical index as the `selected-style` gate inside the `staged-qa` hook (`qa.py staged`), one run before a local commit. Reuse a successful identical style leaf under [quality](quality.md#validation-lane-contract) instead of running it again in another local caller. A hosted PR style check uses the same declared rules on its distinct PR merge input and records its own SHA/run; a successful local result cannot stand in for it. A deployment style check requires an actual deployment workflow and observed run; no such result follows from a tracked rule alone. | `selected-style` | none |
+| FMT-R003 | Always | The selected lint and format rules form the `selected-style` gate. This policy owns only which tool enforces which rule; when and how often the gate runs, which snapshot it reads, and how a local, hosted or deployment result stays distinct belong to [quality](quality.md#validation-lane-contract). Document form, language and the common envelope belong to [document authoring](../03.process/document-authoring.md#requirements). | `selected-style` | none |
 | FMT-R004 | When the last target of a tool disappears | Keep no configuration for a file type the repository does not contain. When the last target of a tool disappears, remove the tool and its configuration in the same change rather than leaving an unread file. | Semantic review | none |
 | FMT-R005 | Always | Do not add a second tool that enforces a rule an existing tool already enforces. Extend the owner instead. | Semantic review | none |
 | FMT-R006 | When the projection preserves an ownership boundary; before raising a tool revision | Explicitly declare file types or rules when that projection preserves an ownership boundary. A pinned tool may intentionally retain reviewed defaults. Before raising its revision, measure default changes, check whether they widen the rule set or claim another tool's file type, and validate the resulting corpus behavior before accepting the upgrade. | Semantic review | none |

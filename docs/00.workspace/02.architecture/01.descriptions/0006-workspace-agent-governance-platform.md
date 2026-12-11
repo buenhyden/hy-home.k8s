@@ -1,10 +1,10 @@
 ---
 title: "Agent and Document Governance Architecture Description (AD)"
-version: "4.1.1"
+version: "4.2.0"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 artifact_id: "AD-0006"
 ---
 
@@ -102,8 +102,8 @@ No constraint is recorded separately in this description; the boundaries and non
 | Workspace environment | [Environment preparation](../../05.environment/README.md) | Reproducible tool and validation preparation, linking actual lock, sandbox and resource owners without claiming runtime evidence |
 | Role metadata | `.agents/roles/registry.json` and adjacent schema | Stable IDs, neutral permission classes, handoffs, skills and provider binding paths |
 | Role bodies and procedures | `.agents/roles/` and `.agents/skills/` | Neutral responsibilities and reusable work steps |
-| Provider contract | `.claude/provider.md` and `.codex/provider.md` | Supported native syntax, loading route, and evidence limits |
-| Native adapters | `.claude/bindings.json`, `.codex/bindings.json` and their projections | Provider-specific values and explicit common references; projections are checked consumers, not generators |
+| Provider contract | `.claude/provider.md` and `.codex/provider.md`; the Gemini counterpart is added by its implementing change | Supported native syntax, loading route, and evidence limits for the three supported providers (Claude, Codex, Gemini) |
+| Native adapters | `.claude/bindings.json`, `.codex/bindings.json` and their projections; Gemini's native surface does not exist yet and is not claimed as configured | Provider-specific values and explicit common references; projections are checked consumers, not generators |
 | QA execution | `scripts/qa.py`, validation registry and bounded runner | Profile selection, one execution per gate/input, fail-closed results |
 | Release production | `scripts/release.py`, `.cz.toml`, `cliff.toml` and main `CHANGELOG.md` | Local preparation and one SemVer tag/Release producer; publication remains an authorized external operation |
 | Change evidence | Stage 03 Task and Git | Actual commands, scope, failures, limitations and handoff |
@@ -122,8 +122,8 @@ its deleted predecessors decided (see Archived Lineage).
 [ADR-0065](../02.decisions/0065-shared-vocabulary-and-workspace-ownership.md)
 records the common/local vocabulary and environment ownership correction under
 the current authorization. It retains the workspace/product subject
-split and the W/A policy split. The successor remains proposed; the Task records
-implementation and verification separately from the user's decision acceptance.
+split and the W/A policy split. The decision is accepted; the Task records
+implementation and verification separately from the decision acceptance.
 
 ###### Authority planes
 
@@ -140,8 +140,7 @@ implementation and verification separately from the user's decision acceptance.
 | Operations and reference | [Stage 05](../../../05.operations/README.md), [Stage 90](../../../90.references/README.md) | Operating procedures kept apart from observed evidence; a Reference does not substitute for approval or current policy |
 | Historical recovery | Reachable Git, the owning Task and profile-specific lineage owners | The [accepted manual-review decision](../02.decisions/0056-manual-document-disposition-review.md) keeps evidence in every owning Task and existing profile relationships; [ADR-0068](../02.decisions/0068-package-exit-and-current-namespace-identity.md) makes Archived Lineage optional history until the final cutover for other types; [Stage 98](../../../98.archive/README.md) remains unvalidated history under ADR-0053 and is not current authority or a reactivation path |
 
-The number of roles and surfaces is derived from the common governance registry. The past local/Antigravity/Gemini proposals are not the current
-supported roster. `.agents/roles/` owns the current machine truth of common roles and skills,
+The number of roles and surfaces is derived from the common governance registry. Claude, Codex and Gemini are the three supported providers; Antigravity and local adapters are not supported. Gemini's native surface is not implemented in this repository yet and is added by its implementing change, so no Gemini configuration or observation is claimed here. `.agents/roles/` owns the current machine truth of common roles and skills,
 `docs/00.workspace/` owns the workspace policy and `.agents/governance/` the agent execution policy. The current provider projection files are repository-static configuration,
 not evidence of an observed authenticated discovery or run.
 
@@ -391,7 +390,11 @@ the timeout, output, and child cleanup limits, and the Task owns the no-progress
 A checkpoint is ignored transient recovery state and replaces neither policy, the Task, nor a credential store.
 Compaction and resume keep only finished and unfinished work, validation results, and the next action, and exclude sensitive data and full transcripts.
 Reusable decision context may live in the shared workspace memory store
-(`scripts/workspace_memory.py`, Git-ignored `.workspace-memory/`). The context
+(`scripts/workspace_memory.py`, Git-ignored `.workspace-memory/`), and the
+session capture (`scripts/session_capture.py`) and analysis
+(`scripts/session_analysis.py`) stores sit beside it as `sessions.sqlite3` and
+`analysis.sqlite3`; [context and memory](../../../../.agents/governance/context-and-memory.md)
+(CTX-R009, CTX-R022) owns what each keeps. The context
 policy and provider notes direct use of this store. Project configuration
 disables native memory.
 Actual read/write use requires an observed session. W08 owns the separately
@@ -433,7 +436,7 @@ Each selected leaf runs once per identical input, and ordinary document edits do
 - **Accepted package exit shape amendment**: [ADR-0057](../02.decisions/0057-package-exit-shape-check.md) narrows only ADR-0056 Decision 6: in `staged` mode the lifecycle validator refuses a Stage 03 package exit in the wrong shape (`LIFECYCLE-PACKAGE-EXIT`), while recovery proof, holds, consumers and authority stay manual
 - **Work residue ledger amendment**: [ADR-0060](../02.decisions/0060-work-residue-ledger-amendment.md) narrows the no-ledger clauses of ADR-0031, ADR-0036, ADR-0047 and ADR-0048 to no competing progress ledger of execution state; the work residue ledger holds residue only
 - **Accepted affected PR validation amendment**: [ADR-0063](../02.decisions/0063-affected-pr-gitops-validation.md) amends only ADR-0048's hosted validation clause: the required `style-pr` job reports the selected style, CI lock and static GitOps identity checks of the cumulative PR change as one fail-closed aggregate; the operator accepted it on 2026-11-18
-- **Proposed package exit and identity amendment**: [ADR-0068](../02.decisions/0068-package-exit-and-current-namespace-identity.md) amends only the lineage clauses it names in ADR-0056 and ADR-0057, and the same lineage-summary wording in ADR-0030, ADR-0031 and ADR-0055: a finished Stage 03 package exits without an Archived Lineage entry or recovery proof, a new identifier is checked against the current namespace, numbering restarts only through the approved cutover candidate, and existing lineage tables are optional history until P17; it stays proposed until the operator accepts it
+- **Accepted package exit and identity amendment**: [ADR-0068](../02.decisions/0068-package-exit-and-current-namespace-identity.md) amends only the lineage clauses it names in ADR-0056 and ADR-0057, and the same lineage-summary wording in ADR-0030, ADR-0031 and ADR-0055: a finished Stage 03 package exits without an Archived Lineage entry or recovery proof, a new identifier is checked against the current namespace, numbering restarts only through the approved cutover candidate, and existing lineage tables are optional history until P17
 - **Historical decisions**: [ADR-0030](../02.decisions/0030-authority-first-sdlc-and-agent-governance-convergence.md); earlier ADRs are in Archived Lineage
 
 ###### Requirement Mapping
@@ -525,7 +528,7 @@ These documents were deleted from `docs/98.archive/` or the decision log; each r
 
 | Source | Kind | Summary | Original path |
 | --- | --- | --- | --- |
-| ADR-0064 | replaced decision | Accepted on 2026-11-19. Established the physical W owner, W/A SAFE and GIT split, workspace/product architecture subjects, numbered categories, shared AD/ADR sequence and stable IDs. P03's explicit current request replaces its one-local-glossary clause through proposed ADR-0065 while retaining those obligations and ADR-0058's meaning-only glossary admission. This successor's acceptance is pending. | `docs/00.workspace/02.architecture/02.decisions/0064-workspace-layer-physical-owner.md` |
+| ADR-0064 | replaced decision | Accepted on 2026-11-19. Established the physical W owner, W/A SAFE and GIT split, workspace/product architecture subjects, numbered categories, shared AD/ADR sequence and stable IDs. P03's explicit current request replaced its one-local-glossary clause through accepted ADR-0065 while retaining those obligations and ADR-0058's meaning-only glossary admission. | `docs/00.workspace/02.architecture/02.decisions/0064-workspace-layer-physical-owner.md` |
 | ADR-0013 | superseded decision | Stage 00 Canonical Adapter Model: kept AI Agent governance in one Stage 00 common root and separated provider-native adapters, local adapters and symlink views. Provider-specific shared surfaces and the custom-hook model were replaced by ADR-0030. | `docs/98.archive/superseded/02.architecture/decisions/0013-stage-00-canonical-adapter-model.md` |
 | ADR-0015 | superseded decision | Declarative Document Contract Registry: made one machine-readable registry the owner of document routes, metadata profiles, lifecycle states, section profiles and README profiles. ADR-0030 replaced its fixed metadata baseline and profile inventory and kept the registry as sole machine authority. | `docs/98.archive/superseded/02.architecture/decisions/0015-declarative-document-contract-registry.md` |
 | ADR-0016 | superseded decision | Program-to-Tranche Document Lineage: defined numeric and semantic lineage for one program PRD implemented through several dependent Specs. ADR-0031 superseded its instance-roster and validation-routing authority. | `docs/98.archive/superseded/02.architecture/decisions/0016-program-to-tranche-document-lineage.md` |

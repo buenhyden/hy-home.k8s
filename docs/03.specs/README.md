@@ -154,6 +154,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0282-supported-component-versions/
 ├── 0283-k8s-retirement-v6-7/
 ├── 0284-precutover-reconcile/
+├── 0285-precutover-documents/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -225,6 +226,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0282 Supported Component Versions](./0282-supported-component-versions/) | 지원이 끝난 cert-manager, ESO, Kiali, kube-state-metrics와 보안 수정이 멈춘 Adminer를 지원되는 버전으로 차례로 올리고, 단계마다 클러스터 상태를 확인한다. |
 | [SPEC-0283 K8s Retirement Review v6.7](./0283-k8s-retirement-v6-7/) | P13-L01(llm-wiki v6.7): SPEC-0267 이후 새로 생긴 폐기 예정·퇴역 대상을 소비자와 보존 의무에 따라 처분하고, 퇴역한 경로와 검사는 되살리지 않는다. |
 | [SPEC-0284 Precutover Reconcile](./0284-precutover-reconcile/) | A01-RECONCILE(workspace-governance-precutover 6.0.0): 이전 입력 14개의 수용 범위를 보존하고, 새 차이·인벤토리·질문 상태를 이후 프롬프트에 연결한다. |
+| [SPEC-0285 Precutover Documents](./0285-precutover-documents/) | A02-DOCUMENTS(workspace-governance-precutover 6.0.0): 기존 문서 본문을 세 제공자·참조 방향·이력 비의존으로 정합하고, 제품 AD/ADR의 현재 의미를 운영 정본으로 승격하며, 77개 문서의 최종 처분 원장을 준비한다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

@@ -1,10 +1,10 @@
 ---
 title: "Software Development Lifecycle"
-version: "5.0.3"
+version: "5.1.0"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 ---
 
 # Software Development Lifecycle
@@ -43,8 +43,9 @@ Work begins with repository evidence and a testable Requirement Package or a
 directly approved package-local work unit. Architecture Descriptions record
 current structure; ADRs record durable choices. A Stage 03 work unit owns its
 Spec, Plan, and independently reviewable Tasks. Stable operating knowledge
-moves to Stage 05, and reusable evidence to Stage 90; Git history owns
-historical recovery, and Stage 98 is unvalidated history.
+moves to Stage 05, and reusable evidence to Stage 90; Stage 98 is
+unvalidated history. Product design under Stage 02 is temporary working
+material, and a product fact it settles lives in its durable Stage 05 owner.
 
 The common flow is Clarify → Spec → Plan → Tasks → cross-artifact analysis →
 Implement → Verify → promote durable meaning → Complete or retire. GitHub
@@ -169,16 +170,16 @@ each artifact lives and the rules that govern it.
 | SDLC-R016 | This public repository runs selected repository-static QA locally. The hosted `ci-summary` job checks branch and commit metadata. On a main-targeting PR, `style-pr` runs selected style and affected purpose checks, including applicable document content, implementation regressions and static GitOps consumers, against the cumulative merge candidate. It reports selected leaves as one fail-closed aggregate under [QUAL-R006](../04.quality/quality.md#requirements) and the P01 amendment of ADR-0063; it does not replay the local repository-quality aggregate. Argo CD reconciles declared GitOps state only under the operating boundary. |
 | SDLC-R017 | Neither follows automatically from local validation or a commit. |
 | SDLC-R018 | Stage 05. |
-| SDLC-R019 | Task and Git own change evidence; Git owns source recovery. Stage 98 is unvalidated history. |
+| SDLC-R019 | Task and Git own change evidence. Stage 98 is unvalidated history. |
 
 ###### Proportional transitions
 
 | Rule ID | Entry and output | Approval and evidence | Failure or rollback |
 | --- | --- | --- | --- |
 | SDLC-R020 | Requirement or direct scoped request; structural views or decision only when boundaries change | Request owner approves scope; design approval when required | Clarify an unresolved boundary before dependent implementation |
-| SDLC-R021 | Current approved change contract and ordered Plan, or separately verified scoped user authorization; Task records work and checks | Bind approval to the reviewed inputs and current request revision; draft authoring and focused document checks remain within writing scope | Re-review affected authority when scope or evidence contradicts it; preserve unrelated work |
+| SDLC-R021 | Current approved change contract and ordered Plan, or separately verified scoped user authorization; Task records work and checks | Bind approval to the reviewed inputs and current request revision; draft authoring and focused document checks remain within writing scope | Re-review affected authority when scope or evidence contradicts it; preserve unrelated work. A same-request branch or worktree move follows the [Git policy](git.md#same-request-handoff-and-dependency-cooldown) |
 | SDLC-R022 | Reviewed final bytes, resolved required checks, accepted criteria and Task handoff; scoped Git commit only when authorized | Local, index, hosted, provider, and live evidence remain distinct | Unresolved required checks block completion; missing external permission is DEFER |
-| SDLC-R023 | Stable operating knowledge or terminal work record | Promote only durable meaning; apply the Stage 99 lifecycle contract; recover removed documents from Git history | Keep failures factual; use Git recovery rather than a second active owner |
+| SDLC-R023 | Stable operating knowledge or terminal work record | Promote only durable meaning; apply the Stage 99 lifecycle contract; keep each durable obligation in its current owner, never in a removed document | Keep failures factual; do not keep a second active owner |
 
 ###### Change kinds
 
@@ -236,7 +237,7 @@ listed in the [workspace decision index](../02.architecture/02.decisions/README.
 | Layer | Meaning owned | Current owner |
 | --- | --- | --- |
 | W, workspace | Purpose, responsibility, work selection, change kinds, document, quality and Git rules, and done in quality | This policy, [document authoring](document-authoring.md), [document lifecycle](document-lifecycle.md), [quality](../04.quality/quality.md), [formatting and linting](../04.quality/formatting-and-linting.md), [Git](git.md) except its agent delivery commands, and the W rules of [approval and safety](../04.quality/approval-and-safety.md): SAFE-R001 to SAFE-R010, SAFE-R013 to SAFE-R016, SAFE-R020 and SAFE-R021 |
-| P, product | Durable requirements, structure, quality scenarios, operating procedures | Stage 01, Stage 02 and Stage 05 |
+| P, product | Durable requirements, structure, quality scenarios, operating procedures | Stage 01 and Stage 05 hold durable requirements and operating facts; Stage 02 product design is temporary and its durable facts move to a Stage 05 owner |
 | R, request | Change scope, normal and failure behavior, acceptance, work, evidence | One Stage 03 package: Spec, Plan and Tasks |
 | C, events | Deployment, incident, retrospective and observation facts | Task evidence, Stage 05 Incident and Postmortem records, Git, `CHANGELOG.md`, tags and GitHub Releases |
 | A, agent | Role selection, delegation, approval-source and revocation checks, context, stop | [Agent execution](../../../.agents/governance/agent-execution.md), [context and memory](../../../.agents/governance/context-and-memory.md), [model selection](../../../.agents/governance/model-selection.md), the [agent safety execution policy](../../../.agents/governance/approval-and-safety.md) (SAFE-R011 and SAFE-R012 (delegation) and SAFE-R017 to SAFE-R019), the [agent delivery policy](../../../.agents/governance/git.md) (GIT-R011 to GIT-R013), `.agents/roles/`, `.agents/skills/`, `.agents/workflows/`, the root and folder gateways and the provider adapters |

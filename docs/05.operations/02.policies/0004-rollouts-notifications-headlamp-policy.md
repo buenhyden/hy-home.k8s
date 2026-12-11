@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts, Notifications & Headlamp Operations Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 artifact_id: "POL-0004"
 ---
 
@@ -60,14 +60,14 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 | --- | --- | --- | --- | --- |
 | ROLLOUT-R001 | Always | **Required**: Rollouts Controller namespace: `argo-rollouts` 고정 | RUN-0004 | none |
 | ROLLOUT-R002 | Always | **Required**: Rollouts Dashboard 항상 활성화 (`dashboard.enabled: true`) | RUN-0004 | none |
-| ROLLOUT-R003 | Always | **Required**: canary 단계는 AnalysisTemplate으로 gate한다. 단계 사이 pause는 앱별로 timed pause(`pause: {duration: ...}`) 또는 수동 pause(`pause: {}`)를 선택하며, 플랫폼이 자동 promotion을 강제하지 않는다 (ADR-0011) | Semantic review | none |
+| ROLLOUT-R003 | Always | **Required**: canary 단계는 AnalysisTemplate으로 gate한다. 단계 사이 pause는 앱별로 timed pause(`pause: {duration: ...}`) 또는 수동 pause(`pause: {}`)를 선택하며, 플랫폼이 자동 promotion을 강제하지 않는다 | Semantic review | none |
 | ROLLOUT-R004 | skipAnalysis: true를 쓸 때 | **Required**: Analysis 결과 무시(`skipAnalysis: true`)는 플랫폼 오너 승인 필요 | Semantic review | none |
 | ROLLOUT-R005 | Always | **Required**: CRD 설치: `installCRDs: true` 유지 | RUN-0004 | none |
 | ROLLOUT-R006 | Always | **Required**: Rollouts Dashboard는 `rollouts.hy-k8s.home.arpa` + Traefik(`nginx` IngressClass) + TLS(`rollouts-dashboard-tls`) 유지 | RUN-0004 | none |
-| ROLLOUT-R007 | Always | **Required**: 완료·중단 알림은 Rollouts 컨트롤러의 notification engine이 보낸다(ADR-0012). `platform-rollouts-app.yaml` chart values가 `service.slack`, `trigger.on-rollout-completed`/`on-rollout-aborted`, 대응 template과 `slack:hy-home-alerts` 구독을 소유하며, 이 알림에 ArgoCD Notifications 컨트롤러를 쓰지 않는다 | RUN-0004 | none |
+| ROLLOUT-R007 | Always | **Required**: 완료·중단 알림은 Rollouts 컨트롤러의 notification engine이 보낸다. `platform-rollouts-app.yaml` chart values가 `service.slack`, `trigger.on-rollout-completed`/`on-rollout-aborted`, 대응 template과 `slack:hy-home-alerts` 구독을 소유하며, 이 알림에 ArgoCD Notifications 컨트롤러를 쓰지 않는다 | RUN-0004 | none |
 | ROLLOUT-R008 | 승인/증적 절차를 따를 때 | **Allowed**: 수동 Rollout promotion은 [Rollouts/Notifications/Headlamp 런북](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md)의 승인/증적 절차로 실행 | RUN-0004 | none |
 | ROLLOUT-R009 | Always | **Allowed**: canary/blue-green 전략 선택 | Semantic review | none |
-| ROLLOUT-R010 | Always | **Allowed**: Prometheus AnalysisTemplate 정의 (`https://prometheus.hy.home.arpa`, `apps/prometheus-api-auth`의 Basic Auth header, controller의 `hy-home-root-ca` 신뢰; ADR-0046) | Semantic review | none |
+| ROLLOUT-R010 | Always | **Allowed**: Prometheus AnalysisTemplate 정의 (`https://prometheus.hy.home.arpa`, `apps/prometheus-api-auth`의 Basic Auth header, controller의 `hy-home-root-ca` 신뢰) | Semantic review | none |
 | ROLLOUT-R011 | Always | **Disallowed**: `argo-rollouts` namespace에 Rollouts 외 워크로드 배치 | Semantic review | none |
 | ROLLOUT-R012 | Always | **Disallowed**: `skipAnalysis: true` 임의 사용 | Semantic review | none |
 | ROLLOUT-R013 | Always | **Required**: Slack app token(`service.slack`의 `$slack-token`): OpenBao `platform/notifications` 속성 `slack_token` → ESO → `argocd/argocd-notifications-secret`. Rollouts 컨트롤러는 같은 OpenBao 항목을 `gitops/platform/eso/rollouts-notification-secret.yaml`의 ExternalSecret으로 받아 `argo-rollouts/argo-rollouts-notification-secret`에 둔다 | RUN-0004 | none |
@@ -84,7 +84,7 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 | ROLLOUT-R024 | Always | **Required**: k8s router 경로는 [POL-0001](./0001-k8s-gitops-operations-policy.md)의 ingress 통제를 따른다 | RUN-0004 | none |
 | ROLLOUT-R025 | Always | **Allowed**: ServiceAccount Token 방식 인증 (로컬 플랫폼 기본) | Semantic review | none |
 | ROLLOUT-R026 | 검토 후 | **Allowed**: Headlamp 플러그인 설치 (검토 후) | Semantic review | none |
-| ROLLOUT-R027 | Always | **Disallowed**: 대체된 클러스터 UI 재설치 (ADR-0014의 Headlamp 계약과 충돌) | Semantic review | none |
+| ROLLOUT-R027 | Always | **Disallowed**: 대체된 클러스터 UI 재설치 (현재 Headlamp 계약과 충돌) | Semantic review | none |
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
@@ -197,9 +197,7 @@ Rollout과 AnalysisTemplate 참조의 정적 검사는 REQ-0004 workload onboard
 
 ##### Owner
 
-- **ADR-0014 (Current Local GitOps Platform Contract)**
-- **ADR-0011 (Argo Rollouts for Progressive Delivery)**
-- **ADR-0012 (Argo Notifications with Slack)**
+- 현재 구조와 소유 지도는 [로컬 GitOps 플랫폼 가이드](../01.guides/0014-local-gitops-platform.md)가 설명한다. 통제 의미는 위 Requirements가 소유한다.
 
 ###### Responsibilities
 

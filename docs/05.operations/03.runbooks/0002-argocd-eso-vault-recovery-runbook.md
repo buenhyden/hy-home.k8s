@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD ESO OpenBao Recovery Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 artifact_id: "RUN-0002"
 ---
 
@@ -45,12 +45,12 @@ ArgoCD/ESO 상태를 정상화한 뒤 TLS/CI 계약 회귀를 점검하는 절�
 
 ##### Targets
 
-외부 secret backend는 OpenBao(ADR-0041)이며 Vault API 호환이다. 파일명과
+외부 secret backend는 OpenBao이며 Vault API 호환이다. 파일명과
 `vault-*` 식별자는 호환성 때문에 유지한다. ESO는 외부 Traefik 뒤의
 `https://openbao.hy.home.arpa`(host `192.168.0.13:443`)로 닿는다. cluster
 안에서 그 이름은 CoreDNS custom zone(`kube-system/coredns-custom`)이 host
 주소로 풀고, ESO는 `external-secrets/openbao-ca` ConfigMap의 mkcert root CA로
-인증서를 검증한다(ADR-0046). `ClusterSecretStore/vault-backend`와 ESO `vault` provider는 기존
+인증서를 검증한다. `ClusterSecretStore/vault-backend`와 ESO `vault` provider는 기존
 Kubernetes 식별자로 유지한다.
 
 bootstrap `[7.3/11]` 단계가 만드는 CoreDNS custom zone과 gateway CA
@@ -58,7 +58,7 @@ ConfigMap(`openbao-ca`, `hy-home-root-ca`, `kiali-cabundle`)의 재적용은 이
 런북의 Steps 4단계가 단일 owner다. Kiali, Alloy, Rollouts 런북은 이름
 해석이나 `x509` 오류를 이 단계로 보낸다.
 
-관련 문서: AD-0007 (Current Local GitOps Platform)
+관련 문서: [로컬 GitOps 플랫폼 가이드](../01.guides/0014-local-gitops-platform.md)
 
 #### Preflight
 
@@ -66,7 +66,7 @@ ConfigMap(`openbao-ca`, `hy-home-root-ca`, `kiali-cabundle`)의 재적용은 이
 
 > **Agent execution boundary**: CoreDNS custom zone과 `openbao-ca` ConfigMap 재적용, OpenBao auth 설정 변경은 human-approved break-glass 전용이다. Agent는 기본적으로 사전 스냅샷, Git 파일 보정안, 검증 계획, 후속 증적 정리까지만 수행한다.
 
-관련 문서: **Operations Policy**: [`../policies/0001-k8s-gitops-operations-policy.md`](../02.policies/0001-k8s-gitops-operations-policy.md); ADR-0014 (Current Local GitOps Platform Contract); ADR-0046 (External Services Reached Through Host-Published Addresses)
+관련 문서: **Operations Policy**: [`../policies/0001-k8s-gitops-operations-policy.md`](../02.policies/0001-k8s-gitops-operations-policy.md)
 
 ##### Environment
 

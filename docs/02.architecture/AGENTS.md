@@ -8,10 +8,12 @@ applies.
 
 ### Allowed Scope
 
-Stage 02 holds the product (local k8s GitOps platform) Architecture
+Stage 02 holds temporary product design: the product (local k8s GitOps platform) Architecture
 Descriptions (AD), which expand requirements into system boundaries, views and
 quality attributes, and its Architecture Decision Records (ADR), which record
-durable platform decisions. Work-system records (documents, agents, QA, CI,
+durable platform decisions. The product AD/ADR are not permanent operating owners; durable product
+meaning lives in `docs/05.operations/` (policies, runbooks, guides) and these
+documents leave at the final cutover. Work-system records (documents, agents, QA, CI,
 Git, release, disposition) belong in `docs/00.workspace/02.architecture/`.
 
 | Work here | Role (`.agents/roles/`) | Skills | Claude | Codex |
@@ -62,9 +64,9 @@ Canonical sources are the documents linked or named in the opening paragraph and
    `supersedes` and Traceability keep the predecessor ID, and delete the
    predecessor in the same change; an `Archived Lineage` summary is optional
    history until the final cutover. There is no `superseded` state in this stage.
-4. Trace every AD and ADR to full `REQ-####-(FR|NFR|IF)-####` IDs and to the
-   affected Spec; a deleted Spec is written as
-   `N/A — SPEC-xxxx left the tree; Git history recovers it`.
+4. Trace every AD and ADR to full `REQ-####-(FR|NFR|IF)-####` IDs. Do not
+   cite a Spec as a back-reference for meaning; a durable operating owner in
+   `docs/05.operations/` carries any still-current meaning.
 5. Apply arc42 sections proportionally and prefer C4 context and container
    views. Do not copy Kubernetes manifests or GitOps desired state into a
    document body; link the implementing path.

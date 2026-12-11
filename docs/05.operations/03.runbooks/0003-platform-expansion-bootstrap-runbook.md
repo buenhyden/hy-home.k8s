@@ -1,6 +1,6 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.1.9"
+version: "2.1.10"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -32,7 +32,7 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 ##### Trigger
 
-이 런북은 기본 플랫폼 위에 추가된 cert-manager, Istio(Git 선언 1.31.4), Kiali를 부트스트랩하거나 복구하기 위한 즉시 실행 가능한 체크리스트와 증상별 복구 절차를 제공한다.
+이 런북은 기본 플랫폼 위에 추가된 cert-manager, Istio, Kiali를 부트스트랩하거나 복구하기 위한 즉시 실행 가능한 체크리스트와 증상별 복구 절차를 제공한다.
 
 - 신규 플랫폼 확장 컴포넌트 설치
 - host 재시작 또는 k3d 클러스터 재생성 후 복구
@@ -41,9 +41,9 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 ##### Targets
 
-Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 1.31.4로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 2026-12-02 `k3d-hyhome` 읽기 전용 관측에서 `istiod`와 `istio-cni`는 1.31.4로 실행 중이었고 세 Istio Application은 Synced/Healthy였다. 클러스터 재생성은 운영자 승인으로 실행하며, 이후 Istio 판본을 올릴 때도 Istio가 지원하는 minor 단계만 넘는다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali는 Istio 1.31이 요구하는 2.31 이상이다(Git 선언 2.35.0). chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 1.31.4 재구축 점검"을 따른다.
+Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 Application manifest가 선언한 판본으로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 2026-12-02 `k3d-hyhome` 읽기 전용 관측에서 `istiod`와 `istio-cni`는 1.31.4로 실행 중이었고 세 Istio Application은 Synced/Healthy였다. 클러스터 재생성은 운영자 승인으로 실행하며, 이후 Istio 판본을 올릴 때도 Istio가 지원하는 minor 단계만 넘는다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali chart는 Application manifest가 선언한 판본이며 설치된 Istio가 요구하는 Kiali 최소 판본 이상이어야 한다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 1.31.4 재구축 점검"을 따른다.
 
-External Secrets Operator는 chart 2.15.0과 `external-secrets.io/v1` 문서로 선언돼 있다. 1.x부터 ExternalSecret에 `externalsecrets.external-secrets.io/externalsecret-cleanup` finalizer가 붙는다. 0.17.0으로 되돌리면 이 finalizer를 처리할 controller가 없어, ExternalSecret을 삭제할 때 finalizer를 직접 지워야 한다. 아래 Steps의 "ESO chart 0.17.0 반영 점검"은 0.17.0으로 올릴 때의 절차이며, 반영 뒤 확인(각 ExternalSecret과 `vault-backend`의 Ready)은 이후 판본에도 그대로 쓴다.
+External Secrets Operator는 Application manifest가 선언한 chart와 `external-secrets.io/v1` 문서로 선언돼 있다. 1.x부터 ExternalSecret에 `externalsecrets.external-secrets.io/externalsecret-cleanup` finalizer가 붙는다. 0.17.0으로 되돌리면 이 finalizer를 처리할 controller가 없어, ExternalSecret을 삭제할 때 finalizer를 직접 지워야 한다. 아래 Steps의 "ESO chart 0.17.0 반영 점검"은 0.17.0으로 올릴 때의 절차이며, 반영 뒤 확인(각 ExternalSecret과 `vault-backend`의 Ready)은 이후 판본에도 그대로 쓴다.
 
 기본 플랫폼 부트스트랩(`infrastructure/bootstrap-local.sh`, ArgoCD, ESO/OpenBao,
 외부 서비스 endpoint)은 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md),
@@ -51,7 +51,7 @@ Headlamp 검증·복구는 [RUN-0004](./0004-rollouts-notifications-headlamp-run
 Kiali와 외부 observability 연결 복구는
 [RUN-0007](./0007-kiali-observability-connectivity-runbook.md)이 소유한다.
 
-관련 문서: **Architecture**: AD-0007 (Current Local GitOps Platform)
+관련 문서: **Guide**: [로컬 GitOps 플랫폼 가이드](../01.guides/0014-local-gitops-platform.md)
 
 #### Preflight
 
@@ -60,7 +60,7 @@ Kiali와 외부 observability 연결 복구는
 플랫폼 운영자는 대상 클러스터와 승인 범위를 확인한다. CA Secret 재주입과
 컨트롤러 재시작은 아래 Escalation의 bootstrap 또는 승인된 복구 조건을 따른다.
 
-관련 문서: **Operations**: [`../policies/0003-service-mesh-cert-manager-policy.md`](../02.policies/0003-service-mesh-cert-manager-policy.md); **ADR-0014 (Current Local GitOps Platform Contract)**; **ADR-0006 (cert-manager with mkcert CA as ClusterIssuer)**
+관련 문서: **Operations**: [`../policies/0003-service-mesh-cert-manager-policy.md`](../02.policies/0003-service-mesh-cert-manager-policy.md)
 
 ##### Environment
 
@@ -77,11 +77,11 @@ Steps의 Checklist에서 CA 입력과 외부 의존성을 확인한다. CA 개�
 - [ ] `secrets/certs/rootCA.pem` 존재 (cert-manager용)
 - [ ] `secrets/certs/rootCA-key.pem` 존재 (ClusterIssuer CA key)
 - [ ] `rootCA.pem`이 로컬 신뢰 저장소에 등록됨
-- [ ] Prometheus API (Kiali): `https://prometheus.hy.home.arpa/api/v1/status/buildinfo`가 인증 없이 `401`(Basic Auth, ADR-0046)
+- [ ] Prometheus API (Kiali): `https://prometheus.hy.home.arpa/api/v1/status/buildinfo`가 인증 없이 `401`(Basic Auth)
 - [ ] Tempo 연결 (트레이싱): `nc -z 192.168.0.13 3200`
 - [ ] trace·로그용 HOME 인증 OTLP 수신기 연결: `nc -z 192.168.0.13 4322`
   (sidecar trace는 in-cluster `alloy-k8s-otlp.monitoring:4317`로 가고 Alloy가
-  token과 함께 `4322`로 보낸다, ADR-0069)
+  token과 함께 `4322`로 보낸다)
 - [ ] Grafana (Kiali용): `https://grafana.hy.home.arpa/api/health`가 `200`
 
 0. k8s router 이름 해석 확인
@@ -177,7 +177,7 @@ Ready가 아니면 중단하고 Escalation의 Next Owner를 따른다. 0.16.2에
 - 2(STRICT mTLS plaintext 거부): 관측됨. 주입되지 않은 임시 namespace `mtls-probe`의 pod(curlimages/curl:8.11.1)에서 `curl http://adminer.apps.svc.cluster.local:8080`이 `000`, `Connection reset by peer`, exit 56으로 거부됐고 namespace는 이후 삭제했다. 2026-12-10 약 16:04Z에 같은 probe를 운영자가 다시 실행해 `000`, `Connection reset by peer`, exit 56을 관측했고 namespace를 삭제했다. 주입된 workload 사이의 plaintext는 시험하지 않았다. 첫 `kubectl wait`는 image pull이 22.8초 걸려 시간 초과했다.
 - 3(adminer canary): 정상 상태만 관측됨; Rollout 진행은 실행하지 않았다. `kubectl -n apps get rollouts.argoproj.io`에서 adminer가 Healthy, ready 1, want 1이었다.
 - 4(Kiali): 관측됨. Kiali 그래프(운영자, 웹 UI)가 `apps`의 adminer 트래픽을 보여 줬고, Kiali 로그에 24시간 동안 prometheus·grafana·tracing 오류가 없었다.
-- 4(tracing end to end): 관측됨. istiod mesh config의 `defaultProviders.tracing`은 `[otel-tracing]`이고 `alloy-external.platform.svc.cluster.local:4317`을 가리킨다. adminer sidecar `config_dump`에 opentelemetry가 71회 나오고, sidecar `/clusters`의 `outbound|4317||alloy-external...::192.168.0.13:4317`은 cx_connect_fail 0, rq_total 4, rq_success 4, rq_error 0, healthy였다. Tempo(서버 B) 검색이 `traefik.traefik`(`adminer:8080/*`)을 root로 하고 `adminer.apps` span을 가진 trace `9b0bb30bf745e97dbd1c71da25faf07c`를 반환했으며, `resource.service.name` 값에 adminer.apps와 traefik.traefik이 있었다. 이 관측은 2026-12-02의 익명 `4317` 경로에 대한 것이다. SPEC-0279(ADR-0069) 반영 뒤 provider는 `alloy-k8s-otlp.monitoring.svc.cluster.local:4317`을 가리키고, 새 경로는 2026-12-10 약 15:25Z(읽기 전용 관측, `k3d-hyhome`)에 end-to-end로 관측됐다. adminer Ingress로 보낸 요청의 trace `c25433c1cafb9a736ef5e79b43f21ca8`이 Tempo에서 `traefik.traefik` root와 `adminer.apps` span을 가졌다. 같은 관측에서 ESO는 2.15.0 controller 셋이 1/1이고 ExternalSecret 8개와 `vault-backend`가 Ready였다. <!-- pragma: allowlist secret -->
+- 4(tracing end to end): 관측됨. istiod mesh config의 `defaultProviders.tracing`은 `[otel-tracing]`이고 `alloy-external.platform.svc.cluster.local:4317`을 가리킨다. adminer sidecar `config_dump`에 opentelemetry가 71회 나오고, sidecar `/clusters`의 `outbound|4317||alloy-external...::192.168.0.13:4317`은 cx_connect_fail 0, rq_total 4, rq_success 4, rq_error 0, healthy였다. Tempo(서버 B) 검색이 `traefik.traefik`(`adminer:8080/*`)을 root로 하고 `adminer.apps` span을 가진 trace `9b0bb30bf745e97dbd1c71da25faf07c`를 반환했으며, `resource.service.name` 값에 adminer.apps와 traefik.traefik이 있었다. 이 관측은 2026-12-02의 익명 `4317` 경로에 대한 것이다. 인증 OTLP 전환 뒤 provider는 `alloy-k8s-otlp.monitoring.svc.cluster.local:4317`을 가리키고, 새 경로는 2026-12-10 약 15:25Z(읽기 전용 관측, `k3d-hyhome`)에 end-to-end로 관측됐다. adminer Ingress로 보낸 요청의 trace `c25433c1cafb9a736ef5e79b43f21ca8`이 Tempo에서 `traefik.traefik` root와 `adminer.apps` span을 가졌다. 같은 관측에서 ESO는 2.15.0 controller 셋이 1/1이고 ExternalSecret 8개와 `vault-backend`가 Ready였다. <!-- pragma: allowlist secret -->
 - 저장소 밖 잔여: 서버 B 쪽에서 발견된 사항은 `hy-home.docker`로 저장소 밖에서 넘겼고, 이 런북은 그 결과를 소유하거나 주장하지 않는다.
 
 ##### Stop Conditions
@@ -207,10 +207,10 @@ curl --fail --silent --show-error --cacert secrets/certs/rootCA.pem \
 
 - **Observed 2026-12-02 (read-only, `k3d-hyhome`)**: ESO storedVersions(핵심 CRD `v1`만), v0.17.0 controller, ExternalSecret 7개와 `vault-backend` Ready; Istio CRD 15개, `istiod`·`istio-cni` 1.31.4, Kiali 2.10.0, ESO·Istio Application Synced/Healthy, `apps`의 STRICT PeerAuthentication과 adminer의 `istio-proxy` sidecar.
 - **Observed 2026-12-02 (operator-run live, `k3d-hyhome`, 약 12:40-13:30Z)**: ESO CRD conversion `None`(네 CRD), 저장소 밖 `v1beta1` client는 API 서버 계수기 출력 없음(계수기가 약 하루분이고 미제공 version의 label이 다를 수 있어 제한적), adminer canary Rollout Healthy(ready 1, want 1), `istiod` CNI redirection(`istio-init` 없음, `istio-cni-node` 4개), unmeshed pod의 plaintext 거부(`Connection reset by peer`, exit 56), Kiali 그래프와 24시간 무오류 로그, tracing end to end(Alloy OTLP `rq_success 4`, Tempo trace `9b0bb30bf745e97dbd1c71da25faf07c`). 세부는 Steps의 각 관측 상태 목록에 있다.
-- **Observed 2026-12-03 (operator-run live read-only, `k3d-hyhome`, `main@b6d93f3f`, 약 01:55Z)**: node 4개 `Ready`(v1.35.0+k3s1); ArgoCD Application 22개 모두 Synced/Healthy(Git 경로는 `b6d93f3f`, chart는 ESO 0.17.0·Istio 1.31.4·Kiali 2.10.0·Rollouts 2.40.9·Traefik 42.1.3·cert-manager v1.17.2·Headlamp 0.41.0); 재시작 3회 초과 pod 없음; `vault-backend` Valid와 ExternalSecret 8개 모두 `SecretSynced`(SPEC-0279가 더한 monitoring 항목 포함); adminer Rollout 1/1; `istiod`, `istio-cni-node` 4개, Kiali `Running`, sidecar 주입 namespace는 `apps`·`traefik`; `platform`의 Service와 EndpointSlice port가 Git과 같음(`alloy-external` 4322, `tempo-external` 3200, `valkey-external` 6379→26379); `alloy-k8s-logs` 10분 동안 전송 오류 0. 정상 상태 밖은 SPEC-0279 확인에서 남은 `otlp-probe-*` pod 3개뿐이고, 약 54분 전 `istio-cni-node` 2개의 readiness 503 경고는 전환 시간대의 일시 상태로 지금은 재시작 없이 `1/1 Running`이다.
+- **Observed 2026-12-03 (operator-run live read-only, `k3d-hyhome`, `main@b6d93f3f`, 약 01:55Z)**: node 4개 `Ready`(v1.35.0+k3s1); ArgoCD Application 22개 모두 Synced/Healthy(Git 경로는 `b6d93f3f`, chart는 ESO 0.17.0·Istio 1.31.4·Kiali 2.10.0·Rollouts 2.40.9·Traefik 42.1.3·cert-manager v1.17.2·Headlamp 0.41.0); 재시작 3회 초과 pod 없음; `vault-backend` Valid와 ExternalSecret 8개 모두 `SecretSynced`(인증 OTLP 전환이 더한 monitoring 항목 포함); adminer Rollout 1/1; `istiod`, `istio-cni-node` 4개, Kiali `Running`, sidecar 주입 namespace는 `apps`·`traefik`; `platform`의 Service와 EndpointSlice port가 Git과 같음(`alloy-external` 4322, `tempo-external` 3200, `valkey-external` 6379→26379); `alloy-k8s-logs` 10분 동안 전송 오류 0. 정상 상태 밖은 인증 OTLP 전환 확인에서 남은 `otlp-probe-*` pod 3개뿐이고, 약 54분 전 `istio-cni-node` 2개의 readiness 503 경고는 전환 시간대의 일시 상태로 지금은 재시작 없이 `1/1 Running`이다.
 - **Observed 2026-12-03 (read-only, 재구축 뒤 `k3d-hyhome`, 약 09:16Z)**: 노드 4개 Ready(v1.36.6+k3s1); Application 22개 Synced/Healthy; cert-manager 1.21.3, ESO 2.15.0, Kiali 2.35.0; `vault-backend` Valid와 ExternalSecret 8개 `SecretSynced`; Kiali의 Prometheus 연결; adminer와 Traefik의 `istio-proxy` sidecar.
 - **Not applicable**: 반영 전 백업은 ESO 0.17.0이 이미 반영돼 있어 실행하지 않았다.
-- **Unobserved until run**: 클러스터 밖의 `v1beta1` client가 없다는 증명은 관측되지 않은 상태다(계수기 제한). 서버 B의 Tempo·Alloy 쪽 사항은 `hy-home.docker`로 넘겼으며 이 저장소에서 관측하지 않았다. 2026-12-03 점검이 다루지 않은 것: 외부 chart render(마지막 실행 2026-12-02). 2026-12-03 SPEC-0280 확인에서 traefik에서 adminer로 가는 요청의 `istio_requests_total`이 `connection_security_policy="mutual_tls"`로 관측됐고, 같은 확인에서 이 cluster의 `istio_requests_total`이 HOME Prometheus에 들어왔다.
+- **Unobserved until run**: 클러스터 밖의 `v1beta1` client가 없다는 증명은 관측되지 않은 상태다(계수기 제한). 서버 B의 Tempo·Alloy 쪽 사항은 `hy-home.docker`로 넘겼으며 이 저장소에서 관측하지 않았다. 2026-12-03 점검이 다루지 않은 것: 외부 chart render(마지막 실행 2026-12-02). 2026-12-03 지표 확인에서 traefik에서 adminer로 가는 요청의 `istio_requests_total`이 `connection_security_policy="mutual_tls"`로 관측됐고, 같은 확인에서 이 cluster의 `istio_requests_total`이 HOME Prometheus에 들어왔다.
 - **Evidence to Capture**: static contract output, relevant Kubernetes events, cert-manager logs, Kiali Prometheus connection logs.
 
 ##### Lifecycle Traceability

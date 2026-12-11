@@ -1,10 +1,10 @@
 ---
 title: "Shared Vocabulary and Workspace Ownership"
-version: "1.1.1"
+version: "1.2.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 artifact_id: "ADR-0065"
 ---
 
@@ -82,14 +82,20 @@ authorization:
    `06.maintenance/`. Create a category only for real content. Preparation points
    to tool, lock, sandbox and resource owners without secrets or runtime claims.
 4. `.agents/` retains common agent execution, roles, skills and procedures that
-   read workspace policy. `.claude/` and `.codex/` retain native settings and thin
-   adapters. SAFE and GIT keep their existing W/A rule lists and one owner per
+   read workspace policy. Claude, Codex and Gemini are the three supported
+   providers: `.claude/` and `.codex/` retain native settings and thin adapters,
+   and the Gemini native surface is added by its implementing change. The same
+   policy is never copied into `.agents/` or a native folder. SAFE and GIT keep their existing W/A rule lists and one owner per
    Rule ID. Provider projections have no independent policy authority.
 5. Work-system architecture describes development, validation, memory and harness
    structure under `docs/00.workspace/02.architecture/`. The GitOps product and
-   deployment interfaces stay under `docs/02.architecture/`. Both use
-   `01.descriptions/` and `02.decisions/` for actual descriptions and decisions.
-   Correctly placed architecture is retained.
+   deployment interfaces stay under `docs/02.architecture/` as transient design
+   for the change in progress. Both use `01.descriptions/` and `02.decisions/`
+   for actual descriptions and decisions. A product fact that stays true after
+   the change is promoted to its current operating owner under
+   `docs/05.operations/`, and the durable work-system architecture stays under
+   `docs/00.workspace/02.architecture/`. Correctly placed architecture is
+   retained.
 6. Two-digit numbered `docs/` categories, the shared AD/ADR sequence, document IDs and rule
    IDs stay unchanged. Moves preserve identities and historical bodies under
    DOCLIFE-R023. Final renumbering and history disposition remain later work.

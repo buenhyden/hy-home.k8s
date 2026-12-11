@@ -1,10 +1,10 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-11"
 artifact_id: "GDE-0010"
 ---
 
@@ -110,6 +110,7 @@ source이며, job과 required check의 현재 구성은
 `main` 하나의 trunk와 짧은 feature branch 전략은
 [ADR-0052](../02.architecture/02.decisions/0052-single-main-trunk-branch-strategy.md)가
 소유한다. 호스팅 workflow는 선택된 목적 검사를 별도 candidate 입력에서 실행하며 로컬 QA의 PASS로 대리하지 않는다.
+호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽고, `main`의 metadata-only 결과를 전체 목적 검사 PASS로 쓰지 않는다.
 이 문서는 job 목록을 복제하지 않는다. 로컬 성공은 호스팅 환경의
 권한·event·required-check 상태까지 증명하지 않는다.
 

@@ -1,10 +1,10 @@
 ---
 title: "02.architecture/02.decisions (Product ADR)"
-version: "1.0.2"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-11"
 ---
 
 # 02.architecture/02.decisions (Product ADR)
@@ -33,10 +33,10 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 
 > 제품(로컬 k8s GitOps 플랫폼) 아키텍처 선택의 맥락, 대안, 결과를 보존하는 ADR collection이다.
 
-이 경로는 플랫폼의 런타임·배포·네트워크·보안·관측 결정을 ADR로 기록하는 canonical collection이다.
+이 경로는 플랫폼의 런타임·배포·네트워크·보안·관측 결정을 ADR로 기록하는 임시 설계 collection이며 영구 운영 정본이 아니다. 아직 현재인 의미는 `05.operations/`의 정책·런북·가이드가 지속 owner로 가진다.
 문서 체계, 에이전트 거버넌스, QA·CI, Git·릴리스처럼 작업 방식 자체에 대한 결정은
 [작업 시스템 ADR](../../00.workspace/02.architecture/02.decisions/README.md)이 소유한다.
-각 ADR은 하나의 결정, 그 맥락, 대안, 결과를 보존해 이후 Spec과 운영 정책이 같은 근거를 공유하게 한다.
+각 ADR은 하나의 결정, 그 맥락, 대안, 결과를 보존해 이후 운영 정책이 같은 근거를 공유하게 한다.
 
 ###### Collection Readers
 
@@ -112,7 +112,7 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 1. 결정의 상위 요구와 참조 구조를 `01.requirements/`, `../01.descriptions/`에서 확인한다.
 2. 새 ADR은 `../../99.templates/02.templates/02.architecture/decision.template.md`에서 시작하고, canonical target pattern은 `docs/02.architecture/02.decisions/####-<short-title>.md`다.
 3. `Accepted` ADR의 승인 목표, GitOps manifest의 현재 선언, 관측한 런타임 결과를 구분한다. 목표와 선언이 다르면 현재 구현과 미적용 범위를 표시하고, 런타임 판단은 관측 근거에 연결한다.
-4. ADR이 구현 또는 운영 계약을 바꾸면 `03.specs/`, `05.operations/02.policies/` 링크를 갱신한다.
+4. ADR이 구현 또는 운영 계약을 바꾸면 같은 변경에서 `05.operations/02.policies/`의 지속 owner를 갱신하고, 의미를 Spec이나 ADR에 의존시키지 않는다.
 5. 현재 기준선에서는 삭제된 결정을 포함한 ADR 번호를 보존하고 재사용을 금지한다. 번호 체계의 초기화는 별도로 승인된 최종 기준선 전환에서 해당 범위의 조건이 충족된 때에만 적용한다.
 
 ###### Relative Link Rules

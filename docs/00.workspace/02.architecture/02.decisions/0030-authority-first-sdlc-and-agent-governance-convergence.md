@@ -1,10 +1,10 @@
 ---
 title: "Authority-First SDLC and Agent Governance Convergence"
-version: "1.0.7"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 layer: "architecture"
 artifact_id: "ADR-0030"
 retained_form: "adr-accepted-retained-form"
@@ -85,7 +85,8 @@ For each concern, implementation proceeds in this order:
   solution-independent requirement set. It replaces separate PRD, SRS, and
   human Interface Requirement documents.
 - Stage 02 contains prefix-free `descriptions/####-<slug>.md` and
-  `decisions/####-<slug>.md`. Stable frontmatter IDs remain `AD-####` and
+  `decisions/####-<slug>.md` for transient product design; the work-system
+  counterpart is `00.workspace/02.architecture/`. Stable frontmatter IDs remain `AD-####` and
   `ADR-####`. The retired `02.architecture/requirements/` route has no active
   owner and is not restored.
 - Stage 03 packages contain a thin `README.md`, `spec.md`, `plan.md`, and
@@ -147,8 +148,12 @@ and evidence. Executable OpenAPI, GraphQL, and Protobuf contracts belong to the
 implementing Spec Package; Stage 01 contains only solution-independent
 interface requirements.
 
-Long-lived structure moves from a removed Stage 03 design document to an
-Architecture Description. A long-lived important choice moves to an ADR.
+A work-system structure that stays valid moves from a removed Stage 03 design
+document to a Stage 00 Architecture Description, and its important choice to a
+Stage 00 ADR. A product Architecture Description or ADR in Stage 02 is
+transient design material for the change in progress; a product fact that must
+stay true after the change is promoted to its Stage 05 owner and does not
+depend on a Stage 02 file for its meaning.
 Tests remain with their responsible production module.
 
 ### AI-agent governance boundary
@@ -160,12 +165,13 @@ skill references. `.agents/roles/` and `.agents/skills/` are provider-neutral
 executable surfaces; governance owns skill lifecycle policy, not skill
 bodies.
 
-`.claude/` and `.codex/` are the only supported provider-native projections.
-They contain thin metadata and configuration required by their runtimes and do
-not duplicate common policy. `.gemini/`, root `GEMINI.md`, Gemini provider
-contracts and validation, Gemini adapters and canaries, and Antigravity/Gemini
-meaning under `.agents/` are removed after consumer-zero proof. Unsupported
-hook graphs are not kept as compatibility policy.
+Claude, Codex and Gemini are the three supported providers. Each native
+surface is a thin projection holding only the metadata and configuration its
+runtime requires, and none duplicates common policy. `.claude/` and `.codex/`
+exist now; the Gemini native surface is added by its implementing change and is
+not claimed as configured or observed before then. Antigravity is not a
+supported provider. Unsupported hook graphs are not kept as compatibility
+policy.
 
 Permanent static validation has three responsibilities: agent registry/schema,
 provider projection/config, and semantic/permission integrity. No validator
@@ -227,7 +233,7 @@ Deletion remains atomic with consumer-zero proof.
 - Claiming ISO, NIST, SRE, OpenAI, or Anthropic conformance from local path
   choices or repository-static checks.
 - Adding a local Release document family.
-- Retaining Gemini or Antigravity as dormant supported providers.
+- Retaining Antigravity, or a dormant Gemini adapter that is not maintained, as a supported provider.
 - Treating exact script, role, adapter, Archive, fixture, or document counts as
   permanent policy.
 - Replacing root `DESIGN.md` or changing live infrastructure, credentials,
@@ -241,8 +247,8 @@ Deletion remains atomic with consumer-zero proof.
   and one validator implementation.
 - Requirement, architecture, change, operations, reference, and historical
   evidence purposes are explicit and smaller.
-- Codex and Claude consume the same provider-neutral role system without
-  common-policy copies.
+- Claude, Codex and Gemini consume the same provider-neutral role system
+  without common-policy copies.
 - Ordinary current-document edits no longer require mutable SHA or corpus-count
   rebaselines.
 - Git replaces tracked full-body snapshot duplication.
@@ -254,7 +260,8 @@ Deletion remains atomic with consumer-zero proof.
 - Stage 01, Stage 03, agent, operations, reference, Archive, template, and
   script changes require multiple independently green commits rather than one
   mechanical rename.
-- Removing Gemini/Antigravity reduces current provider breadth deliberately.
+- Dropping Antigravity reduces provider breadth deliberately; Gemini stays a
+  supported provider whose native surface its implementing change adds.
 
 ### Operational implications
 
@@ -278,7 +285,9 @@ would lag deletions.
 ### Keep four provider surfaces but mark Gemini/Antigravity dormant
 
 Rejected because tracked adapters, contracts, fixtures, and gates remain
-current maintenance obligations even when runtime support is absent.
+current maintenance obligations even when runtime support is absent. Gemini is
+instead supported as the third provider and gets a native surface only when it
+is implemented.
 
 ### Preserve full-body Archive records and exact corpus counts
 

@@ -1,10 +1,10 @@
 ---
 title: "05.operations/runbooks"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 ---
 # 05.operations/runbooks
 
@@ -100,7 +100,7 @@ platform은 docs/05.operations/03.runbooks의 탐색 경로를 유지한다. 소
 
 ##### Entry Points
 
-1. 관련 Spec/Operations를 먼저 확인해 계약값을 고정한다.
+1. 관련 Requirement/Policy를 먼저 확인해 계약값을 고정한다.
 2. [runbook.template.md](../../99.templates/02.templates/05.operations/runbook.template.md)를 기반으로 작성한다.
 3. 절차는 명령 실행 순서와 검증 기준을 함께 제시한다.
 4. 실패 시 필요한 복구 확인과 증적을 적는다. 실행이 상태나 산출물을
@@ -113,7 +113,7 @@ platform은 docs/05.operations/03.runbooks의 탐색 경로를 유지한다. 소
 
 이 영역은 운영자가 정해진 순서대로 실행할 절차가 필요할 때 사용한다.
 
-1. 관련 Policy와 Spec에서 허용 범위와 계약값을 확인한다.
+1. 관련 Policy와 Requirement에서 허용 범위와 계약값을 확인한다.
 2. Runbook의 `Trigger and Scope`와 `Preflight`를 확인한 뒤 `Steps`를 따라 실행한다.
 3. 실행 후 `Verification`과 그 `Unverified Conditions`에 맞춰 증적을 남긴다.
 
@@ -134,15 +134,13 @@ platform은 docs/05.operations/03.runbooks의 탐색 경로를 유지한다. 소
 
 - 같은 폴더의 Runbook 문서는 `./`로 시작한다.
 - sibling operations folder는 `../01.guides/`, `../02.policies/`, `../04.incidents/`로 연결한다.
-- upstream docs stage는 `../../02.architecture/`, `../../03.specs/`로 연결한다.
+- 운영 문서는 현재 지속 owner로 의미를 완결하며 `docs/02.architecture/`(임시 제품 설계)와 `docs/03.specs/`에 의미를 의존하지 않는다. upstream 요구는 `../../01.requirements/`로 연결한다.
 
 ###### Upstream and Downstream
 
 - [05.operations/guides](../01.guides/README.md)
 - [05.operations/policies](../02.policies/README.md)
 - [05.operations/incidents](../04.incidents/README.md)
-- AD
-- ADR
 
 ###### Policy and Templates
 

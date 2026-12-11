@@ -1,10 +1,10 @@
 ---
 title: "Kiali Observability 연결 복구 Runbook"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-11"
 artifact_id: "RUN-0007"
 ---
 
@@ -36,7 +36,7 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 주된 원인은 세 가지다:
 
-1. **외부 경로 drift**: Kiali는 Prometheus API(`https://prometheus.hy.home.arpa`, Basic Auth)와 Grafana(`https://grafana.hy.home.arpa`)를 외부 Traefik으로 호출한다(ADR-0046). 이름 해석(CoreDNS custom zone), gateway CA(`istio-system/kiali-cabundle`), Basic Auth Secret(`istio-system/kiali-prometheus-auth`) 중 하나가 어긋나거나 외부 workspace가 route를 바꾸면 연결이 끊긴다.
+1. **외부 경로 drift**: Kiali는 Prometheus API(`https://prometheus.hy.home.arpa`, Basic Auth)와 Grafana(`https://grafana.hy.home.arpa`)를 외부 Traefik으로 호출한다. 이름 해석(CoreDNS custom zone), gateway CA(`istio-system/kiali-cabundle`), Basic Auth Secret(`istio-system/kiali-prometheus-auth`) 중 하나가 어긋나거나 외부 workspace가 route를 바꾸면 연결이 끊긴다.
 2. **Tempo endpoint drift**: Tempo는 `tempo-external` Service와 EndpointSlice를 거쳐 host port `192.168.0.13:3200`으로 닿는다. EndpointSlice는 ArgoCD Application `platform-external-services`가 Git에서 관리한다.
 3. **Grafana 인증 실패**: 외부 Grafana는 익명 API 접근을 허용하지 않는다. Kiali는 Grafana Viewer service account token(`istio-system/kiali-grafana-auth`, OpenBao `platform/grafana-api`)을 bearer로 보낸다. token이 없거나 만료·폐기되면 `/api/frontend/settings`가 401을 반환하고 Kiali는 Grafana를 Unreachable로 표시한다.
 
@@ -71,7 +71,7 @@ DNS 진단 Pod는 승인된 `istio-system` namespace와 사용 가능한 Pod 이
 
 아래 절차는 외부 route와 host port 확인, Kiali 파드 연결 테스트, NetworkPolicy 점검, Kiali 설정 확인, Grafana auth 확인 순서로 수행한다.
 
-###### Kiali 외부 의존 계약표 (ADR-0046)
+###### Kiali 외부 의존 계약표
 
 | 대상 | 경로 | 인증 |
 | --- | --- | --- |
@@ -139,7 +139,7 @@ Recovery 절차로 복구한다.
 
 ###### Procedure 2: NetworkPolicy egress 규칙 점검
 
-NetworkPolicy의 egress `ipBlock` 규칙은 **post-DNAT 기준 IP**로 작성해야 한다. Kiali egress는 host 주소 `192.168.0.13/32`의 `443`, `3200`을 허용한다(ADR-0046).
+NetworkPolicy의 egress `ipBlock` 규칙은 **post-DNAT 기준 IP**로 작성해야 한다. Kiali egress는 host 주소 `192.168.0.13/32`의 `443`, `3200`을 허용한다.
 
 ```bash
 kubectl -n istio-system get networkpolicy allow-kiali-egress-to-observability -o yaml | \

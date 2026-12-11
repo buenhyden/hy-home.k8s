@@ -1,10 +1,10 @@
 ---
 title: "05.operations"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-11"
 ---
 # 05.operations
 
@@ -167,7 +167,7 @@ marker는 실행 권한을 부여하지 않는다.
 이 README의 링크 기준 위치는 `docs/05.operations/`다.
 
 - 하위 운영 폴더는 `./01.guides/`, `./02.policies/`, `./03.runbooks/`, `./04.incidents/`로 연결한다.
-- upstream docs stage는 `../01.requirements/`, `../02.architecture/`, `../03.specs/`로 연결한다.
+- 운영 문서는 현재 지속 owner로 의미를 완결하며 `docs/02.architecture/`(임시 제품 설계)와 `docs/03.specs/`에 의미를 의존하지 않는다. upstream 요구는 `../01.requirements/`로 연결한다.
 - 운영 목표 상태와 정적 검사의 원본은 [GitOps 선언](../../gitops/), [인프라 설정](../../infrastructure/), [검사 도구](../../scripts/)처럼 repository root 기준으로 연결한다. 실제 운영 검증 결과는 해당 Task나 운영 기록으로 연결한다.
 
 ###### Language Boundary

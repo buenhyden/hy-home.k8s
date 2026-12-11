@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts, Notifications & Headlamp Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 artifact_id: "RUN-0004"
 ---
 
@@ -44,11 +44,10 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 Slack 알림은 두 경로로 나뉜다. ArgoCD Notifications(`argocd` namespace)는
 `on-health-degraded`, `on-sync-failed`, `on-deployed`를 `slack:hy-home-alerts`로
 보내고, Rollouts 완료·중단 이벤트(`on-rollout-completed`, `on-rollout-aborted`)는
-Argo Rollouts controller의 자체 notification engine이 같은 채널로 보낸다
-(ADR-0012). 두 경로의 token은 모두 OpenBao
+Argo Rollouts controller의 자체 notification engine이 같은 채널로 보낸다. 두 경로의 token은 모두 OpenBao
 `platform/notifications`의 `slack_token` property에서 오며, 각자의 ExternalSecret이
 자기 namespace에 Secret을 만든다. 플랫폼은 Rollout 승격 방식을 강제하지 않는다
-(REQ-0001-IF-0002, ADR-0011). 참조 Rollout은 `gitops/workloads/adminer`다.
+(REQ-0001-IF-0002). 참조 Rollout은 `gitops/workloads/adminer`다.
 
 #### Preflight
 
@@ -57,7 +56,7 @@ Argo Rollouts controller의 자체 notification engine이 같은 채널로 보�
 대상 클러스터를 확인한 운영자가 진단한다. ESO 재동기화, 컨트롤러 재시작,
 Rollout의 수동 진행과 복구는 Escalation의 승인 범위에서만 수행한다.
 
-관련 문서: **Operations**: [`../policies/0004-rollouts-notifications-headlamp-policy.md`](../02.policies/0004-rollouts-notifications-headlamp-policy.md); **ADR-0014 (Current Local GitOps Platform Contract)**; **ADR-0011 (Argo Rollouts for Progressive Delivery)**; **ADR-0012 (Argo Notifications with Slack)**
+관련 문서: **Operations**: [`../policies/0004-rollouts-notifications-headlamp-policy.md`](../02.policies/0004-rollouts-notifications-headlamp-policy.md)
 
 ##### Environment
 

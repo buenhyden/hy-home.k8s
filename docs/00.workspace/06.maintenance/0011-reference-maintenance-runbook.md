@@ -1,10 +1,10 @@
 ---
 title: "Reference Maintenance Runbook"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-11"
 artifact_id: "RUN-0011"
 ---
 
@@ -106,8 +106,9 @@ Reference
 6. 종료 대상의 current consumer를 canonical owner 또는 직접 저장소 소스로
    전환하고, 역사·감사·복구 소비자, 보존 가치, hold, 처분 권한을 확인한다.
    [Document Lifecycle Policy](../03.process/document-lifecycle.md)에
-   따라 판단과 승인 범위를 기존 Task에 기록한다. Git-history-only 방식을
-   고르면 삭제·이동 전에 현재 처분할 원형과 일치하는 정확한 원문
+   따라 판단과 승인 범위를 기존 Task에 기록한다. Git-history-only 방식은
+   선택일 뿐 정상 작업의 필수 입력이 아니며(최종 cutover가 commit·tag 이력을
+   초기화한다), 고르면 삭제·이동 전에 현재 처분할 원형과 일치하는 정확한 원문
    `commit:path`의 도달 가능성을 확인하고 임시 위치에 복구해 현재 원형의
    bytes와 비교한다. 미커밋 차이는 오래된 Git 객체로 보호되지 않는다. 해당 Task의
    Results 표나 다른 유형의 기존 관계·처분 기록에 복구 근거를 남긴 뒤 대상만
@@ -118,6 +119,12 @@ Reference
    갱신되면 Archived Lineage나 `commit:path` 복구 증거가 필요 없다(ADR-0068).
    하나라도 미해결이면 그 처분만 보류하고 원형은 그대로 둔다. archive 본문은
    검증 대상이 아니며, 현재 문서는 archive 파일 대신 현재 owner를 링크한다.
+
+   작업이 끝나면 작업이 만든 `_workspace/`와 일회성 QA·도구는 필요한 결론을
+   현재 owner로 옮긴 뒤 삭제한다. 참고 폴더(`docs/90.references/`)를 초기화하기
+   전에 영속 지식을 채택 owner로 먼저 승격한다. 공유 SQLite 저장소는 목적, TTL,
+   정기 분석을 [context and memory](../../../.agents/governance/context-and-memory.md)
+   owner에 맞춰 유지하며, provider handler나 DB schema 구현은 이 절차에 복제하지 않는다.
 
    다음 조회 예시는 보존 대상으로 판정된 공개 저장소 문서에만 사용한다.
    `DISPOSITION_COMMIT`은 검토한 전체 커밋 ID, `DISPOSITION_PATH`는 현재

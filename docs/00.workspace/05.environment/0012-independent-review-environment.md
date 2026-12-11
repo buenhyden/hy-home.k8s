@@ -1,10 +1,10 @@
 ---
 title: "독립 검토 읽기 전용 환경 가이드"
-version: "1.0.1"
+version: "1.0.2"
 type: "operation/guide"
 status: "active"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-11"
 artifact_id: "GDE-0012"
 ---
 
@@ -23,7 +23,7 @@ artifact_id: "GDE-0012"
 [Quality Policy](../04.quality/quality.md), 보호 행위는
 [agent approval and safety](../../../.agents/governance/approval-and-safety.md),
 native 설정과 사실은 [Codex](../../../.codex/provider.md)·[Claude](../../../.claude/provider.md)
-note가 소유한다. 실제 결과는 해당 검토 Task에 남긴다.
+note가 소유한다. 실제 결과는 해당 검토 Task에 남긴다. 지원 제공자는 Claude, Codex, Gemini 세 가지다. Gemini의 native 표면은 아직 구현되지 않았으므로 그 capability는 별도로 확인하며, 설정되었거나 관측된 것으로 쓰지 않는다. 이 가이드가 보존한 Codex·Claude 결과는 인수된 증거이며 Gemini에 적용하지 않는다. 아래 CLI 진단 예시는 현재 세션의 native 오케스트레이션이 아니며, 권한 설정과 그 강제 사실은 나누어 기록한다.
 
 ## 내용 계약
 
