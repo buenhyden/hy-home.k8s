@@ -66,6 +66,8 @@ class NativeBoundaryTests(unittest.TestCase):
             *(provider["bindings"] for provider in self.registry["providers"]),
             ".agents/README.md",
             ".agents/config/interaction-policy.json",
+            ".agents/hooks.json",
+            ".agents/providers/antigravity/provider.md",
             ".agents/config/interaction-policy.schema.json",
             ".agents/workflows/delegated-development.md",
             "AGENTS.md",
@@ -288,7 +290,7 @@ class NativeBoundaryTests(unittest.TestCase):
 
     def test_common_root_and_flat_workflows_have_no_extra_discovery_surface(self):
         for relative in (
-            ".agents/hooks.json",
+            ".agents/rules",
             ".agents/extra",
             ".agents/workflows/SKILL.md",
             ".agents/config/extra.json",

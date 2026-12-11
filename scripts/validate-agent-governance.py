@@ -1425,6 +1425,8 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             "README.md": stat.S_IFREG,
             "config": stat.S_IFDIR,
             "evaluations": stat.S_IFDIR,
+            "hooks.json": stat.S_IFREG,
+            "providers": stat.S_IFDIR,
             "governance": stat.S_IFDIR,
             "knowledge": stat.S_IFDIR,
             "prompts": stat.S_IFDIR,
@@ -1432,6 +1434,18 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             "skills": stat.S_IFDIR,
             "workflows": stat.S_IFDIR,
         },
+        code="AGENT-GOVERNANCE-OWNER",
+    )
+    _validate_directory_entries(
+        root,
+        ".agents/providers",
+        {"antigravity": stat.S_IFDIR},
+        code="AGENT-GOVERNANCE-OWNER",
+    )
+    _validate_directory_entries(
+        root,
+        ".agents/providers/antigravity",
+        {"provider.md": stat.S_IFREG},
         code="AGENT-GOVERNANCE-OWNER",
     )
     _validate_directory_entries(

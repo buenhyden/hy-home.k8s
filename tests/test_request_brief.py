@@ -310,6 +310,16 @@ class SameRequestHandoffTest(RequestBriefTest):
             "BRIEF-HANDOFF", brief_module.handoff, request, target, self.root_text
         )
 
+    def test_a_task_branch_tracking_the_trunk_is_accepted(self):
+        receipt = self.intake()
+        brief_module.record(receipt["request_id"], BRIEF, self.root_text)
+        target = self.worktree()
+        _git(self.root, "remote", "add", "origin", self.root_text)
+        _git(self.root, "fetch", "-q", "origin", "main")
+        _git(Path(target), "branch", "--set-upstream-to=origin/main")
+        moved = brief_module.handoff(receipt["request_id"], target, self.root_text)
+        self.assertEqual(moved["branch"], "claude/task")
+
     def test_handoff_refuses_a_superseded_admitted_or_stale_request(self):
         first = self.intake("first")
         self.intake("second")

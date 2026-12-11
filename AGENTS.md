@@ -31,6 +31,11 @@ Codex-only provider reads:
 Read `.codex/provider.md` before acting.
 Read `.codex/CODEX.md` before acting.
 
+Antigravity-only provider reads: an Antigravity session reads
+`.agents/providers/antigravity/provider.md` first. Antigravity loads no folder
+`AGENTS.md` below this root, so it reads every `AGENTS.md` from this root down
+to a file's folder before reading or changing that file.
+
 ## Workflow
 
 ### Intake

@@ -894,6 +894,26 @@ class ShellWriteObservationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(SAMPLE_DOCUMENT, result.stdout)
 
+    def test_an_absolute_shell_target_is_judged_in_its_own_worktree(self):
+        # Task worktrees live under the canonical checkout's `.worktrees/`.
+        nested = main_checkout() / ".worktrees" / "nested"
+        if not nested.exists():
+            subprocess.run(
+                ["git", "-C", str(main_checkout()), "worktree", "add", "-q", "-b"]
+                + ["claude/nested", str(nested)],
+                check=True,
+                capture_output=True,
+            )
+        target = nested / SAMPLE_DOCUMENT
+        command = f"cat > {target}"
+        handed_off = run_hook(
+            shell_payload(command), main_checkout(), request_root=nested
+        )
+        self.assertEqual(handed_off.returncode, 0, handed_off.stderr)
+        elsewhere = run_hook(shell_payload(command), main_checkout())
+        self.assertEqual(elsewhere.returncode, 2)
+        self.assertIn("BRIEF-WORKSPACE", elsewhere.stderr)
+
     def test_shell_tee_target_is_reported(self):
         result = run_hook(shell_payload("printf x | tee gitops/example.yaml"), ROOT)
         self.assertEqual(result.returncode, 0, result.stderr)
