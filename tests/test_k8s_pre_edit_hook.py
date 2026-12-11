@@ -57,6 +57,7 @@ def admitted(payload: str, root: Path, provider: str, env: dict) -> str:
     directory.chmod(0o700)
     receipt = {
         "state": "admitted",
+        "root": str(Path(root).resolve()),
         "workspace": BRIEF.workspace(str(root)),
         "turn": data.get("turn_id"),
     }
@@ -64,13 +65,22 @@ def admitted(payload: str, root: Path, provider: str, env: dict) -> str:
     return json.dumps(data)
 
 
-def run_hook(payload: str, project_dir: Path, environment: dict | None = None):
-    """Invoke the production hook with one raw JSON payload on stdin."""
+def run_hook(
+    payload: str,
+    project_dir: Path,
+    environment: dict | None = None,
+    request_root: Path | None = None,
+):
+    """Invoke the production hook with one raw JSON payload on stdin.
+
+    `request_root` is where the admitted request lives; a linked worktree
+    holds it only after a handoff, so worktree edits name it explicitly.
+    """
     env = dict(os.environ)
     env["CLAUDE_PROJECT_DIR"] = str(project_dir)
     if environment:
         env.update(environment)
-    payload = admitted(payload, project_dir, "claude", env)
+    payload = admitted(payload, request_root or project_dir, "claude", env)
     return subprocess.run(
         ("bash", str(HOOK_PATH)),
         input=payload,
@@ -227,7 +237,9 @@ class PreEditAcceptanceTest(unittest.TestCase):
         worktree = worktrees[0]
 
         result = run_hook(
-            scalar_payload(str(worktree / SAMPLE_DOCUMENT)), main_checkout()
+            scalar_payload(str(worktree / SAMPLE_DOCUMENT)),
+            main_checkout(),
+            request_root=worktree,
         )
 
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -244,7 +256,9 @@ class PreEditAcceptanceTest(unittest.TestCase):
         worktree = worktrees[0]
 
         result = run_hook(
-            scalar_payload(str(worktree / SAMPLE_DOCUMENT)), main_checkout()
+            scalar_payload(str(worktree / SAMPLE_DOCUMENT)),
+            main_checkout(),
+            request_root=worktree,
         )
 
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -844,7 +858,9 @@ class PreEditTrustBoundaryTest(unittest.TestCase):
                 "#!/usr/bin/env python3\nimport sys\nsys.exit(3)\n", encoding="utf-8"
             )
             result = run_hook(
-                scalar_payload(str(worktree / SAMPLE_DOCUMENT)), main_checkout()
+                scalar_payload(str(worktree / SAMPLE_DOCUMENT)),
+                main_checkout(),
+                request_root=worktree,
             )
         finally:
             selector.write_bytes(original)

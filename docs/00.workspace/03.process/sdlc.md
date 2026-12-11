@@ -1,6 +1,6 @@
 ---
 title: "Software Development Lifecycle"
-version: "5.1.0"
+version: "5.2.0"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -254,6 +254,42 @@ stayed where they were.
 ###### Work selection and done
 
 `SDLC-R037`
+
+###### Request intake and questions
+
+Work runs in this order: read, then show the user the understood goal, scope,
+allowed change, checks and the real open points, then ask only the questions
+that remain, then admit the confirmed scope, then write. Context injected into
+a session is not proof that the user saw the brief.
+
+A question counts once per independent point actually sent to the user. A
+resend or an already answered point spends nothing and is never asked again.
+The budget belongs to the task: a child, a resume, a provider switch, a new
+brief or a branch move adds to it and never resets it. When the budget is
+spent, only the changes that depend on the open point stay blocked; reads and
+independent work go on. Each item counts, even several in one tool call:
+`scripts/request_brief.py question reserve` takes every item of one emission
+or none, `emit` records that the user saw them, `answer` closes one, and
+`release` returns only an item confirmed never shown. A reservation whose
+emission is not confirmed stays counted as unknown; nothing is refunded by
+guess. The ceiling, its scope and these behaviours are machine values in
+[the interaction policy](../../../.agents/config/interaction-policy.json)
+(schema 2.0.0); a malformed or permissive policy is an error, never an
+unlimited budget. A plain-text question outside the ledger is not allowed,
+but no provider here can intercept free text before it is shown, so that rule
+is enforced by review, not by the write guard.
+
+A normal move of the same request to an owned task worktree needs no new
+request: before the first change, `scripts/request_brief.py handoff` keeps the
+request and its authority, binds the destination snapshot and a one-time
+nonce, and the brief is shown and recorded again there, never wider in scope,
+change or keep. Changes are then admitted only inside that worktree. A foreign
+workspace, the trunk, a branch without the `claude/` or `codex/` task prefix, a
+branch checked out elsewhere, a stale, superseded or already admitted request
+and a wider brief are refused. One session is one task, so a later prompt in
+the session resumes its question budget. Two limits remain: an exhausted
+question blocks its dependent changes by policy, not by the write guard, and
+an answer's source is recorded by the agent, not verified.
 
 ##### Exceptions
 
