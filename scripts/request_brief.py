@@ -39,7 +39,7 @@ try:  # POSIX lock; Windows uses msvcrt below. Neither changes the contract.
 except ImportError:  # pragma: no cover - exercised by the adapter test
     fcntl = None
 
-PROVIDERS = ("claude", "codex")
+PROVIDERS = ("claude", "codex", "antigravity")
 STATE_ENV = "HYK8S_REQUEST_BRIEF_STATE_DIR"
 STATE_NAME = "request-briefs"
 GIT_TIMEOUT_SECONDS = 5
@@ -362,7 +362,9 @@ def _owned_destination(root: str) -> str:
     code, upstream = _git_checked(
         root, "for-each-ref", "--format=%(upstream:short)", f"refs/heads/{name}"
     )
-    if code != 0 or upstream not in ("", f"origin/{name}"):
+    trunk = _git(root, "symbolic-ref", "--short", "-q", "refs/remotes/origin/HEAD")
+    trunk_upstream = trunk or "origin/main"
+    if code != 0 or upstream not in ("", f"origin/{name}", trunk_upstream):
         raise Refusal("BRIEF-HANDOFF", f"{name} does not track its own branch")
     code, listing = _git_checked(root, "worktree", "list", "--porcelain")
     owners = [

@@ -1282,7 +1282,7 @@
       "family": "governance",
       "mode": "authored",
       "document_role": "governance-document",
-      "path_pattern": "^\\.(?:claude|codex)/provider\\.md$",
+      "path_pattern": "^(?:\\.(?:claude|codex)/provider|\\.agents/providers/antigravity/provider)\\.md$",
       "artifact_id_pattern": null,
       "template_source": "docs/99.templates/02.templates/92.runtime/provider.template.md",
       "frontmatter": {

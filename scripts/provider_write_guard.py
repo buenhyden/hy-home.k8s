@@ -33,7 +33,7 @@ from pathlib import Path, PurePosixPath
 
 from semver_grammar import NUMERIC_VERSION_PATTERN
 
-PROVIDERS = ("claude", "codex")
+PROVIDERS = ("claude", "codex", "antigravity")
 PATCH_BEGIN = "*** Begin Patch"
 PATCH_END = "*** End Patch"
 # A move carries its destination on its own header line, so both the source
@@ -141,6 +141,24 @@ def nearest_existing_directory(path: str) -> str:
             return ""
         cursor = parent
     return cursor
+
+
+def shell_target_root(target: str) -> str:
+    """The worktree a shell target sits in, or "" when unknown.
+
+    `note_shell_target` keeps targets relative to the project directory, so a
+    target in a linked worktree below it arrives as `.worktrees/<name>/...`.
+    """
+    if not project_dir:
+        return ""
+    target = os.path.join(project_dir, target)
+    directory = nearest_existing_directory(target)
+    if not directory or repository_identity(directory) != repository_identity(
+        project_dir
+    ):
+        return ""
+    root = git_value(directory, "--show-toplevel").rstrip("/")
+    return root if root and target.startswith(root + "/") else ""
 
 
 def repository_relative(path: str) -> str:
@@ -815,6 +833,13 @@ def main(argv: list[str] | None = None) -> int:
         add_path(environment_path)
     if len(absolute_roots) > 1:
         reject("HOOK-PATH-ROOT")
+    if not absolute_roots and shell_targets:
+        # A shell write names its own worktree only through absolute targets;
+        # when they all sit in one worktree of this repository, admission is
+        # judged there, so a request handed off to that worktree is admitted.
+        roots = {shell_target_root(target) for target in shell_targets}
+        if len(roots) == 1 and "" not in roots:
+            absolute_roots.update(roots)
     resolved_root = next(iter(absolute_roots), project_dir)
 
     for candidate in paths:

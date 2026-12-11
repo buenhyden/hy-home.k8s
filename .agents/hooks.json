@@ -1,0 +1,25 @@
+{
+  "k8s-write-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'cd \"$(git rev-parse --show-toplevel)\" && exec python3 scripts/antigravity_hook.py pre-tool'",
+            "timeout": 25
+          }
+        ]
+      }
+    ]
+  },
+  "k8s-request-intake": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "sh -c 'cd \"$(git rev-parse --show-toplevel)\" && exec python3 scripts/antigravity_hook.py intake'",
+        "timeout": 10
+      }
+    ]
+  }
+}
