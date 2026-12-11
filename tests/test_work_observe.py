@@ -115,14 +115,23 @@ class ObserveTest(unittest.TestCase):
         self.identity()
         with sqlite3.connect(self.store / "analysis.sqlite3") as connection:
             connection.executescript(ANALYSIS.SCHEMA)
+            local = {
+                "window": "2026-11-18",
+                "pattern": "repeated-tool-failure",
+                "subject": "tools",
+                "frequency": 3,
+                "condition": "c",
+                "decision": "accepted",
+                "reviewer": "r",
+                "promoted_to": "task",
+                "promoted_ref": promoted_ref,
+            }
             connection.execute(
-                "insert into candidate (window, pattern, subject, problem,"
-                " source_refs, frequency, condition, proposal, risk,"
-                " acceptance_test, decision, reviewer, reviewed_at, promoted_to,"
-                " promoted_ref) values ('2026-11-18', 'repeated-tool-failure',"
-                " 'tools', 'p', '[]', 3, 'c', 'x', 'r', 't', 'accepted', 'r',"
-                " '2026-11-19T00:00:00+00:00', 'task', ?)",
-                (promoted_ref,),
+                "insert into candidates (revision, source_refs, problem, proposal,"
+                " risk, acceptance, created_at, decided_at, expires_at, extensions)"
+                " values (2, '[]', 'p', 'x', 'r', 't', '2026-11-19T00:00:00+00:00',"
+                " '2026-11-19T00:00:00+00:00', '2026-12-19T00:00:00+00:00', ?)",
+                (json.dumps({"k8s": local}),),
             )
             connection.executemany(
                 "insert or replace into meta values (?, ?)",
