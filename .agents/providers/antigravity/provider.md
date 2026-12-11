@@ -56,8 +56,9 @@ folder `AGENTS.md` below the root by itself.
   repository top level found with `git rev-parse`.
 - `pre-tool` maps a call onto `scripts/provider_write_guard.py --provider
   antigravity`; it answers `allow` only when the guard admits the change and
-  `deny` on any refusal, adapter failure, unknown event, extra path-like
-  argument or path outside the workspace. A relative `Path` is joined to the
+  `deny` on any refusal, adapter failure, unknown event, undocumented
+  argument, path outside the workspace or command not run in the workspace
+  root. A relative `Path` is joined to the
   event `cwd`. The guard's user message is returned as the `allow` reason.
 - A user input that differs from the session's current request takes a new
   request in `intake` and again in `pre-tool`, so the guard refuses until the
@@ -67,8 +68,9 @@ folder `AGENTS.md` below the root by itself.
 - Known limits: a repeated identical prompt reuses its brief; a user input
   that changes within a turn would take a new request each time; two first
   calls racing on a new input can report a stale request ID once; the script
-  runs from the checkout that holds the hook process; path-like argument
-  names and the matched tool names are heuristics.
+  runs from the checkout that holds the hook process; the guarded tool
+  names and their argument allowlists follow the documented tools, so a tool
+  Antigravity adds later is unguarded until it is listed.
 - Role projections under `.agents/agents/` and native rules under
   `.agents/rules/` are not added yet; roles follow with A05 and rules with
   A07.

@@ -108,6 +108,19 @@ class AntigravityHookTest(unittest.TestCase):
                     self.assertEqual(HOOK.pre_tool(case)["decision"], "deny")
         run.assert_not_called()
 
+    def test_an_undocumented_argument_is_a_deny(self):
+        for name, args in (
+            ("run_command", {"CommandLine": "ls", "cwd": "/tmp"}),
+            ("run_command", {"CommandLine": "ls", "WorkingDirectory": "/tmp"}),
+            ("write_file", {"Path": "docs/a.md", "Content": "x", "Extra": "y"}),
+        ):
+            with self.subTest(args=args), self.guard(0) as run:
+                call = {"id": "t", "name": name, "args": args}
+                self.assertEqual(
+                    HOOK.pre_tool(_event(toolCall=call))["decision"], "deny"
+                )
+                run.assert_not_called()
+
     def test_a_command_outside_the_workspace_root_is_a_deny(self):
         for args in (
             {"CommandLine": "echo x > a.md", "Cwd": str(ROOT / "docs")},

@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -36,7 +35,21 @@ TOOL_FIELDS = {
     "edit_file": ("Path", "file_path"),
     "run_command": ("CommandLine", "command"),
 }
-PATH_LIKE = re.compile(r"path|file|target|dest|location|dir|src", re.IGNORECASE)
+# The documented arguments of each guarded tool; any other key is refused so a
+# second path or working directory cannot reach the tool unseen by the guard.
+ALLOWED_ARGS = {
+    "write_file": {"Path", "Content", "Overwrite", "Append", "ArtifactMetadata"},
+    "edit_file": {"Path", "Target", "Replacement", "ArtifactMetadata"},
+    "run_command": {
+        "CommandLine",
+        "Cwd",
+        "WaitMsBeforeAsync",
+        "IsDaemon",
+        "BypassSandbox",
+        "NotificationTimeoutSeconds",
+        "toolSummary",
+    },
+}
 request_brief = None
 
 
@@ -118,9 +131,7 @@ def pre_tool(event: dict) -> dict:
     if not isinstance(args, dict):
         return _deny(f"HOOK-PAYLOAD-SHAPE: {name} has no arguments")
     source, field = TOOL_FIELDS[name]
-    extra = [
-        key for key in args if key not in (source, "Cwd") and PATH_LIKE.search(key)
-    ]
+    extra = sorted(key for key in args if key not in ALLOWED_ARGS[name])
     if extra:
         return _deny(f"HOOK-PAYLOAD-SHAPE: {name} carries {', '.join(extra)}")
     session = event.get("conversationId")
