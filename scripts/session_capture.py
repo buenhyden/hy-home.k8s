@@ -56,7 +56,9 @@ HOOK_INPUT_LIMIT = 1024 * 1024
 HOOK_BUSY_TIMEOUT_MS = 2000
 SCAN_BUSY_TIMEOUT_MS = 5000
 SCAN_CHUNK_LIMIT = 4 * 1024 * 1024
-DATABASE_LIMIT = 256 * 1024 * 1024
+# Revision 3 keeps one core event per transcript line with its observation
+# map; the live archive measured 1.28 GB at migration (SPEC-0293).
+DATABASE_LIMIT = 2 * 1024 * 1024 * 1024
 TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}")
 # A sub-agent ID names a child as `<parent>/agent/<id>`, so it holds no slash.
 AGENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
