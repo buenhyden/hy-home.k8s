@@ -64,7 +64,7 @@ grants no formal approval or criterion acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | completed | none |
-| WORK-002 | WORK-002 | platform | ready | Waits for the merge; next owner platform |
+| WORK-002 | WORK-002 | platform | in-progress | Live store migrated; capture restored once the 2 GiB cap merges; next owner user for AC-0003 |
 
 - `scripts/session_capture.py` stores revision 3: `sessions`, `events` (one
   row per hook delivery and per transcript line), `capture_cursors`,
@@ -101,7 +101,7 @@ No blocker is open. WORK-002 waits for the merge.
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
 | WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | PASS | EVD-002, EVD-003, EVD-004 |
-| WORK-002 | [AC-0003](../spec.md#criteria) | NOT_RUN | EVD-005 |
+| WORK-002 | [AC-0003](../spec.md#criteria) | PASS | EVD-006 |
 
 #### Verification Evidence
 
@@ -114,6 +114,7 @@ No blocker is open. WORK-002 waits for the merge.
 | EVD-003 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | A consistent SQLite backup-API copy of the live `sessions.sqlite3` in the worktree's ignored `.workspace/a04a-3a/copy2/` | the untracked migration script and this change's code | `migrate_sessions_v3.py` on the copy, then every observation map through `validate_observations` | 0 | PASS | 501 sessions, 308,376 events (1,737 hook rows and 306,639 transcript lines), 265 cursors, 329 relations and 10,364 content parts accounted for; integrity `ok`; 0 invalid maps; 932 failed tool results as `is_error:true`; nothing else claims an outcome, model, task or exit code | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | review | The uncommitted diff, the migration script and the migrated copy | separate code-reviewer agent | two review rounds, the fixes in between and the EVD-002 command | 0 | PASS | Round 1: two blocking regressions and six further findings; round 2: every fix verified against its failure case, no blocking finding. The reviewer had a shell, so this is an ordinary review, not a verified read-only boundary | true | none |
 | EVD-005 | [AC-0003](../spec.md#criteria) | WORK-002 | observation | The main checkout's `sessions.sqlite3` after the merge | the untracked migration script, wrapped in a generation rotation with backups | `migrate_sessions_v3.py` on the live store | none | NOT_RUN | Runs once right after the merge, with no writer running | true | none |
+| EVD-006 | [AC-0003](../spec.md#criteria) | WORK-002 | observation | The main checkout's `sessions.sqlite3` after the merge | the untracked migration script, wrapped in a generation rotation with backups | `migrate_sessions_v3.py` on the live store | 0 | PASS | Live run at `main@7bed8cc7`, 2026-12-11 13:38:16 to 13:39:45 UTC: states 1 maintenance, 1 fenced, 2 fenced, 2 verify_only, 2 active; generation-1 backups of the three stores under exclusive locks; a candidate copy migrated and installed by atomic replace; 501 sessions, 308,379 events (1,740 hook rows and 306,639 lines), 265 cursors, 329 relations and 10,364 content parts accounted for; integrity `ok`, 0 invalid observation maps; all three stores verified at generation 2; verify_only and old-generation writes refused. The migrated file measured 1,278 MB, above the 256 MiB store cap, so capture writes were refused (`database or disk is full`) until the 2 GiB cap in this change; the rehearsal had checked counts and maps but not size or a write | true | EVD-005 |
 
 ##### Resolution Links
 
@@ -127,13 +128,21 @@ No row resolves another.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-003, EVD-004 | Awaiting the operator's decision | none | platform | none |
 | [AC-0002](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator's decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-005 | Awaiting the live migration and the operator's decision | none | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | pending | EVD-006 | Awaiting the operator's decision | none | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- WORK-002 after the merge.
+- The capture store is about eight times larger than at revision 2, mostly
+  per-row observation maps (about 1.9 KB each); the operator chose to raise
+  the cap to 2 GiB now. Storing repeated observation maps once is a
+  follow-up.
+- Kept recovery material: `.workspace-memory/backups/generation-1/` (the
+  three generation-1 stores), owner platform, deleted after the operator
+  accepts AC-0003 and no later than P17. Residue: the worktree
+  `.worktrees/a04a-core` holds ignored rehearsal copies of the live store
+  under `.workspace/a04a-3a/` and is removed by the operator.
 - A04A parts 3b (analysis store) and 3c (memory store).
 
 #### Handoff
@@ -145,7 +154,7 @@ describes the core store.
 
 ##### Next Owner
 
-After WORK-002 the next input is A04A part 3b.
+The next input is A04A part 3b (the analysis store).
 
 ## 적용과 확인
 
