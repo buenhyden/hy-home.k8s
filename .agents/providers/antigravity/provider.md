@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.1.0"
+version: "0.2.0"
 type: "governance/provider"
 status: "draft"
 owner: "platform"
@@ -71,6 +71,12 @@ folder `AGENTS.md` below the root by itself.
   runs from the checkout that holds the hook process; the guarded tool
   names and their argument allowlists follow the documented tools, so a tool
   Antigravity adds later is unguarded until it is listed.
+- `.agents/hooks.json` also runs `scripts/session_capture.py hook --provider
+  antigravity` on `SessionStart` and `Stop`; it prints nothing and always
+  exits 0, so a failed capture leaves no failure record, and a session stays
+  `partial` because Antigravity sends no `SessionEnd`. No Antigravity JSONL transcript exists on the operator host (its
+  conversations are kept as `.db` files), so the transcript row schema is
+  `UNKNOWN` and only row structure is kept.
 - Role projections under `.agents/agents/` and native rules under
   `.agents/rules/` are not added yet; roles follow with A05 and rules with
   A07.

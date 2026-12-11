@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import contextlib
+import datetime as dt
+import hashlib
 import importlib.util
 import json
 import os
@@ -12,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -934,6 +937,133 @@ class CommonMemoryMeaningTest(unittest.TestCase):
         self.assertEqual(kept["common"]["state"], "conflicted")
         (found,) = self.store.search("context", include_conflicted=True)["results"]
         self.assertEqual(found["open_conflicts"], 1)
+
+
+PHRASE = "verification-fixture-phrase"
+GOOD = {"secret": PHRASE}
+
+
+class StoreStateTest(unittest.TestCase):
+    """D16 admission and transitions over a disposable identity."""
+
+    NOW = dt.datetime(2026, 12, 11, tzinfo=dt.timezone.utc)
+
+    def identity(self, state: str, **extra: Any) -> dict[str, Any]:
+        return {"workspace_id": "w-1", "generation": 3, "state": state} | extra
+
+    def admit(self, identity: dict[str, Any], **kwargs: Any) -> dict[str, str]:
+        args = {"workspace_id": "w-1", "generation": 3, "now": self.NOW} | kwargs
+        return MEMORY.admit(identity, **args)
+
+    def test_only_an_active_store_admits_a_normal_writer(self) -> None:
+        self.assertEqual(self.admit(self.identity("active")), {})
+        for state in ("maintenance", "fenced", "verify_only"):
+            with self.subTest(state=state):
+                with self.assertRaisesRegex(MEMORY.MemoryError_, "WRITE_FENCED"):
+                    self.admit(self.identity(state))
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STATE_DISALLOWED"):
+            self.admit(self.identity("uninitialized"))
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STATE_DISALLOWED"):
+            self.admit(self.identity("ACTIVE"))
+
+    def test_old_or_missing_generation_and_another_workspace_are_refused(self) -> None:
+        for generation in (2, None, "3", True, 3.0):
+            with self.subTest(generation=generation):
+                with self.assertRaisesRegex(MEMORY.MemoryError_, "STALE_GENERATION"):
+                    self.admit(self.identity("active"), generation=generation)
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "workspace differs"):
+            self.admit(self.identity("active"), workspace_id="w-2")
+        unnamed = {"generation": 3, "state": "active"}
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "workspace differs"):
+            self.admit(unnamed, workspace_id=None)
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STALE_GENERATION"):
+            self.admit(self.identity("active", generation=True), generation=True)
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STATE_DISALLOWED"):
+            self.admit(self.identity("active"), work=["write"])
+
+    def test_owner_work_needs_the_owner_and_its_state(self) -> None:
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "transition owner"):
+            self.admit(self.identity("maintenance"), work="drain")
+        self.assertEqual(
+            self.admit(self.identity("maintenance"), work="drain", owner=True), {}
+        )
+        self.assertEqual(self.admit(self.identity("fenced"), work="purpose-check"), {})
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STATE_DISALLOWED"):
+            self.admit(self.identity("active"), work="drain", owner=True)
+
+    def test_a_verification_token_is_bound_and_limited(self) -> None:
+        grant = {
+            "fingerprint": hashlib.sha256(PHRASE.encode()).hexdigest(),
+            "generation": 3,
+            "operations": ["capture"],
+            "expires_at": "2026-12-12T00:00:00+00:00",
+            "run_id": "run-1",
+        }
+        identity = self.identity("verify_only", verification=grant)
+        binding = self.admit(identity, work="verify", token=GOOD, operation="capture")
+        self.assertEqual(binding["verification_run_id"], "run-1")
+        self.assertNotIn(PHRASE, json.dumps(binding))
+        for token, operation, extra in (
+            ({"secret": PHRASE + "-other"}, "capture", {}),
+            (GOOD, "promote", {}),
+            (None, "capture", {}),
+            (
+                GOOD,
+                "capture",
+                {"expires_at": "2026-12-10T00:00:00+00:00"},
+            ),
+            (GOOD, "capture", {"generation": 2}),
+            (GOOD, "capture", {"generation": True}),
+            (GOOD, "cap", {"operations": "capture-all"}),
+            (GOOD, None, {"operations": "x"}),
+            (
+                GOOD,
+                "capture",
+                {"expires_at": "9999-01-01T00:00:00+00:00"},
+            ),
+            (GOOD, "capture", {"expires_at": "2026-12-11T12:00:00"}),
+            (GOOD, "capture", {"fingerprint": "é"}),
+            (GOOD, "capture", {"run_id": 7}),
+            (PHRASE, "capture", {}),
+        ):
+            with self.subTest(token=token, operation=operation, extra=extra):
+                with self.assertRaisesRegex(
+                    MEMORY.MemoryError_, "VERIFY_TOKEN_INVALID"
+                ):
+                    self.admit(
+                        self.identity("verify_only", verification=grant | extra),
+                        work="verify",
+                        token=token,
+                        operation=operation,
+                    )
+
+    def test_transitions_follow_the_d16_edges_only(self) -> None:
+        identity = self.identity("uninitialized")
+        for state in ("maintenance", "fenced", "verify_only", "active", "maintenance"):
+            identity = MEMORY.transition(identity, state, owner=True)
+        self.assertEqual(identity["state"], "maintenance")
+        for start, state in (("active", "fenced"), ("fenced", "active")):
+            with self.subTest(start=start, state=state):
+                with self.assertRaisesRegex(MEMORY.MemoryError_, "STATE_DISALLOWED"):
+                    MEMORY.transition(self.identity(start), state, owner=True)
+        for owner in (False, "no", 1):
+            with self.subTest(owner=owner):
+                with self.assertRaisesRegex(MEMORY.MemoryError_, "STATE_DISALLOWED"):
+                    MEMORY.transition(
+                        self.identity("active"), "maintenance", owner=owner
+                    )
+        carried = MEMORY.transition(
+            self.identity("fenced", verification={"run_id": "old"}),
+            "verify_only",
+            owner=True,
+        )
+        self.assertNotIn("verification", carried)
+        left = MEMORY.transition(
+            self.identity("verify_only", verification={"run_id": "r"}),
+            "fenced",
+            owner=True,
+        )
+        self.assertNotIn("verification", left)
 
 
 if __name__ == "__main__":
