@@ -271,17 +271,32 @@ class SessionAnalysisTest(unittest.TestCase):
         token = self.analysis.acquire("killed", now=at(18))
         with self.analysis._write() as connection:
             connection.execute(
-                "insert into run (trigger, started_at, state, attempts, windows, token,"
-                " backend, cost_usd) values ('scheduled', ?, 'running', 1, '[]', ?,"
-                " 'deterministic', 0)",
-                (at(18).isoformat(), token),
+                "insert into analysis_runs (policy_version, started_at, state,"
+                " extensions) values ('2', ?, 'running', ?)",
+                (
+                    at(18).isoformat(),
+                    json.dumps(
+                        {
+                            "k8s": {
+                                "trigger": "scheduled",
+                                "attempts": 1,
+                                "windows": [],
+                                "token": token,
+                                "backend": "deterministic",
+                                "cost_usd": 0,
+                            }
+                        }
+                    ),
+                ),
             )
         later = at(18) + ANALYSIS.LEASE_TTL + dt.timedelta(seconds=1)
         self.assertEqual(self.run_at(later)["state"], "completed")
         with self.analysis._connect() as connection:
             states = [
                 r[0]
-                for r in connection.execute("select state from run order by run_id")
+                for r in connection.execute(
+                    "select state from analysis_runs order by id"
+                )
             ]
         self.assertEqual(states, ["abandoned", "completed"])
 
@@ -302,7 +317,9 @@ class SessionAnalysisTest(unittest.TestCase):
         self.assertEqual(result["state"], "failed")
         self.assertIn("ValueError", result["error"])
         with self.analysis._connect() as connection:
-            states = [r[0] for r in connection.execute("select state from run")]
+            states = [
+                r[0] for r in connection.execute("select state from analysis_runs")
+            ]
         self.assertEqual(states, ["failed"])
         self.assertIsNotNone(self.analysis.acquire("next", now=at(18)))
 
@@ -610,11 +627,29 @@ class SessionAnalysisTest(unittest.TestCase):
     def plant(self, window: str, pattern: str = "planted") -> int:
         """A proposed candidate of any window, as an earlier run would have left it."""
         with self.analysis._write() as connection:
+            created = ANALYSIS._iso(
+                dt.datetime.combine(dt.date.fromisoformat(window), dt.time(), SEOUL)
+            )
+            local = {
+                "window": window,
+                "pattern": pattern,
+                "subject": "sessions",
+                "frequency": 1,
+                "condition": "c",
+                "decision": "proposed",
+                "reviewer": None,
+                "promoted_to": None,
+                "promoted_ref": None,
+            }
             return connection.execute(
-                "insert into candidate (window, pattern, subject, problem, source_refs,"
-                " frequency, condition, proposal, risk, acceptance_test, decision)"
-                " values (?, ?, 'sessions', 'p', '[]', 1, 'c', 'q', 'r', 'a', 'proposed')",
-                (window, pattern),
+                "insert into candidates (revision, source_refs, problem, proposal,"
+                " risk, acceptance, created_at, expires_at, extensions)"
+                " values (1, '[]', 'p', 'q', 'r', 'a', ?, ?, ?)",
+                (
+                    created,
+                    ANALYSIS.candidate_expiry(window, created, None),
+                    json.dumps({"k8s": local}),
+                ),
             ).lastrowid
 
     def count(self, table: str) -> int:
@@ -639,9 +674,12 @@ class SessionAnalysisTest(unittest.TestCase):
         self.assertEqual(self.analysis.candidates(now=NOW), [])
         with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
             self.analysis.review(identifier, decision="accepted", owner="r", now=NOW)
-        self.assertEqual(self.count("review_receipt"), 0)
+        self.assertEqual(self.count("candidate_reviews"), 0)
         with self.analysis._connect() as connection:
-            row = connection.execute("select decision, reviewed_at from candidate")
+            row = connection.execute(
+                "select json_extract(extensions, '$.k8s.decision'), decided_at"
+                " from candidates"
+            )
             self.assertEqual(row.fetchone(), ("proposed", None))
 
     def test_a_candidate_reviewed_in_time_is_not_promoted_after_its_window_ends(
@@ -652,7 +690,7 @@ class SessionAnalysisTest(unittest.TestCase):
         self.analysis.review(identifier, decision="accepted", owner="r", now=in_time)
         with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
             self.analysis.promote(identifier, to="memory", owner="p", now=NOW)
-        self.assertEqual((self.count("promotion"), self.memories()), (0, 0))
+        self.assertEqual((self.count("promotion_outbox"), self.memories()), (0, 0))
 
     def test_the_ninety_day_window_limit_is_inclusive(self) -> None:
         windows = ("2026-09-03", "2026-09-02", "2026-09-01")
@@ -691,7 +729,7 @@ class SessionAnalysisTest(unittest.TestCase):
         self.analysis.review(identifier, decision="accepted", owner="r", now=REVIEWED)
         with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
             self.analysis.promote(identifier, to="memory", owner="p", now=DEADLINE)
-        self.assertEqual((self.count("promotion"), self.memories()), (0, 0))
+        self.assertEqual((self.count("promotion_outbox"), self.memories()), (0, 0))
 
     def test_a_pending_promotion_retried_after_expiry_is_cancelled(self) -> None:
         identifier = self.pending()
@@ -700,8 +738,10 @@ class SessionAnalysisTest(unittest.TestCase):
             with self.assertRaisesRegex(ANALYSIS.AnalysisError, "CANDIDATE_EXPIRED"):
                 self.analysis.promote(identifier, to="memory", owner="p", now=moment)
         with self.analysis._connect() as connection:
-            states = connection.execute("select state from promotion").fetchall()
-            promoted = connection.execute("select promoted_to from candidate")
+            states = connection.execute("select state from promotion_outbox").fetchall()
+            promoted = connection.execute(
+                "select json_extract(extensions, '$.k8s.promoted_to') from candidates"
+            )
             self.assertEqual((states, promoted.fetchone()), ([("cancelled",)], (None,)))
         self.assertEqual(self.memories(), 1)  # the written memory follows its own store
 
@@ -710,8 +750,10 @@ class SessionAnalysisTest(unittest.TestCase):
     ) -> None:
         self.pending()
         self.assertEqual(self.run_at(DEADLINE)["state"], "completed")
-        self.assertEqual((self.count("candidate"), self.count("promotion")), (0, 0))
-        self.assertEqual(self.count("review_receipt"), 0)
+        self.assertEqual(
+            (self.count("candidates"), self.count("promotion_outbox")), (0, 0)
+        )
+        self.assertEqual(self.count("candidate_reviews"), 0)
         self.assertEqual(self.memories(), 1)
 
     def test_a_pending_promotion_retried_before_the_deadline_finishes_once(
@@ -741,7 +783,7 @@ class SessionAnalysisTest(unittest.TestCase):
                 self.analysis.promote(
                     identifier, to="memory", owner="p", now=REVIEWED + SECOND
                 )
-        self.assertEqual(self.count("candidate"), 0)
+        self.assertEqual(self.count("candidates"), 0)
 
     def foreign(self, tables: str, meta: dict[str, str] | None = None) -> bytes:
         """Replace the analysis file with another shape; return its bytes."""
@@ -768,7 +810,7 @@ class SessionAnalysisTest(unittest.TestCase):
             "other purpose": (
                 ANALYSIS.SCHEMA,
                 {
-                    "schema_version": "1",
+                    "schema_version": str(ANALYSIS.SCHEMA_VERSION),
                     "store_purpose": "workspace-memory",
                     "workspace_id": workspace,
                 },
@@ -776,7 +818,7 @@ class SessionAnalysisTest(unittest.TestCase):
             "other workspace": (
                 ANALYSIS.SCHEMA,
                 {
-                    "schema_version": "1",
+                    "schema_version": str(ANALYSIS.SCHEMA_VERSION),
                     "store_purpose": "session-analysis",
                     "workspace_id": "another-workspace",
                 },
@@ -871,14 +913,26 @@ class SessionAnalysisTest(unittest.TestCase):
     def run_row(self, trigger: str, state: str, error: str | None = None) -> None:
         with self.analysis._write() as connection:
             connection.execute(
-                "insert into run (trigger, started_at, finished_at, state, attempts,"
-                " windows, error, backend) values (?, ?, ?, ?, 1, '[]', ?, 'local')",
+                "insert into analysis_runs (policy_version, started_at, finished_at,"
+                " state, unobserved_reason, extensions)"
+                " values ('2', ?, ?, ?, ?, ?)",
                 (
-                    trigger,
                     "2026-12-01T18:00:00+00:00",
                     "2026-12-01T18:00:05+00:00",
                     state,
                     error,
+                    json.dumps(
+                        {
+                            "k8s": {
+                                "trigger": trigger,
+                                "attempts": 1,
+                                "windows": [],
+                                "token": None,
+                                "backend": "local",
+                                "cost_usd": None,
+                            }
+                        }
+                    ),
                 ),
             )
 
@@ -994,6 +1048,204 @@ class SessionAnalysisTest(unittest.TestCase):
                 self.assertFalse(timer["observed"])
                 self.assertIn("reason", timer)
         self.assertFalse(self.analysis.status(now=NOW)["timer"]["observed"])
+
+    def rows(self, sql: str, *args) -> list[dict]:
+        with self.analysis._connect() as connection:
+            connection.row_factory = sqlite3.Row
+            return [dict(row) for row in connection.execute(sql, args)]
+
+    def test_candidate_expiry_is_the_earliest_of_its_three_limits(self) -> None:
+        expiry = ANALYSIS.candidate_expiry
+        day = dt.timedelta(days=1)
+        created = dt.datetime(2026, 11, 18, 12, 0, tzinfo=UTC)
+        window = "2026-11-18"
+        source = dt.datetime(2026, 11, 18, tzinfo=SEOUL) + 90 * day
+        stamp = ANALYSIS._iso(created)
+        # The evidence ends first for a candidate made a day after its window.
+        self.assertEqual(expiry(window, stamp, None), ANALYSIS._iso(source))
+        # Created 90 days after its own start binds when the window is later.
+        later = "2026-12-30"
+        self.assertEqual(expiry(later, stamp, None), ANALYSIS._iso(created + 90 * day))
+        # A decision binds at decided + 30 days, whichever is earliest.
+        decided = ANALYSIS._iso(created + 10 * day)
+        self.assertEqual(
+            expiry(later, stamp, decided), ANALYSIS._iso(created + 40 * day)
+        )
+        self.assertEqual(
+            expiry(later, stamp, ANALYSIS._iso(created + 80 * day)),
+            ANALYSIS._iso(created + 90 * day),
+        )
+
+    def test_a_review_that_changes_the_decision_is_a_new_revision(self) -> None:
+        identifier = self.plant("2026-11-18")
+        (before,) = self.rows("select * from candidates")
+        self.assertEqual((before["revision"], before["decided_at"]), (1, None))
+        self.assertEqual(self.rows("select * from candidate_reviews"), [])
+        self.analysis.review(identifier, decision="accepted", owner="r", now=REVIEWED)
+        self.analysis.review(
+            identifier, decision="accepted", owner="s", now=REVIEWED + SECOND
+        )
+        (accepted,) = self.rows("select * from candidates")
+        self.assertEqual(accepted["revision"], 2)  # the same decision twice
+        self.assertEqual(
+            accepted["expires_at"],
+            ANALYSIS.candidate_expiry(
+                "2026-11-18", accepted["created_at"], ANALYSIS._iso(REVIEWED + SECOND)
+            ),
+        )
+        self.analysis.review(
+            identifier, decision="rejected", owner="r", now=REVIEWED + 2 * SECOND
+        )
+        reviews = self.rows(
+            "select revision, decision, reviewer, source_digest from candidate_reviews"
+            " order by revision"
+        )
+        self.assertEqual(
+            [(r["revision"], r["decision"], r["reviewer"]) for r in reviews],
+            [(2, "accepted", "s"), (3, "rejected", "r")],
+        )
+        self.assertEqual(self.rows("select revision from candidates")[0]["revision"], 3)
+        self.assertEqual(len({r["source_digest"] for r in reviews}), 1)
+
+    def test_a_review_of_changed_content_is_a_new_revision_and_keeps_the_old_row(
+        self,
+    ) -> None:
+        identifier = self.plant("2026-11-18")
+        self.analysis.review(identifier, decision="accepted", owner="r", now=REVIEWED)
+        (first,) = self.rows("select * from candidate_reviews")
+        with self.analysis._write() as connection:
+            connection.execute("update candidates set problem = 'a changed problem'")
+        self.analysis.review(
+            identifier, decision="accepted", owner="s", now=REVIEWED + SECOND
+        )
+        reviews = self.rows("select * from candidate_reviews order by revision")
+        self.assertEqual([r["revision"] for r in reviews], [2, 3])
+        self.assertEqual(reviews[0], first)  # the earlier review is untouched
+        self.assertNotEqual(reviews[0]["source_digest"], reviews[1]["source_digest"])
+        self.assertEqual(self.rows("select revision from candidates")[0]["revision"], 3)
+        # A repeat of the same content under the same decision stays one revision.
+        self.analysis.review(
+            identifier, decision="accepted", owner="t", now=REVIEWED + 2 * SECOND
+        )
+        self.assertEqual(len(self.rows("select * from candidate_reviews")), 2)
+
+    def test_the_promotion_outbox_is_idempotent_and_records_what_was_reviewed(
+        self,
+    ) -> None:
+        identifier = self.accepted()
+        (review,) = self.rows("select * from candidate_reviews")
+        for _ in range(2):
+            with mock.patch.object(
+                ANALYSIS.Analysis, "_finish_promotion", side_effect=OSError("crash")
+            ):
+                with self.assertRaises(OSError):
+                    self.analysis.promote(identifier, to="memory", owner="platform")
+        (entry,) = self.rows("select * from promotion_outbox")
+        self.assertEqual(
+            (
+                entry["generation"],
+                entry["reviewed_revision"],
+                entry["source_digest"],
+                entry["state"],
+                entry["attempts"],
+                entry["target_revision"],
+            ),
+            (
+                self.analysis.generation,
+                review["revision"],
+                review["source_digest"],
+                "pending",
+                2,
+                None,
+            ),
+        )
+        self.assertEqual(self.memories(), 1)  # the same key wrote once
+        done = self.analysis.promote(identifier, to="memory", owner="platform")
+        (entry,) = self.rows("select * from promotion_outbox")
+        self.assertEqual(
+            (entry["state"], entry["target_revision"]), ("done", done["memory_id"])
+        )
+        self.assertEqual(self.memories(), 1)
+        self.assertEqual(json.loads(entry["extensions"])["k8s"]["owner"], "platform")
+
+    def test_a_pending_outbox_never_extends_the_candidate_deadline(self) -> None:
+        identifier = self.pending()
+        (candidate,) = self.rows("select expires_at from candidates")
+        (entry,) = self.rows("select expires_at, state from promotion_outbox")
+        self.assertEqual(entry["state"], "pending")
+        self.assertEqual(entry["expires_at"], candidate["expires_at"])
+        # Retrying a pending promotion does not move the deadline either.
+        with mock.patch.object(
+            ANALYSIS.Analysis, "_finish_promotion", side_effect=OSError("crash")
+        ):
+            with self.assertRaises(OSError):
+                self.analysis.promote(
+                    identifier, to="memory", owner="p", now=REVIEWED + 2 * SECOND
+                )
+        self.assertEqual(
+            self.rows("select expires_at from candidates"),
+            [{"expires_at": candidate["expires_at"]}],
+        )
+        self.assertEqual(self.analysis.candidates(now=DEADLINE), [])
+
+    def test_a_run_records_its_window_range_watermark_and_policy(self) -> None:
+        self.session("s-1", 17, failures=3)
+        done = self.run_at(at(18))
+        (run,) = self.rows("select * from analysis_runs")
+        (cursor,) = self.rows("select * from analysis_cursors")
+        self.assertEqual(
+            (run["id"], run["state"], run["window_start"], run["window_end"]),
+            (done["run_id"], "completed", "2026-11-17", "2026-11-17"),
+        )
+        self.assertEqual(
+            (run["policy_version"], run["unobserved_reason"]),
+            (str(ANALYSIS.RULES_EDITION), None),
+        )
+        self.assertEqual(run["input_high_watermark"], cursor["high_watermark"])
+        self.assertEqual(
+            (cursor["source"], cursor["observed_generation"]),
+            ("2026-11-17", self.analysis.generation),
+        )
+        self.assertEqual(json.loads(run["extensions"])["k8s"]["trigger"], "scheduled")
+        self.assertEqual(
+            json.loads(cursor["extensions"])["k8s"],
+            {"rules_edition": ANALYSIS.RULES_EDITION, "run_id": done["run_id"]},
+        )
+        # A run that analyzes nothing leaves its watermark unobserved, with a reason.
+        self.run_at(at(18, 4))
+        empty = self.rows("select * from analysis_runs order by id desc limit 1")[0]
+        self.assertEqual(
+            (empty["input_high_watermark"], empty["window_start"]), (None, None)
+        )
+        self.assertEqual(empty["unobserved_reason"], "no_window_analyzed")
+
+    def test_a_failed_run_keeps_its_error_as_the_unobserved_reason(self) -> None:
+        self.session("s-1", 17, failures=3)
+        with mock.patch.object(
+            ANALYSIS.Analysis, "_analyze_window", side_effect=ValueError("bad shape")
+        ):
+            result = self.run_at(at(18))
+        (run,) = self.rows("select * from analysis_runs")
+        self.assertEqual(run["state"], "failed")
+        self.assertEqual(run["unobserved_reason"], result["error"])
+        self.assertIn("ValueError", run["unobserved_reason"])
+        self.assertEqual(
+            self.analysis.status(now=NOW)["runs"]["last_scheduled"]["error"],
+            result["error"],
+        )
+
+    def test_a_reanalyzed_candidate_keeps_its_creation_time(self) -> None:
+        self.session("s-1", 17, failures=3)
+        self.run_at(at(18))
+        (first,) = self.rows("select created_at, expires_at from candidates")
+        self.session("s-2", 17, failures=3)
+        self.run_at(at(18, 5))
+        (again,) = self.rows("select created_at, expires_at, revision from candidates")
+        self.assertEqual(
+            (again["created_at"], again["expires_at"]),
+            (first["created_at"], first["expires_at"]),
+        )
+        self.assertEqual(again["revision"], 1)
 
 
 if __name__ == "__main__":
