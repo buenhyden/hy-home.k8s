@@ -1,8 +1,8 @@
 ---
 title: "Precutover SSOT Contract Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-11"
 artifact_id: "SPEC-0286-TSK-0001"
@@ -91,6 +91,19 @@ the package's instructed change under the same request.
   operations, states the check-wait rule without a past pull request and
   names the P17 history reset as the separately approved cutover only.
 
+Package 6.1.0 differences, applied on 2026-12-11 after PR 492 merged:
+
+- The ownership contract moves to 1.0.1. One root-relative path rule now
+  covers every path field, generators included, and refuses absolute, drive,
+  UNC, URI, parent and control-character paths; the checker also refuses a
+  target or nearest existing parent that a symlink takes outside the root,
+  by path components rather than a string prefix. A 1.0.0 register is
+  refused with a migration message; no other reader of 1.0.0 remains. Under
+  the 1.0.0 rules the new path regression fails 28 cases.
+- Registry linking is closed without a registry schema change: the document
+  contract validator reads the register at its one fixed path, so the
+  registry carries no second pointer to keep in step.
+
 ##### Blockers and Decisions
 
 No blocker is open. The request brief turned stale when the work moved to
@@ -113,6 +126,7 @@ A03 owns the same-request handoff repair.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | observation | {"actor":"user","approval_ref":"Current human request of 2026-12-11 in this conversation to run the sixteen K8s prompts of package workspace-governance-precutover 6.0.0 in order, each delivered by commit/push/PR/merge, and the operator's in-place ADR choice of the same day","scope":["SPEC-0286","SPEC-0286-PLAN-0001","SPEC-0286-TSK-0001"],"reviewed_spec_sha256":"ccb1280fd85808c9d8e22757a1f17bf2e8b09bfd5d7b7a3ddf03fc08bc10c57e","reviewed_plan_sha256":"f68ec6519f900bff68515558d40c65dae50e9fb2fec8d6a48768fcb125d96de6","request_revision":"9547cbc9fd81d9318816930ced188a1028cb166595fb04d1d1ca07e3f88677ab","validity":"confirmed","revocation":"none"} | Current trusted human request; request revision is the validator-defined digest of this Task's scope and work items; exact draft parent hashes | Scoped execution approval | none | PASS | Records the current execution scope only; no formal Spec or Plan approval or criterion acceptance follows | true | none |
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | automated | Working tree of this change | pinned `hyhome-validation` venv | `python -m unittest tests.test_governance_ownership tests.test_common_document_contract tests.test_document_scope_selection`; `scripts/validate-document-contract-registry.py --mode strict`; `scripts/validate-affected-surfaces.py`; `ruff check scripts tests` | 0 | PASS | 32 and the selection tests pass; 516 paths, no ownership finding; 949 paths routed | true | none |
+| EVD-003 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | automated | Working tree of the 6.1.0 delta | pinned `hyhome-validation` venv | `python -m unittest tests.test_governance_ownership`; `scripts/validate-document-contract-registry.py --mode strict` | 0 | PASS | 14 ownership tests pass; the 1.0.1 path cases fail 28 times under the 1.0.0 rules | true | none |
 
 ##### Resolution Links
 
@@ -124,9 +138,9 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User answer of 2026-12-11 in this session accepting the SPEC-0286 criteria on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User answer of 2026-12-11 in this session accepting the SPEC-0286 criteria on their recorded evidence | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User answer of 2026-12-11 in this session accepting the SPEC-0286 criteria on their recorded evidence | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -145,7 +159,8 @@ PROM-001: document authoring states the register and the in-place ADR rule.
 
 ##### Next Owner
 
-The operator decides the criteria; the next input is A03-NATIVE.
+The user accepted the criteria on 2026-12-11 and the Task is completed; the
+next input is A03-NATIVE of package 6.1.0.
 
 ## 적용과 확인
 
