@@ -64,7 +64,7 @@ grants no formal approval or criterion acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | completed | none |
-| WORK-002 | WORK-002 | platform | in-progress | Live store migrated; capture restored once the 2 GiB cap merges; next owner user for AC-0003 |
+| WORK-002 | WORK-002 | platform | completed | none |
 
 - `scripts/session_capture.py` stores revision 3: `sessions`, `events` (one
   row per hook delivery and per transcript line), `capture_cursors`,
@@ -126,9 +126,9 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-003, EVD-004 | Awaiting the operator's decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator's decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-006 | Awaiting the operator's decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-004 | User message of 2026-12-11 in this session accepting the SPEC-0293 criteria on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002 | User message of 2026-12-11 in this session accepting the SPEC-0293 criteria on their recorded evidence | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-006 | User message of 2026-12-11 in this session accepting the SPEC-0293 criteria on their recorded evidence | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -140,9 +140,9 @@ These remain:
   follow-up.
 - Kept recovery material: `.workspace-memory/backups/generation-1/` (the
   three generation-1 stores), owner platform, deleted after the operator
-  accepts AC-0003 and no later than P17. Residue: the worktree
-  `.worktrees/a04a-core` holds ignored rehearsal copies of the live store
-  under `.workspace/a04a-3a/` and is removed by the operator.
+  accepts AC-0003 and no later than P17; the operator accepted AC-0003 on
+  2026-12-11, so it may now be deleted. The worktree `.worktrees/a04a-core`
+  with its ignored rehearsal copies was removed by the operator.
 - A04A parts 3b (analysis store) and 3c (memory store).
 
 #### Handoff
