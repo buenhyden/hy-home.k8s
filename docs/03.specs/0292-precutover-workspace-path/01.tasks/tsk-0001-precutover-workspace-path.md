@@ -65,7 +65,7 @@ acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | completed | none |
-| WORK-002 | WORK-002 | platform | ready | Waits for the merge; next owner platform |
+| WORK-002 | WORK-002 | platform | completed | none |
 
 - `.gitignore` ignores `/.workspace/` whole; the `_workspace` README
   exceptions are gone, and `.graphifyignore` names `.workspace/`.
@@ -103,7 +103,7 @@ No blocker is open. WORK-002 waits for the merge.
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
 | WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | PASS | EVD-002, EVD-004 |
-| WORK-002 | [AC-0003](../spec.md#criteria) | NOT_RUN | EVD-003 |
+| WORK-002 | [AC-0003](../spec.md#criteria) | PASS | EVD-005 |
 
 #### Verification Evidence
 
@@ -115,6 +115,7 @@ No blocker is open. WORK-002 waits for the merge.
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | Working tree of this change | pinned `hyhome-validation` venv | `python -m unittest tests.test_workspace_boundary tests.test_validate_affected_surfaces tests.test_reference_policy tests.test_common_form_tree tests.test_document_generator`; registry, links and boundary validators; `ruff check scripts tests` | 0 | PASS | 17, 32, 36 and 469 tests pass; the registry has 527 paths; the boundary reports nothing tracked and four probes ignored | true | none |
 | EVD-003 | [AC-0003](../spec.md#criteria) | WORK-002 | observation | The main checkout's untracked `_workspace/` content after the merge | `mv` within one file system | file list and SHA-256 before and after | none | NOT_RUN | Runs once right after the merge | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | review | Uncommitted diff of this change | separate code-reviewer agent | one review round, then the fixes and the EVD-002 command | 0 | PASS | No blocking finding; a second request probe, a real-Git negation test and the dead target root fixed; the subfolder names stay policy, not a validated contract. The reviewer ran in the same session surface, so this is an ordinary review, not a verified read-only boundary | true | none |
+| EVD-005 | [AC-0003](../spec.md#criteria) | WORK-002 | observation | The main checkout's untracked `_workspace/` content after the merge | `mv` within one file system | file list and SHA-256 before and after | 0 | PASS | Run at `main@48b62f68`, 2026-12-11 10:59 UTC, right after the merge: 1,550 files moved and 1,550 equal by SHA-256, none left behind; the five request packages kept their names under `.workspace/` and the handoff note went to `.workspace/legacy-workspace/repo-support/analysis/`; the empty `_workspace/` folders were removed, `git status` stayed clean and the boundary check passed on main | true | EVD-003 |
 
 ##### Resolution Links
 
@@ -126,15 +127,14 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator's decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator's decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-003 | Awaiting the move and the operator's decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002 | User message of 2026-12-11 in this session accepting the SPEC-0292 criteria on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002 | User message of 2026-12-11 in this session accepting the SPEC-0292 criteria on their recorded evidence | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-005 | User message of 2026-12-11 in this session accepting the SPEC-0292 criteria on their recorded evidence | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- WORK-002 after the merge.
 - A04A part 3 (the common logical core).
 - Prompts that name `_workspace/...` must name `.workspace/...` from now on.
 
@@ -147,7 +147,7 @@ owns the temporary-work rule.
 
 ##### Next Owner
 
-After WORK-002 the next input is A04A part 3.
+The next input is A04A part 3 (the common logical core).
 
 ## 적용과 확인
 
