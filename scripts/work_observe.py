@@ -82,7 +82,7 @@ def matches(ref: Any, key: str) -> bool:
 
 
 def _forecasts(root: Path, key: str) -> list[dict[str, Any]] | None:
-    path = root / STORE_DIR / "forecast.sqlite3"
+    path = root / STORE_DIR / "runtime" / "forecast.sqlite3"
     if path.is_symlink():
         raise ValueError("FORECAST_UNAVAILABLE: store path is linked")
     if not path.is_file():
@@ -129,17 +129,22 @@ def _seconds_ms(value: Any) -> int | None:
     return round(value * 1000)
 
 
-def _workspace_id(root: Path, code: str) -> str:
-    """The workspace identity, read-only from the memory store; a store that
-    cannot name it makes the dependent source unavailable under `code`."""
+def _workspace_id(root: Path, code: str) -> tuple[str, int]:
+    """The workspace identity and current generation, read-only from
+    identity.json and proven on the memory store; a store that cannot name
+    them makes the dependent source unavailable under `code`."""
     memory = _load("_work_observe_memory", "workspace_memory.py")
     try:
-        return memory.verify_store(
+        identity = memory.load_identity(root / STORE_DIR)
+        memory.verify_store(
             root / STORE_DIR / memory.STORE_NAME,
             purpose=memory.STORE_PURPOSE,
             tables=memory.MEMORY_TABLES,
             schema_version=memory.SCHEMA_VERSION,
-        )["workspace_id"]
+            workspace_id=identity["workspace_id"],
+            generation=identity["generation"],
+        )
+        return identity["workspace_id"], identity["generation"]
     except memory.MemoryError_ as exc:
         detail = str(exc).partition(": ")[2] or str(exc)
         raise ValueError(f"{code}: workspace identity: {detail}") from exc
@@ -152,7 +157,7 @@ def _native_units(root: Path, session: str) -> list[dict[str, Any]] | None:
     capture = _load("_work_observe_capture", "session_capture.py")
     # Prove read-only that this is this workspace's capture store before any
     # query; a foreign or unreadable file is refused, never opened read-write.
-    workspace = _workspace_id(root, "CAPTURE_UNAVAILABLE")
+    workspace, generation = _workspace_id(root, "CAPTURE_UNAVAILABLE")
     try:
         capture.memory.verify_store(
             path,
@@ -160,6 +165,7 @@ def _native_units(root: Path, session: str) -> list[dict[str, Any]] | None:
             tables=capture.CAPTURE_TABLES,
             schema_version=capture.SCHEMA_VERSION,
             workspace_id=workspace,
+            generation=generation,
         )
     except capture.memory.MemoryError_ as exc:
         detail = str(exc).partition(": ")[2] or str(exc)
@@ -351,7 +357,7 @@ def _candidates(root: Path, key: str) -> list[dict[str, Any]] | None:
     analysis = _load("_work_observe_analysis", "session_analysis.py")
     # D04A: prove the file is this workspace's analysis store, read-only,
     # and read it read-only; nothing here may change it.
-    workspace = _workspace_id(root, "ANALYSIS_UNAVAILABLE")
+    workspace, generation = _workspace_id(root, "ANALYSIS_UNAVAILABLE")
     try:
         analysis.memory.verify_store(
             path,
@@ -359,6 +365,7 @@ def _candidates(root: Path, key: str) -> list[dict[str, Any]] | None:
             tables=analysis.ANALYSIS_TABLES,
             schema_version=analysis.SCHEMA_VERSION,
             workspace_id=workspace,
+            generation=generation,
         )
     except analysis.memory.MemoryError_ as exc:
         detail = str(exc).partition(": ")[2] or str(exc)

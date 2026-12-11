@@ -43,7 +43,7 @@ class ObserveTest(unittest.TestCase):
 
     def forecast(self, task_ref: str) -> None:
         store = FORECAST.Forecasts(
-            self.store / "forecast.sqlite3", clock=lambda: next(self.ticks)
+            self.store / "runtime" / "forecast.sqlite3", clock=lambda: next(self.ticks)
         )
         record = store.forecast(
             task_ref=task_ref,
@@ -97,8 +97,19 @@ class ObserveTest(unittest.TestCase):
                     ("schema_version", str(MEMORY.SCHEMA_VERSION)),
                     ("store_purpose", MEMORY.STORE_PURPOSE),
                     ("workspace_id", "workspace-1"),
+                    ("generation", "1"),
                 ],
             )
+        MEMORY.write_identity(
+            self.store,
+            {
+                "workspace_id": "workspace-1",
+                "generation": 1,
+                "contract_version": MEMORY.CONTRACT_VERSION,
+                "state": "active",
+                "started_at": "2026-12-11T00:00:00+00:00",
+            },
+        )
 
     def candidate(self, promoted_ref: str) -> None:
         self.identity()
@@ -119,6 +130,7 @@ class ObserveTest(unittest.TestCase):
                     ("schema_version", str(ANALYSIS.SCHEMA_VERSION)),
                     ("store_purpose", ANALYSIS.PURPOSE),
                     ("workspace_id", "workspace-1"),
+                    ("generation", "1"),
                 ],
             )
 
@@ -144,6 +156,7 @@ class ObserveTest(unittest.TestCase):
                     ("schema_version", str(CAPTURE.SCHEMA_VERSION)),
                     ("store_purpose", CAPTURE.CAPTURE_PURPOSE),
                     ("workspace_id", "workspace-1"),
+                    ("generation", "1"),
                 ],
             )
             for child, (ended, times) in children.items():
@@ -403,8 +416,8 @@ class ObserveAnalysisBindTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="work-observe-forecast-")
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
-        (root / ".workspace-memory").mkdir()
-        path = root / ".workspace-memory" / "forecast.sqlite3"
+        (root / ".workspace-memory" / "runtime").mkdir(parents=True)
+        path = root / ".workspace-memory" / "runtime" / "forecast.sqlite3"
         with sqlite3.connect(path) as foreign:
             foreign.execute("create table wiki_docs (body text)")
         before = path.read_bytes()

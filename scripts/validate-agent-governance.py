@@ -1454,6 +1454,8 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
         {
             "interaction-policy.json": stat.S_IFREG,
             "interaction-policy.schema.json": stat.S_IFREG,
+            "shared-memory-contract.json": stat.S_IFREG,
+            "workspace-runtime-profile.json": stat.S_IFREG,
         },
         code="AGENT-GOVERNANCE-OWNER",
     )

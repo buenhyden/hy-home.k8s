@@ -15,7 +15,7 @@ is read only inside the provider's own session directory. A lifecycle hook
 only records one event row; `scan` reads transcripts by cursor in batches.
 CTX-R022 in .agents/governance/context-and-memory.md owns the retention rules.
 A hook run that fails or times out leaves a content-free record in
-`capture-spool/` (written by the adapter); `status` and `expire` read it.
+`spool/capture/` (written by the adapter); `status` and `expire` read it.
 """
 
 from __future__ import annotations
@@ -75,7 +75,16 @@ BODY_STORE_LIMIT = 256 * 1024 * 1024
 SELECTED_DAYS = 30
 SUMMARY_DAYS = 90
 METADATA_DAYS = 90
-SPOOL_DIR = "capture-spool"
+SPOOL_DIR = "spool/capture"
+STOP_CODES = frozenset(
+    {
+        "MEMORY_RECOVERY_REQUIRED",
+        "MIGRATION_REQUIRED",
+        "WRITE_FENCED",
+        "STALE_GENERATION",
+        "STATE_DISALLOWED",
+    }
+)
 SPOOL_BATCH = 100
 SPOOL_RECORD_LIMIT = 8 * 1024
 SPOOL_HOURS = 24
@@ -476,19 +485,31 @@ def _selector(session_id: str) -> tuple[str, tuple[Any, ...]]:
 class Capture:
     busy_ms = SCAN_BUSY_TIMEOUT_MS
 
-    def __init__(self, path: Path, root: Path, workspace_id: str):
+    def __init__(
+        self, path: Path, root: Path, workspace_id: str, generation: int | None = None
+    ):
         self.path = path
         self.root = root
         self.workspace_id = workspace_id
+        self.generation = generation
 
     @classmethod
     def open(cls, cwd: Path, *, busy_ms: int = SCAN_BUSY_TIMEOUT_MS) -> "Capture":
         store = memory.Store.open(cwd)
-        capture = cls(store.path.parent / CAPTURE_NAME, store.root, store.workspace_id)
+        capture = cls(
+            store.path.parent / CAPTURE_NAME,
+            store.root,
+            store.workspace_id,
+            store.generation,
+        )
         capture.busy_ms = busy_ms
         if capture.path.is_symlink():
             raise memory.MemoryError_("MEMORY_UNAVAILABLE: capture path is linked")
         if not os.path.lexists(capture.path):
+            # A store is created only while writes are admitted (D16).
+            memory.require_write(
+                store.path.parent, store.workspace_id, store.generation
+            )
             capture._create()
         # An existing file is read-only bound before anything is written (D04A).
         memory.bind_store(
@@ -496,6 +517,7 @@ class Capture:
             purpose=CAPTURE_PURPOSE,
             tables=CAPTURE_TABLES,
             schema_version=SCHEMA_VERSION,
+            generation=store.generation,
             workspace_id=store.workspace_id,
             schema=SCHEMA,
         )
@@ -537,8 +559,11 @@ class Capture:
         with self._connect() as connection:
             connection.execute("pragma secure_delete=on")
             connection.execute("begin immediate")
+            directory = self.path.parent
             try:
+                memory.require_write(directory, self.workspace_id, self.generation)
                 yield connection
+                memory.require_write(directory, self.workspace_id, self.generation)
             except BaseException:
                 connection.execute("rollback")
                 raise
@@ -1036,7 +1061,8 @@ class Capture:
             "invalid": 0,
         }
         try:
-            if folder.is_symlink() or not folder.is_dir():
+            # No component below the store may be a link: drain deletes here.
+            if folder.parent.is_symlink() or folder.is_symlink() or not folder.is_dir():
                 return summary
             names = sorted(n for n in os.listdir(folder) if n.endswith(".json"))
         except OSError:
@@ -1255,9 +1281,10 @@ def run_hook(provider: str, text: str, *, root: Path | None = None) -> dict[str,
     except Exception as exc:  # noqa: BLE001 - a capture failure must not stop the session
         failure = {"outcome": "failed", "error": type(exc).__name__}
         code = str(exc).partition(":")[0]
-        if code == "MEMORY_RECOVERY_REQUIRED":
-            # A hot journal stops capture until the operator recovers it; say
-            # so instead of failing silently on every later session.
+        if code in STOP_CODES:
+            # A hot journal, a store that is not active or of another
+            # generation, or a missing identity stops capture until the owner
+            # acts; say so instead of failing silently on every later session.
             failure["error"] = code
             print(f"session capture: {exc}", file=sys.stderr)
         return failure

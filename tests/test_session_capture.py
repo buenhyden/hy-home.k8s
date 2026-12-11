@@ -85,6 +85,14 @@ class SessionCaptureTest(unittest.TestCase):
         } | fields
         return self.capture.hook(provider, payload)
 
+    def test_capture_writes_wait_while_the_store_is_fenced(self) -> None:
+        self.hook("SessionStart")
+        MEMORY.move_state(self.capture.path.parent, "maintenance")
+        before = self.capture.path.read_bytes()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "WRITE_FENCED"):
+            self.hook("Stop")
+        self.assertEqual(self.capture.path.read_bytes(), before)
+
     def append(self, *records: dict, path: Path | None = None, tail: str = "") -> None:
         with (path or self.transcript).open("a", encoding="utf-8") as handle:
             for record in records:
@@ -155,6 +163,33 @@ class SessionCaptureTest(unittest.TestCase):
         )
         self.assertIn("recover --file sessions.sqlite3", err.getvalue())
         self.assertEqual((self.capture.path.read_bytes(), journal.read_bytes()), before)
+
+    def test_no_capture_store_is_created_while_fenced(self) -> None:
+        directory = self.capture.path.parent
+        self.capture.path.unlink()
+        MEMORY.move_state(directory, "maintenance")
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "WRITE_FENCED"):
+            CAPTURE.Capture.open(self.root)
+        self.assertFalse(os.path.lexists(self.capture.path))
+
+    def test_an_empty_capture_file_is_not_initialized_while_fenced(self) -> None:
+        self.capture.path.unlink()
+        self.capture.path.write_bytes(b"")
+        MEMORY.move_state(self.capture.path.parent, "maintenance")
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "WRITE_FENCED"):
+            CAPTURE.Capture.open(self.root)
+        self.assertEqual(self.capture.path.read_bytes(), b"")
+
+    def test_a_hook_on_a_fenced_store_names_the_code(self) -> None:
+        MEMORY.move_state(self.capture.path.parent, "maintenance")
+        payload = {
+            "hook_event_name": "Stop",
+            "session_id": "s-1",
+            "cwd": str(self.root),
+        }
+        with contextlib.redirect_stderr(io.StringIO()):
+            result = CAPTURE.run_hook("claude", json.dumps(payload), root=self.root)
+        self.assertEqual(result, {"outcome": "failed", "error": "WRITE_FENCED"})
 
     def antigravity(self, event: str = "SessionStart", **fields) -> dict:
         other = self.base / "other"
@@ -906,17 +941,6 @@ class CaptureBindingTest(unittest.TestCase):
         self.capture.path.write_bytes(theirs)
         self.refuse()
 
-    def test_the_pre_purpose_layout_gains_its_purpose_once(self) -> None:
-        with closing(sqlite3.connect(self.capture.path)) as connection:
-            connection.execute("delete from meta where key = 'store_purpose'")
-            connection.commit()
-        self.assertEqual(set(self.meta()), {"schema_version", "workspace_id"})
-        CAPTURE.Capture.open(self.root)
-        self.assertEqual(self.meta()["store_purpose"], CAPTURE.CAPTURE_PURPOSE)
-        migrated = self.files()
-        CAPTURE.Capture.open(self.root)
-        self.assertEqual(self.files(), migrated)
-
     def test_an_absent_file_is_created_private_with_schema_and_identity(self) -> None:
         self.capture.path.unlink()
         capture = CAPTURE.Capture.open(self.root)
@@ -927,6 +951,7 @@ class CaptureBindingTest(unittest.TestCase):
                 "schema_version": str(CAPTURE.SCHEMA_VERSION),
                 "store_purpose": CAPTURE.CAPTURE_PURPOSE,
                 "workspace_id": capture.workspace_id,
+                "generation": "1",
             },
         )
         with closing(sqlite3.connect(capture.path)) as connection:
@@ -985,7 +1010,7 @@ class SpoolTest(unittest.TestCase):
         self.root.mkdir()
         git(self.root, "init", "-q")
         MEMORY.Store.init(self.root)
-        self.spool = self.root / ".workspace-memory" / "capture-spool"
+        self.spool = self.root / ".workspace-memory" / "spool" / "capture"
         (self.root / "scripts").mkdir()
         self.stub = self.root / "scripts" / "session_capture.py"
 
@@ -1013,7 +1038,7 @@ class SpoolTest(unittest.TestCase):
         return [json.loads(p.read_text()) for p in sorted(self.spool.glob("*.json"))]
 
     def put(self, name: str, text: str, age_hours: float = 0) -> Path:
-        self.spool.mkdir(mode=0o700, exist_ok=True)
+        self.spool.mkdir(mode=0o700, parents=True, exist_ok=True)
         when = CAPTURE.dt.datetime.now(CAPTURE.dt.timezone.utc) - CAPTURE.dt.timedelta(
             hours=age_hours
         )
@@ -1072,7 +1097,7 @@ class SpoolTest(unittest.TestCase):
         self.assertEqual(len(self.records()), 1)
 
     def test_a_full_spool_drops_the_record_and_counts_it(self) -> None:
-        self.spool.mkdir(mode=0o700)
+        self.spool.mkdir(mode=0o700, parents=True)
         for index in range(4096):
             (self.spool / f"a{index:04d}.json").write_text("{}")
         for _ in range(2):
@@ -1082,9 +1107,20 @@ class SpoolTest(unittest.TestCase):
         summary = CAPTURE.Capture.open(self.root).spool()
         self.assertEqual(summary["dropped"], 2)
 
+    def test_a_linked_spool_parent_is_never_drained(self) -> None:
+        elsewhere = self.root.parent / "elsewhere"
+        (elsewhere / "capture").mkdir(parents=True)
+        victim = elsewhere / "capture" / "20200101T0000-claude-Stop-1.json"
+        victim.write_text("{}", encoding="utf-8")
+        (self.root / ".workspace-memory" / "spool").symlink_to(elsewhere)
+        capture = CAPTURE.Capture.open(self.root)
+        self.assertEqual(capture.spool(drain=True)["examined"], 0)
+        self.assertTrue(victim.exists())
+
     def test_no_memory_root_means_no_spool_and_no_failure(self) -> None:
         (self.root / ".workspace-memory" / "memory.sqlite3").unlink()
         (self.root / ".workspace-memory" / "sessions.sqlite3").unlink(missing_ok=True)
+        (self.root / ".workspace-memory" / "identity.json").unlink()
         (self.root / ".workspace-memory").rmdir()
         result = self.run_adapter("claude", "import sys\nsys.exit(1)\n")
         self.assertEqual((result.returncode, result.stdout), (0, ""))
@@ -1129,7 +1165,7 @@ class SpoolTest(unittest.TestCase):
 
     def test_an_old_drop_counter_is_removed_at_drain(self) -> None:
         capture = CAPTURE.Capture.open(self.root)
-        self.spool.mkdir(mode=0o700)
+        self.spool.mkdir(mode=0o700, parents=True)
         (self.spool / "dropped").write_text("xxx")
         self.assertEqual(capture.spool(drain=True)["dropped"], 3)
         self.assertTrue((self.spool / "dropped").exists())

@@ -239,15 +239,22 @@ class Analysis:
     def __init__(self, path: Path, root: Path):
         self.path = path
         self.root = root
+        self.workspace_id: str | None = None
+        self.generation: int | None = None
 
     @classmethod
     def open(cls, cwd: Path) -> "Analysis":
         store = memory.Store.open(cwd)
         analysis = cls(store.path.parent / STATE_NAME, store.root)
+        analysis.workspace_id = store.workspace_id
+        analysis.generation = store.generation
         if analysis.path.is_symlink():
             raise AnalysisError("ANALYSIS_UNAVAILABLE: state path is linked")
-        # D04A: only a file that does not exist is created; an existing file is
-        # read read-only and bound before anything is written to it.
+        # D04A: only a file that does not exist is created, and only while
+        # writes are admitted (D16); an existing file is read read-only and
+        # bound before anything is written to it.
+        if not os.path.lexists(analysis.path):
+            analysis._admit()
         try:
             descriptor = os.open(
                 analysis.path,
@@ -266,8 +273,8 @@ class Analysis:
                 purpose=PURPOSE,
                 tables=ANALYSIS_TABLES,
                 schema_version=SCHEMA_VERSION,
+                generation=store.generation,
                 workspace_id=store.workspace_id,
-                legacy_keys=("schema_version",),
                 schema=SCHEMA,
             )
         except memory.MemoryError_ as exc:
@@ -309,11 +316,19 @@ class Analysis:
             connection.execute("pragma secure_delete=on")
             connection.execute("begin immediate")
             try:
+                self._admit()
                 yield connection
+                self._admit()
             except BaseException:
                 connection.execute("rollback")
                 raise
             connection.execute("commit")
+
+    def _admit(self) -> None:
+        try:
+            memory.require_write(self.path.parent, self.workspace_id, self.generation)
+        except memory.MemoryError_ as exc:
+            raise AnalysisError(str(exc)) from exc
 
     def acquire(self, holder: str, *, now: dt.datetime) -> int | None:
         """Take the lease if it is free or expired; return the new fencing token."""

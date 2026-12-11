@@ -101,7 +101,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `validate-agent-governance.py` | role·schema, native metadata, 권한, skill |
 | `prompt-input.py` | 선언된 계약에서 모델 호출 없이 prompt 요청을 조립 |
 | `workspace_memory.py` | Claude와 Codex 세션이 공유하는 workspace memory 저장소. memory는 결정 맥락일 뿐 Task 상태나 증거가 아니다. `.workspace-memory`의 세 파일(`memory`·`sessions`·`analysis`)은 각자 목적(`store_purpose`)·schema·workspace를 meta에 두며, 기존 파일은 읽기 전용으로 확인한 뒤에만 쓰고 모르는 파일은 바꾸지 않고 거절한다. Wiki 지식 DB가 아니며 하나로 합치지 않는다. `restore`는 같은 목적·workspace의 백업만 되돌린다. |
-| `session_capture.py` | 이 workspace의 Claude·Codex 세션 수명주기 hook과 transcript cursor scan으로 위치·구조와 선택 본문을 기록하는 로컬 세션 수집기. 선택·redact·상한 적용된 본문만 30·90일 보존하며(CTX-R022), 실패하거나 시간 초과한 hook 실행은 본문 없는 기록으로 `capture-spool/`에 남겨 `status`와 `expire`가 보고한다. memory나 Task 증거가 아니다. |
+| `session_capture.py` | 이 workspace의 Claude·Codex 세션 수명주기 hook과 transcript cursor scan으로 위치·구조와 선택 본문을 기록하는 로컬 세션 수집기. 선택·redact·상한 적용된 본문만 30·90일 보존하며(CTX-R022), 실패하거나 시간 초과한 hook 실행은 본문 없는 기록으로 `spool/capture/`에 남겨 `status`와 `expire`가 보고한다. memory나 Task 증거가 아니다. |
 | `session_analysis.py` | 세션 수집 기록을 Asia/Seoul 날짜별로 결정론적으로 집계해 개선 후보를 만드는 예약 분석. lease·재시도·취소·따라잡기를 갖추며, 후보는 검토 뒤에만 memory 후보나 Task 참조가 된다. `status`는 이 clone timer의 마지막·다음 실행과 결과를 systemd에서 직접 읽고, 예약 실행과 수동 실행을 나누며, 검토 대기 후보와 대기 중 승격 수를 보여 준다. 읽지 못하면 성공이 아니라 미관측으로 표시한다. |
 | `test_cluster.py` | 선택한 GitOps 앱 closure를 이 workspace 소유의 일회성 k3d 시험 클러스터에 올리고, 소유가 입증된 자원만 지우는 CLI 진입점. 전체·와일드카드·root 선택과, 운영자 승인을 `--authority`로 이름 붙이지 않은 `up`은 거부한다. `up`은 생성 전에 공용 자원을 예약하며, host 경로로 격리된 소유 네트워크에서 실행하며 디스크 사용량은 감시자가 제한한다. |
 | `environment_admission.py` | 클러스터와 병렬 작업자가 함께 쓰는 계정 범위 CPU·메모리·디스크 예약 및 소유 확인 후 해제 저장소. 예약은 실제 프로세스나 컨테이너의 물리적 자원 격리를 입증하지 않는다. |
