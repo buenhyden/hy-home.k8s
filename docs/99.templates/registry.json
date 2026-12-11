@@ -9896,13 +9896,13 @@
   },
   "common_document_contract": {
     "contract_id": "WORKSPACE-DOCUMENT-CORE",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "stage": "adopted",
     "approved_by": "buenhyden",
-    "approved_at": "2026-11-24",
-    "effective_from": "2026-11-24",
+    "approved_at": "2026-12-11",
+    "effective_from": "2026-12-11",
     "source": "docs/99.templates/01.contracts/common-document-contract.json",
-    "content_digest": "sha256:08972ca95b88ce58f36ec082a5bc410aa356dfe0ce369ca499a3f009a4529050",
+    "content_digest": "sha256:f5b94c76ebb6351ac4bcebefb02d82795393e14440f94a6d9657a8440abee3ac",
     "workspace_subject": "hy-home.k8s",
     "workspace_scope_artifact_ids": [
       "REQ-0003",

@@ -52,15 +52,15 @@ Canonical sources are the documents linked or named in the opening paragraph and
    `Archived Lineage` summary is optional history until the final cutover), as the
    [document lifecycle policy](../00.workspace/03.process/document-lifecycle.md)
    requires; otherwise defer.
-3. Never edit an accepted decision in place; an accepted ADR that carries
-   `retained_form` keeps the form it was accepted in until a successor
-   replaces it, and its number does not decide that. A heading or
-   table move that keeps every sentence and fact of an accepted ADR without
-   the marker is not an in-place edit of the decision. Folding the
-   still-valid clauses of a current-state amendment into the ADRs it amends,
-   so each reads alone without changing its decision, is not one either; the
-   emptied amendment leaves at the final cutover.
-   Write a successor ADR whose
+3. An accepted ADR that carries `retained_form` keeps the form it was accepted
+   in. A conflicting clause is revised in place, or replaced by a successor,
+   only as AUTHOR-R013 in
+   [document authoring](../00.workspace/03.process/document-authoring.md)
+   states. A heading or table move that keeps every sentence and fact is not
+   a revision, and folding the still-valid clauses of a current-state
+   amendment into the ADRs it amends is not one either; the emptied amendment
+   leaves at the final cutover.
+   When a successor is used, write an ADR whose
    `supersedes` and Traceability keep the predecessor ID, and delete the
    predecessor in the same change; an `Archived Lineage` summary is optional
    history until the final cutover. There is no `superseded` state in this stage.

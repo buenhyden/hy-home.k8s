@@ -1,0 +1,176 @@
+{
+  "contract_id": "WORKSPACE-GOVERNANCE-OWNERSHIP",
+  "version": "1.0.0",
+  "entries": [
+    {
+      "rule_id": "DOC-CORE",
+      "owner_role": "platform",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/document-authoring.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/common_document_contract.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/document_contracts.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/validate-document-contract-registry.py",
+          "format": "native"
+        }
+      ],
+      "projections": [],
+      "value_owner": {
+        "path": "docs/99.templates/01.contracts/common-document-contract.json",
+        "format": "json",
+        "pointer": ""
+      }
+    },
+    {
+      "rule_id": "DOC-REFERENCE",
+      "owner_role": "platform",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/document-authoring.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/validate-links-and-owners.py",
+          "format": "native"
+        }
+      ],
+      "projections": [],
+      "value_owner": {
+        "path": "docs/99.templates/01.contracts/reference-contract.json",
+        "format": "json",
+        "pointer": ""
+      }
+    },
+    {
+      "rule_id": "DOC-LIFECYCLE",
+      "owner_role": "platform",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/document-lifecycle.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/validate-document-lifecycle.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/validate-links-and-owners.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "GIT-FLOW",
+      "owner_role": "platform",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/git.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/validate-ci-python-contract.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/validation/document_content.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "QUALITY-SCOPE",
+      "owner_role": "platform",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/04.quality/quality.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/validation/document_content.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/validate-agent-governance.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "AGENT-ENTRY",
+      "owner_role": "platform",
+      "scope": "agent",
+      "status": "active",
+      "normative_owner": {
+        "path": ".agents/governance/agent-execution.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/validate-agent-governance.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/request_brief.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "GOV-VOCABULARY",
+      "owner_role": "platform",
+      "scope": "agent",
+      "status": "active",
+      "normative_owner": {
+        "path": ".agents/knowledge/glossary.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/validate-knowledge-surface.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "WORKSPACE-VOCABULARY",
+      "owner_role": "platform",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/01.project/glossary.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/validate-knowledge-surface.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    }
+  ]
+}
