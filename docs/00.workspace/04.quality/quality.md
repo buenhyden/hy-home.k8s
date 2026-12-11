@@ -1,6 +1,6 @@
 ---
 title: "Quality and Evidence Policy"
-version: "4.3.0"
+version: "4.4.0"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -239,17 +239,23 @@ test is not a permanent gate after its outcome is retained.
 
 At the end of a task, sort what it made by its real consumers. A probe, dump,
 trace, experiment output, copied fixture, one-off script or test, and a
-finished item under `_workspace/` is temporary: carry its needed conclusion
+finished item under `.workspace/` is temporary: carry its needed conclusion
 into the current owner, then delete it. An operating command, a current
 regression, the shared workspace stores, a scheduler unit, a run report and
 another active task's material are persistent, even when untracked. Delete
 only what the task made, inside the checkout or its own scratch area, never
 through a symbolic link or mount and never with a host-wide prune. Material
 kept to recover a failure stays access-limited, and the Task names its owner,
-resume point and the condition for deleting it. A user's input package under
-`_workspace/` stays until the last prompt that reads it is finished and its
-deletion is approved; durable conclusions it carried live in their current
-owners first.
+resume point and the condition for deleting it. Temporary work lives under
+`.workspace/<request-id>/` (its `dependencies/`, `reports/`, `tools/` and
+`scratch/`), which Git ignores whole: nothing there is tracked or
+force-added, a README included, and it holds no credential, token,
+kubeconfig, certificate or private key. A task deletes only its own request
+folder and keeps another request's; `.workspace-memory/` and `.worktrees/`
+are separate exact paths and never part of that cleanup. A user's input
+package under `.workspace/` stays until the last prompt that reads it is
+finished and its deletion is approved; durable conclusions it carried live
+in their current owners first.
 
 Optimize in this order: remove duplicate leaves, separate content validation
 from implementation regression, share parsing and Git reads inside one run,

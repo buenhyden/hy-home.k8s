@@ -1,10 +1,10 @@
 ---
 title: "Project Map"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/knowledge"
 status: "draft"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-11"
 ---
 
 # Project Map
@@ -54,7 +54,6 @@ them. A disagreement between a row and its owner is resolved by the owner.
 | Repository tooling | `scripts/` | `scripts/README.md` | Validation routing stays registry-owned |
 | Tooling tests | `tests/` | `tests/README.md` | Each validator keeps an independent top-level test |
 | Agent evaluation evidence | `.agents/evaluations/` | `.agents/evaluations/README.md` | Actual paired evaluation evidence stays here; the registered evaluator role owns the assessment |
-| Local workspace notes | `_workspace/` | `_workspace/README.md` | Only the README files are tracked; working content stays outside shared policy |
 | Local sensitive files | `secrets/` | `secrets/README.md` | No secret value is tracked in this repository |
 | Hosted surface | `.github/` | `.github/repository-surface.md` | Hosted execution stays separate from repository-static evidence |
 

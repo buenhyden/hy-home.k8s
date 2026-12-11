@@ -137,7 +137,6 @@ SAMPLES: dict[str, tuple[str, str | None, str | None]] = {
     "common/readme-stage-index": ("docs/01.requirements/README.md", None, None),
     "common/readme-collection-index": (".agents/knowledge/README.md", None, None),
     "common/readme-implementation": (".agents/README.md", None, None),
-    "common/readme-workspace-staging": ("_workspace/README.md", None, None),
     "common/readme-runtime-governance": (".github/repository-surface.md", None, None),
     "evaluation/task": (".agents/evaluations/harnesses/sample/task.md", None, None),
     "evaluation/score": (".agents/evaluations/harnesses/sample/score.md", None, None),

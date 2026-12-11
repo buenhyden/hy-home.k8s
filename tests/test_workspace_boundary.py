@@ -17,25 +17,15 @@ VALIDATOR_PATH = REPOSITORY_ROOT / "scripts" / "validate-workspace-boundary.py"
 AGGREGATE_PATH = REPOSITORY_ROOT / "scripts" / "qa.py"
 REGISTRY_PATH = REPOSITORY_ROOT / "scripts" / "validation" / "registry.json"
 OBJECT_ID = b"a" * 40
-WORKSPACE_DIRECTORIES = (
-    "_workspace",
-    "_workspace/diagnostics",
-    "_workspace/diagnostics/ci",
-    "_workspace/diagnostics/validation",
-    "_workspace/repo-support",
-    "_workspace/repo-support/analysis",
-    "_workspace/repo-support/previews",
+WORKSPACE_PROBES = (
+    ".workspace/probe.log",
+    ".workspace/README.md",
+    ".workspace/request-1/scratch/probe.log",
+    ".workspace/request-2/README.md",
 )
-WORKSPACE_READMES = tuple(f"{path}/README.md" for path in WORKSPACE_DIRECTORIES)
-WORKSPACE_PROBES = tuple(f"{path}/probe.log" for path in WORKSPACE_DIRECTORIES)
-README_RECORD = b"100644 " + OBJECT_ID + b" 0\t_workspace/README.md\0"
-INDEX_RECORDS = b"".join(
-    b"100644 " + OBJECT_ID + b" 0\t" + path.encode("ascii") + b"\0"
-    for path in WORKSPACE_READMES
-)
-ROOT_POLICY_TEXT = "/_workspace/*\n!/_workspace/README.md\n" + "".join(
-    f"!/{path}/\n/{path}/*\n!/{path}/README.md\n" for path in WORKSPACE_DIRECTORIES[1:]
-)
+EXTRA_RECORD = b"100644 " + OBJECT_ID + b" 0\t.workspace/README.md\0"
+LEGACY_RECORD = b"100644 " + OBJECT_ID + b" 0\t_workspace/README.md\0"
+ROOT_POLICY_TEXT = "/.workspace/\n"
 ROOT_POLICY = ROOT_POLICY_TEXT.encode("ascii")
 ROOT_IGNORE_RECORD = b"100644 " + OBJECT_ID + b" 0\t.gitignore\0"
 
@@ -60,16 +50,17 @@ class InjectedGit:
     def __init__(
         self,
         *,
-        index: bytes = INDEX_RECORDS,
+        index: bytes = b"",
+        legacy_index: bytes = b"",
         root_ignore_index: bytes | None = None,
         root_ignore_object_id: bytes = OBJECT_ID,
         root_policy: bytes = ROOT_POLICY,
         root_policy_size: bytes | None = None,
         probe_status: int = 0,
-        readme_status: int = 1,
         status_path: str | None = None,
     ) -> None:
         self.index = index
+        self.legacy_index = legacy_index
         self.root_ignore_object_id = root_ignore_object_id
         self.root_ignore_index = (
             b"100644 " + root_ignore_object_id + b" 0\t.gitignore\0"
@@ -83,14 +74,15 @@ class InjectedGit:
             else root_policy_size
         )
         self.probe_status = probe_status
-        self.readme_status = readme_status
         self.status_path = status_path
         self.calls: list[tuple[str, tuple[str, ...]]] = []
 
     def __call__(self, root: str, arguments: tuple[str, ...]):
         self.calls.append((root, arguments))
-        if arguments == ("ls-files", "--stage", "-z", "--", "_workspace"):
+        if arguments == ("ls-files", "--stage", "-z", "--", ".workspace"):
             return completed(arguments, 0, self.index)
+        if arguments == ("ls-files", "--stage", "-z", "--", "_workspace"):
+            return completed(arguments, 0, self.legacy_index)
         if arguments == ("ls-files", "--stage", "-z", "--", ".gitignore"):
             return completed(arguments, 0, self.root_ignore_index)
         object_id = self.root_ignore_object_id.decode("ascii")
@@ -105,8 +97,6 @@ class InjectedGit:
             selected = self.status_path in (None, path)
             if path in WORKSPACE_PROBES:
                 return completed(arguments, self.probe_status if selected else 0)
-            if path in WORKSPACE_READMES:
-                return completed(arguments, self.readme_status if selected else 1)
         raise AssertionError(f"unexpected Git arguments: {arguments!r}")
 
 
@@ -143,12 +133,10 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
         )
         self.assertEqual(initialized.returncode, 0, initialized.stderr)
         (root / ".gitignore").write_text(root_policy, encoding="utf-8")
-        workspace = root / "_workspace"
-        for readme in WORKSPACE_READMES:
-            (root / readme).parent.mkdir(parents=True, exist_ok=True)
-            (root / readme).write_text("fixture\n", encoding="utf-8")
+        workspace = root / ".workspace"
+        workspace.mkdir()
         added = subprocess.run(
-            ["/usr/bin/git", "add", "-f", "--", ".gitignore", *WORKSPACE_READMES],
+            ["/usr/bin/git", "add", "-f", "--", ".gitignore"],
             cwd=root,
             env=self.validator.CLOSED_GIT_ENVIRONMENT,
             stdout=subprocess.PIPE,
@@ -161,9 +149,7 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
 
     def test_ignored_child_policy_cannot_hide_wrong_root_policy(self) -> None:
         temporary, root = self.isolated_repository_with_child_ignore(
-            root_policy=(
-                "_workspace/.gitignore\n!_workspace/probe.log\n!_workspace/README.md\n"
-            ),
+            root_policy=".workspace/.gitignore\n!.workspace/probe.log\n",
             child_policy="probe.log\n",
         )
         try:
@@ -171,7 +157,7 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
                 self.validator.validate_workspace_boundary(root)
             self.assertEqual(
                 (raised.exception.code, raised.exception.path),
-                ("WORKSPACE-SCRATCH-NOT-IGNORED", "_workspace/probe.log"),
+                ("WORKSPACE-SCRATCH-NOT-IGNORED", ".workspace/probe.log"),
             )
         finally:
             temporary.cleanup()
@@ -179,12 +165,41 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
     def test_ignored_child_policy_cannot_override_correct_root_policy(self) -> None:
         temporary, root = self.isolated_repository_with_child_ignore(
             root_policy=ROOT_POLICY_TEXT,
-            child_policy="!probe.log\nREADME.md\n",
+            child_policy="!probe.log\n!README.md\n",
         )
         try:
             self.validator.validate_workspace_boundary(root)
         finally:
             temporary.cleanup()
+
+    def test_a_negated_or_partial_root_policy_fails_with_real_git(self) -> None:
+        for policy, probe in (
+            ("/.workspace/*\n!/.workspace/README.md\n", ".workspace/README.md"),
+            (".workspace/*/\n", ".workspace/probe.log"),
+            (
+                "/.workspace/*\n!/.workspace/request-1/\n",
+                ".workspace/request-1/scratch/probe.log",
+            ),
+            (
+                "/.workspace/*\n!/.workspace/request-2/\n",
+                ".workspace/request-2/README.md",
+            ),
+        ):
+            temporary, root = self.isolated_repository_with_child_ignore(
+                root_policy=policy, child_policy=""
+            )
+            try:
+                with self.subTest(policy=policy):
+                    with self.assertRaises(
+                        self.validator.WorkspaceBoundaryError
+                    ) as raised:
+                        self.validator.validate_workspace_boundary(root)
+                    self.assertEqual(
+                        (raised.exception.code, raised.exception.path),
+                        ("WORKSPACE-SCRATCH-NOT-IGNORED", probe),
+                    )
+            finally:
+                temporary.cleanup()
 
     def test_worktree_root_policy_cannot_override_staged_blob(self) -> None:
         temporary, root = self.isolated_repository_with_child_ignore(
@@ -193,7 +208,7 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
         )
         try:
             (root / ".gitignore").write_text(
-                "!_workspace/probe.log\n_workspace/README.md\n",
+                "!.workspace/probe.log\n",
                 encoding="utf-8",
             )
             self.validator.validate_workspace_boundary(root)
@@ -207,28 +222,28 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
 
         actual_root = "/fixture/repository"
         self.assertEqual(
-            runner.calls[:4],
+            runner.calls[:5],
             [
+                (actual_root, ("ls-files", "--stage", "-z", "--", ".workspace")),
                 (actual_root, ("ls-files", "--stage", "-z", "--", "_workspace")),
                 (actual_root, ("ls-files", "--stage", "-z", "--", ".gitignore")),
                 (actual_root, ("cat-file", "-s", OBJECT_ID.decode("ascii"))),
                 (actual_root, ("cat-file", "blob", OBJECT_ID.decode("ascii"))),
             ],
         )
-        isolated_roots = {root for root, _ in runner.calls[4:]}
+        isolated_roots = {root for root, _ in runner.calls[5:]}
         self.assertEqual(len(isolated_roots), 1)
         isolated_root = isolated_roots.pop()
         self.assertNotEqual(isolated_root, actual_root)
         query = ("check-ignore", "--no-index", "--quiet", "--")
         expected = [(isolated_root, ("init", "--quiet"))]
-        for probe, readme in zip(WORKSPACE_PROBES, WORKSPACE_READMES):
+        for probe in WORKSPACE_PROBES:
             expected.append((isolated_root, (*query, probe)))
-            expected.append((isolated_root, (*query, readme)))
-        self.assertEqual(runner.calls[4:], expected)
+        self.assertEqual(runner.calls[5:], expected)
 
     def test_never_traverses_stats_or_opens_workspace_children(self) -> None:
         runner = InjectedGit()
-        actual_workspace = os.path.abspath("/fixture/repository/_workspace")
+        actual_workspace = os.path.abspath("/fixture/repository/.workspace")
         actual_root_ignore = os.path.abspath("/fixture/repository/.gitignore")
 
         def is_actual_workspace(value) -> bool:
@@ -329,103 +344,58 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assert_boundary_error(runner, expected)
 
-    def test_rejects_missing_extra_force_added_and_duplicate_children(self) -> None:
-        cases = (
-            (b"", ("WORKSPACE-README-MISSING", "_workspace/README.md")),
-            (
-                README_RECORD,
-                ("WORKSPACE-README-MISSING", "_workspace/diagnostics/README.md"),
-            ),
-            (
-                INDEX_RECORDS + b"100644 " + OBJECT_ID + b" 0\t_workspace/extra.log\0",
-                ("WORKSPACE-TRACKED-EXTRA", "_workspace/extra.log"),
-            ),
-            (
-                INDEX_RECORDS
-                + b"100644 "
-                + OBJECT_ID
-                + b" 0\t_workspace/diagnostics/ci/run.log\0",
-                ("WORKSPACE-TRACKED-EXTRA", "_workspace/diagnostics/ci/run.log"),
-            ),
-            (
-                INDEX_RECORDS + README_RECORD,
-                ("WORKSPACE-README-CARDINALITY", "_workspace/README.md"),
-            ),
-        )
-        for index, expected in cases:
-            with self.subTest(expected=expected):
-                self.assert_boundary_error(InjectedGit(index=index), expected)
+    def test_rejects_any_tracked_entry_under_either_root(self) -> None:
+        def record(mode: bytes, stage: bytes, path: bytes) -> bytes:
+            return mode + b" " + OBJECT_ID + b" " + stage + b"\t" + path + b"\0"
 
-    def test_rejects_conflict_symlink_gitlink_and_noncanonical_mode(self) -> None:
-        cases = (
-            (
-                b"100644 " + OBJECT_ID + b" 2\t_workspace/README.md\0",
-                ("WORKSPACE-INDEX-CONFLICT", "_workspace/README.md"),
-            ),
-            (
-                b"120000 " + OBJECT_ID + b" 0\t_workspace/README.md\0",
-                ("WORKSPACE-TRACKED-NONREGULAR", "_workspace/README.md"),
-            ),
-            (
-                b"160000 " + OBJECT_ID + b" 0\t_workspace/README.md\0",
-                ("WORKSPACE-TRACKED-NONREGULAR", "_workspace/README.md"),
-            ),
-            (
-                b"100755 " + OBJECT_ID + b" 0\t_workspace/README.md\0",
-                ("WORKSPACE-README-MODE", "_workspace/README.md"),
-            ),
-        )
-        for index, expected in cases:
-            with self.subTest(expected=expected):
-                self.assert_boundary_error(InjectedGit(index=index), expected)
+        for field, root in (("index", ".workspace"), ("legacy_index", "_workspace")):
+            for mode, stage, name in (
+                (b"100644", b"0", b"README.md"),
+                (b"100644", b"0", b"request-1/scratch/run.log"),
+                (b"120000", b"0", b"link"),
+                (b"160000", b"0", b"module"),
+                (b"100644", b"2", b"README.md"),
+            ):
+                path = f"{root}/{name.decode()}"
+                index = record(mode, stage, path.encode())
+                with self.subTest(root=root, mode=mode, path=path):
+                    self.assert_boundary_error(
+                        InjectedGit(**{field: index}),
+                        ("WORKSPACE-TRACKED-EXTRA", path),
+                    )
 
     def test_rejects_malformed_nul_index_records_without_leaking_values(self) -> None:
         malformed_records = (
-            README_RECORD.rstrip(b"\0"),
-            b"100644 " + OBJECT_ID + b" 0 _workspace/README.md\0",
-            b"100644 " + b"z" * 40 + b" 0\t_workspace/README.md\0",
-            b"100644 " + b"0" * 40 + b" 0\t_workspace/README.md\0",
-            b"100644 " + OBJECT_ID + b" 4\t_workspace/README.md\0",
-            b"100644 " + OBJECT_ID + b" 0\t_workspace/README.md\0\0",
-            b"100644 " + OBJECT_ID + b" 0\t_workspace/\xff\0",
-            b"100644 " + OBJECT_ID + b" 0\t_workspace/bad\nname\0",
+            EXTRA_RECORD.rstrip(b"\0"),
+            b"100644 " + OBJECT_ID + b" 0 .workspace/README.md\0",
+            b"100644 " + b"z" * 40 + b" 0\t.workspace/README.md\0",
+            b"100644 " + b"0" * 40 + b" 0\t.workspace/README.md\0",
+            b"100644 " + OBJECT_ID + b" 4\t.workspace/README.md\0",
+            b"100644 " + OBJECT_ID + b" 0\t.workspace/README.md\0\0",
+            b"100644 " + OBJECT_ID + b" 0\t.workspace/\xff\0",
+            b"100644 " + OBJECT_ID + b" 0\t.workspace/bad\nname\0",
         )
         for index in malformed_records:
             with self.subTest(index=index[-24:]):
                 self.assert_boundary_error(
                     InjectedGit(index=index),
-                    ("WORKSPACE-INDEX-MALFORMED", "_workspace"),
+                    ("WORKSPACE-INDEX-MALFORMED", ".workspace"),
                 )
-
-    def test_requires_scratch_ignored_and_readme_unignored(self) -> None:
         self.assert_boundary_error(
-            InjectedGit(probe_status=1),
-            ("WORKSPACE-SCRATCH-NOT-IGNORED", "_workspace/probe.log"),
-        )
-        self.assert_boundary_error(
-            InjectedGit(readme_status=0),
-            ("WORKSPACE-README-IGNORED", "_workspace/README.md"),
-        )
-        self.assert_boundary_error(
-            InjectedGit(probe_status=128),
-            ("WORKSPACE-GIT-FAILED", "_workspace/probe.log"),
-        )
-        self.assert_boundary_error(
-            InjectedGit(readme_status=128),
-            ("WORKSPACE-GIT-FAILED", "_workspace/README.md"),
+            InjectedGit(legacy_index=LEGACY_RECORD.rstrip(b"\0")),
+            ("WORKSPACE-INDEX-MALFORMED", "_workspace"),
         )
 
-    def test_requires_every_nested_scratch_ignored_and_readme_unignored(self) -> None:
-        for probe, readme in zip(WORKSPACE_PROBES[1:], WORKSPACE_READMES[1:]):
+    def test_requires_every_probe_ignored_without_exception(self) -> None:
+        for probe in WORKSPACE_PROBES:
             with self.subTest(path=probe):
                 self.assert_boundary_error(
                     InjectedGit(probe_status=1, status_path=probe),
                     ("WORKSPACE-SCRATCH-NOT-IGNORED", probe),
                 )
-            with self.subTest(path=readme):
                 self.assert_boundary_error(
-                    InjectedGit(readme_status=0, status_path=readme),
-                    ("WORKSPACE-README-IGNORED", readme),
+                    InjectedGit(probe_status=128, status_path=probe),
+                    ("WORKSPACE-GIT-FAILED", probe),
                 )
 
     def test_tracked_root_policy_satisfies_the_boundary(self) -> None:
@@ -446,7 +416,7 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
         ) as run:
             self.validator._run_git(
                 "/fixture/repository",
-                ("ls-files", "--stage", "-z", "--", "_workspace"),
+                ("ls-files", "--stage", "-z", "--", ".workspace"),
             )
 
         kwargs = run.call_args.kwargs
@@ -458,7 +428,7 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
                 "--stage",
                 "-z",
                 "--",
-                "_workspace",
+                ".workspace",
             ],
         )
         self.assertEqual(kwargs["cwd"], "/fixture/repository")
@@ -474,6 +444,16 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
         self.assertEqual(environment["GIT_LITERAL_PATHSPECS"], "1")
         self.assertNotIn("PYTHONPATH", environment)
         self.assertNotIn("BASH_ENV", environment)
+        with mock.patch.object(
+            self.validator.subprocess, "run", return_value=completed(("git",), 0)
+        ) as legacy:
+            self.validator._run_git(
+                "/fixture/repository",
+                ("ls-files", "--stage", "-z", "--", "_workspace"),
+            )
+        self.assertEqual(
+            legacy.call_args.kwargs["env"], self.validator.LITERAL_INDEX_GIT_ENVIRONMENT
+        )
 
     def test_git_startup_and_timeout_errors_are_stable(self) -> None:
         with mock.patch.object(
@@ -484,9 +464,9 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
             with self.assertRaises(self.validator.WorkspaceBoundaryError) as raised:
                 self.validator._run_git(
                     "/fixture/repository",
-                    ("ls-files", "--stage", "-z", "--", "_workspace"),
+                    ("ls-files", "--stage", "-z", "--", ".workspace"),
                 )
-        self.assertEqual(str(raised.exception), "WORKSPACE-GIT-STARTUP _workspace")
+        self.assertEqual(str(raised.exception), "WORKSPACE-GIT-STARTUP .workspace")
 
         with mock.patch.object(
             self.validator.subprocess,
@@ -503,12 +483,12 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
                         "--no-index",
                         "--quiet",
                         "--",
-                        "_workspace/probe.log",
+                        ".workspace/probe.log",
                     ),
                 )
         self.assertEqual(
             str(raised.exception),
-            "WORKSPACE-GIT-TIMEOUT _workspace/probe.log",
+            "WORKSPACE-GIT-TIMEOUT .workspace/probe.log",
         )
 
 

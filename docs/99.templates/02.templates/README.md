@@ -75,7 +75,7 @@ profile별 경로·상태·역할별 payload는 [registry](../registry.json)와
 | [90.references/](./90.references/) | audit·data·research 의 pack form과 reference form |
 | [91.agent-governance/](./91.agent-governance/) | knowledge, prompt, role, skill |
 | [92.runtime/](./92.runtime/) | provider, claude-agent (Markdown), claude-command (Markdown), codex-agent (TOML) |
-| [93.common/](./93.common/) | rule (W·A 정책 공통), repository, stage-index, collection-index, implementation, workspace-staging, runtime-governance entrypoint README form |
+| [93.common/](./93.common/) | rule (W·A 정책 공통), repository, stage-index, collection-index, implementation, runtime-governance entrypoint README form |
 | [94.evaluations/](./94.evaluations/) | evaluation-task.template.md, evaluation-score.template.md, evaluation-results.template.md |
 
 ##### Owners

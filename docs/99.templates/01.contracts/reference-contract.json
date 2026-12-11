@@ -1,6 +1,6 @@
 {
   "contract_id": "WORKSPACE-REFERENCE-POLICY",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authority": "2026-12-01 사용자 요청과 D06 설계",
   "durable_sources": [
     "docs/00.workspace/**",
@@ -35,7 +35,7 @@
       "id": "REF-003",
       "effect": "deny",
       "source": "durable",
-      "target": "_workspace/**"
+      "target": ".workspace/**"
     },
     {
       "id": "REF-004",

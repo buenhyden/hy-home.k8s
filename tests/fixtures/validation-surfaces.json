@@ -2,16 +2,6 @@
   "schemaVersion": 4,
   "surfaceCases": [
     {
-      "name": "workspace-readme",
-      "path": "_workspace/README.md",
-      "expectedSurface": "workspace-boundary"
-    },
-    {
-      "name": "workspace-nested-readme",
-      "path": "_workspace/diagnostics/ci/README.md",
-      "expectedSurface": "workspace-boundary"
-    },
-    {
       "name": "gitignore",
       "path": ".gitignore",
       "expectedSurface": "root-config"
@@ -253,17 +243,12 @@
       "lane": "affected",
       "paths": [
         ".env.example",
-        ".gitignore",
-        "_workspace/README.md"
+        ".gitignore"
       ],
       "expected": {
         "validators": [
           "agent-governance",
           "ci-python-contract",
-          "document-contract-registry",
-          "document-lifecycle",
-          "links-and-owners",
-          "markdown-profiles",
           "repository-quality",
           "tooling-ownership-tests",
           "workspace-boundary"
@@ -368,24 +353,6 @@
       }
     },
     {
-      "name": "hook-workspace-boundary",
-      "lane": "affected",
-      "paths": [
-        "_workspace/README.md"
-      ],
-      "expected": {
-        "validators": [
-          "document-contract-registry",
-          "document-lifecycle",
-          "links-and-owners",
-          "markdown-profiles",
-          "workspace-boundary"
-        ],
-        "protectedLevel": "review",
-        "unmatchedPaths": []
-      }
-    },
-    {
       "name": "hook-root-config",
       "lane": "affected",
       "paths": [
@@ -396,7 +363,8 @@
           "agent-governance",
           "ci-python-contract",
           "repository-quality",
-          "tooling-ownership-tests"
+          "tooling-ownership-tests",
+          "workspace-boundary"
         ],
         "protectedLevel": "review",
         "unmatchedPaths": []
@@ -592,14 +560,14 @@
     {
       "name": "workspace-scratch-child",
       "paths": [
-        "_workspace/diagnostics/ci/run.log"
+        ".workspace/request-1/scratch/run.log"
       ],
       "expectedError": "SURFACE-PATH-UNMATCHED"
     },
     {
-      "name": "workspace-undeclared-readme",
+      "name": "workspace-readme",
       "paths": [
-        "_workspace/other/README.md"
+        ".workspace/README.md"
       ],
       "expectedError": "SURFACE-PATH-UNMATCHED"
     },

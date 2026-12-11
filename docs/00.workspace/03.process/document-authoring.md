@@ -1,6 +1,6 @@
 ---
 title: "Document Authoring Policy"
-version: "5.1.0"
+version: "5.1.1"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -119,7 +119,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
      `gitops/platform/`, `examples/aws/`, the `examples/azure/` subfolders), when it is a governance or provider
      surface whose gateway and provider notes are the agent instructions
      (`.agents/`, `.claude/`, `.codex/`), when its tracked files are fixed by
-     a validator (`_workspace/`, `secrets/`), or when its agent rules would
+     a validator (`secrets/`), or when its agent rules would
      only repeat common policy.
    - An `AGENTS.md` always sits beside its folder's human router: `README.md`,
      or `repository-surface.md` in `.github/`, where GitHub renders
