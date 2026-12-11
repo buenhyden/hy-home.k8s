@@ -67,7 +67,7 @@ formal approval or criterion acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | completed | none |
-| WORK-002 | WORK-002 | platform | ready | Waits for the merge; next owner platform |
+| WORK-002 | WORK-002 | platform | in-progress | Awaits the operator's decision on AC-0003; next owner user |
 
 - `scripts/workspace_memory.py` adds `identity.json` (`load_identity`,
   `write_identity`, `require_write`, `move_state`) and a `generation` key in
@@ -129,7 +129,7 @@ No blocker is open. WORK-002 waits for the merge.
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
 | WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | PASS | EVD-002, EVD-003, EVD-004 |
-| WORK-002 | [AC-0003](../spec.md#criteria) | NOT_RUN | EVD-005 |
+| WORK-002 | [AC-0003](../spec.md#criteria) | PASS | EVD-007 |
 
 #### Verification Evidence
 
@@ -143,6 +143,7 @@ No blocker is open. WORK-002 waits for the merge.
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | review | Staged diff of this change and the untracked migration script | separate read-only code-reviewer agent | one review round, the fixes, then five more rehearsals on fresh consistent copies | 0 | PASS | Three blocking migration defects fixed and rehearsed: with a writer retrying every 0.5 s, 16 straight attempts were refused while the locks were held, the backup equalled the before snapshot with integrity `ok`, and every non-meta table was unchanged; a store changed after its backup and an unusable backup stop `--resume`, and a stop after the first store resumes to generation 1 on all three. The reviewer could not verify a source-write denial for itself, so this is an ordinary review, not a verified read-only boundary | true | none |
 | EVD-005 | [AC-0003](../spec.md#criteria) | WORK-002 | observation | The main checkout's `.workspace-memory/` after the merge | the untracked migration script and the merged code | `migrate_layout.py --apply` | none | NOT_RUN | Runs once right after the merge, with no writer running | true | none |
 | EVD-006 | [AC-0001](../spec.md#criteria) | WORK-001 | review | Pushed commit `e15cab60` of PR #504 | automated security review, then the pinned `hyhome-validation` venv | the two fixes, the EVD-002 command and `run-contract-tests.py --suite agent-governance` | 0 | PASS | A zero-length store file was initialized without admission and a linked `spool/` parent was followed by the drain; both are fixed with regressions (207 tests). Hosted `style-pr` found the governance test fixture missing the two new config files; the fixture now carries them | true | none |
+| EVD-007 | [AC-0003](../spec.md#criteria) | WORK-002 | observation | The main checkout's `.workspace-memory/` after the merge | the untracked migration script and the merged code | `migrate_layout.py --apply` | 0 | PASS | Live run at `main@f737c07e`, 2026-12-11 09:37:04 to 09:37:21 UTC, after a dry run. States 0 maintenance, 0 fenced, 1 fenced, 1 verify_only, 1 active; backups under `backups/generation-0/` equal to the locked before snapshot; memory 1 memory and 1 revision rows, sessions 306,639 records, 1,709 events, 495 sessions and 10,364 content rows, analysis 26 candidates and 37 runs, every non-meta table equal by count and digest, and only `meta` gained `generation` 1; verify_only and old-generation writes refused; the forecast store moved to `runtime/`. Afterwards `workspace_memory.py identity` and `usage`, `session_analysis.py status`, `work_forecast.py list` (21 records) and one capture hook worked, the hook recording one row | true | EVD-005 |
 
 ##### Resolution Links
 
@@ -156,14 +157,23 @@ No row resolves another.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-003 | Awaiting the operator's decision | none | platform | none |
 | [AC-0002](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator's decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-005 | Awaiting the live migration and the operator's decision | none | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | pending | EVD-007 | Awaiting the operator's decision | none | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- WORK-002, the live migration, after the merge.
 - A04A parts 2 and 3.
+- Kept recovery material: `.workspace-memory/backups/generation-0/` (the
+  three generation-0 stores). Owner platform; it is the rollback before
+  cleanup, and it is deleted once the operator accepts AC-0003 and no later
+  than P17.
+- Residue: one synthetic `Stop` row for session `migration-check` in the
+  live capture store, written by the post-migration hook check. Removing it
+  takes `forget` with the operator's approval; otherwise its metadata leaves
+  with the 90-day limit.
+- `.workspace-memory/forecast.sqlite3` moved; `forecast.prerelease.sqlite3`
+  has no consumer and stays for the operator to keep or delete.
 
 #### Handoff
 
@@ -173,7 +183,7 @@ PRM-001: CTX-R009 in the [Context and Memory Policy](../../../../.agents/governa
 
 ##### Next Owner
 
-After WORK-002 the next input is A04A part 2.
+The next input is A04A part 2 (`_workspace` to `.workspace`).
 
 ## 적용과 확인
 
