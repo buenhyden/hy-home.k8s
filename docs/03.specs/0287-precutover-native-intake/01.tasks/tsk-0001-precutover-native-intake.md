@@ -1,8 +1,8 @@
 ---
 title: "Precutover Native Intake Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-11"
 artifact_id: "SPEC-0287-TSK-0001"
@@ -142,9 +142,9 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-003 | Awaiting the operator | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-002, EVD-003 | Awaiting the operator | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-002 | Awaiting the operator | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User message of 2026-12-11 in this session accepting the SPEC-0287 criteria on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User message of 2026-12-11 in this session accepting the SPEC-0287 criteria on their recorded evidence | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-002 | User message of 2026-12-11 in this session accepting the SPEC-0287 criteria on their recorded evidence | user | platform | none |
 
 ##### Remaining Conditions
 
