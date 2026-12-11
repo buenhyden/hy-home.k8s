@@ -2,7 +2,7 @@
 title: "로컬 GitOps 플랫폼 구조 가이드"
 version: "1.0.0"
 type: "operation/guide"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-11"
 artifact_id: "GDE-0014"
