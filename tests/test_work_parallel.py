@@ -33,6 +33,7 @@ def _load(name: str, path: str):
 
 
 PARALLEL = _load("work_parallel", "scripts/work_parallel.py")
+WORKSPACE = importlib.import_module("workspace_memory")
 GIT_ENV = {
     "PATH": "/usr/bin:/bin",
     "GIT_CONFIG_NOSYSTEM": "1",
@@ -97,6 +98,31 @@ class Fixture(unittest.TestCase):
         (self.root / ".gitignore").write_text("*.out\n")
         self.git("add", "-A")
         self.git("commit", "--quiet", "-m", "fixture")
+        self.store = self.root / WORKSPACE.STORE_DIR
+        self.store.mkdir(mode=0o700)
+        self.write_identity()
+
+    def write_identity(self, **changes) -> dict:
+        identity = {
+            "workspace_id": "11111111-1111-4111-8111-111111111111",
+            "generation": 1,
+            "contract_version": WORKSPACE.CONTRACT_VERSION,
+            "state": "active",
+            "started_at": "2026-12-12T00:00:00+00:00",
+            **changes,
+        }
+        WORKSPACE.write_identity(self.store, identity)
+        return identity
+
+    def rotate(self, **changes) -> list[str]:
+        """A worker command that rewrites the identity while the unit runs."""
+        code = (
+            "import json,pathlib;"
+            f"p=pathlib.Path({str(self.store / 'identity.json')!r});"
+            f"d=json.loads(p.read_text());d.update({changes!r});"
+            "p.write_text(json.dumps(d))"
+        )
+        return [PY, "-c", code]
 
     def git(self, *args: str) -> str:
         return subprocess.run(
@@ -1202,6 +1228,177 @@ class GitTrustTest(Fixture):
         self.assertEqual(report["integration"]["state"], "REFUSED")
         self.assertIn("PARALLEL_OWNERSHIP", report["integration"]["reason"])
         self.assertIsNone(report["candidate"])
+        self.assertEqual(report["state"], "failed")
+
+
+class WorkspaceBindingTest(Fixture):
+    def test_success_records_the_workspace_identity(self):
+        report = self.run_plan(
+            self.plan(self.unit("a", write("docs/a.md", "A\n"), ["docs/a.md"]))
+        )
+        self.assertEqual(report["state"], "completed", report)
+        self.assertEqual(
+            report["workspace"],
+            {"workspace_id": "11111111-1111-4111-8111-111111111111", "generation": 1},
+        )
+
+    def test_no_identity_is_migration_required_and_runs_nothing(self):
+        (self.store / "identity.json").unlink()
+        self.assertRefused(
+            "MIGRATION_REQUIRED",
+            self.run_plan,
+            self.plan(self.unit("a", write("docs/a.md", "A\n"), ["docs/a.md"])),
+        )
+        self.assertFalse(self.runtime.exists())
+
+    def test_a_store_that_is_not_active_refuses_the_claim(self):
+        for state, code in (
+            ("fenced", "WRITE_FENCED"),
+            ("maintenance", "WRITE_FENCED"),
+            ("verify_only", "WRITE_FENCED"),
+        ):
+            with self.subTest(state):
+                self.write_identity(state=state)
+                self.assertRefused(
+                    code,
+                    self.run_plan,
+                    self.plan(self.unit("a", write("docs/a.md", "A\n"), ["docs/a.md"])),
+                )
+        self.assertFalse(self.runtime.exists())
+
+    def test_a_linked_worktree_resolves_the_canonical_identity(self):
+        linked = self.root.parent / "linked"
+        self.git("worktree", "add", "--quiet", "--detach", str(linked))
+        self.assertFalse((linked / WORKSPACE.STORE_DIR).exists())
+        store, claimed = PARALLEL.workspace_binding(linked)
+        self.assertEqual(store, self.store)
+        self.assertEqual(claimed["generation"], 1)
+        report = PARALLEL.run(
+            linked,
+            self.plan(self.unit("a", write("docs/a.md", "A\n"), ["docs/a.md"])),
+            runtime=self.runtime,
+            preflight=allow,
+            admission=importlib.import_module("environment_admission").Admission(
+                linked, state_dir=self.admission_state
+            ),
+        )
+        self.assertEqual(report["workspace"], claimed)
+        self.assertEqual(report["state"], "completed", report)
+
+    def test_a_generation_change_before_promotion_refuses_the_unit(self):
+        report = self.run_plan(
+            self.plan(
+                self.unit("a", self.rotate(generation=2), ["docs/a.md"]),
+                self.unit(
+                    "b", write("docs/b.md", "B\n"), ["docs/b.md"], depends_on=["a"]
+                ),
+            )
+        )
+        a = report["units"]["a"]
+        self.assertEqual(a["state"], "refused", a)
+        self.assertIn("STALE_GENERATION", a["reason"])
+        self.assertFalse((self.runtime / report["run"] / "a.patch").exists())
+        self.assertEqual(report["units"]["b"]["state"], "blocked")
+        self.assertNotEqual(report["state"], "completed")
+        self.assertEqual(report["integration"]["state"], "SKIPPED")
+
+    def test_a_fence_before_promotion_refuses_the_unit(self):
+        report = self.run_plan(
+            self.plan(self.unit("a", self.rotate(state="fenced"), ["docs/a.md"]))
+        )
+        a = report["units"]["a"]
+        self.assertEqual(a["state"], "refused", a)
+        self.assertIn("WRITE_FENCED", a["reason"])
+        self.assertFalse((self.runtime / report["run"] / "a.patch").exists())
+        self.assertNotIn("candidate", report["integration"])
+        self.assertIsNone(report["candidate"])
+
+    def test_a_unit_starts_only_while_the_store_is_active(self):
+        first = self.plan(
+            self.unit("a", self.rotate(state="fenced"), ["docs/a.md"]),
+            self.unit("b", write("docs/b.md", "B\n"), ["docs/b.md"]),
+            workers=1,
+        )
+        report = self.run_plan(first)
+        self.assertEqual(report["units"]["a"]["state"], "refused")
+        self.assertEqual(report["units"]["b"]["state"], "refused")
+        self.assertIn("WRITE_FENCED", report["units"]["b"]["reason"])
+        self.assertEqual(report["units"]["b"]["attempts"], 0)
+
+    def test_a_change_before_the_candidate_is_written_refuses_it(self):
+        admit, calls = PARALLEL._Run.admit, []
+
+        def rotating(run):  # start, launch, promote, then the candidate
+            calls.append(1)
+            if len(calls) == 4:
+                self.write_identity(generation=2)
+            admit(run)
+
+        with mock.patch.object(PARALLEL._Run, "admit", rotating):
+            report = self.run_plan(
+                self.plan(self.unit("a", write("docs/a.md", "A\n"), ["docs/a.md"]))
+            )
+        self.assertEqual(report["units"]["a"]["state"], "promoted")
+        self.assertEqual(report["integration"]["state"], "ERROR", report)
+        self.assertIn("STALE_GENERATION", report["integration"]["reason"])
+        self.assertIsNone(report["candidate"])
+        self.assertFalse((self.runtime / report["run"] / "candidate.patch").exists())
+        self.assertEqual(report["state"], "failed")
+
+    def test_a_fence_during_the_clone_launches_no_worker(self):
+        marker = self.root.parent / "launched"
+        command = [PY, "-c", f"open({str(marker)!r}, 'w').close()"]
+        clone = PARALLEL._Run.clone
+
+        def fencing(run, *args):
+            made = clone(run, *args)
+            self.write_identity(state="fenced")
+            return made
+
+        with mock.patch.object(PARALLEL._Run, "clone", fencing):
+            report = self.run_plan(self.plan(self.unit("a", command, ["docs/a.md"])))
+        a = report["units"]["a"]
+        self.assertEqual(a["state"], "refused", a)
+        self.assertIn("WRITE_FENCED", a["reason"])
+        self.assertFalse(marker.exists())
+        self.assertEqual(report["pids"], [])
+        self.assertNoResidue(report)
+        # The lease was released: another run can take the same path now.
+        self.write_identity()
+        again = self.run_plan(
+            self.plan(self.unit("a", write("docs/a.md", "A\n"), ["docs/a.md"]))
+        )
+        self.assertEqual(again["state"], "completed", again)
+
+    def test_a_fence_between_building_and_writing_the_patch_writes_none(self):
+        git = PARALLEL._git
+
+        def fencing(cwd, *args, **kwargs):
+            out = git(cwd, *args, **kwargs)
+            if "--full-index" in args:
+                self.write_identity(generation=2)
+            return out
+
+        with mock.patch.object(PARALLEL, "_git", fencing):
+            report = self.run_plan(
+                self.plan(self.unit("a", write("docs/a.md", "A\n"), ["docs/a.md"]))
+            )
+        a = report["units"]["a"]
+        self.assertEqual(a["state"], "refused", a)
+        self.assertIn("STALE_GENERATION", a["reason"])
+        self.assertFalse((self.runtime / report["run"] / "a.patch").exists())
+
+    def test_a_fence_during_the_integration_check_is_no_pass(self):
+        report = self.run_plan(
+            self.plan(
+                self.unit("a", write("docs/a.md", "A\n"), ["docs/a.md"]),
+                check=self.rotate(state="fenced"),
+            )
+        )
+        self.assertEqual(report["integration"]["state"], "ERROR", report)
+        self.assertIn("WRITE_FENCED", report["integration"]["reason"])
+        self.assertIsNone(report["candidate"])
+        self.assertFalse((self.runtime / report["run"] / "candidate.patch").exists())
         self.assertEqual(report["state"], "failed")
 
 

@@ -1,10 +1,10 @@
 ---
 title: "Common Agent Governance"
-version: "3.0.0"
+version: "3.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-12"
 ---
 
 # Common Agent Governance
@@ -40,6 +40,7 @@ platform은 .agents의 진입 경로를 유지한다. 이 경로의 파일과 �
 | [governance/](governance/) | 규범 lifecycle과 용어(sdlc.md), 실행·승인·안전·품질·Git·문서·서식과 lint·맥락·model 정책(전체 목록이 아님) |
 | [roles/](roles/) | 책임 선택과 공통 인계 계약. `roles/registry.json`이 역할 ID, 중립 권한, skill 참조, native binding 경로를 담는다 |
 | `skills/<id>/` | 호출 가능한 공통 절차 package. 구성은 registry가 정한다 |
+| `agents/<id>.md` | registry 역할마다 하나인 Antigravity native 역할 projection. 공통 역할을 읽게 하는 얇은 adapter이며 native 값은 `providers/antigravity/bindings.json`이 소유한다 |
 | [workflows/](workflows/) | 명시적으로 읽는 일반 lifecycle·위임 절차 |
 | [knowledge/](knowledge/) | 정규 소유자를 가리키는 수동 관리 포인터. 자체 정책은 없다 |
 | [prompts/](prompts/) | 반복 작성 요청의 입력·출력 계약 |

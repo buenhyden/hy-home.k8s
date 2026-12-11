@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "provider": "antigravity",
+  "agent_fields": {
+    "mainAgent": false,
+    "subagent": true
+  },
+  "permission_scopes": {
+    "read-only-evidence": {},
+    "read-only-research": {},
+    "scoped-authoring": {},
+    "orchestration": {}
+  }
+}

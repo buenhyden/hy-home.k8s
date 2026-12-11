@@ -101,6 +101,10 @@ REGISTRY_PROJECTION_SUFFIXES = {
     "claude": ".md",
     "codex": ".toml",
 }
+# Antigravity reads `.agents/agents/<name>.md`. Its binding sits beside its
+# provider note because the registry's provider set stays Claude and Codex.
+ANTIGRAVITY_PROJECTION_ROOT = ".agents/agents"
+ANTIGRAVITY_BINDINGS_PATH = ".agents/providers/antigravity/bindings.json"
 
 
 def role_projections(role_id: str) -> dict[str, str]:
@@ -1256,15 +1260,10 @@ def _validate_hook_handler(root: Path, provider: str, event: str, handler: Any) 
         _read_regular_file(root, script, code="AGENT-NATIVE-HOOK")
 
 
-def _scope_within_class(provider: str, scope: Any, permission: dict[str, Any]) -> bool:
-    """Check native capabilities against common meaning, not another copy."""
-    if provider == "codex":
-        return scope == "read-only" or (
-            scope == "workspace-write" and permission["allows_mutation"]
-        )
+NATIVE_TOOL_CAPABILITIES = {
     # Bash remains advisory for a read-only role; this class check does not
     # claim that exposing a shell prevents writes or network operations.
-    capabilities = {
+    "claude": {
         "Read": "read",
         "Grep": "read",
         "Glob": "read",
@@ -1275,7 +1274,28 @@ def _scope_within_class(provider: str, scope: Any, permission: dict[str, Any]) -
         "WebSearch": "research",
         "Task": "delegation",
         "Agent": "delegation",
-    }
+    },
+    # Only the names the Antigravity research documents (the hook matcher and
+    # the subagent tools); any other name is refused rather than guessed.
+    "antigravity": {
+        "run_command": "read",
+        "write_file": "mutation",
+        "edit_file": "mutation",
+        "invoke_subagent": "delegation",
+        "define_subagent": "delegation",
+        "send_message": "delegation",
+        "manage_subagents": "delegation",
+    },
+}
+
+
+def _scope_within_class(provider: str, scope: Any, permission: dict[str, Any]) -> bool:
+    """Check native capabilities against common meaning, not another copy."""
+    if provider == "codex":
+        return scope == "read-only" or (
+            scope == "workspace-write" and permission["allows_mutation"]
+        )
+    capabilities = NATIVE_TOOL_CAPABILITIES[provider]
     allowed = {"read"}
     if permission["allows_mutation"]:
         allowed.add("mutation")
@@ -1344,6 +1364,119 @@ def load_provider_bindings(
     if set(bindings) != set(REGISTRY_PROVIDER_IDS):
         fail(code, "provider binding set is incomplete")
     return bindings
+
+
+def _canonical_reads(role: dict[str, Any], skills: dict[str, str]) -> set[str]:
+    return {
+        role_projections(role["id"])["neutral"],
+        REGISTRY_PATH.as_posix(),
+        ".agents/workflows/work-lifecycle.md",
+        *(skills[skill] for skill in role["skill_refs"]),
+    }
+
+
+def _validate_canonical_reads(root: Path, body: Any, expected_refs: set[str]) -> None:
+    """A projection body only lists the common files to read, never their prose."""
+    if not isinstance(body, str):
+        fail("AGENT-NATIVE-REFERENCE", "instructions must be text")
+    lines = body.strip().splitlines()
+    refs = []
+    for line in lines[1:-2]:
+        match = re.fullmatch(r"- `([^`]+)`", line)
+        if not match:
+            fail(
+                "AGENT-NATIVE-REFERENCE",
+                "unexpected shared prose or hidden instructions",
+            )
+        refs.append(match.group(1))
+    if (
+        not lines
+        or lines[0] != "Read the following repository files before acting:"
+        or lines[-2:]
+        != [
+            "",
+            "Apply the role, permission, procedure, and handoff boundaries in those files.",
+        ]
+        or set(refs) != expected_refs
+        or len(refs) != len(expected_refs)
+    ):
+        fail("AGENT-NATIVE-REFERENCE", "canonical reads differ")
+    for ref in refs:
+        _read_regular_file(root, ref, code="AGENT-NATIVE-REFERENCE")
+
+
+def validate_antigravity_projections(root: Path, registry: dict[str, Any]) -> None:
+    """One projection per role whose native fields are exactly the binding's.
+
+    The binding may set only fields whose values are documented, so a model
+    or any other key in a projection differs from it and is refused."""
+    code = "AGENT-NATIVE-BINDING"
+    data = load_json(root, ANTIGRAVITY_BINDINGS_PATH, code=code)
+    permissions = {item["id"]: item for item in registry["permission_classes"]}
+    if (
+        not isinstance(data, dict)
+        or set(data)
+        != {"schema_version", "provider", "agent_fields", "permission_scopes"}
+        or data["schema_version"] != 1
+        or data["provider"] != "antigravity"
+        or not isinstance(data["agent_fields"], dict)
+        or set(data["agent_fields"]) != {"mainAgent", "subagent"}
+        or not all(isinstance(value, bool) for value in data["agent_fields"].values())
+        or not isinstance(data["permission_scopes"], dict)
+        or set(data["permission_scopes"]) != set(permissions)
+    ):
+        fail(code, "provider binding data differs from its contract")
+    for permission_id, scope in data["permission_scopes"].items():
+        if not isinstance(scope, dict) or not set(scope) <= {
+            "tools",
+            "commandExecutionPolicy",
+        }:
+            fail(code, "provider scope carries an unsupported field")
+        policy = scope.get("commandExecutionPolicy")
+        if "commandExecutionPolicy" in scope and (
+            not isinstance(policy, str) or not policy.strip()
+        ):
+            fail(code, "command execution policy must be text")
+        if "tools" in scope and not _scope_within_class(
+            "antigravity", scope["tools"], permissions[permission_id]
+        ):
+            fail("AGENT-NATIVE-PERMISSION", "provider scope exceeds its class")
+    _validate_directory_entries(
+        root,
+        ANTIGRAVITY_PROJECTION_ROOT,
+        {f"{role['id']}.md": stat.S_IFREG for role in registry["roles"]},
+        code="AGENT-REGISTRY-PROJECTION",
+    )
+    skills = {skill["id"]: skill["path"] for skill in registry["skills"]}
+    for role in registry["roles"]:
+        text = _read_text(
+            root,
+            f"{ANTIGRAVITY_PROJECTION_ROOT}/{role['id']}.md",
+            "AGENT-NATIVE-METADATA",
+        )
+        metadata, body = _frontmatter(text)
+        scope = data["permission_scopes"][role["permission_class"]]
+        if any(
+            metadata.get(key) != scope.get(key)
+            for key in ("tools", "commandExecutionPolicy")
+        ):
+            fail(
+                "AGENT-NATIVE-PERMISSION",
+                f"{role['id']}: tools and command policy must equal the native "
+                f"scope for {role['permission_class']}",
+            )
+        expected = {
+            "name": role["id"],
+            "description": role["responsibility"],
+            **data["agent_fields"],
+            **scope,
+        }
+        # `==` treats 0 and 1 as False and True, so the flags also need a bool type.
+        if metadata != expected or any(
+            type(metadata.get(key)) is not bool for key in data["agent_fields"]
+        ):
+            fail("AGENT-NATIVE-METADATA", "native identity or keys differ")
+        _validate_canonical_reads(root, body, _canonical_reads(role, skills))
 
 
 def _bound_reasoning(
@@ -1423,6 +1556,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
         ".agents",
         {
             "README.md": stat.S_IFREG,
+            "agents": stat.S_IFDIR,
             "config": stat.S_IFDIR,
             "evaluations": stat.S_IFDIR,
             "hooks.json": stat.S_IFREG,
@@ -1445,7 +1579,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
     _validate_directory_entries(
         root,
         ".agents/providers/antigravity",
-        {"provider.md": stat.S_IFREG},
+        {"bindings.json": stat.S_IFREG, "provider.md": stat.S_IFREG},
         code="AGENT-GOVERNANCE-OWNER",
     )
     _validate_directory_entries(
@@ -1552,12 +1686,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
         canonical = role_projections(role["id"])["neutral"]
         capability_tier = role["capability_tier_ref"].rsplit("#", 1)[-1]
         _read_text(root, canonical, "AGENT-REGISTRY-PROJECTION")
-        expected_refs = {
-            canonical,
-            REGISTRY_PATH.as_posix(),
-            ".agents/workflows/work-lifecycle.md",
-            *(skills[skill] for skill in role["skill_refs"]),
-        }
+        expected_refs = _canonical_reads(role, skills)
         for provider in REGISTRY_PROVIDER_IDS:
             text = _read_text(
                 root, role_projections(role["id"])[provider], "AGENT-NATIVE-METADATA"
@@ -1646,32 +1775,9 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
                 or metadata.get("description") != role["responsibility"]
             ):
                 fail("AGENT-NATIVE-METADATA", "native identity or keys differ")
-            if not isinstance(body, str):
-                fail("AGENT-NATIVE-REFERENCE", "instructions must be text")
-            lines = body.strip().splitlines()
-            refs = []
-            for line in lines[1:-2]:
-                match = re.fullmatch(r"- `([^`]+)`", line)
-                if not match:
-                    fail(
-                        "AGENT-NATIVE-REFERENCE",
-                        "unexpected shared prose or hidden instructions",
-                    )
-                refs.append(match.group(1))
-            if (
-                not lines
-                or lines[0] != "Read the following repository files before acting:"
-                or lines[-2:]
-                != [
-                    "",
-                    "Apply the role, permission, procedure, and handoff boundaries in those files.",
-                ]
-                or set(refs) != expected_refs
-                or len(refs) != len(expected_refs)
-            ):
-                fail("AGENT-NATIVE-REFERENCE", "canonical reads differ")
-            for ref in refs:
-                _read_regular_file(root, ref, code="AGENT-NATIVE-REFERENCE")
+            _validate_canonical_reads(root, body, expected_refs)
+    # After the role loop, which reads each neutral role under its own code.
+    validate_antigravity_projections(root, registry)
     for provider in REGISTRY_PROVIDER_IDS:
         path = f".{provider}/{provider.upper()}.md"
         baseline = _read_text(root, path, "AGENT-NATIVE-REFERENCE")

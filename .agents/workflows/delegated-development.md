@@ -1,10 +1,10 @@
 ---
 title: "Delegated Development"
-version: "2.0.2"
+version: "2.1.0"
 type: "governance/skill"
 status: "active"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-12"
 ---
 
 # Delegated Development
@@ -113,6 +113,20 @@ roster or tool inventory.
    per-call dollar control; time, concurrency, retries and cancellation bound
    the work, and unreported usage is recorded as unmeasured. A surface without
    native delegation runs its units in sequence.
+   A child inherits the parent's task and request revision, its question
+   budget, its permission ceiling and the workspace generation; only the
+   parent asks the user, and a child's prompt grants no permission the parent
+   lacks. A command run binds to the workspace identity: it starts only while
+   the store is `active`, and a unit's result is settled or integrated only
+   while the state and generation are still the ones it started under, so a
+   fenced store or a rotated generation ends the unit refused, never
+   completed; no verification token is passed to a child. An Antigravity
+   child starts in a fresh context, so the parent states the task, request
+   revision, workspace generation, question budget, owned paths and
+   completion check explicitly and records the parent and child relation
+   only from what the native tool returned. Children of one worktree keep
+   disjoint write sets; a separate worktree is used when the work needs its
+   own branch, not by default, and a worktree is never a sandbox.
 6. Require returning workers to report the
    [quality handoff fields](../../docs/00.workspace/04.quality/quality.md#handoff-evidence-contract).
    Review actual changes and commands; a worker's assertion alone is not

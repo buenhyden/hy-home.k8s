@@ -1,10 +1,10 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.2.0"
+version: "0.3.0"
 type: "governance/provider"
 status: "draft"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-12"
 ---
 
 # Antigravity Provider Notes
@@ -77,8 +77,26 @@ folder `AGENTS.md` below the root by itself.
   `partial` because Antigravity sends no `SessionEnd`. No Antigravity JSONL transcript exists on the operator host (its
   conversations are kept as `.db` files), so the transcript row schema is
   `UNKNOWN` and only row structure is kept.
-- Role projections under `.agents/agents/` and native rules under
-  `.agents/rules/` are not added yet; roles follow with A05 and rules with
+- `.agents/agents/<role>.md` holds one projection for each registry role;
+  the operator approved all of them, `governance-steward` included. Each
+  sets only `name`, `description` and the `mainAgent: false` and
+  `subagent: true` values that [Antigravity bindings](bindings.json) own,
+  and its body lists the common role, the registry, the work lifecycle and
+  the role's skill procedures as reads. `model`, `tools`,
+  `commandExecutionPolicy`, `skills`, `mcpServers` and `plugins` are left
+  out: the research documents these field names, but no Antigravity model
+  name is observed here, the read tool names a `tools` list would need, the
+  policy values and the `skills` value format are undocumented. The
+  documented tool names (`run_command`, `write_file`, `edit_file` and the
+  subagent tools) alone could not keep reading. The validator classes
+  `run_command` as a read tool for a binding's class ceiling; that is
+  advisory, as for Claude's `Bash`, because a shell can write. Until those values are
+  observed, Antigravity does not enforce the permission ceiling from these
+  files: a child takes its parent's tools and permissions, and a read-only
+  class holds only through the role text. Loading of the projections and
+  their use through `invoke_subagent` are `NOT_RUN` until an
+  operator-started Antigravity session observes them.
+- Native rules under `.agents/rules/` are not added yet; they follow with
   A07.
 
 #### Validation and Refresh
@@ -120,3 +138,4 @@ The related documents in the payload link common policy and provider owners.
 | Source | Use |
 | --- | --- |
 | [Antigravity hooks](https://antigravity.google/docs/hooks) | Hook layout, matcher, events and decisions |
+| [Antigravity subagents](https://antigravity.google/docs/subagents/) | Custom agent path, field names and parent permission inheritance |
