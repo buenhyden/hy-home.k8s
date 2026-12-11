@@ -57,8 +57,8 @@ folder `AGENTS.md` below the root by itself.
 - `pre-tool` maps a call onto `scripts/provider_write_guard.py --provider
   antigravity`; it answers `allow` only when the guard admits the change and
   `deny` on any refusal, adapter failure, unknown event, undocumented
-  argument, path outside the workspace or command not run in the workspace
-  root. A relative `Path` is joined to the
+  argument, path outside the workspace, command not run in the workspace
+  root or command that asks to bypass the terminal sandbox. A relative `Path` is joined to the
   event `cwd`. The guard's user message is returned as the `allow` reason.
 - A user input that differs from the session's current request takes a new
   request in `intake` and again in `pre-tool`, so the guard refuses until the

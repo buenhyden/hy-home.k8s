@@ -134,6 +134,8 @@ def pre_tool(event: dict) -> dict:
     extra = sorted(key for key in args if key not in ALLOWED_ARGS[name])
     if extra:
         return _deny(f"HOOK-PAYLOAD-SHAPE: {name} carries {', '.join(extra)}")
+    if args.get("BypassSandbox") not in (None, False):
+        return _deny("HOOK-SANDBOX: run_command may not bypass the sandbox")
     session = event.get("conversationId")
     if not isinstance(session, str) or not session:
         return _deny("HOOK-PAYLOAD-SHAPE: no conversationId")

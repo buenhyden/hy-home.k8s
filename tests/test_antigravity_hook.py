@@ -121,6 +121,23 @@ class AntigravityHookTest(unittest.TestCase):
                 )
                 run.assert_not_called()
 
+    def test_a_sandbox_bypass_is_a_deny(self):
+        for value in (True, "true", 1):
+            with self.subTest(value=value), self.guard(0) as run:
+                args = {"CommandLine": "ls", "BypassSandbox": value}
+                call = {"id": "t", "name": "run_command", "args": args}
+                self.assertEqual(
+                    HOOK.pre_tool(_event(toolCall=call))["decision"], "deny"
+                )
+                run.assert_not_called()
+        call = {
+            "id": "t",
+            "name": "run_command",
+            "args": {"CommandLine": "ls", "BypassSandbox": False},
+        }
+        with self.guard(0):
+            self.assertEqual(HOOK.pre_tool(_event(toolCall=call))["decision"], "allow")
+
     def test_a_command_outside_the_workspace_root_is_a_deny(self):
         for args in (
             {"CommandLine": "echo x > a.md", "Cwd": str(ROOT / "docs")},
