@@ -64,7 +64,7 @@ grants no formal approval or criterion acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | completed | none |
-| WORK-002 | WORK-002 | platform | ready | Waits for the merge; next owner platform |
+| WORK-002 | WORK-002 | platform | in-progress | Live store migrated; awaits the operator's decision on AC-0002; next owner user |
 
 - `scripts/session_analysis.py` stores revision 2: `analysis_runs`,
   `analysis_cursors`, `candidates`, `candidate_reviews` and
@@ -101,7 +101,7 @@ No blocker is open. WORK-002 waits for the merge.
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
 | WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-002, EVD-003, EVD-004 |
-| WORK-002 | [AC-0002](../spec.md#criteria) | NOT_RUN | EVD-005 |
+| WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-006 |
 
 #### Verification Evidence
 
@@ -114,6 +114,7 @@ No blocker is open. WORK-002 waits for the merge.
 | EVD-003 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | A consistent SQLite backup-API copy of the live `analysis.sqlite3` in the worktree's ignored `.workspace/a04a-3b/copy2/` | the untracked migration script and this change's code | `migrate_analysis_v2.py` on the copy | 0 | PASS | 37 runs, 23 analyzed days, 26 candidates, 7 rechecks and 1 lease carried over; no deadline shorter or longer than its rule allows; no candidate created after its decision; 9 runs with a watermark marked not recorded; size 102,400 to 118,784 bytes and a write probe under the cap succeeded; integrity `ok` | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | review | The uncommitted diff, the migration script and the migrated copy | separate code-reviewer agent | one review round, the fixes and the EVD-002 command | 0 | PASS | No blocking finding; four findings fixed and two recorded as exceptions. The reviewer had a shell, so this is an ordinary review, not a verified read-only boundary | true | none |
 | EVD-005 | [AC-0002](../spec.md#criteria) | WORK-002 | observation | The main checkout's `analysis.sqlite3` after the merge | the untracked migration script, wrapped in a generation rotation with backups | `migrate_analysis_v2.py` on the live store | none | NOT_RUN | Runs once right after the merge, with no writer running | true | none |
+| EVD-006 | [AC-0002](../spec.md#criteria) | WORK-002 | observation | The main checkout's `analysis.sqlite3` after the merge | the untracked migration script, wrapped in a generation rotation with backups | `migrate_analysis_v2.py` on the live store | 0 | PASS | Live run at `main@a8a2cf47`, 2026-12-11 14:39:42 to 14:39:50 UTC: states 2 maintenance, 2 fenced, 3 fenced, 3 verify_only, 3 active; generation-2 backups of the three stores under exclusive locks; a candidate copy migrated and installed by atomic replace; 37 runs, 23 analyzed days, 26 candidates, 7 rechecks and 1 lease accounted for; no deadline moved; 102,400 to 118,784 bytes; all three stores verified at generation 3; verify_only and old-generation writes refused. Afterwards an analysis lease was acquired and released, 26 candidates read, a capture hook wrote and `session_analysis.py status` answered through the merged code | true | EVD-005 |
 
 ##### Resolution Links
 
@@ -126,13 +127,15 @@ No row resolves another.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-003, EVD-004 | Awaiting the operator's decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-005 | Awaiting the live migration and the operator's decision | none | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | pending | EVD-006 | Awaiting the operator's decision | none | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- WORK-002 after the merge.
+- Kept recovery material: `.workspace-memory/backups/generation-2/` (the
+  three generation-2 stores), owner platform, deleted after the operator
+  accepts AC-0002 and no later than P17.
 - A04A part 3c (the memory store).
 
 #### Handoff
@@ -144,7 +147,7 @@ describes the core analysis store.
 
 ##### Next Owner
 
-After WORK-002 the next input is A04A part 3c.
+The next input is A04A part 3c (the memory store).
 
 ## 적용과 확인
 
