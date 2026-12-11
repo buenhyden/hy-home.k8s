@@ -1,6 +1,6 @@
 ---
 title: "Authority-First SDLC and Agent Governance Convergence"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -165,12 +165,13 @@ skill references. `.agents/roles/` and `.agents/skills/` are provider-neutral
 executable surfaces; governance owns skill lifecycle policy, not skill
 bodies.
 
-Claude, Codex and Gemini are the three supported providers. Each native
-surface is a thin projection holding only the metadata and configuration its
-runtime requires, and none duplicates common policy. `.claude/` and `.codex/`
-exist now; the Gemini native surface is added by its implementing change and is
-not claimed as configured or observed before then. Antigravity is not a
-supported provider. Unsupported hook graphs are not kept as compatibility
+Claude, Codex and Antigravity are the three supported providers; the runtime
+provider ID is `antigravity`, and a Gemini model name is separate metadata.
+Each native surface is a thin projection holding only the metadata and
+configuration its runtime requires, and none duplicates common policy.
+`.claude/` and `.codex/` exist now; the Antigravity native surface is added by
+its implementing change and is not claimed as configured or observed before
+then. Gemini CLI is a different product and is not a target. Unsupported hook graphs are not kept as compatibility
 policy.
 
 Permanent static validation has three responsibilities: agent registry/schema,
@@ -233,7 +234,7 @@ Deletion remains atomic with consumer-zero proof.
 - Claiming ISO, NIST, SRE, OpenAI, or Anthropic conformance from local path
   choices or repository-static checks.
 - Adding a local Release document family.
-- Retaining Antigravity, or a dormant Gemini adapter that is not maintained, as a supported provider.
+- Retaining a dormant adapter that is not maintained as a supported provider, or targeting Gemini CLI, which is a different product.
 - Treating exact script, role, adapter, Archive, fixture, or document counts as
   permanent policy.
 - Replacing root `DESIGN.md` or changing live infrastructure, credentials,
@@ -247,7 +248,7 @@ Deletion remains atomic with consumer-zero proof.
   and one validator implementation.
 - Requirement, architecture, change, operations, reference, and historical
   evidence purposes are explicit and smaller.
-- Claude, Codex and Gemini consume the same provider-neutral role system
+- Claude, Codex and Antigravity consume the same provider-neutral role system
   without common-policy copies.
 - Ordinary current-document edits no longer require mutable SHA or corpus-count
   rebaselines.
@@ -260,8 +261,9 @@ Deletion remains atomic with consumer-zero proof.
 - Stage 01, Stage 03, agent, operations, reference, Archive, template, and
   script changes require multiple independently green commits rather than one
   mechanical rename.
-- Dropping Antigravity reduces provider breadth deliberately; Gemini stays a
-  supported provider whose native surface its implementing change adds.
+- Dropping the dormant adapters and Gemini CLI reduces provider breadth
+  deliberately; Antigravity stays a supported provider whose native surface its
+  implementing change adds.
 
 ### Operational implications
 
@@ -285,9 +287,9 @@ would lag deletions.
 ### Keep four provider surfaces but mark Gemini/Antigravity dormant
 
 Rejected because tracked adapters, contracts, fixtures, and gates remain
-current maintenance obligations even when runtime support is absent. Gemini is
-instead supported as the third provider and gets a native surface only when it
-is implemented.
+current maintenance obligations even when runtime support is absent. Antigravity
+is instead supported as the third provider and gets a native surface only when
+it is implemented.
 
 ### Preserve full-body Archive records and exact corpus counts
 

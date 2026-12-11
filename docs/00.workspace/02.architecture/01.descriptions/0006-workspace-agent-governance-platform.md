@@ -1,6 +1,6 @@
 ---
 title: "Agent and Document Governance Architecture Description (AD)"
-version: "4.2.0"
+version: "4.2.1"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "platform"
@@ -102,8 +102,8 @@ No constraint is recorded separately in this description; the boundaries and non
 | Workspace environment | [Environment preparation](../../05.environment/README.md) | Reproducible tool and validation preparation, linking actual lock, sandbox and resource owners without claiming runtime evidence |
 | Role metadata | `.agents/roles/registry.json` and adjacent schema | Stable IDs, neutral permission classes, handoffs, skills and provider binding paths |
 | Role bodies and procedures | `.agents/roles/` and `.agents/skills/` | Neutral responsibilities and reusable work steps |
-| Provider contract | `.claude/provider.md` and `.codex/provider.md`; the Gemini counterpart is added by its implementing change | Supported native syntax, loading route, and evidence limits for the three supported providers (Claude, Codex, Gemini) |
-| Native adapters | `.claude/bindings.json`, `.codex/bindings.json` and their projections; Gemini's native surface does not exist yet and is not claimed as configured | Provider-specific values and explicit common references; projections are checked consumers, not generators |
+| Provider contract | `.claude/provider.md` and `.codex/provider.md`; the Antigravity counterpart is added by its implementing change | Supported native syntax, loading route, and evidence limits for the three supported providers (Claude, Codex, Antigravity) |
+| Native adapters | `.claude/bindings.json`, `.codex/bindings.json` and their projections; Antigravity's native surface does not exist yet and is not claimed as configured | Provider-specific values and explicit common references; projections are checked consumers, not generators |
 | QA execution | `scripts/qa.py`, validation registry and bounded runner | Profile selection, one execution per gate/input, fail-closed results |
 | Release production | `scripts/release.py`, `.cz.toml`, `cliff.toml` and main `CHANGELOG.md` | Local preparation and one SemVer tag/Release producer; publication remains an authorized external operation |
 | Change evidence | Stage 03 Task and Git | Actual commands, scope, failures, limitations and handoff |
@@ -140,7 +140,7 @@ implementation and verification separately from the decision acceptance.
 | Operations and reference | [Stage 05](../../../05.operations/README.md), [Stage 90](../../../90.references/README.md) | Operating procedures kept apart from observed evidence; a Reference does not substitute for approval or current policy |
 | Historical recovery | Reachable Git, the owning Task and profile-specific lineage owners | The [accepted manual-review decision](../02.decisions/0056-manual-document-disposition-review.md) keeps evidence in every owning Task and existing profile relationships; [ADR-0068](../02.decisions/0068-package-exit-and-current-namespace-identity.md) makes Archived Lineage optional history until the final cutover for other types; [Stage 98](../../../98.archive/README.md) remains unvalidated history under ADR-0053 and is not current authority or a reactivation path |
 
-The number of roles and surfaces is derived from the common governance registry. Claude, Codex and Gemini are the three supported providers; Antigravity and local adapters are not supported. Gemini's native surface is not implemented in this repository yet and is added by its implementing change, so no Gemini configuration or observation is claimed here. `.agents/roles/` owns the current machine truth of common roles and skills,
+The number of roles and surfaces is derived from the common governance registry. Claude, Codex and Antigravity are the three supported providers, with the runtime provider ID `antigravity`; a Gemini model name is separate metadata and does not make the provider `gemini`. Gemini CLI is a different product and is not a target, and local adapters are not supported. Antigravity's native surface is not implemented in this repository yet and is added by its implementing change, so no Antigravity configuration or observation is claimed here. `.agents/roles/` owns the current machine truth of common roles and skills,
 `docs/00.workspace/` owns the workspace policy and `.agents/governance/` the agent execution policy. The current provider projection files are repository-static configuration,
 not evidence of an observed authenticated discovery or run.
 

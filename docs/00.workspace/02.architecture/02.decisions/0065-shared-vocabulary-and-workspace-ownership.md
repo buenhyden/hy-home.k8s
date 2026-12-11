@@ -1,6 +1,6 @@
 ---
 title: "Shared Vocabulary and Workspace Ownership"
-version: "1.2.0"
+version: "1.2.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -82,9 +82,9 @@ authorization:
    `06.maintenance/`. Create a category only for real content. Preparation points
    to tool, lock, sandbox and resource owners without secrets or runtime claims.
 4. `.agents/` retains common agent execution, roles, skills and procedures that
-   read workspace policy. Claude, Codex and Gemini are the three supported
+   read workspace policy. Claude, Codex and Antigravity are the three supported
    providers: `.claude/` and `.codex/` retain native settings and thin adapters,
-   and the Gemini native surface is added by its implementing change. The same
+   and the Antigravity native surface is added by its implementing change. The same
    policy is never copied into `.agents/` or a native folder. SAFE and GIT keep their existing W/A rule lists and one owner per
    Rule ID. Provider projections have no independent policy authority.
 5. Work-system architecture describes development, validation, memory and harness
