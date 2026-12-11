@@ -852,6 +852,24 @@
   ],
   "surfaces": [
     {
+      "id": "workspace-boundary",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^_workspace/.+$"
+        }
+      ],
+      "validators": [
+        "workspace-boundary"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Nothing under the retired _workspace/ may be tracked."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "root-config",
       "routes": [
         {
