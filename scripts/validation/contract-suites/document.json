@@ -20,6 +20,7 @@
   "tests.test_document_terminal_contract",
   "tests.test_common_form_tree",
   "tests.test_common_document_contract",
+  "tests.test_governance_ownership",
   "tests.test_document_envelope",
   "tests.test_frontmatter_key_contract",
   "tests.test_frontmatter_yaml",

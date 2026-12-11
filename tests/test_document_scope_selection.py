@@ -199,6 +199,25 @@ class DocumentScopeSelectionTests(unittest.TestCase):
             DOCUMENT_GATES | {"selected-nonstyle", "selected-style"},
         )
 
+    def test_acceptance_record_only_change_selects_document_checks_only(self) -> None:
+        # An operator acceptance recorded in a Task changes no product
+        # behaviour; it must not open product, tooling or review gates.
+        task = "docs/03.specs/0999-example/01.tasks/tsk-0001-example.md"
+        product = {"k8s-manifests", "gitops-change-set", "platform-assurance"}
+        for lane in ("affected", "staged"):
+            with self.subTest(lane=lane):
+                selected = ROUTES.select_paths(CONTRACT, (task,), lane)
+                self.assertFalse(product & set(selected["validators"]))
+                self.assertFalse(
+                    {name for name in selected["validators"] if name.endswith("-tests")}
+                )
+                self.assertEqual(selected["protectedLevel"], "review")
+        # The same change with a product file selects the product gates again.
+        mixed = ROUTES.select_paths(
+            CONTRACT, (task, "gitops/apps/root/kustomization.yaml"), "affected"
+        )
+        self.assertTrue(product <= set(mixed["validators"]))
+
     def test_shared_history_readers_keep_document_guards(self) -> None:
         for path in HISTORY_READERS:
             with self.subTest(path=path):

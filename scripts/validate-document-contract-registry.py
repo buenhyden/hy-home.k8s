@@ -12,6 +12,7 @@ from dataclasses import replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+import governance_ownership
 from document_authority import AuthorityError, run_bounded_process
 from document_contracts import (
     DocumentContractError,
@@ -678,6 +679,11 @@ def main() -> int:
         )
         if edition_mismatches:
             raise DocumentContractError(edition_mismatches)
+        ownership = governance_ownership.check(root)
+        if ownership:
+            for diagnostic in ownership:
+                _print_diagnostic(diagnostic)
+            return 1
         profile_ids = {profile.profile_id for profile in registry.profiles}
         readme_family = args.profile == "readme"
         if args.profile and not readme_family and args.profile not in profile_ids:

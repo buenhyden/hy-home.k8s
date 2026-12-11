@@ -1,10 +1,10 @@
 ---
 title: "Agent Delivery Policy"
-version: "3.1.0"
+version: "3.2.0"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-11-24"
+updated: "2026-12-11"
 ---
 
 # Agent Delivery Policy
@@ -66,17 +66,19 @@ policy owns them.
 
 `GIT-R011`
 
-No agent merges with an administrator bypass (`--admin`) or pushes directly
-to `main`, whatever the request; these two are the user's absolute rules.
-Every other protected Git operation keeps its rule in the [workspace Git policy](../../docs/00.workspace/03.process/git.md). A force
-push, a remote branch or tag deletion, an amend, a Release deletion and a run
-cancellation each still need explicit approval for that operation; the Claude
-settings refuse their matchable forms natively, so the operator runs an
-approved one. The hook bypass and tag rewrites stay forbidden by the workspace Git policy,
-and a workflow's enabled state stays under rule 9 of
-[`.github/AGENTS.md`](../../.github/AGENTS.md). An agent that finds a
-requested operation forbidden by policy but not denied stops and asks the user
-rather than relying on the missing prompt.
+The absolute prohibitions (no administrator-bypass merge, no direct push to
+`main`) and the protected operations that need explicit approval (force push,
+remote branch or tag deletion, amend, Release deletion, run cancellation, hook
+bypass, tag rewrite) are owned by the
+[workspace Git policy](../../docs/00.workspace/03.process/git.md#requirements);
+this section adds only the agent execution order. The Claude settings refuse the
+matchable forms natively, so the operator runs an approved one. A workflow's
+enabled state stays under rule 9 of [`.github/AGENTS.md`](../../.github/AGENTS.md).
+An agent that finds a requested operation forbidden by policy but not denied
+stops and asks the user rather than relying on the missing prompt. The final
+cutover Git history reset (P17) is the separately approved, exact-scope
+cutover procedure under the
+[document lifecycle policy](../../docs/00.workspace/03.process/document-lifecycle.md), never a general permission and never part of an agent's delivery commands.
 
 A wait for hosted checks has a deadline and reads facts. Wait on the exact
 head's workflow runs: a loop that counts the runs not yet completed with
@@ -85,11 +87,9 @@ requires the expected workflow (`CI`) to be listed in the same `gh` call,
 and stops at zero or at its deadline; a text match on the table or two
 separate calls can end the loop early while runs are still being registered. It does not
 wait on `gh pr checks --watch`,
-which returns only when every check run reports `completed`. A check run that
-already has a conclusion and a completion time is finished even if it still
-reports `in_progress`; on 2026-11-24 such a `ci-summary` entry on pull
-request 362 kept a watch open while an agent idled for an hour on a
-background wait.
+which returns only when every check run reports `completed`. A check run that already has a conclusion and a completion time is finished
+even if it still reports `in_progress`, so the loop counts runs by `status`
+and never waits on a finished check.
 When a wait reaches its deadline or is moved to the background, read the run
 state once and then act on it or report it; never park on a wait that has no
 deadline.

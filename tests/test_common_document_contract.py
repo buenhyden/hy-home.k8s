@@ -253,19 +253,19 @@ class CommonDocumentProjectionTests(unittest.TestCase):
                     with self.assertRaises(CommonDocumentError):
                         COMMON.section_rules()
 
-    def test_local_contract_pins_edition_1_1_0_as_adopted(self) -> None:
-        # The user adopted 1.1.0 on 2026-11-24 (SPEC-0226); the adoption lives
-        # in the binding, while the shared core keeps its own state.
+    def test_local_contract_pins_edition_1_1_1_as_adopted(self) -> None:
+        # The user adopted 1.1.1 on 2026-12-11; the adoption lives in the
+        # binding, while the shared core keeps its own state.
         contract = COMMON._core_contract()
         self.assertEqual(
             (contract["version"], contract["state"]),
-            ("1.1.0", "designed-for-local-adoption"),
+            ("1.1.1", "designed-for-local-adoption"),
         )
         binding = json.loads((ROOT / "docs/99.templates/registry.json").read_text())[
             "common_document_contract"
         ]
-        self.assertEqual((binding["version"], binding["stage"]), ("1.1.0", "adopted"))
-        self.assertEqual(binding["approved_at"], "2026-11-24")
+        self.assertEqual((binding["version"], binding["stage"]), ("1.1.1", "adopted"))
+        self.assertEqual(binding["approved_at"], "2026-12-11")
 
     def test_core_state_is_shared_and_adoption_is_read_from_the_binding(self):
         original = json.loads((ROOT / "docs/99.templates/registry.json").read_text())
