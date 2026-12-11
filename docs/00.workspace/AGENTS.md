@@ -25,8 +25,9 @@ reproducible local validation preparation (`05.environment/`) and maintenance
 Product requirements and operations stay in Stages 01 and 05; product design
 in Stage 02 is temporary and its durable facts move to a Stage 05 owner. Agent
 execution rules stay in `.agents/governance/`; provider values stay in
-`.claude/` and `.codex/`. Gemini is the third supported provider, and its
-capability is confirmed separately rather than assumed.
+`.claude/` and `.codex/`. Antigravity is the third supported provider, and
+its capability is confirmed separately rather than assumed; Gemini CLI is not
+a target.
 
 ### Instruction Precedence
 
