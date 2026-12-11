@@ -1,6 +1,6 @@
 ---
 title: "Precutover Documents Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 owner: "platform"
 updated: "2026-12-11"
@@ -69,10 +69,10 @@ grants no formal approval or criterion acceptance.
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
-| WORK-003 | WORK-003 | platform | in-progress | none |
-| WORK-004 | WORK-004 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
+| WORK-003 | WORK-003 | platform | completed | none |
+| WORK-004 | WORK-004 | platform | completed | none |
 
 Three native sub-agents of the doc-writer role edited disjoint file sets;
 the parent reviewed the diff. Every audited blob was unchanged at the start.
@@ -187,7 +187,8 @@ No blocker is open. Deferred items, each with its owner:
   in-place rule (A02A).
 - ADR-0055 clause 1 still says Git alone recovers a document; P17 removes
   the amendment body.
-- GDE-0014 is `draft`; its promotion needs the operator.
+- GDE-0014 was `draft`; the user activated it on 2026-12-11 (package
+  6.1.0 A02), and A02 of 6.1.0 aligned the Gemini wording to Antigravity.
 - The completed incident record `inc-0001-k3d-subnet-api-egress` and
   manifest comments still cite AD, ADR and SPEC numbers; completed evidence
   is not rewritten, and manifest comments are product source (A11, P17).
@@ -223,9 +224,9 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-005 | Awaiting the operator | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-002, EVD-003, EVD-004 | Awaiting the operator | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-004 | Awaiting the operator | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-005 | User answer of 2026-12-11 in this session accepting the SPEC-0285 criteria on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-004 | User answer of 2026-12-11 in this session accepting the SPEC-0285 criteria on their recorded evidence | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-004 | User answer of 2026-12-11 in this session accepting the SPEC-0285 criteria on their recorded evidence | user | platform | none |
 
 ##### Remaining Conditions
 
@@ -245,7 +246,8 @@ operator activates it.
 
 ##### Next Owner
 
-The operator decides the criteria; the next input is A02A-SSOT-CONTRACT.
+The user accepted the criteria on 2026-12-11 and every work item is
+completed; the next input is A02A-SSOT-CONTRACT of package 6.1.0.
 
 ## 적용과 확인
 

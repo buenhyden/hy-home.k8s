@@ -1,6 +1,6 @@
 ---
 title: "00.workspace/06.maintenance"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -49,7 +49,7 @@ platform은 docs/00.workspace/06.maintenance의 탐색 경로를 유지한다. �
 
 ##### Excluded Responsibilities
 
-제품 운영 절차는 Stage 05가 소유한다. 이 stage의 영속 workspace 규칙, 임시 제품 설계와 지속하는 docs05 owner의 관계는 [Workspace README](../README.md#excluded-responsibilities)를 따르며 이 목록은 그 규칙을 복제하지 않는다. 세 번째 지원 제공자 Gemini의 capability는 별도로 확인한다.
+제품 운영 절차는 Stage 05가 소유한다. 이 stage의 영속 workspace 규칙, 임시 제품 설계와 지속하는 docs05 owner의 관계는 [Workspace README](../README.md#excluded-responsibilities)를 따르며 이 목록은 그 규칙을 복제하지 않는다. 세 번째 지원 제공자 Antigravity의 capability는 별도로 확인하며, Gemini CLI는 대상이 아니다.
 
 #### Current Contents
 

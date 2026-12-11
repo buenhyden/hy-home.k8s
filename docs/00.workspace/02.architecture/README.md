@@ -1,6 +1,6 @@
 ---
 title: "00.workspace/02.architecture"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -33,7 +33,7 @@ platform은 docs/00.workspace/02.architecture의 탐색 경로를 유지한다. 
 
 > 작업 시스템(문서·에이전트·QA·전달 체계) 자체의 구조와 결정을 보존하는 architecture 영역이다.
 
-이 영역은 저장소에서 일하는 방식을 하나의 시스템으로 보고 그 구조(AD)와 지속 결정(ADR)을 둔다. 문서 Registry, 역할 Registry, QA Registry, 검사기, CI, Git·릴리스, 세 제공자(Claude, Codex, Gemini)에 공통인 에이전트 거버넌스가 대상이다. 제공자별 native 값은 각 제공자 폴더가 소유하며, Gemini의 native 표면은 그것을 구현하는 변경이 추가한다. 로컬 k8s GitOps 플랫폼이라는 제품의 구조와 결정은 제품 architecture가 소유한다.
+이 영역은 저장소에서 일하는 방식을 하나의 시스템으로 보고 그 구조(AD)와 지속 결정(ADR)을 둔다. 문서 Registry, 역할 Registry, QA Registry, 검사기, CI, Git·릴리스, 세 제공자(Claude, Codex, Antigravity)에 공통인 에이전트 거버넌스가 대상이다. 제공자별 native 값은 각 제공자 폴더가 소유하며, Antigravity의 native 표면은 그것을 구현하는 변경이 추가한다. 로컬 k8s GitOps 플랫폼이라는 제품의 구조와 결정은 제품 architecture가 소유한다.
 
 ###### Inputs and Outputs
 

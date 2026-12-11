@@ -1,6 +1,6 @@
 ---
 title: "Common Knowledge and Prompt Surfaces"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -59,9 +59,9 @@ context, never a progress ledger of execution state.
    `.agents/roles/` owns stable role metadata and neutral responsibilities.
 2. `.agents/skills/<id>/SKILL.md` owns existing callable procedures. Codex uses
    its project skill discovery path; Claude uses per-skill relative links in
-   `.claude/skills/`; Gemini, the third supported provider, discovers the same
-   common `.agents/skills/` path, and its native surface is added by its
-   implementing change. A standalone command-line run is not a native child
+   `.claude/skills/`; Antigravity, the third supported provider, uses the same
+   common `.agents/skills/` path as its shared owner, and its native surface is
+   added by its implementing change. A standalone command-line run is not a native child
    execution of any provider. The packages require explicit invocation, and their
    procedures preserve all role, user approval and secret boundaries.
 3. `.agents/workflows/` owns the two ordinary lifecycle/delegation procedures.
