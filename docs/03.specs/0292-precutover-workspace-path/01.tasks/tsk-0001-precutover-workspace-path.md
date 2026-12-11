@@ -65,7 +65,7 @@ acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | completed | none |
-| WORK-002 | WORK-002 | platform | in-progress | Move done and accepted; completion is recorded in the next commit |
+| WORK-002 | WORK-002 | platform | completed | none |
 
 - `.gitignore` ignores `/.workspace/` whole; the `_workspace` README
   exceptions are gone, and `.graphifyignore` names `.workspace/`.
