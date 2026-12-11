@@ -64,7 +64,7 @@ grants no formal approval or criterion acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | completed | none |
-| WORK-002 | WORK-002 | platform | in-progress | Live store migrated; awaits the operator's decision on AC-0002; next owner user |
+| WORK-002 | WORK-002 | platform | completed | none |
 
 - `scripts/session_analysis.py` stores revision 2: `analysis_runs`,
   `analysis_cursors`, `candidates`, `candidate_reviews` and
@@ -126,16 +126,16 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-003, EVD-004 | Awaiting the operator's decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-006 | Awaiting the operator's decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-004 | User answer of 2026-12-11 in this session accepting both SPEC-0294 criteria on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-006 | User answer of 2026-12-11 in this session accepting both SPEC-0294 criteria on their recorded evidence | user | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
 - Kept recovery material: `.workspace-memory/backups/generation-2/` (the
-  three generation-2 stores), owner platform, deleted after the operator
-  accepts AC-0002 and no later than P17.
+  three generation-2 stores), owner platform. The operator accepted AC-0002
+  on 2026-12-11, so it may now be deleted, no later than P17.
 - A04A part 3c (the memory store).
 
 #### Handoff
