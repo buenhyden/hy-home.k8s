@@ -1,0 +1,464 @@
+{
+  "contract_id": "workspace-shared-memory",
+  "contract_version": "2.0.0",
+  "package_version": "6.1.0",
+  "status": "adopted",
+  "scope": "one canonical workspace, all linked worktrees, codex/claude/antigravity",
+  "canonical_root": ".workspace-memory",
+  "temporary_root": ".workspace",
+  "worktree_root": ".worktrees",
+  "identity": {
+    "file": "identity.json",
+    "required": [
+      "workspace_id",
+      "generation",
+      "contract_version",
+      "state",
+      "started_at"
+    ],
+    "states": [
+      "uninitialized",
+      "active",
+      "maintenance",
+      "fenced",
+      "verify_only"
+    ],
+    "workspace_id_policy": "An in-place transition of the same canonical workspace keeps workspace_id and rotates generation. A separate fresh clone or derived project starts with a new ID and empty stores. Only an explicit replacement move that deactivates the old canonical root and rebinds the single canonical root, ownership boundary and target path may hand over the same ID.",
+    "prohibited": [
+      "credentials",
+      "source transcript",
+      "old commit inventory",
+      "provider account identifiers"
+    ],
+    "generation_policy": {
+      "field": "generation",
+      "duplicate_runtime_epoch_field": false,
+      "derived_from_git_sha": false,
+      "rotation_events": [
+        "layout_migration",
+        "P17_reset",
+        "canonical_workspace_transfer"
+      ],
+      "normal_admission_only_state": "active",
+      "late_event_policy": "Keep the admission generation; never rewrap an old event or outbox attempt with the current generation.",
+      "new_git_lineage_identity": "new root OID set, separate from runtime generation"
+    },
+    "state_permissions": {
+      "uninitialized": {
+        "allowed": [
+          "owner-verified explicit initialization after intake"
+        ],
+        "normal_writer": false
+      },
+      "active": {
+        "allowed": [
+          "normal operations subject to purpose/workspace/generation/TTL/revision conditions"
+        ],
+        "normal_writer": true
+      },
+      "maintenance": {
+        "allowed": [
+          "block new admission",
+          "bounded drain of already admitted operations",
+          "owner snapshot and candidate preparation"
+        ],
+        "normal_writer": false
+      },
+      "fenced": {
+        "allowed": [
+          "owner recovery and candidate install",
+          "identity/state control",
+          "read-only purpose probes"
+        ],
+        "normal_writer": false
+      },
+      "verify_only": {
+        "allowed": [
+          "new-generation purpose-bound allowlisted checks using expiring verification token or disposable stores"
+        ],
+        "normal_writer": false
+      }
+    },
+    "allowed_transitions": [
+      [
+        "uninitialized",
+        "maintenance"
+      ],
+      [
+        "active",
+        "maintenance"
+      ],
+      [
+        "maintenance",
+        "fenced"
+      ],
+      [
+        "fenced",
+        "verify_only"
+      ],
+      [
+        "verify_only",
+        "active"
+      ],
+      [
+        "verify_only",
+        "fenced"
+      ],
+      [
+        "fenced",
+        "maintenance"
+      ]
+    ],
+    "activation_precondition": "All stores and identity share workspace_id and generation; each store purpose matches its own declared purpose, not the purpose of another store. Required verification and protection restoration passed; temporary recovery and request-owned work were consumed and cleaned; verification token revoked."
+  },
+  "stores": [
+    {
+      "file": "memory.sqlite3",
+      "purpose": "workspace-memory",
+      "logical_tables": {
+        "memory_records": [
+          "id",
+          "tier",
+          "kind",
+          "domain_id",
+          "current_revision",
+          "lifecycle",
+          "source_refs",
+          "valid_from",
+          "expires_at"
+        ],
+        "memory_revisions": [
+          "memory_id",
+          "revision",
+          "envelope",
+          "payload_bytes",
+          "idempotency_key",
+          "created_at"
+        ],
+        "memory_conflicts": [
+          "id",
+          "memory_id",
+          "expected_revision",
+          "actual_revision",
+          "candidate_envelope",
+          "created_at"
+        ],
+        "memory_sources": [
+          "memory_id",
+          "revision",
+          "owner_path",
+          "content_digest",
+          "source_kind"
+        ],
+        "memory_usage": [
+          "scope",
+          "bytes"
+        ]
+      }
+    },
+    {
+      "file": "sessions.sqlite3",
+      "purpose": "session-capture",
+      "logical_tables": {
+        "sessions": [
+          "session_key",
+          "provider",
+          "provider_surface",
+          "session_id",
+          "origin_id",
+          "provider_version",
+          "parser_version",
+          "completeness",
+          "lineage_observations",
+          "terminal_event_id",
+          "field_observations",
+          "metadata_expires_at",
+          "withdrawn_at"
+        ],
+        "events": [
+          "event_id",
+          "provider",
+          "provider_surface",
+          "model_name",
+          "model_provider",
+          "session_key",
+          "session_id",
+          "agent_id",
+          "task_id",
+          "request_revision",
+          "occurrence_id",
+          "native_kind",
+          "kind",
+          "provider_version",
+          "parser_version",
+          "occurred_at",
+          "observed_at",
+          "sequence",
+          "source_cursor",
+          "outcome_subject_kind",
+          "outcome_subject_id",
+          "native_status",
+          "outcome",
+          "exit_code",
+          "field_observations",
+          "selected_content",
+          "summary",
+          "content_expires_at",
+          "metadata_expires_at"
+        ],
+        "capture_cursors": [
+          "provider",
+          "session_key",
+          "session_id",
+          "source_identity",
+          "source_format",
+          "offset_or_revision",
+          "head_digest",
+          "observed_generation"
+        ],
+        "session_relations": [
+          "relation_id",
+          "relation_kind",
+          "parent_provider",
+          "parent_session_key",
+          "parent_session_id",
+          "parent_agent_id",
+          "child_provider",
+          "child_session_key",
+          "child_session_id",
+          "child_agent_id",
+          "source_event_id",
+          "evidence_refs",
+          "observed_at",
+          "metadata_expires_at"
+        ]
+      }
+    },
+    {
+      "file": "analysis.sqlite3",
+      "purpose": "session-analysis",
+      "logical_tables": {
+        "analysis_runs": [
+          "id",
+          "input_high_watermark",
+          "window_start",
+          "window_end",
+          "policy_version",
+          "state",
+          "started_at",
+          "finished_at",
+          "unobserved_reason"
+        ],
+        "analysis_cursors": [
+          "source",
+          "high_watermark",
+          "observed_generation",
+          "last_success_at"
+        ],
+        "candidates": [
+          "id",
+          "revision",
+          "source_refs",
+          "problem",
+          "proposal",
+          "risk",
+          "acceptance",
+          "created_at",
+          "decided_at",
+          "expires_at"
+        ],
+        "candidate_reviews": [
+          "candidate_id",
+          "revision",
+          "source_digest",
+          "decision",
+          "reviewer",
+          "decided_at"
+        ],
+        "promotion_outbox": [
+          "candidate_id",
+          "generation",
+          "reviewed_revision",
+          "source_digest",
+          "target_revision",
+          "idempotency_key",
+          "state",
+          "attempts",
+          "expires_at"
+        ]
+      }
+    }
+  ],
+  "common_metadata_table": {
+    "name": "store_meta",
+    "required": [
+      "purpose",
+      "workspace_id",
+      "generation",
+      "contract_version",
+      "storage_revision"
+    ],
+    "contract_version_regex": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+  },
+  "directories": {
+    "spool/capture": "bounded pending normalized events",
+    "runtime": "purpose-bound request/brief/lease/forecast/capacity state",
+    "backups": "same-purpose limited recovery copies",
+    "logs": "content-free bounded operational observations",
+    "locks": "owner-bound short-lived locking",
+    "tmp": "atomic replacement temporaries"
+  },
+  "providers": [
+    "codex",
+    "claude",
+    "antigravity"
+  ],
+  "write_requirement": [
+    "state=active for normal writes, or the explicitly bounded maintenance/verify_only owner path",
+    "caller workspace binding",
+    "admitted generation",
+    "supported contract and storage revision",
+    "purpose match",
+    "expected revision or idempotency key when applicable",
+    "bounded transaction",
+    "commit-time recheck of state/workspace_id/admitted generation"
+  ],
+  "open_modes": {
+    "read": "no creation, migration, chmod, write PRAGMA or recovery",
+    "write": "verify identity read-only before allowed writer; never rw fallback from unknown failure",
+    "initialize": "explicit init after project intake",
+    "migration": "owner-verified legacy mapping; fixed old generation, fenced writers, candidate new_generation, verify_only acceptance before active",
+    "recover": "explicit owner-verified recovery into fenced state; no silent old admission reactivation"
+  },
+  "errors": [
+    "WORKSPACE_ROOT_UNRESOLVED",
+    "PURPOSE_MISMATCH",
+    "WORKSPACE_MISMATCH",
+    "STALE_GENERATION",
+    "UNSUPPORTED_SCHEMA",
+    "MIGRATION_REQUIRED",
+    "RECOVERY_REQUIRED",
+    "PATH_ALIAS",
+    "BUSY",
+    "EXPIRED",
+    "SOURCE_WITHDRAWN",
+    "REVISION_CONFLICT",
+    "TARGET_COLLISION",
+    "STATE_DISALLOWED",
+    "WRITE_FENCED",
+    "VERIFY_TOKEN_INVALID"
+  ],
+  "retention": {
+    "selected_content_days": 30,
+    "summary_days": 90,
+    "metadata_days": 90,
+    "candidate_created_days": 90,
+    "candidate_decided_days": 30,
+    "candidate_expiry_rule": "min(created_at+90d, decided_at+30d when decided, required_source_expiry)",
+    "pending_outbox_extends_ttl": false,
+    "migration_resets_ttl": false,
+    "reviewed_memory": "own validity and current durable sources"
+  },
+  "extension_rule": {
+    "namespace": "extensions.<workspace-key>",
+    "may_extend": [
+      "repo-specific optional fields",
+      "platform adapters",
+      "operational quotas with documented purpose"
+    ],
+    "may_not_override": [
+      "core purpose",
+      "provider-neutral field meaning",
+      "ownership",
+      "generation fence",
+      "TTL minimum/expiry semantics",
+      "canonical filenames"
+    ]
+  },
+  "legacy_paths_migration_only": [
+    ".workspace-sessions",
+    ".workspace-capture",
+    "_workspace"
+  ],
+  "main_template": {
+    "database_files": 0,
+    "identity_state": "uninitialized",
+    "runtime": "kept",
+    "native_registration": "created after project intake",
+    "qa_execution_code": "excluded"
+  },
+  "transaction_limit": "Separate SQLite files are not assumed atomic as a set; maintenance/generation protocol and idempotent outbox are mandatory.",
+  "schema_implementation": "Provide the exact SQL table or view mapping of the common core names and fields. Existing APIs stay as adapters, and the legacy writer is removed once the transition completes.",
+  "verification_token": {
+    "required_binding": [
+      "workspace_id",
+      "generation",
+      "purpose",
+      "operation_allowlist",
+      "candidate_digest",
+      "owner",
+      "expires_at"
+    ],
+    "may_override": [
+      "normal admission restriction only within verify_only for listed operations"
+    ],
+    "may_not_override": [
+      "foreign workspace",
+      "wrong purpose",
+      "unsupported schema",
+      "expired data",
+      "withdrawn source",
+      "file ownership",
+      "production first document number"
+    ],
+    "revoked_before_active": true,
+    "write_tracking": {
+      "scope_fields": [
+        "workspace_id",
+        "generation",
+        "verification_run_id",
+        "verification_token_fingerprint"
+      ],
+      "raw_token_persisted": false,
+      "targets": "When the real store is verified, write only new isolated keys owned by the run. Never overwrite existing normal records, cursors, outbox entries or samples; a check that cannot meet this runs on a disposable candidate store.",
+      "tracking": "In the same transaction as each write, store a nullable verification_run_id on the record or record it in an owner index bound to the exact table, primary key and revision. Spool and runtime files carry the same run binding. Never infer the cleanup scope from logs alone.",
+      "cleanup_order": [
+        "Observe the representative normal functions and refusals and accept them while keeping the recovery material.",
+        "Block run admission and retries, and drain the verification children, connections and queues.",
+        "With the bounded owner of the same generation, remove exactly the run-owned memory, revisions, conflicts, sources and usage; sessions, events, relations and cursors; analysis, candidates, reviews and outbox; and spool, forecast, capacity, lease, temporary logs and derived files.",
+        "A04A keeps the non-verification normal data and metadata; P17 checks that only an empty current generation, an empty queue, no forecast samples and the minimum re-collection guard remain.",
+        "Then end recovery, clean the owned .workspace and bounded recovery material, recheck every binding, revoke the token and move to active."
+      ],
+      "failure": "If run ownership cannot be proven, or verification writes or queue entries remain, active is forbidden. Never pass by a bulk DELETE or by deleting normal data. A failure after the recovery material is deleted resumes in verify_only of the same new generation."
+    }
+  },
+  "cutover_sequence": [
+    "active_to_maintenance_and_drain",
+    "fenced_old_generation",
+    "prepare_final_numbering_and_candidate_stores_new_generation",
+    "create_and_publish_new_git_roots_and_refs",
+    "restore_protection_and_verify_new_source_pins",
+    "install_consistent_stores_and_identity_new_generation_fenced",
+    "verify_only_normal_and_rejection_observations",
+    "drain_verification_run_and_remove_only_owned_test_data_verify_clean_baseline",
+    "end_rollback_window_and_cleanup_recovery_and_workspace",
+    "recheck_bindings_revoke_verification_token_activate"
+  ],
+  "rollback_policy": "Before cleanup, recover only the plan-owned snapshots in fenced state and re-admit explicitly. After accepted cleanup or new normal writes, do not restore old generation automatically; resume the accepted new generation or define a separate recovery.",
+  "source_policy": {
+    "memory": "current durable owner path and content digest; no required lookup of old Git objects or retired Spec",
+    "artifact": "actual provenance, never relabel old artifact with new SHA; rebuild after root creation or retain truthful current manifest",
+    "a13": "existing external functions complete; final new-SHA binding procedure rehearsed",
+    "p17": "bind and observe the actual new root SHA where it was not available before"
+  },
+  "adoption": {
+    "source": "workspace-governance-precutover 6.1.0 shared-memory-contract blueprint 2.0.0, rendered in English",
+    "deferred_sections": [
+      "capture_metadata_contract",
+      "provider_identity_policy",
+      "legacy_read_policy",
+      "providers_meaning"
+    ],
+    "deferred_owner": "A04A part 3 adopts these with the common logical core mapping; until then the stores keep their current tables and meaning"
+  }
+}

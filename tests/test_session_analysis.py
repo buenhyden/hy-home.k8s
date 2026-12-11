@@ -70,6 +70,20 @@ class SessionAnalysisTest(unittest.TestCase):
         systemd.start()
         self.addCleanup(systemd.stop)
 
+    def test_no_analysis_store_is_created_while_fenced(self) -> None:
+        self.analysis.path.unlink()
+        MEMORY.move_state(self.analysis.path.parent, "maintenance")
+        with self.assertRaisesRegex(ANALYSIS.AnalysisError, "WRITE_FENCED"):
+            ANALYSIS.Analysis.open(self.root)
+        self.assertFalse(os.path.lexists(self.analysis.path))
+
+    def test_analysis_writes_wait_while_the_store_is_fenced(self) -> None:
+        MEMORY.move_state(self.analysis.path.parent, "maintenance")
+        before = self.analysis.path.read_bytes()
+        with self.assertRaisesRegex(ANALYSIS.AnalysisError, "WRITE_FENCED"):
+            self.analysis.acquire("holder", now=at(18))
+        self.assertEqual(self.analysis.path.read_bytes(), before)
+
     def session(self, session_id: str, day: int, failures: int = 0, end: bool = True):
         path = self.home / "projects" / "repo" / f"{session_id}.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -778,23 +792,6 @@ class SessionAnalysisTest(unittest.TestCase):
                     ANALYSIS.Analysis.open(self.root)
                 self.assertEqual(self.analysis.path.read_bytes(), before)
                 self.assertEqual(self.tables(), names)
-
-    def test_the_pre_purpose_layout_gains_its_purpose_once(self) -> None:
-        self.foreign(ANALYSIS.SCHEMA, {"schema_version": "1"})
-        ANALYSIS.Analysis.open(self.root)
-        with sqlite3.connect(self.analysis.path) as connection:
-            meta = dict(connection.execute("select key, value from meta"))
-        self.assertEqual(
-            meta,
-            {
-                "schema_version": "1",
-                "store_purpose": "session-analysis",
-                "workspace_id": MEMORY.Store.open(self.root).workspace_id,
-            },
-        )
-        first = self.analysis.path.read_bytes()
-        ANALYSIS.Analysis.open(self.root)
-        self.assertEqual(self.analysis.path.read_bytes(), first)
 
     def test_a_new_analysis_store_is_private_and_bound_to_the_workspace(self) -> None:
         self.assertEqual(self.analysis.path.stat().st_mode & 0o777, 0o600)

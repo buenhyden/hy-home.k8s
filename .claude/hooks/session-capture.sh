@@ -8,7 +8,7 @@
 # nothing on stdout, and any failure, including a timeout, exits 0 so capture
 # never stops a session. A failed or timed-out run leaves one content-free
 # record (provider, event name, exit status, UTC time) in
-# .workspace-memory/capture-spool/ so the loss shows in `session_capture.py
+# .workspace-memory/spool/capture/ so the loss shows in `session_capture.py
 # status`; duplicates of one provider, event and status within a minute collapse.
 ADAPTER_DIR="$(cd "${BASH_SOURCE[0]%/*}" && pwd)" || exit 0
 CAPTURE="$ADAPTER_DIR/../../scripts/session_capture.py"
@@ -29,7 +29,9 @@ spool_failure() {
   root="${common%/*}/.workspace-memory"
   [[ -d "$root" && ! -L "$root" ]] || return 0
   umask 077
-  dir="$root/capture-spool"
+  [[ ! -L "$root/spool" ]] || return 0
+  [[ -d "$root/spool" ]] || mkdir -m 700 "$root/spool" 2>/dev/null || return 0
+  dir="$root/spool/capture"
   [[ ! -L "$dir" ]] || return 0
   [[ -d "$dir" ]] || mkdir -m 700 "$dir" 2>/dev/null || return 0
   local files=()

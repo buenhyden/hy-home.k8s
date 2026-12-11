@@ -160,6 +160,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0288-precutover-antigravity/
 ├── 0289-precutover-memory-read/
 ├── 0290-precutover-state-capture/
+├── 0291-precutover-memory-layout/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -237,6 +238,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0288 Precutover Antigravity](./0288-precutover-antigravity/) | A03-NATIVE(workspace-governance-precutover 6.1.0) 2부: Antigravity 도구 호출을 공통 쓰기 경계로 판정하는 adapter와 hooks·rule·provider 문서를 추가한다. 실제 세션 관측은 운영자 세션 이후다. |
 | [SPEC-0289 Precutover Memory Read](./0289-precutover-memory-read/) | A04-MEMORY-SESSIONS(workspace-governance-precutover 6.1.0) 1부: 저장소를 쓰기 모드로 다시 여는 자동 복구를 없애고, 읽기 전에 용도와 작업공간을 읽기 전용으로 확인하며, 중단된 쓰기의 journal은 명시적 `recover` 명령으로만 되돌린다. |
 | [SPEC-0290 Precutover State Capture](./0290-precutover-state-capture/) | A04-MEMORY-SESSIONS(workspace-governance-precutover 6.1.0) 2부: 저장소 상태 다섯 가지의 허용·전이 통제와 Antigravity 세션 수집(공통 봉투, 정본 루트로 고른 작업공간)을 추가한다. 전사 내용 해석과 실제 저장소 결속은 각각 관측 이후와 A04A다. |
+| [SPEC-0291 Precutover Memory Layout](./0291-precutover-memory-layout/) | A04A-MEMORY-LAYOUT(workspace-governance-precutover 6.1.0) 1부: `identity.json`과 저장소 세대로 세 저장소의 모든 쓰기를 `active` 상태에 묶고, 공유 메모리 계약과 이 워크스페이스의 실행 profile을 채택하며, 실제 저장소를 세대 1로 한 번 옮긴다. `.workspace` 전환과 공통 논리 core는 2·3부다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

@@ -19,7 +19,7 @@ task type, time basis and unit beside the coverage and pinball loss of the
 completed runs and their N. The tool never labels a forecast calibrated, never
 sums quantiles, and is no approval, deadline or timeout. Tokens and cost stay
 null unless observed. Claude and Codex share one store per workspace under
-`.workspace-memory/`, which Git ignores.
+`.workspace-memory/runtime/`, which Git ignores.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ from statistics import fmean
 from typing import Any, Callable, Iterator
 
 STORE_DIR = ".workspace-memory"
-STORE_NAME = "forecast.sqlite3"
+STORE_NAME = "runtime/forecast.sqlite3"
 QUANTILES = {"p30": 0.3, "p50": 0.5, "p80": 0.8}
 TIME_BASES = ("active", "elapsed")
 UNITS = {"seconds": 1, "minutes": 60, "hours": 3600}

@@ -6,6 +6,7 @@ import contextlib
 import datetime as dt
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import sqlite3
@@ -567,6 +568,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
         path.unlink()
         for leftover in path.parent.glob(path.name + "-*"):
             leftover.unlink()
+        (path.parent / MEMORY.IDENTITY_NAME).unlink()
         self.store = MEMORY.Store.init(self.root)
         with sqlite3.connect(path) as connection:
             connection.execute(
@@ -576,25 +578,6 @@ class WorkspaceMemoryTest(unittest.TestCase):
         with self.assertRaisesRegex(MEMORY.MemoryError_, "store purpose differs"):
             MEMORY.Store.open(self.root)
         self.assertEqual(path.read_bytes(), before)
-
-    def test_pre_purpose_store_gains_its_purpose_once(self) -> None:
-        self.write()
-        with sqlite3.connect(self.store.path) as connection:
-            connection.execute("delete from meta where key = 'store_purpose'")
-        opened = MEMORY.Store.open(self.root)
-        self.assertEqual(opened.workspace_id, self.store.workspace_id)
-        with contextlib.closing(sqlite3.connect(self.store.path)) as connection:
-            self.assertEqual(
-                dict(connection.execute("select key, value from meta")),
-                {
-                    "schema_version": str(MEMORY.SCHEMA_VERSION),
-                    "store_purpose": "workspace-memory",
-                    "workspace_id": self.store.workspace_id,
-                },
-            )
-        after = self.store.path.read_bytes()
-        MEMORY.Store.open(self.root)
-        self.assertEqual(self.store.path.read_bytes(), after)
 
     def test_verify_store_refuses_without_writing(self) -> None:
         self.write()
@@ -1064,6 +1047,168 @@ class StoreStateTest(unittest.TestCase):
             owner=True,
         )
         self.assertNotIn("verification", left)
+
+
+class LayoutIdentityTest(unittest.TestCase):
+    """D16: identity.json and the store generation gate every write."""
+
+    write = WorkspaceMemoryTest.write
+
+    def setUp(self) -> None:
+        WorkspaceMemoryTest.setUp(self)  # type: ignore[arg-type]
+        self.directory = self.store.path.parent
+
+    def move(self, *states: str) -> None:
+        for state in states:
+            MEMORY.move_state(self.directory, state)
+
+    def test_init_writes_an_active_first_generation(self) -> None:
+        identity = MEMORY.load_identity(self.directory)
+        self.assertEqual(
+            {k: identity[k] for k in ("generation", "contract_version", "state")},
+            {"generation": 1, "contract_version": "2.0.0", "state": "active"},
+        )
+        self.assertEqual(identity["workspace_id"], self.store.workspace_id)
+
+    def test_a_store_without_identity_needs_migration(self) -> None:
+        (self.directory / MEMORY.IDENTITY_NAME).unlink()
+        before = self.store.path.read_bytes()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "MIGRATION_REQUIRED"):
+            MEMORY.Store.open(self.root)
+        self.assertEqual(self.store.path.read_bytes(), before)
+        self.assertFalse((self.directory / MEMORY.IDENTITY_NAME).exists())
+
+    def test_a_malformed_identity_is_refused(self) -> None:
+        path = self.directory / MEMORY.IDENTITY_NAME
+        good = json.loads(path.read_text(encoding="utf-8"))
+        for broken in (
+            dict(good, generation="1"),
+            dict(good, generation=True),
+            dict(good, state="ACTIVE"),
+            dict(good, contract_version="1.0.0"),
+            dict(good, extra=1),
+            {k: v for k, v in good.items() if k != "started_at"},
+            dict(good, started_at="yesterday"),
+            dict(good, started_at="2026-12-11T00:00:00"),
+            [good],
+        ):
+            with self.subTest(broken=broken):
+                path.write_text(json.dumps(broken), encoding="utf-8")
+                with self.assertRaisesRegex(MEMORY.MemoryError_, "D16 shape"):
+                    MEMORY.load_identity(self.directory)
+
+    def test_a_linked_oversized_or_nested_identity_is_unreadable(self) -> None:
+        path = self.directory / MEMORY.IDENTITY_NAME
+        good = path.read_bytes()
+        elsewhere = self.root.parent / "identity-elsewhere.json"
+        elsewhere.write_bytes(good)
+        path.unlink()
+        path.symlink_to(elsewhere)
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "linked"):
+            MEMORY.load_identity(self.directory)
+        path.unlink()
+        for body in (b" " * (MEMORY.IDENTITY_LIMIT + 1), b"[" * 4000 + b"]" * 4000):
+            path.write_bytes(body[: MEMORY.IDENTITY_LIMIT + 1])
+            with self.assertRaisesRegex(MEMORY.MemoryError_, "small file|unreadable"):
+                MEMORY.load_identity(self.directory)
+        path.write_bytes(b"[" * 2000 + b"]" * 2000)
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "unreadable|D16 shape"):
+            MEMORY.load_identity(self.directory)
+
+    def test_writes_wait_outside_active_and_change_nothing(self) -> None:
+        self.write()
+        self.move("maintenance")
+        before = self.store.path.read_bytes()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "WRITE_FENCED"):
+            self.write(body=SHORT | {"narrative": "another"})
+        self.assertEqual(self.store.path.read_bytes(), before)
+        self.move("fenced", "verify_only")
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "WRITE_FENCED"):
+            self.write(body=SHORT | {"narrative": "another"})
+        self.move("active")
+        self.write(body=SHORT | {"narrative": "another"})
+
+    def test_a_state_change_before_commit_rolls_the_write_back(self) -> None:
+        before = self.store.path.read_bytes()
+        identity = MEMORY.load_identity(self.directory)
+        fenced = dict(identity, state="maintenance")
+        with mock.patch.object(MEMORY, "load_identity", side_effect=[identity, fenced]):
+            with self.assertRaisesRegex(MEMORY.MemoryError_, "WRITE_FENCED"):
+                self.write()
+        self.assertEqual(self.store.path.read_bytes(), before)
+
+    def test_a_store_of_another_generation_is_stale(self) -> None:
+        identity = MEMORY.load_identity(self.directory)
+        MEMORY.write_identity(self.directory, dict(identity, generation=2))
+        before = self.store.path.read_bytes()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STALE_GENERATION"):
+            MEMORY.Store.open(self.root)
+        self.assertEqual(self.store.path.read_bytes(), before)
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STALE_GENERATION"):
+            MEMORY.verify_store(
+                self.store.path,
+                purpose=MEMORY.STORE_PURPOSE,
+                tables=MEMORY.MEMORY_TABLES,
+                schema_version=MEMORY.SCHEMA_VERSION,
+                generation=2,
+            )
+
+    def test_a_backup_of_an_earlier_generation_is_not_restored(self) -> None:
+        self.write()
+        self.store.backup()
+        with sqlite3.connect(self.store.path) as connection:
+            connection.execute("update meta set value = '2' where key = 'generation'")
+        identity = MEMORY.load_identity(self.directory)
+        MEMORY.write_identity(self.directory, dict(identity, generation=2))
+        before = self.store.path.read_bytes()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STALE_GENERATION"):
+            MEMORY.restore(self.root, approval_ref="user")
+        self.assertEqual(self.store.path.read_bytes(), before)
+
+    def test_the_state_command_moves_only_along_d16_edges(self) -> None:
+        def run(*argv: str) -> dict:
+            out = io.StringIO()
+            with mock.patch("sys.stdout", out):
+                MEMORY.main(["--root", str(self.root), *argv])
+            return json.loads(out.getvalue())
+
+        self.assertEqual(run("identity")["state"], "active")
+        with mock.patch("sys.stderr"):
+            self.assertNotEqual(
+                MEMORY.main(["--root", str(self.root), "state", "--to", "fenced"]), 0
+            )
+        self.assertEqual(run("identity")["state"], "active")
+        self.assertEqual(run("state", "--to", "maintenance")["state"], "maintenance")
+
+
+class RuntimeProfileTest(unittest.TestCase):
+    """The adopted contract and this workspace's profile name what the code does."""
+
+    def test_profile_and_contract_match_the_stores(self) -> None:
+        config = ROOT / ".agents" / "config"
+        contract = json.loads(
+            (config / "shared-memory-contract.json").read_text(encoding="utf-8")
+        )
+        profile = json.loads(
+            (config / "workspace-runtime-profile.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(contract["contract_version"], MEMORY.CONTRACT_VERSION)
+        self.assertEqual(profile["contract_version"], MEMORY.CONTRACT_VERSION)
+        self.assertEqual(contract["canonical_root"], MEMORY.STORE_DIR)
+        self.assertEqual(contract["identity"]["file"], MEMORY.IDENTITY_NAME)
+        self.assertEqual(set(contract["identity"]["states"]), set(MEMORY.STATES))
+        purposes = {store["file"]: store["purpose"] for store in contract["stores"]}
+        self.assertEqual(
+            purposes,
+            {store["file"]: store["purpose"] for store in profile["stores"]},
+        )
+        self.assertEqual(purposes[MEMORY.STORE_NAME], MEMORY.STORE_PURPOSE)
+        self.assertEqual(
+            {store["file"]: store["storage_revision"] for store in profile["stores"]}[
+                MEMORY.STORE_NAME
+            ],
+            MEMORY.SCHEMA_VERSION,
+        )
 
 
 if __name__ == "__main__":
