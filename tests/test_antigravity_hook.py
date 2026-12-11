@@ -108,6 +108,22 @@ class AntigravityHookTest(unittest.TestCase):
                     self.assertEqual(HOOK.pre_tool(case)["decision"], "deny")
         run.assert_not_called()
 
+    def test_a_command_outside_the_workspace_root_is_a_deny(self):
+        for args in (
+            {"CommandLine": "echo x > a.md", "Cwd": str(ROOT / "docs")},
+            {"CommandLine": "ls", "Cwd": "relative"},
+        ):
+            with self.subTest(args=args), self.guard(0) as run:
+                call = {"id": "t", "name": "run_command", "args": args}
+                self.assertEqual(
+                    HOOK.pre_tool(_event(toolCall=call))["decision"], "deny"
+                )
+                run.assert_not_called()
+        call = {"id": "t", "name": "run_command", "args": {"CommandLine": "ls"}}
+        with self.guard(0):
+            event = _event(toolCall=call, cwd=str(ROOT / "docs"))
+            self.assertEqual(HOOK.pre_tool(event)["decision"], "deny")
+
     def test_the_event_comes_from_the_command_not_the_payload(self):
         with self.guard(2, stderr="[FAIL] BRIEF-NOT-SHOWN"):
             raw = json.dumps(_event()).encode()

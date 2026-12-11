@@ -85,6 +85,13 @@ def _target(name: str, args: dict, event: dict, project: str) -> str | None:
     if not isinstance(value, str) or not value:
         return None
     if name == "run_command":
+        # The guard reads a command's relative write targets against the
+        # workspace root, so the command must run there.
+        cwd = args.get("Cwd", event.get("cwd"))
+        if not isinstance(cwd, str) or not Path(cwd).is_absolute():
+            return None
+        if Path(cwd).resolve() != Path(project):
+            return None
         return value
     path = Path(value)
     if not path.is_absolute():
@@ -111,7 +118,9 @@ def pre_tool(event: dict) -> dict:
     if not isinstance(args, dict):
         return _deny(f"HOOK-PAYLOAD-SHAPE: {name} has no arguments")
     source, field = TOOL_FIELDS[name]
-    extra = [key for key in args if key != source and PATH_LIKE.search(key)]
+    extra = [
+        key for key in args if key not in (source, "Cwd") and PATH_LIKE.search(key)
+    ]
     if extra:
         return _deny(f"HOOK-PAYLOAD-SHAPE: {name} carries {', '.join(extra)}")
     session = event.get("conversationId")
