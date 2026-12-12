@@ -40,7 +40,7 @@ Thirteen retained pack members, U01–U39, REQ-WERPC-001–040, existing source/
 | SRC-WERPC-116–122 | [2026-08-28 source-delta increment](#2026-08-28-source-delta-increment) | not stated in this document | 2026-08-28 | Adds source rows only where coverage or currentness changed after the preceding addendum | not stated in this document | The frozen pack README and the two Spec 0054 transition owners remain unmodified |
 | SRC-WERPC-123–154 | [2026-09-05 external-source reverification](#2026-09-05-external-source-reverification) | not stated in this document | 2026-09-05 | Re-observed the external evidence layer of the closed thirty-six-row corpus | not stated in this document | Workspace re-observation was excluded; every row carries an external result only |
 
-Current URL-specific observations and historical registers below own provenance. Primary publisher documents were read by delegated researchers; inaccessible attempts support only their stated access limits. The predecessor framing is in [m0012](m0012-source-coverage.md).
+Current URL-specific observations and historical registers below own provenance. Primary publisher documents were read by delegated researchers; inaccessible attempts support only their stated access limits. The predecessor framing is in [m0012](m0026-source-coverage.md).
 
 #### Related Documents
 

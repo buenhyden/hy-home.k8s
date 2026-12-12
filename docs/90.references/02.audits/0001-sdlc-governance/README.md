@@ -37,7 +37,7 @@ Verification State에 UNKNOWN으로 남긴다.
 
 ## Pack Index
 
-- [m0001 SDLC governance audit](./m0001-sdlc-governance-audit.md): 인벤토리,
+- m0001 SDLC governance audit: 인벤토리,
   발견 사항, 개선 기록, 검증 상태를 맡는다.
 - [m0003 SDLC governance audit](./m0003-sdlc-governance-audit.md): 인벤토리,
   발견 사항, 개선 기록, 검증 상태를 맡는다. m0001의 후속 멤버이며 현재 draft다. m0003이 published가 되기 전까지 m0001이 published 기록으로 남는다.

@@ -986,10 +986,6 @@ RESEARCH_TABLE_KEYS = {
         "Source",
     ),
 }
-RETAINED_REMOVAL = (
-    "when Q07-CUTOVER disposes of the bound members after their successors are "
-    "accepted; the bound is never widened"
-)
 RESEARCH_EXTENSIONS = [
     {
         "id": "research-claim-source-matrix",
@@ -1007,27 +1003,6 @@ RESEARCH_EXTENSIONS = [
         ),
         "parent_id": "research.analysis",
         "title": "Claim-Source Matrix",
-        "authority_ref": "SPEC-0222",
-    },
-    {
-        "id": "research-published-retained-form",
-        "kind": "retained_form",
-        "condition": (
-            "a published research member RES-0001-m0001 to RES-0001-m0012 keeps the "
-            "eight H2 it was published with; every other research member takes the "
-            "form tree"
-        ),
-        "owner": "platform",
-        "verification": "tests/test_common_form_tree.py",
-        "review": "when a bound member's successor is published",
-        "removal": RETAINED_REMOVAL,
-        "statuses": ["published"],
-        "identity_bound": "^RES-0001-m00(?:0[1-9]|1[0-2])$",
-        "retained_sections": {
-            "required": list(FORMER_REFERENCE_H2),
-            "optional": [],
-            "forbidden": [],
-        },
         "authority_ref": "SPEC-0222",
     },
 ]
@@ -1082,28 +1057,7 @@ AUDIT_TABLE_KEYS = {
         "Remediation",
     ),
 }
-AUDIT_EXTENSIONS = [
-    {
-        "id": "audit-published-retained-form",
-        "kind": "retained_form",
-        "condition": (
-            "the published audit member AUD-0001-m0001 keeps the eight H2 it was "
-            "published with; every other audit member takes the form tree"
-        ),
-        "owner": "platform",
-        "verification": "tests/test_common_form_tree.py",
-        "review": "when the bound member's successor is published",
-        "removal": RETAINED_REMOVAL,
-        "statuses": ["published"],
-        "identity_bound": "^AUD-0001-m0001$",
-        "retained_sections": {
-            "required": list(FORMER_REFERENCE_H2),
-            "optional": [],
-            "forbidden": [],
-        },
-        "authority_ref": "SPEC-0222",
-    },
-]
+AUDIT_EXTENSIONS = []
 # SPEC-0222: the data reports bind the data-reference core role. Its template
 # carries the core schema table and keeps the former data tables as local tables:
 # the producer of a field keyed by Field, the provenance and the generation.
@@ -5733,26 +5687,19 @@ class ResearchAuditFormTests(unittest.TestCase):
                 self.assertEqual([item.rule_id for item in found], [])
                 self.assertIn(header, text)
 
-    def test_the_retained_form_binds_only_the_published_members(self) -> None:
+    def test_no_reference_member_keeps_the_former_form(self) -> None:
         research, audit = "reference/research", "reference/audit"
-        self.assertEqual(
-            self.rules(research, self.RES.format(1), self.former(), "published"), []
-        )
-        self.assertEqual(
-            self.rules(research, self.RES.format(12), self.former(), "published"), []
-        )
-        self.assertEqual(
-            self.rules(audit, self.AUD.format(1), self.former(), "published"), []
-        )
-        for profile_id, path, status in (
-            (research, self.RES.format(13), "published"),
-            (research, self.RES.format(1), "draft"),
-            (audit, self.AUD.format(3), "published"),
+        for profile_id, path in (
+            (research, self.RES.format(1)),
+            (research, self.RES.format(12)),
+            (audit, self.AUD.format(1)),
+            (research, self.RES.format(13)),
+            (audit, self.AUD.format(3)),
         ):
-            with self.subTest(path=path, status=status):
+            with self.subTest(path=path):
                 self.assertIn(
                     "BODY-HEADING-UNSUPPORTED",
-                    self.rules(profile_id, path, self.former(), status),
+                    self.rules(profile_id, path, self.former(), "published"),
                 )
         self.assertEqual(
             self.rules(
@@ -9536,16 +9483,6 @@ class CoreTableDocumentTests(unittest.TestCase):
                     CONTRACTS.core_cell_faults(table, [[cell]]),
                     [f"row 1: Checked At {cell!r}"],
                 )
-
-    def test_a_retained_identity_keeps_its_recorded_tables(self) -> None:
-        former = ResearchAuditFormTests.former()
-        retained = PurePosixPath(self.RES_PATH.format(1))
-        self.assertEqual(self.rules(RESEARCH[0], retained, former, "published"), [])
-        current = PurePosixPath(self.RES_PATH.format(13))
-        self.assertEqual(
-            self.rules(RESEARCH[0], current, former, "published"),
-            ["BODY-CORE-TABLE-MISSING"],
-        )
 
     def test_a_registered_local_table_with_the_same_first_cell_is_accepted(
         self,

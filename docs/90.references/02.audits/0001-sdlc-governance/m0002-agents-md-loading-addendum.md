@@ -32,7 +32,7 @@ platform은 이 감사 기록을 유지한다. 읽은 대상은 [Read Coverage](
 
 ##### Subject
 
-This dated addendum to [m0001](./m0001-sdlc-governance-audit.md) records how
+This dated addendum to [m0001](./m0003-sdlc-governance-audit.md) records how
 the two providers load folder `AGENTS.md` files, observed on 2026-11-06 at
 `main` `296e3379`. It also records that m0001 was rewritten after
 publication. Readers are the operator and agents that change provider
@@ -52,7 +52,7 @@ in `.claude/provider.md`, `.codex/provider.md` and
 ###### Related Documents
 
 - [Audit pack](./README.md)
-- [m0001 SDLC governance audit](./m0001-sdlc-governance-audit.md)
+- [m0001 SDLC governance audit](./m0003-sdlc-governance-audit.md)
 - [Agent Execution Policy](../../../../.agents/governance/agent-execution.md)
 
 ##### Read Coverage

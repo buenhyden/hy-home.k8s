@@ -215,5 +215,5 @@ namespaces, which is the event those labels exist to surface.
 ### Related Documents
 
 - A former decision — Pod Security Standards staged adoption (left the tree; Git history recovers it)
-- [Kubernetes infrastructure and security research](../../90.references/01.research/0001-workspace-engineering/m0007-kubernetes-infrastructure-and-security.md)
+- [Kubernetes infrastructure and security research](../../90.references/01.research/0001-workspace-engineering/m0021-kubernetes-infrastructure-and-security.md)
 - [Istio CNI application](../../../gitops/apps/root/platform-istio-cni-app.yaml)
