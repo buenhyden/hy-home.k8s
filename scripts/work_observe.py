@@ -88,8 +88,8 @@ def _forecasts(root: Path, key: str) -> list[dict[str, Any]] | None:
     if not path.is_file():
         return None
     forecast = _load("_work_observe_forecast", "work_forecast.py")
-    # Opening Forecasts applies its schema, so first prove read-only that the
-    # file holds exactly the forecast tables; a foreign file stays unchanged.
+    # Prove read-only that the file holds exactly the forecast tables; a
+    # foreign file stays unchanged.
     tables = "select name from sqlite_master where type = 'table'"
     tables += " and name not like 'sqlite_%'"
     with contextlib.closing(sqlite3.connect(":memory:")) as model:
@@ -102,10 +102,29 @@ def _forecasts(root: Path, key: str) -> list[dict[str, Any]] | None:
             found = {row[0] for row in reader.execute(tables)}
     except sqlite3.Error as exc:
         raise ValueError(f"FORECAST_UNAVAILABLE: {exc}") from exc
-    if found != expected:
+    # A store not yet bound to the workspace has no meta table; a report never
+    # adds it.
+    if found not in (expected, expected - {"meta"}):
         raise ValueError("FORECAST_UNAVAILABLE: not a forecast store")
+    if "meta" in found:
+        # A store bound to another workspace or generation is not this one's.
+        try:
+            with contextlib.closing(
+                sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+            ) as reader:
+                binding = forecast.Forecasts._binding(reader)
+            identity = forecast.WORKSPACE.load_identity(root / STORE_DIR)
+        except (forecast.ForecastError, forecast.WORKSPACE.MemoryError_) as exc:
+            raise ValueError(f"FORECAST_UNAVAILABLE: {exc}") from exc
+        if binding is not None and binding != (
+            identity["workspace_id"],
+            identity["generation"],
+        ):
+            raise ValueError("FORECAST_UNAVAILABLE: the store belongs elsewhere")
     # records() recomputes every digest, so an edited row is refused, not shown.
-    rows = forecast.Forecasts(path).records()
+    rows = forecast.Forecasts(
+        path, identity_dir=root / STORE_DIR, create=False
+    ).records()
     return [row for row in rows if matches(row["task_ref"], key)]
 
 

@@ -170,6 +170,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0298-precutover-skills/
 ├── 0299-precutover-quality-git/
 ├── 0300-precutover-runners-bots/
+├── 0301-precutover-forecast/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -257,6 +258,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0298 Precutover Skills](./0298-precutover-skills/) | A07-SKILLS(workspace-governance-precutover 6.1.0): 계획·라우팅·감사·외부계약 스킬이 native 자식과 비중첩 쓰기, 임시 문서, 세 실행 표면, 질문 예산과 계약 범위를 현재 owner로 가리키게 하고, Antigravity의 스킬 발견을 기록한다. native 관측은 운영자 세션이 필요하다. |
 | [SPEC-0299 Precutover Quality and Git](./0299-precutover-quality-git/) | A08-QUALITY-GIT(workspace-governance-precutover 6.1.0): 없는 base와 무관한 이력을 이름 있는 QA 거절로 구분하고, 최근 PR의 CI 시간을 대기·준비·검사로 나누어 병목을 기록하며, 이전 단계에서 넘어온 두 문구 결함을 owner에서 닫는다. |
 | [SPEC-0300 Precutover Runners and Bots](./0300-precutover-runners-bots/) | A09-RUNNERS-BOTS(workspace-governance-precutover 6.1.0): 봇이 lock을 다시 만들어도 binary-only 지시가 남게 하고, 의존성 대기 기간을 한 정책과 판정기로 두며, P17 동결·예외·복원 절차를 준비한다. 원격 설정은 바꾸지 않는다. |
+| [SPEC-0301 Precutover Forecast](./0301-precutover-forecast/) | A10-FORECAST-OBSERVABILITY(workspace-governance-precutover 6.1.0): 예측 저장소를 작업공간 신원과 세대에 묶어 쓰기를 승인하고, 조회는 저장소를 만들거나 바꾸지 않으며, 표본이 없는 cold start를 밝힌다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |

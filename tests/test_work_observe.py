@@ -42,8 +42,11 @@ class ObserveTest(unittest.TestCase):
         self.ticks = iter(T0 + dt.timedelta(minutes=m) for m in range(0, 600, 5))
 
     def forecast(self, task_ref: str) -> None:
+        self.identity()
         store = FORECAST.Forecasts(
-            self.store / "runtime" / "forecast.sqlite3", clock=lambda: next(self.ticks)
+            self.store / "runtime" / "forecast.sqlite3",
+            clock=lambda: next(self.ticks),
+            identity_dir=self.store,
         )
         record = store.forecast(
             task_ref=task_ref,
@@ -434,6 +437,13 @@ class ObserveTest(unittest.TestCase):
         result = OBSERVE.report(self.root, "SPEC-0235")
         self.assertIsNone(result["forecasts"])
         self.assertIn("no record for this key", result["unobserved"]["forecasts"])
+
+    def test_a_forecast_store_bound_elsewhere_is_refused(self) -> None:
+        self.forecast("SPEC-0235 WORK-001 request x")
+        identity = FORECAST.WORKSPACE.load_identity(self.store)
+        FORECAST.WORKSPACE.write_identity(self.store, {**identity, "generation": 2})
+        with self.assertRaisesRegex(ValueError, "FORECAST_UNAVAILABLE"):
+            OBSERVE.report(self.root, "SPEC-0235")
 
     def test_a_blank_key_is_refused(self) -> None:
         for key in ("", " SPEC-0235", "SPEC-0235 "):

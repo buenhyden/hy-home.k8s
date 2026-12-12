@@ -42,8 +42,26 @@ class WorkForecastTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.clock = Clock()
+        self.identity_dir = Path(self.tmp.name) / "memory"
+        self.identity_dir.mkdir(mode=0o700)
+        self.identify()
         self.store = FORECAST.Forecasts(
-            Path(self.tmp.name) / "forecast.sqlite3", clock=self.clock
+            Path(self.tmp.name) / "forecast.sqlite3",
+            clock=self.clock,
+            identity_dir=self.identity_dir,
+        )
+
+    def identify(self, **changes) -> None:
+        FORECAST.WORKSPACE.write_identity(
+            self.identity_dir,
+            {
+                "workspace_id": "11111111-1111-4111-8111-111111111111",
+                "generation": 1,
+                "contract_version": FORECAST.WORKSPACE.CONTRACT_VERSION,
+                "state": "active",
+                "started_at": "2026-12-12T00:00:00+00:00",
+                **changes,
+            },
         )
 
     def make(self, **change):
@@ -288,6 +306,78 @@ class WorkForecastTest(unittest.TestCase):
         self.assertEqual(groups["qa-staged"]["n"], 1)
         self.assertEqual(groups["lifecycle-tests"]["unstarted"], 1)
         self.assertNotIn("coverage", groups["lifecycle-tests"])
+
+    def test_writes_need_the_active_identity_at_the_bound_generation(self) -> None:
+        first = self.make()
+        self.identify(state="maintenance")
+        with self.assertRaisesRegex(FORECAST.ForecastError, "FORECAST_IDENTITY"):
+            self.make()
+        self.identify(generation=2)
+        with self.assertRaisesRegex(FORECAST.ForecastError, "FORECAST_IDENTITY"):
+            self.store.start(first["id"])
+        self.identify()
+        self.clock.advance(1)
+        self.store.start(first["id"])
+
+    def test_a_fenced_identity_writes_no_byte_to_an_absent_or_unbound_store(self):
+        self.identify(state="maintenance")
+        absent = Path(self.tmp.name) / "fresh" / "forecast.sqlite3"
+        with self.assertRaisesRegex(FORECAST.ForecastError, "FORECAST_IDENTITY"):
+            FORECAST.Forecasts(absent, clock=self.clock, identity_dir=self.identity_dir)
+        self.assertFalse(absent.exists() or absent.parent.exists())
+        unbound = Path(self.tmp.name) / "unbound.sqlite3"
+        FORECAST.sqlite3.connect(unbound).close()
+        before = unbound.read_bytes()
+        with self.assertRaisesRegex(FORECAST.ForecastError, "FORECAST_IDENTITY"):
+            FORECAST.Forecasts(
+                unbound, clock=self.clock, identity_dir=self.identity_dir
+            )
+        self.assertEqual(unbound.read_bytes(), before)
+
+    def test_an_unreadable_binding_is_a_named_refusal(self) -> None:
+        with FORECAST.sqlite3.connect(self.store.path) as connection:
+            connection.execute("delete from meta where key = 'generation'")
+        with self.assertRaisesRegex(FORECAST.ForecastError, "FORECAST_STORE"):
+            self.make()
+
+    def test_a_missing_identity_creates_no_bound_store(self) -> None:
+        (self.identity_dir / "identity.json").unlink()
+        with self.assertRaisesRegex(FORECAST.ForecastError, "FORECAST_IDENTITY"):
+            FORECAST.Forecasts(
+                Path(self.tmp.name) / "other.sqlite3",
+                clock=self.clock,
+                identity_dir=self.identity_dir,
+            )
+
+    def test_a_report_creates_nothing_and_a_cold_start_says_so(self) -> None:
+        missing = Path(self.tmp.name) / "runtime" / "absent.sqlite3"
+        report = FORECAST.Forecasts(
+            missing, clock=self.clock, identity_dir=self.identity_dir, create=False
+        )
+        self.assertEqual(report.records(), [])
+        score = report.score()
+        self.assertTrue(score["cold_start"])
+        self.assertIsNone(score["generation"])
+        self.assertFalse(missing.exists() or missing.parent.exists())
+        self.assertTrue(self.store.score()["cold_start"])
+        # A report on an existing store reads it and writes nothing.
+        before = self.store.path.read_bytes()
+        reader = FORECAST.Forecasts(
+            self.store.path,
+            clock=self.clock,
+            identity_dir=self.identity_dir,
+            create=False,
+        )
+        self.assertEqual(reader.score()["generation"], 1)
+        self.assertEqual(self.store.path.read_bytes(), before)
+        record = self.make()
+        self.clock.advance(1)
+        self.store.start(record["id"])
+        self.clock.advance(80)
+        self.store.finish(record["id"], "completed")
+        score = self.store.score()
+        self.assertFalse(score["cold_start"])
+        self.assertEqual(score["generation"], 1)
 
 
 if __name__ == "__main__":

@@ -20,6 +20,15 @@ completed runs and their N. The tool never labels a forecast calibrated, never
 sums quantiles, and is no approval, deadline or timeout. Tokens and cost stay
 null unless observed. Claude and Codex share one store per workspace under
 `.workspace-memory/runtime/`, which Git ignores.
+
+The store is bound to the workspace identity: its `meta` table names the
+workspace and generation it belongs to, and every write is admitted only while
+the identity is `active` at that generation, checked after `begin immediate`
+and again before commit. A store bound to another generation takes no write.
+`list` and `score` never create a missing store, and the store is resolved from
+the canonical root, so linked worktrees share it. A generation with no
+completed run is a cold start; its score is not a calibration. After the P17
+history reset the new generation starts from an empty store.
 """
 
 from __future__ import annotations
@@ -37,6 +46,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import fmean
 from typing import Any, Callable, Iterator
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import workspace_memory as WORKSPACE  # noqa: E402
 
 STORE_DIR = ".workspace-memory"
 STORE_NAME = "runtime/forecast.sqlite3"
@@ -79,6 +92,10 @@ OUTCOME_COLUMNS = (
 )
 
 SCHEMA = """
+create table if not exists meta (
+  key text primary key,
+  value text not null
+);
 create table if not exists forecast (
   id integer primary key,
   task_ref text not null,
@@ -170,18 +187,102 @@ def _amount(name: str, value: object, code: str = "FORECAST_ACTUAL") -> float | 
 
 
 class Forecasts:
-    def __init__(self, path: Path, clock: Callable[[], dt.datetime] = _utc_now) -> None:
+    def __init__(
+        self,
+        path: Path,
+        clock: Callable[[], dt.datetime] = _utc_now,
+        *,
+        identity_dir: Path,
+        create: bool = True,
+    ) -> None:
         self.path = path
         self.clock = clock
+        self.identity_dir = identity_dir
+        self.read_only = not create
         if path.is_symlink() or path.parent.is_symlink():
             raise ForecastError("FORECAST_STORE: the store path is linked")
+        # A report never creates, migrates or binds a store; it only reads.
+        self.absent = not create and not path.exists()
+        if not create:
+            return
+        # Admit before the first byte is written: an absent or unbound store is
+        # created and bound only under an active identity.
+        identity = None
+        if not path.exists():
+            identity = self._identity()
+        else:
+            with self._connect() as connection:
+                if self._binding(connection) is None:
+                    identity = self._identity()
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with self._connect() as connection:
             connection.executescript(SCHEMA)
+            if identity is not None:
+                connection.execute("begin immediate")
+                try:
+                    if self._binding(connection) is None:
+                        connection.executemany(
+                            "insert into meta(key, value) values (?, ?)",
+                            (
+                                ("workspace_id", identity["workspace_id"]),
+                                ("generation", str(identity["generation"])),
+                            ),
+                        )
+                    self._admit(connection)
+                    connection.execute("commit")
+                except BaseException:
+                    connection.execute("rollback")
+                    raise
+
+    def _identity(self) -> dict[str, Any]:
+        """The current identity, admitted for a normal write."""
+        try:
+            identity = WORKSPACE.load_identity(self.identity_dir)
+            WORKSPACE.admit(
+                identity,
+                workspace_id=identity["workspace_id"],
+                generation=identity["generation"],
+                work="write",
+            )
+        except WORKSPACE.MemoryError_ as exc:
+            raise ForecastError(f"FORECAST_IDENTITY: {exc}") from None
+        return identity
+
+    @staticmethod
+    def _binding(connection: sqlite3.Connection) -> tuple[str, int] | None:
+        if not connection.execute(
+            "select 1 from sqlite_master where type = 'table' and name = 'meta'"
+        ).fetchone():
+            return None
+        rows = dict(connection.execute("select key, value from meta").fetchall())
+        if not rows:
+            return None
+        try:
+            return str(rows["workspace_id"]), int(rows["generation"])
+        except (KeyError, ValueError, TypeError):
+            raise ForecastError("FORECAST_STORE: the binding is unreadable") from None
+
+    def _admit(self, connection: sqlite3.Connection) -> None:
+        """Refuse a write unless the identity is active at the store's generation."""
+        binding = self._binding(connection)
+        if binding is None:
+            raise ForecastError("FORECAST_IDENTITY: the store has no binding")
+        try:
+            WORKSPACE.require_write(self.identity_dir, binding[0], binding[1])
+        except WORKSPACE.MemoryError_ as exc:
+            raise ForecastError(f"FORECAST_IDENTITY: {exc}") from None
 
     @contextlib.contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
-        connection = sqlite3.connect(self.path, isolation_level=None)
+        connection = (
+            sqlite3.connect(
+                f"{self.path.resolve().as_uri()}?mode=ro",
+                uri=True,
+                isolation_level=None,
+            )
+            if self.read_only
+            else sqlite3.connect(self.path, isolation_level=None)
+        )
         connection.row_factory = sqlite3.Row
         try:
             connection.execute("pragma busy_timeout=5000")
@@ -201,6 +302,7 @@ class Forecasts:
         with self._connect() as connection:
             connection.execute("begin immediate")
             try:
+                self._admit(connection)
                 latest = connection.execute(
                     "select max(t) from (select max(forecasted_at) t from forecast "
                     "union all select max(started_at) from start "
@@ -209,6 +311,7 @@ class Forecasts:
                 if latest is not None and stamp < latest:
                     raise ForecastError("FORECAST_CLOCK: the clock moved backwards")
                 yield connection, stamp
+                self._admit(connection)
                 connection.execute("commit")
             except BaseException:
                 connection.execute("rollback")
@@ -424,6 +527,8 @@ class Forecasts:
 
     def records(self) -> list[dict[str, Any]]:
         """Every record, after its digests are recomputed and compared."""
+        if self.absent:
+            return []
         with self._connect() as connection:
             forecasts = connection.execute(
                 "select * from forecast order by id"
@@ -513,8 +618,15 @@ class Forecasts:
                     for name, p in QUANTILES.items()
                 }
             result.append(entry)
+        binding = None
+        if not self.absent:
+            with self._connect() as connection:
+                binding = self._binding(connection)
         return {
             "assessment": "DESCRIPTIVE_ONLY",
+            "generation": binding[1] if binding else None,
+            # No completed run means no evidence for any quantile yet.
+            "cold_start": not any(group["n"] for group in result),
             "groups": result,
             "limits": [
                 "Statistics cover completed runs only; censored, open and unstarted "
@@ -558,7 +670,12 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("score")
     args = parser.parse_args(argv)
     try:
-        store = Forecasts(args.root.resolve() / STORE_DIR / STORE_NAME)
+        identity_dir = WORKSPACE.representative_root(args.root.resolve()) / STORE_DIR
+        store = Forecasts(
+            identity_dir / STORE_NAME,
+            identity_dir=identity_dir,
+            create=args.command not in ("list", "score"),
+        )
         if args.command == "forecast":
             output: Any = store.forecast(
                 task_ref=args.task_ref,
@@ -592,7 +709,7 @@ def main(argv: list[str] | None = None) -> int:
             output = store.records()
         else:
             output = store.score()
-    except (ForecastError, sqlite3.DatabaseError) as exc:
+    except (ForecastError, WORKSPACE.MemoryError_, sqlite3.DatabaseError) as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)
         return 2
     print(json.dumps(output, indent=2))
