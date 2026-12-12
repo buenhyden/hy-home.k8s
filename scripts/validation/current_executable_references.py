@@ -1,13 +1,11 @@
-"""Current executable-reference ownership with bounded historical recovery."""
+"""Current executable-reference ownership; historical records are not checked."""
 
 from __future__ import annotations
 
 import json
-import os
 import re
 import stat
-import subprocess
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -40,23 +38,13 @@ def terminal_statuses_from_registry(registry: Mapping[str, object]) -> frozenset
     )
 
 
-# A document in a terminal state records history, so its script references need
-# only Git recovery. An accepted ADR stays current in its domain but is kept here
-# deliberately: its decision is a past record, the route accepted-ADR references
-# take.
+# A document in a terminal state records history, so its script references are
+# not checked: the repository keeps no history to recover a retired script from.
+# An accepted ADR stays current in its domain but is kept here deliberately: its
+# decision is a past record.
 _TERMINAL_STATUSES = terminal_statuses_from_registry(
     json.loads(read_text(_DOCUMENT_REGISTRY, max_bytes=_DOCUMENT_REGISTRY_MAX_BYTES))
 ) | {"accepted"}
-_GIT = "/usr/bin/git"
-_GIT_TIMEOUT_SECONDS = 5.0
-_CLOSED_GIT_ENVIRONMENT = {
-    "GIT_CONFIG_GLOBAL": "/dev/null",
-    "GIT_CONFIG_NOSYSTEM": "1",
-    "GIT_TERMINAL_PROMPT": "0",
-    "LANG": "C",
-    "LC_ALL": "C",
-    "PATH": "/usr/bin:/bin",
-}
 
 
 @dataclass(frozen=True, order=True)
@@ -173,9 +161,8 @@ def validate_current_executable_references(
     tracked_paths: frozenset[PurePosixPath],
     source_texts: Mapping[PurePosixPath, str],
     executable_suffixes: frozenset[str],
-    historical_path_exists: Callable[[PurePosixPath], bool],
 ) -> tuple[ExecutableReferenceDiagnostic, ...]:
-    """Validate current refs and require Git-first recovery for historical refs."""
+    """Validate the script references of current sources; history is not checked."""
 
     if not executable_suffixes or any(
         not suffix.startswith(".") for suffix in executable_suffixes
@@ -183,77 +170,15 @@ def validate_current_executable_references(
         raise ValueError("executable suffixes must be non-empty dotted values")
 
     diagnostics: list[ExecutableReferenceDiagnostic] = []
-    recovered: dict[PurePosixPath, bool] = {}
     for source in sorted(source_texts, key=PurePosixPath.as_posix):
         text = source_texts[source]
         kind = _source_kind(source, text)
-        if kind in {"proposal", "sealed", "data"}:
+        if kind in {"proposal", "sealed", "data", "historical"}:
             continue
         for target in _reference_targets(text, executable_suffixes, source):
             if _tracked_regular_file(root, target, tracked_paths):
                 continue
-            if kind == "current":
-                diagnostics.append(
-                    ExecutableReferenceDiagnostic("EXECUTABLE-CURRENT", source, target)
-                )
-                continue
-            if target not in recovered:
-                recovered[target] = historical_path_exists(target)
-            if not recovered[target]:
-                diagnostics.append(
-                    ExecutableReferenceDiagnostic("EXECUTABLE-HISTORY", source, target)
-                )
+            diagnostics.append(
+                ExecutableReferenceDiagnostic("EXECUTABLE-CURRENT", source, target)
+            )
     return tuple(sorted(diagnostics))
-
-
-def _run_git(
-    root: Path, arguments: Iterable[str]
-) -> subprocess.CompletedProcess[bytes]:
-    environment = dict(_CLOSED_GIT_ENVIRONMENT)
-    for key, value in os.environ.items():
-        if key.startswith("GIT_TRACE"):
-            continue
-        if key in {"SYSTEMROOT", "WINDIR"}:
-            environment[key] = value
-    return subprocess.run(
-        [_GIT, *arguments],
-        cwd=root,
-        env=environment,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        check=False,
-        timeout=_GIT_TIMEOUT_SECONDS,
-    )
-
-
-def reachable_git_path_exists(root: Path, target: PurePosixPath) -> bool:
-    """Return whether a reachable commit contains the historical path as a blob."""
-
-    try:
-        history = _run_git(
-            root,
-            (
-                "log",
-                "--all",
-                "--format=%H",
-                "--diff-filter=AM",
-                "-n",
-                "1",
-                "--",
-                target.as_posix(),
-            ),
-        )
-        commit = history.stdout.decode("ascii", errors="strict").strip()
-        if (
-            history.returncode != 0
-            or re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit) is None
-        ):
-            return False
-        recovered = _run_git(
-            root,
-            ("cat-file", "-e", f"{commit}:{target.as_posix()}"),
-        )
-        return recovered.returncode == 0 and recovered.stdout == b""
-    except (OSError, subprocess.TimeoutExpired, UnicodeError):
-        return False

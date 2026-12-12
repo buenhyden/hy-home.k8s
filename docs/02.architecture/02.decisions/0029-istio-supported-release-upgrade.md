@@ -87,7 +87,7 @@ and istiod all still pin 1.25.2.
 
 **Current-state clarification (2026-12-01).** [ADR-0043](./0043-istio-decision-current-state-amendment.md)
 replaces the 2026-11-05 clarification above. Git pins 1.31.4 from
-`https://blob.istio.io/istio-release/charts` (SPEC-0247), because the old
+`https://blob.istio.io/istio-release/charts`, because the old
 chart host publishes nothing after 1.30.8. The merge is paired with the
 rebuild, or automated sync is paused until it; the rebuild and its checks are
 operator observations. The decision itself is unchanged.

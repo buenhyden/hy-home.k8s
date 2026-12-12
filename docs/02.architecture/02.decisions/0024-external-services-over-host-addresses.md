@@ -150,6 +150,6 @@ Every other clause of this decision is unchanged.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0020](./0020-openbao-secret-backend.md) | Keeps OpenBao as the secret backend; replaces the cluster-internal `vault-external` HTTP path with HTTPS through the external Traefik | N/A — SPEC-0008 left the tree; Git history recovers it |
-| [ADR-0023](./0023-stateful-data-stores-stay-external.md) | Keeps PostgreSQL and Valkey external; moves their endpoints from container addresses to host-published ports | N/A — SPEC-0008 left the tree; Git history recovers it |
+| [ADR-0020](./0020-openbao-secret-backend.md) | Keeps OpenBao as the secret backend; replaces the cluster-internal `vault-external` HTTP path with HTTPS through the external Traefik | N/A |
+| [ADR-0023](./0023-stateful-data-stores-stay-external.md) | Keeps PostgreSQL and Valkey external; moves their endpoints from container addresses to host-published ports | N/A |
 | ADR-0046 | Keeps in-cluster collection with an external backend; moves the backend endpoints to host-published ports | N/A |

@@ -22,8 +22,7 @@ two amended records.
 ### 책임과 적용 범위
 
 This ADR owns only the replaced clauses named in Chosen Option. ADR-0007 and
-ADR-0029 keep every other clause. AD-0006 owns the current structure, and
-SPEC-0247 implemented the manifests.
+ADR-0029 keep every other clause. AD-0006 owns the current structure.
 
 ## 내용 계약
 
@@ -41,7 +40,7 @@ pattern of one record that replaces named clauses.
 
 ##### Problem and Drivers
 
-SPEC-0247 moved the three Istio Applications to chart 1.31.4 from
+On 2026-12-01 the three Istio Applications moved to chart 1.31.4 from
 `https://blob.istio.io/istio-release/charts`. The old host
 `istio-release.storage.googleapis.com` publishes nothing after 1.30.8.
 ADR-0028 had replaced ingress-nginx with Traefik, and ADR-0021 had made the
@@ -99,8 +98,8 @@ accepted.
 3. **ADR-0007 resource rationale.** "WSL2 resource budget" reads "the single
    Linux host's resource budget" (ADR-0021). The `istiod` resource values
    are unchanged.
-4. **ADR-0029 current state.** Git pins 1.31.4 from the new host (SPEC-0247,
-   merged on 2026-12-01). The Applications sync automatically, so the merge
+4. **ADR-0029 current state.** Git pins 1.31.4 from the new host (merged on
+   2026-12-01). The Applications sync automatically, so the merge
    is paired with the rebuild, or automated sync is paused until it. The
    rebuild and its checks are operator observations, recorded where they
    run. This replaces the 2026-11-05 clarification.
@@ -131,8 +130,8 @@ clarifications point here.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0007](./0007-istio-install-and-ingress-coexist.md) | Replaces the install source, version, ingress-coexistence and WSL2 resource clauses and its 2026-09-14 clarification | N/A — SPEC-0247 implements the manifests; documentation amendment |
-| [ADR-0029](./0029-istio-supported-release-upgrade.md) | Replaces only its 2026-11-05 current-state clarification | N/A — SPEC-0247 implements the manifests; documentation amendment |
+| [ADR-0007](./0007-istio-install-and-ingress-coexist.md) | Replaces the install source, version, ingress-coexistence and WSL2 resource clauses and its 2026-09-14 clarification | N/A — documentation amendment |
+| [ADR-0029](./0029-istio-supported-release-upgrade.md) | Replaces only its 2026-11-05 current-state clarification | N/A — documentation amendment |
 
 #### Consequences
 

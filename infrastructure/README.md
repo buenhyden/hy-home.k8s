@@ -241,7 +241,7 @@ rollback은 백업 파일을 `~/.kube/config`로 되돌리는 방식이다.
 egress는 실제로 막혔다. 다만 제품 정책은 여러 namespace에서 `192.168.0.13`으로의
 egress를 허용하고 NetworkPolicy는 허용만 더하므로, 그 namespace에서 pod를
 돌리는 시험은 운영망에 닿을 수 있다. 클러스터 전체 차단은 호스트 방화벽이나
-전용 VM이 필요하다(SPEC-0161 W09-H02).
+전용 VM이 필요하다.
 
 ###### Infrastructure Test Inventory
 

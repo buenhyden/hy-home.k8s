@@ -23,7 +23,7 @@ together with the three amended records.
 
 This ADR owns only the replaced statements named in Chosen Option. ADR-0021,
 ADR-0022 and ADR-0028 keep every other clause. AD-0006 owns the current
-structure, and SPEC-0248 implemented the manifests.
+structure.
 
 ## 내용 계약
 
@@ -44,7 +44,7 @@ of one record that replaces named clauses.
 The k3d network was never pinned. After the 2026-12-01 rebuild Docker gave
 `k3d-hyhome` the range `172.23.0.0/16`, because hy-home.docker's `search_net`
 held `172.18.0.0/16`. The NetworkPolicies allowed the API only on
-`172.18.0.0/24`, so Argo CD lost API access (inc-2026-0001). SPEC-0248 pinned
+`172.18.0.0/24`, so Argo CD lost API access (inc-2026-0001). The fix pinned
 the network to `10.250.0.0/24` and moved the MetalLB pool to
 `10.250.0.240`–`10.250.0.250` and Traefik's LoadBalancer address to
 `10.250.0.240`. hy-home.docker reserves that range in its hy-home.docker AD-0026 and
@@ -132,9 +132,9 @@ statements of [ADR-0021](./0021-linux-server-single-host-baseline.md),
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0021](./0021-linux-server-single-host-baseline.md) | Replaces the `172.18.0.240` statement in the Decision and its 2026-11-05 clarification address | N/A — SPEC-0248 implements the manifests; documentation amendment |
-| [ADR-0022](./0022-dedicated-k8s-ingress-router.md) | Replaces the `172.18.0.240` statements in Context and Decision and its 2026-10-27 clarification address | N/A — SPEC-0248 implements the manifests; documentation amendment |
-| [ADR-0028](./0028-ingress-nginx-replacement-with-traefik.md) | Replaces only the address in its 2026-11-05 clarification | N/A — SPEC-0248 implements the manifests; documentation amendment |
+| [ADR-0021](./0021-linux-server-single-host-baseline.md) | Replaces the `172.18.0.240` statement in the Decision and its 2026-11-05 clarification address | N/A — documentation amendment |
+| [ADR-0022](./0022-dedicated-k8s-ingress-router.md) | Replaces the `172.18.0.240` statements in Context and Decision and its 2026-10-27 clarification address | N/A — documentation amendment |
+| [ADR-0028](./0028-ingress-nginx-replacement-with-traefik.md) | Replaces only the address in its 2026-11-05 clarification | N/A — documentation amendment |
 
 #### Consequences
 

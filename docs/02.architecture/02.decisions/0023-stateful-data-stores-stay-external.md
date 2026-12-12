@@ -108,4 +108,4 @@ unchanged.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0011](./0011-current-local-gitops-platform-contract.md) | Confirms ADR-0011's external service contract for PostgreSQL and Valkey; replaces nothing | N/A — SPEC-0008 left the tree; Git history recovers it |
+| [ADR-0011](./0011-current-local-gitops-platform-contract.md) | Confirms ADR-0011's external service contract for PostgreSQL and Valkey; replaces nothing | N/A |

@@ -281,7 +281,7 @@ if ! kubectl -n argocd wait --for=condition=available deployment --all --timeout
   fail "ArgoCD control-plane did not become fully available"
 fi
 
-# SPEC-0251: Argo CD does not wait for Application health between waves, so a
+# Argo CD does not wait for Application health between waves, so a
 # Deployment in an injected namespace (Traefik) can start before istiod and
 # run without istio-proxy; STRICT mTLS then rejects its traffic. Once istiod is
 # available, restart the Deployments whose pods lack the sidecar.

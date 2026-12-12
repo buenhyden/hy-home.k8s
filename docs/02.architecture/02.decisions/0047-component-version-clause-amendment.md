@@ -27,7 +27,7 @@ ADR-0019 keep every other clause.
 
 ### 입력과 전제
 
-SPEC-0282 moved cert-manager from 1.17.2 to 1.21.3 and Kiali from 2.10.0 to
+A change of 2026-12-03 moved cert-manager from 1.17.2 to 1.21.3 and Kiali from 2.10.0 to
 2.35.0. On 2026-12-03 the user approved writing this amendment. Stage 02 rule 3
 forbids rewriting an accepted decision in place.
 

@@ -67,4 +67,4 @@ Given the external Valkey backend settings, version upgrades, and declarative re
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [Architecture owner](../01.descriptions/0006-current-local-gitops-platform.md) | N/A — first decision; no whole-document supersession | N/A — SPEC-0008 left the tree; Git history recovers it |
+| [Architecture owner](../01.descriptions/0006-current-local-gitops-platform.md) | N/A — first decision; no whole-document supersession | N/A |

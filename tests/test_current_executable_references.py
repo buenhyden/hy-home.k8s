@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Focused behavior tests for current and historical script references."""
+"""Focused behavior tests for current script references; history is not checked."""
 
 from __future__ import annotations
 
@@ -35,7 +35,6 @@ class CurrentExecutableReferenceTests(unittest.TestCase):
         text: str,
         *,
         tracked: tuple[str, ...] = (),
-        historical_path_exists=lambda _path: False,
     ) -> tuple[references.ExecutableReferenceDiagnostic, ...]:
         source_path = PurePosixPath(source)
         tracked_paths = frozenset(
@@ -46,7 +45,6 @@ class CurrentExecutableReferenceTests(unittest.TestCase):
             tracked_paths=tracked_paths,
             source_texts={source_path: text},
             executable_suffixes=frozenset({".py", ".sh", ".mjs"}),
-            historical_path_exists=historical_path_exists,
         )
 
     def test_present_reference_is_extension_neutral_and_depth_aware(self) -> None:
@@ -90,66 +88,36 @@ class CurrentExecutableReferenceTests(unittest.TestCase):
             (),
         )
 
-    def test_missing_current_reference_is_not_waived_by_git_history(self) -> None:
-        target = "scripts/validation/document/check-contract.py"
-        recovered: list[PurePosixPath] = []
+    def test_historical_and_proposal_sources_are_not_checked(self) -> None:
+        target = "scripts/retired/deep/check-contract.py"
+        for source, text in (
+            ("CHANGELOG.md", f"# Changelog\n\n- Add {target} checks.\n"),
+            (
+                "docs/03.specs/0001-example/01.tasks/tsk-0001-example.md",
+                f"---\nstatus: completed\n---\n\nHistorical: `{target}`.\n",
+            ),
+            (
+                "docs/03.specs/0001-example/spec.md",
+                f"---\nstatus: draft\n---\n\nProposed: `{target}`.\n",
+            ),
+            (
+                "docs/02.architecture/02.decisions/0001-example.md",
+                f"---\nstatus: rejected\n---\n\nHistorical: `{target}`.\n",
+            ),
+            (
+                ".agents/governance/example.md",
+                f"---\nstatus: superseded\n---\n\n`{target}`\n",
+            ),
+            ("docs/90.references/01.research/0001-x/m0001-x.md", f"`{target}`\n"),
+            ("docs/98.archive/records/0001-example.md", f"Historical: `{target}`.\n"),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.validate(source, text), ())
 
-        diagnostics = self.validate(
-            ".agents/README.md",
-            f"Run `python3 {target}`.\n",
-            historical_path_exists=lambda path: recovered.append(path) or True,
-        )
-
-        self.assertEqual([item.code for item in diagnostics], ["EXECUTABLE-CURRENT"])
-        self.assertEqual(recovered, [])
-
-    def test_changelog_reference_uses_git_first_recovery(self) -> None:
-        target = PurePosixPath("scripts/validate-retired-gates.sh")
-        recovered: list[PurePosixPath] = []
-        text = f"# Changelog\n\n## [0.1.0] - 2026-10-28\n\n- Add {target} checks.\n"
-
-        diagnostics = self.validate(
-            "CHANGELOG.md",
-            text,
-            historical_path_exists=lambda path: recovered.append(path) or True,
-        )
-        self.assertEqual(diagnostics, ())
-        self.assertEqual(recovered, [target])
-
-        lost = self.validate("CHANGELOG.md", text)
-        self.assertEqual([item.code for item in lost], ["EXECUTABLE-HISTORY"])
-
-    def test_completed_task_reference_uses_git_first_recovery(self) -> None:
-        target = PurePosixPath("scripts/retired/deep/check-contract.py")
-        recovered: list[PurePosixPath] = []
-        diagnostics = self.validate(
-            "docs/03.specs/0001-example/01.tasks/tsk-0001-example.md",
-            f"---\nstatus: completed\n---\n\nHistorical command: `python3 {target}`.\n",
-            historical_path_exists=lambda path: recovered.append(path) or True,
-        )
-        self.assertEqual(diagnostics, ())
-        self.assertEqual(recovered, [target])
-
-    def test_draft_spec_proposal_does_not_claim_a_current_executable(self) -> None:
-        invoked: list[PurePosixPath] = []
-        diagnostics = self.validate(
-            "docs/03.specs/0001-example/spec.md",
-            "---\nstatus: draft\n---\n\n"
-            "Proposed: `scripts/future/deep/check-contract.py`.\n",
-            historical_path_exists=lambda path: invoked.append(path) or True,
-        )
-
-        self.assertEqual(diagnostics, ())
-        self.assertEqual(invoked, [])
-
-    def test_unrecoverable_terminal_reference_fails_closed(self) -> None:
+    def test_a_missing_reference_in_a_current_source_fails(self) -> None:
         target = "scripts/retired/deep/check-contract.sh"
-        diagnostics = self.validate(
-            "docs/03.specs/0001-example/plan.md",
-            f"---\nstatus: cancelled\n---\n\nHistorical: `{target}`.\n",
-        )
-
-        self.assertEqual([item.code for item in diagnostics], ["EXECUTABLE-HISTORY"])
+        findings = self.validate(".agents/README.md", f"Run `{target}`.\n")
+        self.assertEqual([item.code for item in findings], ["EXECUTABLE-CURRENT"])
 
     def test_terminal_statuses_are_the_registry_terminal_states_and_accepted(
         self,
@@ -164,36 +132,6 @@ class CurrentExecutableReferenceTests(unittest.TestCase):
             if kind == "terminal"
         }
         self.assertEqual(references._TERMINAL_STATUSES, terminal | {"accepted"})
-
-    def test_rejected_superseded_and_retired_references_use_git_first_recovery(
-        self,
-    ) -> None:
-        target = PurePosixPath("scripts/retired/deep/check-contract.py")
-        for source, status in (
-            ("docs/02.architecture/02.decisions/0001-example.md", "rejected"),
-            (".agents/governance/example.md", "superseded"),
-            ("docs/05.operations/01.guides/example.md", "retired"),
-        ):
-            with self.subTest(status=status):
-                recovered: list[PurePosixPath] = []
-                diagnostics = self.validate(
-                    source,
-                    f"---\nstatus: {status}\n---\n\nHistorical: `{target}`.\n",
-                    historical_path_exists=lambda path: recovered.append(path) or True,
-                )
-                self.assertEqual(diagnostics, ())
-                self.assertEqual(recovered, [target])
-
-    def test_archive_reference_is_not_checked(self) -> None:
-        invoked: list[PurePosixPath] = []
-        diagnostics = self.validate(
-            "docs/98.archive/records/0001-example.md",
-            "Historical: `scripts/retired/deep/check-contract.py`.\n",
-            historical_path_exists=lambda path: invoked.append(path) or False,
-        )
-
-        self.assertEqual(diagnostics, ())
-        self.assertEqual(invoked, [])
 
     def test_registry_argv_derives_extensions_instead_of_hardcoding_shell(self) -> None:
         registry = {

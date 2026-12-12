@@ -34,7 +34,6 @@ from document_contracts import (  # noqa: E402 - repository-local contract modul
 )
 from validation.current_executable_references import (  # noqa: E402
     executable_suffixes_from_registry,
-    reachable_git_path_exists,
     validate_current_executable_references,
 )
 from validation.repository.form_contracts import (  # noqa: E402
@@ -1458,7 +1457,6 @@ executable_reference_diagnostics = (
         tracked_paths=frozenset(pathlib.PurePosixPath(path) for path in tracked),
         source_texts=executable_reference_sources,
         executable_suffixes=executable_suffixes,
-        historical_path_exists=lambda target: reachable_git_path_exists(root, target),
     )
     if executable_suffixes
     else ()

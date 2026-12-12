@@ -211,8 +211,7 @@ LAN address `192.168.0.13` by design, and NetworkPolicy allowances are
 additive. A test cluster made by the workspace's selective runner runs on its
 own isolated Docker network, which denies the host and the LAN
 below those policies; P07 observed that denial in namespace `apps` under the
-applied product policies and in a namespace without policy (SPEC-0229
-EVD-088 and EVD-089). The runner's mechanics, limits and procedure belong to
+applied product policies and in a namespace without policy. The runner's mechanics, limits and procedure belong to
 the workspace [environment guide](../../00.workspace/05.environment/0004-selective-execution-environment.md),
 not to this product description.
 
@@ -366,7 +365,7 @@ into an observed service-level result.
 
 ###### Implementation owners and remaining boundaries
 
-The repository checks structure, Kubernetes YAML, required policy tools, secret handling and the Vault/ESO boundaries, with offline render/built-in schema checks, per-target depth/tool-version/fallback results and ingress/resource-kind reference integrity for REQ-0004-FR-0008 and REQ-0004-FR-0010. This AD and ADR-0022 retain the current ingress architecture. Custom-CRD-schema, generated-output and live-observation checks are reported as DEFER with their owners. SPEC-0104 (completed, left the tree) delivered the static validation layers. Specs 0047, 0048, 0050 and 0051 were retired without successors and left the tree; Git history recovers them. Their scope has no implementation owner, and this AD's succession does not mean any tranche is complete.
+The repository checks structure, Kubernetes YAML, required policy tools, secret handling and the Vault/ESO boundaries, with offline render/built-in schema checks, per-target depth/tool-version/fallback results and ingress/resource-kind reference integrity for REQ-0004-FR-0008 and REQ-0004-FR-0010. This AD and ADR-0022 retain the current ingress architecture. Custom-CRD-schema, generated-output and live-observation checks are reported as DEFER with their owners. An earlier change delivered the static validation layers. Other planned tranches were retired without successors; their scope has no implementation owner, and this AD's succession does not mean any tranche is complete.
 
 ##### Trade-offs
 
@@ -391,7 +390,7 @@ Local platform components stay inside the single-host k3d resource budget of ADR
 | --- | --- | --- |
 | REQ-0004-FR-0005, REQ-0004-FR-0006 | Source inventory and resumed-change semantic ownership | None; N/A — Spec 0047 left the tree; Git history recovers it |
 | REQ-0004-FR-0007 | Single routing owner with GitHub-native projections | AD-0004; N/A — Spec 0048 left the tree; Git history recovers it |
-| REQ-0004-FR-0008, REQ-0004-FR-0010 | Delivered repository-static layered validation evidence and fail-closed platform reference integrity | N/A — SPEC-0104 left the tree; Git history recovers it; current ingress sources and operating owners are named above, with custom-schema, generated-output and live-observation DEFER explicitly reported |
+| REQ-0004-FR-0008, REQ-0004-FR-0010 | Delivered repository-static layered validation evidence and fail-closed platform reference integrity | N/A — current ingress sources and operating owners are named above, with custom-schema, generated-output and live-observation DEFER explicitly reported |
 | REQ-0004-FR-0014, REQ-0004-NFR-0003 | Namespace and artifact assurance | Existing validators retain their current coverage; conditional digest/SBOM/provenance follow-on remains as stated above and is outside the deleted delivery Spec |
 | REQ-0004-FR-0009 | Example-adjacent native validation without cloud deployment | None; N/A — Spec 0050 left the tree; Git history recovers it |
 | REQ-0004-FR-0011 | Ordered review and rollback boundaries for local platform integration | None; N/A — Spec 0051 left the tree; Git history recovers it |
@@ -399,7 +398,7 @@ Local platform components stay inside the single-host k3d resource budget of ADR
 
 ##### Adoption Boundaries
 
-- **Implementation evidence**: N/A — SPEC-0008 left the tree; Git history recovers it; current structure is owned here, operating controls by the named Stage 05 documents.
+- **Implementation evidence**: N/A — current structure is owned here, operating controls by the named Stage 05 documents.
 
 ###### arc42 coverage
 
