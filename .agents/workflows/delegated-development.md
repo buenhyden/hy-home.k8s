@@ -1,6 +1,6 @@
 ---
 title: "Delegated Development"
-version: "2.1.0"
+version: "2.2.0"
 type: "governance/skill"
 status: "active"
 owner: "platform"
@@ -109,7 +109,10 @@ roster or tool inventory.
    never launches `claude -p`, `codex exec` or a model API to stand in for a
    native child, and never invents a child ID; a command unit that runs such a
    program is an ordinary command worker with the caller's permissions, not
-   a native child. A subscription session has no
+   a native child. Do not use one to do a child's work, because it inherits
+   none of the parent's task, question budget, permission ceiling or
+   generation; a command unit runs a non-model command such as a test or a
+   build. A subscription session has no
    per-call dollar control; time, concurrency, retries and cancellation bound
    the work, and unreported usage is recorded as unmeasured. A surface without
    native delegation runs its units in sequence.

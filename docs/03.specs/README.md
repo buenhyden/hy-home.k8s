@@ -168,6 +168,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0296-precutover-parallel-roles/
 ├── 0297-precutover-hooks/
 ├── 0298-precutover-skills/
+├── 0299-precutover-quality-git/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -253,6 +254,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0296 Precutover Parallel Roles](./0296-precutover-parallel-roles/) | A05-PARALLEL-ROLES(workspace-governance-precutover 6.1.0): 병렬 실행을 작업공간 세대에 묶고, 등록된 역할 전체의 Antigravity native 투영을 추가하며, 한 부모 아래 native 자식 둘의 실제 중첩 실행을 기록한다. Antigravity native 실행은 운영자 세션이 필요하다. |
 | [SPEC-0297 Precutover Hooks](./0297-precutover-hooks/) | A06-HOOKS(workspace-governance-precutover 6.1.0): Antigravity 후크를 문서화된 event와 초 단위 timeout, native JSON 출력으로 맞추고, 예산이 없어 묻지 못한 질문이 막은 경로의 변경을 거절하며, 모든 공급자·Git·CI 후크의 인벤토리를 둔다. Antigravity native 관측은 운영자 세션이 필요하다. |
 | [SPEC-0298 Precutover Skills](./0298-precutover-skills/) | A07-SKILLS(workspace-governance-precutover 6.1.0): 계획·라우팅·감사·외부계약 스킬이 native 자식과 비중첩 쓰기, 임시 문서, 세 실행 표면, 질문 예산과 계약 범위를 현재 owner로 가리키게 하고, Antigravity의 스킬 발견을 기록한다. native 관측은 운영자 세션이 필요하다. |
+| [SPEC-0299 Precutover Quality and Git](./0299-precutover-quality-git/) | A08-QUALITY-GIT(workspace-governance-precutover 6.1.0): 없는 base와 무관한 이력을 이름 있는 QA 거절로 구분하고, 최근 PR의 CI 시간을 대기·준비·검사로 나누어 병목을 기록하며, 이전 단계에서 넘어온 두 문구 결함을 owner에서 닫는다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
