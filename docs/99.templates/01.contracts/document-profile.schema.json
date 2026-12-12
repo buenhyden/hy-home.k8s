@@ -1076,12 +1076,11 @@
       }
     },
     "work_residue": {
-      "description": "The Task table that carries live work residue rows and the legacy Task tables exempt from the residue check (SPEC-0191). The ledger and schema paths are constants of the work-residue-ledger gate.",
+      "description": "The Task table that carries live work residue rows. The ledger and schema paths are constants of the work-residue-ledger gate.",
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "task_table",
-        "historical_tables"
+        "task_table"
       ],
       "properties": {
         "task_table": {
@@ -1106,28 +1105,6 @@
               "minItems": 1,
               "uniqueItems": true,
               "items": {
-                "type": "string",
-                "pattern": "\\S"
-              }
-            }
-          }
-        },
-        "historical_tables": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "path",
-              "heading"
-            ],
-            "properties": {
-              "path": {
-                "type": "string",
-                "pattern": "^[^/\\s][^\\s]*$"
-              },
-              "heading": {
                 "type": "string",
                 "pattern": "\\S"
               }

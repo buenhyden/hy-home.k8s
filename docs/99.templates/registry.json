@@ -16111,34 +16111,6 @@
             "parent_id": "research.analysis",
             "title": "Claim-Source Matrix",
             "authority_ref": "SPEC-0222"
-          },
-          {
-            "id": "research-published-retained-form",
-            "kind": "retained_form",
-            "condition": "a published research member RES-0001-m0001 to RES-0001-m0012 keeps the eight H2 it was published with; every other research member takes the form tree",
-            "owner": "platform",
-            "verification": "tests/test_common_form_tree.py",
-            "review": "when a bound member's successor is published",
-            "removal": "when Q07-CUTOVER disposes of the bound members after their successors are accepted; the bound is never widened",
-            "statuses": [
-              "published"
-            ],
-            "identity_bound": "^RES-0001-m00(?:0[1-9]|1[0-2])$",
-            "retained_sections": {
-              "required": [
-                "Overview",
-                "Reference Type",
-                "Authority Boundary",
-                "Scope",
-                "Definitions / Facts",
-                "Sources",
-                "Review and Freshness",
-                "Related Documents"
-              ],
-              "optional": [],
-              "forbidden": []
-            },
-            "authority_ref": "SPEC-0222"
           }
         ],
         "sections": [
@@ -16640,36 +16612,7 @@
         "h1": "{{document_title}}",
         "language_rule": "Stage 01~03 비README 본문 영어; README·운영 설명 한국어; 나머지 실제 역할 정책과 정확히 바인딩",
         "extension_policy": "미등록 H2/H3를 임의 생성하지 않는다. 실제 고유 의미는 조건·위치·이름·소유자·시험을 공통 확장 정의에 등록하며 다른 역할의 양식을 강제하지 않는다.",
-        "extensions": [
-          {
-            "id": "audit-published-retained-form",
-            "kind": "retained_form",
-            "condition": "the published audit member AUD-0001-m0001 keeps the eight H2 it was published with; every other audit member takes the form tree",
-            "owner": "platform",
-            "verification": "tests/test_common_form_tree.py",
-            "review": "when the bound member's successor is published",
-            "removal": "when Q07-CUTOVER disposes of the bound members after their successors are accepted; the bound is never widened",
-            "statuses": [
-              "published"
-            ],
-            "identity_bound": "^AUD-0001-m0001$",
-            "retained_sections": {
-              "required": [
-                "Overview",
-                "Reference Type",
-                "Authority Boundary",
-                "Scope",
-                "Definitions / Facts",
-                "Sources",
-                "Review and Freshness",
-                "Related Documents"
-              ],
-              "optional": [],
-              "forbidden": []
-            },
-            "authority_ref": "SPEC-0222"
-          }
-        ],
+        "extensions": [],
         "sections": [
           {
             "section_id": "audit.scope",
@@ -21760,8 +21703,7 @@
         "Resume condition",
         "Closure"
       ]
-    },
-    "historical_tables": []
+    }
   },
   "relationship_contract": {
     "relation_kinds": [

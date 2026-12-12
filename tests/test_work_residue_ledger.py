@@ -140,7 +140,6 @@ class Tree:
                     "heading": "Residue Handoff",
                     "columns": COLUMNS,
                 },
-                "historical_tables": [],
             },
             "shared_contract": {
                 "contract_id": "WGOV-CORE",
@@ -328,14 +327,6 @@ class MarkdownOnlyTests(GateCase):
         self.agree(extra=f"### Stage Handoff\n\n{HANDOFF_TABLE}")
         self.assertRefused("RESIDUE-MARKDOWN-ONLY")
 
-    def test_registered_historical_table_is_exempt(self) -> None:
-        self.tree.registry["work_residue"]["historical_tables"] = [
-            {"path": TASK, "heading": "Stage Handoff"}
-        ]
-        self.tree.write_registry()
-        self.agree(extra=f"### Stage Handoff\n\n{HANDOFF_TABLE}")
-        self.assertEqual(self.rules(), [])
-
     def test_conflicts_heading_is_a_residue_table(self) -> None:
         self.agree(extra=f"### Conflicts\n\n{HANDOFF_TABLE}")
         self.assertRefused("RESIDUE-MARKDOWN-ONLY")
@@ -493,22 +484,6 @@ class SourceTests(GateCase):
             entries=[entry("S-1", kind="survey", path="docs/../../outside.md")],
             rows=[],
         )
-        self.assertRefused("RESIDUE-SOURCE")
-
-    def test_historical_table_whose_task_left_the_tree(self) -> None:
-        self.tree.registry["work_residue"]["historical_tables"] = [
-            {"path": OTHER_TASK, "heading": "Stage Handoff"}
-        ]
-        self.tree.write_registry()
-        self.agree()
-        self.assertRefused("RESIDUE-SOURCE")
-
-    def test_historical_table_whose_heading_is_absent(self) -> None:
-        self.tree.registry["work_residue"]["historical_tables"] = [
-            {"path": TASK, "heading": "Stage Handoff"}
-        ]
-        self.tree.write_registry()
-        self.agree()
         self.assertRefused("RESIDUE-SOURCE")
 
     def test_adoption_entry_may_be_sourced_at_the_registry(self) -> None:

@@ -90,7 +90,7 @@ left out. Line numbers refer to the members as published at commit
 ###### Related Documents
 
 - [Pack router](README.md)
-- [Source ledger](m0012-source-coverage.md)
+- [Source ledger](m0026-source-coverage.md)
 - [Stage 90 rules](../../AGENTS.md)
 
 ##### Versions and Dates

@@ -199,19 +199,11 @@ def _registry_block(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         raise LedgerError(f"{REGISTRY} is not valid JSON") from error
     block = registry.get("work_residue") if isinstance(registry, dict) else None
     table = block.get("task_table") if isinstance(block, dict) else None
-    historical = block.get("historical_tables") if isinstance(block, dict) else None
     valid = (
         isinstance(table, dict)
         and isinstance(table.get("section"), str)
         and isinstance(table.get("heading"), str)
         and _texts(table.get("columns"))
-        and isinstance(historical, list)
-        and all(
-            isinstance(item, dict)
-            and isinstance(item.get("path"), str)
-            and isinstance(item.get("heading"), str)
-            for item in historical
-        )
     )
     if not valid:
         raise LedgerError(f"{REGISTRY} has no valid work_residue block")
@@ -313,9 +305,6 @@ def check(root: Path) -> list[Finding]:
             )
         ]
     links = _link_validator()
-    historical = {
-        (item["path"], item["heading"]) for item in block["historical_tables"]
-    }
     docs: dict[str, TaskDoc] = {}
     for path in sorted(root.glob(TASK_GLOB)):
         if path.is_file():
@@ -330,35 +319,14 @@ def check(root: Path) -> list[Finding]:
                     )
                 )
 
-    for rel, heading in sorted(historical):
-        if rel not in docs:
-            found.append(
-                Finding(
-                    "RESIDUE-SOURCE",
-                    rel,
-                    "registered historical table does not resolve to a current Task",
-                )
-            )
-        elif not any(table.heading == heading for table in docs[rel].tables):
-            found.append(
-                Finding(
-                    "RESIDUE-SOURCE",
-                    rel,
-                    f"registered historical table {heading!r} is absent",
-                )
-            )
     for rel, doc in docs.items():
         for table in doc.tables:
-            if (
-                table is not doc.live
-                and _is_residue_table(table)
-                and (rel, table.heading) not in historical
-            ):
+            if table is not doc.live and _is_residue_table(table):
                 found.append(
                     Finding(
                         "RESIDUE-MARKDOWN-ONLY",
                         rel,
-                        f"table {table.heading!r} is neither the live table nor registered historical",
+                        f"table {table.heading!r} is not the live table",
                     )
                 )
 
