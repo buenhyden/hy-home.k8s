@@ -135,6 +135,43 @@ Task when a package is open. Do not import a before-state from another
 repository. Local Git recovery restores tracked definitions only; it never
 restores remote settings.
 
+## P17 Cutover Exception
+
+The P17 history reset is the only planned departure from this contract. It
+runs only after its own operator approval, and each remote write in it, the
+force push, each tag deletion and each rule change, needs that approval by
+name; the force-push and history-rewrite ban (GIT-R005) and the protected
+action rules (SAFE-R004) otherwise stay in force. Nothing here applies it.
+
+1. Freeze first, in this order: pause Dependabot version and security update
+   pull requests, close no candidate on the bot's behalf, stop the release
+   producer (`scripts/release.py`), disable the labeler and greeting
+   workflows, and stop every scheduled writer and local clone that could push
+   or tag. Disable auto-merge on every open pull request and hold them, since
+   one could merge an old-lineage branch onto the new `main`; list the old
+   branches, forks and mirrors that can still push; pause Argo CD or any
+   other consumer that tracks `main`; and list the tokens, apps and
+   administrators on a bypass list. Record each stop with its time and owner
+   in the active Task.
+2. Read back the before-state with the two commands under Application
+   Boundary and keep it in the Task: the four tag rulesets with their IDs,
+   includes, bypass actors and rules, and the `main` protection fields.
+3. Apply only the narrow exception the approved plan names: allow one force
+   push of the new root to `main`, and delete only the listed `main-*` and
+   `v*` tags by exact ref. Do not widen a bypass list, disable a ruleset
+   wholesale, or lift `enforce_admins` beyond the exception's window.
+4. Confirm the result by re-reading the full ref set
+   (`git ls-remote --refs origin`), not by counting delete events, and compare
+   it with the planned new set.
+5. Restore every field to its read-back value, then read back again and
+   record both readings; a mismatch stops resumption.
+6. Resume the frozen actors on the new lineage only: a bot, runner or clone
+   still holding an old branch, tag or SHA must not push it again, so each
+   clone is re-cloned or reset to the new root before it writes.
+
+The required checks of the first pull request on the new root bind the new
+SHA; old artifacts, runs and tags are not reused as its evidence.
+
 ## Application Boundary
 
 Apply changes only after explicit owner approval. Perform remote changes
