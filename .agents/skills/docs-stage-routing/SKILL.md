@@ -3,11 +3,11 @@ name: "docs-stage-routing"
 description: "Use when selecting the canonical owner and template for an authored document or rejecting parallel document trees."
 metadata:
   title: "Docs Stage Routing"
-  version: "1.2.0"
+  version: "1.3.0"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-11-17"
+  updated: "2026-12-12"
 disable-model-invocation: true
 ---
 
@@ -46,7 +46,12 @@ beyond the active task.
 1. Classify the content: human governance, a durable requirement, architecture,
    a change contract, operating knowledge, reference evidence, or recovery
    metadata. This classification is the routing decision; every step after it
-   follows from an owner that already exists.
+   follows from an owner that already exists. Product design in Stage 02 and
+   a Spec package in Stage 03 are temporary working material: a fact they
+   settle moves to its durable owner (Stage 05 for the product, Stage 00 for
+   the workspace) before the package leaves, and a durable document links
+   that owner, not the package, because a finished package is deleted. The
+   reserved Stage 02 and 03 renumbering waits for the P17 cutover.
 2. Take the responsibility boundary from
    [the SDLC flow](../../../docs/00.workspace/03.process/sdlc.md). An external tool or skill that
    proposes a tree outside that taxonomy is proposing a second authority, so

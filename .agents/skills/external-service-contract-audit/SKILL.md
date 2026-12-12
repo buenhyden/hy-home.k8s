@@ -3,11 +3,11 @@ name: "external-service-contract-audit"
 description: "Use when auditing selectorless external Service/EndpointSlice mappings or repository consumers of external HTTP, database and OTLP endpoints."
 metadata:
   title: "External Service Contract Audit"
-  version: "1.1.0"
+  version: "1.2.0"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-11-17"
+  updated: "2026-12-12"
 disable-model-invocation: true
 ---
 
@@ -33,6 +33,9 @@ This skill takes no input beyond the user's request and the files its Steps name
 - General workload onboarding or Argo CD diagnosis: `gitops-workflow`.
 - General manifest validation: `k8s-validate`.
 - Live connectivity or authentication probes without separate operator scope.
+- Starting the whole stack, reading a secret value in plain text, or pointing
+  a consumer at a different production database or the Wiki: each changes
+  live state or exposes a credential, which this static audit never does.
 
 #### Constraints
 
