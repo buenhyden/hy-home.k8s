@@ -62,8 +62,8 @@ formal approval or criterion acceptance, and nothing here approves P17.
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
 
 - `.workspace/governance-v6-cutover/plan.json` (untracked, owned by this
   request, `mutation_allowed` and `writer_fence_active` false) holds the 12
