@@ -908,3 +908,49 @@ class RequirementCoverageTests(unittest.TestCase):
 
 if __name__ == "__main__":  # pragma: no cover - module entry guard
     unittest.main()
+
+
+class DurableEphemeralLinkTests(unittest.TestCase):
+    """A durable owner never cites a product design or an archived record."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.context = validator._build_context(ROOT, ())
+
+    def report(self, source: str, target: str):
+        return validator._durable_ephemeral_diagnostic(
+            self.context,
+            PurePosixPath(source),
+            "governance/rule",
+            PurePosixPath(target),
+        )
+
+    def test_durable_sources_cannot_cite_product_designs_or_archived_records(
+        self,
+    ) -> None:
+        product = (
+            "docs/02.architecture/02.decisions/0001-argocd-helm-and-gitops-model.md"
+        )
+        archived = "docs/98.archive/migrations/.gitkeep"
+        for source in (
+            "docs/00.workspace/03.process/git.md",
+            "docs/05.operations/03.runbooks/README.md",
+            ".agents/governance/git.md",
+        ):
+            for target in (product, archived):
+                with self.subTest(source=source, target=target):
+                    found = self.report(source, target)
+                    assert found is not None
+                    self.assertEqual(found.rule_id, "LINK-DURABLE-EPHEMERAL")
+
+    def test_routers_missing_targets_and_other_sources_pass(self) -> None:
+        source = "docs/00.workspace/03.process/git.md"
+        self.assertIsNone(self.report(source, "docs/98.archive/README.md"))
+        self.assertIsNone(self.report(source, "docs/02.architecture/README.md"))
+        self.assertIsNone(self.report(source, "docs/02.architecture/missing.md"))
+        self.assertIsNone(
+            self.report(
+                "docs/01.requirements/0004-current-local-gitops-platform.md",
+                "docs/02.architecture/02.decisions/0001-argocd-helm-and-gitops-model.md",
+            )
+        )

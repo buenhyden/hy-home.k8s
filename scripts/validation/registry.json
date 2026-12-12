@@ -2682,6 +2682,10 @@
         },
         {
           "kind": "exact",
+          "value": "tests/test_archive_metadata.py"
+        },
+        {
+          "kind": "exact",
           "value": "tests/test_workspace_boundary.py"
         },
         {

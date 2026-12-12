@@ -32,6 +32,7 @@ from document_contracts import (  # noqa: E402 - repository-local contract modul
     verify_opaque_evaluation_output,
     load_registry,
 )
+from validation.archive_metadata import archive_metadata_diagnostics  # noqa: E402
 from validation.current_executable_references import (  # noqa: E402
     executable_suffixes_from_registry,
     validate_current_executable_references,
@@ -1422,6 +1423,8 @@ executable_reference_source_suffixes = {
     ".bicep",
     ".txt",
 }
+for diagnostic in archive_metadata_diagnostics(root, tracked):
+    fail(diagnostic)
 executable_reference_sources = {}
 for tracked_path in sorted(tracked):
     if tracked_path.startswith(("docs/98.archive/", "tests/fixtures/")):
