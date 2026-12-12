@@ -2,7 +2,7 @@
 # 대상: monitoring namespace의 모든 파드 (현재: alloy-k8s-logs, kube-state-metrics)
 # 허용 egress:
 #   - HOME 인증 OTLP 수신기 (192.168.0.13:4322) — trace와 로그 전송 (ADR-0069)
-#   - Prometheus API via external Traefik (192.168.0.13:443) — 메트릭 remote write (ADR-0045, ADR-0046)
+#   - Prometheus API via external Traefik (192.168.0.13:443) — 메트릭 remote write (ADR-0069, ADR-0046)
 #   - Kubernetes API server (10.250.0.0/24:6443) — pod/log/event watch, kubelet/cAdvisor proxy
 #   - kube-dns (kube-system)
 #   - in-cluster pod-to-pod (10.42.0.0/16)

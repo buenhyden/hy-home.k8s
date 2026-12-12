@@ -1,9 +1,9 @@
 ---
 title: "Workspace Path Cutover"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 owner: "platform"
-updated: "2026-11-19"
+updated: "2026-12-12"
 artifact_id: "SPEC-0224-TSK-0001"
 parent_ids: ["SPEC-0224-PLAN-0001"]
 ---
@@ -130,6 +130,7 @@ Criterion acceptance stays a separate decision.
 | EVD-011 | [VAL-CUTOVER-001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "user message of 2026-11-19 in this session, after reviewing the committed package, asking to proceed with the Task evidence, the approval, the post-approval residue cleanup and the worktree cleanup", "review_ref": "the user's own review of commit 8557aa8e", "scope": ["SPEC-0224", "SPEC-0224-PLAN-0001"], "reviewed_spec_sha256": "4ae07f633c01a4013e513f7e941d7c72e4e6d064250e80eaab6ed36ecc931155", "reviewed_plan_sha256": "4e6f6a45ace0569d510a983b88574fde0b475f036ca9449b0c556db07eaa996f", "validity": "confirmed", "revocation": "none"} | none | Spec/Plan approval | none | PASS | this Task | true | none |
 | EVD-012 | [VAL-CUTOVER-001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "user message of 2026-11-19 in this session, after reviewing the committed package, asking to proceed with the Task evidence, the approval, the post-approval residue cleanup and the worktree cleanup", "scope": ["ADR-0064"], "reviewed_adr_sha256": "9a6012f505b7eb40fde85a452fd40aa94e3d3161ee84cd6eb052d88ec4cf12c5", "validity": "confirmed", "revocation": "none"} | none | ADR acceptance | none | PASS | this Task | true | none |
 | EVD-013 | [VAL-CUTOVER-003](../spec.md#criteria) | WORK-003 | observation | PR #327 head `46cd0039` against `main` `4b2b670d` | GitHub Actions `ci.yml` on `pull_request` | `ci-summary` and `style-pr` jobs of run 44519130779 | 0 | PASS | https://github.com/buenhyden/hy-home.k8s/actions/runs/44519130779; both required checks passed and PR #327 merged as `0336e77c` without administrator bypass | false | none |
+| EVD-014 | [VAL-CUTOVER-001](../spec.md#criteria) | WORK-001 | observation | `main` `23410637` after PRs #530 and #531; scratch candidate built from it with the orphan fix of this change | `scripts/cutover_renumber.py` with `--simulate-empty-ledger`, then `scripts/validate-document-lifecycle.py --mode staged --cutover-candidate` | Build the candidate in a disposable worktree outside the repository and validate it against its record | 0 | PASS | DOC-H01: the rehearsed candidate renumbers 64 documents continuously and passes the cutover-candidate check, and #530 brought the Stage 98 README to its current state without a recovery commit. The candidate itself is the next change | true | none |
 
 ### Resolution Links
 
@@ -139,7 +140,7 @@ EVD-010 resolves EVD-005 and EVD-009. EVD-001, EVD-006 and EVD-007 are non-requi
 
 | ID | Residue | State | Owner | Resume condition | Closure |
 | --- | --- | --- | --- | --- | --- |
-| DOC-H01 | No legacy row: the DOC-PATH-PLAN path plan, adopted by the user on 2026-11-19 (SDD-PATHS), with its hand-edit consumers and preconditions (SPEC-0161 EVD-212, moved from the SPEC-0223 Task). The category moves and the W owner moves ran in this package (EVD-010); the document ID renumbering and the Stage 98 disposal remain for the cutover, after a full validator run on a copy | open | Q07 | In the Q07-CUTOVER task, after every package is closed and Q07-H01 is converted | none |
+| DOC-H01 | No legacy row: the DOC-PATH-PLAN path plan, adopted by the user on 2026-11-19 (SDD-PATHS), with its hand-edit consumers and preconditions (SPEC-0161 EVD-212, moved from the SPEC-0223 Task). The category moves and the W owner moves ran in this package (EVD-010); the document ID renumbering and the Stage 98 disposal remain for the cutover, after a full validator run on a copy | terminal | Q07 | In the Q07-CUTOVER task, after every package is closed and Q07-H01 is converted | EVD-014 |
 | SDLC-H01 | No legacy row: the user adopted `docs/00.workspace/` as the physical owner of the W layer on 2026-11-18 and chose to move it once with the final path cutover (SPEC-0161 EVD-209, moved from the SPEC-0223 Task). This package moved the W rows of the SDLC-R036 table and split approval and safety and Git along their rule lists, with routers, validators, registry routes and links in one change | terminal | Q07 | In the Q07-CUTOVER task, together with the SDD-PATHS renumbering | EVD-010 |
 
 ## Acceptance Decision

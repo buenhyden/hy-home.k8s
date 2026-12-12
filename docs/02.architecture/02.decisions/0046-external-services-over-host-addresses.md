@@ -18,7 +18,7 @@ This ADR changes the path by which the cluster reaches the services of the
 external services workspace (`hy-home.docker`). The decisions to use external
 backends ([ADR-0041](./0041-openbao-secret-backend.md),
 [ADR-0044](./0044-stateful-data-stores-stay-external.md),
-ADR-0045) stay as they are; the
+[ADR-0069](./0069-authenticated-otlp-trace-and-log-export.md)) stay as they are; the
 cluster uses host-published addresses and ports instead of container addresses
 on the shared docker network `k3d-hyhome`.
 
@@ -104,7 +104,7 @@ The state as of 2026-09-23:
 - Good:
   - Changes in the external workspace have no effect.
 - Bad:
-  - It reverses ADR-0041, ADR-0044, and ADR-0045, and the cluster would have
+  - It reverses ADR-0041, ADR-0044, and ADR-0069, and the cluster would have
     to own new storage and secret backends.
 
 ### Restore the external workspace's `k3d-hyhome` attachment
@@ -152,4 +152,4 @@ Every other clause of this decision is unchanged.
 | --- | --- | --- |
 | [ADR-0041](./0041-openbao-secret-backend.md) | Keeps OpenBao as the secret backend; replaces the cluster-internal `vault-external` HTTP path with HTTPS through the external Traefik | N/A — SPEC-0008 left the tree; Git history recovers it |
 | [ADR-0044](./0044-stateful-data-stores-stay-external.md) | Keeps PostgreSQL and Valkey external; moves their endpoints from container addresses to host-published ports | N/A — SPEC-0008 left the tree; Git history recovers it |
-| ADR-0045 | Keeps in-cluster collection with an external backend; moves the backend endpoints to host-published ports | N/A — SPEC-0008 left the tree; Git history recovers it |
+| ADR-0069 | Keeps in-cluster collection with an external backend; moves the backend endpoints to host-published ports | N/A |

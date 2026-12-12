@@ -6,7 +6,6 @@ status: "accepted"
 owner: "platform"
 updated: "2026-12-03"
 artifact_id: "ADR-0069"
-supersedes: "ADR-0045"
 ---
 
 # ADR-0069: Authenticated OTLP Export of k8s Traces and Logs
@@ -17,7 +16,7 @@ supersedes: "ADR-0045"
 
 This record states one durable decision: how k8s telemetry leaves the cluster
 for the external observability backend. It carries the still-valid decisions of
-ADR-0045 and replaces its trace and log paths with an authenticated OTLP
+the earlier telemetry decision and replaces its trace and log paths with an authenticated OTLP
 export. The platform owner, reviewers of SPEC-0279 and the hy-home.docker
 operator use it.
 
@@ -39,7 +38,7 @@ for traces and logs only, with bearer authentication, a token in OpenBao
 `secret/platform/k8s-otlp` (property `token`), a resource-attribute to Loki
 label mapping, and a forced `cluster="hy-k8s"`. The operator asked this
 repository to move to it. The operator accepted this record on 2026-12-03, and
-ADR-0045 was deleted in that change.
+the earlier decision was deleted in that change.
 
 ### 본문과 규칙
 
@@ -92,16 +91,16 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
 
 1. **Backend stays external.** Prometheus, Loki, Tempo, Grafana and
    Alertmanager stay in hy-home.docker. No storage backend or Grafana runs in
-   this cluster. (Carried from ADR-0045.)
+   this cluster. (Carried from the earlier decision.)
 2. **Collection is in-cluster.** The Alloy in the `monitoring` namespace
    collects pod logs and Kubernetes events through the Kubernetes API, scrapes
    pod annotations and the sidecars, kube-state-metrics, kubelet and cAdvisor
    (`nodes/proxy`), istiod, Argo CD and Argo Rollouts, and receives the
-   sidecars' traces. (Collection carried from ADR-0045; traces added.)
+   sidecars' traces. (Collection carried from the earlier decision; traces added.)
 3. **Metrics: remote write, unchanged.** Alloy remote-writes metrics to
    `https://prometheus.hy.home.arpa/api/v1/write` through the external Traefik
    with Basic Auth and mkcert CA verification, and labels every series
-   `cluster="k3d-hyhome"` and `env="dev"` (ADR-0045 with its ADR-0046
+   `cluster="k3d-hyhome"` and `env="dev"` (with the ADR-0046
    clarification). Metrics do not move to 4322: they already authenticate over
    TLS, HOME does not accept them there, and an OTLP round trip risks the
    metric names and labels that Rollouts analysis and Kiali depend on.
@@ -136,13 +135,13 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
 9. **NodePort retirement stays.** The metrics NodePort Services
    (`30082-30092`) and the external static scrape job stay retired; only the
    ingress controller keeps fixed NodePorts (ADR-0043). (Carried from
-   ADR-0045.)
+   the earlier decision.)
 
 ##### Authority and Effect
 
 The operator, as request owner, asked for this change on 2026-12-03 and
 accepted this record the same day, after the HOME prerequisites and the live
-checks of SPEC-0279; ADR-0045 was deleted in that change. Compliance is confirmed by
+checks of SPEC-0279; the earlier decision was deleted in that change. Compliance is confirmed by
 `scripts/validate-infrastructure-contracts.sh`, the external-service
 verifier, the offline Alloy check recorded in the SPEC-0279 Task and the live
 checks named there.
@@ -155,7 +154,7 @@ and [REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform
 
 ###### Supersession
 
-This record supersedes ADR-0045
+This record supersedes the earlier telemetry decision
 as a whole. Clauses 1, 2, 3 and 9 carry its still-valid decisions and its
 2026-09-23 clarifications; clauses 4 to 8 replace its 2026-09-24 trace
 clarification and its log push. It keeps
@@ -166,7 +165,7 @@ decision and does not edit it.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| ADR-0045 | Supersedes ADR-0045; carries its backend, collection, metric and NodePort decisions and replaces its trace and log paths | N/A — SPEC-0279 implements this decision; a Spec package may be referenced only inside its own package |
+| Earlier telemetry decision | Supersedes it; carries its backend, collection, metric and NodePort decisions and replaces its trace and log paths | N/A — SPEC-0279 implements this decision; a Spec package may be referenced only inside its own package |
 
 #### Consequences
 
@@ -194,8 +193,8 @@ HOME still serves them.
 
 ### 적용 방법
 
-Read this record for the current trace and log export; ADR-0045, its
-predecessor, left the tree on acceptance and Git history recovers it.
+Read this record for the current trace and log export; its
+predecessor left the tree on acceptance.
 
 ### 확인 기준
 

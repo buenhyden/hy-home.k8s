@@ -1,7 +1,7 @@
 # Alloy in-cluster — k3d/k3s 파드 로그, Kubernetes 이벤트, Istio trace, 메트릭 수집
 # 역할: k3d 클러스터 내부에서 실행되어 로그와 trace는 HOME의 인증 OTLP 수신기
 # (alloy-external:4322, bearer token)로, 메트릭은 외부 Prometheus remote write로
-# push한다 (ADR-0045, ADR-0069). 저장과 조회는 외부 workspace 소유.
+# push한다 (ADR-0069). 저장과 조회는 외부 workspace 소유.
 # 외부 Docker Alloy는 Docker daemon 소켓 기반이라 containerd(k3d) 파드 로그를 볼 수 없음
 # 이 Alloy는 loki.source.kubernetes 컴포넌트로 k8s API 경유 로그 수집 수행
 ---
@@ -227,7 +227,7 @@ data:
     }
 
     // ----------------------------------------------------------------
-    // 4. 메트릭 수집 (ADR-0045) → 외부 Prometheus remote write
+    // 4. 메트릭 수집 (ADR-0069) → 외부 Prometheus remote write
     //    pod IP와 API server proxy로 scrape하므로 k3d node 주소나 NodePort에
     //    의존하지 않는다.
     // ----------------------------------------------------------------
@@ -465,7 +465,7 @@ spec:
         # sha256 of the config.alloy data above. Alloy does not reload a mounted
         # file, so a config change must update this value to roll the pod; the
         # infrastructure contract checks that it matches.
-        checksum/config: dee5d782d2b8aa57ac1cef098c41d50e66a9fedca79f557f4c5eb15505a3b372
+        checksum/config: 9ec389adfa08b92f9462098d9255cb071ca1a29fb320ca9b42eac1708cadcd0a
     spec:
       serviceAccountName: alloy-k8s-logs
       automountServiceAccountToken: true

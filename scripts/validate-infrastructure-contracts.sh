@@ -390,7 +390,7 @@ if grep -Pq 'port:\s*3100\b' "$MONITORING_NP"; then
   fail 'monitoring egress to the Loki push port is retired (ADR-0069)'
 fi
 
-# In-cluster telemetry collection (ADR-0045): the in-cluster Alloy remote-writes
+# In-cluster telemetry collection (ADR-0069): the in-cluster Alloy remote-writes
 # k8s metrics to the external Prometheus instead of relying on NodePort scrapes.
 ALLOY_K8S="$ROOT_DIR/gitops/platform/monitoring/alloy-k8s-logs.yaml"
 require_pattern 'prometheus\.remote_write "external_prometheus"' "$ALLOY_K8S"
@@ -445,7 +445,7 @@ require_multiline_pattern 'prometheus\.scrape "kube_state_metrics" \{[^}]*honor_
 # The metrics NodePorts for the retired static scrape stay removed; only
 # the ingress controller keeps fixed NodePorts (router, ADR-0043).
 if grep -rlP '^\s*type:\s*NodePort\b' "$ROOT_DIR/gitops/platform"; then
-  fail 'metrics NodePort Services are retired; the in-cluster Alloy scrapes pods directly (ADR-0045)'
+  fail 'metrics NodePort Services are retired; the in-cluster Alloy scrapes pods directly (ADR-0069)'
 fi
 
 echo "[INFO] verify external-secrets egress NetworkPolicy"
