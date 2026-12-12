@@ -60,6 +60,8 @@ KEYS = (
     "model",
     "effort",
     "tools",
+    "mainAgent",
+    "subagent",
     "argument-hint",
     "allowed-tools",
 )

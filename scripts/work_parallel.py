@@ -24,6 +24,12 @@ worker runs with the caller's own permissions and can write outside its clone.
 Model work is delegated to the session's native subagents, not to a worker
 process: a unit that names `provider`, `prompt`, `model` or `budget_usd` is
 refused.
+
+A run is bound to the D16 workspace identity of the representative checkout
+(`workspace_memory`): it claims only while the state is `active`, records the
+workspace ID and generation in its report, and re-reads the identity before it
+starts a unit and before it writes a unit's patch or the candidate. A state or
+generation change refuses that step; no verification token reaches a unit.
 """
 
 from __future__ import annotations
@@ -92,6 +98,7 @@ def _load(name: str, file: str):
 
 CLUSTER = _load("_work_parallel_test_cluster", "test_cluster.py")
 ADMISSION = importlib.import_module("environment_admission")
+WORKSPACE = importlib.import_module("workspace_memory")
 WORKER_DISK_MIB = 1024
 INTEGRATION_MEMORY_MIB = 512
 
@@ -100,8 +107,40 @@ class ParallelError(ValueError):
     """A refused plan, lease or result; the message starts with its code."""
 
 
+class WorkspaceRefused(ParallelError):
+    """The workspace identity no longer admits this run's work."""
+
+
 def _fail(code: str, message: str) -> ParallelError:
     return ParallelError(f"{code}: {message}")
+
+
+def workspace_binding(root: Path) -> tuple[Path, dict[str, Any]]:
+    """The canonical identity directory and the claimed identity, or a refusal.
+
+    Linked worktrees resolve the representative root, so they share one
+    identity. Nothing is created or changed.
+    """
+    try:
+        store = WORKSPACE.representative_root(root) / WORKSPACE.STORE_DIR
+        identity = WORKSPACE.load_identity(store)
+        _admit(identity)
+    except WORKSPACE.MemoryError_ as exc:
+        raise ParallelError(str(exc)) from None
+    return store, {
+        "workspace_id": identity["workspace_id"],
+        "generation": identity["generation"],
+    }
+
+
+def _admit(identity: dict[str, Any], claimed: dict[str, Any] | None = None) -> None:
+    """Admit normal write work; with `claimed`, also the identity it was claimed at."""
+    WORKSPACE.admit(
+        identity,
+        workspace_id=(claimed or identity)["workspace_id"],
+        generation=(claimed or identity)["generation"],
+        work="write",
+    )
 
 
 def _strings(value: Any, what: str, *, empty: bool = True) -> list[str]:
@@ -529,8 +568,10 @@ class _Run:
         brief_revision,
         poll,
         admission,
+        workspace,
     ):
         self.root = Path(root).resolve()
+        self.store, self.workspace = workspace
         self.admission = admission or ADMISSION.Admission(self.root)
         if self.admission.root != self.root:
             raise _fail(
@@ -574,6 +615,13 @@ class _Run:
         self.memory = _available_mb() // 2
         self.t0 = time.monotonic()
         self._save()
+
+    def admit(self) -> None:
+        """Re-read the identity: still active and the claimed generation, or refuse."""
+        try:
+            _admit(WORKSPACE.load_identity(self.store), self.workspace)
+        except WORKSPACE.MemoryError_ as exc:
+            raise WorkspaceRefused(str(exc)) from None
 
     def now(self) -> float:
         return round(time.monotonic() - self.t0, 3)
@@ -680,6 +728,11 @@ class _Run:
 
     def start(self, uid: str) -> None:
         unit, rec = self.units[uid], self.rec[uid]
+        try:
+            self.admit()
+        except ParallelError as exc:
+            rec.update(state="refused", reason=str(exc))
+            return
         tokens = self.leases.acquire(*lock_keys(unit["owned_paths"], unit["resources"]))
         if tokens is None:  # another run holds a lock; try again later
             return
@@ -718,6 +771,7 @@ class _Run:
             )
             meta = _git_meta(clone)  # the baseline, before the worker can run
             stem = self.dir / f"{uid}-{rec['attempts']}"
+            self.admit()  # a fence during the slow clone launches no worker
             with stem.with_suffix(".log").open("wb") as log:
                 proc = subprocess.Popen(
                     unit["command"],
@@ -761,7 +815,8 @@ class _Run:
             )
             rec.update(
                 state="refused"
-                if isinstance(exc, ADMISSION.AdmissionError) and reservation is None
+                if isinstance(exc, WorkspaceRefused)
+                or (isinstance(exc, ADMISSION.AdmissionError) and reservation is None)
                 else "failed",
                 reason=str(code),
             )
@@ -865,6 +920,11 @@ class _Run:
             snapshot,
             binary=True,
         )
+        try:
+            self.admit()  # immediately before the result is written
+        except ParallelError as exc:
+            rec.update(state="refused", reason=str(exc))
+            return
         (self.dir / f"{uid}.patch").write_bytes(patch)
         rec.update(state="promoted", tokens=work["tokens"])
 
@@ -970,9 +1030,9 @@ class _Run:
                     )
                     return {"state": "REFUSED", "unit": uid, "reason": reason}, None
             candidate = self.dir / "candidate.patch"
-            candidate.write_bytes(
-                _git(path, "diff", "--cached", "--binary", self.base, binary=True)
-            )
+            diff = _git(path, "diff", "--cached", "--binary", self.base, binary=True)
+            self.admit()  # immediately before the candidate is written
+            candidate.write_bytes(diff)
             with (self.dir / "integration.log").open("wb") as log:
                 proc = subprocess.Popen(
                     self.plan["integration_check"],
@@ -1002,6 +1062,11 @@ class _Run:
             self._save()
             if code is None and self.cancel.is_set():
                 return {"state": "CANCELLED", "returncode": None}, None
+            try:
+                self.admit()  # a fence during the check is no PASS
+            except ParallelError:
+                candidate.unlink(missing_ok=True)
+                raise
             state = "PASS" if code == 0 else "FAIL"
             return {"state": state, "returncode": code}, str(candidate)
         except (
@@ -1076,6 +1141,7 @@ class _Run:
             "run": self.id,
             "task_ref": self.plan["task_ref"],
             "base": self.base,
+            "workspace": self.workspace,
             "state": state,
             "units": self.rec,
             "integration": integration,
@@ -1112,6 +1178,7 @@ def run(
         def closure(selection):
             return CLUSTER.plan(CLUSTER.catalog(root), selection)
 
+    workspace = workspace_binding(root)  # before anything is created or run
     checked = load_plan(plan, closure=closure)
     return _Run(
         root,
@@ -1122,6 +1189,7 @@ def run(
         brief_revision,
         poll,
         admission,
+        workspace,
     ).execute()
 
 

@@ -2059,7 +2059,7 @@
       "family": "common",
       "mode": "native",
       "document_role": "provider-native",
-      "path_pattern": "^\\.claude/agents/[^/]+\\.md$",
+      "path_pattern": "^(?:\\.claude|\\.agents)/agents/[^/]+\\.md$",
       "artifact_id_pattern": null,
       "template_source": "docs/99.templates/02.templates/92.runtime/claude-agent.template.md",
       "frontmatter": {
@@ -2071,7 +2071,9 @@
         "optional": [
           "model",
           "effort",
-          "tools"
+          "tools",
+          "mainAgent",
+          "subagent"
         ],
         "forbidden": [],
         "order": [
@@ -2079,9 +2081,13 @@
           "description",
           "model",
           "effort",
-          "tools"
+          "tools",
+          "mainAgent",
+          "subagent"
         ],
-        "constants": {}
+        "constants": {
+          "mainAgent": false
+        }
       },
       "lifecycle": null,
       "relationships": {
@@ -21593,6 +21599,52 @@
       "negative_test": {
         "module": "tests/test_agent_governance.py",
         "test": "test_native_tools_cannot_widen_permission"
+      }
+    },
+    {
+      "key": "mainAgent",
+      "purpose": "Marks an Antigravity agent projection as not the main agent.",
+      "data_type": "boolean",
+      "condition": "",
+      "authoring_owner": "derived",
+      "derived_from": ".agents/providers/antigravity/bindings.json agent_fields.",
+      "duplicate_source": ".agents/providers/antigravity/bindings.json agent_fields.",
+      "consumer_paths": [
+        "scripts/validate-agent-governance.py",
+        "scripts/validate-markdown-profiles.py"
+      ],
+      "lifecycle": "Written by the projection from the Antigravity binding; changes with the binding.",
+      "migration": "None recorded; the key keeps its meaning and no package changes it.",
+      "positive_test": {
+        "module": "tests/test_agent_governance.py",
+        "test": "test_antigravity_projection_flags_follow_the_permission_class"
+      },
+      "negative_test": {
+        "module": "tests/test_agent_governance.py",
+        "test": "test_antigravity_projection_cannot_widen_tools_or_set_a_model"
+      }
+    },
+    {
+      "key": "subagent",
+      "purpose": "Marks an Antigravity agent projection as invocable as a subagent; false for a role whose class cannot mutate until its scope binds explicit tools.",
+      "data_type": "boolean",
+      "condition": "",
+      "authoring_owner": "derived",
+      "derived_from": ".agents/roles/registry.json permission_classes allows_mutation and .agents/providers/antigravity/bindings.json permission_scopes.",
+      "duplicate_source": ".agents/roles/registry.json permission_classes.",
+      "consumer_paths": [
+        "scripts/validate-agent-governance.py",
+        "scripts/validate-markdown-profiles.py"
+      ],
+      "lifecycle": "Written by the projection from the Antigravity binding; changes with the binding.",
+      "migration": "None recorded; the key keeps its meaning and no package changes it.",
+      "positive_test": {
+        "module": "tests/test_agent_governance.py",
+        "test": "test_antigravity_projection_flags_follow_the_permission_class"
+      },
+      "negative_test": {
+        "module": "tests/test_agent_governance.py",
+        "test": "test_antigravity_projection_cannot_widen_tools_or_set_a_model"
       }
     },
     {
