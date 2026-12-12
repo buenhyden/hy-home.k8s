@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'cd \"$(git rev-parse --show-toplevel)\" && exec python3 scripts/antigravity_hook.py pre-tool'",
+            "command": "sh -c 'root=\"$(git rev-parse --show-toplevel 2>/dev/null)\" && cd \"$root\" && python3 scripts/antigravity_hook.py pre-tool || printf \"%s\" \"{\\\"decision\\\": \\\"deny\\\", \\\"reason\\\": \\\"HOOK-ADAPTER: the adapter did not start in a checkout\\\"}\"'",
             "timeout": 25
           }
         ]
@@ -17,7 +17,7 @@
     "PreInvocation": [
       {
         "type": "command",
-        "command": "sh -c 'cd \"$(git rev-parse --show-toplevel)\" && exec python3 scripts/antigravity_hook.py intake'",
+        "command": "sh -c 'root=\"$(git rev-parse --show-toplevel 2>/dev/null)\" && cd \"$root\" && python3 scripts/antigravity_hook.py intake || printf \"{}\"'",
         "timeout": 10
       }
     ]
@@ -26,14 +26,21 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "sh -c 'cd \"$(git rev-parse --show-toplevel)\" && python3 scripts/session_capture.py hook --provider antigravity >/dev/null 2>&1; exit 0'",
+        "command": "sh -c 'root=\"$(git rev-parse --show-toplevel 2>/dev/null)\" && cd \"$root\" && python3 scripts/session_capture.py hook --provider antigravity >/dev/null 2>&1; printf \"{}\"; exit 0'",
+        "timeout": 5
+      }
+    ],
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "sh -c 'root=\"$(git rev-parse --show-toplevel 2>/dev/null)\" && cd \"$root\" && python3 scripts/session_capture.py hook --provider antigravity >/dev/null 2>&1; printf \"{}\"; exit 0'",
         "timeout": 5
       }
     ],
     "Stop": [
       {
         "type": "command",
-        "command": "sh -c 'cd \"$(git rev-parse --show-toplevel)\" && python3 scripts/session_capture.py hook --provider antigravity >/dev/null 2>&1; exit 0'",
+        "command": "sh -c 'root=\"$(git rev-parse --show-toplevel 2>/dev/null)\" && cd \"$root\" && python3 scripts/session_capture.py hook --provider antigravity >/dev/null 2>&1; printf \"{}\"; exit 0'",
         "timeout": 5
       }
     ]

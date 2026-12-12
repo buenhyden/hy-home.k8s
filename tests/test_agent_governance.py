@@ -93,6 +93,8 @@ class NativeBoundaryTests(unittest.TestCase):
             ".codex/hooks/session-capture.sh",
             ".claude/hooks/request-intake.sh",
             ".codex/hooks/request-intake.sh",
+            "scripts/antigravity_hook.py",
+            "scripts/session_capture.py",
             ".agents/governance/model-selection.md",
             ".agents/workflows/work-lifecycle.md",
             # The common authority directory is a closed set checked in both
@@ -1143,6 +1145,86 @@ class NativeBoundaryTests(unittest.TestCase):
 
         path = self.root / ".codex/hooks.json"
         path.write_text(json.dumps(self.CODEX_HOOKS))
+        self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
+
+    def test_antigravity_hooks_keep_their_native_layout(self):
+        """Events, matcher, exact commands, second timeouts and one handler each."""
+        import json
+
+        path = self.root / ".agents/hooks.json"
+        original = json.loads(path.read_text())
+        capture, guard = "k8s-session-capture", "k8s-write-guard"
+
+        def tool(d):
+            return d[guard]["PreToolUse"][0]["hooks"][0]
+
+        cases = (
+            (
+                "unsupported event",
+                lambda d: d[capture].update({"AfterAgent": d[capture]["Stop"]}),
+            ),
+            (
+                "Stop moved to SessionEnd",
+                lambda d: d[capture].update({"SessionEnd": d[capture].pop("Stop")}),
+            ),
+            ("PostInvocation dropped", lambda d: d[capture].pop("PostInvocation")),
+            (
+                "duplicate handler",
+                lambda d: d[capture]["Stop"].append(d[capture]["Stop"][0]),
+            ),
+            (
+                "millisecond timeout",
+                lambda d: d[capture]["Stop"][0].update({"timeout": 5000}),
+            ),
+            ("float timeout", lambda d: d[capture]["Stop"][0].update({"timeout": 5.0})),
+            ("boolean timeout", lambda d: tool(d).update({"timeout": True})),
+            (
+                "widened matcher",
+                lambda d: d[guard]["PreToolUse"][0].update({"matcher": "*"}),
+            ),
+            (
+                "capture prints nothing",
+                lambda d: d[capture]["Stop"][0].update(
+                    {
+                        "command": d[capture]["Stop"][0]["command"].replace(
+                            'printf "{}"; ', ""
+                        )
+                    }
+                ),
+            ),
+            (
+                "guard output swallowed",
+                lambda d: tool(d).update(
+                    {"command": tool(d)["command"] + " >/dev/null"}
+                ),
+            ),
+            (
+                "another provider",
+                lambda d: d[capture]["Stop"][0].update(
+                    {
+                        "command": d[capture]["Stop"][0]["command"].replace(
+                            "antigravity", "claude"
+                        )
+                    }
+                ),
+            ),
+            ("non-object handler", lambda d: d[capture].update({"Stop": [5]})),
+            ("list handler", lambda d: d[capture].update({"Stop": [[]]})),
+            (
+                "null handler",
+                lambda d: d[guard]["PreToolUse"][0].update({"hooks": [None]}),
+            ),
+            ("extra hook", lambda d: d.update({"extra": {}})),
+        )
+        for label, mutate in cases:
+            with self.subTest(label):
+                data = json.loads(json.dumps(original))
+                mutate(data)
+                path.write_text(json.dumps(data))
+                self.assert_rejected("AGENT-NATIVE-HOOK")
+        path.unlink()  # a missing registration is refused, not skipped
+        self.assert_rejected()
+        path.write_text(json.dumps(original))
         self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
 
     def test_provider_hook_contract_is_shared_by_both_providers(self):

@@ -201,16 +201,19 @@ def main(argv: list[str] | None = None) -> int:
         event = json.loads(raw.decode("utf-8"))
         if not isinstance(event, dict):
             raise ValueError("payload is not an object")
-        if mode == "pre-tool" or (not mode and "toolCall" in event):
+        if mode == "pre-tool":
             result = pre_tool(event)
         elif mode == "intake":
             result = intake(event)
-        elif mode:
-            result = _deny(f"HOOK-ADAPTER: unknown event {mode}")
         else:
-            result = {}
+            result = _deny(f"HOOK-ADAPTER: unknown event {mode or '(none)'}")
     except Exception:  # noqa: BLE001 - a broken event is a refusal, never a pass
-        result = _deny("HOOK-PAYLOAD-JSON: the event could not be read")
+        # Intake only observes, so it answers its own valid output instead.
+        result = (
+            {}
+            if mode == "intake"
+            else _deny("HOOK-PAYLOAD-JSON: the event could not be read")
+        )
     print(json.dumps(result))
     return 0
 

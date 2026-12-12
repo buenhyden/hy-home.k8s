@@ -1260,6 +1260,73 @@ def _validate_hook_handler(root: Path, provider: str, event: str, handler: Any) 
         _read_regular_file(root, script, code="AGENT-NATIVE-HOOK")
 
 
+ANTIGRAVITY_HOOKS_PATH = ".agents/hooks.json"
+_ANTIGRAVITY_GUARD = 'sh -c \'root="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$root" && python3 scripts/antigravity_hook.py pre-tool || printf "%s" "{\\"decision\\": \\"deny\\", \\"reason\\": \\"HOOK-ADAPTER: the adapter did not start in a checkout\\"}"\''
+_ANTIGRAVITY_INTAKE = 'sh -c \'root="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$root" && python3 scripts/antigravity_hook.py intake || printf "{}"\''
+_ANTIGRAVITY_CAPTURE = 'sh -c \'root="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$root" && python3 scripts/session_capture.py hook --provider antigravity >/dev/null 2>&1; printf "{}"; exit 0\''
+# Each tracked Antigravity hook maps its events to the one exact command they
+# run. The documented events are SessionStart, PreToolUse, PostToolUse,
+# PreInvocation, PostInvocation and Stop; PostToolUse is left out because
+# capture keeps nothing per tool call. Only the tool events carry a matcher.
+# The guard and intake commands answer native JSON even outside a checkout,
+# and capture sends its own output away and prints `{}`.
+ANTIGRAVITY_HOOKS = {
+    "k8s-write-guard": {"PreToolUse": _ANTIGRAVITY_GUARD},
+    "k8s-request-intake": {"PreInvocation": _ANTIGRAVITY_INTAKE},
+    "k8s-session-capture": {
+        event: _ANTIGRAVITY_CAPTURE
+        for event in ("SessionStart", "PostInvocation", "Stop")
+    },
+}
+ANTIGRAVITY_HOOK_SCRIPTS = ("scripts/antigravity_hook.py", "scripts/session_capture.py")
+ANTIGRAVITY_TOOL_EVENTS = {"PreToolUse", "PostToolUse"}
+ANTIGRAVITY_GUARDED_MATCHER = "write_file|edit_file|run_command"
+# Antigravity timeouts are whole seconds; its default and the ceiling here is 30.
+ANTIGRAVITY_HOOK_TIMEOUT_RANGE = range(1, 31)
+
+
+def validate_antigravity_hooks(root: Path) -> None:
+    """Judge `.agents/hooks.json` against its native layout and exact commands."""
+
+    code = "AGENT-NATIVE-HOOK"
+    document = load_json(root, ANTIGRAVITY_HOOKS_PATH, code=code)
+    if not isinstance(document, dict) or set(document) != set(ANTIGRAVITY_HOOKS):
+        fail(code, "antigravity: unregistered hook set")
+    for name, expected in ANTIGRAVITY_HOOKS.items():
+        registration = document[name]
+        if not isinstance(registration, dict) or set(registration) != set(expected):
+            fail(code, f"antigravity: {name} registers an unexpected event set")
+        for event, entries in registration.items():
+            # One handler per event: a second registration would run twice.
+            if not isinstance(entries, list) or len(entries) != 1:
+                fail(code, f"antigravity: {name} {event} needs exactly one handler")
+            handler = entries[0]
+            if event in ANTIGRAVITY_TOOL_EVENTS:
+                if (
+                    not isinstance(handler, dict)
+                    or set(handler) != {"matcher", "hooks"}
+                    or handler["matcher"] != ANTIGRAVITY_GUARDED_MATCHER
+                    or not isinstance(handler["hooks"], list)
+                    or len(handler["hooks"]) != 1
+                ):
+                    fail(code, f"antigravity: {name} {event} matcher group differs")
+                handler = handler["hooks"][0]
+            if not isinstance(handler, dict):
+                fail(code, f"antigravity: {name} {event} handler is not an object")
+            timeout = handler.get("timeout")
+            if (
+                not set(handler) <= {"type", "command", "timeout"}
+                or handler.get("type", "command") != "command"
+                or type(timeout) is not int
+                or timeout not in ANTIGRAVITY_HOOK_TIMEOUT_RANGE
+            ):
+                fail(code, f"antigravity: {name} {event} handler is not bounded")
+            if handler.get("command") != expected[event]:
+                fail(code, f"antigravity: {name} {event} runs another command")
+    for script in ANTIGRAVITY_HOOK_SCRIPTS:
+        _read_regular_file(root, script, code=code)
+
+
 NATIVE_TOOL_CAPABILITIES = {
     # Bash remains advisory for a read-only role; this class check does not
     # claim that exposing a shell prevents writes or network operations.
@@ -1869,6 +1936,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
         }:
             fail("AGENT-NATIVE-HOOK", "unsupported native hook document")
         validate_provider_hooks(root, "codex", document.get("hooks"))
+    validate_antigravity_hooks(root)
     for provider in registry["providers"]:
         gateway = _read_text(root, provider["gateway"], "AGENT-NATIVE-REFERENCE")
         required = [

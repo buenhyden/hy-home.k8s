@@ -56,6 +56,7 @@ def admitted(payload: str, root: Path, provider: str, env: dict) -> str:
     directory = Path(_BRIEF_STATE.name)
     directory.chmod(0o700)
     receipt = {
+        "request_id": "fixture-request",
         "state": "admitted",
         "root": str(Path(root).resolve()),
         "workspace": BRIEF.workspace(str(root)),

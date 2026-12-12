@@ -256,18 +256,43 @@ class SessionCaptureTest(unittest.TestCase):
             CAPTURE.run_hook("antigravity", ignored, root=self.root)["outcome"],
             "ignored",
         )
-        stop = json.dumps(self.antigravity("Stop"))
-        self.assertEqual(
-            CAPTURE.run_hook("antigravity", stop, root=self.root)["outcome"], "recorded"
-        )
+        for event in ("PostInvocation", "Stop"):
+            text = json.dumps(self.antigravity(event))
+            self.assertEqual(
+                CAPTURE.run_hook("antigravity", text, root=self.root)["outcome"],
+                "recorded",
+            )
+        for event in ("PostToolUse", "PreInvocation", "SessionEnd", "AfterAgent"):
+            text = json.dumps(self.antigravity(event))
+            self.assertEqual(
+                CAPTURE.run_hook("antigravity", text, root=self.root)["outcome"],
+                "ignored",
+            )
         events = self.capture.status("antigravity", "c-1")["events"]
-        self.assertEqual(sorted(e["event"] for e in events), ["SessionStart", "Stop"])
+        self.assertEqual(
+            sorted(e["event"] for e in events),
+            ["PostInvocation", "SessionStart", "Stop"],
+        )
         # Stop ends a turn, not the session: the session is never marked ended.
         (session,) = [
             s for s in self.capture.sessions() if s["provider"] == "antigravity"
         ]
         self.assertFalse(session["ended"])
         self.assertNotIn(PRIVATE_TEXT.encode(), self.stored_bytes())
+
+    def test_claude_and_codex_ignore_an_antigravity_event(self) -> None:
+        for provider in ("claude", "codex"):
+            payload = {
+                "hook_event_name": "PostInvocation",
+                "session_id": "s-" + provider,
+                "cwd": str(self.root),
+            }
+            self.assertEqual(
+                CAPTURE.run_hook(provider, json.dumps(payload), root=self.root)[
+                    "outcome"
+                ],
+                "ignored",
+            )
 
     def test_antigravity_rows_keep_structure_and_no_content(self) -> None:
         line = json.dumps(
