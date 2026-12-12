@@ -1576,6 +1576,10 @@
         },
         {
           "kind": "exact",
+          "value": "tests/test_cutover_renumber.py"
+        },
+        {
+          "kind": "exact",
           "value": "tests/test_policy_rule_history.py"
         }
       ],
