@@ -1115,6 +1115,7 @@ FormId = Literal[
     "research",
     "audit",
     "data-reference",
+    "workspace-maintenance-guide",
 ]
 
 # The Stage 99 local roles (W03-D09, W03-D20, W03-D34) and the research, audit
@@ -1150,6 +1151,7 @@ DocumentRole = Literal[
     "evaluation-score",
     "evaluation-results",
     "provider-native",
+    "workspace-maintenance-guide",
 ]
 
 

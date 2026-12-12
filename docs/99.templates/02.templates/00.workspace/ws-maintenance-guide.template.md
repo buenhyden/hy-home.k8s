@@ -1,18 +1,18 @@
 ---
-title: "{{document_title}}"
+title: "{{TITLE}}"
 version: "0.1.0"
 type: "workspace/maintenance-guide"
-artifact_id: "WS-MNT-0001"
-owner: "platform"
 status: "draft"
+owner: "{{OWNER}}"
+updated: "{{UPDATED}}"
+artifact_id: "{{ARTIFACT_ID}}"
 scope:
-  subject: "hy-home.k8s"
+  subject: "{{SUBJECT}}"
   layer: "workspace"
-created: "2026-12-13"
-updated: "2026-12-13"
+created: "{{CREATED}}"
 ---
 
-# {{document_title}}
+# {{TITLE}}
 
 ## 문서 개요
 

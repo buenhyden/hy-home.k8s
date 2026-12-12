@@ -64,6 +64,8 @@ KEYS = (
     "subagent",
     "argument-hint",
     "allowed-tools",
+    "scope",
+    "created",
 )
 
 GOV_PATH = "docs/00.workspace/03.process/document-lifecycle.md"
@@ -109,12 +111,12 @@ MNT = {
     "title": '"Example"',
     "version": '"1.0.0"',
     "type": '"workspace/maintenance-guide"',
-    "artifact_id": '"WS-MNT-0001"',
-    "owner": '"platform"',
     "status": '"active"',
+    "owner": '"platform"',
+    "updated": '"2026-11-13"',
+    "artifact_id": '"WS-MNT-0001"',
     "scope": '\n  subject: "hy-home.k8s"\n  layer: "workspace"',
-    "created": '"2026-12-13"',
-    "updated": '"2026-12-13"',
+    "created": '"2026-11-13"',
 }
 PLAN_PATH = "docs/03.specs/0999-example/plan.md"
 PLAN = {

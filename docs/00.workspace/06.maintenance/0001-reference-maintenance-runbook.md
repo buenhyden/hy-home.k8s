@@ -2,14 +2,14 @@
 title: "Reference Maintenance Runbook"
 version: "3.0.0"
 type: "workspace/maintenance-guide"
-artifact_id: "WS-MNT-0001"
-owner: "platform"
 status: "active"
+owner: "platform"
+updated: "2026-12-13"
+artifact_id: "WS-MNT-0001"
 scope:
   subject: "hy-home.k8s"
   layer: "workspace"
 created: "2026-12-12"
-updated: "2026-12-13"
 ---
 
 # Reference Maintenance Runbook
