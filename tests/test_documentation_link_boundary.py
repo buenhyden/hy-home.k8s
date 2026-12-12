@@ -176,22 +176,28 @@ class RetainedLinkAndTemplateTests(unittest.TestCase):
     def test_a_valid_forward_relationship_link_passes_and_a_broken_or_wrong_profile_one_fails(
         self,
     ) -> None:
-        # Any open Spec whose Traceability cites a Requirement serves; packages
-        # leave the tree when they finish, so none is named here.
-        spec, parent = next(
-            (path.relative_to(ROOT), link)
-            for path in sorted((ROOT / "docs/03.specs").glob("*/spec.md"))
-            for link in re.findall(
-                r"\]\((\.\./\.\./01\.requirements/[^)#]+\.md)\)",
-                path.read_text(encoding="utf-8"),
-            )
+        # A former Spec kept as a fixture: Stage 03 may be empty, so the test
+        # does not depend on an open package in the tree.
+        spec = PurePosixPath("docs/03.specs/0001-example/spec.md")
+        original = (ROOT / "tests/fixtures/link-boundary-spec.txt").read_text(
+            encoding="utf-8"
         )
-        spec = PurePosixPath(spec.as_posix())
-        context = validator._build_context(ROOT, (spec,))
-        context = replace(context, paths=(spec, *context.paths))
+        parent = re.findall(r"\]\((\.\./\.\./01\.requirements/[^)#]+\.md)\)", original)[
+            0
+        ]
         registry = validator.load_registry(ROOT)
         profiles = {item.profile_id: item for item in registry.profiles}
-        original = context.texts[spec]
+        base = validator._build_context(ROOT, ())
+        context = replace(
+            base,
+            paths=(spec, *base.paths),
+            profiles={
+                **base.profiles,
+                spec: validator._profile_view(profiles["sdlc/spec"]),
+            },
+            texts={**base.texts, spec: original},
+            metadata={**base.metadata, spec: {"status": "approved"}},
+        )
 
         def rules(text: str) -> list[str]:
             candidate = replace(context, texts={**context.texts, spec: text})
@@ -692,9 +698,7 @@ class SpecArchitectureLinkTests(unittest.TestCase):
         cls.registry = validator.load_registry(ROOT)
         cls.profiles = {p.profile_id: p for p in cls.registry.profiles}
         cls.views = {
-            profile_id: next(
-                v for v in cls.base.profiles.values() if v.profile_id == profile_id
-            )
+            profile_id: validator._profile_view(cls.profiles[profile_id])
             for profile_id in (
                 "sdlc/spec",
                 "sdlc/architecture-description",
@@ -770,9 +774,7 @@ class RequirementCoverageTests(unittest.TestCase):
         cls.profiles = {p.profile_id: p for p in cls.registry.profiles}
 
     def view(self, profile_id: str):
-        return next(
-            v for v in self.base.profiles.values() if v.profile_id == profile_id
-        )
+        return validator._profile_view(self.profiles[profile_id])
 
     def rules(
         self,

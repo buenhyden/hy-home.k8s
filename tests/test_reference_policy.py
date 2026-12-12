@@ -513,7 +513,8 @@ class BindingTests(unittest.TestCase):
         registered = raw["reference_contract"]
         self.assertEqual(registered["navigation_routers"], ["docs/README.md"])
         self.assertEqual(registered["not_applicable"][0]["rule"], "REF-007")
-        self.assertEqual(registered["phase"], "precutover")
+        self.assertEqual(registered["phase"], "current")
+        self.assertEqual(registered["pending_disposition"], [])
         self.assertEqual(validator._reference_binding_diagnostics(ROOT, registered), [])
 
 

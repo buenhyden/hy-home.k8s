@@ -95,14 +95,14 @@ ADR = {
     "updated": '"2026-11-13"',
     "artifact_id": '"ADR-0999"',
 }
-RETAINED_ADR_PATH = "docs/02.architecture/02.decisions/0050-example.md"
+RETAINED_ADR_PATH = "docs/02.architecture/02.decisions/0028-example.md"
 MARKER = '"adr-accepted-retained-form"'
 # SPEC-0225 (Q07-H01): a retained ADR is the one that carries the marker; its
 # number no longer decides.
 RETAINED_ADR = {**ADR, "artifact_id": '"ADR-0028"', "retained_form": MARKER}
-LAST_ADR_PATH = "docs/02.architecture/02.decisions/0061-example.md"
+LAST_ADR_PATH = "docs/02.architecture/02.decisions/0039-example.md"
 LAST_ADR = {**ADR, "artifact_id": '"ADR-0039"', "retained_form": MARKER}
-FIRST_NEW_ADR_PATH = "docs/02.architecture/02.decisions/0062-example.md"
+FIRST_NEW_ADR_PATH = "docs/02.architecture/02.decisions/0040-example.md"
 FIRST_NEW_ADR = {**ADR, "artifact_id": '"ADR-0040"'}
 PLAN_PATH = "docs/03.specs/0999-example/plan.md"
 PLAN = {
