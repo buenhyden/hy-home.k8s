@@ -2,7 +2,7 @@
 title: "Approval and Safety Policy"
 version: "3.0.0"
 type: "workspace/quality-standard"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-13"
 artifact_id: "WS-QUA-0002"
