@@ -127,7 +127,7 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-003 | Awaiting the operator's decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User message of 2026-12-12 in this session approving SPEC-0298 AC-0001 on its recorded evidence | user | platform | none |
 | [AC-0002](../spec.md#criteria) | accept | pending | EVD-004 | Awaiting an Antigravity session and the operator's decision | none | platform | none |
 
 ##### Remaining Conditions
