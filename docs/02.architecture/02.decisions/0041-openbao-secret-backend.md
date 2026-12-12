@@ -104,7 +104,7 @@ ClusterSecretStore work unchanged.
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0003, REQ-0004-NFR-0002)
 - **AD**: [`../descriptions/0007-current-local-gitops-platform.md`](../01.descriptions/0007-current-local-gitops-platform.md)
-- **Spec**: N/A — no active Spec package ([REQ-0004 Archived Lineage](../../01.requirements/0004-current-local-gitops-platform.md#archived-lineage))
+- **Spec**: N/A — no active Spec package
 - **Related ADR**: [`./0014-current-local-gitops-platform-contract.md`](./0014-current-local-gitops-platform-contract.md)
 - **Operations Policy**: [`../../05.operations/policies/0001-k8s-gitops-operations-policy.md`](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md)
 

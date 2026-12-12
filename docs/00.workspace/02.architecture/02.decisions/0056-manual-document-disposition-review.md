@@ -24,7 +24,7 @@ Spec/Plan pair as approved when its actual batch review and user approval are
 already evidenced.
 
 The request owner accepted this decision on 2026-11-10. The approval,
-review and acceptance are recorded in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
+review and acceptance are recorded in REQ-0003 Archived Lineage.
 This accepted decision does not by itself authorize a different disposition.
 
 ## Context
@@ -183,7 +183,7 @@ evidence.
 - **Change and acceptance:** N/A — no current Spec package.
   The 2026-11-10 acceptance of `VAL-DISP-001`, `VAL-DISP-002`
   and `VAL-DISP-003` and the exact source are summarized in
-  [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
+  REQ-0003 Archived Lineage.
 - **Policy and procedure:** [document lifecycle](../../03.process/document-lifecycle.md)
   and [reference maintenance](../../06.maintenance/0011-reference-maintenance-runbook.md).
 - **First-record approval ownership:** the

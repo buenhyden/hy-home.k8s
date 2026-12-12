@@ -166,7 +166,7 @@ The shared-channel `subscriptions` block sends the common failure signals of eve
 
 ##### Adoption Boundaries
 
-- **Spec**: N/A — SPEC-0005 left the tree; Git history recovers it ([REQ-0002 Archived Lineage](../../01.requirements/0002-argo-notifications-slack.md#archived-lineage))
+- **Spec**: N/A — no active Spec package
 
 ##### Lifecycle Traceability
 

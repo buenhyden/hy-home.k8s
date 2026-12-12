@@ -12,10 +12,7 @@
 안내로서 둘 다 적용된다([ADR-0055](../00.workspace/02.architecture/02.decisions/0055-governance-decision-current-state-amendment.md)).
 
 예전에 보관하던 본문, tombstone, migration 원장과 Retention Catalog는
-SPEC-0140에서 삭제했다. 원본은
-Git history가 복구하고, 각 문서의 요약은 그 주제를 소유한 현재
-`docs/01.requirements/`·`docs/02.architecture/` 문서의 `Traceability` 아래
-`Archived Lineage` 표에 있다.
+삭제했고, 이 저장소는 그 내용을 다시 보관하지 않는다.
 
 ## Structure
 
@@ -47,12 +44,6 @@ Git history가 복구하고, 각 문서의 요약은 그 주제를 소유한 현
 2. 더 이상 현재가 아닌 문서는 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)의
    처분 전 확인을 거친 뒤 삭제하거나 해당 disposition으로 옮긴다. 판단과
    복구 증거는 기존 Task에 남기고, 미해결 조건이 있으면 해당 처분을 보류한다.
-3. 삭제 전 보관 내용은 마지막으로 그 내용을 담은 커밋 `69445fca`에서 찾는다.
-
-   ```bash
-   git ls-tree -r --name-only 69445fca -- docs/98.archive
-   git show 69445fca:docs/98.archive/<path>
-   ```
 
 ## Related Documents
 

@@ -131,7 +131,7 @@ record.
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md)
   FR-0019 and FR-0022.
 - **Architecture**: [AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md).
-- **Specification**: N/A — no current Spec package; its acceptance and exact source are summarized in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage).
+- **Specification**: N/A — no current Spec package; its acceptance and exact source are summarized in REQ-0003 Archived Lineage.
 
 ### Lifecycle Traceability
 

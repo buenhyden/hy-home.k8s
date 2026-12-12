@@ -270,7 +270,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 완료된 package는 README를 갱신하고 지속 의무를 현재 소유 문서에 둔 채 tree를 떠나며, `Archived Lineage` 항목이나 `commit:path` 복구 증거를 요구하지 않는다.
 기존 `Archived Lineage` 표는 P17이 제거할 때까지 남아 있다. 그중 최근 것은 SPEC-0162부터 SPEC-0220까지, SPEC-0154부터 SPEC-0160까지와 SPEC-0153, SPEC-0152다. 이들의 요약은
 [REQ-0003의 Archived Lineage](../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage)에 있다.
-SPEC-0141의 요약은 [REQ-0002](../01.requirements/0002-argo-notifications-slack.md#archived-lineage)에 있다.
+SPEC-0141의 요약은 REQ-0002에 있다.
 
 ##### Owners
 

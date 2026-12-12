@@ -204,7 +204,7 @@ class DecisionTests(unittest.TestCase):
                 )
 
     def test_ref_004_git_history_content_denied_only_for_durable(self) -> None:
-        sha = "9148d481"
+        sha = "0a1b2c3d"
         for url in (
             f"https://github.com/buenhyden/hy-home.k8s/blob/{sha}/docs/a.md",
             f"https://github.com/buenhyden/hy-home.k8s/commit/{sha}",
@@ -218,7 +218,7 @@ class DecisionTests(unittest.TestCase):
         for url in (
             "https://github.com/buenhyden/hy-home.k8s/blob/main/docs/a.md",
             "https://github.com/buenhyden/hy-home.k8s/pulls",
-            "https://example.org/blob/9148d481/a.md",
+            "https://example.org/blob/0a1b2c3d/a.md",
         ):
             with self.subTest(url=url):
                 self.assertEqual(codes(DURABLE, f"[x]({url})"), [])
@@ -300,7 +300,7 @@ class ParserTests(unittest.TestCase):
             "html href": f'<a href="{self.TEMP}">x</a>',
             "html unquoted href": f"<a href={self.TEMP}>x</a>",
             "html src": f'<img src="{self.TEMP}" alt="x">',
-            "autolink": "<https://github.com/buenhyden/hy-home.k8s/blob/9148d481/a.md>",
+            "autolink": "<https://github.com/buenhyden/hy-home.k8s/blob/0a1b2c3d/a.md>",
             "wikilink": "[[docs/03.specs/0001-alpha/spec]]",
             "wikilink alias": "[[docs/03.specs/0001-alpha/spec.md#h|label]]",
             "embed": "![[docs/03.specs/0001-alpha/spec.md]]",

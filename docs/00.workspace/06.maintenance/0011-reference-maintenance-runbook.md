@@ -112,11 +112,11 @@ Reference
    `commit:path`의 도달 가능성을 확인하고 임시 위치에 복구해 현재 원형의
    bytes와 비교한다. 미커밋 차이는 오래된 Git 객체로 보호되지 않는다. 해당 Task의
    Results 표나 다른 유형의 기존 관계·처분 기록에 복구 근거를 남긴 뒤 대상만
-   처분한다. Stage 01~02의 Archived Lineage 행은 최종 cutover 전까지 선택 이력이다.
+   처분한다.
    완료된 Stage 03 package의 종료는 이 절차가 아니라
    [Document Lifecycle Policy](../03.process/document-lifecycle.md)의 package
    exit을 따른다. 지속 의무가 현재 owner에 있고 Stage 03 README가 같은 변경에서
-   갱신되면 Archived Lineage나 `commit:path` 복구 증거가 필요 없다(ADR-0068).
+   갱신되면 `commit:path` 복구 증거가 필요 없다(ADR-0068).
    하나라도 미해결이면 그 처분만 보류하고 원형은 그대로 둔다. archive 본문은
    검증 대상이 아니며, 현재 문서는 archive 파일 대신 현재 owner를 링크한다.
 

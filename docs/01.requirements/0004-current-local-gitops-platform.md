@@ -219,11 +219,10 @@ or failover claim. This scenario refines REQ-0004-FR-0001 and NFR-0001.
 
 ##### Sources
 
-REQ-0004-FR-0009 also inherits the requirement of a former member of a requirement merged into REQ-0003 (see the Reviewed member-ID transfer in its Archived Lineage) that examples sit beside their executable sources.
+REQ-0004-FR-0009 also inherits the requirement of a former member of a requirement merged into REQ-0003 that examples sit beside their executable sources.
 
 - Current architecture: AD-0007 (Current Local GitOps Platform).
 - Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by AD-0007 (Current Local GitOps Platform).
-- Earlier delivery records are summarized in [Archived Lineage](#archived-lineage).
 - Shared architecture: [AD-0006](../00.workspace/02.architecture/01.descriptions/0006-workspace-agent-governance-platform.md).
 - Current self-source and namespace decisions remain in the decision log.
 
@@ -272,50 +271,6 @@ No separate verification method is stated: each requirement is verified by the e
 | REQ-0004-NFR-0004 | No pinned component stays on a version whose upstream support has ended. |
 | REQ-0004-IF-0001 | Current documents link current owners only; no deleted or archived document is cited as guidance. |
 | REQ-0004-IF-0002 | The Wiki read contract names the fixed `main` commit and the policy blob ID, the allowlist and exclusions, desired-state labelling, observation identity and time, and creates no Kubernetes object; the collector's adherence is not observed here. |
-
-##### Archived Lineage
-
-These documents have left the tree; the table summarizes each one.
-
-| Source | Kind | Summary | Original path |
-| --- | --- | --- | --- |
-| REQ-0001 (superseded) | superseded requirement | Initial product requirements for a WSL2 k3s/k3d multi-node platform with an ArgoCD GitOps pipeline and external Vault, PostgreSQL and Valkey; traceability was the success criterion. Status draft when archived; superseded by this document (2026-06-02). | `docs/98.archive/superseded/01.requirements/0001-wsl-k3d-argocd-platform.md` |
-| REQ-0002 (superseded) | superseded requirement | 2026-03-28 HA platform requirements (1 master and 3 workers) integrating ArgoCD GitOps, ESO with Vault, external PostgreSQL and external Valkey. Status draft when archived; superseded by this document (2026-06-02). | `docs/98.archive/superseded/01.requirements/0002-wsl2-k3d-argocd-ha-platform.md` |
-| REQ-0003 (superseded) | superseded requirement | 2026-03-29 platform expansion requirements for cert-manager, Headlamp, Istio and Kiali, and for aligning external-service contracts. Some early requirements (Dashboard) were already superseded by ADR-0010 Headlamp; the package was superseded by this document (2026-06-02). | `docs/98.archive/superseded/01.requirements/0003-platform-expansion-dashboard-mesh.md` |
-| SPEC-0001 (superseded) | superseded spec | Early technical specification for the WSL k3d/k3s ArgoCD platform with ESO, Vault and external PostgreSQL/Valkey. Superseded by SPEC-0008 (2026-06-02). | `docs/98.archive/superseded/03.specs/0001-wsl-k3d-argocd-platform.md` |
-| SPEC-0002 (superseded) | superseded spec | 2026-03-28 HA platform specification, extended with ArgoCD egress stability, least-privilege AppProjects and a CI static-contract gate. Superseded by SPEC-0008 (2026-06-02). | `docs/98.archive/superseded/03.specs/0002-wsl2-k3d-argocd-ha-platform.md` |
-| SPEC-0003 (superseded) | superseded spec | Technical specification for cert-manager, Headlamp, Istio, Kiali and external-service endpoint contracts; its Dashboard and old network values were kept only as superseded history (current UI is Headlamp; current endpoints are owned by `gitops/platform/external-services/`). Superseded by SPEC-0008 (2026-06-02). | `docs/98.archive/superseded/03.specs/0003-platform-expansion.md` |
-| OPS-0004 (superseded) | superseded operation | Guide to Headlamp authentication: anonymous mode, ServiceAccount token login and a staged move to Keycloak OIDC via GitOps. Superseded by the rollouts-notifications-headlamp runbook (`docs/05.operations/runbooks/0004-rollouts-notifications-headlamp-runbook.md`) on 2026-06-02. | `docs/98.archive/superseded/05.operations/0004-headlamp-auth-oidc-guide.md` |
-| OPS-0005 (superseded) | superseded operation | Runbook for Headlamp ServiceAccount login, Keycloak OIDC cut-over through ArgoCD, a Keycloak checklist and OIDC troubleshooting. Superseded by the same rollouts-notifications-headlamp runbook on 2026-06-02. | `docs/98.archive/superseded/05.operations/0005-headlamp-keycloak-runbook.md` |
-| REQ-0007 (superseded) | superseded requirement | Bounded assurance path for GitHub automation, GitOps desired state, infrastructure examples, policy, scripts, tests, secret boundaries and Traefik dynamic configuration, complementing the local platform baseline. Active when archived (2026-09-05); its platform meaning passed to this document and its routing, approval and QA meaning to REQ-0003 (see the member-ID transfer tables). | `docs/98.archive/superseded/01.requirements/0007-repository-delivery-and-platform-assurance.md` |
-| SPEC-0008 | completed spec | Completed implementation contract for the repo-backed local GitOps platform. Left active by SPEC-0084 on 2026-09-16; the 2026-10-03 closeout transferred current architecture and execution authority to AD-0007 and kept this package as a historical delivery record. | `docs/98.archive/completed/03.specs/0008-current-local-gitops-platform/` |
-| SPEC-0060 | completed spec | Remediated six version-currency drift items found by the 2026-08-17 research refresh: four pinned images (adminer, grafana/alloy, rancher/k3s, kube-state-metrics) and two unpinned Helm charts (metallb, argo-cd). Completed; live-cluster verification stayed blocked and was not promoted. | `docs/98.archive/completed/03.specs/0060-platform-currency-defect-closure/` |
-| SPEC-0061 | completed spec | Closed the workload security-context asymmetry: adminer declared no `securityContext` while kube-state-metrics and alloy-k8s-logs carried a common hardening pattern. Completed as a repository-static change; no scheduling or container-start outcome was claimed. | `docs/98.archive/completed/03.specs/0061-workload-security-context-baseline/` |
-| SPEC-0104 | completed spec | Closed the repository-static assurance of REQ-0004-FR-0008 and REQ-0004-FR-0010: evidence classification, rendered-manifest and API-schema checks, and bounded ingress and resource-kind cross-reference checks. Completed as a static contract; it asserts no live readiness. | `docs/98.archive/completed/03.specs/0104-platform-validation-assurance/` |
-| SPEC-0119 | completed spec | Centralized the ingress controller identity (class, namespace, Service, Application, annotation keys, NodePorts) that the platform validators spelled as literals, so a controller swap changes one place. No durable contract introduced; ADR-0050 owns the replacement decision. | `docs/03.specs/0119-ingress-controller-identity/` |
-| SPEC-0121 | completed spec | Cut over from the retired ingress-nginx controller to Traefik (Kubernetes Ingress-NGINX provider only) under ADR-0050: ingress-nginx gave up IngressClass ownership and its webhook, routes were verified through Traefik and the router contract moved to Traefik. No durable contract introduced beyond ADR-0050. | `docs/03.specs/0121-traefik-ingress-cutover/` |
-
-**Reviewed member-ID transfer**
-
-The table below records the succession of current meaning. Earlier member IDs are historical identifiers of the original decisions and program and are not reassigned.
-
-| Original member ID | Current semantic owner |
-| --- | --- |
-| REQ-0007-FR-0001 | REQ-0004-FR-0005 |
-| REQ-0007-FR-0002 | REQ-0004-FR-0006 |
-| REQ-0007-FR-0003 | REQ-0004-FR-0007 / REQ-0003-FR-0016 |
-| REQ-0007-FR-0004 | REQ-0003-FR-0017 |
-| REQ-0007-FR-0005 | REQ-0004-FR-0008 |
-| REQ-0007-FR-0006 | REQ-0004-FR-0010 |
-| REQ-0007-FR-0007 | REQ-0004-FR-0009 |
-| REQ-0007-FR-0008 | REQ-0003-FR-0028 |
-| REQ-0007-FR-0009 | REQ-0003-FR-0007 |
-| REQ-0007-FR-0010 | REQ-0004-FR-0011 / REQ-0003-FR-0018 / REQ-0003-FR-0019 |
-| REQ-0007-FR-0011 | REQ-0004-FR-0012 |
-| REQ-0007-FR-0012 | REQ-0004-FR-0013 |
-| REQ-0007-FR-0013 | REQ-0004-FR-0014 |
-| REQ-0007-NFR-0001 | REQ-0004-NFR-0003 |
-| REQ-0007-NFR-0002 | REQ-0003-FR-0014 |
 
 ## 적용과 확인
 

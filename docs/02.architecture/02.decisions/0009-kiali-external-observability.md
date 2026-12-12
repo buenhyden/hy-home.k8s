@@ -102,8 +102,7 @@ dedicated k8s router under
 is unchanged.
 
 **Current-state clarification (2026-09-14).** The install-mode clauses of this
-decision no longer describe the implementation. Since commit `b54655ad`
-(2026-03-30) `gitops/apps/root/platform-kiali-app.yaml` installs the
+decision no longer describe the implementation. Since 2026-03-30 `gitops/apps/root/platform-kiali-app.yaml` installs the
 `kiali-operator` chart `2.10.0` with an operator-created Kiali CR
 (`cr.create: true`), and Kiali reaches Prometheus, Grafana and Tempo through
 `platform` service DNS names rather than the IP URLs listed above. The
@@ -112,7 +111,7 @@ external-observability boundary itself is unchanged.
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0003, REQ-0004-FR-0004, REQ-0004-NFR-0001
 - **ARD**: [`../descriptions/0007-current-local-gitops-platform.md`](../01.descriptions/0007-current-local-gitops-platform.md)
-- **Spec**: N/A — SPEC-0008 left the tree; Git history recovers it ([REQ-0004 Archived Lineage](../../01.requirements/0004-current-local-gitops-platform.md#archived-lineage))
+- **Spec**: N/A — no active Spec package
 - **Related ADR**: [`./0008-istio-install-and-ingress-coexist.md`](./0008-istio-install-and-ingress-coexist.md)
 - **Related ADR**: [`./0014-current-local-gitops-platform-contract.md`](./0014-current-local-gitops-platform-contract.md)
 

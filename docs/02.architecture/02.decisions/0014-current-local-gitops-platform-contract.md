@@ -34,7 +34,7 @@ Several older documents described replaced endpoints or removed UI resources. Ac
 ### Agent decision application
 
 - Agents must prefer this ADR and the active Requirement, Architecture Description and Spec chain for current platform work. The authority chain is [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) → [AD-0007](../01.descriptions/0007-current-local-gitops-platform.md) → executable desired state and validators in [gitops](../../../gitops/), [infrastructure](../../../infrastructure/) and [scripts](../../../scripts/). AD-0007 names the current operating owners.
-- Agents must not use deleted or archived documents as design input; deleted documents are summarized in the Archived Lineage tables.
+- Agents must not use deleted or archived documents as design input.
 
 ## Explicit Non-goals
 
@@ -68,7 +68,7 @@ Several older documents described replaced endpoints or removed UI resources. Ac
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0001, REQ-0004-FR-0002, REQ-0004-IF-0001
 - **AD**: [../descriptions/0007-current-local-gitops-platform.md](../01.descriptions/0007-current-local-gitops-platform.md)
-- **Spec**: N/A — no active Spec package ([REQ-0004 Archived Lineage](../../01.requirements/0004-current-local-gitops-platform.md#archived-lineage))
+- **Spec**: N/A — no active Spec package
 
 ### Lifecycle Traceability
 

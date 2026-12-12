@@ -270,8 +270,8 @@ team document, not a special automatic entry filename.
   `python3` lacks `pre_commit`; the skill now names the validation environment
   interpreter that
   [guide 0011](../docs/00.workspace/05.environment/0011-local-validation-environment.md)
-  prepares. On 2026-12-03 (operator-run, client version not recorded, HEAD
-  `e2094725`) the corrected skill ran in Codex: kube-linter passed through
+  prepares. On 2026-12-03 (operator-run, client version not recorded, on the
+  `main` of that day) the corrected skill ran in Codex: kube-linter passed through
   its pinned v0.8.3 hook, and YAML, GitOps structure, external-service,
   secret and policy checks, 14 Kustomize renders and 20 built-in schema
   targets passed. The changed-path `quick` profile selected nothing, the full
