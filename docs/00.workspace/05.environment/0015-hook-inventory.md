@@ -2,7 +2,7 @@
 title: "후크 인벤토리 가이드"
 version: "1.0.0"
 type: "operation/guide"
-status: "draft"
+status: "in-review"
 owner: "platform"
 updated: "2026-12-12"
 artifact_id: "GDE-0015"
