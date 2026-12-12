@@ -1362,6 +1362,63 @@ class LayoutIdentityTest(unittest.TestCase):
         with self.assertRaisesRegex(MEMORY.MemoryError_, "unreadable|D16 shape"):
             MEMORY.load_identity(self.directory)
 
+    def test_rotation_moves_every_store_and_the_identity_only_when_fenced(self):
+        self.write()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STATE_DISALLOWED"):
+            MEMORY.rotate_generation(self.directory)
+        late = MEMORY.Store.open(self.root)
+        self.move("maintenance", "fenced")
+        rotated = MEMORY.rotate_generation(self.directory)
+        self.assertEqual((rotated["generation"], rotated["state"]), (2, "fenced"))
+        with sqlite3.connect(self.store.path) as connection:
+            meta = dict(connection.execute("select key, value from meta"))
+        self.assertEqual(meta["generation"], "2")
+        self.move("verify_only", "active")
+        # A writer or late event still holding generation 1 is refused.
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STALE_GENERATION"):
+            late.write(
+                tier="short-term",
+                body=SHORT | {"narrative": "late"},
+                owner="platform",
+                source_refs=[],
+            )
+        MEMORY.Store.open(self.root)
+
+    def test_a_stopped_rotation_finishes_when_run_again(self):
+        self.move("maintenance", "fenced")
+        with mock.patch.object(MEMORY, "write_identity", side_effect=OSError("disk")):
+            with self.assertRaises(OSError):
+                MEMORY.rotate_generation(self.directory)
+        # The store moved, the identity did not; a rerun completes the move.
+        self.assertEqual(MEMORY.load_identity(self.directory)["generation"], 1)
+        self.assertEqual(MEMORY.rotate_generation(self.directory)["generation"], 2)
+        with sqlite3.connect(self.store.path) as connection:
+            meta = dict(connection.execute("select key, value from meta"))
+        self.assertEqual(meta["generation"], "2")
+
+    def test_a_store_with_a_journal_is_not_rotated(self):
+        self.move("maintenance", "fenced")
+        journal = Path(f"{self.store.path}-journal")
+        journal.write_bytes(b"hot")
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_RECOVERY_REQUIRED"):
+            MEMORY.rotate_generation(self.directory)
+        self.assertEqual(journal.read_bytes(), b"hot")
+        self.assertEqual(MEMORY.load_identity(self.directory)["generation"], 1)
+
+    def test_a_store_of_another_generation_stops_the_whole_rotation(self):
+        self.move("maintenance", "fenced")
+        other = self.directory / "sessions.sqlite3"
+        with sqlite3.connect(other) as connection:
+            connection.execute("create table meta (key text primary key, value text)")
+            connection.execute("insert into meta values ('workspace_id', 'elsewhere')")
+            connection.execute("insert into meta values ('generation', '1')")
+        before = self.store.path.read_bytes()
+        identity = (self.directory / MEMORY.IDENTITY_NAME).read_bytes()
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STALE_GENERATION"):
+            MEMORY.rotate_generation(self.directory)
+        self.assertEqual(self.store.path.read_bytes(), before)
+        self.assertEqual((self.directory / MEMORY.IDENTITY_NAME).read_bytes(), identity)
+
     def test_writes_wait_outside_active_and_change_nothing(self) -> None:
         self.write()
         self.move("maintenance")
