@@ -66,7 +66,7 @@ grants no formal approval or criterion acceptance.
 | WORK-001 | WORK-001 | platform | completed | none |
 | WORK-002 | WORK-002 | platform | completed | none |
 | WORK-003 | WORK-003 | platform | completed | none |
-| WORK-004 | WORK-004 | platform | in-progress | Reason: the native evidence awaits the operator's acceptance; next owner: platform |
+| WORK-004 | WORK-004 | platform | completed | none |
 
 - WORK-001 and WORK-002 ran as two native Claude children of this session
   with disjoint write sets in one worktree. Child A bound
@@ -146,7 +146,7 @@ EVD-009 resolves the `NOT_RUN` row EVD-005: the same native observation, now run
 | [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-004 | User message of 2026-12-12 in this session approving the SPEC-0296 criteria on their recorded evidence | user | platform | none |
 | [AC-0002](../spec.md#criteria) | accept | accepted | EVD-006, EVD-007, EVD-008 | User message of 2026-12-12 in this session approving the SPEC-0296 criteria on their recorded evidence | user | platform | none |
 | [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003 | User message of 2026-12-12 in this session approving the SPEC-0296 criteria on their recorded evidence | user | platform | none |
-| [AC-0004](../spec.md#criteria) | accept | pending | EVD-009 | Awaiting the operator's decision | none | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-009 | User answer of 2026-12-12 in this session accepting the criterion on its recorded native evidence | user | platform | none |
 
 ##### Remaining Conditions
 

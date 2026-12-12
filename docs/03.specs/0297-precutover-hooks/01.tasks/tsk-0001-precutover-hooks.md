@@ -66,7 +66,7 @@ grants no formal approval or criterion acceptance.
 | WORK-001 | WORK-001 | platform | completed | none |
 | WORK-002 | WORK-002 | platform | completed | none |
 | WORK-003 | WORK-003 | platform | completed | none |
-| WORK-004 | WORK-004 | platform | in-progress | Reason: the native evidence awaits the operator's acceptance; next owner: platform |
+| WORK-004 | WORK-004 | platform | completed | none |
 
 - Two windows of the same conversation worked on this change: window
   0b4aa2 wrote the Antigravity registration, capture, adapter dispatch,
@@ -146,7 +146,7 @@ EVD-012 resolves the `NOT_RUN` row EVD-009: the same native observation, now run
 | [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-005 | User message of 2026-12-12 in this session accepting AC-0001 to AC-0003 on their recorded evidence | user | platform | none |
 | [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006 | User message of 2026-12-12 in this session accepting AC-0001 to AC-0003 on their recorded evidence | user | platform | none |
 | [AC-0003](../spec.md#criteria) | accept | accepted | EVD-007, EVD-008, EVD-010, EVD-011 | User message of 2026-12-12 in this session accepting AC-0001 to AC-0003 on their recorded evidence | user | platform | none |
-| [AC-0004](../spec.md#criteria) | accept | pending | EVD-012 | Awaiting the operator's decision | none | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-012 | User answer of 2026-12-12 in this session accepting the criterion on its recorded native evidence | user | platform | none |
 
 ##### Remaining Conditions
 
