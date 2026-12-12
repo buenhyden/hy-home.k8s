@@ -735,12 +735,14 @@ def _blocked_by_question(
     base = Path(root).resolve()
     names = []
     for target in targets:
+        # Resolve through symlinks, so an alias inside the workspace cannot
+        # reach a blocked path; a target that lands outside is no workspace file.
         path = Path(target)
-        if path.is_absolute():
-            try:
-                path = path.resolve().relative_to(base)
-            except ValueError:
-                continue
+        try:
+            path = (path if path.is_absolute() else base / path).resolve()
+            path = path.relative_to(base)
+        except (OSError, ValueError):
+            continue
         name = _workspace_path(path.as_posix())
         if name is not None:
             names.append(name)

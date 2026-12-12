@@ -112,7 +112,7 @@ this workspace.
 | --- | --- | --- | --- |
 | WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-002, EVD-004, EVD-005 |
 | WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-003, EVD-006 |
-| WORK-003 | [AC-0003](../spec.md#criteria) | PASS | EVD-007, EVD-008, EVD-010 |
+| WORK-003 | [AC-0003](../spec.md#criteria) | PASS | EVD-007, EVD-008, EVD-010, EVD-011 |
 | WORK-004 | [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-009 |
 
 #### Verification Evidence
@@ -131,6 +131,7 @@ this workspace.
 | EVD-008 | [AC-0003](../spec.md#criteria) | WORK-003 | review | The diff | separate code-reviewer agent | both review rounds | 0 | PASS | Normalization, the lift rule and the store-failure refusal checked after the fixes | true | none |
 | EVD-009 | [AC-0004](../spec.md#criteria) | WORK-004 | observation | An operator-started Antigravity session in this workspace | Antigravity native hooks and the capture store | one `PreInvocation`, a denied and an allowed `PreToolUse`, then a read-only capture query | none | NOT_RUN | Needs an Antigravity session that only the operator can start; an exit status the client does not report stays `UNKNOWN` | true | none |
 | EVD-010 | [AC-0003](../spec.md#criteria) | WORK-003 | review | The pushed commits of PR 517 | automated security review (security-guidance plugin) and `python -m unittest tests.test_request_brief tests.test_k8s_pre_edit_hook tests.test_antigravity_hook tests.test_session_capture tests.test_agent_governance` | commit security review | 0 | PASS | Four findings. Fixed: a refused question naming no path now blocks the whole workspace; a child task's first refused question keeps its parent link so its own gate finds the block; a task holding blocks cannot be re-parented. Acknowledged without change: structured paths are already root-relative, a write into another worktree is refused by `BRIEF-WORKSPACE` first, and shell targets stay advisory; an absolute path outside the root is not a workspace file. 292 tests pass | true | none |
+| EVD-011 | [AC-0003](../spec.md#criteria) | WORK-003 | review | The merge commit `6407892a` of PR 517 | automated security review (security-guidance plugin) and `python -m unittest tests.test_request_brief tests.test_k8s_pre_edit_hook tests.test_antigravity_hook` | background security review | 0 | PASS | One finding: a relative target was matched by its text, so a symlinked directory inside the workspace could alias a blocked path. Every target is now resolved against the root before matching, and a target that lands outside stays a non-workspace file; a symlinked alias of a blocked directory is refused. 144 tests pass | true | none |
 
 ##### Resolution Links
 
@@ -142,16 +143,17 @@ EVD-005 resolves EVD-004.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-005 | Awaiting the operator's decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-003, EVD-006 | Awaiting the operator's decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-007, EVD-008, EVD-010 | Awaiting the operator's decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-005 | User message of 2026-12-12 in this session accepting AC-0001 to AC-0003 on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006 | User message of 2026-12-12 in this session accepting AC-0001 to AC-0003 on their recorded evidence | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-007, EVD-008, EVD-010, EVD-011 | User message of 2026-12-12 in this session accepting AC-0001 to AC-0003 on their recorded evidence | user | platform | none |
 | [AC-0004](../spec.md#criteria) | accept | pending | EVD-009 | Awaiting an Antigravity session and the operator's decision | none | platform | none |
 
 ##### Remaining Conditions
 
 These remain:
 
-- WORK-004, the native Antigravity hook delivery.
+- WORK-004, the native Antigravity hook delivery; on 2026-12-12 the operator
+  kept AC-0004 pending until an Antigravity session runs in this workspace.
 
 #### Handoff
 

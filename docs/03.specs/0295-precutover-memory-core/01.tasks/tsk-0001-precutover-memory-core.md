@@ -125,11 +125,9 @@ No row resolves another.
 
 ##### Remaining Conditions
 
-These remain:
-
-- Kept recovery material: `.workspace-memory/backups/generation-3/` (the
-  three generation-3 stores), owner platform, deleted after the operator
-  accepts AC-0002 and no later than P17.
+None remain. The kept recovery material,
+`.workspace-memory/backups/generation-3/`, was deleted by the operator on
+2026-12-12 after AC-0002 was accepted.
 
 #### Handoff
 
