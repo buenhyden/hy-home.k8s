@@ -1,0 +1,16 @@
+title = "hy-home.k8s gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow the detect-secrets baseline artifact tracked in this repository"
+paths = [
+  '''^\.secrets\.baseline$''',
+]
+
+[[allowlists]]
+description = "Skip Git metadata before snapshot directory traversal; source files remain scanned"
+paths = [
+  '''(?:^|/)\.git(?:/|$)''',
+]

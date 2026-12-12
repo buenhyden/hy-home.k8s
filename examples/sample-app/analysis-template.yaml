@@ -1,0 +1,45 @@
+# AnalysisTemplate — canary 단계 안정성 검사
+#
+# 측정 방법:
+#   Prometheus(kube-state-metrics)로 canary 파드의 컨테이너 재시작 횟수를 측정한다.
+#   canary step 동안 30초마다 측정하며, 재시작이 1회라도 발생하면 실패로 판정하고
+#   Rollout을 자동으로 이전 버전으로 rollback한다.
+#
+# 전제:
+#   - https://prometheus.hy.home.arpa 접근 가능, apps/prometheus-api-auth Secret 존재
+#     (gitops/platform/eso/prometheus-api-auth-secret.yaml, ADR-0024)
+#   - kube-state-metrics가 apps namespace 파드를 수집 중
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: <appname>-stability
+  namespace: apps
+spec:
+  args:
+    - name: prometheus-authorization
+      valueFrom:
+        secretKeyRef:
+          name: prometheus-api-auth
+          key: authorization
+  metrics:
+    - name: container-restarts
+      interval: 30s
+      # 30초 x 4회 = 2m query 창. count가 없으면 canary step 안에서 무한 metric으로
+      # 거부된다.
+      count: 4
+      failureLimit: 1
+      provider:
+        prometheus:
+          address: https://prometheus.hy.home.arpa
+          # Basic Auth header from the platform-owned apps/prometheus-api-auth
+          # Secret; the controller trusts the gateway CA (ADR-0024).
+          headers:
+            - key: Authorization
+              value: "{{args.prometheus-authorization}}"
+          query: |
+            sum(increase(kube_pod_container_status_restarts_total{
+              namespace="apps",
+              container="<appname>"
+            }[2m]))
+      successCondition: result[0] == 0
+      failureCondition: result[0] != 0

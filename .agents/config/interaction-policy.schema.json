@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hy-home.k8s/.agents/config/interaction-policy.schema.json",
+  "title": "Interaction policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "clarification"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "clarification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_questions_per_task",
+        "budget_scope",
+        "include_delegated_questions",
+        "do_not_repeat_answered",
+        "on_exhausted",
+        "count_question_items_not_tool_calls",
+        "ledger_scope",
+        "atomic_reservation_required",
+        "plain_text_bypass"
+      ],
+      "properties": {
+        "max_questions_per_task": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "budget_scope": {
+          "const": "task"
+        },
+        "include_delegated_questions": {
+          "const": true
+        },
+        "do_not_repeat_answered": {
+          "const": true
+        },
+        "on_exhausted": {
+          "const": "block_affected_mutations"
+        },
+        "count_question_items_not_tool_calls": {
+          "const": true
+        },
+        "ledger_scope": {
+          "const": [
+            "workspace_id",
+            "generation",
+            "task_id"
+          ]
+        },
+        "atomic_reservation_required": {
+          "const": true
+        },
+        "plain_text_bypass": {
+          "const": false
+        }
+      }
+    }
+  }
+}

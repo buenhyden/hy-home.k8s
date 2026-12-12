@@ -1,0 +1,721 @@
+#!/usr/bin/env python3
+"""Validate affected-surface routing and tracked-path coverage."""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import importlib.util
+import json
+import re
+import stat
+import subprocess
+import sys
+from pathlib import Path, PurePosixPath
+from typing import Any, Mapping, NoReturn, Sequence
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from validation.repository.bounded_io import (  # noqa: E402
+    BoundedInputError,
+    BoundedOutputError,
+    read_bytes as read_bounded_bytes,
+    run as run_bounded_process,
+)
+
+_schema_spec = importlib.util.spec_from_file_location(
+    "_affected_schema_owner", Path(__file__).with_name("json_schema_validation.py")
+)
+if _schema_spec is None or _schema_spec.loader is None:
+    raise ImportError("local schema owner is unavailable")
+_schema_owner = importlib.util.module_from_spec(_schema_spec)
+_schema_spec.loader.exec_module(_schema_owner)
+SchemaEvaluationError = _schema_owner.SchemaEvaluationError
+schema_errors = _schema_owner.schema_errors
+
+
+CONTRACT_PATH = PurePosixPath("scripts/validation/registry.json")
+SCHEMA_PATH = PurePosixPath("scripts/validation/registry.schema.json")
+SELECTOR_LANES = ("affected", "staged")
+LANES = (
+    "affected",
+    "staged",
+    "message/manual",
+    "remote/live",
+)
+PROTECTED_LEVELS = ("none", "review", "protected")
+EVIDENCE_LANES = ("repo-static", "remote/live")
+MAX_PATH_INPUT_BYTES = 4 * 1024 * 1024
+MAX_GIT_STDOUT_BYTES = 16 * 1024 * 1024
+MAX_GIT_STDERR_BYTES = 256 * 1024
+MAX_JSON_INPUT_BYTES = 8 * 1024 * 1024
+
+PATH_INPUT_VALIDATORS = frozenset(
+    ("document-contract-registry", "links-and-owners", "markdown-profiles")
+)
+CHANGED_DOCUMENT_VALIDATORS = frozenset(("links-and-owners", "markdown-profiles"))
+SAFE_ARG = re.compile(r"^[A-Za-z0-9_./:@%+=,-]+$")
+INTERPRETER_CONTRACTS = {
+    "bash": {
+        "evalShort": frozenset(("c",)),
+        "evalLong": frozenset(("--command",)),
+        "scriptSuffixes": (".sh",),
+    },
+    "python3": {
+        "evalShort": frozenset(("c",)),
+        "evalLong": frozenset(),
+        "scriptSuffixes": (".py",),
+    },
+    "node": {
+        "evalShort": frozenset(("e", "p")),
+        "evalLong": frozenset(("--eval", "--print")),
+        "scriptSuffixes": (".js", ".mjs", ".cjs"),
+    },
+}
+
+
+class ContractError(ValueError):
+    """A stable affected-surface contract or selection failure."""
+
+    def __init__(self, code: str, detail: str):
+        self.code = code
+        self.detail = detail
+        super().__init__(f"{code}: {detail}")
+
+
+def fail(code: str, detail: str) -> NoReturn:
+    raise ContractError(code, detail)
+
+
+def _reject_duplicate_pairs(
+    pairs: list[tuple[str, Any]],
+) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            fail(
+                "SURFACE-JSON-DUPLICATE-KEY",
+                "JSON object contains a duplicate key",
+            )
+        result[key] = value
+    return result
+
+
+def load_json(path: Path) -> Any:
+    try:
+        return json.loads(
+            read_bounded_bytes(path, max_bytes=MAX_JSON_INPUT_BYTES).decode("utf-8"),
+            object_pairs_hook=_reject_duplicate_pairs,
+        )
+    except (BoundedInputError, UnicodeError, json.JSONDecodeError) as exc:
+        fail("SURFACE-JSON", f"{path}: {exc}")
+
+
+def normalize_path(raw: str) -> str:
+    if not raw or raw == ".":
+        fail("SURFACE-PATH-NORMALIZATION", "path must not be empty")
+    if raw.startswith("./"):
+        fail("SURFACE-PATH-NORMALIZATION", "path must not start with './'")
+    if "\\" in raw:
+        fail("SURFACE-PATH-NORMALIZATION", "path must use POSIX separators")
+    path = PurePosixPath(raw)
+    if path.is_absolute():
+        fail("SURFACE-PATH-NORMALIZATION", "path must be repository-relative")
+    if ".." in path.parts:
+        fail("SURFACE-PATH-NORMALIZATION", "path must not contain '..'")
+    normalized = path.as_posix()
+    if normalized != raw or raw.endswith("/") or "//" in raw:
+        fail("SURFACE-PATH-NORMALIZATION", "path must already be normalized")
+    return normalized
+
+
+def match_route(path: str, route: dict[str, str]) -> bool:
+    if route["kind"] == "exact":
+        return path == route["value"]
+    if route["kind"] == "regex":
+        pattern = route["value"]
+        if not pattern.startswith("^") or not pattern.endswith("$"):
+            fail("SURFACE-REGEX-ANCHOR", pattern)
+        try:
+            return re.fullmatch(pattern[1:-1], path) is not None
+        except re.error as exc:
+            fail("SURFACE-REGEX", f"{pattern}: {exc}")
+    fail("SURFACE-ROUTE-KIND", route["kind"])
+
+
+def _unique_ids(rows: Sequence[dict[str, Any]], kind: str) -> dict[str, dict[str, Any]]:
+    indexed: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        identifier = row["id"]
+        if identifier in indexed:
+            fail(f"SURFACE-{kind}-ID", f"duplicate id {identifier!r}")
+        indexed[identifier] = row
+    return indexed
+
+
+# The central registry selects gates; their implementation can be skill-owned.
+SKILL_PACKAGE_ROOT = ".agents/skills/"
+
+
+def _validate_direct_script_argv(identifier: str, argv: Sequence[str]) -> str | None:
+    if any(SAFE_ARG.fullmatch(argument) is None for argument in argv):
+        fail(
+            "SURFACE-VALIDATOR-ARGV",
+            f"{identifier} argv must not require shell parsing or expansion",
+        )
+
+    executable = argv[0]
+    interpreter = INTERPRETER_CONTRACTS.get(executable)
+    if interpreter is None:
+        fail(
+            "SURFACE-VALIDATOR-EXECUTABLE",
+            f"{identifier} executable token {executable!r} is not exactly one of "
+            + ", ".join(sorted(INTERPRETER_CONTRACTS)),
+        )
+
+    arguments = list(argv[1:])
+    if not arguments:
+        fail("SURFACE-VALIDATOR-ARGV-SCRIPT", f"{identifier} has no script operand")
+
+    options: list[str] = []
+    script_operand: str | None = None
+    after_option_boundary = False
+    for argument in arguments:
+        if script_operand is not None:
+            break
+        if not after_option_boundary and argument == "--":
+            after_option_boundary = True
+            continue
+        if not after_option_boundary and argument.startswith("-"):
+            options.append(argument)
+            if argument.startswith("--"):
+                if any(
+                    argument == flag or argument.startswith(f"{flag}=")
+                    for flag in interpreter["evalLong"]
+                ):
+                    fail(
+                        "SURFACE-VALIDATOR-ARGV-EVAL",
+                        f"{identifier} may not use {executable} evaluation option {argument!r}",
+                    )
+            elif set(argument[1:]).intersection(interpreter["evalShort"]):
+                fail(
+                    "SURFACE-VALIDATOR-ARGV-EVAL",
+                    f"{identifier} may not use {executable} evaluation option {argument!r}",
+                )
+            continue
+        script_operand = argument
+
+    if script_operand is None:
+        fail("SURFACE-VALIDATOR-ARGV-SCRIPT", f"{identifier} has no script operand")
+    if options:
+        fail(
+            "SURFACE-VALIDATOR-ARGV-SCRIPT",
+            f"{identifier} first post-executable operand must be the script path or '--'",
+        )
+    try:
+        normalized_script = normalize_path(script_operand)
+    except ContractError:
+        fail(
+            "SURFACE-VALIDATOR-ARGV-SCRIPT",
+            f"{identifier} script operand must be a normalized repository path",
+        )
+    if not normalized_script.endswith(interpreter["scriptSuffixes"]):
+        fail(
+            "SURFACE-VALIDATOR-ARGV-SCRIPT",
+            f"{identifier} script {normalized_script!r} does not match {executable}",
+        )
+    if normalized_script.startswith(SKILL_PACKAGE_ROOT):
+        parts = PurePosixPath(normalized_script).parts
+        if len(parts) < 5 or parts[3] != "scripts":
+            fail(
+                "SURFACE-VALIDATOR-ARGV-SCRIPT",
+                f"{identifier} skill-owned checker must be in its scripts directory",
+            )
+    return normalized_script
+
+
+def validate_skill_checker(root: Path, script: str) -> None:
+    skill_id = PurePosixPath(script).parts[2]
+    if (
+        shared_skill_link_target(root, PurePosixPath(f".claude/skills/{skill_id}"))
+        is None
+    ):
+        fail("SURFACE-VALIDATOR-OWNER", "skill checker has no registered owner")
+    reject_symlink_traversal(root, script, require_present=True)
+
+
+def validator_script_paths(
+    root: Path,
+    raw_contract: dict[str, Any] | None = None,
+    *,
+    raw_schema: dict[str, Any] | None = None,
+) -> frozenset[str]:
+    """Return executable artifact identities from the validated owner contract."""
+
+    contract = validate_contract(root, raw_contract, raw_schema=raw_schema)
+    return frozenset(
+        script
+        for row in contract["validators"]
+        if (script := _validate_direct_script_argv(row["id"], row["argv"])) is not None
+    )
+
+
+def profile_gate_ids(contract: Mapping[str, Any], profile: str) -> list[str]:
+    """Return only an explicitly registered selected local profile."""
+    profiles = contract["profiles"]
+    if profile in profiles:
+        return list(profiles[profile])
+    fail("SURFACE-PROFILE-ALIAS", f"{profile} names no profile")
+
+
+def validate_contract(
+    root: Path,
+    raw_contract: dict[str, Any] | None = None,
+    *,
+    raw_schema: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    schema = (
+        copy.deepcopy(raw_schema)
+        if raw_schema is not None
+        else load_json(root / SCHEMA_PATH)
+    )
+    contract = (
+        copy.deepcopy(raw_contract)
+        if raw_contract is not None
+        else load_json(root / CONTRACT_PATH)
+    )
+    try:
+        errors = schema_errors(schema, contract)
+    except SchemaEvaluationError:
+        fail("SURFACE-SCHEMA-DEFINITION", "invalid local JSON Schema")
+    if errors:
+        error = errors[0]
+        location = "/".join(str(part) for part in error.absolute_path) or "<root>"
+        fail("SURFACE-SCHEMA", f"{location}: {error.message}")
+
+    if tuple(contract["lanes"]) != LANES:
+        fail("SURFACE-LANE", "lane order or membership differs from the contract")
+    if tuple(contract["protectedLevels"]) != PROTECTED_LEVELS:
+        fail("SURFACE-PROTECTED-LEVEL", "protected level order differs")
+    if tuple(contract["evidenceLanes"]) != EVIDENCE_LANES:
+        fail("SURFACE-EVIDENCE-LANE", "evidence lane order differs")
+
+    validators = _unique_ids(contract["validators"], "VALIDATOR")
+    surfaces = _unique_ids(contract["surfaces"], "SURFACE")
+
+    path_input_validators = {
+        identifier
+        for identifier, validator in validators.items()
+        if validator.get("pathInput")
+        in {"include-existing-markdown", "include-existing-markdown-and-changed"}
+    }
+    if path_input_validators != PATH_INPUT_VALIDATORS:
+        fail(
+            "SURFACE-VALIDATOR-PATH-INPUT",
+            "document path input ownership differs from the exact document validator set",
+        )
+    changed_document_validators = {
+        identifier
+        for identifier, validator in validators.items()
+        if validator.get("pathInput") == "include-existing-markdown-and-changed"
+    }
+    if changed_document_validators != CHANGED_DOCUMENT_VALIDATORS:
+        fail(
+            "SURFACE-VALIDATOR-PATH-INPUT",
+            "changed document path input ownership differs from the exact reader set",
+        )
+    selected_style = validators.get("selected-style")
+    selected_nonstyle = validators.get("selected-nonstyle")
+    if (
+        selected_style is None
+        or selected_style.get("pathInput") != "include-existing-files"
+        or selected_style.get("globalSelection") != "staged-changed"
+        or selected_style["lanes"] != ["staged"]
+        or {
+            identifier
+            for identifier, validator in validators.items()
+            if validator.get("pathInput") == "include-existing-files"
+            or validator.get("globalSelection") == "staged-changed"
+        }
+        != {"selected-style", "selected-nonstyle"}
+        or selected_nonstyle is None
+        or selected_nonstyle.get("pathInput") != "include-existing-files"
+        or selected_nonstyle.get("globalSelection") != "staged-changed"
+        or selected_nonstyle["lanes"] != ["staged"]
+    ):
+        fail(
+            "SURFACE-VALIDATOR-PATH-INPUT",
+            "the staged selected-file style input has one registered owner",
+        )
+    if (
+        not {"selected-style", "selected-nonstyle"}
+        <= set(contract["profiles"]["staged"])
+        or "selected-style" in contract["profiles"]["quick"]
+        or "selected-nonstyle" in contract["profiles"]["quick"]
+    ):
+        fail(
+            "SURFACE-VALIDATOR-PATH-INPUT",
+            "selected-file style runs only at the staged commit boundary",
+        )
+
+    for validator in validators.values():
+        if any(lane not in LANES for lane in validator["lanes"]):
+            fail("SURFACE-VALIDATOR-LANE", validator["id"])
+        script = _validate_direct_script_argv(validator["id"], validator["argv"])
+        # Supplied owner facts are held snapshots: their caller validates file ownership.
+        if raw_contract is None and script and script.startswith(SKILL_PACKAGE_ROOT):
+            validate_skill_checker(root, script)
+        if validator["evidenceLane"] not in EVIDENCE_LANES:
+            fail("SURFACE-EVIDENCE-LANE", validator["id"])
+        reuse = validator.get("reuse")
+        if reuse and (
+            validator["optional"]
+            or validator["evidenceLane"] != "repo-static"
+            or (
+                reuse["mode"] == "change-scoped"
+                and not {"affected", "staged"} <= set(validator["lanes"])
+            )
+        ):
+            fail("SURFACE-REUSE", validator["id"])
+        status = validator["fallback"]["status"]
+        if (not validator["optional"] and status != "FAIL") or (
+            validator["optional"]
+            and (status != "DEFER" or not validator["fallback"].get("nextOwner"))
+        ):
+            fail("SURFACE-FALLBACK", validator["id"])
+
+    route_keys: set[tuple[str, str, str]] = set()
+    for surface in surfaces.values():
+        if any(item not in validators for item in surface["validators"]):
+            fail("SURFACE-VALIDATOR-REFERENCE", surface["id"])
+        if surface["protectedLevel"] not in PROTECTED_LEVELS:
+            fail("SURFACE-PROTECTED-LEVEL", surface["id"])
+        if surface["evidenceLane"] not in EVIDENCE_LANES:
+            fail("SURFACE-EVIDENCE-LANE", surface["id"])
+        if surface["fallback"]["status"] != "FAIL":
+            fail(
+                "SURFACE-SURFACE-FALLBACK",
+                f"{surface['id']} is non-optional and must fail closed",
+            )
+        for route in surface["routes"]:
+            if route["kind"] == "exact":
+                normalize_path(route["value"])
+            else:
+                pattern = route["value"]
+                if not pattern.startswith("^") or not pattern.endswith("$"):
+                    fail("SURFACE-REGEX-ANCHOR", pattern)
+                try:
+                    re.compile(pattern)
+                except re.error as exc:
+                    fail("SURFACE-REGEX", f"{pattern}: {exc}")
+            key = (surface["id"], route["kind"], route["value"])
+            if key in route_keys:
+                fail("SURFACE-ROUTE-DUPLICATE", f"{surface['id']}: {route}")
+            route_keys.add(key)
+    profiles = contract["profiles"]
+    for profile, identifiers in profiles.items():
+        if any(identifier not in validators for identifier in identifiers):
+            fail("SURFACE-PROFILE-REFERENCE", profile)
+    static = {
+        identifier: row
+        for identifier, row in validators.items()
+        if row["evidenceLane"] == "repo-static"
+    }
+    if set(profiles["quick"]) | set(profiles["staged"]) != static.keys():
+        fail("SURFACE-PROFILE-COVERAGE", "local profiles must cover every static gate")
+    for profile, lane in (("quick", "affected"), ("staged", "staged")):
+        expected = {
+            identifier for identifier, row in static.items() if lane in row["lanes"]
+        }
+        actual = set(profiles[profile])
+        if actual != expected:
+            fail(
+                "SURFACE-PROFILE-COVERAGE",
+                f"{profile}: missing={sorted(expected - actual)}, "
+                f"unexpected={sorted(actual - expected)}",
+            )
+    if "pull-request" in profiles and set(profiles["pull-request"]) != {
+        identifier
+        for identifier, row in static.items()
+        if "affected" in row["lanes"] and identifier != "repository-quality"
+    }:
+        fail(
+            "SURFACE-PROFILE-COVERAGE",
+            "PR purpose coverage cannot omit an affected leaf",
+        )
+    return contract
+
+
+def _case_alias(contract: dict[str, Any], path: str) -> bool:
+    for surface in contract["surfaces"]:
+        for route in surface["routes"]:
+            if (
+                route["kind"] == "exact"
+                and route["value"].casefold() == path.casefold()
+            ):
+                return route["value"] != path
+            if route["kind"] == "regex":
+                pattern = route["value"]
+                try:
+                    if re.fullmatch(pattern[1:-1], path, flags=re.IGNORECASE):
+                        return not match_route(path, route)
+                except re.error:
+                    continue
+    return False
+
+
+def classify_path(contract: dict[str, Any], raw_path: str) -> dict[str, Any]:
+    path = normalize_path(raw_path)
+    matches = [
+        surface
+        for surface in contract["surfaces"]
+        if any(match_route(path, route) for route in surface["routes"])
+    ]
+    if not matches:
+        if _case_alias(contract, path):
+            fail("SURFACE-PATH-CASE-ALIAS", path)
+        fail("SURFACE-PATH-UNMATCHED", path)
+    if len(matches) != 1:
+        fail(
+            "SURFACE-PATH-AMBIGUOUS",
+            f"{path}: {sorted(surface['id'] for surface in matches)}",
+        )
+    return matches[0]
+
+
+def shared_skill_link_target(root: Path, path: PurePosixPath) -> str | None:
+    """Allow only individual adapters registered against canonical skill files."""
+    if len(path.parts) != 3 or path.parts[:2] != (".claude", "skills"):
+        return None
+    registry_path = ".agents/roles/registry.json"
+    reject_symlink_traversal(root, registry_path, require_present=True)
+    registry = load_json(root / registry_path)
+    skill_path = f".agents/skills/{path.name}/SKILL.md"
+    if not isinstance(registry, dict) or not isinstance(registry.get("skills"), list):
+        fail("SURFACE-PATH-SYMLINK", path.as_posix())
+    if not any(
+        isinstance(row, dict)
+        and row.get("id") == path.name
+        and row.get("path") == skill_path
+        for row in registry["skills"]
+    ):
+        return None
+    reject_symlink_traversal(root, skill_path, require_present=True)
+    return f"../../.agents/skills/{path.name}"
+
+
+def reject_symlink_traversal(
+    root: Path,
+    raw_path: str,
+    *,
+    require_present: bool = False,
+) -> None:
+    normalized = normalize_path(raw_path)
+    path = PurePosixPath(normalized)
+    current = root
+    for part in path.parts[:-1]:
+        current = current / part
+        try:
+            mode = current.lstat().st_mode
+        except FileNotFoundError:
+            if require_present:
+                fail("SURFACE-PATH-MISSING", raw_path)
+            return
+        except OSError as exc:
+            fail("SURFACE-PATH-NODE", f"{raw_path}: {exc}")
+        if stat.S_ISLNK(mode):
+            fail("SURFACE-PATH-SYMLINK", raw_path)
+        if not stat.S_ISDIR(mode):
+            fail("SURFACE-PATH-NODE", raw_path)
+
+    final = root / path
+    try:
+        mode = final.lstat().st_mode
+    except FileNotFoundError:
+        if require_present:
+            fail("SURFACE-PATH-MISSING", raw_path)
+        return
+    except OSError as exc:
+        fail("SURFACE-PATH-NODE", f"{raw_path}: {exc}")
+
+    if stat.S_ISLNK(mode):
+        expected_target = shared_skill_link_target(root, path)
+        if expected_target is None:
+            fail("SURFACE-PATH-SYMLINK", raw_path)
+        try:
+            actual_target = final.readlink().as_posix()
+        except OSError as exc:
+            fail("SURFACE-PATH-SYMLINK", f"{raw_path}: {exc}")
+        if actual_target != expected_target:
+            fail("SURFACE-PATH-SYMLINK", raw_path)
+        return
+    if not stat.S_ISREG(mode):
+        fail("SURFACE-PATH-NODE", raw_path)
+
+
+def _tracked_at_head(root: Path, path: str) -> bool:
+    try:
+        completed = run_bounded_process(
+            ["git", "cat-file", "-e", f"HEAD:{normalize_path(path)}"],
+            cwd=root,
+            timeout=15,
+            stdout_limit=MAX_GIT_STDERR_BYTES,
+            stderr_limit=MAX_GIT_STDERR_BYTES,
+        )
+    except (BoundedOutputError, OSError, subprocess.SubprocessError, ValueError):
+        return False
+    return completed.returncode == 0
+
+
+def _path_is_absent(root: Path, path: str) -> bool:
+    try:
+        (root / path).lstat()
+    except FileNotFoundError:
+        return True
+    except OSError:
+        fail("SURFACE-PATH-NODE", "path state is unavailable")
+    return False
+
+
+def select_paths(
+    contract: dict[str, Any],
+    paths: Sequence[str],
+    lane: str,
+    root: Path | None = None,
+    *,
+    collect_unmatched: bool = False,
+) -> dict[str, Any]:
+    if lane not in SELECTOR_LANES:
+        fail("SURFACE-LANE", lane)
+    validators_by_id = {row["id"]: row for row in contract["validators"]}
+    validator_ids: set[str] = set()
+    unmatched_paths: set[str] = set()
+    maximum = 0
+    for raw_path in paths:
+        if root is not None:
+            reject_symlink_traversal(root, raw_path)
+        try:
+            surface = classify_path(contract, raw_path)
+        except ContractError as exc:
+            if exc.code != "SURFACE-PATH-UNMATCHED":
+                raise
+            if (
+                root is not None
+                and _path_is_absent(root, raw_path)
+                and _tracked_at_head(root, raw_path)
+            ):
+                # A file deleted from HEAD has nothing left to validate; its
+                # consumers' changes select their own gates.
+                continue
+            if collect_unmatched:
+                unmatched_paths.add(normalize_path(raw_path))
+                continue
+            raise
+        for identifier in surface["validators"]:
+            if lane in validators_by_id[identifier]["lanes"]:
+                validator_ids.add(identifier)
+        maximum = max(maximum, PROTECTED_LEVELS.index(surface["protectedLevel"]))
+    if lane == "staged" and paths:
+        validator_ids.update(
+            identifier
+            for identifier, validator in validators_by_id.items()
+            if validator.get("globalSelection") == "staged-changed"
+        )
+    return {
+        "validators": sorted(validator_ids),
+        "protectedLevel": PROTECTED_LEVELS[maximum],
+        "unmatchedPaths": sorted(unmatched_paths),
+    }
+
+
+def json_output(result: dict[str, Any]) -> str:
+    return json.dumps(
+        result,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    )
+
+
+def validate_required_validators_have_a_runner(
+    contract: Mapping[str, Any], root: Path
+) -> None:
+    """Required static checks belong to a selected local profile."""
+    selected = set(contract["profiles"]["quick"]) | set(contract["profiles"]["staged"])
+    for validator in contract["validators"]:
+        if not validator["optional"] and validator["evidenceLane"] == "repo-static":
+            if validator["id"] not in selected:
+                fail("SURFACE-VALIDATOR-RUNNER", validator["id"])
+    if not (root / "scripts/qa.py").is_file():
+        fail("SURFACE-VALIDATOR-RUNNER", "shared QA entrypoint is missing")
+
+
+def read_nul_paths(path: Path) -> list[str]:
+    try:
+        payload = read_bounded_bytes(path, max_bytes=MAX_PATH_INPUT_BYTES)
+    except BoundedInputError:
+        fail("SURFACE-PATH-TRANSPORT", "path input is unavailable or unsafe")
+    if not payload:
+        return []
+    if not payload.endswith(b"\0"):
+        fail("SURFACE-PATH-TRANSPORT", "NUL path input must be terminated")
+    records = payload[:-1].split(b"\0")
+    if any(record == b"" for record in records):
+        fail("SURFACE-PATH-TRANSPORT", "NUL path input contains an empty record")
+    try:
+        return [record.decode("utf-8") for record in records]
+    except UnicodeDecodeError as exc:
+        fail("SURFACE-PATH-TRANSPORT", f"path input must be UTF-8: {exc}")
+
+
+def tracked_paths(root: Path) -> list[str]:
+    try:
+        completed = run_bounded_process(
+            ["git", "ls-files", "-z"],
+            cwd=root,
+            timeout=15,
+            stdout_limit=MAX_GIT_STDOUT_BYTES,
+            stderr_limit=MAX_GIT_STDERR_BYTES,
+        )
+    except (BoundedOutputError, OSError, subprocess.SubprocessError, ValueError):
+        fail("SURFACE-GIT-INVENTORY", "bounded Git inventory failed")
+    if completed.returncode != 0:
+        fail("SURFACE-GIT-INVENTORY", "Git inventory exited non-zero")
+    payload = completed.stdout
+    if payload and not payload.endswith(b"\0"):
+        fail("SURFACE-GIT-INVENTORY", "git ls-files output is not NUL terminated")
+    try:
+        return [record.decode("utf-8") for record in payload.split(b"\0") if record]
+    except UnicodeDecodeError as exc:
+        fail("SURFACE-GIT-INVENTORY", f"tracked path must be UTF-8: {exc}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    args = parser.parse_args()
+    root = args.root.resolve()
+    try:
+        contract = validate_contract(root)
+        validate_required_validators_have_a_runner(contract, root)
+        paths = tracked_paths(root)
+        observed_surfaces = {
+            (
+                reject_symlink_traversal(root, path, require_present=True),
+                classify_path(contract, path)["id"],
+            )[1]
+            for path in paths
+        }
+        print(
+            "[PASS] affected surface validation passed: "
+            f"paths={len(paths)} surfaces={len(observed_surfaces)}/"
+            f"{len(contract['surfaces'])} validators={len(contract['validators'])} "
+            "uncovered=0 ambiguous=0"
+        )
+        return 0
+    except ContractError as exc:
+        print(f"[FAIL] {exc.code}: {exc.detail}")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

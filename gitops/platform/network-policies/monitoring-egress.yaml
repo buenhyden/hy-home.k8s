@@ -1,0 +1,53 @@
+# monitoring namespace egress NetworkPolicy
+# 대상: monitoring namespace의 모든 파드 (현재: alloy-k8s-logs, kube-state-metrics)
+# 허용 egress:
+#   - HOME 인증 OTLP 수신기 (192.168.0.13:4322) — trace와 로그 전송 (ADR-0046)
+#   - Prometheus API via external Traefik (192.168.0.13:443) — 메트릭 remote write (ADR-0046, ADR-0024)
+#   - Kubernetes API server (10.250.0.0/24:6443) — pod/log/event watch, kubelet/cAdvisor proxy
+#   - kube-dns (kube-system)
+#   - in-cluster pod-to-pod (10.42.0.0/16)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-egress-monitoring
+  namespace: monitoring
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    # Authenticated OTLP export of traces and logs (ADR-0046) and Prometheus
+    # remote write through the external Traefik, both on the host address
+    # (ADR-0024)
+    - to:
+        - ipBlock:
+            cidr: 192.168.0.13/32
+      ports:
+        - protocol: TCP
+          port: 4322
+        - protocol: TCP
+          port: 443
+    # Kubernetes API server (post-DNAT via k3d network)
+    - to:
+        - ipBlock:
+            cidr: 10.250.0.0/24
+      ports:
+        - protocol: TCP
+          port: 6443
+    # kube-dns
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # in-cluster pod-to-pod
+    - to:
+        - ipBlock:
+            cidr: 10.42.0.0/16

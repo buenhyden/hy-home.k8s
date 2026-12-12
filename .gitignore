@@ -1,0 +1,97 @@
+# Python
+__pycache__/
+*.py[cod]
+.pyre/
+.pyright/
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.pytype/
+.pyvenv
+.ruff_cache/
+
+# Node.js/TypeScript/JavaScript
+node_modules/
+dist/
+build/
+*.log
+.env
+.env.*
+!.env.example
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+
+# Testing
+coverage/
+.nyc_output/
+.pytest_cache/
+.vitest/
+
+tests/.tmp_validate_docs/
+tests/.tmp*/
+tests/tmp*/
+tests/_tmp_*/
+tests/_tmp_*
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+*.sublime-*
+
+# Universal
+*.tmp
+Thumbs.db
+.worktrees/
+.superpowers/
+
+# Project-specific
+uploads/
+examples/.generated/
+.history/
+# secrets
+secrets/certs/*.pem
+secrets/certs/*.srl
+secrets/certs/*.crt
+secrets/certs/*.p12
+# opencode Skills
+.opencode/skills/
+!.opencode/skills/.gitkeep
+
+.claude/settings.local.json
+.claude/*.local.md
+# Personal agent instruction overrides and subagent memory stay local.
+CLAUDE.local.md
+AGENTS.override.md
+.claude/agent-memory/
+.claude/agent-memory-local/
+.codex/config.local.toml
+.agent-work/
+/.workspace/
+kube-linter-linux.tar.gz
+.gstack/
+
+.agent-work/
+
+# Graphify is optional generated intelligence for local exploration.
+graphify-out/.graphify*
+
+# optional: commit for shared extraction speed, skip to keep repo small
+graphify-out/cache/
+
+# mtime-based, invalid after git clone - always gitignore this
+graphify-out/manifest.json
+
+# local token tracking, not useful to share
+graphify-out/cost.json
+
+sessions/
+
+# Shared workspace memory store (scripts/workspace_memory.py); runtime data,
+# never tracked. SPEC-0109 introduced it; Git history recovers that package.
+/.workspace-memory/
+/.workspace-test/

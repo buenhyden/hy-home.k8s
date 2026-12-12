@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Documentation
+    url: https://github.com/buenhyden/hy-home.k8s/tree/main/docs
+    about: 문제 해결 전에 문서를 먼저 확인해 보세요.

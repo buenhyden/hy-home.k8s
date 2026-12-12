@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey-external
+  namespace: platform
+spec:
+  type: ClusterIP
+  ports:
+    - name: tcp-valkey
+      port: 6379
+      targetPort: 26379
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: valkey-external-1
+  namespace: platform
+  labels:
+    kubernetes.io/service-name: valkey-external
+addressType: IPv4
+ports:
+  - name: tcp-valkey
+    protocol: TCP
+    port: 26379
+endpoints:
+  - addresses:
+      - 192.168.0.13

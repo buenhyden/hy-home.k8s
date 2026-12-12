@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: adminer
+  namespace: apps
+  annotations:
+    cert-manager.io/cluster-issuer: mkcert-ca-issuer
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    # Traefik에도 sidecar가 있다. pod IP와 외부 host로 보내면 sidecar가
+    # route를 찾지 못해 plaintext로 넘기고 STRICT mTLS가 끊는다(503). Service와
+    # mesh host로 보내야 VirtualService가 적용되고 mTLS로 나간다.
+    nginx.ingress.kubernetes.io/service-upstream: 'true'
+    nginx.ingress.kubernetes.io/upstream-vhost: adminer.apps.svc.cluster.local
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: adminer.hy-k8s.home.arpa
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: adminer
+                port:
+                  number: 8080
+  tls:
+    - hosts:
+        - adminer.hy-k8s.home.arpa
+      secretName: adminer-tls # pragma: allowlist secret

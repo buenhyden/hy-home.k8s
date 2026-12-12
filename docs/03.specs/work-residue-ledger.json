@@ -1,0 +1,5 @@
+{
+  "$schema": "../99.templates/01.contracts/work-residue-ledger.schema.json",
+  "schema_version": 1,
+  "entries": []
+}

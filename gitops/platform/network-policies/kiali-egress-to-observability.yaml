@@ -1,0 +1,54 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-kiali-egress-to-observability
+  namespace: istio-system
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: kiali
+  policyTypes:
+    - Egress
+  egress:
+    # Prometheus API and Grafana through the external Traefik (443) and the
+    # Tempo host port, all on the host address (ADR-0024)
+    - to:
+        - ipBlock:
+            cidr: 192.168.0.13/32
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 3200
+    # kube-dns for service discovery
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Kubernetes API server (post-DNAT: k3d server node in 10.250.0.0/24, port 6443)
+    - to:
+        - ipBlock:
+            cidr: 10.250.0.0/24
+      ports:
+        - protocol: TCP
+          port: 6443
+    # Istiod control plane (in-cluster)
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+      ports:
+        - protocol: TCP
+          port: 15010
+        - protocol: TCP
+          port: 15012
+        - protocol: TCP
+          port: 15014

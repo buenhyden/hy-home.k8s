@@ -1,0 +1,54 @@
+{
+  "commit": "e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1",
+  "kubernetesVersion": "1.36.6",
+  "license": "Apache-2.0",
+  "normalization": "append-one-final-newline-to-upstream-files",
+  "profile": "v1.36.6-standalone-strict",
+  "schemas": {
+    "apps/v1:Deployment": {
+      "file": "deployment-apps-v1.json",
+      "sha256": "4bc71d0f5ab6117ef2739d95ed47fb94b26fbecc9764e86adf2e99dcb40a506c"
+    },
+    "discovery.k8s.io/v1:EndpointSlice": {
+      "file": "endpointslice-discovery-v1.json",
+      "sha256": "d30f17a24dcab68ef098c484ea23e1da3132b93e023b6653af26c65896f2246c"
+    },
+    "networking.k8s.io/v1:Ingress": {
+      "file": "ingress-networking-v1.json",
+      "sha256": "52a8ac4967de42dd4e0cb70fafc34cefc4da06afbfb085b8dfbec8d07d963681"
+    },
+    "networking.k8s.io/v1:IngressClass": {
+      "file": "ingressclass-networking-v1.json",
+      "sha256": "323d49f470a3e07c93728b3119e7ff64524ce7f02cef902ab8a3e5dd9e215b5a"
+    },
+    "networking.k8s.io/v1:NetworkPolicy": {
+      "file": "networkpolicy-networking-v1.json",
+      "sha256": "a97e0f3514bb0995d966abbd6fcda478f27e0262dd1d4b36dfb09656ba2edb2a"
+    },
+    "rbac.authorization.k8s.io/v1:ClusterRole": {
+      "file": "clusterrole-rbac-v1.json",
+      "sha256": "5b7cd39eeeaf7c317ba11c49a20f01a5dbfe77968d329936395d4c20272e5eb1"
+    },
+    "rbac.authorization.k8s.io/v1:ClusterRoleBinding": {
+      "file": "clusterrolebinding-rbac-v1.json",
+      "sha256": "84a1d73705927c9e0a370f1bcbc8c400dadd07e5a8e80cd79b16c9023d585149"
+    },
+    "v1:ConfigMap": {
+      "file": "configmap-v1.json",
+      "sha256": "7b781c998f6637f0367533b20d96689f726da01fd76d0c224589eaa1cfc1abbf"
+    },
+    "v1:Namespace": {
+      "file": "namespace-v1.json",
+      "sha256": "bd59cbbb944174e655f60a60a500ca32d0ea6de452fba9ea22d235afe985267a"
+    },
+    "v1:Service": {
+      "file": "service-v1.json",
+      "sha256": "cd3a7e76add06b9ebc062029c906d4a650b799b1cb598a340019f9eeaaf35874"
+    },
+    "v1:ServiceAccount": {
+      "file": "serviceaccount-v1.json",
+      "sha256": "dd6d31eb483bce8c23cf4843fbe6165bb15999107d3d538a869ba0015b851269"
+    }
+  },
+  "source": "https://github.com/yannh/kubernetes-json-schema"
+}

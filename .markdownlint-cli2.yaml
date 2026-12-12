@@ -1,0 +1,61 @@
+# Markdown lint contract for this repository.
+#
+# Every suppression below states why it exists and what would retire it.
+# See docs/00.workspace/04.quality/formatting-and-linting.md for the
+# suppression discipline and the re-measurement procedure.
+
+config:
+  # --- Deliberate authoring conventions (no retirement expected) ---
+  # Governed documents wrap prose by hand and carry long reference links,
+  # so a fixed print width would fight the authoring templates.
+  MD013: false
+  # Stage 99 forms and archive records legitimately repeat a top-level
+  # heading, and the governed section vocabulary repeats headings across
+  # profiles by design.
+  MD025: false
+  MD024: false
+  # Provider gateways (AGENTS.md, CLAUDE.md) open with runtime import
+  # directives rather than a heading. Suppressing the rule here keeps both
+  # gateways under every other rule; a whole-file ignore would not.
+  MD041: false
+  # Table pipe style is owned by the Stage 99 templates.
+  MD060: false
+
+  # --- Blocked by documents the lifecycle policy forbids editing ---
+  # Each rule below is violated only, or almost only, inside terminal
+  # documents. Re-measure before retiring one; see the policy for how.
+  MD010: false # hard tabs
+  MD012: false # multiple blank lines in terminal documents
+  MD022: false # blanks around headings
+  MD031: false # blanks around fences
+  MD032: false # blanks around lists
+  MD051: false # link fragments
+  MD056: false # table column count
+  MD033:
+    # Empty a[id/name] anchors preserve existing fragments when the common
+    # envelope nests former deep headings beyond H6. The link validator limits
+    # a to empty id/name tags; other HTML tags remain subject to MD033.
+    # The two feature tags occur on one immutable terminal
+    # Stage 03 plan line and remain terminal-document exceptions.
+    allowed_elements:
+      - a
+      - feature-or-system
+      - feature-id
+
+  # --- Living authoring debt (retire by fixing the documents) ---
+  MD028: false # blank line inside blockquote
+  MD034: false # bare URLs
+  MD036: false # emphasis used as heading
+  MD040: false # fenced code without a language
+
+ignores:
+  # Archive records are unvalidated history.
+  - "docs/98.archive/*/**"
+  # Only paired-trial raw outputs are data. Routers, task, score and results
+  # remain linted as authored Markdown.
+  - ".agents/evaluations/harnesses/*/baseline.md"
+  - ".agents/evaluations/harnesses/*/with-skill.md"
+
+# Reporting only. Whitespace and language formatters have separate owners;
+# QA detects their snapshot changes. Explicit source fixes target reviewed files.
+fix: false

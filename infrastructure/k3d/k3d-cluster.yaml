@@ -1,0 +1,38 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: hyhome
+image: rancher/k3s:v1.36.6-k3s1
+# The k3d network is pinned to a range Docker never auto-assigns: the
+# NetworkPolicy API CIDR, the MetalLB pool and Traefik's address depend on it,
+# and an unpinned network took 172.23.0.0/16 once 172.18 was in use.
+subnet: "10.250.0.0/24"
+servers: 1
+agents: 3
+# ADR-0024: the API binds only the host address, which k3d also puts in the
+# serving certificate SAN; OpenBao Kubernetes auth reaches it there.
+kubeAPI:
+  host: 192.168.0.13
+  hostIP: 192.168.0.13
+  hostPort: '6550'
+# k8s router (ADR-0022): the serverlb binds only the dedicated host address and
+# forwards to the fixed Traefik NodePorts.
+ports:
+  - port: 192.168.0.14:80:30080
+    nodeFilters:
+      - loadbalancer
+  - port: 192.168.0.14:443:30443
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true
+    timeout: '180s'
+  k3s:
+    extraArgs:
+      - arg: --disable=traefik
+        nodeFilters:
+          - server:*
+      - arg: --disable=servicelb
+        nodeFilters:
+          - server:*

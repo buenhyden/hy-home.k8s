@@ -1,0 +1,15 @@
+# Global owners
+* @buenhyden
+
+# Infrastructure
+/infrastructure/ @buenhyden
+/gitops/ @buenhyden
+/scripts/ @buenhyden
+
+# Agent Rules
+/.claude/ @buenhyden
+/.codex/ @buenhyden
+/.agents/ @buenhyden
+
+# GitHub configuration
+/.github/ @buenhyden

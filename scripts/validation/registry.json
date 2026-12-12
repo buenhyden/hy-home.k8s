@@ -1,0 +1,3311 @@
+{
+  "$schema": "./registry.schema.json",
+  "schemaVersion": 4,
+  "pathSemantics": {
+    "separator": "posix",
+    "matching": "exact-or-anchored-regex",
+    "caseSensitive": true,
+    "precedence": "none"
+  },
+  "lanes": [
+    "affected",
+    "staged",
+    "message/manual",
+    "remote/live"
+  ],
+  "protectedLevels": [
+    "none",
+    "review",
+    "protected"
+  ],
+  "evidenceLanes": [
+    "repo-static",
+    "remote/live"
+  ],
+  "validators": [
+    {
+      "id": "affected-surface-contract",
+      "argv": [
+        "python3",
+        "scripts/validate-affected-surfaces.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Affected-surface registry validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "agent-governance",
+      "argv": [
+        "python3",
+        "scripts/validate-agent-governance.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Canonical agent registry, native adapter, and consumer validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "workspace-memory-regressions",
+      "argv": [
+        "python3",
+        "tests/test_workspace_memory.py"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Workspace memory behavior regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "session-capture-regressions",
+      "argv": [
+        "python3",
+        "tests/test_session_capture.py"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Session capture behavior regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "session-analysis-regressions",
+      "argv": [
+        "python3",
+        "tests/test_session_analysis.py"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Session analysis behavior regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "test-cluster-regressions",
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "test-cluster"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Test cluster environment regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-forecast-regressions",
+      "argv": [
+        "python3",
+        "tests/test_work_forecast.py"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Work forecast store regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-observe-regressions",
+      "argv": [
+        "python3",
+        "tests/test_work_observe.py"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Run fact join regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-parallel-regressions",
+      "argv": [
+        "python3",
+        "tests/test_work_parallel.py"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Parallel work dispatcher regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "review-delta-regressions",
+      "argv": [
+        "python3",
+        "tests/test_review_delta.py"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Review delta classification regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "git-hook-chain-regressions",
+      "argv": [
+        "python3",
+        "tests/test_chained_git_hooks.py"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Git hook chain behavior regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "ci-python-contract",
+      "argv": [
+        "python3",
+        "scripts/validate-ci-python-contract.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "CI Python dependency validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "document-contract-registry",
+      "reuse": {
+        "mode": "change-scoped"
+      },
+      "argv": [
+        "python3",
+        "scripts/validate-document-contract-registry.py",
+        "--root",
+        ".",
+        "--mode",
+        "strict"
+      ],
+      "pathInput": "include-existing-markdown",
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Document path classification is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "document-contract-tests",
+      "reuse": {
+        "mode": "same-lane"
+      },
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "document"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "timeoutSeconds": 900,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Document lifecycle contract regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "document-lifecycle-tests",
+      "reuse": {
+        "mode": "same-lane"
+      },
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "document-lifecycle"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Document lifecycle and identity regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "validation-routing-tests",
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "validation-routing"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Validation routing and lane runner regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "tooling-ownership-tests",
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "tooling-ownership"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Test and tooling ownership invariants over every test and script are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "qa-runner-tests",
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "qa-runner"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "QA runner regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "ci-metadata-tests",
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "ci-metadata"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "CI metadata and actions security regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "release-tests",
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "release"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Release and commit contract regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "agent-governance-tests",
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "agent-governance"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Agent governance regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "tooling-tests",
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "tooling"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Repository tooling regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "cluster-gate-tests",
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "cluster-gate"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Cluster gate script regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "document-lifecycle",
+      "reuse": {
+        "mode": "change-scoped"
+      },
+      "argv": [
+        "python3",
+        "scripts/validate-document-lifecycle.py",
+        "--root",
+        ".",
+        "--mode",
+        "strict"
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Document lifecycle validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-residue-ledger",
+      "reuse": {
+        "mode": "change-scoped"
+      },
+      "argv": [
+        "python3",
+        "scripts/validate-work-residue-ledger.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Work residue ledger agreement with the Task residue rows is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "github-actions-security",
+      "argv": [
+        "python3",
+        "scripts/validate-github-actions-security.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "GitHub Actions pinned identity, least-privilege permissions, and workflow structure validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "gitops-change-set",
+      "argv": [
+        "python3",
+        "scripts/validate-gitops-change-set.py",
+        "--root",
+        ".",
+        "--base-ref",
+        "HEAD"
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Identity-only GitOps change-set review is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "gitops-structure",
+      "argv": [
+        "bash",
+        "scripts/validate-gitops-structure.sh"
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Argo CD hierarchy validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "infrastructure-contracts",
+      "argv": [
+        "bash",
+        "scripts/validate-infrastructure-contracts.sh"
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Static infrastructure contracts are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "k8s-manifests",
+      "argv": [
+        "bash",
+        "scripts/validate-k8s-manifests.sh",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Manifest syntax fallback remains mandatory."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "platform-assurance",
+      "argv": [
+        "python3",
+        "scripts/validation/platform/assurance.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Pinned local Kustomize render and built-in schema validation are required."
+      },
+      "evidenceLane": "repo-static",
+      "structuredResults": "platform-depth-v2"
+    },
+    {
+      "id": "knowledge-surface",
+      "argv": [
+        "python3",
+        "scripts/validate-knowledge-surface.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Knowledge surface validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "links-and-owners",
+      "reuse": {
+        "mode": "change-scoped"
+      },
+      "argv": [
+        "python3",
+        "scripts/validate-links-and-owners.py",
+        "--root",
+        ".",
+        "--mode",
+        "strict"
+      ],
+      "pathInput": "include-existing-markdown-and-changed",
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Cross-document ownership validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "markdown-profiles",
+      "reuse": {
+        "mode": "change-scoped"
+      },
+      "argv": [
+        "python3",
+        "scripts/validate-markdown-profiles.py",
+        "--root",
+        ".",
+        "--mode",
+        "strict"
+      ],
+      "pathInput": "include-existing-markdown-and-changed",
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Authored Markdown semantics are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "policy-gates",
+      "argv": [
+        "bash",
+        "scripts/validate-policy-gates.sh",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Conftest policy evaluation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "repository-quality",
+      "argv": [
+        "python3",
+        "scripts/validation/repository/quality.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Repository quality validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "selected-style",
+      "argv": [
+        "python3",
+        "scripts/validate-selected-style.py",
+        "--root",
+        ".",
+        "--config",
+        ".pre-commit-config.yaml",
+        "--markdown-config",
+        ".markdownlint-cli2.yaml",
+        "--ruff-config",
+        ".ruff.toml"
+      ],
+      "lanes": [
+        "staged"
+      ],
+      "pathInput": "include-existing-files",
+      "globalSelection": "staged-changed",
+      "timeoutSeconds": 600,
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Selected staged file style validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "selected-nonstyle",
+      "argv": [
+        "python3",
+        "scripts/validate-selected-nonstyle.py",
+        "--root",
+        ".",
+        "--config",
+        ".pre-commit-config.yaml"
+      ],
+      "lanes": [
+        "staged"
+      ],
+      "pathInput": "include-existing-files",
+      "globalSelection": "staged-changed",
+      "timeoutSeconds": 900,
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Selected staged non-style security and syntax hooks are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "secret-handling",
+      "argv": [
+        "bash",
+        "scripts/check-secret-handling.sh",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Redacted plaintext-secret scanning is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "vault-eso-contracts",
+      "argv": [
+        "python3",
+        "scripts/validate-vault-eso-contracts.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Vault and ESO safety contracts are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "workspace-boundary",
+      "argv": [
+        "python3",
+        "scripts/validate-workspace-boundary.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Workspace boundary validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "external-service-contracts",
+      "argv": [
+        "python3",
+        ".agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "External Service and EndpointSlice contracts are required."
+      },
+      "evidenceLane": "repo-static"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "workspace-boundary",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?:\\.workspace|_workspace)/.+$"
+        }
+      ],
+      "validators": [
+        "workspace-boundary"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Nothing under .workspace/ or the retired _workspace/ may be tracked."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "root-config",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": ".cz.toml"
+        },
+        {
+          "kind": "exact",
+          "value": ".editorconfig"
+        },
+        {
+          "kind": "exact",
+          "value": ".env.example"
+        },
+        {
+          "kind": "exact",
+          "value": ".gitattributes"
+        },
+        {
+          "kind": "exact",
+          "value": ".gitignore"
+        },
+        {
+          "kind": "exact",
+          "value": ".gitleaks.toml"
+        },
+        {
+          "kind": "exact",
+          "value": ".gitmessage"
+        },
+        {
+          "kind": "exact",
+          "value": ".graphifyignore"
+        },
+        {
+          "kind": "exact",
+          "value": ".kube-linter.yaml"
+        },
+        {
+          "kind": "exact",
+          "value": ".markdownlint-cli2.yaml"
+        },
+        {
+          "kind": "exact",
+          "value": ".pre-commit-config.yaml"
+        },
+        {
+          "kind": "exact",
+          "value": ".ruff.toml"
+        },
+        {
+          "kind": "exact",
+          "value": ".secrets.baseline"
+        },
+        {
+          "kind": "exact",
+          "value": "RTK.md"
+        },
+        {
+          "kind": "exact",
+          "value": "cliff.toml"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "ci-python-contract",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "workspace-boundary"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "New root files require an explicit route."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "provider-gateways",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "AGENTS.md"
+        },
+        {
+          "kind": "exact",
+          "value": "CLAUDE.md"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Provider gateways must remain thin and aligned."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "agent-shared",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)README\\.md$)\\.agents/(?:(?:roles|skills|config|rules|providers|agents)/.*|hooks\\.json)$"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "external-service-contracts",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Shared agent assets require provider parity evidence."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "agent-claude",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)README\\.md$)\\.claude/.*$"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Claude adapters require provider parity evidence."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "agent-codex",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)README\\.md$)\\.codex/.*$"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Codex adapters require provider parity evidence."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "github-automation",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!\\.github/repository-surface\\.md$)(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)\\.github/.*$"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "ci-metadata-tests",
+        "ci-python-contract",
+        "github-actions-security",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Workflow and policy changes require repository QA."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "governance-documents",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!docs/00\\.workspace/02\\.architecture/|docs/00\\.workspace/03\\.process/git\\.md$|docs/00\\.workspace/(?:03\\.process/(?:0010-main-release-preparation-runbook|document-authoring|document-lifecycle)|04\\.quality/0001-ci-cd-qa-reference-guide|05\\.environment/0002-local-validation-environment)\\.md$|\\.agents/governance/agent-execution\\.md$)(?!docs/00\\.workspace/(?:03\\.process|04\\.quality|05\\.environment|06\\.maintenance)/(?!0001-ci-cd-qa-reference-guide\\.md$|0002-local-validation-environment\\.md$|0010-main-release-preparation-runbook\\.md$)[0-9]{4}-[^/]+\\.md$)(?!.*(?:^|/)README\\.md$)(?:\\.agents/(?:README\\.md|governance/.*|workflows/.*|knowledge/.*|prompts/.*)|docs/00\\.workspace/(?!(?:.*/)?(?:AGENTS|CLAUDE)\\.md$).*)$"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Common governance changes require governance validation; prose and rule text are checked by the document validators, and the document contract regressions run when a contract, form, parser or a document they read by name changes."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "git-policy",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "docs/00.workspace/03.process/git.md"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "ci-python-contract",
+        "document-contract-registry",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The Git policy carries the admitted branch prefixes of GIT-R009, so a change there also runs the CI contract check that compares them with ci.yml and the pull request template."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "governance-named-reads",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^docs/00\\.workspace/02\\.architecture/(?!(?:.*/)?(?:README|AGENTS|CLAUDE)\\.md$).+$"
+        },
+        {
+          "kind": "exact",
+          "value": "docs/00.workspace/03.process/0010-main-release-preparation-runbook.md"
+        },
+        {
+          "kind": "exact",
+          "value": "docs/00.workspace/04.quality/0001-ci-cd-qa-reference-guide.md"
+        },
+        {
+          "kind": "exact",
+          "value": "docs/00.workspace/05.environment/0002-local-validation-environment.md"
+        },
+        {
+          "kind": "exact",
+          "value": "docs/00.workspace/03.process/document-authoring.md"
+        },
+        {
+          "kind": "exact",
+          "value": "docs/00.workspace/03.process/document-lifecycle.md"
+        },
+        {
+          "kind": "exact",
+          "value": ".agents/governance/agent-execution.md"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-contract-tests",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The document contract regressions open the workspace AD and ADRs by folder and named workspace guides and policies by path, so a change there runs them with the governance document checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "governance-guides",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^docs/00\\.workspace/(?:03\\.process|04\\.quality|05\\.environment|06\\.maintenance)/(?!0001-ci-cd-qa-reference-guide\\.md$|0002-local-validation-environment\\.md$|0010-main-release-preparation-runbook\\.md$)[0-9]{4}-[^/]+\\.md$"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "A numbered workspace guide needs its own document, lifecycle, link and owner checks; the document contract regression runs when a contract, parser or a document it reads by name changes."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "stage99-machine-contracts",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "docs/99.templates/registry.json"
+        },
+        {
+          "kind": "regex",
+          "value": "^docs/99\\.templates/01\\.contracts/.*\\.json$"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "document-contract-registry",
+        "document-contract-tests",
+        "document-lifecycle",
+        "document-lifecycle-tests",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality",
+        "work-residue-ledger"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Stage 99 machine contracts require document regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "template-documents",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!docs/99\\.templates/(?:registry\\.json$|01\\.contracts/.*\\.json$))docs/99\\.templates/.*$"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-contract-tests",
+        "document-lifecycle",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Template changes require strict document validation."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "readme-router-review",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?:README\\.md|(?:docs/(?!99\\.templates/|98\\.archive/)|examples/|tests/).*README\\.md)$"
+        }
+      ],
+      "validators": [
+        "document-contract-registry",
+        "document-lifecycle",
+        "links-and-owners",
+        "markdown-profiles"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Ordinary README routers require document profile, relationship, link, and lifecycle checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "readme-router-protected",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?:\\.(?:agents|claude|codex|github)/|docs/99\\.templates/|gitops/|infrastructure/|policy/|scripts/|secrets/).*README\\.md$"
+        },
+        {
+          "kind": "exact",
+          "value": ".github/repository-surface.md"
+        }
+      ],
+      "validators": [
+        "document-contract-registry",
+        "document-lifecycle",
+        "links-and-owners",
+        "markdown-profiles"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Protected README and repository router documents require document checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "archive-documents",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^docs/98\\.archive/.*$"
+        }
+      ],
+      "validators": [
+        "secret-handling"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Archive content is not validated; changes only rerun secret scanning."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "folder-agents-guides",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?:docs/(?!98\\.archive/)|(?:\\.github|examples|gitops|infrastructure|policy|scripts|tests)/)(?:[^/]+/)*(?:AGENTS|CLAUDE)\\.md$"
+        }
+      ],
+      "validators": [
+        "document-contract-registry",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Folder agent instructions require document registry, link and profile checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "authored-documents",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!docs/03\\.specs/work-residue-ledger\\.json$)docs/(?:README\\.md|01\\.requirements/.*|02\\.architecture/.*|03\\.specs/.*|05\\.operations/.*|90\\.references/.*)$"
+        },
+        {
+          "kind": "exact",
+          "value": "CHANGELOG.md"
+        }
+      ],
+      "validators": [
+        "document-contract-registry",
+        "document-lifecycle",
+        "links-and-owners",
+        "markdown-profiles",
+        "work-residue-ledger"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Authored documents require strict profile and link validation."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "examples",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)examples/.*$"
+        }
+      ],
+      "validators": [
+        "gitops-structure",
+        "k8s-manifests",
+        "markdown-profiles",
+        "platform-assurance",
+        "policy-gates",
+        "repository-quality",
+        "secret-handling"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Examples are validated as executable manifest guidance."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "gitops-desired-state",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)gitops/(?!(?:platform/eso/vault-secret-store\\.yaml|platform/eso/vault-token-reviewer-binding\\.yaml)$).*$"
+        }
+      ],
+      "validators": [
+        "gitops-change-set",
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "markdown-profiles",
+        "platform-assurance",
+        "policy-gates",
+        "repository-quality",
+        "secret-handling",
+        "external-service-contracts"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "GitOps desired state requires the complete static manifest lane."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "infrastructure",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)infrastructure/(?!(?:bootstrap-local\\.sh|vault/policies/eso-read\\.hcl)$).*$"
+        }
+      ],
+      "validators": [
+        "cluster-gate-tests",
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "markdown-profiles",
+        "policy-gates",
+        "repository-quality",
+        "secret-handling",
+        "test-cluster-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Infrastructure changes require static contract and manifest validation."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "vault-eso-gitops",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "gitops/platform/eso/vault-secret-store.yaml"
+        },
+        {
+          "kind": "exact",
+          "value": "gitops/platform/eso/vault-token-reviewer-binding.yaml"
+        }
+      ],
+      "validators": [
+        "gitops-change-set",
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "markdown-profiles",
+        "platform-assurance",
+        "policy-gates",
+        "repository-quality",
+        "secret-handling",
+        "vault-eso-contracts",
+        "external-service-contracts"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "GitOps desired state requires the complete static manifest lane."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "vault-eso-infrastructure",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "infrastructure/bootstrap-local.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "infrastructure/vault/policies/eso-read.hcl"
+        }
+      ],
+      "validators": [
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "markdown-profiles",
+        "policy-gates",
+        "repository-quality",
+        "secret-handling",
+        "vault-eso-contracts"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Infrastructure changes require static contract and manifest validation."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "policy",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)policy/.*$"
+        }
+      ],
+      "validators": [
+        "policy-gates",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Policy changes require policy-gate validation."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "shared-document-history-readers",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/document_authority.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/document_contracts.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/document_lifecycle.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/cutover_renumber.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-document-lifecycle.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-execution-brief.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_task_acceptance_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_task_execution_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_lifecycle_cumulative_history.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_lifecycle_completion.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/fixtures/completion-package.json"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/git_fixture.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_artifact_identity.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_lifecycle_package_exit.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_cutover_candidate.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_cutover_renumber.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_policy_rule_history.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-contract-registry",
+        "document-contract-tests",
+        "document-lifecycle",
+        "document-lifecycle-tests",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality",
+        "tooling-ownership-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Shared document history readers require current document checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "form-heading-fixtures",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "tests/form_headings.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-contract-tests",
+        "document-lifecycle-tests",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "tooling-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Registry-derived fixture headings require every consuming regression suite."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "document-reader-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/document_language.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validation/document_content.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-markdown-profiles.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-links-and-owners.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-document-contract-registry.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/common_document_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/governance_ownership.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_task_acceptance_boundaries.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_operations_section_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_operations_lineage_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_shared_contract_binding.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_frontmatter_negatives.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_scope_selection.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_task_summary_derivation.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_evaluation_document_profiles.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_readme_navigation.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_reference_pack_routes.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_native_skill_envelope.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_markdown_render_cache.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_json_schema_validation.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_common_agents_document_routes.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_terminal_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_common_form_tree.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_common_document_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_governance_ownership.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_envelope.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_frontmatter_key_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/frontmatter_yaml.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_frontmatter_yaml.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_language.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_documentation_link_boundary.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_reference_policy.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/semver_grammar.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_semver_grammar.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_registry_schema_version.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_semver_versions.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/document-generator.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_generator.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_relationship_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_policy_rule_ids.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-contract-registry",
+        "document-contract-tests",
+        "document-lifecycle",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality",
+        "tooling-ownership-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Document reader changes require the registered document checks and focused behavior regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-residue-ledger",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "docs/03.specs/work-residue-ledger.json"
+        }
+      ],
+      "validators": [
+        "repository-quality",
+        "work-residue-ledger"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "A work residue ledger change requires the drift and closure gate."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-residue-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validate-work-residue-ledger.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/work-residue-ledger.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_work_residue_ledger.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-contract-tests",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "work-residue-ledger"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Work residue gate and view changes require the gate and its focused regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "agent-implementation-contract",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validate-agent-governance.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_agent_registry.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_agent_governance.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_agent_harness_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_agent_core.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "agent-governance-tests",
+        "repository-quality",
+        "tooling-ownership-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Agent registry implementation and its direct regressions require the canonical agent contract and repository quality checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "validation-surface-contract",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/registry.json"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_affected_surfaces.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/fixtures/validation-surfaces.json"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/affected_surface_mutations.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validation_profiles.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_run_validation_lane.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validation_tooling_ownership.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validation_bounded_io.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_selected_style.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_selected_nonstyle.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The validation surface registry must validate its own routing and repository contract."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "release-tooling",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/release.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_commit_contracts.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_release.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "release-tests",
+        "repository-quality",
+        "tooling-ownership-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Release tooling requires its direct registered static checks and named release behavior regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "workspace-memory-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/workspace_memory.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "workspace-memory-regressions",
+        "session-capture-regressions",
+        "session-analysis-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Workspace memory changes require direct behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "session-capture-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/session_capture.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "session-capture-regressions",
+        "session-analysis-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Session capture changes require direct behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "session-analysis-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/session_analysis.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "session-analysis-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Session analysis changes require direct behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "test-cluster-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/test_cluster.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "test-cluster-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Test cluster changes require direct behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "test-cluster-environment-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/test_cluster_environment.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "test-cluster-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Test cluster environment changes require direct cluster behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "environment-admission-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/environment_admission.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "test-cluster-regressions",
+        "work-parallel-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Shared environment admission changes require both cluster and dispatcher behavior regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-forecast-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/work_forecast.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "work-forecast-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Work forecast changes require direct behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-observe-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/work_observe.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "work-observe-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Run fact join changes require direct behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-parallel-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/work_parallel.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "work-parallel-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Parallel work dispatcher changes require direct behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "review-delta-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/review_delta.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "review-delta-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Review delta changes require direct behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "workspace-memory-tests",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "tests/test_workspace_memory.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "workspace-memory-regressions"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Workspace memory regression changes require their direct test gate."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "session-capture-tests",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "tests/test_session_capture.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "session-capture-regressions"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Session capture regression changes require their direct test gate."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "session-analysis-tests",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "tests/test_session_analysis.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "session-analysis-regressions"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Session analysis regression changes require their direct test gate."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "test-cluster-tests",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "tests/test_test_cluster.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_test_cluster_lifecycle.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_test_cluster_durability.py"
+        },
+        {
+          "kind": "regex",
+          "value": "^tests/test_test_cluster(?:_[a-z_]+)?\\.py$"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "test-cluster-regressions"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Test cluster changes require direct behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-forecast-tests",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "tests/test_work_forecast.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "work-forecast-regressions"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Work forecast regression changes require their direct test gate."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-observe-tests",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "tests/test_work_observe.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "work-observe-regressions"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Run fact join regression changes require their direct test gate."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "work-parallel-tests",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "tests/test_work_parallel.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "work-parallel-regressions"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Parallel work dispatcher regression changes require their direct test gate."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "review-delta-tests",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "tests/test_review_delta.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "review-delta-regressions"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Review delta regression changes require their direct test gate."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "git-hook-implementation",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^scripts/githooks/(?:pre-commit|commit-msg|pre-push|chained-hook\\.sh)$"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "git-hook-chain-regressions",
+        "repository-quality",
+        "secret-handling"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Git hook chain changes require direct behavior regressions and script safety checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "git-hook-tests",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "tests/test_chained_git_hooks.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "git-hook-chain-regressions",
+        "repository-quality",
+        "tooling-ownership-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Git hook regression changes require their direct test gate."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "ci-metadata-contract",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validate-pr-metadata.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-ci-python-contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_ci_python_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_ci_branch_metadata.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-github-actions-security.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_github_actions_security.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/fixtures/github-actions-security.json"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validation/dependency_release_age.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_dependency_release_age.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "ci-metadata-tests",
+        "ci-python-contract",
+        "github-actions-security",
+        "repository-quality",
+        "tooling-ownership-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The hosted CI metadata contract, its canonical program, and direct regressions must validate together."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "cluster-gate-scripts",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/check-secret-handling.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/render-platform-chart-kinds.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-gitops-structure.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-infrastructure-contracts.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-k8s-manifests.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-policy-gates.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-gitops-change-set.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-vault-eso-contracts.py"
+        },
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)scripts/validation/platform/.*$"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_check_secret_handling.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_k8s_manifests.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_gitops_change_set.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_vault_eso_contracts.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_platform_assurance.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_platform_ingress.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_infrastructure_tempfiles.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_external_service_contracts.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/gitops_change_set_cases.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/vault_eso_contract_cases.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "cluster-gate-tests",
+        "gitops-change-set",
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "platform-assurance",
+        "policy-gates",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "vault-eso-contracts"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Cluster gate scripts rerun every cluster validator they implement and the repository contract."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "tooling-scripts",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/commit-message-exceptions.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/prompt-input.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/provider_write_guard.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/antigravity_hook.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/request_brief.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validation/current_executable_references.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validation/repository/form_contracts.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validation/repository/sample_app_contract.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validation/repository/quality.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-workspace-boundary.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-knowledge-surface.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_prompt_input.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_k8s_pre_edit_hook.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_request_brief.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_antigravity_hook.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_repository_quality_rules.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_repository_form_contracts.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_current_executable_references.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_workspace_boundary.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_knowledge_surface.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_backlinks.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "tooling-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Tooling scripts rerun the repository contract checks that read them."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "validation-routing-scripts",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/select-affected-surfaces.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-affected-surfaces.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-selected-style.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-selected-nonstyle.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validation/repository/bounded_io.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "policy-gates",
+        "repository-quality",
+        "secret-handling",
+        "test-cluster-regressions",
+        "tooling-ownership-tests",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Validation routing scripts rerun the broad script gates and their routing regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "qa-runner",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/qa.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_qa_runner.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "qa-runner-tests",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The QA entrypoint reruns its runner and routing regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "lane-runner",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/run-validation-lane.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "policy-gates",
+        "qa-runner-tests",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The lane runner reruns the broad script gates and the runner regressions that load it."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-test-runner",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/run-contract-tests.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "agent-governance-tests",
+        "ci-metadata-tests",
+        "cluster-gate-tests",
+        "document-contract-tests",
+        "document-lifecycle-tests",
+        "qa-runner-tests",
+        "release-tests",
+        "repository-quality",
+        "test-cluster-regressions",
+        "tooling-ownership-tests",
+        "tooling-tests",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The shared contract test runner reruns every suite it runs."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-agent-governance",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/agent-governance.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance-tests",
+        "repository-quality",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the agent-governance suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-ci-metadata",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/ci-metadata.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "ci-metadata-tests",
+        "repository-quality",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the ci-metadata suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-cluster-gate",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/cluster-gate.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "cluster-gate-tests",
+        "repository-quality",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the cluster-gate suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-document",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/document.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-contract-tests",
+        "repository-quality",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the document suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-document-lifecycle",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/document-lifecycle.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-lifecycle-tests",
+        "repository-quality",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the document-lifecycle suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-qa-runner",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/qa-runner.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "qa-runner-tests",
+        "repository-quality",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the qa-runner suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-release",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/release.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "release-tests",
+        "repository-quality",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the release suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-test-cluster",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/test-cluster.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "repository-quality",
+        "test-cluster-regressions",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the test-cluster suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-tooling",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/tooling.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "repository-quality",
+        "tooling-tests",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the tooling suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-tooling-ownership",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/tooling-ownership.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the tooling-ownership suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-validation-routing",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/validation-routing.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "repository-quality",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changing the validation-routing suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "scripts",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!scripts/validation/contract-suites/)(?!scripts/(?:validation/registry\\.json|validation/dependency_release_age\\.py|validation/document_content\\.py|document_authority\\.py|document_contracts\\.py|common_document_contract\\.py|governance_ownership\\.py|frontmatter_yaml\\.py|semver_grammar\\.py|document-generator\\.py|document_language\\.py|document_lifecycle\\.py|cutover_renumber\\.py|qa\\.py|release\\.py|validate-(?:document-contract-registry|markdown-profiles|links-and-owners|document-lifecycle|execution-brief|pr-metadata|ci-python-contract)\\.py)$)(?!scripts/validate-agent-governance\\.py$)(?!scripts/(?:validate-work-residue-ledger|work-residue-ledger)\\.py$)(?!scripts/workspace_memory\\.py$)(?!scripts/session_capture\\.py$)(?!scripts/session_analysis\\.py$)(?!scripts/test_cluster\\.py$)(?!scripts/environment_admission\\.py$)(?!scripts/test_cluster_environment\\.py$)(?!scripts/work_forecast\\.py$)(?!scripts/work_observe\\.py$)(?!scripts/work_parallel\\.py$)(?!scripts/review_delta\\.py$)(?!scripts/githooks/(?:pre-commit|commit-msg|pre-push|chained-hook\\.sh)$)(?!scripts/(?:check-secret-handling|render-platform-chart-kinds|validate-(?:gitops-structure|infrastructure-contracts|k8s-manifests|policy-gates))\\.sh$)(?!scripts/validate-(?:gitops-change-set|vault-eso-contracts)\\.py$)(?!scripts/validation/platform/)(?!scripts/(?:commit-message-exceptions|prompt-input|provider_write_guard|antigravity_hook|request_brief|validate-selected-nonstyle)\\.py$)(?!scripts/validation/(?:current_executable_references|repository/(?:form_contracts|sample_app_contract))\\.py$)(?!scripts/(?:run-contract-tests|run-validation-lane|select-affected-surfaces|validate-affected-surfaces|validate-selected-style|validate-workspace-boundary|validate-knowledge-surface)\\.py$)(?!scripts/validation/repository/(?:bounded_io|quality)\\.py$)(?!scripts/validate-github-actions-security\\.py$)scripts/.*$"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "policy-gates",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Validator changes rerun every dependent static lane."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "secrets-contract",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)README\\.md$)secrets/.*$"
+        }
+      ],
+      "validators": [
+        "repository-quality",
+        "secret-handling"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Secret contract metadata requires redacted static scanning."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "tests",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!tests/test_[^/]*\\.py$)(?!tests/(?:fixtures/(?:validation-surfaces|completion-package)\\.json|affected_surface_mutations\\.py)$)(?!tests/(?:fixtures/github-actions-security\\.json|(?:form_headings|git_fixture|gitops_change_set_cases|vault_eso_contract_cases)\\.py)$)tests/.*$"
+        }
+      ],
+      "validators": [
+        "repository-quality",
+        "tooling-ownership-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Fixture changes require repository QA."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "generated-tooling",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^\\.rtk/.*$"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "repository-quality"
+      ],
+      "protectedLevel": "none",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Tracked tooling records select the routing contract in PRs and the repository aggregate locally; no hosted runtime claim is made."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "evaluation-authored-documents",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": ".agents/evaluations/results.md"
+        },
+        {
+          "kind": "regex",
+          "value": "^\\.agents/evaluations/harnesses/[a-z][a-z0-9]*(?:-[a-z0-9]+)*/(?:task|score)\\.md$"
+        }
+      ],
+      "validators": [
+        "document-contract-registry",
+        "document-lifecycle",
+        "links-and-owners",
+        "markdown-profiles"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Authored evaluation records require document profile, relationship, link, and lifecycle checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "evaluation-evidence",
+      "routes": [
+        {
+          "kind": "regex",
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.agents/evaluations/(?:results\\.md|harnesses/[a-z][a-z0-9]*(?:-[a-z0-9]+)*/(?:task|score)\\.md)$)\\.agents/evaluations/.*$"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Evaluation evidence paths require exact document classification, safety and relationship checks."
+      },
+      "evidenceLane": "repo-static"
+    }
+  ],
+  "profiles": {
+    "quick": [
+      "affected-surface-contract",
+      "agent-governance",
+      "ci-python-contract",
+      "document-contract-registry",
+      "document-contract-tests",
+      "document-lifecycle-tests",
+      "validation-routing-tests",
+      "tooling-ownership-tests",
+      "qa-runner-tests",
+      "ci-metadata-tests",
+      "release-tests",
+      "agent-governance-tests",
+      "tooling-tests",
+      "cluster-gate-tests",
+      "document-lifecycle",
+      "work-residue-ledger",
+      "external-service-contracts",
+      "github-actions-security",
+      "gitops-change-set",
+      "gitops-structure",
+      "infrastructure-contracts",
+      "k8s-manifests",
+      "knowledge-surface",
+      "links-and-owners",
+      "markdown-profiles",
+      "platform-assurance",
+      "policy-gates",
+      "repository-quality",
+      "secret-handling",
+      "vault-eso-contracts",
+      "workspace-boundary",
+      "git-hook-chain-regressions",
+      "workspace-memory-regressions",
+      "session-capture-regressions",
+      "session-analysis-regressions",
+      "test-cluster-regressions",
+      "work-forecast-regressions",
+      "work-observe-regressions",
+      "work-parallel-regressions",
+      "review-delta-regressions"
+    ],
+    "staged": [
+      "affected-surface-contract",
+      "agent-governance",
+      "ci-python-contract",
+      "document-contract-registry",
+      "document-lifecycle",
+      "work-residue-ledger",
+      "external-service-contracts",
+      "github-actions-security",
+      "gitops-change-set",
+      "gitops-structure",
+      "infrastructure-contracts",
+      "k8s-manifests",
+      "knowledge-surface",
+      "links-and-owners",
+      "markdown-profiles",
+      "platform-assurance",
+      "policy-gates",
+      "repository-quality",
+      "secret-handling",
+      "selected-nonstyle",
+      "selected-style",
+      "vault-eso-contracts",
+      "workspace-boundary"
+    ],
+    "pull-request": [
+      "affected-surface-contract",
+      "agent-governance",
+      "ci-python-contract",
+      "document-contract-registry",
+      "document-contract-tests",
+      "document-lifecycle-tests",
+      "validation-routing-tests",
+      "tooling-ownership-tests",
+      "qa-runner-tests",
+      "ci-metadata-tests",
+      "release-tests",
+      "agent-governance-tests",
+      "tooling-tests",
+      "cluster-gate-tests",
+      "document-lifecycle",
+      "work-residue-ledger",
+      "external-service-contracts",
+      "github-actions-security",
+      "gitops-change-set",
+      "gitops-structure",
+      "infrastructure-contracts",
+      "k8s-manifests",
+      "knowledge-surface",
+      "links-and-owners",
+      "markdown-profiles",
+      "platform-assurance",
+      "policy-gates",
+      "secret-handling",
+      "vault-eso-contracts",
+      "workspace-boundary",
+      "git-hook-chain-regressions",
+      "workspace-memory-regressions",
+      "session-capture-regressions",
+      "session-analysis-regressions",
+      "test-cluster-regressions",
+      "work-forecast-regressions",
+      "work-observe-regressions",
+      "work-parallel-regressions",
+      "review-delta-regressions"
+    ]
+  }
+}

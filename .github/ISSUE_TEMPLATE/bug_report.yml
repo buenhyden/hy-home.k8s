@@ -1,0 +1,79 @@
+name: Bug Report
+description: Report a defect with reproducible details
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug.
+        Please provide enough detail to reproduce and validate the fix.
+        Severity below estimates impact; a maintainer assigns one
+        `priority:*` Issue label during triage. A Spec owns accepted criteria
+        and a Task owns fix execution evidence.
+  - type: input
+    id: spec_link
+    attributes:
+      label: Related Spec Link
+      description: Link to the related spec in `docs/03.specs/` if available.
+      placeholder: https://github.com/<org>/<repo>/blob/main/docs/03.specs/<spec>/spec.md
+    validations:
+      required: false
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Clear description of the bug
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Numbered steps with exact inputs
+      placeholder: |
+        1. Check out the affected revision ...
+        2. Run the static validator with these inputs ...
+        3. Observe this diagnostic ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Docker Engine, k3d/k3s, kubectl, Helm, ArgoCD, and relevant GitHub Actions run if applicable.
+      placeholder: Ubuntu 24.04 LTS server / Docker Engine 29.x / k3d 5.x / k3s v1.36.x / kubectl v1.36.x / ArgoCD 3.x
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: Initial impact estimate; triage priority is a separate Issue label
+      options:
+        - low
+        - medium
+        - high
+        - critical
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics / Logs
+      description:
+        Paste relevant static validator output, ArgoCD application state, CI run link, or redacted logs. Do not include secrets, kubeconfigs, tokens, or private Vault data.
+    validations:
+      required: false

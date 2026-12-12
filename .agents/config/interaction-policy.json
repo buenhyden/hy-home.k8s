@@ -1,0 +1,18 @@
+{
+  "schema_version": "2.0.0",
+  "clarification": {
+    "max_questions_per_task": 5,
+    "budget_scope": "task",
+    "include_delegated_questions": true,
+    "do_not_repeat_answered": true,
+    "on_exhausted": "block_affected_mutations",
+    "count_question_items_not_tool_calls": true,
+    "ledger_scope": [
+      "workspace_id",
+      "generation",
+      "task_id"
+    ],
+    "atomic_reservation_required": true,
+    "plain_text_bypass": false
+  }
+}

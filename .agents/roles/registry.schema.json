@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hy-home.k8s/schemas/agent-registry.schema.json",
+  "title": "Provider-neutral agent registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "registry_id",
+    "providers",
+    "permission_classes",
+    "skills",
+    "roles"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "./registry.schema.json"
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "registry_id": {
+      "const": "hy-home.k8s/agents"
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/claudeProvider"
+        },
+        {
+          "$ref": "#/$defs/codexProvider"
+        }
+      ],
+      "items": false
+    },
+    "permission_classes": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/permissionClass"
+      }
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/skill"
+      }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/role"
+      }
+    }
+  },
+  "$defs": {
+    "claudeProvider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "gateway",
+        "projection_root",
+        "bindings"
+      ],
+      "properties": {
+        "id": {
+          "const": "claude"
+        },
+        "gateway": {
+          "const": "CLAUDE.md"
+        },
+        "projection_root": {
+          "const": ".claude/agents"
+        },
+        "bindings": {
+          "const": ".claude/bindings.json"
+        }
+      }
+    },
+    "codexProvider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "gateway",
+        "projection_root",
+        "bindings"
+      ],
+      "properties": {
+        "id": {
+          "const": "codex"
+        },
+        "gateway": {
+          "const": "AGENTS.md"
+        },
+        "projection_root": {
+          "const": ".codex/agents"
+        },
+        "bindings": {
+          "const": ".codex/bindings.json"
+        }
+      }
+    },
+    "permissionClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "allows_mutation",
+        "allows_delegation"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "read-only-evidence",
+            "read-only-research",
+            "scoped-authoring",
+            "orchestration"
+          ]
+        },
+        "allows_mutation": {
+          "type": "boolean"
+        },
+        "allows_delegation": {
+          "type": "boolean"
+        }
+      }
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 80
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^\\.agents/skills/[a-z0-9-]+/SKILL\\.md$",
+          "maxLength": 160
+        }
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "responsibility",
+        "permission_class",
+        "capability_tier_ref",
+        "skill_refs",
+        "handoff_to"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 80
+        },
+        "responsibility": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 360
+        },
+        "permission_class": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "capability_tier_ref": {
+          "type": "string",
+          "pattern": "^\\.agents/governance/model-selection\\.md#(?:top|worker)$",
+          "maxLength": 160
+        },
+        "skill_refs": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          }
+        },
+        "handoff_to": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          }
+        }
+      }
+    },
+    "nativeModelIdentifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,159}$"
+    },
+    "capabilityModelBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "top",
+        "worker"
+      ],
+      "properties": {
+        "top": {
+          "$ref": "#/$defs/nativeModelIdentifier"
+        },
+        "worker": {
+          "$ref": "#/$defs/nativeModelIdentifier"
+        }
+      }
+    },
+    "codexSandboxScope": {
+      "type": "string",
+      "enum": [
+        "read-only",
+        "workspace-write"
+      ]
+    },
+    "codexPermissionScopes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read-only-evidence",
+        "read-only-research",
+        "orchestration",
+        "scoped-authoring"
+      ],
+      "properties": {
+        "read-only-evidence": {
+          "$ref": "#/$defs/codexSandboxScope"
+        },
+        "read-only-research": {
+          "$ref": "#/$defs/codexSandboxScope"
+        },
+        "orchestration": {
+          "$ref": "#/$defs/codexSandboxScope"
+        },
+        "scoped-authoring": {
+          "$ref": "#/$defs/codexSandboxScope"
+        }
+      }
+    },
+    "claudeToolScope": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z]{1,23}$"
+      }
+    },
+    "claudePermissionScopes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read-only-evidence",
+        "read-only-research",
+        "scoped-authoring",
+        "orchestration"
+      ],
+      "properties": {
+        "read-only-evidence": {
+          "$ref": "#/$defs/claudeToolScope"
+        },
+        "read-only-research": {
+          "$ref": "#/$defs/claudeToolScope"
+        },
+        "scoped-authoring": {
+          "$ref": "#/$defs/claudeToolScope"
+        },
+        "orchestration": {
+          "$ref": "#/$defs/claudeToolScope"
+        }
+      }
+    },
+    "codexReasoningEffort": {
+      "type": "string",
+      "enum": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ]
+    },
+    "capabilityReasoningBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "top",
+        "worker"
+      ],
+      "properties": {
+        "top": {
+          "$ref": "#/$defs/codexReasoningEffort"
+        },
+        "worker": {
+          "$ref": "#/$defs/codexReasoningEffort"
+        }
+      }
+    },
+    "claudeReasoningEffort": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "claudeCapabilityReasoningBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "top",
+        "worker"
+      ],
+      "properties": {
+        "top": {
+          "$ref": "#/$defs/claudeReasoningEffort"
+        },
+        "worker": {
+          "$ref": "#/$defs/claudeReasoningEffort"
+        }
+      }
+    },
+    "claudeRoleOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "model": {
+          "$ref": "#/$defs/nativeModelIdentifier"
+        },
+        "reasoning_effort": {
+          "$ref": "#/$defs/claudeReasoningEffort"
+        },
+        "scope": {
+          "$ref": "#/$defs/claudeToolScope"
+        }
+      }
+    },
+    "claudeBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "provider",
+        "capability_models",
+        "capability_reasoning",
+        "permission_scopes",
+        "role_overrides",
+        "skill_policy"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "provider": {
+          "const": "claude"
+        },
+        "capability_models": {
+          "$ref": "#/$defs/capabilityModelBinding"
+        },
+        "capability_reasoning": {
+          "$ref": "#/$defs/claudeCapabilityReasoningBinding"
+        },
+        "permission_scopes": {
+          "$ref": "#/$defs/claudePermissionScopes"
+        },
+        "role_overrides": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/claudeRoleOverride"
+          }
+        },
+        "skill_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "disable-model-invocation"
+          ],
+          "properties": {
+            "disable-model-invocation": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "codexRoleOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "model": {
+          "$ref": "#/$defs/nativeModelIdentifier"
+        },
+        "reasoning_effort": {
+          "$ref": "#/$defs/codexReasoningEffort"
+        },
+        "scope": {
+          "$ref": "#/$defs/codexSandboxScope"
+        }
+      }
+    },
+    "codexBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "provider",
+        "capability_models",
+        "capability_reasoning",
+        "permission_scopes",
+        "role_overrides",
+        "skill_policy"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "provider": {
+          "const": "codex"
+        },
+        "capability_models": {
+          "$ref": "#/$defs/capabilityModelBinding"
+        },
+        "capability_reasoning": {
+          "$ref": "#/$defs/capabilityReasoningBinding"
+        },
+        "permission_scopes": {
+          "$ref": "#/$defs/codexPermissionScopes"
+        },
+        "role_overrides": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/codexRoleOverride"
+          }
+        },
+        "skill_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allow_implicit_invocation"
+          ],
+          "properties": {
+            "allow_implicit_invocation": {
+              "type": "boolean",
+              "const": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

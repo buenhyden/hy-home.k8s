@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace-argocd.yaml
+  - namespace-platform.yaml
+  - namespace-apps.yaml
+  - namespace-traefik.yaml
+  - namespace-external-secrets.yaml
+  - namespace-cert-manager.yaml
+  - namespace-istio-system.yaml
+  - namespace-headlamp.yaml
+  - namespace-argo-rollouts.yaml
+  - namespace-monitoring.yaml

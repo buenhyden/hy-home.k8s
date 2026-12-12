@@ -1,0 +1,97 @@
+---
+name: "deployment-strategies"
+description: "Use when comparing or designing Kubernetes and ArgoCD deployment strategies, including Blue-Green, Canary, Rolling update, rollback, zero-downtime deployment, progressive delivery, probes, and DORA metrics. Monitoring tool setup and actual CI pipeline configuration are outside this skill's scope."
+metadata:
+  title: "Deployment Strategies"
+  version: "1.1.0"
+  type: "governance/skill"
+  status: "active"
+  owner: "platform"
+  updated: "2026-11-17"
+disable-model-invocation: true
+---
+
+Read `docs/00.workspace/04.quality/approval-and-safety.md` and the selected role before
+using this procedure. Skill invocation grants no authority
+([EXEC-R005](../../governance/agent-execution.md#requirements)).
+
+# Deployment Strategies — Choosing and Verifying a Rollout
+
+## Trigger
+
+### When to Use
+
+Select a rollout strategy for a Kubernetes workload reconciled by Argo CD, then
+design the verification and reversal that make the choice safe to review.
+
+#### Inputs
+
+`references/strategies.md` holds the catalog and `references/verification.md`
+holds probe, abort, and measurement detail. Both are read when a decision needs
+them rather than carried through every use of this skill, because a rollout
+question is usually about one strategy and not about all six.
+
+### When Not to Use
+
+- Validating the manifests a strategy produces; use `k8s-validate`.
+- Reviewing those manifests for security anti-patterns; use `vulnerability-patterns`.
+- Onboarding or diagnosing the workload itself; use `gitops-workflow`.
+
+## Procedure
+
+### Steps
+
+#### Workflow Steps
+
+1. State what the change is risking: whether it can be served side by side with
+   the current version, whether it is reversible by reverting desired state
+   alone, and what a failure would cost. The answer decides the strategy, not
+   the strategy's popularity.
+2. Read `references/strategies.md` and choose one. The comparison table
+   separates them by downtime, risk, cost, and rollback speed, which map onto
+   the properties step 1 established.
+3. Read `references/verification.md` and design the verification half: which
+   probes prove readiness, which conditions abort the rollout, and what reverses
+   it. A strategy without a stated abort condition is a strategy that cannot
+   fail visibly.
+4. Express both halves as desired state in the repository. This procedure
+   produces a reviewable change, never a cluster action.
+5. Observe the branch and approval boundary below before proposing the change.
+
+#### Branch and Promotion Model
+
+This workspace has one integration branch and no environment promotion chain,
+so the generic multi-branch models a deployment guide usually lists do not
+describe it. `main` is the integration base, a change reaches it through a
+prefixed branch and review, and Argo CD reconciles the merged desired state
+under operator control. [Git policy](../../../docs/00.workspace/03.process/git.md) owns the branch,
+merge and finish rules, `.github/workflows/ci.yml` owns the executable branch
+shape, and [approval and safety](../../../docs/00.workspace/04.quality/approval-and-safety.md) owns
+which actions need explicit authorization.
+
+No promotion path shortens an approval. A passing check is evidence, never
+permission, and an emergency still needs the same authorization boundary.
+
+### Failure Handling
+
+This skill has no failure branch of its own; a failing step is reported and the work lifecycle's bounded-attempt stop rule applies. If a step needs its own recovery, add it here.
+
+## Outputs
+
+### Artifacts
+
+This procedure defines no output format of its own beyond the results its Steps describe; if it needs one, define it here.
+
+### Handoff
+
+This skill completes and hands off through the work lifecycle's Completion steps and adds no field beyond what its Steps state; if it needs one, list it here.
+
+## Verification
+
+### Checks
+
+This skill defines no verification step separate from its Steps; the checks the invoking task selects under the quality policy apply. If it needs a separate one, list it here.
+
+### Limits
+
+This skill produces a reviewable repository change and never a cluster action. A passing check is evidence, never permission, so no promotion path shortens an approval and an emergency still needs the same authorization boundary.

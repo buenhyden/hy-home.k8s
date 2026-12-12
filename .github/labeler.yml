@@ -1,0 +1,43 @@
+area/gitops:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "gitops/apps/**"
+          - "gitops/platform/**"
+          - "gitops/workloads/**"
+          - "gitops/clusters/**"
+
+area/infrastructure:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "infrastructure/**"
+
+area/examples:
+  - changed-files:
+      - any-glob-to-any-file: "examples/**"
+
+area/tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tests/**"
+          - "infrastructure/verify/**"
+
+area/scripts:
+  - changed-files:
+      - any-glob-to-any-file: "scripts/**"
+
+area/documentation:
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "README.md"]
+
+area/agent:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".claude/**"
+          - ".codex/**"
+          - "AGENTS.md"
+          - "CLAUDE.md"
+          - ".agents/**"
+
+area/github:
+  - changed-files:
+      - any-glob-to-any-file: ".github/**"
