@@ -3,11 +3,11 @@ name: "workspace-harness-audit"
 description: "Use when auditing workspace-wide SDLC, agent governance, GitOps, scripts, and QA ownership against an approved request."
 metadata:
   title: "Workspace Harness Audit"
-  version: "1.1.0"
+  version: "1.2.0"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-11-17"
+  updated: "2026-12-12"
 disable-model-invocation: true
 ---
 
@@ -40,7 +40,16 @@ This skill takes no input beyond the user's request and the files its Steps name
 - An audit request implies no live cluster, OpenBao, cloud, paid, credential, or
   remote action.
 - A finding about native provider behavior needs runtime evidence. Tracked
-  configuration shows intent, never discovery or execution.
+  configuration shows intent, never discovery or execution. The execution
+  surfaces are Claude and Codex, the registry providers, and Antigravity,
+  whose notes live under `.agents/providers/antigravity/`; audit each against
+  its own provider note rather than assuming one provider's result for
+  another.
+- The question budget is one per task across parents, children, resumes,
+  providers and worktree handoffs, with its value in
+  `.agents/config/interaction-policy.json`; a same-request handoff creates no
+  new authority ([approval and safety](../../../docs/00.workspace/04.quality/approval-and-safety.md)).
+  Audit them as those owners state them instead of restating the values.
 - Registry inventories, exact gate limits, branch pins, and dated model-fitness
   snapshots stay with their owners. A skill that copies one is itself a finding.
 - Durable results belong to canonical documents and Task records. An audit does

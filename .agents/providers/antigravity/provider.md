@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.4.0"
+version: "0.5.0"
 type: "governance/provider"
 status: "draft"
 owner: "platform"
@@ -115,8 +115,19 @@ folder `AGENTS.md` below the root by itself.
   the role text. Loading of the projections and
   their use through `invoke_subagent` are `NOT_RUN` until an
   operator-started Antigravity session observes them.
-- Native rules under `.agents/rules/` are not added yet; they follow with
-  A07.
+- Skills: Antigravity documents `.agents/skills/<name>/SKILL.md` as its
+  workspace skill path, so it reads the same seventeen canonical skills as
+  the other providers, with no copy and no wrapper of the same name. It may
+  pick a skill by relevance as well as by an explicit request. The
+  `disable-model-invocation` key is Claude's switch and Codex keeps its own
+  sidecar; neither is an Antigravity control, so explicit-only use is this
+  repository's policy for Antigravity, not a native guarantee. Which skills
+  it discovers, how a personal or plugin skill of the same name ranks, and
+  whether explicit-only holds are `NOT_RUN` until an operator session
+  observes them.
+- Native rules under `.agents/rules/` are not added: the root `AGENTS.md`,
+  which Antigravity reads natively, already carries the workspace
+  instructions, and a rule file would be a second copy.
 
 #### Validation and Refresh
 
