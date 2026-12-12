@@ -2,7 +2,7 @@
 title: "Quality and Evidence Policy"
 version: "5.0.0"
 type: "workspace/quality-standard"
-status: "draft"
+status: "in-review"
 owner: "platform"
 updated: "2026-12-13"
 artifact_id: "WS-QUA-0001"

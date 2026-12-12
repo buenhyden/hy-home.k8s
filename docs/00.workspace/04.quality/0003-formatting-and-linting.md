@@ -2,7 +2,7 @@
 title: "Formatting and Linting Policy"
 version: "3.0.0"
 type: "workspace/quality-standard"
-status: "draft"
+status: "in-review"
 owner: "platform"
 updated: "2026-12-13"
 artifact_id: "WS-QUA-0003"
