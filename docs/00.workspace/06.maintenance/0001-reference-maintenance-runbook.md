@@ -4,7 +4,7 @@ version: "3.0.0"
 type: "workspace/maintenance-guide"
 artifact_id: "WS-MNT-0001"
 owner: "platform"
-status: "draft"
+status: "in-review"
 scope:
   subject: "hy-home.k8s"
   layer: "workspace"
