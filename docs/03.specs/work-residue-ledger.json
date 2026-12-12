@@ -5,11 +5,15 @@
     {
       "id": "AGENT-04",
       "kind": "handoff",
-      "state": "open",
+      "state": "terminal",
       "owner": "W07",
       "resume_condition": "When P08/P16 can retry F-06 native AGENTS loading and supported nested, resume and compact hook delivery in trusted Claude and Codex sessions; record native results separately from static configuration",
       "source": {
         "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md"
+      },
+      "closure": {
+        "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "evidence": "EVD-050"
       }
     },
     {
@@ -195,11 +199,15 @@
     {
       "id": "W06-H02",
       "kind": "handoff",
-      "state": "open",
+      "state": "terminal",
       "owner": "W06",
       "resume_condition": "At the first pull request that changes a GitOps manifest or the CI lock",
       "source": {
         "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md"
+      },
+      "closure": {
+        "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "evidence": "EVD-051"
       }
     },
     {
@@ -233,31 +241,43 @@
     {
       "id": "W07-H05",
       "kind": "handoff",
-      "state": "open",
+      "state": "terminal",
       "owner": "W07",
       "resume_condition": "The original Desktop→SSH path remains failed and excluded from current high-risk review. If selected again, after Desktop host permission fields or client repair are available, rerun its own actual write-denial probe; separate CLI success does not close EVD-163/167",
       "source": {
         "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md"
+      },
+      "closure": {
+        "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "evidence": "EVD-050"
       }
     },
     {
       "id": "W08-H01",
       "kind": "handoff",
-      "state": "open",
+      "state": "terminal",
       "owner": "W08",
       "resume_condition": "When a second local account, an untrusted writer or a remote host must use the store",
       "source": {
         "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md"
+      },
+      "closure": {
+        "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "evidence": "EVD-050"
       }
     },
     {
       "id": "W08-H02",
       "kind": "handoff",
-      "state": "open",
+      "state": "terminal",
       "owner": "W08",
       "resume_condition": "When a real memory query misses because of a particle or inflection, or when current memories exceed 1,000 or live search p95 exceeds 100 ms",
       "source": {
         "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md"
+      },
+      "closure": {
+        "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "evidence": "EVD-050"
       }
     },
     {
@@ -277,21 +297,29 @@
     {
       "id": "W08-H04",
       "kind": "handoff",
-      "state": "open",
+      "state": "terminal",
       "owner": "W08",
       "resume_condition": "After the host has been off across a 03:00 KST run, read `session_analysis.py status` and the journal for the catch-up run",
       "source": {
         "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md"
+      },
+      "closure": {
+        "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "evidence": "EVD-050"
       }
     },
     {
       "id": "W08-H05",
       "kind": "handoff",
-      "state": "open",
+      "state": "terminal",
       "owner": "W08",
       "resume_condition": "At the next capture schema change, or when a failure candidate cannot be acted on",
       "source": {
         "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md"
+      },
+      "closure": {
+        "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "evidence": "EVD-050"
       }
     },
     {
@@ -353,11 +381,15 @@
     {
       "id": "W10-H03",
       "kind": "handoff",
-      "state": "open",
+      "state": "terminal",
       "owner": "W10",
       "resume_condition": "When an untrusted command worker is dispatched, or a hard disk cap is required",
       "source": {
         "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md"
+      },
+      "closure": {
+        "path": "docs/03.specs/0223-work-residue-handoff/01.tasks/tsk-0001-work-residue-handoff.md",
+        "evidence": "EVD-050"
       }
     },
     {
