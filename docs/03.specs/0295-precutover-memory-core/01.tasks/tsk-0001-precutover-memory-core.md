@@ -63,7 +63,7 @@ grants no formal approval or criterion acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | completed | none |
-| WORK-002 | WORK-002 | platform | in-progress | Live store migrated; awaits the operator's decision on AC-0002; next owner user |
+| WORK-002 | WORK-002 | platform | completed | none |
 
 - `scripts/workspace_memory.py` stores revision 3: `memory_records`
   (eligibility as `lifecycle`), `memory_revisions` (a canonical envelope of

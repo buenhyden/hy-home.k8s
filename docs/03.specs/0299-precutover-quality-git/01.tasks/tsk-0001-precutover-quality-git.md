@@ -61,8 +61,8 @@ formal approval or criterion acceptance.
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
 
 - `qa.py` refuses an explicit base that is not a commit here with
   `QA-BASE-MISSING` and a HEAD with no merge base against `origin/main` with

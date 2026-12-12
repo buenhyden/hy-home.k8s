@@ -62,9 +62,9 @@ formal approval or criterion acceptance.
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
-| WORK-003 | WORK-003 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
+| WORK-003 | WORK-003 | platform | completed | none |
 
 - PR 486 is Dependabot's security-update regeneration of the CI lock: it ran
   pip-compile without the `--pip-args` that had written the

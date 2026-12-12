@@ -62,8 +62,8 @@ formal approval or criterion acceptance.
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
 
 - No file under `gitops/` or `infrastructure/` changed after 2026-12-03, so
   the accepted rebuild of that day (Ready, Synced, secrets synced) still
