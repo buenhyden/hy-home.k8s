@@ -1097,9 +1097,20 @@ def _load_yaml(text: str, rule_id: str, source: Path) -> dict[str, Any]:
     return value
 
 
+BINARY_DIRECTIVE = "--only-binary :all:"
+
+
 def _validate_direct_requirements(text: str, locked: dict[str, str]) -> None:
+    # pip-compile copies the input's format-control option into the lock, so a
+    # regeneration with other arguments, such as Dependabot's, keeps it.
+    lines = text.splitlines()
+    if not lines or lines[0] != BINARY_DIRECTIVE:
+        fail(
+            "CI-PYTHON-PIN",
+            f"direct requirements must start with exactly one {BINARY_DIRECTIVE}",
+        )
     observed: dict[str, str] = {}
-    for line in text.splitlines():
+    for line in lines[1:]:
         match = PIN_PATTERN.fullmatch(line)
         if match is None:
             fail("CI-PYTHON-PIN", "every dependency must use one exact == pin")

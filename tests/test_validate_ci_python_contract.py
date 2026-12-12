@@ -29,6 +29,7 @@ HOSTED_QA_COMMAND = "python3 -m unittest discover -s tests"
 
 
 DIRECT_INPUT = """\
+--only-binary :all:
 jsonschema==4.26.0
 pre-commit==4.6.1
 PyYAML==6.0.3
@@ -708,7 +709,8 @@ class CiPythonContractTests(unittest.TestCase):
         root = self.make_valid_root()
         direct_input = root / ".github/requirements/ci-validation.in"
         direct_input.write_text(
-            "jsonschema>=4.26.0\npre-commit==4.6.1\nPyYAML==6.0.3\n",
+            "--only-binary :all:\njsonschema>=4.26.0\npre-commit==4.6.1\n"
+            "PyYAML==6.0.3\n",
             encoding="utf-8",
         )
         self.assert_rule(root, "CI-PYTHON-PIN")
@@ -725,11 +727,26 @@ class CiPythonContractTests(unittest.TestCase):
     def test_direct_pin_order_does_not_duplicate_package_authority(self) -> None:
         root = self.make_valid_root()
         direct_input = root / ".github/requirements/ci-validation.in"
+        directive, *pins = DIRECT_INPUT.splitlines()
         direct_input.write_text(
-            "\n".join(reversed(DIRECT_INPUT.splitlines())) + "\n",
+            "\n".join([directive, *reversed(pins)]) + "\n",
             encoding="utf-8",
         )
         self.assertEqual(VALIDATOR.validate_dependencies(root), 0)
+
+    def test_direct_input_must_open_with_one_binary_directive(self) -> None:
+        directive, *pins = DIRECT_INPUT.splitlines()
+        for name, lines in (
+            ("missing", pins),
+            ("not first", [*pins, directive]),
+            ("repeated", [directive, directive, *pins]),
+        ):
+            with self.subTest(name):
+                root = self.make_valid_root()
+                (root / ".github/requirements/ci-validation.in").write_text(
+                    "\n".join(lines) + "\n", encoding="utf-8"
+                )
+                self.assert_rule(root, "CI-PYTHON-PIN")
 
     def edit(self, root: Path, relative: str, old: str, new: str) -> None:
         path = root / relative
