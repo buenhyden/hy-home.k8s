@@ -19,7 +19,7 @@ except ImportError as exc:  # pragma: no cover - exercised by the missing-librar
         "frontmatter needs ruamel.yaml, which the hashed lock "
         ".github/requirements/ci-validation.txt pins. Prepare a checkout-external "
         "Python environment and install the lock with the command in "
-        "docs/00.workspace/05.environment/0002-local-validation-environment.md. "
+        "docs/00.workspace/05.environment/0001-local-validation-environment.md. "
         "Run validation with that same interpreter."
     ) from exc
 

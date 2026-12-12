@@ -106,7 +106,7 @@ class ValidationProfileTests(unittest.TestCase):
         for path in (
             "docs/00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md",
             "docs/00.workspace/02.architecture/02.decisions/0017-common-document-contract-v9.md",
-            "docs/00.workspace/05.environment/0002-local-validation-environment.md",
+            "docs/00.workspace/05.environment/0001-local-validation-environment.md",
         ):
             with self.subTest(path=path):
                 surface = ROUTES.classify_path(self.contract, path)

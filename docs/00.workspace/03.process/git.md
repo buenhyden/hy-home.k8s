@@ -179,7 +179,7 @@ than assuming the chain already covers the name.
 The workspace hook runs with one pinned validation environment first on
 `PATH`, named by the Git option `hyhome.validationVenv`. Prepare the
 account-owned environment outside every checkout from the hashed lock using
-the [local validation environment guide](../05.environment/0002-local-validation-environment.md).
+the [local validation environment guide](../05.environment/0001-local-validation-environment.md).
 Connect the prepared environment to the hook with
 `git config --global hyhome.validationVenv "$HOME/.venvs/hyhome-validation"`
 after reviewing the existing option and the applicable authority. Git owns

@@ -1,11 +1,15 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "1.1.0"
-type: "operation/guide"
-status: "active"
+version: "2.0.0"
+type: "workspace/environment-spec"
+status: "draft"
 owner: "platform"
-updated: "2026-12-12"
-artifact_id: "GDE-0006"
+updated: "2026-12-13"
+artifact_id: "WS-ENV-0004"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-12"
 ---
 
 # 후크 인벤토리 가이드
@@ -14,34 +18,14 @@ artifact_id: "GDE-0006"
 
 ### 목적과 독자
 
-이 가이드는 이 workspace에서 등록된 후크를 한곳에서 찾고 확인할 작업자와 검토자를 위한 안내다. 독자와 결과는 [Audience](#audience) 및 [Outcome](#outcome)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 이 목록의 범위를 유지한다. 실행 전제는 [Prerequisites](#prerequisites), 확인 흐름은 [Procedure](#procedure)에서 확인한다.
-
-## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
-
-### 본문과 규칙
-
-#### Purpose
-
-##### Audience
-
 후크를 추가·변경하거나 후크 동작을 진단하는 개발자와 검토자가 대상
 독자다. 독자는 현재 checkout과 사용 중인 공급자 client를 알고 있어야 한다.
-
-##### Outcome
 
 이 가이드는 공급자 native 후크, Git 후크와 GitHub Actions 자동화를 구분해
 각 행의 event·matcher·handler·차단 여부·timeout과 단위·소비자를 보여 주고,
 실제 로딩 여부를 확인하는 순서를 안내한다. 주된 학습 목적은 `reference`다.
 
-###### Boundaries
+**Boundaries**
 
 각 공급자의 native 의미와 관측은
 [Claude provider note](../../../.claude/provider.md),
@@ -52,23 +36,33 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/git.md)가 소유�
 이 표는 등록된 설정을 옮겨 적은 것이며 native 로딩이나 차단의 실행 근거가
 아니다. 모든 OS·도구 접근을 차단한다고 주장하지 않는다.
 
-#### Prerequisites
+### 책임과 적용 범위
 
-##### Environment
+platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래 본문과 규칙의 각
+절이 소유하며, 다른 정책의 규칙은 링크로만 참조한다.
+
+## 내용 계약
+
+### 입력과 전제
+
+이 명세를 적용하기 전에 현재 checkout, 사용 중인 공급자 client와 아래 절의
+환경·권한 조건을 확인한다.
+
+### 본문과 규칙
+
+#### 지원 OS 및 툴체인 매트릭스
 
 - 현재 checkout의 `.claude/settings.json`, `.codex/hooks.json`,
   `.agents/hooks.json`, `scripts/githooks/`, `.github/workflows/`.
 - 공급자 client가 실제로 로드한 구성을 보여 주는 화면이나 기록.
 
-##### Authority
+#### AI Agent 샌드박스 및 권한 경계
 
 표를 읽고 등록 파일을 대조하는 일은 읽기 전용이다. 등록을 바꾸는 일은
 해당 Task의 범위와 [Approval and Safety Policy](../04.quality/approval-and-safety.md)를
 따른다.
 
-#### Procedure
-
-##### Steps
+#### 러너(Runner) 및 시크릿 경계
 
 1. 아래 표에서 공급자와 event의 행을 찾는다. 공급자 handler는 모두 짧은
    동기 명령이며 전체 QA·세션 분석·네트워크 호출을 실행하지 않는다. 세션
@@ -115,15 +109,7 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/git.md)가 소유�
    각 client의 우선순위 규칙에 따라 모두 실행될 수 있다. `gitdml`이라는 이름의 도구는
    이 host에 설치되어 있지 않다(2026-12-12 확인).
 
-##### Expected Results
-
-표의 각 행이 등록 파일과 일치하고 `scripts/validate-agent-governance.py`가
-세 공급자의 등록을 통과한다. 등록 일치는 native 로딩·차단의 실행 PASS가
-아니다. 실제 로딩과 거절은 공급자별 관측으로 따로 기록한다.
-
-#### Troubleshooting
-
-##### Symptoms
+#### 미지원·미관측 경계
 
 - `AGENT-NATIVE-HOOK`은 등록된 event·matcher·handler·timeout 중 하나가
   계약과 다르다는 뜻이다. Antigravity의 timeout은 초 단위다.
@@ -132,32 +118,29 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/git.md)가 소유�
 - Antigravity `Stop`은 한 응답 흐름의 끝이다. 세션 종료나 writer drain으로
   쓰지 않는다.
 
-##### Next Action
-
 등록과 표가 다르면 등록을 정본으로 보고 이 표를 같은 변경에서 고친다.
 native 관측이 없으면 해당 행의 로딩은 `NOT_RUN`으로 남긴다.
-
-##### Lifecycle Traceability
-
-| Promoted owner | Audience outcome | Operating surface |
-| --- | --- | --- |
-| N/A — no promoted owner | A06-HOOKS 요청에 따라 개발자와 검토자가 세 공급자, Git과 GitHub Actions의 후크를 한 표에서 찾고 등록 파일과 대조한다. | 이 checkout의 공급자 후크 등록, Git 후크 연결과 hosted CI |
 
 ## 적용과 확인
 
 ### 적용 방법
 
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
+지원 OS와 툴체인을 준비하고 권한 경계를 확인한 뒤, 러너 및 시크릿 경계 절의
+단계를 순서대로 적용한다. 미지원·미관측 경계에 해당하면 성공으로 기록하지 않는다.
 
 ### 확인 기준
 
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
+표의 각 행이 등록 파일과 일치하고 `scripts/validate-agent-governance.py`가
+세 공급자의 등록을 통과한다. 등록 일치는 native 로딩·차단의 실행 PASS가
+아니다. 실제 로딩과 거절은 공급자별 관측으로 따로 기록한다.
 
 ## 관계와 출처
 
 ### 관련 문서
 
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
+| Promoted owner | Audience outcome | Operating surface |
+| --- | --- | --- |
+| N/A — no promoted owner | A06-HOOKS 요청에 따라 개발자와 검토자가 세 공급자, Git과 GitHub Actions의 후크를 한 표에서 찾고 등록 파일과 대조한다. | 이 checkout의 공급자 후크 등록, Git 후크 연결과 hosted CI |
 
 ### 외부 근거
 

@@ -54,10 +54,10 @@ Git hook 연결·실패 조건은 [Git Policy](../03.process/git.md), QA 명령�
 
 | Path | Purpose |
 | --- | --- |
-| [0002-local-validation-environment.md](./0002-local-validation-environment.md) | 로컬 검증 venv의 준비·identity 확인·lock 갱신 안내 |
-| [0003-independent-review-environment.md](./0003-independent-review-environment.md) | Codex·Claude 독립 검토의 실제 읽기 전용 경로 준비·권한 확인 안내 |
-| [0004-selective-execution-environment.md](./0004-selective-execution-environment.md) | 선택형 k3d 환경의 준비·자원 제한·격리 확인 절차 안내 |
-| [0006-hook-inventory.md](./0006-hook-inventory.md) | 세 공급자·Git·GitHub Actions 후크의 등록 목록과 대조 안내 |
+| [0001-local-validation-environment.md](./0001-local-validation-environment.md) | 로컬 검증 venv의 준비·identity 확인·lock 갱신 안내 |
+| [0002-independent-review-environment.md](./0002-independent-review-environment.md) | Codex·Claude 독립 검토의 실제 읽기 전용 경로 준비·권한 확인 안내 |
+| [0003-selective-execution-environment.md](./0003-selective-execution-environment.md) | 선택형 k3d 환경의 준비·자원 제한·격리 확인 절차 안내 |
+| [0004-hook-inventory.md](./0004-hook-inventory.md) | 세 공급자·Git·GitHub Actions 후크의 등록 목록과 대조 안내 |
 
 ##### Owners
 
@@ -69,18 +69,18 @@ Git hook 연결·실패 조건은 [Git Policy](../03.process/git.md), QA 명령�
 ##### Entry Points
 
 로컬 검증 환경을 새로 만들거나 lock이 바뀌었으면
-[GDE-0002](./0002-local-validation-environment.md)에서 시작한다. 새 guide는
+[WS-ENV-0001](./0001-local-validation-environment.md)에서 시작한다. 새 guide는
 [Stage 99 Guide form](../../99.templates/02.templates/05.operations/guide.template.md)을
 따라 이 collection에 번호가 붙은 파일로 추가한다.
 
-독립 검토의 실제 권한 경로는 [GDE-0003](./0003-independent-review-environment.md)에서
+독립 검토의 실제 권한 경로는 [WS-ENV-0002](./0002-independent-review-environment.md)에서
 준비하고 확인한다.
 
 선택한 k3d 구성의 준비와 격리 확인 순서는
-[GDE-0004](./0004-selective-execution-environment.md)에서 찾는다.
+[WS-ENV-0003](./0003-selective-execution-environment.md)에서 찾는다.
 
 등록된 후크의 event·handler·timeout과 소비자는
-[GDE-0006](./0006-hook-inventory.md)에서 찾는다.
+[WS-ENV-0004](./0004-hook-inventory.md)에서 찾는다.
 
 ###### Upstream and Downstream
 

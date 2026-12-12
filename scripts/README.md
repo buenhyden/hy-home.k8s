@@ -270,7 +270,7 @@ index에는 `qa.py staged`를 쓴다. 하위 runner는 진단용 인터페이스
 ###### Reproducing the local dependency identity
 
 검토된 hash lock으로 checkout 밖의 환경을 준비하고 실제 interpreter·도구
-identity를 확인하는 방법은 [local validation environment guide](../docs/00.workspace/05.environment/0002-local-validation-environment.md)가
+identity를 확인하는 방법은 [local validation environment guide](../docs/00.workspace/05.environment/0001-local-validation-environment.md)가
 소유한다. 준비한 Python으로 `scripts/qa.py quick` 또는 `scripts/qa.py staged`를
 현재 입력에 맞춰 실행한다. Python gate는 호출한 interpreter를 쓰고,
 selected style·nonstyle gate는 그 Python의 `pre_commit` module이 없으면

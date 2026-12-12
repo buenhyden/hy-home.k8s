@@ -1075,7 +1075,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!docs/00\\.workspace/02\\.architecture/|docs/00\\.workspace/03\\.process/git\\.md$|docs/00\\.workspace/(?:03\\.process/(?:0010-main-release-preparation-runbook|document-authoring|document-lifecycle)|04\\.quality/0001-ci-cd-qa-reference-guide|05\\.environment/0002-local-validation-environment)\\.md$|\\.agents/governance/agent-execution\\.md$)(?!docs/00\\.workspace/(?:03\\.process|04\\.quality|05\\.environment|06\\.maintenance)/(?!0001-ci-cd-qa-reference-guide\\.md$|0002-local-validation-environment\\.md$|0010-main-release-preparation-runbook\\.md$)[0-9]{4}-[^/]+\\.md$)(?!.*(?:^|/)README\\.md$)(?:\\.agents/(?:README\\.md|governance/.*|workflows/.*|knowledge/.*|prompts/.*)|docs/00\\.workspace/(?!(?:.*/)?(?:AGENTS|CLAUDE)\\.md$).*)$"
+          "value": "^(?!docs/00\\.workspace/02\\.architecture/|docs/00\\.workspace/03\\.process/git\\.md$|docs/00\\.workspace/(?:03\\.process/(?:0010-main-release-preparation-runbook|document-authoring|document-lifecycle)|04\\.quality/0001-ci-cd-qa-reference-guide|05\\.environment/0001-local-validation-environment)\\.md$|\\.agents/governance/agent-execution\\.md$)(?!docs/00\\.workspace/(?:03\\.process|04\\.quality|05\\.environment|06\\.maintenance)/(?!0001-ci-cd-qa-reference-guide\\.md$|0001-local-validation-environment\\.md$|0010-main-release-preparation-runbook\\.md$)[0-9]{4}-[^/]+\\.md$)(?!.*(?:^|/)README\\.md$)(?:\\.agents/(?:README\\.md|governance/.*|workflows/.*|knowledge/.*|prompts/.*)|docs/00\\.workspace/(?!(?:.*/)?(?:AGENTS|CLAUDE)\\.md$).*)$"
         }
       ],
       "validators": [
@@ -1136,7 +1136,7 @@
         },
         {
           "kind": "exact",
-          "value": "docs/00.workspace/05.environment/0002-local-validation-environment.md"
+          "value": "docs/00.workspace/05.environment/0001-local-validation-environment.md"
         },
         {
           "kind": "exact",
@@ -1173,7 +1173,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^docs/00\\.workspace/(?:03\\.process|04\\.quality|05\\.environment|06\\.maintenance)/(?!0001-ci-cd-qa-reference-guide\\.md$|0002-local-validation-environment\\.md$|0010-main-release-preparation-runbook\\.md$)[0-9]{4}-[^/]+\\.md$"
+          "value": "^docs/00\\.workspace/(?:03\\.process|04\\.quality|05\\.environment|06\\.maintenance)/(?!0001-ci-cd-qa-reference-guide\\.md$|0001-local-validation-environment\\.md$|0010-main-release-preparation-runbook\\.md$)[0-9]{4}-[^/]+\\.md$"
         }
       ],
       "validators": [

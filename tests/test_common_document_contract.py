@@ -380,8 +380,8 @@ class CommonDocumentProjectionTests(unittest.TestCase):
                 "SPEC-0227",
                 "SPEC-0228",
                 "AD-0004",
-                "GDE-0002",
-                "GDE-0003",
+                "WS-ENV-0001",
+                "WS-ENV-0002",
             },
         )
         for replacement in ("REQ-0999", "SPEC-0226"):

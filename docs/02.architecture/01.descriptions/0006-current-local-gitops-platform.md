@@ -212,7 +212,7 @@ additive. A test cluster made by the workspace's selective runner runs on its
 own isolated Docker network, which denies the host and the LAN
 below those policies; P07 observed that denial in namespace `apps` under the
 applied product policies and in a namespace without policy. The runner's mechanics, limits and procedure belong to
-the workspace [environment guide](../../00.workspace/05.environment/0004-selective-execution-environment.md),
+the workspace [environment guide](../../00.workspace/05.environment/0003-selective-execution-environment.md),
 not to this product description.
 
 Only 5 of the 20 root Applications can be selected for a test cluster:

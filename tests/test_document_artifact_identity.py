@@ -88,6 +88,10 @@ class PathArtifactIdentityTest(unittest.TestCase):
                 "docs/05.operations/03.runbooks/0072-example.md",
                 "RUN-0072",
             ),
+            "workspace/environment-spec": (
+                "docs/00.workspace/05.environment/0072-example.md",
+                "WS-ENV-0072",
+            ),
             "workspace/maintenance-guide": (
                 "docs/00.workspace/06.maintenance/0072-example.md",
                 "WS-MNT-0072",
