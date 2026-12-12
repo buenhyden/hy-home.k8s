@@ -153,7 +153,7 @@ separately authorizes its implementation; the owning Task records that
 authorization. This record is `proposed`, the only state the ADR profile
 admits at creation, and is not execution authority by itself. The operator
 accepted it on 2026-12-02 in that session, after the independent review's
-findings were fixed and re-reviewed (SPEC-0264 EVD-006 to EVD-010).
+findings were fixed and re-reviewed.
 Implementation, static checks, merge and acceptance are separate outcomes.
 Compliance is confirmed by the lifecycle validator's package-exit, identity
 and cutover-candidate regressions and by the strict profile, link and

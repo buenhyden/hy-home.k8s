@@ -17,15 +17,14 @@ artifact_id: "ADR-0046"
 This record states one durable decision: how k8s telemetry leaves the cluster
 for the external observability backend. It carries the still-valid decisions of
 the earlier telemetry decision and replaces its trace and log paths with an authenticated OTLP
-export. The platform owner, reviewers of SPEC-0279 and the hy-home.docker
+export. The platform owner and the hy-home.docker
 operator use it.
 
 ### 책임과 적용 범위
 
 This ADR owns where k8s telemetry is collected, how each signal leaves the
 cluster and which label identifies the cluster. AD-0006 owns the current
-structure, SPEC-0279 (`docs/03.specs/0279-authenticated-otlp-export/`) the
-implementer-level contract, and runbook 0009 the operating procedure.
+structure and runbook 0007 the operating procedure.
 hy-home.docker owns the receiver, its storage and its label mapping.
 
 ## 내용 계약
@@ -141,10 +140,9 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
 
 The operator, as request owner, asked for this change on 2026-12-03 and
 accepted this record the same day, after the HOME prerequisites and the live
-checks of SPEC-0279; the earlier decision was deleted in that change. Compliance is confirmed by
+checks; the earlier decision was deleted in that change. Compliance is confirmed by
 `scripts/validate-infrastructure-contracts.sh`, the external-service
-verifier, the offline Alloy check recorded in the SPEC-0279 Task and the live
-checks named there.
+verifier, an offline Alloy check and the live checks of runbook 0007.
 
 ###### Sources
 
@@ -165,7 +163,7 @@ decision and does not edit it.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| Earlier telemetry decision | Supersedes it; carries its backend, collection, metric and NodePort decisions and replaces its trace and log paths | N/A — SPEC-0279 implements this decision; a Spec package may be referenced only inside its own package |
+| Earlier telemetry decision | Supersedes it; carries its backend, collection, metric and NodePort decisions and replaces its trace and log paths | N/A |
 
 #### Consequences
 
@@ -185,8 +183,8 @@ decision and does not edit it.
 ##### Follow-up
 
 The operator applies the HOME receiver, writes the OpenBao value and applies
-the LAN guard before merge, then runs the live checks of SPEC-0279. Recovery
-is a revert of the SPEC-0279 change, which restores the anonymous paths while
+the LAN guard before merge, then runs the live checks. Recovery
+is a revert of the implementing change, which restores the anonymous paths while
 HOME still serves them.
 
 ## 적용과 확인

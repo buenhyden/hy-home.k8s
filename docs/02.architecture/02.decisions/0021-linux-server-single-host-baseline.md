@@ -95,8 +95,8 @@ boundary into a failure boundary.
 
 **Current-state clarification (2026-12-01).** [ADR-0044](./0044-k3d-network-current-state-amendment.md)
 replaces the `172.18.0.240` address in the Decision and in the 2026-11-05
-clarification below. The k3d network `k3d-hyhome` is pinned to `10.250.0.0/24`
-(SPEC-0248), and Service `traefik/traefik` has the MetalLB address
+clarification below. The k3d network `k3d-hyhome` is pinned to `10.250.0.0/24`,
+and Service `traefik/traefik` has the MetalLB address
 `10.250.0.240`. The decision itself is unchanged.
 
 **Current-state clarification (2026-11-05).** The LoadBalancer `172.18.0.240`
@@ -123,4 +123,4 @@ clause is unchanged.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0011](./0011-current-local-gitops-platform-contract.md) | Carries ADR-0011's host clause only; ADR-0011 stays accepted for every other clause | N/A — SPEC-0008 left the tree; Git history recovers it |
+| [ADR-0011](./0011-current-local-gitops-platform-contract.md) | Carries ADR-0011's host clause only; ADR-0011 stays accepted for every other clause | N/A |

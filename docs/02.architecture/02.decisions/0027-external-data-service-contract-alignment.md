@@ -59,8 +59,7 @@ requires reproducible desired state (FR-0001), explicit external data
 interfaces (FR-0003), currently supported UI claims (FR-0004), validation
 depth and truthful live evidence (FR-0008), fail-closed source references
 (FR-0010), and no secret values in Git or logs (NFR-0002). The existing
-observation and local change were recorded in SPEC-0106
-(N/A — it left the tree; Git history recovers it). External Docker runtime and credentials remain outside
+observation and local change were recorded in the implementing Task. External Docker runtime and credentials remain outside
 this repository.
 
 ## Decision
@@ -153,7 +152,7 @@ neither whole document is superseded or archived by this scoped ADR.
 - **Requirement:** [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md),
   FR-0001/0003/0004/0008/0010 and NFR-0002.
 - **Architecture:** [AD-0006](../01.descriptions/0006-current-local-gitops-platform.md).
-- **Specification and execution:** N/A — SPEC-0106 left the tree; Git history recovers it.
+- **Specification and execution:** N/A.
 - **Operations:** [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md),
   [POL-0005](../../05.operations/02.policies/0005-app-gitops-onboarding-policy.md),
   [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md).
@@ -162,5 +161,5 @@ neither whole document is superseded or archived by this scoped ADR.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [ADR-0023](./0023-stateful-data-stores-stay-external.md) | Replaces only its `pg-router` K8s PostgreSQL consumer clause; confirms its existing exclusion of Valkey cluster from this repository, while preserving external placement, backup and data-lifetime ownership | N/A — SPEC-0106 left the tree; Git history recovers it |
-| [ADR-0024](./0024-external-services-over-host-addresses.md) | Replaces only host `15432/15433` PostgreSQL route and PG bootstrap warning clauses; preserves host transport for OpenBao, telemetry, management Valkey and k3d API/TLS | N/A — SPEC-0106 left the tree; Git history recovers it |
+| [ADR-0023](./0023-stateful-data-stores-stay-external.md) | Replaces only its `pg-router` K8s PostgreSQL consumer clause; confirms its existing exclusion of Valkey cluster from this repository, while preserving external placement, backup and data-lifetime ownership | N/A |
+| [ADR-0024](./0024-external-services-over-host-addresses.md) | Replaces only host `15432/15433` PostgreSQL route and PG bootstrap warning clauses; preserves host transport for OpenBao, telemetry, management Valkey and k3d API/TLS | N/A |

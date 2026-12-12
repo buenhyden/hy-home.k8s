@@ -3,7 +3,7 @@ kind: Application
 metadata:
   name: platform-traefik
   namespace: argocd
-  # SPEC-0121: removing this Application deletes its resources, including
+  # Removing this Application deletes its resources, including
   # the cluster-scoped ones. Traefik is the k8s router (ADR-0022, ADR-0028).
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -42,7 +42,7 @@ spec:
             publishService:
               enabled: true
           # The file provider holds one middleware only: the HSTS header that
-          # ingress-nginx sends on every TLS response (SPEC-0121 0.4.0).
+          # ingress-nginx sends on every TLS response.
           file:
             enabled: true
             watch: false

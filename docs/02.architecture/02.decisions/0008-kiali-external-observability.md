@@ -119,4 +119,4 @@ external-observability boundary itself is unchanged.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [Architecture owner](../01.descriptions/0006-current-local-gitops-platform.md) | [ADR-0019](0019-kiali-operator-installation.md) replaces the install-mode/version clauses and operator non-goal; no whole-document supersession, and scoped current-state clarifications above remain preserved | N/A — SPEC-0008 left the tree; Git history recovers it |
+| [Architecture owner](../01.descriptions/0006-current-local-gitops-platform.md) | [ADR-0019](0019-kiali-operator-installation.md) replaces the install-mode/version clauses and operator non-goal; no whole-document supersession, and scoped current-state clarifications above remain preserved | N/A |

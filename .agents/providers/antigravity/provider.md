@@ -115,7 +115,7 @@ folder `AGENTS.md` below the root by itself.
   the role text. Observed on `agy` 1.5.29 (2026-12-12, agent-run with the
   operator's approval): the invocable custom agents were exactly the nine
   projections with `subagent: true`, and one `invoke_subagent` turn ran two
-  `self` children that overlapped (SPEC-0296 EVD-009).
+  `self` children that overlapped.
 - Skills: Antigravity documents `.agents/skills/<name>/SKILL.md` as its
   workspace skill path, so it reads the same seventeen canonical skills as
   the other providers, with no copy and no wrapper of the same name. It may
@@ -127,7 +127,7 @@ folder `AGENTS.md` below the root by itself.
   open until observed. Observed on `agy` 1.5.29 (2026-12-12): none of the
   seventeen repository skills, all `disable-model-invocation: true`, is in
   the model-visible list, and an explicit `/docs-stage-routing` delivered that
-  skill's body verbatim (SPEC-0298 EVD-005); same-name ranking stays
+  skill's body verbatim; same-name ranking stays
   `UNKNOWN`.
 - Native rules under `.agents/rules/` are not added: the root `AGENTS.md`,
   which Antigravity reads natively, already carries the workspace
@@ -136,7 +136,7 @@ folder `AGENTS.md` below the root by itself.
 #### Validation and Refresh
 
 Observed on `agy` 1.5.29 (2026-12-12, print mode, agent-run with the
-operator's approval, SPEC-0297 EVD-012): the hooks in `.agents/hooks.json`
+operator's approval): the hooks in `.agents/hooks.json`
 loaded; `PreInvocation` made a request receipt; a write without a brief was
 denied ("tool call denied by pre-tool hook: [FAIL] BRIEF-NOT-SHOWN") and left
 no file; after the session recorded its brief an edit was allowed and applied;
