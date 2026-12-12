@@ -1,10 +1,10 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.4"
+version: "2.1.5"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-12"
 ---
 
 # Codex Provider Notes
@@ -256,6 +256,14 @@ team document, not a special automatic entry filename.
   a second turn recorded `750d4ec5014aa48f` and was admitted the same way. No
   change was attempted before a brief, so a guard refusal was not observed in
   Codex; the operator reverted the file.
+  Observed on codex-cli 0.173.0 (2026-12-12, `codex exec`, agent-run with the
+  operator's approval, session `01a269e0-36e0-7170-b8f6-a68e305837a6`): intake
+  named the request, an `apply_patch` before a brief was refused by the
+  `PreToolUse` hook (`BRIEF-NOT-SHOWN`), and capture recorded `SessionStart`,
+  `Stop` and `SessionEnd`; a later run with `--add-dir` recorded its brief, but
+  no admitted edit followed in that run (Codex's own patch matching and
+  approval settings stopped it). The user-level model `gpt-6.1-sol` is not
+  available to a ChatGPT account, so these runs used `-m gpt-6-luna`.
 - Observed on codex-cli 0.172.0 (2026-12-02, operator-run, 11:30-11:35Z):
   `$k8s-validate` was discovered and ran. Its `selected-nonstyle` lane FAILED
   because the skill told Codex to run `python3 scripts/qa.py`, and the system

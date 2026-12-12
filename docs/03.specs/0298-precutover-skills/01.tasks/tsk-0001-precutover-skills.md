@@ -62,7 +62,7 @@ formal approval or criterion acceptance.
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
 | WORK-001 | WORK-001 | platform | completed | none |
-| WORK-002 | WORK-002 | platform | blocked | Reason: needs an operator-started Antigravity session; next owner: platform |
+| WORK-002 | WORK-002 | platform | in-progress | Reason: the native evidence awaits the operator's acceptance; next owner: platform |
 
 - The installed `skill-creator` procedure was read and applied: each edit
   points to its owner and gives the reason, and the edited skills were
@@ -96,15 +96,14 @@ formal approval or criterion acceptance.
 
 ##### Blockers and Decisions
 
-WORK-002 is blocked until the operator starts an Antigravity session in
-this workspace.
+WORK-002 ran in an agent-started Antigravity session on 2026-12-12 (EVD-005).
 
 ##### Lifecycle Traceability
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
 | WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-002, EVD-003 |
-| WORK-002 | [AC-0002](../spec.md#criteria) | NOT_RUN | EVD-004 |
+| WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-005 |
 
 #### Verification Evidence
 
@@ -116,10 +115,11 @@ this workspace.
 | EVD-002 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Working tree of this change | pinned `hyhome-validation` venv | `validate-agent-governance.py --root .`; staged QA | 0 | PASS | 17 roles and 17 skills with their sidecars and links unchanged; the edited skills keep their profile | true | none |
 | EVD-003 | [AC-0001](../spec.md#criteria) | WORK-001 | review | The edited `execution-plan` and `task-breakdown` and their owner | native child agent of this session, read-only | three prompts: a parallel plan, a risk-scoring near-miss and a request for SDK workers with a worktree each | 0 | PASS | Representative and near-miss passed; the bad input was ruled out but gave no redirect, and four wording gaps (a missing worktree exception and reason in `task-breakdown`, the redirect, the per-unit versus scored risk line) were fixed; one owner wording point was left for A08 | true | none |
 | EVD-004 | [AC-0002](../spec.md#criteria) | WORK-002 | observation | An operator-started Antigravity session in this workspace | Antigravity native skill discovery | list the discovered skills and invoke one explicitly | none | NOT_RUN | Needs an Antigravity session that only the operator can start | true | none |
+| EVD-005 | [AC-0002](../spec.md#criteria) | WORK-002 | observation | Three print sessions | Antigravity CLI `agy` 1.5.29, print mode, started by the agent with the operator's approval of 2026-12-12 in the throwaway worktree `.worktrees/native-obs` at `main@faa31175` | list the discovered skills and invoke one explicitly | 0 | PASS | The model-visible skill list holds built-in, user and plugin skills but none of the 17 repository skills, all of which are `disable-model-invocation: true`; an explicit `/docs-stage-routing` delivered that SKILL.md body, quoted verbatim ("Read `docs/00.workspace/04.quality/approval-and-safety.md` and the selected role before using this procedure."), so explicit-only skills stay out of automatic selection and load on explicit invocation. Run: `agy -p` listing the skills from loaded context, then `/docs-stage-routing` asking for the first sentence of the injected instructions | true | EVD-004 |
 
 ##### Resolution Links
 
-No row resolves another.
+EVD-005 resolves the `NOT_RUN` row EVD-004: the same native observation, now run.
 
 #### Acceptance Decision
 
@@ -128,13 +128,11 @@ No row resolves another.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003 | User message of 2026-12-12 in this session approving SPEC-0298 AC-0001 on its recorded evidence | user | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-004 | Awaiting an Antigravity session and the operator's decision | none | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | pending | EVD-005 | Awaiting the operator's decision | none | platform | none |
 
 ##### Remaining Conditions
 
-These remain:
-
-- WORK-002, the native Antigravity skill discovery.
+None remain beyond the operator's decision.
 
 #### Handoff
 
@@ -151,12 +149,12 @@ The next input is A08-QUALITY-GIT.
 
 ### 적용 방법
 
-Start an Antigravity session in this workspace to observe WORK-002.
+Rerun the native observation after an Antigravity client update.
 
 ### 확인 기준
 
-Evidence is repository-static and one native child evaluation until the
-native session.
+Evidence is repository-static, one native child evaluation and the native
+Antigravity records.
 
 ## 관계와 출처
 

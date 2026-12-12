@@ -66,7 +66,7 @@ grants no formal approval or criterion acceptance.
 | WORK-001 | WORK-001 | platform | completed | none |
 | WORK-002 | WORK-002 | platform | completed | none |
 | WORK-003 | WORK-003 | platform | completed | none |
-| WORK-004 | WORK-004 | platform | blocked | Reason: needs an operator-started Antigravity session; next owner: platform |
+| WORK-004 | WORK-004 | platform | in-progress | Reason: the native evidence awaits the operator's acceptance; next owner: platform |
 
 - Two windows of the same conversation worked on this change: window
   0b4aa2 wrote the Antigravity registration, capture, adapter dispatch,
@@ -103,8 +103,7 @@ grants no formal approval or criterion acceptance.
 
 ##### Blockers and Decisions
 
-WORK-004 is blocked until the operator starts an Antigravity session in
-this workspace.
+WORK-004 ran in an agent-started Antigravity session on 2026-12-12 (EVD-012).
 
 ##### Lifecycle Traceability
 
@@ -113,7 +112,7 @@ this workspace.
 | WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-002, EVD-004, EVD-005 |
 | WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-003, EVD-006 |
 | WORK-003 | [AC-0003](../spec.md#criteria) | PASS | EVD-007, EVD-008, EVD-010, EVD-011 |
-| WORK-004 | [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-009 |
+| WORK-004 | [AC-0004](../spec.md#criteria) | PASS | EVD-012 |
 
 #### Verification Evidence
 
@@ -132,10 +131,11 @@ this workspace.
 | EVD-009 | [AC-0004](../spec.md#criteria) | WORK-004 | observation | An operator-started Antigravity session in this workspace | Antigravity native hooks and the capture store | one `PreInvocation`, a denied and an allowed `PreToolUse`, then a read-only capture query | none | NOT_RUN | Needs an Antigravity session that only the operator can start; an exit status the client does not report stays `UNKNOWN` | true | none |
 | EVD-010 | [AC-0003](../spec.md#criteria) | WORK-003 | review | The pushed commits of PR 517 | automated security review (security-guidance plugin) and `python -m unittest tests.test_request_brief tests.test_k8s_pre_edit_hook tests.test_antigravity_hook tests.test_session_capture tests.test_agent_governance` | commit security review | 0 | PASS | Four findings. Fixed: a refused question naming no path now blocks the whole workspace; a child task's first refused question keeps its parent link so its own gate finds the block; a task holding blocks cannot be re-parented. Acknowledged without change: structured paths are already root-relative, a write into another worktree is refused by `BRIEF-WORKSPACE` first, and shell targets stay advisory; an absolute path outside the root is not a workspace file. 292 tests pass | true | none |
 | EVD-011 | [AC-0003](../spec.md#criteria) | WORK-003 | review | The merge commit `6407892a` of PR 517 | automated security review (security-guidance plugin) and `python -m unittest tests.test_request_brief tests.test_k8s_pre_edit_hook tests.test_antigravity_hook` | background security review | 0 | PASS | One finding: a relative target was matched by its text, so a symlinked directory inside the workspace could alias a blocked path. Every target is now resolved against the root before matching, and a target that lands outside stays a non-workspace file; a symlinked alias of a blocked directory is refused. 144 tests pass | true | none |
+| EVD-012 | [AC-0004](../spec.md#criteria) | WORK-004 | observation | Five print sessions | Antigravity CLI `agy` 1.5.29, print mode, started by the agent with the operator's approval of 2026-12-12 in the throwaway worktree `.worktrees/native-obs` at `main@faa31175` | one `PreInvocation`, a denied and an allowed `PreToolUse`, then a read-only capture query | 0 | PASS | `PreInvocation` intake made an `antigravity` receipt for branch `claude/native-obs`; a write without a brief was denied natively ("tool call denied by pre-tool hook: [FAIL] BRIEF-NOT-SHOWN") and left no file; after the session recorded its brief an `edit_file` was allowed and applied; a write to an unregistered path was denied (`HOOK-SURFACE-SELECTION`); capture recorded `SessionStart`, one `PostInvocation` per invocation and `Stop` under each `conversationId`; a session whose only command was denied by headless permissions recorded `SessionStart` only. The hook exit status is not reported and stays `UNKNOWN`. Run: `agy -p` with `write_file`, `edit_file` and command allowed natively so the hook decides; read-only query of `sessions.sqlite3` and the request store | true | EVD-009 |
 
 ##### Resolution Links
 
-EVD-005 resolves EVD-004.
+EVD-012 resolves the `NOT_RUN` row EVD-009: the same native observation, now run.
 
 #### Acceptance Decision
 
@@ -146,14 +146,11 @@ EVD-005 resolves EVD-004.
 | [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-005 | User message of 2026-12-12 in this session accepting AC-0001 to AC-0003 on their recorded evidence | user | platform | none |
 | [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006 | User message of 2026-12-12 in this session accepting AC-0001 to AC-0003 on their recorded evidence | user | platform | none |
 | [AC-0003](../spec.md#criteria) | accept | accepted | EVD-007, EVD-008, EVD-010, EVD-011 | User message of 2026-12-12 in this session accepting AC-0001 to AC-0003 on their recorded evidence | user | platform | none |
-| [AC-0004](../spec.md#criteria) | accept | pending | EVD-009 | Awaiting an Antigravity session and the operator's decision | none | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | pending | EVD-012 | Awaiting the operator's decision | none | platform | none |
 
 ##### Remaining Conditions
 
-These remain:
-
-- WORK-004, the native Antigravity hook delivery; on 2026-12-12 the operator
-  kept AC-0004 pending until an Antigravity session runs in this workspace.
+None remain beyond the operator's decision.
 
 #### Handoff
 
@@ -170,11 +167,11 @@ The next input is A07-SKILLS.
 
 ### 적용 방법
 
-Start an Antigravity session in this workspace to observe WORK-004.
+Rerun the native observation after an Antigravity client update.
 
 ### 확인 기준
 
-Evidence is repository-static until the native session.
+Evidence is repository-static plus the native Antigravity records.
 
 ## 관계와 출처
 
