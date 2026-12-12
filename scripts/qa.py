@@ -409,13 +409,29 @@ def base_revision(root: Path, profile: str, value: str | None) -> str:
             for character in value
         ):
             raise ValueError("unsafe base reference")
-        return git(root, "rev-parse", "--verify", value + "^{commit}").decode().strip()
+        found = git(
+            root, "rev-parse", "-q", "--verify", value + "^{commit}", optional=True
+        )
+        if not found:
+            # After a force push or a history reset the old SHA is often gone;
+            # that is a real error to resolve, never a silent empty baseline.
+            raise ValueError(
+                f"QA-BASE-MISSING: base {value} is not a commit in this repository;"
+                " fetch it, or pass an all-zero base for an intentional new root"
+            )
+        return found.decode().strip()
     if head_commit(root) is None:
         return "EMPTY"
     default_ref = "refs/remotes/origin/main"
     remote = git(root, "for-each-ref", "--format=%(refname)", default_ref)
     if default_ref.encode("ascii") in remote.splitlines():
-        return git(root, "merge-base", "HEAD", default_ref).decode().strip()
+        common = git(root, "merge-base", "HEAD", default_ref, optional=True)
+        if not common:
+            raise ValueError(
+                "QA-BASE-UNRELATED: HEAD shares no history with origin/main;"
+                " pass --base-ref with an all-zero base for an intentional new root"
+            )
+        return common.decode().strip()
     return head_commit(root).decode().strip()
 
 

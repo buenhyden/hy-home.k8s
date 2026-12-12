@@ -1,6 +1,6 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "1.0.0"
+version: "1.1.0"
 type: "operation/guide"
 status: "active"
 owner: "platform"
@@ -104,7 +104,11 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/git.md)가 소유�
 3. Git 후크는 `git config core.hooksPath`가 `scripts/githooks`를 가리킬 때만
    실행된다. 추적되지 않는 `.git/hooks`와 사용자 전역 `core.hooksPath`는
    commit으로 배포되지 않는다. Git 후크는 우회할 수 있으므로 공유 필수
-   검사는 원격 CI에서도 실행한다.
+   검사는 원격 CI에서도 실행한다. `core.hooksPath`가 주 checkout의 절대
+   경로이면 모든 linked worktree가 주 checkout의 후크 코드를 실행하므로,
+   후크를 바꾸는 branch는 병합 전까지 바뀐 후크로 검사되지 않는다.
+   상대 경로 `scripts/githooks`로 두면 각 worktree가 자기 후크를 실행한다.
+   이 저장소의 로컬 설정은 운영자가 정한다.
 4. 사용자 범위 설정(`~/.claude/settings.json`, `~/.codex/hooks.json` 등)에
    등록된 후크도 같은 세션에서 실행될 수 있다. 그 후크는 사용자가 소유하며
    이 표와 저장소 경계에 포함되지 않는다. 같은 event에 여러 범위의 후크가 있으면

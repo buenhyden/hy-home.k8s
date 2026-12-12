@@ -1021,8 +1021,14 @@ class QaTests(unittest.TestCase):
         tree = self.git("rev-parse", "HEAD^{tree}").decode().strip()
         unrelated = self.git("commit-tree", tree, "-m", "unrelated").decode().strip()
         self.git("update-ref", "refs/remotes/origin/main", unrelated)
-        with self.assertRaisesRegex(ValueError, "Git snapshot command failed"):
+        with self.assertRaisesRegex(ValueError, "QA-BASE-UNRELATED"):
             self.qa.base_revision(self.root, "quick", None)
+        # An intentional new root names the empty base explicitly.
+        self.assertEqual(self.qa.base_revision(self.root, "quick", "0" * 40), "EMPTY")
+
+    def test_a_base_absent_from_the_repository_is_a_named_refusal(self):
+        with self.assertRaisesRegex(ValueError, "QA-BASE-MISSING"):
+            self.qa.base_revision(self.root, "quick", "1" * 40)
 
     def test_gate_failure_diagnostics_are_bounded_and_redacted(self):
         row = {
