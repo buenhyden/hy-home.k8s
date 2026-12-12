@@ -66,7 +66,7 @@ grants no formal approval or criterion acceptance.
 | WORK-001 | WORK-001 | platform | completed | none |
 | WORK-002 | WORK-002 | platform | completed | none |
 | WORK-003 | WORK-003 | platform | completed | none |
-| WORK-004 | WORK-004 | platform | blocked | Reason: needs an operator-started Antigravity session; next owner: platform |
+| WORK-004 | WORK-004 | platform | in-progress | Reason: the native evidence awaits the operator's acceptance; next owner: platform |
 
 - WORK-001 and WORK-002 ran as two native Claude children of this session
   with disjoint write sets in one worktree. Child A bound
@@ -106,8 +106,7 @@ grants no formal approval or criterion acceptance.
 
 ##### Blockers and Decisions
 
-WORK-004 is blocked until the operator starts an Antigravity session in
-this workspace.
+WORK-004 ran in an agent-started Antigravity session on 2026-12-12 (EVD-009).
 
 ##### Lifecycle Traceability
 
@@ -116,7 +115,7 @@ this workspace.
 | WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-002, EVD-004 |
 | WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-006, EVD-007, EVD-008 |
 | WORK-003 | [AC-0003](../spec.md#criteria) | PASS | EVD-003 |
-| WORK-004 | [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-005 |
+| WORK-004 | [AC-0004](../spec.md#criteria) | PASS | EVD-009 |
 
 #### Verification Evidence
 
@@ -132,10 +131,11 @@ this workspace.
 | EVD-006 | [AC-0002](../spec.md#criteria) | WORK-002 | automated | Working tree of this change | pinned `hyhome-validation` venv | `python -m unittest tests.test_frontmatter_key_contract`; `run-contract-tests.py --suite agent-governance`; `validate-agent-governance.py`, `validate-document-contract-registry.py --mode strict`, strict markdown profiles on the projections | 0 | PASS | 52 key-contract tests, agent-governance 114, 17 roles, 539 registry paths, 0 profile violations | true | none |
 | EVD-007 | [AC-0002](../spec.md#criteria) | WORK-002 | review | The diff, the projections and the binding | separate code-reviewer agent | one review round, the fixes in round 2 and the EVD-002 commands | 0 | PASS | No blocking finding; three runner timing gaps, a loose boolean check and an unstated advisory classification fixed. The reviewer had a shell, so this is an ordinary review, not a verified read-only boundary | true | none |
 | EVD-008 | [AC-0002](../spec.md#criteria) | WORK-002 | review | The pushed commit of PR 515 | automated security review (security-guidance plugin) and the EVD-006 commands | commit security review; `validate-agent-governance.py`, agent-governance and key-contract tests, `validate-document-contract-registry.py --mode strict`, strict markdown profiles | 0 | PASS | One finding: read-only and orchestration projections were invocable with the parent's tools. Fixed: `subagent` follows the class, the validator refuses `true` for a non-mutating role without bound tools; 124 tests, 17 roles, 559 registry paths and 0 profile violations pass | true | none |
+| EVD-009 | [AC-0004](../spec.md#criteria) | WORK-004 | observation | One parent conversation `43a44d74` | Antigravity CLI `agy` 1.5.29, print mode, started by the agent with the operator's approval of 2026-12-12 in the throwaway worktree `.worktrees/native-obs` at `main@faa31175` | two independent children of one parent, then the same read-only query | 0 | PASS | One `invoke_subagent` turn launched child A (`a07b0c9d`, 10:44:06Z to 10:44:14Z) and child B (`51343391`, 10:44:06Z to 10:44:13Z) by their own transcript timestamps; both returned and the parent integrated both answers; neither child wrote a file. The custom projections it can invoke are exactly the nine with `subagent: true`. Run: `agy -p` asking for two `self` children in parallel, each answering without tools; child transcripts under `~/.gemini/antigravity-cli/brain/` | true | EVD-005 |
 
 ##### Resolution Links
 
-No row resolves another.
+EVD-009 resolves the `NOT_RUN` row EVD-005: the same native observation, now run.
 
 #### Acceptance Decision
 
@@ -146,13 +146,11 @@ No row resolves another.
 | [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-004 | User message of 2026-12-12 in this session approving the SPEC-0296 criteria on their recorded evidence | user | platform | none |
 | [AC-0002](../spec.md#criteria) | accept | accepted | EVD-006, EVD-007, EVD-008 | User message of 2026-12-12 in this session approving the SPEC-0296 criteria on their recorded evidence | user | platform | none |
 | [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003 | User message of 2026-12-12 in this session approving the SPEC-0296 criteria on their recorded evidence | user | platform | none |
-| [AC-0004](../spec.md#criteria) | accept | pending | EVD-005 | Awaiting an Antigravity session and the operator's decision | none | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | pending | EVD-009 | Awaiting the operator's decision | none | platform | none |
 
 ##### Remaining Conditions
 
-These remain:
-
-- WORK-004, the native Antigravity run.
+None remain beyond the operator's decision.
 
 #### Handoff
 
@@ -169,11 +167,11 @@ The next input is A06-HOOKS.
 
 ### 적용 방법
 
-Start an Antigravity session in this workspace to observe WORK-004.
+Rerun the native observation after an Antigravity client update.
 
 ### 확인 기준
 
-Evidence is repository-static plus the native Claude records.
+Evidence is repository-static plus the native Claude and Antigravity records.
 
 ## 관계와 출처
 

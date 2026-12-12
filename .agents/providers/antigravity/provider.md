@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.5.0"
+version: "0.6.0"
 type: "governance/provider"
 status: "draft"
 owner: "platform"
@@ -112,9 +112,10 @@ folder `AGENTS.md` below the root by itself.
   files: a child takes its parent's tools and permissions. A read-only or
   orchestration role is therefore not invocable until its read tool names
   are observed and bound, and a mutating role holds its scope only through
-  the role text. Loading of the projections and
-  their use through `invoke_subagent` are `NOT_RUN` until an
-  operator-started Antigravity session observes them.
+  the role text. Observed on `agy` 1.5.29 (2026-12-12, agent-run with the
+  operator's approval): the invocable custom agents were exactly the nine
+  projections with `subagent: true`, and one `invoke_subagent` turn ran two
+  `self` children that overlapped (SPEC-0296 EVD-009).
 - Skills: Antigravity documents `.agents/skills/<name>/SKILL.md` as its
   workspace skill path, so it reads the same seventeen canonical skills as
   the other providers, with no copy and no wrapper of the same name. It may
@@ -122,26 +123,31 @@ folder `AGENTS.md` below the root by itself.
   `disable-model-invocation` key is Claude's switch and Codex keeps its own
   sidecar; neither is an Antigravity control, so explicit-only use is this
   repository's policy for Antigravity, not a native guarantee. Which skills
-  it discovers, how a personal or plugin skill of the same name ranks, and
-  whether explicit-only holds are `NOT_RUN` until an operator session
-  observes them.
+  it discovers and how a personal or plugin skill of the same name ranks were
+  open until observed. Observed on `agy` 1.5.29 (2026-12-12): none of the
+  seventeen repository skills, all `disable-model-invocation: true`, is in
+  the model-visible list, and an explicit `/docs-stage-routing` delivered that
+  skill's body verbatim (SPEC-0298 EVD-005); same-name ranking stays
+  `UNKNOWN`.
 - Native rules under `.agents/rules/` are not added: the root `AGENTS.md`,
   which Antigravity reads natively, already carries the workspace
   instructions, and a rule file would be a second copy.
 
 #### Validation and Refresh
 
-The Antigravity CLI `agy` 1.5.27 is installed on the operator host. No native
-session has run against this workspace yet, so loading of the hooks, a real
-`deny` and `allow`, the brief shown before the first change and the meaning
-of the `PreInvocation` event are `NOT_RUN`. How Antigravity treats a crashed,
-timed-out or malformed hook and the hook process working directory and shell
-are undocumented and `UNKNOWN`; the hook's exit status is not reported and
-stays `UNKNOWN`. If a failed hook does
-not block the call, a hook that cannot start (for example outside a Git
-checkout) leaves writes unguarded; the boundary is not claimed until a native
-session observes a refusal. Static tests prove only the adapter's own
-behaviour.
+Observed on `agy` 1.5.29 (2026-12-12, print mode, agent-run with the
+operator's approval, SPEC-0297 EVD-012): the hooks in `.agents/hooks.json`
+loaded; `PreInvocation` made a request receipt; a write without a brief was
+denied ("tool call denied by pre-tool hook: [FAIL] BRIEF-NOT-SHOWN") and left
+no file; after the session recorded its brief an edit was allowed and applied;
+capture recorded `SessionStart`, `PostInvocation` and `Stop`. Headless print
+mode denies a tool that needs an interactive permission, so the hook decides
+only for tools allowed natively. How Antigravity treats a crashed, timed-out
+or malformed hook and the hook process working directory and shell are
+undocumented and `UNKNOWN`; the hook's exit status is not reported and stays
+`UNKNOWN`. A hook that cannot start may leave writes unguarded; the launchers
+answer a `deny` outside a checkout or without `python3`, but a native kill is
+not covered. Interactive IDE sessions are not separately observed.
 
 #### Related Documents
 
