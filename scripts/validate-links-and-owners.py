@@ -89,6 +89,14 @@ def frontmatter_mapping(text: str) -> Mapping[str, object]:
 NUMBERED_STAGE_TARGET = re.compile(r"^docs/(?:0[1235]|90|99)\.")
 
 ARCHIVE_ROOT = PurePosixPath("docs/98.archive")
+# Durable owners may not cite an ephemeral product design or an archived
+# record as a current rule; their stage README routers stay linkable.
+DURABLE_SOURCE_ROOTS = (
+    PurePosixPath("docs/00.workspace"),
+    PurePosixPath("docs/05.operations"),
+    PurePosixPath(".agents"),
+)
+EPHEMERAL_TARGET_ROOTS = (PurePosixPath("docs/02.architecture"), ARCHIVE_ROOT)
 
 OWNER = "cross-document-validator"
 OWNER_EXCLUSIONS = (
@@ -2123,6 +2131,28 @@ def _path_exists_without_dereference(
     return True
 
 
+def _durable_ephemeral_diagnostic(
+    context: "Context", source: PurePosixPath, profile: str, target: PurePosixPath
+) -> Diagnostic | None:
+    if not any(source.is_relative_to(root) for root in DURABLE_SOURCE_ROOTS):
+        return None
+    if not any(target.is_relative_to(root) for root in EPHEMERAL_TARGET_ROOTS):
+        return None
+    if target.name in {"README.md", "AGENTS.md", "CLAUDE.md"}:
+        return None
+    if not _path_exists_without_dereference(
+        context.root, target, context.adapter_targets
+    ):
+        return None
+    return _diag(
+        "LINK-DURABLE-EPHEMERAL",
+        source,
+        profile,
+        "a durable owner, never an ephemeral product design or an archived record",
+        target.as_posix(),
+    )
+
+
 def _stage_boundary_diagnostic(
     source: PurePosixPath, profile: str, target: PurePosixPath
 ) -> Diagnostic | None:
@@ -3293,6 +3323,10 @@ def _link_diagnostics(context: Context) -> list[Diagnostic]:
                 )
                 continue
             assert target is not None
+            durable = _durable_ephemeral_diagnostic(context, source, profile, target)
+            if durable is not None:
+                diagnostics.append(durable)
+                continue
             if target.is_relative_to(ARCHIVE_ROOT):
                 continue  # ADR-0031: the archive and links into it are unchecked.
             if not _path_exists_without_dereference(
