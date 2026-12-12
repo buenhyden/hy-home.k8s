@@ -134,7 +134,7 @@ pack router `####-<slug>/README.md`, 그리고 pack member `####-<slug>/m####-<s
 - Architecture
 - Specs
 - [Operations](../05.operations/README.md)
-- [Reference Maintenance Runbook](../00.workspace/06.maintenance/0009-reference-maintenance-runbook.md)
+- [Reference Maintenance Runbook](../00.workspace/06.maintenance/0001-reference-maintenance-runbook.md)
 
 ###### Policy and Templates
 

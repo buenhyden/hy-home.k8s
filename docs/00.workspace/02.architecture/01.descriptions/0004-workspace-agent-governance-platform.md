@@ -218,7 +218,7 @@ the source remains in place without regaining current authority. Candidate
 implementation, acceptance and a later actual disposition remain distinct.
 
 A path move is not a disposition. On 2026-11-19 the Q07 path cutover moved
-the W policies, the glossary, this description, ADR-0036, GDE-0001, RUN-0009
+the W policies, the glossary, this description, ADR-0036, GDE-0001, WS-MNT-0001
 and RUN-0010 to `docs/00.workspace/` and numbered the category folders of
 `docs/`, keeping every document ID, rule ID and historical body. The lifecycle
 comparison follows a moved document to its new path when its profile and

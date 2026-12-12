@@ -1,11 +1,15 @@
 ---
 title: "Reference Maintenance Runbook"
-version: "2.2.1"
-type: "operation/runbook"
+version: "3.0.0"
+type: "workspace/maintenance-guide"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
-artifact_id: "RUN-0009"
+updated: "2026-12-13"
+artifact_id: "WS-MNT-0001"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-12"
 ---
 
 # Reference Maintenance Runbook
@@ -14,26 +18,45 @@ artifact_id: "RUN-0009"
 
 ### 목적과 독자
 
-이 런북은 Reference Maintenance Runbook 작업이나 장애를 수행·복구할 운영자와 검토자에게 실제 절차를 제공한다. 시작 조건은 [Trigger](#trigger)에 기록한다.
+이 문서는 `docs/90.references/`의 Audit, Research, Data 비권위 참고 자료와
+작업이 만든 일회성 `.workspace/` 자료를 추가·갱신·정리하는 운영자와 검토자의
+유지보수 절차다.
 
 ### 책임과 적용 범위
 
-platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#targets), 사전 조건과 권한은 [Preflight](#preflight), 실행·복구는 [Procedure](#procedure)에서 확인한다.
+platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처는 각 문서가
+소유하고, 이 문서는 절차만 소유한다. 공유 SQLite 저장소의 목적·TTL·정기 분석은
+[context and memory](../../../.agents/governance/context-and-memory.md)가 소유한다.
 
 ## 내용 계약
 
 ### 입력과 전제
 
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
+- **유형**: 저장소 문서 유지보수.
+- **실행 경계**: 추적되는 저장소 파일과 로컬 정적 검증.
+- **승인 경계**: 외부 publish, provider action, live cluster 변경, credential
+  사용, 파괴적 Git 작업은 포함하지 않는다.
+- 처분 대상은 보존·hold·권한과 복구 조건을 먼저 확인하고, 검증에는 검토한
+  작업 트리와 최종 Git index를 구분해 사용한다.
+- 문서 작성 규칙은 [document authoring](../03.process/document-authoring.md),
+  처분 규칙은 [document lifecycle](../03.process/document-lifecycle.md)을 따른다.
 
 ### 본문과 규칙
 
-#### Trigger and Scope
+#### 대상 자산과 보존 기간(TTL)
 
-##### Trigger
+대상 자산과 보존 기간은 다음과 같다.
 
-이 Runbook은 `docs/90.references/`의 Audit, Research, Data 비권위
-참고 자료를 추가·갱신·종료할 때 사용하는 실행 체크리스트다.
+- `docs/90.references/`의 pack(`01.research/`, `02.audits/`, `03.data/`)과
+  그 member. 지속 운영에 필요한 내용은 `docs/00.workspace/` 또는
+  `docs/05.operations/` owner로 옮기고, 최종 상태는 네 README만 남는
+  [DOCLIFE-R025](../03.process/document-lifecycle.md)를 따른다.
+- 작업이 만든 `.workspace/<request-id>/`와 일회성 QA·도구. 필요한 결론을 현재
+  owner로 옮긴 뒤 작업 종료 시 삭제한다.
+- 공유 SQLite 저장소. 목적·TTL·정기 분석은 context and memory owner를 따르며,
+  provider handler나 DB schema 구현은 이 절차에 복제하지 않는다.
+
+이 절차를 쓰는 시점은 다음과 같다.
 
 - 외부 조사 출처 또는 확인일을 갱신할 때
 - 현재 소비자가 특정 출처·버전·적용 범위·한계의 재확인을 요구할 때
@@ -41,32 +64,7 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 - Reference category, filename, router, consumer link를 바꿀 때
 - 참고 자료가 현재 정책·요구·설계·절차를 중복하는지 재검토할 때
 
-##### Targets
-
-Reference
-내용의 사실과 출처는 각 문서가 소유하고, 이 Runbook은 절차만 소유한다.
-
-관련 문서: Stage 90 agent instructions: `docs/90.references/AGENTS.md`, Stage 90 router: `docs/90.references/README.md`, Research collection: `docs/90.references/01.research/README.md`
-
-#### Preflight
-
-##### Authority
-
-- **Type**: Repository documentation maintenance
-- **Execution boundary**: tracked repository files and local static validation
-- **Approval boundary**: 외부 publish, provider action, live cluster mutation,
-  credential use, destructive Git operation은 포함하지 않는다.
-
-관련 문서: Document authoring policy: `docs/00.workspace/03.process/document-authoring.md`
-
-##### Environment
-
-처분 대상은 Steps에서 보존·hold·권한과 복구 조건을 먼저 확인한다. 검증에는
-검토한 작업 트리와 최종 Git index를 구분해 사용한다.
-
-#### Procedure
-
-##### Steps
+#### 정기 점검 및 분석 절차
 
 1. 자료의 semantic owner를 분류한다.
    - Agent governance는 공통 거버넌스(`.agents/`)에, 사람과 agent가 함께 따르는 workspace 규칙은 `docs/00.workspace/`에 둔다.
@@ -103,7 +101,18 @@ Reference
    변경과 함께 stage한다(registry 검사가 staged와 worktree의 pack 집합을 비교한다).
    Stage 90 주장을 요구·결정·정책으로 제시하지 않고, 채택하는 Stage 01/02/05
    owner를 링크한다. 빈 category나 redirect 문서는 만들지 않는다.
-6. 종료 대상의 current consumer를 canonical owner 또는 직접 저장소 소스로
+
+| Step | Action | Expected Result | On Failure |
+| --- | --- | --- | --- |
+| 1 | 자료의 semantic owner를 분류한다. | Reference가 공통 거버넌스나 현재 Stage 01/02/03/05 owner를 대체하지 않는다. | 잘못된 분류는 redirect를 만들지 않고 동일 변경을 revert하거나 canonical owner에 새 수정으로 바로잡는다. |
+| 2 | pack 경로와 template을 함께 선택한다. | 모든 pack 경로가 category별 `####-<slug>/` 규칙과 일치하는 template을 사용한다. | profile 또는 경로가 둘 이상에 맞거나 맞는 것이 없으면 생성을 멈추고 Stage 99 Registry와 category router의 owner를 확인한다. 임의의 새 경로나 template으로 우회하지 않는다. |
+| 3 | 현재 동작 또는 버전 사실을 직접 구현 소스에서 확인하고 어긋난 Stage 01/02 설명은 그 owner에서 바로잡는다. | 현재 동작과 버전은 Stage 01/02 및 직접 구현 소스와 일치한다. | 직접 소스와 설명이 다르거나 원본을 확인할 수 없으면 현재 주장 게시를 멈추고 소스·설명 owner에게 정정 또는 관측을 넘긴다. 과거 Reference 본문은 현재 구현 근거로 대체하지 않는다. |
+| 4 | pack 내부의 새 authored report는 category와 일치하는 template을 사용하고 provenance, observation date, authority boundary, freshness trigger를 작성한다. | 보존 자료의 출처, 확인일, freshness trigger가 명시되어 있다. | 출처·확인일·권위 경계가 누락되면 해당 report 게시를 멈추고 자료 owner가 원출처를 확인해 보완한다. 검증하지 않은 주장은 미관측으로 표시한다. |
+| 5 | pack router가 member를 정확히 나열하게 하고 category router와 `docs/90.references/README.md`를 같은 변경에서 갱신한다. | pack, category, Stage router와 구성원 집합이 대조된다(Verification > Expected Results). | validator 실패 시 실패한 owner, router, link만 수정하고 무관한 문서를 일괄 재생성하지 않는다. |
+
+#### 장애 복구 및 롤백 절차
+
+1. 종료 대상의 current consumer를 canonical owner 또는 직접 저장소 소스로
    전환하고, 역사·감사·복구 소비자, 보존 가치, hold, 처분 권한을 확인한다.
    [Document Lifecycle Policy](../03.process/document-lifecycle.md)에
    따라 판단과 승인 범위를 기존 Task에 기록한다. Git-history-only 방식은
@@ -161,22 +170,36 @@ Reference
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 자료의 semantic owner를 분류한다. | Reference가 공통 거버넌스나 현재 Stage 01/02/03/05 owner를 대체하지 않는다. | 잘못된 분류는 redirect를 만들지 않고 동일 변경을 revert하거나 canonical owner에 새 수정으로 바로잡는다. |
-| 2 | pack 경로와 template을 함께 선택한다. | 모든 pack 경로가 category별 `####-<slug>/` 규칙과 일치하는 template을 사용한다. | profile 또는 경로가 둘 이상에 맞거나 맞는 것이 없으면 생성을 멈추고 Stage 99 Registry와 category router의 owner를 확인한다. 임의의 새 경로나 template으로 우회하지 않는다. |
-| 3 | 현재 동작 또는 버전 사실을 직접 구현 소스에서 확인하고 어긋난 Stage 01/02 설명은 그 owner에서 바로잡는다. | 현재 동작과 버전은 Stage 01/02 및 직접 구현 소스와 일치한다. | 직접 소스와 설명이 다르거나 원본을 확인할 수 없으면 현재 주장 게시를 멈추고 소스·설명 owner에게 정정 또는 관측을 넘긴다. 과거 Reference 본문은 현재 구현 근거로 대체하지 않는다. |
-| 4 | pack 내부의 새 authored report는 category와 일치하는 template을 사용하고 provenance, observation date, authority boundary, freshness trigger를 작성한다. | 보존 자료의 출처, 확인일, freshness trigger가 명시되어 있다. | 출처·확인일·권위 경계가 누락되면 해당 report 게시를 멈추고 자료 owner가 원출처를 확인해 보완한다. 검증하지 않은 주장은 미관측으로 표시한다. |
-| 5 | pack router가 member를 정확히 나열하게 하고 category router와 `docs/90.references/README.md`를 같은 변경에서 갱신한다. | pack, category, Stage router와 구성원 집합이 대조된다(Verification > Expected Results). | validator 실패 시 실패한 owner, router, link만 수정하고 무관한 문서를 일괄 재생성하지 않는다. |
 | 6 | 종료 대상의 current consumer를 canonical owner 또는 직접 저장소 소스로 전환하고 소비자, 보존 가치, hold, 처분 권한을 확인한다. | Git-history-only 처분이면 현재 원형과 일치하는 정확한 `commit:path`의 도달성과 임시 복구 bytes 일치를 기록했다. | 하나라도 미해결이면 그 처분만 보류하고 원형은 그대로 둔다. 객체·ref 부재, 접근 오류, 차이, 미확인 hold 또는 권한은 해당 처분 `DEFER`이며, 도달성이나 bytes 일치가 확인되지 않으면 처분하지 않고 문서 소유자에게 넘긴다. |
 
-##### Stop Conditions
+- 잘못된 분류는 redirect를 만들지 않고, 동일 변경을 revert하거나 canonical
+  owner에 새 수정으로 바로잡는다.
+- 종료된 본문은 Git에서 정확한 경로와 commit을 확인해 복구하며,
+  현재 Stage에 되살리기 전 고유 목적과 consumer를 다시 검토한다.
+
+- validator 실패 시 실패한 owner/router/link만 수정하고 무관한 문서를
+  일괄 재생성하지 않는다.
+
+- Git 원문 도달성이나 bytes 일치가 확인되지 않으면 처분하지 않고 문서
+  소유자에게 넘긴다. 운영 연락 담당자는
+  [Stage 05 운영 담당자](../../05.operations/README.md#owners)를 따른다.
+  담당자 지정만으로 문서 처분 승인이나 보호 작업 실행 권한이 생기지 않는다.
+
+#### 중단 조건(Stop Conditions)
 
 Steps 표의 On Failure에 따라 경로·profile 불명확, 직접 출처와 설명의 충돌,
 출처·확인일·권위 경계 누락 시 해당 작성·게시를 멈춘다. 처분의 미확인 소비자·hold·
 권한·복구 증거는 6단계에 따라 해당 처분만 보류한다.
 
-#### Verification
+## 적용과 확인
 
-##### Expected Results
+### 적용 방법
+
+트리거가 생기면 대상 자산을 확인하고, 정기 점검 절차의 단계를 순서대로
+적용한다. 처분이 필요하면 장애 복구 및 롤백 절차의 6단계를 따르고, 중단
+조건에 해당하면 그 작업만 멈춘다.
+
+### 확인 기준
 
 작업 트리에서 `quick`을 실행하고 선택된 gate와 변경 경로를 확인한다.
 문서 검사는 변경한 문서와 그 경로를 참조하는 문서를 대상으로 삼는다.
@@ -200,7 +223,7 @@ git diff --check
 - [ ] 보존 자료의 출처·확인일·freshness trigger가 명시되어 있다.
 - [ ] 현재 동작과 버전은 Stage 01/02 및 직접 구현 소스와 일치한다.
 
-##### Unverified Conditions
+확인하지 못한 조건은 다음과 같다.
 
 - changed-path 목록과 reviewed diff
 - category 및 Stage router
@@ -211,49 +234,19 @@ git diff --check
 정적 PASS는 외부 출처의 현재성, hosted CI, provider runtime, live cluster
 상태를 증명하지 않는다.
 
-##### Lifecycle Traceability
-
-| Promoted owner | Trigger or control | Evidence or recovery owner |
-| --- | --- | --- |
-| N/A — no promoted owner. The runbook applies `docs/00.workspace/03.process/document-authoring.md` and selects a bounded Stage 90 reference or the canonical common-governance or Stage 01/02/03/05 owner. | A reference is added, refreshed, rerouted, or retired. | Reviewed diff and validator output; Git history recovers retired bodies. |
-
-#### Escalation
-
-##### Next Owner
-
-- Git 원문 도달성이나 bytes 일치가 확인되지 않으면 처분하지 않고 문서
-  소유자에게 넘긴다. 운영 연락 담당자는
-  [Stage 05 운영 담당자](../../05.operations/README.md#owners)를 따른다.
-  담당자 지정만으로 문서 처분 승인이나 보호 작업 실행 권한이 생기지 않는다.
-
-##### Recovery or Forward Repair
-
-- 잘못된 분류는 redirect를 만들지 않고, 동일 변경을 revert하거나 canonical
-  owner에 새 수정으로 바로잡는다.
-- 종료된 본문은 Git에서 정확한 경로와 commit을 확인해 복구하며,
-  현재 Stage에 되살리기 전 고유 목적과 consumer를 다시 검토한다.
-
-##### Recovery Procedures
-
-- validator 실패 시 실패한 owner/router/link만 수정하고 무관한 문서를
-  일괄 재생성하지 않는다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
+정적 PASS는 외부 출처의 현재성, hosted CI, provider runtime, live cluster
+상태를 증명하지 않는다.
 
 ## 관계와 출처
 
 ### 관련 문서
 
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
+- [Document Lifecycle Policy](../03.process/document-lifecycle.md)
+- [Document Authoring Policy](../03.process/document-authoring.md)
+- [Context and Memory](../../../.agents/governance/context-and-memory.md)
+- Stage 90 router: `docs/90.references/README.md`
 
 ### 외부 근거
 
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.
+Google SRE의 runbook 관행과 ISO 15489-1 기록 관리 원칙을 절차 구성의 참고로
+삼는다. 저장소 정책이 우선한다.

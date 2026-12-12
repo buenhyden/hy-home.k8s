@@ -64,6 +64,8 @@ KEYS = (
     "subagent",
     "argument-hint",
     "allowed-tools",
+    "scope",
+    "created",
 )
 
 GOV_PATH = "docs/00.workspace/03.process/document-lifecycle.md"
@@ -104,6 +106,18 @@ LAST_ADR_PATH = "docs/02.architecture/02.decisions/0039-example.md"
 LAST_ADR = {**ADR, "artifact_id": '"ADR-0039"', "retained_form": MARKER}
 FIRST_NEW_ADR_PATH = "docs/02.architecture/02.decisions/0040-example.md"
 FIRST_NEW_ADR = {**ADR, "artifact_id": '"ADR-0040"'}
+MNT_PATH = "docs/00.workspace/06.maintenance/0001-example.md"
+MNT = {
+    "title": '"Example"',
+    "version": '"1.0.0"',
+    "type": '"workspace/maintenance-guide"',
+    "status": '"active"',
+    "owner": '"platform"',
+    "updated": '"2026-11-13"',
+    "artifact_id": '"WS-MNT-0001"',
+    "scope": '\n  subject: "hy-home.k8s"\n  layer: "workspace"',
+    "created": '"2026-11-13"',
+}
 PLAN_PATH = "docs/03.specs/0999-example/plan.md"
 PLAN = {
     **SPEC,
@@ -233,6 +247,22 @@ class KeyProfileCheckTests(unittest.TestCase):
 
     def test_supersedes_refused(self) -> None:
         self.refused(GOV_PATH, {**GOV, "supersedes": '"nope"'}, "FM-SCHEMA")
+
+    def test_scope_accepted(self) -> None:
+        self.accepted(MNT_PATH, MNT)
+
+    def test_scope_refused(self) -> None:
+        self.refused(
+            MNT_PATH,
+            {**MNT, "scope": '\n  subject: "hy-home.k8s"\n  layer: "nowhere"'},
+            "FM-SCHEMA",
+        )
+
+    def test_created_accepted(self) -> None:
+        self.accepted(MNT_PATH, {**MNT, "created": '"2026-01-02"'})
+
+    def test_created_refused(self) -> None:
+        self.refused(MNT_PATH, {**MNT, "created": '"yesterday"'}, "FM-SCHEMA")
 
     def test_superseded_by_accepted(self) -> None:
         self.accepted(

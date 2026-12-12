@@ -378,7 +378,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         }
         for path in (
             "docs/00.workspace/05.environment/0004-selective-execution-environment.md",
-            "docs/00.workspace/06.maintenance/0009-reference-maintenance-runbook.md",
+            "docs/00.workspace/06.maintenance/0001-reference-maintenance-runbook.md",
             "docs/00.workspace/05.environment/0099-future-guide.md",
         ):
             with self.subTest(general=path):

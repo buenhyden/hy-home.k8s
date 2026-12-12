@@ -55,7 +55,9 @@ Canonical sources are the documents linked or named in the opening paragraph and
    (ADR-0045).
 4. Create a numbered category folder only when it holds a real document;
    update this stage's README in the same change.
-5. A move keeps document IDs, rule IDs and historical bodies (DOCLIFE-R023).
+5. A move keeps document IDs, rule IDs and historical bodies (DOCLIFE-R023),
+   except the A02B move of a document into its folder's own profile, which
+   takes that profile's `WS-` identity and `NNNN-<slug>.md` name.
 
 ### Execution
 

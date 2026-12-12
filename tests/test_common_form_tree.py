@@ -69,7 +69,16 @@ FORM_IDS = (
 )
 # The profiles bound to a role: the clear common roles, then the local roles on
 # their source profiles; every other profile carries none.
+# A02B: each workspace and product architecture folder has its own local form.
+A02B_FORMS = (
+    (
+        "workspace-maintenance-guide",
+        ("workspace/maintenance-guide", "common/template-workspace-maintenance-guide"),
+    ),
+)
+A02B_TEMPLATES = tuple(ids[1] for _, ids in A02B_FORMS)
 ROLE_BINDINGS = {
+    **{ids[0]: role for role, ids in A02B_FORMS},
     "sdlc/requirement": "requirement",
     "sdlc/architecture-description": "architecture",
     "sdlc/architecture-decision": "adr",
@@ -1992,7 +2001,7 @@ class RepositoryRegistryTests(unittest.TestCase):
             )
             with self.subTest(profile=profile_id):
                 self.assertEqual(profile.get("document_role"), expected)
-                if profile_id in FORM_TEMPLATES + LOCAL_TEMPLATES:
+                if profile_id in FORM_TEMPLATES + LOCAL_TEMPLATES + A02B_TEMPLATES:
                     self.assertIn("template_definition", profile)
                 else:
                     self.assertNotIn("template_definition", profile)
@@ -2059,6 +2068,7 @@ class RepositoryRegistryTests(unittest.TestCase):
             },
         }
         governance_tables = ["Rules", "Rule Levels"]
+        tables.update({role: [] for role, _ in A02B_FORMS})
         for profile in registry.profiles:
             with self.subTest(profile=profile.profile_id):
                 role = next(
@@ -2089,6 +2099,7 @@ class RepositoryRegistryTests(unittest.TestCase):
                                 (form_id, profiles)
                                 for form_id, _, profiles, _, _, _ in LOCAL_FORMS
                             ),
+                            *A02B_FORMS,
                         )
                         if profile.profile_id in ids
                     ),
@@ -2109,7 +2120,10 @@ class RepositoryRegistryTests(unittest.TestCase):
                         [(t.name, t.section) for t in profile.tables],
                         LOCAL_PROFILE_TABLES.get(profile.profile_id, []),
                     )
-                if profile.profile_id in FORM_TEMPLATES + LOCAL_TEMPLATES:
+                if (
+                    profile.profile_id
+                    in FORM_TEMPLATES + LOCAL_TEMPLATES + A02B_TEMPLATES
+                ):
                     self.assertIsNotNone(profile.template_definition)
                 else:
                     self.assertIsNone(profile.template_definition)

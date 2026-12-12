@@ -40,7 +40,35 @@
       "type": "string",
       "minLength": 1
     },
+    "scope": {
+      "description": "A02B: the subject repository and the layer the document belongs to.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "layer"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "layer": {
+          "enum": [
+            "workspace",
+            "product",
+            "agent",
+            "provider",
+            "template",
+            "reference"
+          ]
+        }
+      }
+    },
     "updated": {
+      "$ref": "#/$defs/isoDate"
+    },
+    "created": {
       "$ref": "#/$defs/isoDate"
     },
     "artifact_id": {
@@ -101,7 +129,7 @@
     },
     "terminalArtifactId": {
       "type": "string",
-      "pattern": "^(?:(?:REQ|AD|ADR|SPEC|GDE|POL|RUN|AUD|RES|DATA)-[0-9]{4}|SPEC-[0-9]{4}-(?:PLAN|TSK)-[0-9]{4}|(?:AUD|RES|DATA)-[0-9]{4}-m[0-9]{4}|inc-[0-9]{4}-[0-9]{4}(?:-PM)?)$"
+      "pattern": "^(?:(?:WS-PRJ|WS-ADR|WS-AD|WS-PRC|WS-QUA|WS-ENV|WS-MNT|PROD-ADR|PROD-AD|REQ|AD|ADR|SPEC|GDE|POL|RUN|AUD|RES|DATA)-[0-9]{4}|SPEC-[0-9]{4}-(?:PLAN|TSK)-[0-9]{4}|(?:AUD|RES|DATA)-[0-9]{4}-m[0-9]{4}|inc-[0-9]{4}-[0-9]{4}(?:-PM)?)$"
     },
     "artifactIdReference": {
       "description": "One artifact identity, or an ordered set of them.",

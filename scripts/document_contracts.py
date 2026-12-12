@@ -1115,6 +1115,7 @@ FormId = Literal[
     "research",
     "audit",
     "data-reference",
+    "workspace-maintenance-guide",
 ]
 
 # The Stage 99 local roles (W03-D09, W03-D20, W03-D34) and the research, audit
@@ -1150,6 +1151,7 @@ DocumentRole = Literal[
     "evaluation-score",
     "evaluation-results",
     "provider-native",
+    "workspace-maintenance-guide",
 ]
 
 
@@ -5482,6 +5484,9 @@ def _typed_profile_class(profile: Mapping[str, Any]) -> str:
     source_ids = profile["relationships"]["source_profile_ids"]
     if profile["mode"] == "template" and source_ids:
         source_family = source_ids[0].split("/", 1)[0]
+        if source_family in {"workspace", "product"}:
+            # A02B workspace and product architecture profiles are governance.
+            return "governance"
         if source_family in {
             "governance",
             "sdlc",

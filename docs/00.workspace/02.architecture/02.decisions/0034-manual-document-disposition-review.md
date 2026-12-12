@@ -185,7 +185,7 @@ evidence.
   and `VAL-DISP-003` and the exact source are summarized in
   REQ-0003 Archived Lineage.
 - **Policy and procedure:** [document lifecycle](../../03.process/document-lifecycle.md)
-  and [reference maintenance](../../06.maintenance/0009-reference-maintenance-runbook.md).
+  and [reference maintenance](../../06.maintenance/0001-reference-maintenance-runbook.md).
 - **First-record approval ownership:** the
   [Stage 99 local extension](../../../99.templates/registry.json),
   [document lifecycle reader](../../../../scripts/validate-document-lifecycle.py)
