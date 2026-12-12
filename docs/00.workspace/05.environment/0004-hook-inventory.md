@@ -2,7 +2,7 @@
 title: "후크 인벤토리 가이드"
 version: "2.0.0"
 type: "workspace/environment-spec"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-13"
 artifact_id: "WS-ENV-0004"
