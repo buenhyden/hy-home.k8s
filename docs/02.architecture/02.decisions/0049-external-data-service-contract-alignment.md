@@ -23,8 +23,8 @@ services. This accepted decision identifies the narrow replacement clauses of
 [ADR-0046](./0046-external-services-over-host-addresses.md). Their external
 runtime ownership and host-transport decisions remain accepted for the
 unaffected services. The request owner's 2026-10-09 retirement instruction is
-the decision basis; the scoped source was committed locally at
-`be6aaa5154c3debe38a643f99b941ad6a7bc7c73`. Acceptance of this decision
+the decision basis; the scoped source was committed locally on
+2026-10-09. Acceptance of this decision
 does not establish remote publication or observed cluster reconciliation.
 
 ## Context

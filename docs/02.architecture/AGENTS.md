@@ -48,8 +48,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
    `proposed`, `accepted` and `rejected`. Moving an ADR to `accepted` needs
    the operator's recorded approval. `rejected` is the decision outcome that
    triggers the ADR's exit, not a state kept in the tree: once the manual
-   disposition review is satisfied, delete it in the same change (an
-   `Archived Lineage` summary is optional history until the final cutover), as the
+   disposition review is satisfied, delete it in the same change, as the
    [document lifecycle policy](../00.workspace/03.process/document-lifecycle.md)
    requires; otherwise defer.
 3. An accepted ADR that carries `retained_form` keeps the form it was accepted
@@ -62,8 +61,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
    leaves at the final cutover.
    When a successor is used, write an ADR whose
    `supersedes` and Traceability keep the predecessor ID, and delete the
-   predecessor in the same change; an `Archived Lineage` summary is optional
-   history until the final cutover. There is no `superseded` state in this stage.
+   predecessor in the same change. There is no `superseded` state in this stage.
 4. Trace every AD and ADR to full `REQ-####-(FR|NFR|IF)-####` IDs. Do not
    cite a Spec as a back-reference for meaning; a durable operating owner in
    `docs/05.operations/` carries any still-current meaning.

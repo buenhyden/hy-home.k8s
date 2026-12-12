@@ -73,7 +73,7 @@ The Istio IngressGateway must coexist with Traefik without port conflicts.
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0002, REQ-0004-NFR-0001
 - **ARD**: [`../descriptions/0007-current-local-gitops-platform.md`](../01.descriptions/0007-current-local-gitops-platform.md)
-- **Spec**: N/A — the delivery record is summarized in the [REQ-0004 Archived Lineage](../../01.requirements/0004-current-local-gitops-platform.md#archived-lineage)
+- **Spec**: N/A — no active Spec package
 - **Related ADR**: [`./0009-kiali-external-observability.md`](./0009-kiali-external-observability.md)
 
 ### Lifecycle Traceability

@@ -23,7 +23,7 @@ ADR-0046 own the later router and endpoint changes.
 ## Context
 
 ADR-0009 chose the `kiali-server` Helm chart, pinned Kiali 2.6.x, and listed the
-Kiali Operator as a non-goal. Commit `b54655ad` (2026-03-30) migrated the
+Kiali Operator as a non-goal. A change of 2026-03-30 migrated the
 installation to the operator. The repository has declared that install since,
 so ADR-0009's install-mode clauses describe a state the tree no longer has.
 

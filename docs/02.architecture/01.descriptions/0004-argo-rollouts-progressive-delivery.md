@@ -163,7 +163,7 @@ One shared controller serves every app that adopts Rollouts, so an adopting app 
 
 ##### Adoption Boundaries
 
-- **Spec**: N/A — SPEC-0004 left the tree; Git history recovers it ([REQ-0001 Archived Lineage](../../01.requirements/0001-argo-rollouts-progressive-delivery.md#archived-lineage))
+- **Spec**: N/A — no active Spec package
 
 ##### Lifecycle Traceability
 

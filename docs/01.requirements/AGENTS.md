@@ -52,9 +52,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
    for the authority and evidence boundary.
 4. This stage has no `superseded`, `retired` or `deprecated` state. A replaced
    or completed document leaves the tree once its durable obligations are in
-   the owning current document; no `Archived Lineage` entry is required, and
-   Git history keeps the bytes. An existing `Archived Lineage` table stays
-   until P17 removes it.
+   the owning current document; no `Archived Lineage` entry is required.
 5. Keep requirements implementation-independent. Do not copy manifests,
    commands or change-scoped execution contracts here.
 6. Agent capability requirements state allowed and forbidden actions and the

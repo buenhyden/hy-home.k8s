@@ -453,24 +453,6 @@ ADR links identify durable decisions; a Spec that left the tree does not own the
 | N/A — [Acceptance criterion 03](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | tracked Kubernetes manifest syntax evidence | [ADR 0014](../02.decisions/0014-current-local-gitops-platform-contract.md) |
 | N/A — [Acceptance criterion 04](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Currentness evidence from the repository quality gate | [ADR 0014](../02.decisions/0014-current-local-gitops-platform-contract.md) |
 
-##### Archived Lineage
-
-These documents were deleted from `docs/98.archive/` under SPEC-0140 and are recovered with `git show 69445fca:<path>`; ADR-0003 and ADR-0027 were removed earlier and are recovered from `fe3bd418^`.
-
-| Source | Kind | Summary | Original path |
-| --- | --- | --- | --- |
-| ADR-0001 | superseded decision | Fixed the k3d topology and external network baseline for WSL2; its old `infra_net` addresses and Valkey port notes were later marked historical. Replaced by ADR-0014, with the current EndpointSlice/CIDR values owned by `gitops/platform/external-services/`. | `docs/98.archive/superseded/02.architecture/0001-k3d-topology-and-network.md` |
-| WSL k3d/k3s ArgoCD Platform Architecture Reference Document (AD-0001) | superseded architecture | Draft reference architecture for the WSL2 k3d/k3s platform covering GitOps, secret management, external data service connection and operating controls. Replaced by AD-0007. | `docs/98.archive/superseded/02.architecture/0001-wsl-k3d-argocd-platform.md` |
-| WSL2 k3d/k3s ArgoCD HA Platform Architecture Reference Document (AD-0002) | superseded architecture | Draft 2026-03-28 reference architecture for the multi-node HA platform, external data service boundaries and the CI static verification layers. Replaced by AD-0007. | `docs/98.archive/superseded/02.architecture/0002-wsl2-k3d-argocd-ha-platform.md` |
-| Platform Expansion Mesh Dashboard Architecture Reference Document (AD-0003) | superseded architecture | Draft 2026-03-29 reference architecture for adding cert-manager, Kubernetes Dashboard, Istio and Kiali plus an external service IP fix. Replaced by AD-0007; the dashboard part is superseded by Headlamp. | `docs/98.archive/superseded/02.architecture/0003-platform-expansion-mesh-dashboard.md` |
-| ADR-0004 | superseded decision | Recorded the external service access model and the external Valkey backend for Argo CD; amended on 2026-03-29 from `ExternalName` Service to Service plus EndpointSlice, with Vault on the same pattern. Replaced by ADR-0014. | `docs/98.archive/superseded/02.architecture/0004-external-services-endpoints-and-valkey-backend.md` |
-| ADR-0005 | superseded decision | Fixed the WSL2 HA baseline topology, the external service interface contract and the CI/CD operating model; EndpointSlice addresses were corrected on 2026-03-29. Replaced by ADR-0014. | `docs/98.archive/superseded/02.architecture/0005-wsl2-ha-baseline-and-external-endpoint-contract.md` |
-| ADR-0007 | superseded decision | Installed Kubernetes Dashboard v3 through Helm, exposed through ingress-nginx and cert-manager at `k8s-dashboard.127.0.0.1.nip.io`. Superseded on 2026-05-09 by Headlamp; replaced by ADR-0014. | `docs/98.archive/superseded/02.architecture/0007-kubernetes-dashboard-v3.md` |
-| ADR-0010 | superseded decision | Removed Kubernetes Dashboard v3 in favor of Headlamp (lighter RBAC-based authentication, plugins, simpler deployment). Replaced by ADR-0014, which owns the current Headlamp contract. | `docs/98.archive/superseded/02.architecture/0010-headlamp-replaces-dashboard.md` |
-| AD-0010 | superseded architecture | Repository Delivery Evidence Architecture: a repository-static assurance control plane (routing, projection, validation depth, evidence classification, review, rollback) for the delivery and platform surfaces of PRD-0007, tied to ADR-0021. Replaced by AD-0007. | `docs/98.archive/superseded/02.architecture/descriptions/0010-repository-delivery-evidence-architecture.md` |
-| ADR-0003 | superseded decision | Chose External Secrets Operator with Vault Kubernetes Auth for runtime secrets: namespace/path least-privilege policies, no secret values in Git. Superseded by ADR-0041, which keeps the ESO and Kubernetes Auth pattern on an OpenBao backend. | `docs/98.archive/superseded/02.architecture/decisions/0003-eso-vault-k8s-auth.md` (recover with `git show fe3bd418^:<path>`) |
-| ADR-0027 | superseded decision | Declined Pod Security Admission until the Istio CNI node agent removed the need for privileged init containers, and recorded the prerequisite ordering. Superseded by ADR-0028 after that condition fired. | `docs/98.archive/superseded/02.architecture/decisions/0027-pod-security-standards-staged-adoption.md` (recover with `git show fe3bd418^:<path>`) |
-
 ## 적용과 확인
 
 ### 적용 방법

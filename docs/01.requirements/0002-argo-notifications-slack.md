@@ -119,7 +119,7 @@ This update adds no runtime observation.
 ##### Verification Links
 
 - **AD**: AD-0005 (Argo Notifications Slack)
-- **Spec**: N/A — no active Spec package ([REQ-0002 Archived Lineage](./0002-argo-notifications-slack.md#archived-lineage))
+- **Spec**: N/A — no active Spec package
 - **ADR**: ADR-0012 (Argo Notifications with Slack)
 - **ADR**: ADR-0041 (OpenBao as the Runtime Secret Backend)
 
@@ -150,13 +150,6 @@ No separate verification method is stated: each requirement is verified by the e
 | N/A — Acceptance criterion 03 remains acceptance-only | A deliberately triggered sync failure event arrives in the approved Slack channel. |
 | N/A — Acceptance criterion 04 remains acceptance-only | A health degraded event arrives in the approved Slack channel. |
 | N/A — Acceptance criterion 05 remains acceptance-only | A Rollouts abort event arrives in the approved Slack channel. |
-
-##### Archived Lineage
-
-| Source | Kind | Summary | Original path |
-| --- | --- | --- | --- |
-| SPEC-0005 | completed spec | Defined the repo-backed contract for Slack notifications through ArgoCD Notifications: Helm values, Notifications ConfigMap, Vault-backed ExternalSecret, default subscriptions and per-application opt-in annotations. Completed against the static contract; Slack token bootstrap, Vault writes and live sends stayed human-approved runtime validation. | `docs/98.archive/completed/03.specs/0005-argo-notifications-slack/` |
-| SPEC-0141 | completed spec | Delivered Argo Rollouts completion and abort events to `#hy-home-alerts` through the Rollouts controller's own notification engine: chart-defined Slack service, triggers, templates and subscription, a dedicated `argo-rollouts-notification-secret` ExternalSecret from OpenBao `platform/notifications`, and validator assertions. All four criteria accepted on 2026-11-06 after the operator observed a completion message; no durable contract beyond ADR-0012. | `docs/03.specs/0141-rollouts-notification-delivery/` |
 
 ## 적용과 확인
 

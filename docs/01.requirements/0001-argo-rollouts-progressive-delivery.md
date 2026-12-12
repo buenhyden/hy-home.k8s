@@ -117,7 +117,7 @@ This package declares no quality requirement member; every member above is a fun
 ##### Verification Links
 
 - **AD**: AD-0004 (Argo Rollouts Progressive Delivery)
-- **Spec**: N/A — no active Spec package ([REQ-0001 Archived Lineage](./0001-argo-rollouts-progressive-delivery.md#archived-lineage))
+- **Spec**: N/A — no active Spec package
 - **ADR**: ADR-0011 (Argo Rollouts for Progressive Delivery)
 - **ADR**: ADR-0002 (ArgoCD Helm Install with App-of-Apps and ApplicationSet)
 
@@ -146,12 +146,6 @@ No separate verification method is stated: each requirement is verified by the e
 | N/A — Acceptance criterion 02 remains acceptance-only | HTTPS access to the approved Dashboard local path succeeds and the Dashboard shows progress. |
 | N/A — Acceptance criterion 03 remains acceptance-only | ArgoCD shows the reference Rollout resource as `Healthy` or `Progressing`. |
 | N/A — Acceptance criterion 04 remains acceptance-only | The local gate records its Rollouts static result. The hosted acceptance requires the affected Rollouts check and its observed verdict for the pull request revision. |
-
-##### Archived Lineage
-
-| Source | Kind | Summary | Original path |
-| --- | --- | --- | --- |
-| SPEC-0004 | completed spec | Defined the repo-backed contract for Argo Rollouts progressive delivery: the `platform-rollouts` Application, AppProject permissions, dashboard route, metrics, and workload consumption boundaries. Completed; the repo-backed implementation was done, while live promote, abort and undo stayed operator-approved runtime validation. | `docs/98.archive/completed/03.specs/0004-argo-rollouts-progressive-delivery/` |
 
 ## 적용과 확인
 

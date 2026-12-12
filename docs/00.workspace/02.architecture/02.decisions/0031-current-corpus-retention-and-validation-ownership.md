@@ -258,7 +258,7 @@ byte identity is meaningful.
 This ADR supersedes the current lineage and routing control-plane decisions of
 five former decisions, which are summarized in
 the Archived Lineage table of
-[AD-0006](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage).
+AD-0006.
 The agent topology owner is `.agents/roles/registry.json`.
 
 [ADR-0030](./0030-authority-first-sdlc-and-agent-governance-convergence.md)

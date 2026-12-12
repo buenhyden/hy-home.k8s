@@ -40,15 +40,13 @@ Inputs and assumptions remain in the cited upstream requirements, boundaries, an
 - GitOps desired state, Kubernetes policy, and external service interfaces stay in their existing domains.
 - No separate governance registry, per-provider policy fork, Release family, or shared progress ledger is created; the work residue ledger of [ADR-0060](../02.decisions/0060-work-residue-ledger-amendment.md) holds residue only and is not one.
 - The manual disposition policy and bounded first-record Spec/Plan approval
-  are owned by the lifecycle policy and accepted ADR-0056; the
-  [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage)
-  summarizes the completed work behind them.
+  are owned by the lifecycle policy and accepted ADR-0056.
 
 ###### Purpose and Readers
 
 This Architecture describes the current owner boundaries of agent, document, validation, and execution evidence.
 [ADR-0036](../02.decisions/0036-common-knowledge-and-prompt-surfaces.md) owns the common governance design. The earlier
-Spec packages are deleted; the Archived Lineage table below summarizes them.
+Spec packages are deleted.
 
 The selected local delivery design is recorded in
 [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md);
@@ -117,7 +115,7 @@ and its common procedures. No provider generator or compatibility skill copy
 is needed. A native hook is registered only for an actual supported event;
 routine tool completion does not invoke whole-repository QA. ADR-0036 owns the
 current authority location and carries forward the QA and CD boundary
-its deleted predecessors decided (see Archived Lineage).
+its deleted predecessors decided.
 
 [ADR-0065](../02.decisions/0065-shared-vocabulary-and-workspace-ownership.md)
 records the common/local vocabulary and environment ownership correction under
@@ -446,7 +444,7 @@ Each selected leaf runs once per identical input, and ordinary document edits do
 ##### Adoption Boundaries
 
 - **Local QA and release implementation**: `scripts/qa.py` and `scripts/release.py`
-- **Manual disposition and approval reader**: summarized, with the completed validation follow-up, in [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md#archived-lineage). The existing validator and tests own them; they add no new decision authority.
+- **Manual disposition and approval reader**: The existing validator and tests own them; they add no new decision authority.
 
 The retired providers, fixed retry counts, synthetic runtime records, and
 separate agent CI topology of earlier descriptions are not current contracts.
@@ -461,7 +459,7 @@ separate agent CI topology of earlier descriptions are not current contracts.
 | A former description of the shared assurance boundary | This AD: validation routing, CI/QA, approval and direct negative tests; AD-0007 retains platform-specific design | REQ-0003/0004 explicit member transfer |
 
 The replacement record and this responsibility table express semantic succession, not a new claim that historical
-ADRs originally served this AD. Superseded ADR bodies are deleted; the Archived Lineage rows that summarize earlier ones are optional history until P17, and a new exit needs none (ADR-0068).
+ADRs originally served this AD. Superseded ADR bodies are deleted (ADR-0068).
 The existing requirement IDs retain their identity. ADR-0048 owns the selected local QA and release transition; predecessor decisions remain
 historical evidence rather than parallel operating instructions.
 
@@ -521,58 +519,6 @@ historical evidence rather than parallel operating instructions.
 | N/A — [Acceptance criterion 12](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Zero stale legacy/orphan reference | [ADR-0036](../02.decisions/0036-common-knowledge-and-prompt-surfaces.md) |
 | N/A — [Acceptance criterion 13](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Main release-preparation PR with one SemVer tag/Release producer | [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md) |
 | N/A — [Acceptance criterion 14](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | No proven one-off or duplicate script, test or `.github/` execution after consumer succession | [ADR-0048](../02.decisions/0048-local-qa-and-semver-release-ownership.md) |
-
-##### Archived Lineage
-
-These documents were deleted from `docs/98.archive/` or the decision log; each row names its original path, and Git recovers the source.
-
-| Source | Kind | Summary | Original path |
-| --- | --- | --- | --- |
-| ADR-0064 | replaced decision | Accepted on 2026-11-19. Established the physical W owner, W/A SAFE and GIT split, workspace/product architecture subjects, numbered categories, shared AD/ADR sequence and stable IDs. P03's explicit current request replaced its one-local-glossary clause through accepted ADR-0065 while retaining those obligations and ADR-0058's meaning-only glossary admission. | `docs/00.workspace/02.architecture/02.decisions/0064-workspace-layer-physical-owner.md` |
-| ADR-0013 | superseded decision | Stage 00 Canonical Adapter Model: kept AI Agent governance in one Stage 00 common root and separated provider-native adapters, local adapters and symlink views. Provider-specific shared surfaces and the custom-hook model were replaced by ADR-0030. | `docs/98.archive/superseded/02.architecture/decisions/0013-stage-00-canonical-adapter-model.md` |
-| ADR-0015 | superseded decision | Declarative Document Contract Registry: made one machine-readable registry the owner of document routes, metadata profiles, lifecycle states, section profiles and README profiles. ADR-0030 replaced its fixed metadata baseline and profile inventory and kept the registry as sole machine authority. | `docs/98.archive/superseded/02.architecture/decisions/0015-declarative-document-contract-registry.md` |
-| ADR-0016 | superseded decision | Program-to-Tranche Document Lineage: defined numeric and semantic lineage for one program PRD implemented through several dependent Specs. ADR-0031 superseded its instance-roster and validation-routing authority. | `docs/98.archive/superseded/02.architecture/decisions/0016-program-to-tranche-document-lineage.md` |
-| ADR-0017 | superseded decision | Program Follow-up Lineage Semantics: kept ADR-0016's seven modernization tranches while modeling a completed Spec as a follow-up within the same program. ADR-0031 superseded its instance-roster and validation-routing authority. | `docs/98.archive/superseded/02.architecture/decisions/0017-program-follow-up-lineage-semantics.md` |
-| ADR-0018 | superseded decision | Full-body Archive Record and Retention: replaced metadata-only archive Tombstones with one immutable, non-current, full-body record at each mirrored original path. ADR-0030 superseded the full-body and no-Tombstone clauses; ADR-0053 later withdrew archive validation. | `docs/98.archive/superseded/02.architecture/decisions/0018-full-body-archive-record-and-retention.md` |
-| ADR-0019 | superseded decision | Provider-Native Agent Harness and Loop Model: projected Stage 00 governance onto local/Antigravity, Claude, Codex and Gemini surfaces with one machine harness contract, per-role model and effort, a bounded execution loop and strict runtime evidence. ADR-0030 replaced the provider roster and harness ownership. | `docs/98.archive/superseded/02.architecture/decisions/0019-provider-native-agent-harness-and-loop-model.md` |
-| ADR-0020 | superseded decision | Document Lifecycle Program Closure Evidence: recorded the closure-evidence architecture for the PRD-006 and ARD-0009 document lifecycle program. ADR-0031 superseded its instance-roster and validation-routing authority. | `docs/98.archive/superseded/02.architecture/decisions/0020-document-lifecycle-program-closure-evidence.md` |
-| ADR-0021 | superseded decision | Canonical Surface Routing and Evidence-Depth Architecture: selected reference-based projections of GitHub routing and platform evidence depth on top of the existing validation-surface contract. ADR-0031 superseded its instance-roster and validation-routing authority. | `docs/98.archive/superseded/02.architecture/decisions/0021-canonical-surface-routing-and-evidence-depth.md` |
-| ADR-0022 | superseded decision | Direct-Approval Standalone Execution Lineage: added one optional standalone-execution relation (a directly approved Spec, Plan and Task) to document profile registry schema v8. ADR-0031 superseded its instance-roster and validation-routing authority. | `docs/98.archive/superseded/02.architecture/decisions/0022-direct-approval-standalone-execution-lineage.md` |
-| ADR-0023 | superseded decision | Work-Unit Document Taxonomy and Governance Authority: set the work-unit-centered document topology with a stable Stage 05 operations path and one authority plane for document and AI-agent governance. ADR-0030 replaced its `tasks.md`, agent-contract and ArchiveEnvelope clauses. | `docs/98.archive/superseded/02.architecture/decisions/0023-work-unit-document-taxonomy-and-governance-authority.md` |
-| ADR-0024 | superseded decision | Terminal Artifact Identity and Archive Layout: established the Architecture Description, a closed global artifact identity grammar, stable terminal Stage 98 records and a script closure from 50 to 47 assets. ADR-0030 replaced its terminal form split, archive and census design. | `docs/98.archive/superseded/02.architecture/decisions/0024-terminal-artifact-identity-and-archive-layout.md` |
-| ADR-0025 | superseded decision | Four-Digit Document Path Identity: standardized every numeric identity token in authored `docs/` routes on four zero-padded digits and fixed the lowercase Incident package grammar. ADR-0030 replaced only its old family table. | `docs/98.archive/superseded/02.architecture/decisions/0025-four-digit-document-path-identity.md` |
-| ADR-0035 | superseded decision | Common Agents Authority and Native Skill Routing: moved the common authority to `.agents/`, retired the former documentation governance root and refused optional memory, rule, prompt, evaluation and script directories. Superseded by ADR-0036, which adopted a knowledge and a prompt surface. | `docs/98.archive/superseded/02.architecture/decisions/0035-common-agents-authority-and-native-skill-routing.md` |
-| ADR-0032 | superseded decision | Terminal Document Retention and Archive Stage Taxonomy: retained completed and terminal governed documents instead of deleting them and gave Stage 98 four subdirectories. Superseded by ADR-0038 (six dispositions); Stage 98 validation was later withdrawn by ADR-0053. | `docs/98.archive/superseded/02.architecture/decisions/0032-completed-and-terminal-document-retention.md` |
-| ADR-0039 | superseded decision | Unit Archive Retention and Citation Table: kept ADR-0038's six dispositions, retained whole units byte for byte with one catalog row each, decided every citation through one ordered registry table, and tracked moves between active stages by identity. Superseded by ADR-0040 on 2026-09-17; removed from the decision log. | `docs/02.architecture/decisions/0039-unit-archive-retention-and-citation-table.md` |
-| ADR-0040 | superseded decision | Archive Reappraisal and Verifiable Sources: froze retained units against unapproved change, judged their evidential value in a Retention Assessment table, and verified envelopes against the default branch. Superseded by ADR-0053, which stopped validating the archive; removed from the decision log. | `docs/02.architecture/decisions/0040-archive-reappraisal-and-verifiable-sources.md` |
-| AD-0008 | superseded architecture | Workspace Document Assurance Operating Model: one owner per fact across human governance, machine-readable profiles, template forms, validators, provider adapters and CI selectors, with copies treated as non-authoritative views. Replaced by AD-0006. | `docs/98.archive/superseded/02.architecture/descriptions/0008-workspace-document-assurance-operating-model.md` |
-| AD-0009 | superseded architecture | Document Lifecycle and Evidence Operating Model: extended the assurance platform with lifecycle and evidence handling (Specs 034 to 040, ADR-0020); hosted, provider, remote and live readiness stayed deferred. Replaced by AD-0006. | `docs/98.archive/superseded/02.architecture/descriptions/0009-document-lifecycle-evidence-operating-model.md` |
-| AD-0011 | superseded architecture | Document Taxonomy Consolidation Architecture: one repository-local control plane for SDLC documents, profiles, agent governance and validation, organizing change evidence around a Stage 03 work unit and retiring the separate Stage 04 tree (implements REQ-0008). Replaced by AD-0006. | `docs/98.archive/superseded/02.architecture/descriptions/0011-document-taxonomy-consolidation-architecture.md` |
-| MIG-0001 | migration ledger | Rehomed 93 Stage 98 records to stable paths during the SDLC taxonomy convergence (93-to-93, no content change). Current structure is owned by the SDLC flow and AD-0006. | `docs/98.archive/migrations/0001-sdlc-taxonomy-convergence.md` |
-| MIG-0002 | migration ledger | Bound the numbering cutover: 141 document moves from three-digit to four-digit numbering, three Stage 04 index replacements and ten Stage 00/99 owner merges. Current owners are the SDLC flow and Stage 00/99. | `docs/98.archive/migrations/0002-sdlc-document-and-governance-consolidation.md` |
-| MIG-0003 | migration ledger | Merged three legacy reference owners into the canonical Stage 00 agent-governance control plane (WORK-054-003). Current owner is Stage 00 under AD-0006. | `docs/98.archive/migrations/0003-agent-governance-control-plane-consolidation.md` |
-| MIG-0004 | migration ledger | Sealed the cutover of Requirement Package, prefix-free Architecture Description and Spec-package Task authority, plus the Stage 99 authority/form cutover (33 deleted or moved objects). Current owners are Stage 01, Stage 02, Stage 03 and Stage 99. | `docs/98.archive/migrations/0004-document-authority-convergence.md` |
-| MIG-0005 | migration ledger | Recorded the reviewed authority removals for Codex and Claude governance; changed prose and projections were merged, not identical moves. Current owner is the agent registry and provider notes. | `docs/98.archive/migrations/0005-codex-claude-agent-governance-convergence.md` |
-| MIG-0006 | migration ledger | Retired three Stage 99 templates (`content/audit`, `content/research`, `content/data`) whose profiles required a `YYYY-<letter>` directory and so never routed a real Stage 90 document; the 43 existing documents were unaffected. Current owner is Stage 99. | `docs/98.archive/migrations/0006-unroutable-reference-profile-retirement.md` |
-| MIG-0007 | migration ledger | Retired `docs/00.agent-governance/memory/progress.md`  because it contradicted its own README; progress evidence lives in the Task. Current owner is the work lifecycle. | `docs/98.archive/migrations/0007-agent-progress-ledger-retirement.md` |
-| MIG-0008 | migration ledger | Retired the `progress.template.md` append form  after MIG-0007 retired the ledger it appended to. Current owner is the work lifecycle. | `docs/98.archive/migrations/0008-progress-append-form-retirement.md` |
-| MIG-0009 | migration ledger | Retired the `docs/00.agent-governance/memory/` directory, its README, the memory template and the `governance/memory` profile . Current owner is the shared workspace memory store in context and memory policy. | `docs/98.archive/migrations/0009-governance-memory-retirement.md` |
-| MIG-0010 | migration ledger | Recorded twelve Stage 99 forms renamed or moved when the contract changed to `family/kind` profile identities; nine were replaced with new frontmatter identity. Current owner is Stage 99. | `docs/98.archive/migrations/0010-stage99-form-naming-and-profile-identity-convergence.md` |
-| MIG-0011 | migration ledger | Retired 63 Stage 03 package routers because `spec.md`, `plan.md` and `tasks/` already prove their own navigation. Current owner is the Spec package. | `docs/98.archive/migrations/0011-stage03-package-router-retirement.md` |
-| MIG-0012 | migration ledger | Renamed three Stage 90 reference forms to the family they serve, dropping the redundant `-reference` suffix. Current owner is Stage 99. | `docs/98.archive/migrations/0012-reference-form-family-naming.md` |
-| MIG-0013 | migration ledger | Moved the first completed Stage 03 package into `docs/98.archive/completed/`; the copy re-based its relative links. Superseded by the removal of archive validation (ADR-0053). | `docs/98.archive/migrations/0013-completed-stage03-package-retention.md` |
-| MIG-0014 | migration ledger | Retained 19 completed Stage 03 packages (145 documents) under ADR-0032, batch A of three. Superseded by ADR-0053. | `docs/98.archive/migrations/0014-completed-stage03-package-retention-batch-a.md` |
-| MIG-0015 | migration ledger | Retained 21 completed Stage 03 packages (142 documents) under ADR-0032, batch B of three. Superseded by ADR-0053. | `docs/98.archive/migrations/0015-completed-stage03-package-retention-batch-b.md` |
-| MIG-0016 | migration ledger | Retained 9 completed Stage 03 packages (57 documents) under ADR-0032, batch C of three. Superseded by ADR-0053. | `docs/98.archive/migrations/0016-completed-stage03-package-retention-batch-c.md` |
-| MIG-0017 | migration ledger | Relocated the seventeen sealed supersession records MIG-0001 had placed under `tombstones/` into `superseded/`, which matches their `superseded` reason. Superseded by ADR-0053. | `docs/98.archive/migrations/0017-supersession-record-relocation.md` |
-| MIG-0018 | migration ledger | Retained a completed Spec package (eight done documents, two cancelled tasks) as a terminal package, applying the ADR-0032 rule that the retention unit is the package. Superseded by ADR-0053. | `docs/98.archive/migrations/0018-terminal-stage03-package-retention.md` |
-| MIG-0019 | migration ledger | Recorded the semantic transfer of REQ-0005..0008 and AD-0008..0011 into retained current owners, mirroring source-identical records into the superseded stage. Current owners are REQ-0003/REQ-0004 and AD-0006/AD-0007. | `docs/98.archive/migrations/0019-requirement-and-architecture-authority-transfer.md` |
-| MIG-0020 | migration ledger | Recorded the ADR-0034 transfer of the provider-neutral registry and schema from the retired `.agents/` root to the Stage 00 roles owner (semantic replacement). Current owner is the agent registry under `.agents/roles/`. | `docs/98.archive/migrations/0020-stage00-agent-registry-authority-transfer.md` |
-| MIG-0021 | migration ledger | Applied ADR-0035 to the former Stage 00 authority sources and closed intermediate endpoints left by earlier transitions; deleted unused forms have no successor. Current owner is common governance under `.agents/governance/`. | `docs/98.archive/migrations/0021-common-agent-authority-routing.md` |
-| MIG-0022 | migration ledger | Retained a completed Spec package (Spec, Plan and seventeen Tasks) at mirrored `completed/` paths under ADR-0032. Superseded by ADR-0053. | `docs/98.archive/migrations/0022-document-taxonomy-package-retention.md` |
-| MIG-0023 | migration ledger | Absorbed seven responsibility documents under `.agents/roles/` into the responsibility router, each reduced to a boundary statement and a few contract bullets. Current owner is `.agents/roles/README.md`. | `docs/98.archive/migrations/0023-responsibility-document-router-absorption.md` |
-| ADR-0034 | deleted decision | Stage 00 Governance and Unified Quality Gates. Deleted from the tree on 2026-09-15; its identity stays reserved. | `docs/02.architecture/decisions/0034-stage-00-governance-and-unified-quality-gates.md` |
-| ADR-0038 | deleted decision | Six-Disposition Archive Stage. Deleted from the tree on 2026-09-16; its identity stays reserved. | `docs/02.architecture/decisions/0038-six-disposition-archive-stage.md` |
 
 ## 적용과 확인
 

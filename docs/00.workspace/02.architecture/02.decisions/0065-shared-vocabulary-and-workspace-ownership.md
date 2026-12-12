@@ -123,7 +123,7 @@ the changed repository contract.
 ###### Supersession
 
 That former decision is removed through this authorized correction, with its accepted history
-and retained obligations summarized in [AD-0006 Archived Lineage](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage).
+and retained obligations summarized in AD-0006 Archived Lineage.
 Its acceptance is not acceptance of this successor. Every ADR-0058 clause apart from the later location change is preserved.
 No approval or native-runtime result is inferred from replacement.
 
@@ -131,7 +131,7 @@ No approval or native-runtime result is inferred from replacement.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [AD-0006 Archived Lineage](../01.descriptions/0006-workspace-agent-governance-platform.md#archived-lineage), a former decision | Supersedes that decision under the current authority; retains W/A, architecture and identifier obligations | N/A — no current Spec package |
+| AD-0006 Archived Lineage, a former decision | Supersedes that decision under the current authority; retains W/A, architecture and identifier obligations | N/A — no current Spec package |
 | [ADR-0058](0058-repository-vocabulary-in-knowledge-surface.md) | Preserves the common glossary admission and non-location obligations | N/A — no current Spec package |
 
 #### Consequences
