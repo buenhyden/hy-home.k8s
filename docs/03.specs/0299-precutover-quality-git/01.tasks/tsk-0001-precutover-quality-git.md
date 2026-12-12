@@ -124,8 +124,8 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-004 | Awaiting the operator's decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-003 | Awaiting the operator's decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-004 | User answer of 2026-12-12 in this session accepting the SPEC-0299 criteria on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003 | User answer of 2026-12-12 in this session accepting the SPEC-0299 criteria on their recorded evidence | user | platform | none |
 
 ##### Remaining Conditions
 

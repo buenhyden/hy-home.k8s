@@ -129,9 +129,9 @@ No row resolves another.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-003, EVD-006 | Awaiting the operator's decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-004, EVD-007 | Awaiting the operator's decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-005, EVD-008 | Awaiting the operator's decision | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-003, EVD-006 | User answer of 2026-12-12 in this session accepting the SPEC-0300 criteria on their recorded evidence | user | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-004, EVD-007 | User answer of 2026-12-12 in this session accepting the SPEC-0300 criteria on their recorded evidence | user | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-005, EVD-008 | User answer of 2026-12-12 in this session accepting the SPEC-0300 criteria on their recorded evidence | user | platform | none |
 
 ##### Remaining Conditions
 
