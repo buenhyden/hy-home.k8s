@@ -102,7 +102,7 @@
       "scope": "workspace",
       "status": "active",
       "normative_owner": {
-        "path": "docs/00.workspace/04.quality/quality.md",
+        "path": "docs/00.workspace/04.quality/0001-quality.md",
         "format": "markdown"
       },
       "consumers": [

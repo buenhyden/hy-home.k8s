@@ -68,7 +68,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
    03 (`03.specs/AGENTS.md`), [05](05.operations/AGENTS.md),
    [90](90.references/AGENTS.md) and [99](99.templates/AGENTS.md). Read the
    one for the stage you change; `docs/98.archive/` has none.
-8. Select checks under the [quality policy](00.workspace/04.quality/quality.md#ordinary-document-selection).
+8. Select checks under the [quality policy](00.workspace/04.quality/0001-quality.md#ordinary-document-selection).
    Check the affected documents and incoming references for profile,
    relationship, link and lifecycle changes. Governance, Registry, form and
    executable changes select the focused checks registered for those surfaces.

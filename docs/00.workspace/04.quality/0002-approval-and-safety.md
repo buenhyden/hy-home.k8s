@@ -1,10 +1,15 @@
 ---
 title: "Approval and Safety Policy"
-version: "2.1.0"
-type: "governance/rule"
-status: "active"
+version: "3.0.0"
+type: "workspace/quality-standard"
+status: "draft"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-13"
+artifact_id: "WS-QUA-0002"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-13"
 ---
 
 # Approval and Safety Policy
@@ -17,7 +22,19 @@ Workers and reviewers use Approval and Safety Policy for the rules in its stated
 
 ### 책임과 적용 범위
 
-The policy's coverage is defined in [Purpose and Scope](#purpose-and-scope) and [Applies To](#applies-to).
+적용 범위는 [품질 속성과 위험 등급](#품질-속성과-위험-등급)에, 규칙과 단계별 검증은 [단계별 검증 매트릭스](#단계별-검증-매트릭스)에, 예외와 한계는 [실패 처리 및 예외 기준](#실패-처리-및-예외-기준)에 둔다.
+
+This policy owns approval decisions. Native sandbox, tool, permission, and
+approval controls may be stricter; static configuration never proves runtime
+enforcement. Runbooks describe authorized procedures, not standing approval.
+
+- [Agent Execution](../../../.agents/governance/agent-execution.md)
+- [Git Policy](../03.process/git.md)
+- [Quality Policy](0001-quality.md)
+
+**Responsibilities**
+
+Responsibilities are stated under Owner and Requirements.
 
 ## 내용 계약
 
@@ -27,14 +44,14 @@ Read the current request, owner and rule conditions before applying this policy.
 
 ### 본문과 규칙
 
-#### Purpose and Scope
+#### 품질 속성과 위험 등급
 
-##### Objective
+<a id="purpose-and-scope"></a>
 
 Agents prepare desired-state changes and local evidence within the user's
 scope. Protected actions require explicit human or operator authority.
 
-##### Applies To
+<a id="applies-to"></a>
 
 Kubernetes, Argo CD, Vault, cloud, remote Git, and CI operations affect state
 outside the reviewable repository. Keep those actions separate from writing
@@ -49,13 +66,13 @@ SAFE-R019) is owned once by the
 
 - Operations Index (`docs/05.operations/README.md`)
 
-###### Exclusions
+**Exclusions**
 
 This policy excludes no subject within its scope; if one is excluded, name it and its owner here.
 
-#### Rules
+#### 단계별 검증 매트릭스
 
-##### Requirements
+<a id="requirements"></a>
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -74,8 +91,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | SAFE-R015 | When reviewing an ExternalSecret | ExternalSecret reviews use only secret references, mount, and property names, never their values. Follow existing isolation and AppProject controls. | `vault-eso-contracts` | none |
 | SAFE-R016 | Always | GitHub Actions is repository QA/CI, not live deployment CD. | Semantic review | none |
 | SAFE-R020 | When authority is missing | Missing authority stops the protected operation at its local draft, not independent approved authoring. | Semantic review | none |
-| SAFE-R021 | Always | Safety denial is an authorization boundary. Cost, time and output limits, and the rule that a technical resource limit is no secret/live approval, business deadline, session timebox or validation reserve, belong to [quality](quality.md#validation-runner-envelope). Preserve failures and obtain necessary native permission for actual resources without bypassing a guard or misreporting an unexecuted check. | Semantic review | none |
-
+| SAFE-R021 | Always | Safety denial is an authorization boundary. Cost, time and output limits, and the rule that a technical resource limit is no secret/live approval, business deadline, session timebox or validation reserve, belong to [quality](0001-quality.md#validation-runner-envelope). Preserve failures and obtain necessary native permission for actual resources without bypassing a guard or misreporting an unexecuted check. | Semantic review | none |
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
@@ -105,7 +121,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | SAFE-R005 | No mutation | Explicit operator action with target, command class, rollback, and evidence |
 | SAFE-R006 | Do not read or record values | Stop and use the approved secret/incident process; never expose values |
 
-###### Authoring and execution
+**Authoring and execution**
 
 `SAFE-R007`
 
@@ -122,7 +138,7 @@ the relevant Task and paths; review does not grant writes or authorization.
 Reuse valid approval for the same scope, subject and reviewed revision rather
 than asking the human to repeat a completed routine review.
 
-###### Same-request handoff and final cutover
+**Same-request handoff and final cutover**
 
 A same-request or same-Task move to another branch or linked worktree creates
 no new authority and removes none. Re-review the target before the first write
@@ -136,7 +152,9 @@ Git policy. The final cutover is a narrow exception that needs its own
 separate, explicit approval of that exact operation through the operator
 approval route below; it covers no other rewrite, branch or repository.
 
-###### Operator approval route
+<a id="operator-approval-route"></a>
+
+**Operator approval route**
 
 `SAFE-R008`
 
@@ -149,7 +167,9 @@ reviewer verdict is no approval. Historical approval is evidence of a past
 decision, never a reusable standing grant. The operator route does not
 delegate live/secret operations to a subagent.
 
-###### Execution controls
+<a id="execution-controls"></a>
+
+**Execution controls**
 
 - `SAFE-R013`
 - `SAFE-R014`
@@ -158,46 +178,15 @@ delegate live/secret operations to a subagent.
 - `SAFE-R020`
 - `SAFE-R021`
 
-##### Exceptions
+#### 실패 처리 및 예외 기준
 
 This policy states no exception condition of its own; the operator approval route is stated under Requirements.
 
-###### Approval and Review
+**Approval and Review**
 
 Approval and review conditions are stated under Requirements.
 
-#### Enforcement
-
-##### Mechanisms
-
-Run the affected safety, secret-handling, permission, and policy checks when a
-protected surface changes. Report unexecuted external checks using the
-[quality result vocabulary](quality.md#result-vocabulary). Never bypass a
-failing required check or provider restriction.
-
-##### Limits
-
 A Python or Node script that opens files itself stays outside shell-write observation, and so do permission rules that match shell file commands, so instruction-level and rule-level controls are advisory for that class. SAFE-R018 states that `read-only-evidence` names what the registry grants, not what an operating system enforces, and the two supported providers differ under that one name. External checks that were not executed are reported as such rather than counted as passed.
-
-#### Ownership
-
-##### Owner
-
-This policy owns approval decisions. Native sandbox, tool, permission, and
-approval controls may be stricter; static configuration never proves runtime
-enforcement. Runbooks describe authorized procedures, not standing approval.
-
-- [Agent Execution](../../../.agents/governance/agent-execution.md)
-- [Git Policy](../03.process/git.md)
-- [Quality Policy](quality.md)
-
-###### Responsibilities
-
-Responsibilities are stated under Owner and Requirements.
-
-##### Review Triggers
-
-This policy changes as a governed-document change under the work lifecycle and the document lifecycle policy, with no adoption step of its own; if it needs one, state it here.
 
 ## 적용과 확인
 
@@ -205,9 +194,16 @@ This policy changes as a governed-document change under the work lifecycle and t
 
 Apply the rule, enforcement and exception clauses in the payload together.
 
+Run the affected safety, secret-handling, permission, and policy checks when a
+protected surface changes. Report unexecuted external checks using the
+[quality result vocabulary](0001-quality.md#result-vocabulary). Never bypass a
+failing required check or provider restriction.
+
 ### 확인 기준
 
 Check named enforcement on actual input and report its evidence level accurately.
+
+This policy changes as a governed-document change under the work lifecycle and the document lifecycle policy, with no adoption step of its own; if it needs one, state it here.
 
 ## 관계와 출처
 

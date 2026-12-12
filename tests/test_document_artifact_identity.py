@@ -96,6 +96,10 @@ class PathArtifactIdentityTest(unittest.TestCase):
                 "docs/00.workspace/06.maintenance/0072-example.md",
                 "WS-MNT-0072",
             ),
+            "workspace/quality-standard": (
+                "docs/00.workspace/04.quality/0072-example.md",
+                "WS-QUA-0072",
+            ),
             "operation/incident": (
                 "docs/05.operations/04.incidents/2026/inc-0072-example/incident.md",
                 "inc-2026-0072",

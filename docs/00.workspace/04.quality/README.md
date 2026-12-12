@@ -4,7 +4,7 @@ version: "1.0.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-13"
 ---
 
 # 00.workspace/04.quality
@@ -42,7 +42,7 @@ platform은 docs/00.workspace/04.quality의 탐색 경로를 유지한다. 소�
 - 품질과 완료 기준, 검토 등급과 재검토 조건
 - 형식·lint 기준
 - 보호 행위와 승인 의미(W 범위 SAFE 규칙)
-- CI/CD QA 안내(GDE-0001)
+- CI/CD QA 안내(WS-QUA-0004)
 
 <a id="out-of-scope"></a>
 
@@ -60,10 +60,10 @@ platform은 docs/00.workspace/04.quality의 탐색 경로를 유지한다. 소�
 
 | Path | Purpose |
 | --- | --- |
-| [quality.md](./quality.md) | 품질·검증·완료·인계 기준 |
-| [formatting-and-linting.md](./formatting-and-linting.md) | 형식·lint 기준 |
-| [approval-and-safety.md](./approval-and-safety.md) | 보호 행위와 승인(SAFE W 규칙) |
-| [`./0001-ci-cd-qa-reference-guide.md`](./0001-ci-cd-qa-reference-guide.md) | 로컬·호스팅 QA 경계와 증적 해석 안내 |
+| [0001-quality.md](./0001-quality.md) | WS-QUA-0001: 품질·검증·완료·인계 기준 |
+| [0002-approval-and-safety.md](./0002-approval-and-safety.md) | WS-QUA-0002: 보호 행위와 승인(SAFE W 규칙) |
+| [0003-formatting-and-linting.md](./0003-formatting-and-linting.md) | WS-QUA-0003: 형식·lint 기준 |
+| [0004-ci-cd-qa-reference-guide.md](./0004-ci-cd-qa-reference-guide.md) | WS-QUA-0004: 로컬·호스팅 QA 경계와 증적 해석 안내 |
 
 ##### Owners
 
@@ -73,7 +73,7 @@ SAFE-R011, R012, R017~R019는 `.agents/governance/approval-and-safety.md`가 소
 
 ##### Entry Points
 
-1. 검사 의무는 quality 정책과 `scripts/validation/registry.json`이 소유하며 GDE-0001은 그 안내만 한다.
+1. 검사 의무는 quality 정책과 `scripts/validation/registry.json`이 소유하며 WS-QUA-0004은 그 안내만 한다.
 
 ###### Upstream and Downstream
 

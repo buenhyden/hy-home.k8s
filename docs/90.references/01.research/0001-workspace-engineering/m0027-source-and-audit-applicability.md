@@ -69,7 +69,7 @@ The author compared each member's Source table with [m0026](m0026-source-coverag
 
 ###### Related Documents
 
-Current owners are [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md), [AD-0004](../../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md), [document lifecycle](../../../00.workspace/03.process/document-lifecycle.md), [quality policy](../../../00.workspace/04.quality/quality.md) and the [Codex provider note](../../../../.codex/provider.md).
+Current owners are [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md), [AD-0004](../../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md), [document lifecycle](../../../00.workspace/03.process/document-lifecycle.md), [quality policy](../../../00.workspace/04.quality/0001-quality.md) and the [Codex provider note](../../../../.codex/provider.md).
 
 ##### Versions and Dates
 
@@ -89,7 +89,7 @@ Current owners are [REQ-0003](../../../01.requirements/0003-workspace-agent-gove
 
 ##### Findings
 
-F-01–F-05 route to current [SDLC flow](../../../00.workspace/03.process/sdlc.md), Stage 99 forms and [quality policy](../../../00.workspace/04.quality/quality.md). F-07's `BODY-CONTRACT-ROW-WIDTH` repair is recorded in the audit. F-08/F-09 distinguish static folder-instruction delivery from provider loading. F-06's current native observation is carried by AGENT-04 and W08-H03 in the SPEC-0223 Task; W07-H05 separately owns the observed Desktop/SSH read-only reviewer failure. The earlier accepted deferral does not repair that failure.
+F-01–F-05 route to current [SDLC flow](../../../00.workspace/03.process/sdlc.md), Stage 99 forms and [quality policy](../../../00.workspace/04.quality/0001-quality.md). F-07's `BODY-CONTRACT-ROW-WIDTH` repair is recorded in the audit. F-08/F-09 distinguish static folder-instruction delivery from provider loading. F-06's current native observation is carried by AGENT-04 and W08-H03 in the SPEC-0223 Task; W07-H05 separately owns the observed Desktop/SSH read-only reviewer failure. The earlier accepted deferral does not repair that failure.
 
 ##### Alternatives
 
@@ -99,7 +99,7 @@ Populating every old blank with a newly inferred fact would merge historical omi
 
 ##### Design Implications
 
-Current workspace behavior belongs to [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) and [AD-0004](../../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md); execution and validation belong to the [quality policy](../../../00.workspace/04.quality/quality.md). Product behavior stays with its product Requirement, Architecture and Operations owners. This research creates no new rule.
+Current workspace behavior belongs to [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) and [AD-0004](../../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md); execution and validation belong to the [quality policy](../../../00.workspace/04.quality/0001-quality.md). Product behavior stays with its product Requirement, Architecture and Operations owners. This research creates no new rule.
 
 ##### Unverified Conditions
 

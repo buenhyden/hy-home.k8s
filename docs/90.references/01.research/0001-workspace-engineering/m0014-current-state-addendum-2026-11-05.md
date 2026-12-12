@@ -190,7 +190,7 @@ Navigation verified on 2026-11-16 (method not stated in this document). The GitH
 names the former path. Use the
 [GitHub repository surface](../../../../.github/repository-surface.md) for current configuration.
 For m0012's document QA terminology, use the
-[QA result vocabulary](../../../00.workspace/04.quality/quality.md#result-vocabulary),
+[QA result vocabulary](../../../00.workspace/04.quality/0001-quality.md#result-vocabulary),
 which distinguishes `NOT_RUN` and `NOT_APPLICABLE`. The 2026-11-05 observations
 above keep their original evidence date.
 

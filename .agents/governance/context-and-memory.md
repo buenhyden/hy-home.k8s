@@ -128,7 +128,7 @@ Retain completed evidence, identify failed/DEFER lanes, remaining work, rollback
 and next owner, then refresh only invalidated evidence. Carry actual
 cancellation, observed provider request/resource limits and `Retry-After`
 with the affected handoff. Deadlines, worker allocations and reserve approvals are not created from a
-checkpoint (see [quality](../../docs/00.workspace/04.quality/quality.md#validation-runner-envelope)); unknown
+checkpoint (see [quality](../../docs/00.workspace/04.quality/0001-quality.md#validation-runner-envelope)); unknown
 account limits remain unverified for the dependent provider request and do
 not block independent local work. A summary saying PASS does not waive this
 recheck. These are agent and operator obligations, not a claim of native
@@ -148,7 +148,7 @@ Approval and review conditions are stated under Requirements.
 
 Check summaries for stale owner links, duplicated task state, and sensitive
 data. Report conflicting memory rather than rewriting the repository to match
-it. Use [quality policy](../../docs/00.workspace/04.quality/quality.md) for evidence and handoff classification.
+it. Use [quality policy](../../docs/00.workspace/04.quality/0001-quality.md) for evidence and handoff classification.
 
 ##### Limits
 
@@ -183,8 +183,8 @@ execution authority.
 
 - [Work Lifecycle](../workflows/work-lifecycle.md)
 - [Document Lifecycle](../../docs/00.workspace/03.process/document-lifecycle.md)
-- [Approval and Safety](../../docs/00.workspace/04.quality/approval-and-safety.md)
-- [Quality Policy](../../docs/00.workspace/04.quality/quality.md)
+- [Approval and Safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
+- [Quality Policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ###### Responsibilities
 

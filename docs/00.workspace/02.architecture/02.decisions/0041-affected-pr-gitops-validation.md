@@ -63,7 +63,7 @@ read-only, no-secret job; style configuration and the Python dependency lock
 remain reviewed-base inputs. This is the new requested implementation scope,
 not retrospective acceptance or a new claim about the runs below. Current
 selection and evidence rules are owned by QUAL-R006 in the
-[quality policy](../../04.quality/quality.md#requirements); the owning Task
+[quality policy](../../04.quality/0001-quality.md#requirements); the owning Task
 records implementation, review and hosted results.
 
 The operator accepted this decision on 2026-11-18, on the basis of the

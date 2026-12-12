@@ -11,7 +11,7 @@ metadata:
 disable-model-invocation: true
 ---
 
-Read `docs/00.workspace/04.quality/approval-and-safety.md` and the selected role before
+Read `docs/00.workspace/04.quality/0002-approval-and-safety.md` and the selected role before
 using this procedure. Skill invocation grants no authority
 ([EXEC-R005](../../governance/agent-execution.md#requirements)).
 
@@ -81,7 +81,7 @@ follows [context and memory](../../governance/context-and-memory.md#objective). 
 
 - `docs/00.workspace/03.process/document-authoring.md`
 - `.agents/governance/context-and-memory.md`
-- `docs/00.workspace/04.quality/quality.md`
+- `docs/00.workspace/04.quality/0001-quality.md`
 - `.agents/knowledge/README.md`
 
 ## Verification

@@ -109,7 +109,7 @@ provider/runtime, 실제 운영 검증은 각각 관측한 결과를 링크한�
 
 ##### Owners
 
-운영 비상 연락과 승인 담당자는 hyunyoun jo ([chochyjj@gmail.com](mailto:chochyjj@gmail.com))다. 연락담당자 지정은 개별 보호 행위의 승인이 아니며, 실제 실행은 [승인·안전 정책](../00.workspace/04.quality/approval-and-safety.md)을 따른다.
+운영 비상 연락과 승인 담당자는 hyunyoun jo ([chochyjj@gmail.com](mailto:chochyjj@gmail.com))다. 연락담당자 지정은 개별 보호 행위의 승인이 아니며, 실제 실행은 [승인·안전 정책](../00.workspace/04.quality/0002-approval-and-safety.md)을 따른다.
 
 ###### Operations Routing Matrix
 
@@ -150,7 +150,7 @@ repository quality validator의 command boundary 규칙이며, 해당 변경에
 스캔해 marker가 없으면 실패한다. live 변경 예외의 승인 조건은
 [POL-0001](./02.policies/0001-k8s-gitops-operations-policy.md#exceptions)이
 소유한다. 공통 승인 원본 확인과 저술/실행 권한은
-[Approval and Safety](../00.workspace/04.quality/approval-and-safety.md)가 소유한다.
+[Approval and Safety](../00.workspace/04.quality/0002-approval-and-safety.md)가 소유한다.
 marker는 실행 권한을 부여하지 않는다.
 
 #### Usage
@@ -190,7 +190,7 @@ cluster, OpenBao, secret, ArgoCD 같은 고위험 명령의 실행 경계는 언
 - [Document Stage Routing](../00.workspace/03.process/document-authoring.md)
 - [Templates README](../99.templates/README.md)
 - [Local Agent Registry](../../.agents/roles/registry.json)
-- [Approval Boundaries](../00.workspace/04.quality/approval-and-safety.md)
+- [Approval Boundaries](../00.workspace/04.quality/0002-approval-and-safety.md)
 
 ##### Checks
 

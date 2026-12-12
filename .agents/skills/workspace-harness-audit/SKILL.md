@@ -11,7 +11,7 @@ metadata:
 disable-model-invocation: true
 ---
 
-Read `docs/00.workspace/04.quality/approval-and-safety.md` and the selected role before
+Read `docs/00.workspace/04.quality/0002-approval-and-safety.md` and the selected role before
 using this procedure. Skill invocation grants no authority
 ([EXEC-R005](../../governance/agent-execution.md#requirements)).
 
@@ -48,7 +48,7 @@ This skill takes no input beyond the user's request and the files its Steps name
 - The question budget is one per task across parents, children, resumes,
   providers and worktree handoffs, with its value in
   `.agents/config/interaction-policy.json`; a same-request handoff creates no
-  new authority ([approval and safety](../../../docs/00.workspace/04.quality/approval-and-safety.md)).
+  new authority ([approval and safety](../../../docs/00.workspace/04.quality/0002-approval-and-safety.md)).
   Audit them as those owners state them instead of restating the values.
 - Registry inventories, exact gate limits, branch pins, and dated model-fitness
   snapshots stay with their owners. A skill that copies one is itself a finding.
@@ -97,7 +97,7 @@ package IDs.
 
 ##### Verification and handoff
 
-Follow [quality policy](../../../docs/00.workspace/04.quality/quality.md) and the work-lifecycle
+Follow [quality policy](../../../docs/00.workspace/04.quality/0001-quality.md) and the work-lifecycle
 completion sequence. Check every acceptance item against current files and
 actual command results rather than against the intake map, and carry each
 unresolved item into the handoff by name.

@@ -654,7 +654,7 @@ def validate_document_content(
             "workflows/ci.yml",
             "scripts/qa.py",
             "PULL_REQUEST_TEMPLATE.md",
-            "docs/00.workspace/04.quality/quality.md",
+            "docs/00.workspace/04.quality/0001-quality.md",
         )
         if not all(reference in text for reference in required_refs):
             found.append(

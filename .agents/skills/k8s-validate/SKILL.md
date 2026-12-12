@@ -11,7 +11,7 @@ metadata:
 disable-model-invocation: true
 ---
 
-Read `docs/00.workspace/04.quality/approval-and-safety.md` and the selected role before
+Read `docs/00.workspace/04.quality/0002-approval-and-safety.md` and the selected role before
 using this procedure. Skill invocation grants no authority
 ([EXEC-R005](../../governance/agent-execution.md#requirements)).
 
@@ -50,7 +50,7 @@ This skill takes no input beyond the user's request and the files its Steps name
 
 Run the checks through `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` or
 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, selected and bounded as
-[quality policy](../../../docs/00.workspace/04.quality/quality.md#validation-runner-envelope)
+[quality policy](../../../docs/00.workspace/04.quality/0001-quality.md#validation-runner-envelope)
 defines; `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py --list` shows what each profile reaches.
 Use the validation environment interpreter that
 [the local validation environment guide](../../../docs/00.workspace/05.environment/0001-local-validation-environment.md)

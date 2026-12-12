@@ -59,7 +59,7 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
 #### AI Agent 샌드박스 및 권한 경계
 
 표를 읽고 등록 파일을 대조하는 일은 읽기 전용이다. 등록을 바꾸는 일은
-해당 Task의 범위와 [Approval and Safety Policy](../04.quality/approval-and-safety.md)를
+해당 Task의 범위와 [Approval and Safety Policy](../04.quality/0002-approval-and-safety.md)를
 따른다.
 
 #### 러너(Runner) 및 시크릿 경계

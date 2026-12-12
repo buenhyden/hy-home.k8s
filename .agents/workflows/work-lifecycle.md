@@ -52,8 +52,8 @@ This procedure names no repository work it must not be used for; if such a case 
 ##### Authority Boundary
 
 This procedure applies [agent execution](../governance/agent-execution.md),
-[approval and safety](../../docs/00.workspace/04.quality/approval-and-safety.md), and
-[quality](../../docs/00.workspace/04.quality/quality.md). It does not grant new scope or override the
+[approval and safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md), and
+[quality](../../docs/00.workspace/04.quality/0001-quality.md). It does not grant new scope or override the
 active Task, registry permissions, or provider controls.
 
 #### Procedure
@@ -83,7 +83,7 @@ The procedure parts are Intake, Resume, Implementation and Completion.
    [the lifecycle policy](../../docs/00.workspace/03.process/document-lifecycle.md#rules).
 5. Resolve selected required-check tools, environment, actual resource/output
    needs, technical command limits and necessary native execution approval through
-   [quality preflight](../../docs/00.workspace/04.quality/quality.md#validation-runner-envelope).
+   [quality preflight](../../docs/00.workspace/04.quality/0001-quality.md#validation-runner-envelope).
    Define focused checks, expected lanes, rollback, unavailable tools and next
    owner before implementation; protected authority remains separate.
    Quality preflight creates no business deadline, session timebox or
@@ -96,7 +96,7 @@ before dependent writes. Put worktree identity and relevant file hashes under
 Results, and current approval/revocation and writer ownership under
 Inputs and Authority. Carry command limits, partial output and known
 budget state with the lane results and limitations of the Next Owner section
-(the [handoff fields](../../docs/00.workspace/04.quality/quality.md#handoff-evidence-contract)). On conflict, retain completed work and name the
+(the [handoff fields](../../docs/00.workspace/04.quality/0001-quality.md#handoff-evidence-contract)). On conflict, retain completed work and name the
 next owner; refresh the affected evidence before resuming.
 
 ###### Implementation
@@ -112,7 +112,7 @@ the past result in its existing Task; Git preserves deleted bytes. Use
 
 For an ordinary authored document or README router edit, select common diff,
 applicable style and commit-message checks plus document content only, as
-[quality](../../docs/00.workspace/04.quality/quality.md#ordinary-document-selection) defines. Do
+[quality](../../docs/00.workspace/04.quality/0001-quality.md#ordinary-document-selection) defines. Do
 not add a one-use test just to mirror prose. Treat changes to governance,
 provider or native contracts, Stage 99 forms, schema or registry, and
 implementation as their own contract or behavior changes with necessary
@@ -132,17 +132,17 @@ end the loop.
 ###### Completion
 
 1. Check acceptance, links, owner boundaries, language, and README navigation
-   through the [semantic review contract](../../docs/00.workspace/04.quality/quality.md#semantic-review):
+   through the [semantic review contract](../../docs/00.workspace/04.quality/0001-quality.md#semantic-review):
    a recorded risk class, applicable automated checks, a core-diff checklist
    and the owner's explicit acceptance. Apply the independent-review requirement
    to high-risk changes.
 2. Follow the delivery route and ordered sequence in
-   [quality policy](../../docs/00.workspace/04.quality/quality.md#delivery-ownership). Record local
+   [quality policy](../../docs/00.workspace/04.quality/0001-quality.md#delivery-ownership). Record local
    selected QA and pre-commit lint/format over their actual snapshots. PR branch
    metadata and the selected hosted `style-pr` leaves have distinct SHA/run
    evidence. Push and merge do not replay an identical leaf.
 3. Review final diff scope and remove task-owned scratch/debug residue as
-   [QUAL-R025](../../docs/00.workspace/04.quality/quality.md#qa-admission-and-retirement)
+   [QUAL-R025](../../docs/00.workspace/04.quality/0001-quality.md#qa-admission-and-retirement)
    sorts temporary from persistent material; record any kept recovery
    material's owner, resume point and deletion condition in the Task.
 4. Record the canonical handoff fields in the active Task; include failures,

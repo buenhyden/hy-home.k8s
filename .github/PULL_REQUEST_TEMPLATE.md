@@ -46,7 +46,7 @@ If yes, please describe the impact and migration path.
 
 Describe the manual verification or automated tests conducted.
 
-Follow the [Quality Policy](../docs/00.workspace/04.quality/quality.md#canonical-completion-sequence)
+Follow the [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md#canonical-completion-sequence)
 for the delivery route and evidence required for this PR. Link the owning Task's
 selected local purpose checks and exact-index staged result on their actual
 inputs. Link both hosted `ci-summary` and `style-pr` results with each PR SHA
@@ -92,7 +92,7 @@ do not copy its progress or outcomes into this PR description.
 - [ ] Live runtime evidence is required
 
 For harness changes, record the applicable local checks and hosted result under
-[Quality Policy](../docs/00.workspace/04.quality/quality.md). Live checks require explicit
+[Quality Policy](../docs/00.workspace/04.quality/0001-quality.md). Live checks require explicit
 operator approval.
 
 Secret handling:
@@ -100,4 +100,4 @@ Secret handling:
 - [ ] No secret values, Vault tokens, private keys, or credential material are included
 - [ ] Secret-related changes record only path, key, property, mount, and redacted evidence
 
-See [Approval Boundaries](../docs/00.workspace/04.quality/approval-and-safety.md) and the [Local Harness Catalog](../.agents/roles/README.md).
+See [Approval Boundaries](../docs/00.workspace/04.quality/0002-approval-and-safety.md) and the [Local Harness Catalog](../.agents/roles/README.md).

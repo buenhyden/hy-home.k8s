@@ -108,7 +108,7 @@ Per [work lifecycle](../workflows/work-lifecycle.md), this role runs no validato
 - [Agent registry](registry.json)
 - [security-auditor](security-auditor.md)
 - [supervisor](supervisor.md)
-- [Quality policy](../../docs/00.workspace/04.quality/quality.md)
+- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ## 적용과 확인
 

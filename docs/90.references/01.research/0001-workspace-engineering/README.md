@@ -71,7 +71,7 @@ upstream 구현을 비교하고, 후속 workspace 조사에 필요한 질문과 
 | 외부 주장 판정 | 위 다섯 값과 그 주장의 출처·범위·한계를 기록한다. |
 | 출처 갱신 결과 | `new`는 새로 수용한 근거, `changed`는 비교 범위의 변화, `unchanged`는 실제 관련 본문 비교에서 변화가 없었던 결과, `unreachable`은 필요한 본문에 접근하지 못한 결과다. |
 | 이번 workspace 관찰 | 각 멤버가 명시한 날짜·입력·범위로만 판단한다. 외부 조사 cycle의 `not observed in this cycle`과 후보 selector는 현재 구현 증거가 아니며, 별도 로컬 대조는 그 멤버가 확인한 정적 사실로 한정한다. |
-| 문서 QA | 검사 대상 snapshot과 결과를 [QA 결과 분류](../../../00.workspace/04.quality/quality.md#result-vocabulary)에 따라 실행 Task에 기록한다. |
+| 문서 QA | 검사 대상 snapshot과 결과를 [QA 결과 분류](../../../00.workspace/04.quality/0001-quality.md#result-vocabulary)에 따라 실행 Task에 기록한다. |
 
 상충하는 외부 자료는 제품·버전·채널·관찰일로 나누며 해결되지 않은 차이를
 남긴다. 문서에 없다는 이유만으로 미지원이라고 단정하지 않는다. 조건부 적용

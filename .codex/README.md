@@ -68,8 +68,8 @@ platform은 .codex의 진입 경로를 유지한다. 이 경로의 파일과 경
 ##### Interfaces
 
 - [Common work lifecycle](../.agents/workflows/work-lifecycle.md)
-- [Approval and safety](../docs/00.workspace/04.quality/approval-and-safety.md)
-- [Quality](../docs/00.workspace/04.quality/quality.md)
+- [Approval and safety](../docs/00.workspace/04.quality/0002-approval-and-safety.md)
+- [Quality](../docs/00.workspace/04.quality/0001-quality.md)
 - [Model selection](../.agents/governance/model-selection.md)
 
 ###### Security Boundary

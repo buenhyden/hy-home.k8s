@@ -67,7 +67,7 @@ platform은 policy의 진입 경로를 유지한다. 이 경로의 파일과 경
 
 ##### Interfaces
 
-- [Quality Policy](../docs/00.workspace/04.quality/quality.md)
+- [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md)
 
 ###### Security Boundary
 

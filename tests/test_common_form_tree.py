@@ -79,6 +79,10 @@ A02B_FORMS = (
         "workspace-maintenance-guide",
         ("workspace/maintenance-guide", "common/template-workspace-maintenance-guide"),
     ),
+    (
+        "workspace-quality-standard",
+        ("workspace/quality-standard", "common/template-workspace-quality-standard"),
+    ),
 )
 A02B_TEMPLATES = tuple(ids[1] for _, ids in A02B_FORMS)
 ROLE_BINDINGS = {
@@ -2115,6 +2119,7 @@ class RepositoryRegistryTests(unittest.TestCase):
                         [t.name for t in profile.tables],
                         governance_tables
                         if profile.profile_id in POLICY_GOVERNANCE
+                        or profile.profile_id in A02B_FORMS[2][1]
                         else tables[role],
                     )
                 else:

@@ -122,7 +122,7 @@ pack router `####-<slug>/README.md`, 그리고 pack member `####-<slug>/m####-<s
 5. 목록이나 링크가 바뀌면 이 router와 category router를 같은 변경에서 갱신한다.
    일반 처분과 승인된 최종 전환은 위 수명주기 정책을 따른다.
 6. 참조 자료를 실행 입력이나 중복 control plane으로 사용하지 않는다.
-7. [일반 문서 변경의 검사 선택](../00.workspace/04.quality/quality.md#ordinary-document-selection)에
+7. [일반 문서 변경의 검사 선택](../00.workspace/04.quality/0001-quality.md#ordinary-document-selection)에
    따라 변경 문서의 형식, 관계, 링크와 수명주기 상태를 확인한다.
    경로나 제목 앵커의 이동·삭제가 기존 참조에 영향을 주면 해당 대상을
    인용하는 문서의 링크도 검사한다.

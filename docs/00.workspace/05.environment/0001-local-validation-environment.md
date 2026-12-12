@@ -23,7 +23,7 @@ created: "2026-12-12"
 
 이 가이드는 검토된 hash lock으로 checkout 밖의 Python 환경을 준비하고,
 실제로 선택된 interpreter·도구 identity를 확인하도록 돕는다. 주된 학습 목적은
-`how-to`다. 검증 의무와 결과 판정은 [Quality Policy](../04.quality/quality.md)가
+`how-to`다. 검증 의무와 결과 판정은 [Quality Policy](../04.quality/0001-quality.md)가
 소유한다.
 
 **Boundaries**
@@ -64,7 +64,7 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
 
 #### AI Agent 샌드박스 및 권한 경계
 
-[Approval and Safety Policy](../04.quality/approval-and-safety.md)에 따라
+[Approval and Safety Policy](../04.quality/0002-approval-and-safety.md)에 따라
 자신의 계정 환경과 저장소 로컬 검증만 준비한다. 전역 Git 설정을 변경하거나
 외부 서비스에 접근하기 전에 해당 행위의 현재 권한을 확인한다. 이 문서에 적힌
 명령은 실행 증거 또는 별도의 승인 자체가 아니다.
@@ -123,7 +123,7 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
 
 환경 오류가 있으면 해당 검증을 실패 또는 미실행으로 기록하고 환경을
 재구성한 뒤 같은 입력으로 다시 검사한다. 권한·설정·live 접근 문제가 있으면
-그 대상 작업만 중단하고 [Approval and Safety Policy](../04.quality/approval-and-safety.md)의
+그 대상 작업만 중단하고 [Approval and Safety Policy](../04.quality/0002-approval-and-safety.md)의
 담당자에게 넘긴다. 문서나 합성 검사의 성공을 native 실행 관측으로 대체하지 않는다.
 
 ## 적용과 확인

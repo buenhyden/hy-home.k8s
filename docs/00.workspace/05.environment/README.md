@@ -32,7 +32,7 @@ platform은 docs/00.workspace/05.environment의 탐색 경로를 유지한다. �
 ##### Purpose
 
 이 collection은 로컬 작업과 검증에 필요한 재현 가능한 환경 준비를 안내한다.
-검증 의무와 결과 판정은 [Quality Policy](../04.quality/quality.md)가 소유한다.
+검증 의무와 결과 판정은 [Quality Policy](../04.quality/0001-quality.md)가 소유한다.
 
 ###### Inputs and Outputs
 

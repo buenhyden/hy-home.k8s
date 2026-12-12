@@ -95,8 +95,8 @@ script는 선언된 입력을 모아 요청을 표준 출력으로 쓴다. model
 
 ###### Policy and Templates
 
-- [Quality and Evidence Policy](../../docs/00.workspace/04.quality/quality.md)
-- [Approval and Safety](../../docs/00.workspace/04.quality/approval-and-safety.md)
+- [Quality and Evidence Policy](../../docs/00.workspace/04.quality/0001-quality.md)
+- [Approval and Safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
 
 ##### Checks
 

@@ -75,7 +75,7 @@ team document, not a special automatic entry filename.
   read-only parent or full-process review boundary and verify source-write
   denial there. An independent host CLI check does not establish Desktop
   enforcement; keep the original failure separate. Apply the
-  [approval and safety policy](../docs/00.workspace/04.quality/approval-and-safety.md#requirements)
+  [approval and safety policy](../docs/00.workspace/04.quality/0002-approval-and-safety.md#requirements)
   when selecting the authorized review surface.
 - On 2026-11-20 a separate Linux host `codex-cli 0.169.0` parent used an
   explicit profile with root denied, only the copied packet and required
@@ -302,7 +302,7 @@ repository-static PASS establishes none of them.
 - [Codex Baseline](CODEX.md)
 - [Agent Registry](../.agents/roles/registry.json)
 - [Model Selection](../.agents/governance/model-selection.md)
-- [Quality Policy](../docs/00.workspace/04.quality/quality.md)
+- [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md)
 
 ## 적용과 확인
 

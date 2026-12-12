@@ -115,7 +115,7 @@ Per [work lifecycle](../workflows/work-lifecycle.md), this role runs no check it
 - [security-auditor](security-auditor.md)
 - [wiki-curator](wiki-curator.md)
 - [Context and memory policy](../governance/context-and-memory.md)
-- [Quality policy](../../docs/00.workspace/04.quality/quality.md)
+- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ## 적용과 확인
 

@@ -166,7 +166,7 @@ host 주소와 이름 해석 변경은 즉시 복구가 필요하고 Platform Ow
 bootstrap 또는 break-glass 상황에서만 허용한다. 실행 후 실제 상태를 Git
 desired state와 맞추고 승인·검증 증적을 남긴다. 예외는 만료 시 기본 통제로
 복귀한다. 승인 결정 자체는
-[Approval and Safety Policy](../../00.workspace/04.quality/approval-and-safety.md)가
+[Approval and Safety Policy](../../00.workspace/04.quality/0002-approval-and-safety.md)가
 소유하며, Runbook은 이 예외 안에서 실행할 절차만 제공한다.
 
 ###### Approval and Review
@@ -182,7 +182,7 @@ desired state와 맞추고 승인·검증 증적을 남긴다. 예외는 만료 
 | Bootstrap and GitOps root | source path, revision, AppProject가 current Git 계약과 일치 | [RUN-0001](../03.runbooks/0001-argocd-platform-bootstrap-runbook.md) |
 | External endpoints | Service/EndpointSlice 이름, IP, 포트가 reviewed desired state와 일치 | [RUN-0001](../03.runbooks/0001-argocd-platform-bootstrap-runbook.md) |
 | OpenBao and ESO recovery | auth, network, ExternalSecret 상태와 plaintext 부재 | [RUN-0002](../03.runbooks/0002-argocd-eso-vault-recovery-runbook.md) |
-| Static controls | affected validators와 hosted CI 결과; runtime claim과 분리 | [GDE-0001](../../00.workspace/04.quality/0001-ci-cd-qa-reference-guide.md) |
+| Static controls | affected validators와 hosted CI 결과; runtime claim과 분리 | [WS-QUA-0004](../../00.workspace/04.quality/0004-ci-cd-qa-reference-guide.md) |
 
 월 1회 또는 topology, external endpoint, OpenBao auth, ingress/TLS, AppProject,
 NetworkPolicy, CI workflow 계약이 바뀔 때 즉시 검토한다. 고정된 job 수나
