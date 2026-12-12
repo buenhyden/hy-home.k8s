@@ -57,10 +57,11 @@ Git hook 연결·실패 조건은 [Git Policy](../03.process/git.md), QA 명령�
 | [0011-local-validation-environment.md](./0011-local-validation-environment.md) | 로컬 검증 venv의 준비·identity 확인·lock 갱신 안내 |
 | [0012-independent-review-environment.md](./0012-independent-review-environment.md) | Codex·Claude 독립 검토의 실제 읽기 전용 경로 준비·권한 확인 안내 |
 | [0013-selective-execution-environment.md](./0013-selective-execution-environment.md) | 선택형 k3d 환경의 준비·자원 제한·격리 확인 절차 안내 |
+| [0015-hook-inventory.md](./0015-hook-inventory.md) | 세 공급자·Git·GitHub Actions 후크의 등록 목록과 대조 안내 |
 
 ##### Owners
 
-현재 하위 문서는 로컬 검증, 독립 검토와 선택형 실행 환경 가이드다. lock은 `.github/requirements/`에,
+현재 하위 문서는 로컬 검증, 독립 검토, 선택형 실행 환경과 후크 인벤토리 가이드다. lock은 `.github/requirements/`에,
 실행 계약은 `scripts/`에 남으며 이 README는 두 원본의 내용을 복제하지 않는다.
 
 #### Usage
@@ -77,6 +78,9 @@ Git hook 연결·실패 조건은 [Git Policy](../03.process/git.md), QA 명령�
 
 선택한 k3d 구성의 준비와 격리 확인 순서는
 [GDE-0013](./0013-selective-execution-environment.md)에서 찾는다.
+
+등록된 후크의 event·handler·timeout과 소비자는
+[GDE-0015](./0015-hook-inventory.md)에서 찾는다.
 
 ###### Upstream and Downstream
 

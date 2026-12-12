@@ -49,8 +49,9 @@ HOOK_EVENTS = frozenset(
     }
 )
 PROVIDERS = frozenset({"claude", "codex", "antigravity"})
-# Antigravity events kept as lifecycle rows; its Stop ends a turn, not a session.
-ANTIGRAVITY_EVENTS = frozenset({"SessionStart", "Stop"})
+# Antigravity events kept as lifecycle rows. PostInvocation hands the transcript
+# cursor on after each invocation; Stop ends a turn, never the session or a drain.
+ANTIGRAVITY_EVENTS = frozenset({"SessionStart", "PostInvocation", "Stop"})
 ANTIGRAVITY_SURFACES = frozenset({"app", "ide", "ide_extension", "cli"})
 HOOK_INPUT_LIMIT = 1024 * 1024
 HOOK_BUSY_TIMEOUT_MS = 2000
@@ -1014,7 +1015,8 @@ class Capture:
         session_id = _match(TOKEN, payload.get("session_id"))
         cwd = payload.get("cwd")
         agent = _match(AGENT, payload.get("agent_id"))
-        if event not in HOOK_EVENTS or session_id is None or not isinstance(cwd, str):
+        allowed = ANTIGRAVITY_EVENTS if provider == "antigravity" else HOOK_EVENTS
+        if event not in allowed or session_id is None or not isinstance(cwd, str):
             return {"outcome": "ignored"}
         # A child's start is one parent row whose detail is the child's agent id.
         start = event == "SubagentStart"
@@ -1991,7 +1993,10 @@ class Capture:
                     when = dt.datetime.fromisoformat(record["at"])
                     if (
                         provider in PROVIDERS
-                        and (event in HOOK_EVENTS or event == "unknown")
+                        and (
+                            event in HOOK_EVENTS | ANTIGRAVITY_EVENTS
+                            or event == "unknown"
+                        )
                         and isinstance(record["status"], int)
                         and when.tzinfo is not None
                     ):

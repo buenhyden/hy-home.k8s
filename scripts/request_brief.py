@@ -24,9 +24,11 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import fnmatch
 import hashlib
 import json
 import os
+import posixpath
 import subprocess
 import sys
 import tempfile
@@ -473,7 +475,8 @@ def _budget_owner(
     own = _ledger(directory, task)
     linked = False
     if parent and parent != task and own.get("parent") != parent:
-        if own.get("parent") or own.get("questions"):
+        # A task that already spent questions or holds blocks keeps its ledger.
+        if own.get("parent") or own.get("questions") or own.get("blocked"):
             raise Refusal(
                 "BRIEF-QUESTION-PARENT",
                 f"{task} already has a parent or spent questions",
@@ -530,6 +533,7 @@ def question_reserve(
     keys = _items(keys)
     if len(affected) > MAX_AFFECTED or any(len(item) > 256 for item in affected):
         raise Refusal("BRIEF-QUESTION-SHAPE", "the affected list is too long")
+    affected = _affected_paths(root, affected)
     directory = state_dir(root)
     with _locked(directory):
         task, receipt = _task_of(directory, request_id, root)
@@ -557,8 +561,18 @@ def question_reserve(
             )
         fresh = [entry for entry, item in zip(entries, known) if item is None]
         if len(ledger["questions"]) + len(fresh) > ceiling:
-            if len(ledger["blocked"]) < MAX_BLOCKED:
-                ledger["blocked"].append([keys, affected])
+            # A refused question without named paths blocks the whole
+            # workspace, and the child's link is kept so its gate finds it.
+            if link:
+                _save(_ledger_path(directory, link[0]), link[1])
+            entry = [keys, affected or ["."], task]
+            if entry not in ledger["blocked"]:
+                if len(ledger["blocked"]) >= MAX_BLOCKED - 1:
+                    # A full list never drops a block: the last slot covers
+                    # the whole workspace until this question is asked.
+                    del ledger["blocked"][MAX_BLOCKED - 1 :]
+                    entry = [keys, ["."], task]
+                ledger["blocked"].append(entry)
                 _save(_ledger_path(directory, ledger["task_id"]), ledger)
             raise Refusal(
                 "BRIEF-QUESTIONS-EXHAUSTED",
@@ -665,7 +679,103 @@ def display(receipt: dict) -> str:
     return "\n".join(lines)
 
 
-def admit(payload: dict, provider: str, root: str) -> str | None:
+def _workspace_path(item: str) -> str | None:
+    """A root-relative POSIX path; `.` is the whole workspace, `..` is outside."""
+    name = posixpath.normpath(item.strip().replace("\\", "/")).strip("/")
+    if name in ("", "."):
+        return "."
+    return None if name == ".." or name.startswith("../") else name
+
+
+def _affected_paths(root: str, affected: list[str]) -> list[str]:
+    """Affected paths as root-relative POSIX names, decided at reservation."""
+    base = Path(root).resolve()
+    names = []
+    for item in affected:
+        if not isinstance(item, str) or not item.strip():
+            raise Refusal("BRIEF-QUESTION-SHAPE", "an affected path is empty")
+        text = item.strip()
+        if text.strip("/") == "":
+            text = "."  # `/` names the whole workspace, never the file system root
+        elif Path(text).is_absolute():
+            try:
+                text = Path(text).resolve().relative_to(base).as_posix()
+            except ValueError:
+                raise Refusal(
+                    "BRIEF-QUESTION-SHAPE", f"{item} is outside the workspace"
+                ) from None
+        name = _workspace_path(text)
+        if name is None:
+            raise Refusal("BRIEF-QUESTION-SHAPE", f"{item} is outside the workspace")
+        names.append(name)
+    return names
+
+
+def _blocked_by_question(
+    directory: Path, receipt: dict, root: str, targets: list[str]
+) -> None:
+    """Refuse a target that waits on a question the task had no budget to ask.
+
+    An exhausted reservation records its affected paths in the task ledger; a
+    change under one of them stays refused until each of its questions is
+    later reserved (asked) within the budget. `.` or `/` covers the whole
+    workspace and a glob matches by pattern. An unreadable ledger is a refusal.
+    """
+    if not targets:
+        return
+    task = receipt.get("task_id") or receipt["request_id"]
+    ledger = _budget_owner(directory, task, None, persist=False)
+    # Only a question actually shown (issued or answered) lifts its block; a
+    # reservation alone or the same key in another task does not.
+    asked = {
+        entry
+        for entry, item in ledger["questions"].items()
+        if isinstance(item, dict) and item.get("state") in ("issued", "answered")
+    }
+    base = Path(root).resolve()
+    names = []
+    for target in targets:
+        path = Path(target)
+        if path.is_absolute():
+            try:
+                path = path.resolve().relative_to(base)
+            except ValueError:
+                continue
+        name = _workspace_path(path.as_posix())
+        if name is not None:
+            names.append(name)
+    for keys, affected, owner in ledger["blocked"]:
+        if {f"{owner}\0{key}" for key in keys} <= asked:
+            continue
+        for item in affected:
+            if not isinstance(item, str) or not item.strip():
+                continue
+            prefix = _workspace_path(item)
+            for name in names:
+                if prefix is None:
+                    continue
+                if (
+                    prefix == "."
+                    or name == prefix
+                    or name.startswith(prefix + "/")
+                    or (
+                        any(mark in prefix for mark in "*?[")
+                        and (
+                            fnmatch.fnmatchcase(name, prefix)
+                            or fnmatch.fnmatchcase(name, prefix + "/*")
+                        )
+                    )
+                ):
+                    raise Refusal(
+                        "BRIEF-QUESTIONS-BLOCKED",
+                        f"{name} waits on {', '.join(keys)}, which the task "
+                        "had no question budget left to ask",
+                    )
+
+
+def admit(
+    payload: dict, provider: str, root: str, targets: list[str] | None = None
+) -> str | None:
     """Admit a change; return the brief to show on the first admitted change."""
     session = _session(payload)
     directory = state_dir(root)
@@ -683,6 +793,7 @@ def admit(payload: dict, provider: str, root: str) -> str | None:
                 "BRIEF-WORKSPACE",
                 "the change is outside the request's root; hand the request off first",
             )
+        _blocked_by_question(directory, receipt, root, list(targets or ()))
         state = receipt.get("state")
         if state == "admitted":
             return None

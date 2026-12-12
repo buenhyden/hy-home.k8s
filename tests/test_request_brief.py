@@ -450,7 +450,8 @@ class QuestionBudgetTest(RequestBriefTest):
             self.assertEqual(self.ask(f"q{index}")["counted"], index + 1)
         self.refused("BRIEF-QUESTIONS-EXHAUSTED", self.ask, "q5")
         ledger = brief_module.question_status(self.root_text, self.current["s1"])
-        self.assertEqual(ledger["blocked"], [[["q5"], ["docs/a.md"]]])
+        task = ledger["task_id"]
+        self.assertEqual(ledger["blocked"], [[["q5"], ["docs/a.md"], task]])
 
     def test_items_of_one_call_count_each_and_reserve_all_or_none(self):
         self.start()
@@ -476,6 +477,169 @@ class QuestionBudgetTest(RequestBriefTest):
         states = {item["key"]: item["state"] for item in ledger["questions"].values()}
         # A reservation whose emission was never confirmed stays counted.
         self.assertEqual(states, {"shown": "issued", "lost": "reserved"})
+
+    def test_an_unasked_question_blocks_its_affected_paths(self):
+        receipt = self.start()
+        brief_module.record(receipt["request_id"], BRIEF, self.root_text)
+        self.ask("q0", "q1", "q2", "q3", "q4")
+        self.refused("BRIEF-QUESTIONS-EXHAUSTED", self.ask, "q5")
+
+        def admit(targets):
+            return brief_module.admit(
+                {"session_id": "s1"}, "claude", self.root_text, targets
+            )
+
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["docs/a.md"])
+        absolute = str(Path(self.root_text) / "docs" / "a.md")
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, [absolute])
+        self.assertIsNotNone(admit(["docs/b.md"]), "an unaffected path passes")
+        self.assertIsNone(admit(["docs/a.mdx"]), "a prefix is a whole path part")
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["src/../docs/a.md"])
+        stored = brief_module.state_dir(self.root_text) / "tasks"
+        next(iter(stored.glob("*.json"))).write_text("{broken")
+        self.refused("BRIEF-STORE", admit, ["docs/b.md"])
+
+    def test_a_blocked_path_is_normalized_and_lifts_once_asked(self):
+        receipt = self.start()
+        brief_module.record(receipt["request_id"], BRIEF, self.root_text)
+        self.ask("q0", "q1", "q2", "q3")
+
+        def admit(targets):
+            return brief_module.admit(
+                {"session_id": "s1"}, "claude", self.root_text, targets
+            )
+
+        for affected, blocked, free in (
+            ("./docs", "docs/x.md", "src/x.py"),
+            ("docs/*", "docs/a/b.md", "src/x.py"),
+            (".", "src/x.py", None),
+            ("/", "README.md", None),
+        ):
+            with self.subTest(affected):
+                self.refused(
+                    "BRIEF-QUESTIONS-EXHAUSTED",
+                    lambda: brief_module.question_reserve(
+                        self.root_text,
+                        receipt["request_id"],
+                        ["big1", "big2"],
+                        [affected],
+                    ),
+                )
+                self.refused("BRIEF-QUESTIONS-BLOCKED", admit, [blocked])
+                if free:
+                    admit([free])
+                path = brief_module.state_dir(self.root_text) / "tasks"
+                ledger_file = next(iter(path.glob("*.json")))
+                ledger = json.loads(ledger_file.read_text())
+                ledger["blocked"] = []
+                ledger_file.write_text(json.dumps(ledger))
+        # Once the blocked question is asked within the budget, the block lifts.
+        self.refused(
+            "BRIEF-QUESTIONS-EXHAUSTED",
+            lambda: brief_module.question_reserve(
+                self.root_text, receipt["request_id"], ["big1", "big2"], ["docs"]
+            ),
+        )
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["docs/x.md"])
+        brief_module.question_release(self.root_text, receipt["request_id"], ["q3"])
+        brief_module.question_reserve(
+            self.root_text, receipt["request_id"], ["big1"], ["docs"]
+        )
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["docs/x.md"])
+        brief_module.question_reserve(
+            self.root_text, receipt["request_id"], ["big2"], ["docs"]
+        )
+        # A reservation alone is not a shown question: the block holds.
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["docs/x.md"])
+        brief_module.question_emit(self.root_text, receipt["request_id"], ["big1"])
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["docs/x.md"])
+        brief_module.question_emit(self.root_text, receipt["request_id"], ["big2"])
+        admit(["docs/x.md"])
+
+    def test_affected_paths_are_bounded_and_a_full_block_list_blocks_all(self):
+        receipt = self.start()
+        brief_module.record(receipt["request_id"], BRIEF, self.root_text)
+        request = receipt["request_id"]
+        self.ask("q0", "q1", "q2", "q3", "q4")
+        for outside in ("/etc/passwd", "../other", ""):
+            with self.subTest(outside):
+                self.refused(
+                    "BRIEF-QUESTION-SHAPE",
+                    brief_module.question_reserve,
+                    self.root_text,
+                    request,
+                    ["late"],
+                    [outside],
+                )
+
+        def exhaust(key, path):
+            self.refused(
+                "BRIEF-QUESTIONS-EXHAUSTED",
+                brief_module.question_reserve,
+                self.root_text,
+                request,
+                [key],
+                [path],
+            )
+
+        def admit(targets):
+            return brief_module.admit(
+                {"session_id": "s1"}, "claude", self.root_text, targets
+            )
+
+        absolute = str(Path(self.root_text) / "docs")
+        exhaust("abs", absolute)
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["docs/x.md"])
+        stored = brief_module.state_dir(self.root_text) / "tasks"
+        ledger_file = next(iter(stored.glob("*.json")))
+        for _ in range(3):
+            exhaust("abs", absolute)
+        self.assertEqual(len(json.loads(ledger_file.read_text())["blocked"]), 1)
+        for index in range(brief_module.MAX_BLOCKED + 2):
+            exhaust(f"k{index}", f"area{index}")
+        blocked = json.loads(ledger_file.read_text())["blocked"]
+        self.assertEqual(len(blocked), brief_module.MAX_BLOCKED)
+        self.assertEqual(blocked[-1][1], ["."])
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["src/unrelated.py"])
+
+    def test_a_block_holds_without_paths_for_a_child_and_against_reparenting(self):
+        def admit(session, targets):
+            return brief_module.admit(
+                {"session_id": session}, "claude", self.root_text, targets
+            )
+
+        parent = self.start()
+        brief_module.record(parent["request_id"], BRIEF, self.root_text)
+        self.ask("p0", "p1", "p2", "p3", "p4")
+        # A refused question that names no path blocks the whole workspace.
+        self.refused(
+            "BRIEF-QUESTIONS-EXHAUSTED",
+            brief_module.question_reserve,
+            self.root_text,
+            parent["request_id"],
+            ["unnamed"],
+            [],
+        )
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, "s1", ["src/any.py"])
+        # A child's first, refused question still blocks the child.
+        child = self.start(session="child", prompt="child work")
+        brief_module.record(child["request_id"], BRIEF, self.root_text)
+        self.refused(
+            "BRIEF-QUESTIONS-EXHAUSTED",
+            lambda: self.ask("c0", session="child", parent=parent["task_id"]),
+        )
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, "child", ["docs/a.md"])
+        # A task that holds blocks cannot move under another parent.
+        other = self.start(session="other", prompt="other work")
+        self.refused(
+            "BRIEF-QUESTIONS-EXHAUSTED",
+            lambda: self.ask("o0", "o1", "o2", "o3", "o4", "o5", session="other"),
+        )
+        self.refused(
+            "BRIEF-QUESTION-PARENT",
+            lambda: self.ask("o6", session="other", parent=parent["task_id"]),
+        )
+        self.assertNotEqual(other["task_id"], parent["task_id"])
 
     def test_a_resend_is_free_and_an_answered_question_is_not_asked_again(self):
         self.start()

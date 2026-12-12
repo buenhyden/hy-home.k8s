@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.3.0"
+version: "0.4.0"
 type: "governance/provider"
 status: "draft"
 owner: "platform"
@@ -72,9 +72,23 @@ folder `AGENTS.md` below the root by itself.
   names and their argument allowlists follow the documented tools, so a tool
   Antigravity adds later is unguarded until it is listed.
 - `.agents/hooks.json` also runs `scripts/session_capture.py hook --provider
-  antigravity` on `SessionStart` and `Stop`; it prints nothing and always
-  exits 0, so a failed capture leaves no failure record, and a session stays
-  `partial` because Antigravity sends no `SessionEnd`. No Antigravity JSONL transcript exists on the operator host (its
+  antigravity` on `SessionStart`, `PostInvocation` and `Stop`. It writes `{}`
+  to stdout, the only native output, keeps its own output and errors off
+  stdout and always exits 0, so a failed capture leaves no failure record.
+  `PostInvocation` records one lifecycle row after each invocation; no
+  transcript cursor is kept, since no Antigravity transcript is readable here.
+  `Stop` ends one response flow, never the session or a writer drain, so a
+  session stays `partial` because Antigravity sends no `SessionEnd`.
+  `PostToolUse` is not registered: it fires on every tool call and capture
+  keeps nothing per call.
+- Every handler `timeout` is whole seconds, the documented unit (default 30):
+  `pre-tool` 25 with a 20-second internal limit on the guard, `intake` 10 and
+  capture 5. The adapter takes the event kind only from its command argument;
+  a call without a known kind is a `deny`, and an unreadable intake event
+  answers `{}` because intake only observes. A guard or intake launcher started
+  outside a Git checkout prints a `deny` or `{}` itself; a missing `python3`
+  or a native kill still leaves stdout empty. The validator checks the hook set,
+  events, matcher, timeout range, scripts and capture's JSON output. No Antigravity JSONL transcript exists on the operator host (its
   conversations are kept as `.db` files), so the transcript row schema is
   `UNKNOWN` and only row structure is kept.
 - `.agents/agents/<role>.md` holds one projection for each registry role;
@@ -110,8 +124,9 @@ The Antigravity CLI `agy` 1.5.27 is installed on the operator host. No native
 session has run against this workspace yet, so loading of the hooks, a real
 `deny` and `allow`, the brief shown before the first change and the meaning
 of the `PreInvocation` event are `NOT_RUN`. How Antigravity treats a crashed,
-timed-out or malformed hook, the hook process working directory and shell,
-and the `timeout` unit are undocumented and `UNKNOWN`. If a failed hook does
+timed-out or malformed hook and the hook process working directory and shell
+are undocumented and `UNKNOWN`; the hook's exit status is not reported and
+stays `UNKNOWN`. If a failed hook does
 not block the call, a hook that cannot start (for example outside a Git
 checkout) leaves writes unguarded; the boundary is not claimed until a native
 session observes a refusal. Static tests prove only the adapter's own

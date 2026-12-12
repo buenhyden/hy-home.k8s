@@ -5,6 +5,8 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -157,18 +159,92 @@ class AntigravityHookTest(unittest.TestCase):
     def test_the_event_comes_from_the_command_not_the_payload(self):
         with self.guard(2, stderr="[FAIL] BRIEF-NOT-SHOWN"):
             raw = json.dumps(_event()).encode()
-            # A tool call is checked even with no event name in the payload.
-            self.assertEqual(self.run_main([], raw)["decision"], "deny")
             self.assertEqual(self.run_main(["pre-tool"], raw)["decision"], "deny")
-        self.assertEqual(self.run_main(["elsewhere"], raw)["decision"], "deny")
+        with self.guard(0) as run:
+            # Without the registered argument nothing is inferred from the
+            # payload: a tool call is refused and the guard never runs.
+            self.assertEqual(self.run_main([], raw)["decision"], "deny")
+            self.assertEqual(self.run_main([], b"{}")["decision"], "deny")
+            self.assertEqual(self.run_main(["elsewhere"], raw)["decision"], "deny")
+            run.assert_not_called()
         self.assertEqual(self.run_main(["pre-tool"], b"{broken")["decision"], "deny")
-        self.assertEqual(self.run_main([], b"{}"), {})
+        # Intake only observes: a broken event answers its valid output.
+        self.assertEqual(self.run_main(["intake"], b"{broken"), {})
 
     def test_an_unreadable_request_store_is_a_deny(self):
         self.current.side_effect = OSError("store")
         with self.guard(0) as run:
             self.assertEqual(HOOK.pre_tool(_event())["decision"], "deny")
         run.assert_not_called()
+
+
+class LaunchOutsideCheckoutTest(unittest.TestCase):
+    """A launcher answers native JSON even when its program cannot run."""
+
+    def run_registered(self, hook, event, *, path=None, plant=False):
+        document = json.loads((ROOT / ".agents/hooks.json").read_text())
+        entry = document[hook][event][0]
+        command = entry["hooks"][0]["command"] if "hooks" in entry else entry["command"]
+        with tempfile.TemporaryDirectory() as outside:
+            marker = Path(outside) / "ran"
+            if plant:
+                # A stray script beside the hook's working directory must not run.
+                (Path(outside) / "scripts").mkdir()
+                for name in ("antigravity_hook.py", "session_capture.py"):
+                    (Path(outside) / "scripts" / name).write_text(
+                        f"open({str(marker)!r}, 'w').close()\n"
+                    )
+            environment = {
+                key: value
+                for key, value in os.environ.items()
+                if not key.startswith("GIT_")
+            }
+            environment["GIT_CEILING_DIRECTORIES"] = str(Path(outside).parent)
+            if path is not None:
+                environment["PATH"] = path
+            completed = subprocess.run(
+                command,
+                shell=True,
+                cwd=outside if path is None else str(ROOT),
+                env=environment,
+                input="{}",
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertFalse(marker.exists(), "a script outside the checkout ran")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        return json.loads(completed.stdout)
+
+    def test_outside_a_checkout_the_guard_denies_and_the_rest_answer_empty(self):
+        guard = self.run_registered("k8s-write-guard", "PreToolUse", plant=True)
+        self.assertEqual(guard["decision"], "deny")
+        self.assertEqual(
+            self.run_registered("k8s-request-intake", "PreInvocation", plant=True), {}
+        )
+        for event in ("SessionStart", "PostInvocation", "Stop"):
+            self.assertEqual(
+                self.run_registered("k8s-session-capture", event, plant=True), {}
+            )
+
+    def test_without_python_the_guard_still_denies(self):
+        # A PATH that holds git but no python3.
+        with tempfile.TemporaryDirectory() as empty:
+            tools = Path(empty)
+            for tool in ("sh", "git"):
+                found = shutil.which(tool)
+                if found:
+                    (tools / tool).symlink_to(found)
+            guard = self.run_registered(
+                "k8s-write-guard", "PreToolUse", path=str(tools)
+            )
+            self.assertEqual(guard["decision"], "deny")
+            self.assertEqual(
+                self.run_registered(
+                    "k8s-request-intake", "PreInvocation", path=str(tools)
+                ),
+                {},
+            )
 
 
 class CurrentRequestTest(unittest.TestCase):

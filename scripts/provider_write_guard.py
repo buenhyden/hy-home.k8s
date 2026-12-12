@@ -857,7 +857,10 @@ def main(argv: list[str] | None = None) -> int:
 
         try:
             brief = request_brief.admit(
-                data, arguments.provider, str(Path(resolved_root).resolve())
+                data,
+                arguments.provider,
+                str(Path(resolved_root).resolve()),
+                [*paths, *shell_targets],
             )
         except request_brief.Refusal as refusal:
             reject_with_detail(refusal.code, refusal.detail)
