@@ -112,7 +112,7 @@ this workspace.
 | --- | --- | --- | --- |
 | WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-002, EVD-004, EVD-005 |
 | WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-003, EVD-006 |
-| WORK-003 | [AC-0003](../spec.md#criteria) | PASS | EVD-007, EVD-008 |
+| WORK-003 | [AC-0003](../spec.md#criteria) | PASS | EVD-007, EVD-008, EVD-010 |
 | WORK-004 | [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-009 |
 
 #### Verification Evidence
@@ -130,6 +130,7 @@ this workspace.
 | EVD-007 | [AC-0003](../spec.md#criteria) | WORK-003 | automated | Working tree of this change | pinned `hyhome-validation` venv | `python -m unittest tests.test_request_brief tests.test_k8s_pre_edit_hook` | 0 | PASS | A blocked path, its absolute and dotted forms and globs are refused, an unaffected path and a prefix that is not a whole path part pass, the block lifts only once its own questions are shown, an affected path outside the workspace is refused at reservation, a repeated block is kept once, a full block list blocks the whole workspace, and a corrupt ledger refuses | true | none |
 | EVD-008 | [AC-0003](../spec.md#criteria) | WORK-003 | review | The diff | separate code-reviewer agent | both review rounds | 0 | PASS | Normalization, the lift rule and the store-failure refusal checked after the fixes | true | none |
 | EVD-009 | [AC-0004](../spec.md#criteria) | WORK-004 | observation | An operator-started Antigravity session in this workspace | Antigravity native hooks and the capture store | one `PreInvocation`, a denied and an allowed `PreToolUse`, then a read-only capture query | none | NOT_RUN | Needs an Antigravity session that only the operator can start; an exit status the client does not report stays `UNKNOWN` | true | none |
+| EVD-010 | [AC-0003](../spec.md#criteria) | WORK-003 | review | The pushed commits of PR 517 | automated security review (security-guidance plugin) and `python -m unittest tests.test_request_brief tests.test_k8s_pre_edit_hook tests.test_antigravity_hook tests.test_session_capture tests.test_agent_governance` | commit security review | 0 | PASS | Four findings. Fixed: a refused question naming no path now blocks the whole workspace; a child task's first refused question keeps its parent link so its own gate finds the block; a task holding blocks cannot be re-parented. Acknowledged without change: structured paths are already root-relative, a write into another worktree is refused by `BRIEF-WORKSPACE` first, and shell targets stay advisory; an absolute path outside the root is not a workspace file. 292 tests pass | true | none |
 
 ##### Resolution Links
 
@@ -143,7 +144,7 @@ EVD-005 resolves EVD-004.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-005 | Awaiting the operator's decision | none | platform | none |
 | [AC-0002](../spec.md#criteria) | accept | pending | EVD-003, EVD-006 | Awaiting the operator's decision | none | platform | none |
-| [AC-0003](../spec.md#criteria) | accept | pending | EVD-007, EVD-008 | Awaiting the operator's decision | none | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | pending | EVD-007, EVD-008, EVD-010 | Awaiting the operator's decision | none | platform | none |
 | [AC-0004](../spec.md#criteria) | accept | pending | EVD-009 | Awaiting an Antigravity session and the operator's decision | none | platform | none |
 
 ##### Remaining Conditions

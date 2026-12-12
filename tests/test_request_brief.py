@@ -602,6 +602,45 @@ class QuestionBudgetTest(RequestBriefTest):
         self.assertEqual(blocked[-1][1], ["."])
         self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["src/unrelated.py"])
 
+    def test_a_block_holds_without_paths_for_a_child_and_against_reparenting(self):
+        def admit(session, targets):
+            return brief_module.admit(
+                {"session_id": session}, "claude", self.root_text, targets
+            )
+
+        parent = self.start()
+        brief_module.record(parent["request_id"], BRIEF, self.root_text)
+        self.ask("p0", "p1", "p2", "p3", "p4")
+        # A refused question that names no path blocks the whole workspace.
+        self.refused(
+            "BRIEF-QUESTIONS-EXHAUSTED",
+            brief_module.question_reserve,
+            self.root_text,
+            parent["request_id"],
+            ["unnamed"],
+            [],
+        )
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, "s1", ["src/any.py"])
+        # A child's first, refused question still blocks the child.
+        child = self.start(session="child", prompt="child work")
+        brief_module.record(child["request_id"], BRIEF, self.root_text)
+        self.refused(
+            "BRIEF-QUESTIONS-EXHAUSTED",
+            lambda: self.ask("c0", session="child", parent=parent["task_id"]),
+        )
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, "child", ["docs/a.md"])
+        # A task that holds blocks cannot move under another parent.
+        other = self.start(session="other", prompt="other work")
+        self.refused(
+            "BRIEF-QUESTIONS-EXHAUSTED",
+            lambda: self.ask("o0", "o1", "o2", "o3", "o4", "o5", session="other"),
+        )
+        self.refused(
+            "BRIEF-QUESTION-PARENT",
+            lambda: self.ask("o6", session="other", parent=parent["task_id"]),
+        )
+        self.assertNotEqual(other["task_id"], parent["task_id"])
+
     def test_a_resend_is_free_and_an_answered_question_is_not_asked_again(self):
         self.start()
         self.ask("q0")

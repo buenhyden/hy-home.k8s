@@ -475,7 +475,8 @@ def _budget_owner(
     own = _ledger(directory, task)
     linked = False
     if parent and parent != task and own.get("parent") != parent:
-        if own.get("parent") or own.get("questions"):
+        # A task that already spent questions or holds blocks keeps its ledger.
+        if own.get("parent") or own.get("questions") or own.get("blocked"):
             raise Refusal(
                 "BRIEF-QUESTION-PARENT",
                 f"{task} already has a parent or spent questions",
@@ -560,7 +561,11 @@ def question_reserve(
             )
         fresh = [entry for entry, item in zip(entries, known) if item is None]
         if len(ledger["questions"]) + len(fresh) > ceiling:
-            entry = [keys, affected, task]
+            # A refused question without named paths blocks the whole
+            # workspace, and the child's link is kept so its gate finds it.
+            if link:
+                _save(_ledger_path(directory, link[0]), link[1])
+            entry = [keys, affected or ["."], task]
             if entry not in ledger["blocked"]:
                 if len(ledger["blocked"]) >= MAX_BLOCKED - 1:
                     # A full list never drops a block: the last slot covers
