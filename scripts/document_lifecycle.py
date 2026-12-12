@@ -572,7 +572,7 @@ def supersession_cycle_diagnostics(
 # AD and ADR share one sequence (docs/00.workspace/AGENTS.md); an incident
 # sequence runs per year.
 _TOP_LEVEL_IDENTITY = re.compile(
-    r"(?P<kind>REQ|AD|ADR|SPEC|GDE|POL|RUN|AUD|RES|DATA|inc-[0-9]{4})"
+    r"(?P<kind>WS-PRJ|WS-ADR|WS-AD|WS-PRC|WS-QUA|WS-ENV|WS-MNT|PROD-ADR|PROD-AD|REQ|AD|ADR|SPEC|GDE|POL|RUN|AUD|RES|DATA|inc-[0-9]{4})"
     r"-(?P<number>[0-9]{4})"
 )
 

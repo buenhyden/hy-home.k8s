@@ -60,7 +60,7 @@
         "profile_kinds": {
           "type": "object",
           "minProperties": 1,
-          "propertyNames": {"pattern": "^(?:common|governance|sdlc|operation|reference|evaluation)/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},
+          "propertyNames": {"pattern": "^(?:common|governance|sdlc|operation|reference|evaluation|workspace|product)/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},
           "additionalProperties": {"type": "string", "minLength": 1}
         },
         "excluded_profiles": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
@@ -273,7 +273,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^(?:common|governance|sdlc|operation|reference|evaluation)/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            "pattern": "^(?:common|governance|sdlc|operation|reference|evaluation|workspace|product)/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
           },
           "family": {
             "enum": [
@@ -296,6 +296,7 @@
           },
           "document_role": {
             "enum": [
+              "workspace-maintenance-guide",
               "requirement",
               "architecture",
               "adr",
@@ -1787,6 +1788,7 @@
       "properties": {
         "form_id": {
           "enum": [
+            "workspace-maintenance-guide",
             "requirement",
             "architecture",
             "adr",

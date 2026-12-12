@@ -154,7 +154,7 @@ market scan 발견은 권위가 없다. 맥락, 지형, 용어를 파악하는 �
 
 - [90.references README](../README.md)
 - [Agent Governance Hub](../../../.agents/README.md)
-- [Reference Maintenance Runbook](../../00.workspace/06.maintenance/0009-reference-maintenance-runbook.md)
+- [Reference Maintenance Runbook](../../00.workspace/06.maintenance/0001-reference-maintenance-runbook.md)
 
 ###### Policy and Templates
 

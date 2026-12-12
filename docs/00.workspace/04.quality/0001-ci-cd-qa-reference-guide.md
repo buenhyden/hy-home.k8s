@@ -44,7 +44,7 @@ platform은 이 안내의 범위를 유지한다. 실행 전제는 [Prerequisite
 주된 학습 목적은 `explanation`이다. 독자는 검증 결과가 어떤 증적 등급을
 뜻하는지 구분한다.
 
-관련 문서: [Reference Maintenance Runbook](../06.maintenance/0009-reference-maintenance-runbook.md)
+관련 문서: [Reference Maintenance Runbook](../06.maintenance/0001-reference-maintenance-runbook.md)
 
 ###### Boundaries
 

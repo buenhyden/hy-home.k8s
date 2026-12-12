@@ -57,7 +57,7 @@ platform은 docs/00.workspace/06.maintenance의 탐색 경로를 유지한다. �
 
 | Path | Purpose |
 | --- | --- |
-| [`./0009-reference-maintenance-runbook.md`](./0009-reference-maintenance-runbook.md) | Stage 90 Audit/Data/Research pack 유지보수 |
+| [`./0001-reference-maintenance-runbook.md`](./0001-reference-maintenance-runbook.md) | Stage 90 Audit/Data/Research pack 유지보수 |
 
 ##### Owners
 

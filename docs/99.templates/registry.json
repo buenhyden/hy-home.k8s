@@ -730,7 +730,7 @@
       "family": "operation",
       "mode": "authored",
       "document_role": "runbook",
-      "path_pattern": "^(?:docs/05\\.operations/03\\.runbooks|docs/00\\.workspace/03\\.process|docs/00\\.workspace/06\\.maintenance)/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
+      "path_pattern": "^(?:docs/05\\.operations/03\\.runbooks|docs/00\\.workspace/03\\.process)/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
       "artifact_id_pattern": "^RUN-[0-9]{4}$",
       "template_source": "docs/99.templates/02.templates/05.operations/runbook.template.md",
       "frontmatter": {
@@ -6383,7 +6383,7 @@
           "docs/05.operations/03.runbooks/0006-argocd-metrics-prometheus-runbook.md",
           "docs/05.operations/03.runbooks/0007-k8s-observability-runbook.md",
           "docs/05.operations/03.runbooks/0008-github-app-gitops-onboarding-runbook.md",
-          "docs/00.workspace/06.maintenance/0009-reference-maintenance-runbook.md",
+          "docs/00.workspace/06.maintenance/0001-reference-maintenance-runbook.md",
           "docs/00.workspace/03.process/0010-main-release-preparation-runbook.md",
           "scripts/document_contracts.py",
           "scripts/validate-markdown-profiles.py",
@@ -9229,6 +9229,155 @@
           "rollback": "Revert the SPEC-0186 implementation commit."
         }
       }
+    },
+    {
+      "id": "workspace/maintenance-guide",
+      "family": "governance",
+      "mode": "authored",
+      "document_role": "workspace-maintenance-guide",
+      "path_pattern": "^docs/00\\.workspace/06\\.maintenance/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
+      "artifact_id_pattern": "^WS-MNT-[0-9]{4}$",
+      "template_source": "docs/99.templates/02.templates/00.workspace/ws-maintenance-guide.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "artifact_id",
+          "owner",
+          "status",
+          "scope",
+          "created",
+          "updated"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "artifact_id",
+          "owner",
+          "status",
+          "scope",
+          "created",
+          "updated",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "workspace/maintenance-guide"
+        }
+      },
+      "lifecycle": {
+        "status_domain": [
+          "draft",
+          "in-review",
+          "active",
+          "deprecated",
+          "superseded",
+          "retired"
+        ]
+      },
+      "relationships": {
+        "source_profile_ids": [],
+        "body_contract": null
+      },
+      "placeholder_policy": "forbidden"
+    },
+    {
+      "id": "common/template-workspace-maintenance-guide",
+      "family": "common",
+      "mode": "template",
+      "document_role": "workspace-maintenance-guide",
+      "path_pattern": "^docs/99\\.templates/02\\.templates/00\\.workspace/ws\\-maintenance\\-guide\\.template\\.md$",
+      "artifact_id_pattern": null,
+      "template_source": "docs/99.templates/02.templates/00.workspace/ws-maintenance-guide.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "artifact_id",
+          "owner",
+          "status",
+          "scope",
+          "created",
+          "updated"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "artifact_id",
+          "owner",
+          "status",
+          "scope",
+          "created",
+          "updated",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "workspace/maintenance-guide"
+        }
+      },
+      "lifecycle": null,
+      "relationships": {
+        "source_profile_ids": [
+          "workspace/maintenance-guide"
+        ],
+        "body_contract": null
+      },
+      "placeholder_policy": "template-only",
+      "template_definition": {
+        "contract_id": "STAGE99-LOCAL-FORM-1",
+        "contract_version": "2.0.0",
+        "purpose": "Give authors one form for a workspace maintenance procedure (SRE runbook).",
+        "responsibility": "The document owns a workspace maintenance procedure (SRE runbook); other owners keep their own rules and this form restates none.",
+        "non_goals": [
+          "Being a COMMON-DOC-FORM-1 role: this is a Stage 99 local form (A02B).",
+          "Defining approval steps or check algorithms, which stay with the policy owners."
+        ],
+        "policy_refs": [
+          "docs/00.workspace/03.process/document-authoring.md"
+        ],
+        "vocabulary_refs": [
+          ".agents/knowledge/glossary.md"
+        ],
+        "applicability": "Documents under docs/00.workspace/06.maintenance/ and this template.",
+        "tables": [],
+        "consumer_paths": [
+          "docs/99.templates/02.templates/00.workspace/ws-maintenance-guide.template.md",
+          "docs/99.templates/registry.json",
+          "docs/99.templates/01.contracts/document-profile.schema.json",
+          "scripts/validate-markdown-profiles.py",
+          "scripts/document_lifecycle.py"
+        ],
+        "validation": {
+          "positive": [
+            "The template and an authored document pass the form tree check with the required H4 sections beneath the common envelope."
+          ],
+          "negative": [
+            "A document missing a required H4 section fails BODY-HEADING-REQUIRED.",
+            "A document under docs/00.workspace/06.maintenance/ whose artifact_id is not WS-MNT-NNNN or whose file name number differs fails its profile check."
+          ],
+          "regression": [
+            "tests/test_a02b_forms.py"
+          ]
+        },
+        "migration": {
+          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
+        }
+      }
     }
   ],
   "lifecycle_domains": [
@@ -9412,19 +9561,7 @@
     },
     {
       "family": "governance-operations",
-      "profile_ids": [
-        "operation/guide",
-        "operation/policy",
-        "operation/runbook",
-        "governance/knowledge",
-        "governance/vocabulary",
-        "governance/prompt",
-        "governance/provider",
-        "governance/role",
-        "governance/rule",
-        "governance/skill",
-        "common/native-skill-package"
-      ],
+      "profile_ids": ["operation/guide", "operation/policy", "operation/runbook", "governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "common/native-skill-package", "workspace/maintenance-guide"],
       "states": {
         "draft": "mutable",
         "in-review": "mutable",
@@ -9655,21 +9792,7 @@
       ".yaml",
       ".yml"
     ],
-    "korean_first_profiles": [
-      "common/readme-repository",
-      "common/readme-stage-index",
-      "common/readme-collection-index",
-      "common/readme-implementation",
-      "reference/audit-pack",
-      "reference/data-pack",
-      "reference/research-pack",
-      "common/readme-runtime-governance",
-      "operation/guide",
-      "operation/policy",
-      "operation/runbook",
-      "operation/incident",
-      "operation/postmortem"
-    ],
+    "korean_first_profiles": ["common/readme-repository", "common/readme-stage-index", "common/readme-collection-index", "common/readme-implementation", "reference/audit-pack", "reference/data-pack", "reference/research-pack", "common/readme-runtime-governance", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide"],
     "english_sections": [
       "AI Agent Requirements",
       "Agent Execution Notes"
@@ -9774,53 +9897,7 @@
       "SPEC-0228",
       "GDE-0003"
     ],
-    "profile_kinds": {
-      "sdlc/requirement": "requirement",
-      "sdlc/architecture-description": "architecture-description",
-      "sdlc/architecture-decision": "architecture-decision",
-      "sdlc/spec": "spec",
-      "sdlc/plan": "plan",
-      "sdlc/task": "task",
-      "operation/guide": "guide",
-      "operation/policy": "policy",
-      "operation/runbook": "runbook",
-      "operation/incident": "incident",
-      "operation/postmortem": "postmortem",
-      "reference/audit": "audit",
-      "reference/research": "research",
-      "reference/data": "data-reference",
-      "governance/knowledge": "knowledge-index",
-      "governance/vocabulary": "glossary",
-      "governance/prompt": "prompt",
-      "governance/provider": "provider",
-      "governance/role": "role",
-      "governance/rule": "rule",
-      "governance/skill": "skill",
-      "common/readme-repository": "readme",
-      "common/readme-stage-index": "readme",
-      "common/readme-collection-index": "readme",
-      "common/readme-implementation": "readme",
-      "reference/audit-pack": "reference-pack",
-      "reference/data-pack": "reference-pack",
-      "reference/research-pack": "reference-pack",
-      "common/readme-runtime-governance": "readme",
-      "common/root-provider-shim": "native-asset",
-      "common/folder-agents-guide": "agent-guide",
-      "common/folder-claude-import": "native-asset",
-      "common/native-skill-package": "native-asset",
-      "common/native-skill-reference": "native-asset",
-      "common/native-skill-asset": "native-asset",
-      "common/repository-runtime-baseline": "native-asset",
-      "common/provider-native-metadata": "native-asset",
-      "common/provider-native-command": "native-asset",
-      "common/codex-agent-binding": "native-asset",
-      "common/github-native-control": "native-asset",
-      "common/native-changelog": "native-asset",
-      "evaluation/task": "evaluation",
-      "evaluation/score": "evaluation",
-      "evaluation/results": "evaluation",
-      "evaluation/raw-output": "evaluation"
-    },
+    "profile_kinds": {"sdlc/requirement": "requirement", "sdlc/architecture-description": "architecture-description", "sdlc/architecture-decision": "architecture-decision", "sdlc/spec": "spec", "sdlc/plan": "plan", "sdlc/task": "task", "operation/guide": "guide", "operation/policy": "policy", "operation/runbook": "runbook", "operation/incident": "incident", "operation/postmortem": "postmortem", "reference/audit": "audit", "reference/research": "research", "reference/data": "data-reference", "governance/knowledge": "knowledge-index", "governance/vocabulary": "glossary", "governance/prompt": "prompt", "governance/provider": "provider", "governance/role": "role", "governance/rule": "rule", "governance/skill": "skill", "common/readme-repository": "readme", "common/readme-stage-index": "readme", "common/readme-collection-index": "readme", "common/readme-implementation": "readme", "reference/audit-pack": "reference-pack", "reference/data-pack": "reference-pack", "reference/research-pack": "reference-pack", "common/readme-runtime-governance": "readme", "common/root-provider-shim": "native-asset", "common/folder-agents-guide": "agent-guide", "common/folder-claude-import": "native-asset", "common/native-skill-package": "native-asset", "common/native-skill-reference": "native-asset", "common/native-skill-asset": "native-asset", "common/repository-runtime-baseline": "native-asset", "common/provider-native-metadata": "native-asset", "common/provider-native-command": "native-asset", "common/codex-agent-binding": "native-asset", "common/github-native-control": "native-asset", "common/native-changelog": "native-asset", "evaluation/task": "evaluation", "evaluation/score": "evaluation", "evaluation/results": "evaluation", "evaluation/raw-output": "evaluation", "workspace/maintenance-guide": "runbook"},
     "excluded_profiles": ["common/program-non-target"],
     "unused_kinds": ["data-model", "contract", "control", "knowledge", "prompt-index", "provider-index"],
     "relation_kinds": ["requires", "designs", "implements", "verifies", "operates", "defines", "cites"]
@@ -21051,6 +21128,119 @@
             "authority_ref": "ADR-0037"
           }
         ]
+      },
+      {
+        "form_id": "workspace-maintenance-guide",
+        "title": "Workspace Maintenance Guide",
+        "h1": "{{document_title}}",
+        "language_rule": "워크스페이스·제품 아키텍처 문서는 한국어 본문을 허용한다; 고정 H4 제목은 양식을 그대로 따른다",
+        "extension_policy": "미등록 H4를 임의 생성하지 않는다. 이 양식은 A02B의 Stage 99 지역 역할 양식이며 COMMON-DOC-FORM-1 역할이 아니다.",
+        "sections": [
+          {
+            "section_id": "workspace-maintenance-guide-1",
+            "level": 2,
+            "parent_id": null,
+            "title": "대상 자산과 보존 기간(TTL)",
+            "order": 1,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "대상 자산과 보존 기간",
+            "required_content": [
+              "대상 자산과 보존 기간을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-maintenance-guide-2",
+            "level": 2,
+            "parent_id": null,
+            "title": "정기 점검 및 분석 절차",
+            "order": 2,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "정기 점검과 분석 절차",
+            "required_content": [
+              "정기 점검과 분석 절차을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-maintenance-guide-3",
+            "level": 2,
+            "parent_id": null,
+            "title": "장애 복구 및 롤백 절차",
+            "order": 3,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "장애 복구와 롤백 절차",
+            "required_content": [
+              "장애 복구와 롤백 절차을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-maintenance-guide-4",
+            "level": 2,
+            "parent_id": null,
+            "title": "중단 조건(Stop Conditions)",
+            "order": 4,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "작업을 멈추는 조건",
+            "required_content": [
+              "작업을 멈추는 조건을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          }
+        ],
+        "extensions": [],
+        "core_role": "domain",
+        "classification": {
+          "owner": "platform",
+          "reason": "a workspace maintenance procedure (SRE runbook)",
+          "review_trigger": "when a common core role gains this purpose",
+          "authority_ref": "ADR-0037"
+        }
       }
     ],
     "core": {
@@ -21633,6 +21823,50 @@
         "module": "tests/test_frontmatter_key_contract.py",
         "test": "test_allowed_tools_refused"
       }
+    },
+    {
+      "key": "scope",
+      "purpose": "Names the subject repository and the layer (workspace, product, agent, provider, template or reference) a document belongs to.",
+      "data_type": "mapping of subject string and layer enum",
+      "condition": "Required by the A02B workspace and product architecture profiles.",
+      "authoring_owner": "author",
+      "derived_from": "",
+      "duplicate_source": "",
+      "consumer_paths": [
+        "scripts/validate-markdown-profiles.py"
+      ],
+      "lifecycle": "Set when the document is created; changed only when the document moves to another layer.",
+      "migration": "A02B adds the key to every workspace and product architecture document.",
+      "positive_test": {
+        "module": "tests/test_frontmatter_key_contract.py",
+        "test": "test_scope_accepted"
+      },
+      "negative_test": {
+        "module": "tests/test_frontmatter_key_contract.py",
+        "test": "test_scope_refused"
+      }
+    },
+    {
+      "key": "created",
+      "purpose": "Records the date the document was first written.",
+      "data_type": "ISO date string",
+      "condition": "Required by the A02B workspace and product architecture profiles.",
+      "authoring_owner": "author",
+      "derived_from": "",
+      "duplicate_source": "",
+      "consumer_paths": [
+        "scripts/validate-markdown-profiles.py"
+      ],
+      "lifecycle": "Set when the document is created; never edited afterwards.",
+      "migration": "A02B adds the key to every workspace and product architecture document.",
+      "positive_test": {
+        "module": "tests/test_frontmatter_key_contract.py",
+        "test": "test_created_accepted"
+      },
+      "negative_test": {
+        "module": "tests/test_frontmatter_key_contract.py",
+        "test": "test_created_refused"
+      }
     }
   ],
   "frontmatter_dialect": {
@@ -21759,10 +21993,7 @@
           "sdlc/task",
           "sdlc/plan"
         ],
-        "target_profile_ids": [
-          "sdlc/plan",
-          "sdlc/spec"
-        ],
+        "target_profile_ids": ["sdlc/plan", "sdlc/spec"],
         "cardinality": {
           "per_source": "exactly-one",
           "per_target": "any"
@@ -21948,23 +22179,7 @@
         "source_profile_ids": [
           "sdlc/plan"
         ],
-        "target_profile_ids": [
-          "governance/knowledge",
-          "governance/vocabulary",
-          "governance/prompt",
-          "governance/provider",
-          "governance/role",
-          "governance/rule",
-          "governance/skill",
-          "sdlc/requirement",
-          "sdlc/architecture-description",
-          "sdlc/architecture-decision",
-          "operation/guide",
-          "operation/policy",
-          "operation/runbook",
-          "operation/incident",
-          "operation/postmortem"
-        ],
+        "target_profile_ids": ["governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "sdlc/requirement", "sdlc/architecture-description", "sdlc/architecture-decision", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide"],
         "cardinality": {
           "per_source": "one-or-more",
           "per_target": "any"

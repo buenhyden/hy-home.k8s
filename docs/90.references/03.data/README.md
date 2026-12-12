@@ -124,7 +124,7 @@ provider 계약을 정의하지 않는다. 이것들은 계속 `.agents/`,
 
 - [90.references README](../README.md)
 - [Agent Governance Hub](../../../.agents/README.md)
-- [Reference Maintenance Runbook](../../00.workspace/06.maintenance/0009-reference-maintenance-runbook.md)
+- [Reference Maintenance Runbook](../../00.workspace/06.maintenance/0001-reference-maintenance-runbook.md)
 
 ###### Policy and Templates
 

@@ -5482,6 +5482,9 @@ def _typed_profile_class(profile: Mapping[str, Any]) -> str:
     source_ids = profile["relationships"]["source_profile_ids"]
     if profile["mode"] == "template" and source_ids:
         source_family = source_ids[0].split("/", 1)[0]
+        if source_family in {"workspace", "product"}:
+            # A02B workspace and product architecture profiles are governance.
+            return "governance"
         if source_family in {
             "governance",
             "sdlc",

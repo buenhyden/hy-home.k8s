@@ -183,7 +183,7 @@ cluster, OpenBao, secret, ArgoCD 같은 고위험 명령의 실행 경계는 언
 - [Policies README](./02.policies/README.md)
 - [Runbooks README](./03.runbooks/README.md)
 - [Incidents README](./04.incidents/README.md)
-- [Reference Maintenance Runbook](../00.workspace/06.maintenance/0009-reference-maintenance-runbook.md)
+- [Reference Maintenance Runbook](../00.workspace/06.maintenance/0001-reference-maintenance-runbook.md)
 
 ###### Policy and Templates
 

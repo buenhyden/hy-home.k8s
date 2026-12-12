@@ -86,6 +86,20 @@ STAGE05_PROFILE_IDS = frozenset(
     }
 )
 STAGE05_PINNED_FRONTMATTER = {"owner": "platform"}
+# A02B: each workspace folder and each product architecture folder carries
+# its own artifact identity prefix, numbered from the file name.
+A02B_PREFIXES = {
+    "workspace/project": "WS-PRJ",
+    "workspace/glossary": "WS-PRJ",
+    "workspace/architecture-description": "WS-AD",
+    "workspace/architecture-decision": "WS-ADR",
+    "workspace/process-policy": "WS-PRC",
+    "workspace/quality-standard": "WS-QUA",
+    "workspace/environment-spec": "WS-ENV",
+    "workspace/maintenance-guide": "WS-MNT",
+    "product/architecture-description": "PROD-AD",
+    "product/architecture-decision": "PROD-ADR",
+}
 NATIVE_TRACKED_PATHSPECS = (
     ".github/ISSUE_TEMPLATE",
     ".github/workflows",
@@ -490,9 +504,11 @@ def expected_artifact_id(
         "operation/guide",
         "operation/policy",
         "operation/runbook",
+        *A02B_PREFIXES,
     }:
         number = path.name[:4]
         prefix = {
+            **A02B_PREFIXES,
             "sdlc/requirement": "REQ",
             "sdlc/architecture-description": "AD",
             "sdlc/architecture-decision": "ADR",
