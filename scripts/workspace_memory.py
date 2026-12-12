@@ -461,6 +461,79 @@ def require_write(store_dir: Path, workspace_id: str, generation: int) -> None:
     )
 
 
+# The forecast store is retired, not rotated: a new generation starts it empty.
+ROTATED_STORES = ("memory.sqlite3", "sessions.sqlite3", "analysis.sqlite3")
+
+
+def rotate_generation(store_dir: Path) -> dict[str, Any]:
+    """Move every owned store and then the identity to the next generation.
+
+    Only a fenced identity rotates, so no normal writer runs. Each existing
+    store must name this workspace at the current generation or already at the
+    next one, so a rotation stopped after some stores committed, or before the
+    identity was written, finishes when it is run again. A store with a leftover
+    journal needs `recover` first. The identity is written last and stays
+    fenced for verification. A write or a late event still carrying the old
+    generation is refused afterwards (STALE_GENERATION).
+    """
+
+    identity = load_identity(store_dir)
+    if identity.get("state") != "fenced":
+        raise MemoryError_("STATE_DISALLOWED: rotate needs a fenced identity")
+    # A backup kept across a rotation could no longer be refreshed by an
+    # erase, so an erased body would survive in it; retire it first.
+    copies = sorted(
+        path.name
+        for path in store_dir.iterdir()
+        if path.name == BACKUP_NAME or path.name.startswith(PRE_RESTORE_NAME)
+    )
+    if copies:
+        raise MemoryError_(
+            "MEMORY_BACKUP_STALE: move " + ", ".join(copies) + " to the recovery "
+            "location before rotating"
+        )
+    old = _generation(identity.get("generation"))
+    if old is None:
+        raise MemoryError_("MEMORY_UNAVAILABLE: the identity has no generation")
+    connections: list[sqlite3.Connection] = []
+    try:
+        for name in ROTATED_STORES:
+            path = store_dir / name
+            if path.is_symlink():
+                raise MemoryError_(f"MEMORY_UNAVAILABLE: {name} is linked")
+            if not path.exists():
+                continue
+            if Path(f"{path}-journal").exists():
+                raise MemoryError_(f"MEMORY_RECOVERY_REQUIRED: {name} has a journal")
+            connection = sqlite3.connect(path, isolation_level=None)
+            connections.append(connection)
+            connection.execute("begin exclusive")
+            meta = dict(connection.execute("select key, value from meta").fetchall())
+            if meta.get("workspace_id") != identity["workspace_id"] or meta.get(
+                "generation"
+            ) not in (str(old), str(old + 1)):
+                raise MemoryError_(
+                    f"STALE_GENERATION: {name} is not this workspace at {old}"
+                )
+            connection.execute(
+                "update meta set value = ? where key = 'generation'", (str(old + 1),)
+            )
+        for connection in connections:
+            connection.execute("commit")
+    except BaseException:
+        for connection in connections:
+            with contextlib.suppress(sqlite3.Error):
+                connection.execute("rollback")
+        raise
+    finally:
+        for connection in connections:
+            connection.close()
+    rotated = dict(identity, generation=old + 1)
+    rotated.pop("verification", None)
+    write_identity(store_dir, rotated)
+    return rotated
+
+
 def move_state(store_dir: Path, state: str) -> dict[str, Any]:
     """The transition owner moves identity.json along one D16 edge."""
 
@@ -1697,6 +1770,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands.add_parser("identity")
     state = commands.add_parser("state")
     state.add_argument("--to", required=True, choices=STATES)
+    commands.add_parser("rotate")
     erase = commands.add_parser("erase")
     erase.add_argument("memory_id")
     erase.add_argument("--owner", required=True)
@@ -1710,13 +1784,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             result = restore(args.root, approval_ref=args.approval_ref)
         elif args.command == "recover":
             result = _recover_command(args.root, args.file, args.purpose)
-        elif args.command in ("identity", "state"):
+        elif args.command in ("identity", "state", "rotate"):
             directory = representative_root(args.root) / STORE_DIR
-            result = (
-                load_identity(directory)
-                if args.command == "identity"
-                else move_state(directory, args.to)
-            )
+            if args.command == "identity":
+                result = load_identity(directory)
+            elif args.command == "state":
+                result = move_state(directory, args.to)
+            else:
+                result = rotate_generation(directory)
             result = {k: v for k, v in result.items() if k != "verification"}
         else:
             store = Store.open(args.root)

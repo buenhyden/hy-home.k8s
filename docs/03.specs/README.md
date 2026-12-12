@@ -172,6 +172,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ├── 0300-precutover-runners-bots/
 ├── 0301-precutover-forecast/
 ├── 0302-precutover-product/
+├── 0303-precutover-cutover/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -261,6 +262,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | [SPEC-0300 Precutover Runners and Bots](./0300-precutover-runners-bots/) | A09-RUNNERS-BOTS(workspace-governance-precutover 6.1.0): 봇이 lock을 다시 만들어도 binary-only 지시가 남게 하고, 의존성 대기 기간을 한 정책과 판정기로 두며, P17 동결·예외·복원 절차를 준비한다. 원격 설정은 바꾸지 않는다. |
 | [SPEC-0301 Precutover Forecast](./0301-precutover-forecast/) | A10-FORECAST-OBSERVABILITY(workspace-governance-precutover 6.1.0): 예측 저장소를 작업공간 신원과 세대에 묶어 쓰기를 승인하고, 조회는 저장소를 만들거나 바꾸지 않으며, 표본이 없는 cold start를 밝힌다. |
 | [SPEC-0302 Precutover Product](./0302-precutover-product/) | A11-PRODUCT(workspace-governance-precutover 6.1.0): 12/03 인수 뒤 제품 pin 변화가 없음을 확인하고, Git 계보에 기대는 제품 의존과 외부 의무를 owner와 함께 기록한다. 제품 파일과 클러스터는 바꾸지 않는다. |
+| [SPEC-0303 Precutover Cutover Preparation](./0303-precutover-cutover/) | A12-PREPARE-CUTOVER(workspace-governance-precutover 6.1.0): P17 이력 초기화의 실행 불가 준비안과 폐기용 저장소 리허설을 기록한다. 원격 ref·운영 DB·문서 번호는 바꾸지 않는다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
