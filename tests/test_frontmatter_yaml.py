@@ -145,7 +145,7 @@ class MissingLibraryTests(unittest.TestCase):
                 spec.loader.exec_module(module)
         message = str(caught.exception)
         guide_path = (
-            "docs/00.workspace/05.environment/0002-local-validation-environment.md"
+            "docs/00.workspace/05.environment/0001-local-validation-environment.md"
         )
         guide = (ROOT / guide_path).read_text("utf-8")
         self.assertIn(guide_path, message)

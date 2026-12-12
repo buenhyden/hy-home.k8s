@@ -53,7 +53,7 @@ Run the checks through `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.p
 [quality policy](../../../docs/00.workspace/04.quality/quality.md#validation-runner-envelope)
 defines; `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py --list` shows what each profile reaches.
 Use the validation environment interpreter that
-[the local validation environment guide](../../../docs/00.workspace/05.environment/0002-local-validation-environment.md)
+[the local validation environment guide](../../../docs/00.workspace/05.environment/0001-local-validation-environment.md)
 prepares: the system `python3` lacks `pre_commit`, so `selected-nonstyle` fails
 with `NONSTYLE-TOOL`.
 

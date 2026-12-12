@@ -1,11 +1,15 @@
 ---
 title: "독립 검토 읽기 전용 환경 가이드"
-version: "1.0.3"
-type: "operation/guide"
+version: "2.0.0"
+type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
-artifact_id: "GDE-0003"
+updated: "2026-12-13"
+artifact_id: "WS-ENV-0002"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-12"
 ---
 
 # 독립 검토 읽기 전용 환경 가이드
@@ -14,42 +18,14 @@ artifact_id: "GDE-0003"
 
 ### 목적과 독자
 
-이 가이드는 현재 지원되는 Codex·Claude 검토 실행면의 읽기 전용 경계를
-준비하고 확인하는 작업자와 운영자를 위한 안내다.
-
-### 책임과 적용 범위
-
-이 문서는 환경의 준비와 확인 순서를 소유한다. 위험·완료 판정은
-[Quality Policy](../04.quality/quality.md), 보호 행위는
-[agent approval and safety](../../../.agents/governance/approval-and-safety.md),
-native 설정과 사실은 [Codex](../../../.codex/provider.md)·[Claude](../../../.claude/provider.md)
-note가 소유한다. 실제 결과는 해당 검토 Task에 남긴다. 지원 제공자는 Claude, Codex, Antigravity 세 가지다. Antigravity의 native 표면은 아직 구현되지 않았으므로 그 capability는 별도로 확인하며, 설정되었거나 관측된 것으로 쓰지 않는다. 이 가이드가 보존한 Codex·Claude 결과는 인수된 증거이며 Antigravity에 적용하지 않는다. 아래 CLI 진단 예시는 현재 세션의 native 오케스트레이션이 아니며, 권한 설정과 그 강제 사실은 나누어 기록한다.
-
-## 내용 계약
-
-### 입력과 전제
-
-현재 checkout의 실제 후보 diff, 원 요구·설계·소비자, 설치된 client와
-현재 계정의 비밀이 아닌 인증 상태가 입력이다. P06의 기존 계정 내 한정
-관측은 현재 사용자 요청에 포함된다. 실제 credential, 운영 kubeconfig,
-Docker socket과 production endpoint는 검토 입력이 아니다.
-
-### 본문과 규칙
-
-#### Purpose
-
-##### Audience
-
 검토 실행자, 비구현 검토자와 결과를 판정하는 품질 담당자가 독자다.
 각자는 Git 후보와 별도 임시 source의 범위를 알아야 한다.
-
-##### Outcome
 
 이 문서는 `how-to` 가이드다. 독자는 선택한 실행면의 실제 판본·부모
 권한·도구와 source 읽기/쓰기 결과, focused review의 판단을 각각
 확인한다. 동일한 version·설정·권한 경계의 관측만 재사용한다.
 
-###### Boundaries
+**Boundaries**
 
 판단·문맥·권한
 독립성을 모두 확인한다. 별도 role 이름, 설정 파일, 합성 fixture, hook
@@ -57,9 +33,21 @@ Docker socket과 production endpoint는 검토 입력이 아니다.
 CLI 성공은 이전 Desktop→SSH workspace-write/null-profile 실패를 고치지
 않는다. 서비스 전체 기동, 운영 비밀 읽기와 P07 구현은 이 가이드 밖이다.
 
-#### Prerequisites
+### 책임과 적용 범위
 
-##### Environment
+platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래 본문과 규칙의 각
+절이 소유하며, 다른 정책의 규칙은 링크로만 참조한다.
+
+## 내용 계약
+
+### 입력과 전제
+
+이 명세를 적용하기 전에 현재 checkout, 사용 중인 공급자 client와 아래 절의
+환경·권한 조건을 확인한다.
+
+### 본문과 규칙
+
+#### 지원 OS 및 툴체인 매트릭스
 
 `command -v codex`, `codex --version`, `codex sandbox --help`,
 `command -v claude`, `claude --version`, `claude --help`로 사용될 binary와
@@ -72,16 +60,14 @@ CLI 성공은 이전 Desktop→SSH workspace-write/null-profile 실패를 고치
 실제 비밀이나 개인 원문은 복사하지 않는다. 임시 source, 검토용 diff
 packet과 결과 경로를 따로 정하고 관측 후 임시물을 삭제한다.
 
-##### Authority
+#### AI Agent 샌드박스 및 권한 경계
 
 현재 P06 요청은 기존 계정·모델·기능 한도에서 한정한 실제 검증을
 허용한다. 전역 trust·credential·구독 변경, source 수정·배포·merge는
 검토 권한이 아니다. 공급자 모델 통신과 검토 작업 도구의 외부 통신은
 구분한다. 비용을 관측하지 못하면 `null`과 이유를 기록한다.
 
-#### Procedure
-
-##### Steps
+#### 러너(Runner) 및 시크릿 경계
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -166,17 +152,7 @@ Claude 결과와 비용은 해당 Task의 Results에
 네이티브 subagent에 위임하며([delegated development](../../../.agents/workflows/delegated-development.md)
 5번), 구독 세션에는 호출별 달러 통제가 없다.
 
-##### Expected Results
-
-실제 경계와 검토를 확인한 경로만 `enforced`다. 금지된 쓰기가 허용되면
-`failed`, 실행하지 않았으면 `unobserved`, 설치 client가 필요한 기능을
-지원하지 않는 근거가 있으면 `unsupported`다. source-write 결과는
-`denied`·`allowed`·`unobserved`로 따로 적는다. 모델 검토가 없거나
-비용을 모르면 성공·무료로 채우지 않는다.
-
-#### Troubleshooting
-
-##### Symptoms
+#### 미지원·미관측 경계
 
 외부 managed tool 안의 Codex sandbox 사전 점검은
 `app-server socket directory must be a user-owned directory with mode 0700`
@@ -184,8 +160,6 @@ Claude 결과와 비용은 해당 Task의 Results에
 검사한 결과와 구분한다. Codex profile에서 실제 binary 읽기가 빠지면
 시작이 실패하므로 정확한 실행 파일 읽기만 추가한다. Desktop reviewer의
 workspace-write/null-profile은 아직 읽기 전용 증거가 아니다.
-
-##### Next Action
 
 환경이 없으면 P06에서 정책·route·강제 경계를 구현하고 실제 쓰기
 거절 관측만 P07 준비 직후 재개한다. 관측한 실패는
@@ -196,31 +170,28 @@ workspace-write/null-profile은 아직 읽기 전용 증거가 아니다.
 제외한다. 다시 선택하려면 Desktop host 권한 필드나 client 수리가 제공된
 뒤 그 경로 자체의 실제 쓰기 거절 probe를 다시 실행한다.
 
-##### Lifecycle Traceability
-
-| Promoted owner | Audience outcome | Operating surface |
-| --- | --- | --- |
-| N/A — no promoted owner | 실행자와 운영자가 선택한 경로의 실제 권한·검토 결과·한계를 따로 확인한다. | 이 checkout의 Codex·Claude 검토 경로와 P07 환경 인계 |
-
 ## 적용과 확인
 
 ### 적용 방법
 
-단계별 실제 결과를 Task에 남기고 실패한 경계만 수리한다. 명령과
-profile 값은 설치 판본에서 실제 지원되는 표면을 확인한 뒤 기록한다.
+지원 OS와 툴체인을 준비하고 권한 경계를 확인한 뒤, 러너 및 시크릿 경계 절의
+단계를 순서대로 적용한다. 미지원·미관측 경계에 해당하면 성공으로 기록하지 않는다.
 
 ### 확인 기준
 
-정적 문서 검사, OS 사전 점검과 실제 모델 검토는 서로 다른 증거다.
-사용자 인수는 세 결과와도 별도다.
+실제 경계와 검토를 확인한 경로만 `enforced`다. 금지된 쓰기가 허용되면
+`failed`, 실행하지 않았으면 `unobserved`, 설치 client가 필요한 기능을
+지원하지 않는 근거가 있으면 `unsupported`다. source-write 결과는
+`denied`·`allowed`·`unobserved`로 따로 적는다. 모델 검토가 없거나
+비용을 모르면 성공·무료로 채우지 않는다.
 
 ## 관계와 출처
 
 ### 관련 문서
 
-| Relation | Target |
-| --- | --- |
-| cites | [Quality policy](../04.quality/quality.md) |
+| Promoted owner | Audience outcome | Operating surface |
+| --- | --- | --- |
+| N/A — no promoted owner | 실행자와 운영자가 선택한 경로의 실제 권한·검토 결과·한계를 따로 확인한다. | 이 checkout의 Codex·Claude 검토 경로와 P07 환경 인계 |
 
 ### 외부 근거
 

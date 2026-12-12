@@ -78,7 +78,7 @@ class CommonAgentsDocumentRoutesTests(unittest.TestCase):
             ),
             (
                 "docs/00.workspace/05.environment/0001-local-validation.md",
-                "operation/guide",
+                "workspace/environment-spec",
             ),
             ("docs/00.workspace/04.quality/0001-example.md", "operation/guide"),
             ("docs/05.operations/01.guides/0001-example.md", "operation/guide"),

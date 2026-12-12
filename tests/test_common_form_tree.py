@@ -72,6 +72,10 @@ FORM_IDS = (
 # A02B: each workspace and product architecture folder has its own local form.
 A02B_FORMS = (
     (
+        "workspace-environment-spec",
+        ("workspace/environment-spec", "common/template-workspace-environment-spec"),
+    ),
+    (
         "workspace-maintenance-guide",
         ("workspace/maintenance-guide", "common/template-workspace-maintenance-guide"),
     ),

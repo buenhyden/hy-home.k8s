@@ -106,7 +106,7 @@ class CommonEnvelopeConsumerTests(unittest.TestCase):
             (
                 "docs/00.workspace/05.environment/0011-example.md",
                 "operation/guide",
-                "GDE-0002",
+                "WS-ENV-0001",
                 "workspace",
             ),
             (

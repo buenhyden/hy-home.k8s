@@ -76,7 +76,7 @@ SDLC-R036이 소유하며, 2026-11-19 경로 전환으로 W 계층 문서가 이
 | [02.architecture/](./02.architecture/) | 작업 시스템 Architecture Description(AD-0004)과 작업 시스템 ADR. 제품 플랫폼 구조와 결정은 `docs/02.architecture/` |
 | [03.process/](./03.process/) | SDLC·문서 작성·문서 수명주기·Git 정책과 main 릴리스 준비 Runbook(RUN-0010) |
 | [04.quality/](./04.quality/) | 품질·형식·승인과 안전 정책과 CI/CD QA 안내(GDE-0001) |
-| [05.environment/](./05.environment/) | checkout 밖의 잠긴 로컬 검증 환경 준비 안내(GDE-0002) |
+| [05.environment/](./05.environment/) | checkout 밖의 잠긴 로컬 검증 환경 준비 안내(WS-ENV-0001) |
 | [06.maintenance/](./06.maintenance/) | 참고 자료 유지보수 Runbook(WS-MNT-0001) |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 이 stage의 `AGENTS.md`를 불러오게 하는 한 줄 `@AGENTS.md` import |
