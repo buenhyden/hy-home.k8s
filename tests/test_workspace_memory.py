@@ -1384,6 +1384,18 @@ class LayoutIdentityTest(unittest.TestCase):
             )
         MEMORY.Store.open(self.root)
 
+    def test_a_backup_must_be_retired_before_rotating(self):
+        self.write()
+        self.store.backup()
+        backup = self.directory / MEMORY.BACKUP_NAME
+        self.assertTrue(backup.exists())
+        self.move("maintenance", "fenced")
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_BACKUP_STALE"):
+            MEMORY.rotate_generation(self.directory)
+        self.assertEqual(MEMORY.load_identity(self.directory)["generation"], 1)
+        backup.rename(self.root.parent / "retired.sqlite3")
+        self.assertEqual(MEMORY.rotate_generation(self.directory)["generation"], 2)
+
     def test_a_stopped_rotation_finishes_when_run_again(self):
         self.move("maintenance", "fenced")
         with mock.patch.object(MEMORY, "write_identity", side_effect=OSError("disk")):

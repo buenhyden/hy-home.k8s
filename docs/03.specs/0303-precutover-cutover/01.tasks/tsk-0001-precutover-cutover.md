@@ -100,7 +100,7 @@ None for this preparation; P17 needs its own approval.
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
 | WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-002, EVD-005 |
-| WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-003, EVD-004, EVD-006 |
+| WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-003, EVD-004, EVD-006, EVD-007 |
 
 #### Verification Evidence
 
@@ -114,6 +114,7 @@ None for this preparation; P17 needs its own approval.
 | EVD-004 | [AC-0002](../spec.md#criteria) | WORK-002 | automated | Working tree of this change | pinned `hyhome-validation` venv | `python -m unittest tests.test_workspace_memory` | 0 | PASS | 70 tests, including rotation only when fenced, every store and the identity moved, an old-generation writer refused, a mismatched store stopping the whole rotation, a stopped rotation finishing on rerun and a journal refused | true | none |
 | EVD-005 | [AC-0001](../spec.md#criteria) | WORK-001 | review | The plan, the rehearsal and the protection record | separate code-reviewer agent | three review rounds | 0 | PASS | Round 1 found three blocking gaps (missing protection fields, an incomplete commit inventory, no rotation mechanism); round 2 closed the first and found the inventory and a missing rotation resume still open; both were fixed and a final check confirmed both closed (the reviewer counts the same 36 files, and a store at N+1 passes only for this workspace); the reviewer had a shell | true | none |
 | EVD-006 | [AC-0002](../spec.md#criteria) | WORK-002 | review | The rotation change | separate code-reviewer agent | the same review rounds | 0 | PASS | Same review as EVD-005 for the rotation and rehearsal | true | none |
+| EVD-007 | [AC-0002](../spec.md#criteria) | WORK-002 | review | The pushed commits of PR 524 | automated security review (security-guidance plugin) and `python -m unittest tests.test_workspace_memory` | commit security review | 0 | PASS | One finding: a backup kept across a rotation could not be refreshed by a later erase, so an erased body would survive in it. Rotation now refuses while a backup or pre-restore copy exists and names them, so they are retired first; 71 tests pass | true | none |
 
 ##### Resolution Links
 
@@ -126,7 +127,7 @@ No row resolves another.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AC-0001](../spec.md#criteria) | accept | pending | EVD-002, EVD-005 | Awaiting the operator's decision | none | platform | none |
-| [AC-0002](../spec.md#criteria) | accept | pending | EVD-003, EVD-004, EVD-006 | Awaiting the operator's decision | none | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | pending | EVD-003, EVD-004, EVD-006, EVD-007 | Awaiting the operator's decision | none | platform | none |
 
 ##### Remaining Conditions
 

@@ -480,6 +480,18 @@ def rotate_generation(store_dir: Path) -> dict[str, Any]:
     identity = load_identity(store_dir)
     if identity.get("state") != "fenced":
         raise MemoryError_("STATE_DISALLOWED: rotate needs a fenced identity")
+    # A backup kept across a rotation could no longer be refreshed by an
+    # erase, so an erased body would survive in it; retire it first.
+    copies = sorted(
+        path.name
+        for path in store_dir.iterdir()
+        if path.name == BACKUP_NAME or path.name.startswith(PRE_RESTORE_NAME)
+    )
+    if copies:
+        raise MemoryError_(
+            "MEMORY_BACKUP_STALE: move " + ", ".join(copies) + " to the recovery "
+            "location before rotating"
+        )
     old = _generation(identity.get("generation"))
     if old is None:
         raise MemoryError_("MEMORY_UNAVAILABLE: the identity has no generation")
