@@ -2,7 +2,7 @@
 title: "독립 검토 읽기 전용 환경 가이드"
 version: "2.0.0"
 type: "workspace/environment-spec"
-status: "draft"
+status: "in-review"
 owner: "platform"
 updated: "2026-12-13"
 artifact_id: "WS-ENV-0002"
