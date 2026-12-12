@@ -492,6 +492,10 @@ class QuestionBudgetTest(RequestBriefTest):
         self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["docs/a.md"])
         absolute = str(Path(self.root_text) / "docs" / "a.md")
         self.refused("BRIEF-QUESTIONS-BLOCKED", admit, [absolute])
+        # A symlinked directory is resolved, so its alias of docs is blocked too.
+        (Path(self.root_text) / "docs").mkdir(exist_ok=True)
+        (Path(self.root_text) / "alias").symlink_to("docs")
+        self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["alias/a.md"])
         self.assertIsNotNone(admit(["docs/b.md"]), "an unaffected path passes")
         self.assertIsNone(admit(["docs/a.mdx"]), "a prefix is a whole path part")
         self.refused("BRIEF-QUESTIONS-BLOCKED", admit, ["src/../docs/a.md"])
