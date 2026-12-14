@@ -3580,16 +3580,9 @@ def _body_contract_link_is_enforced(
 def _body_contract_location(
     text: str, profile: DocumentProfile
 ) -> tuple[str, str] | None:
-    """Where this document keeps its body-contract table (SPEC-0221)."""
+    """Where this document keeps its body-contract table."""
 
-    metadata = frontmatter_mapping(text)
-    status = metadata.get("status")
-    identity = metadata.get("artifact_id")
-    return profile.body_contract_location(
-        status if isinstance(status, str) else "",
-        identity if isinstance(identity, str) else "",
-        "retained_form" in metadata,
-    )
+    return profile.body_contract_location()
 
 
 def _body_contract_rows(
@@ -4722,7 +4715,6 @@ def _traceability_lineage(context: Context, path: PurePosixPath) -> str:
     profile = next(
         (item for item in registry.profiles if item.profile_id == profile_id), None
     )
-    # A retained document reads the H2 its retained form keeps (SPEC-0222).
     location = (
         _body_contract_location(context.texts[path], profile) if profile else None
     )
