@@ -131,7 +131,7 @@ SAMPLES: dict[str, tuple[str, str | None, str | None]] = {
     "governance/prompt": (".agents/prompts/sample.md", None, None),
     "governance/provider": (".claude/provider.md", None, None),
     "governance/role": (".agents/roles/sample.md", None, None),
-    "governance/rule": (".agents/governance/git.md", None, None),
+    "governance/rule": (".agents/governance/agent-execution.md", None, None),
     "governance/skill": (".agents/workflows/work-lifecycle.md", None, None),
     "common/readme-repository": ("README.md", None, None),
     "common/readme-stage-index": ("docs/01.requirements/README.md", None, None),

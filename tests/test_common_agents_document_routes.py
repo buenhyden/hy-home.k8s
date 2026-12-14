@@ -223,7 +223,7 @@ class CommonAgentsDocumentRoutesTests(unittest.TestCase):
         )
 
     def test_translated_common_governance_h2_is_rejected(self) -> None:
-        path = PurePosixPath(".agents/governance/git.md")
+        path = PurePosixPath(".agents/governance/agent-execution.md")
         profile = contracts.classify_path(self.registry, path)
         source = (ROOT / path).read_text(encoding="utf-8")
         translated = source.replace("## Purpose", "## 목적", 1)

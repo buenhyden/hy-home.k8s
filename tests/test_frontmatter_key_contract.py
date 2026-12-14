@@ -68,7 +68,7 @@ KEYS = (
     "created",
 )
 
-GOV_PATH = ".agents/governance/git.md"
+GOV_PATH = ".agents/governance/agent-execution.md"
 GOV = {
     "title": '"Example"',
     "version": '"1.0.0"',
