@@ -1,10 +1,10 @@
 ---
 title: "Current Corpus Retention and Validation Ownership"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0002"
 scope:
   subject: "hy-home.k8s"
@@ -97,6 +97,9 @@ Rejected because mutable branch and corpus identities make normal edits fail
 for historical rather than semantic reasons. Reproducibility is served by
 sealed recovery objects and external dependency pins at the boundary where
 byte identity is meaningful.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

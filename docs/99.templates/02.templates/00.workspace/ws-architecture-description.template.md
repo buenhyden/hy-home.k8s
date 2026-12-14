@@ -48,9 +48,17 @@ created: "{{CREATED}}"
 
 <!-- 작성 규칙: 제어 평면과 시스템 경계을(를) 구체적인 사실과 근거로 적는다. -->
 
+| Architecture ID | Constraint | Affected Components |
+| --- | --- | --- |
+| 작성 예시 | 작성 예시 | 작성 예시 |
+
 #### 구성 요소와 인터페이스
 
 <!-- 작성 규칙: 구성 요소와 인터페이스을(를) 구체적인 사실과 근거로 적는다. -->
+
+| Interface | Producer | Consumer | Contract | Failure |
+| --- | --- | --- | --- | --- |
+| 작성 예시 | 작성 예시 | 작성 예시 | 작성 예시 | 작성 예시 |
 
 #### 실행·수명주기 관점
 
@@ -59,6 +67,10 @@ created: "{{CREATED}}"
 #### 품질 속성 및 제약
 
 <!-- 작성 규칙: 품질 속성과 제약을(를) 구체적인 사실과 근거로 적는다. -->
+
+| Quality attribute | Stimulus | Environment | Response | Measure |
+| --- | --- | --- | --- | --- |
+| 작성 예시 | 작성 예시 | 작성 예시 | 작성 예시 | 작성 예시 |
 
 ## 적용과 확인
 

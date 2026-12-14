@@ -1,10 +1,10 @@
 ---
 title: "Common Document Contract v9 and Governed Router Envelopes"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0003"
 scope:
   subject: "hy-home.k8s"
@@ -79,6 +79,9 @@ because the repository has no demonstrated consumer that outweighs the
 **Let the shared contract replace the local profile adapters.** Rejected: it
 would move local paths, sections and lifecycle binding into a document that
 other workspaces also consume.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

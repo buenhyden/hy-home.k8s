@@ -1,10 +1,10 @@
 ---
 title: "Agent Contract and Resource Ownership"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0005"
 scope:
   subject: "hy-home.k8s"
@@ -93,6 +93,9 @@ scope and date.
 - **Retain root evaluation data and a separate runner.** This avoids path
   migration, but gives up cohesion for a single homogeneous concern. The
   decision instead gives the evidence one package owner.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

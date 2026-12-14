@@ -1998,9 +1998,9 @@ class RepositoryRegistryTests(unittest.TestCase):
                         else ["Term ID"]
                         if profile.profile_id in A02B_FORMS[5][1]
                         else ["External Interfaces", "Constraints", "Quality Scenarios"]
-                        if profile.profile_id in A02B_FORMS[8][1]
+                        if profile.profile_id in A02B_FORMS[6][1] + A02B_FORMS[8][1]
                         else ["Options", "Alternatives"]
-                        if profile.profile_id in A02B_FORMS[9][1]
+                        if profile.profile_id in A02B_FORMS[7][1] + A02B_FORMS[9][1]
                         else tables[role],
                     )
                 else:
@@ -8524,6 +8524,7 @@ class CoreTableDocumentTests(unittest.TestCase):
                 ("common/template-governance-rule", "Rule Levels"),
                 ("common/template-reference-data", "Producer"),
                 ("common/template-product-architecture-decision", "Alternatives"),
+                ("common/template-workspace-architecture-decision", "Alternatives"),
             },
         )
 

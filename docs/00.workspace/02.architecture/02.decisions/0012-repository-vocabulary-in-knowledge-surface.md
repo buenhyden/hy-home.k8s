@@ -1,10 +1,10 @@
 ---
 title: "Repository Vocabulary in the Knowledge Surface"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0012"
 scope:
   subject: "hy-home.k8s"
@@ -62,6 +62,9 @@ is the governance view.
   prevails.
 - **Keep the SDLC terminology table as the vocabulary:** rejected; it mixes
   meanings with placement rules and has no stable IDs.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

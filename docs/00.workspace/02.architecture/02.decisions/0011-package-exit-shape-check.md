@@ -1,10 +1,10 @@
 ---
 title: "Package Exit Shape Check"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0011"
 scope:
   subject: "hy-home.k8s"
@@ -71,6 +71,9 @@ forbids.
 - **No check:** rejected by the user on 2026-11-11 in favour of this rule.
 - **Range check in CI:** rejected for now; the merge base hides a package
   created and closed in one range.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 
