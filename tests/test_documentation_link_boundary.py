@@ -672,7 +672,7 @@ def _requirement(*, links: str = "", extra: str = "") -> str:
 def _ad(*members: str) -> str:
     rows = "".join(f"| {m} | A boundary. | N/A — none |\n" for m in members)
     return (
-        "## Decisions and Adoption\n\n### Lifecycle Traceability\n\n"
+        "## 지속 운영 문서 승격 계획\n\n### Lifecycle Traceability\n\n"
         "| Upstream requirement | Quality attribute or boundary | ADR / Spec |\n"
         f"| --- | --- | --- |\n{rows}"
     )
@@ -701,12 +701,12 @@ class SpecArchitectureLinkTests(unittest.TestCase):
             profile_id: validator._profile_view(cls.profiles[profile_id])
             for profile_id in (
                 "sdlc/spec",
-                "sdlc/architecture-description",
+                "product/architecture-description",
                 "sdlc/requirement",
             )
         }
 
-    def rules(self, cell: str, *, target: str = "sdlc/architecture-description"):
+    def rules(self, cell: str, *, target: str = "product/architecture-description"):
         spec = (
             "## Acceptance Criteria\n\n### Lifecycle Traceability\n\n"
             "| Requirement ID | Spec criterion | Architecture | Verification method |\n"
@@ -747,10 +747,10 @@ class SpecArchitectureLinkTests(unittest.TestCase):
         self.assertEqual(
             profile.body_contract.allowed_target_profile_ids,
             (
-                "sdlc/architecture-description",
-                "sdlc/architecture-decision",
                 "workspace/architecture-description",
                 "workspace/architecture-decision",
+                "product/architecture-description",
+                "product/architecture-decision",
             ),
         )
 
@@ -798,7 +798,7 @@ class RequirementCoverageTests(unittest.TestCase):
             paths.append(AD_PATH)
             texts[AD_PATH] = ad
             metadata[AD_PATH] = {"status": ad_status}
-            views[AD_PATH] = self.view("sdlc/architecture-description")
+            views[AD_PATH] = self.view("product/architecture-description")
         if spec is not None:
             paths.append(SPEC_PATH)
             texts[SPEC_PATH] = spec
@@ -933,9 +933,7 @@ class DurableEphemeralLinkTests(unittest.TestCase):
     def test_durable_sources_cannot_cite_product_designs_or_archived_records(
         self,
     ) -> None:
-        product = (
-            "docs/02.architecture/02.decisions/0001-argocd-helm-and-gitops-model.md"
-        )
+        product = "docs/02.architecture/02.decisions/0001-argocd-helm-install-with-app-of-apps.md"
         archived = "docs/98.archive/migrations/.gitkeep"
         for source in (
             "docs/00.workspace/03.process/0004-git.md",
@@ -956,6 +954,6 @@ class DurableEphemeralLinkTests(unittest.TestCase):
         self.assertIsNone(
             self.report(
                 "docs/01.requirements/0004-current-local-gitops-platform.md",
-                "docs/02.architecture/02.decisions/0001-argocd-helm-and-gitops-model.md",
+                "docs/02.architecture/02.decisions/0001-argocd-helm-install-with-app-of-apps.md",
             )
         )

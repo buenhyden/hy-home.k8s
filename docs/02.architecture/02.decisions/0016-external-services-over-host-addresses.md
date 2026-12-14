@@ -1,28 +1,46 @@
 ---
 title: "External Services Reached Through Host-Published Addresses"
-version: "1.0.1"
-type: "sdlc/architecture-decision"
+version: "2.0.0"
+type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-05"
-layer: "architecture"
-artifact_id: "ADR-0024"
-retained_form: "adr-accepted-retained-form"
+updated: "2026-12-14"
+artifact_id: "PROD-ADR-0016"
+scope:
+  subject: "hy-home.k8s"
+  layer: "product"
+created: "2026-12-14"
 ---
 
-# ADR-0024: External Services Reached Through Host-Published Addresses
+# PROD-ADR-0016: External Services Reached Through Host-Published Addresses
 
-## Overview
+## 문서 개요
+
+### 목적과 독자
+
+이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 This ADR changes the path by which the cluster reaches the services of the
 external services workspace (`hy-home.docker`). The decisions to use external
-backends ([ADR-0020](./0020-openbao-secret-backend.md),
-[ADR-0023](./0023-stateful-data-stores-stay-external.md),
-[ADR-0046](./0046-authenticated-otlp-trace-and-log-export.md)) stay as they are; the
+backends ([PROD-ADR-0012](./0012-openbao-secret-backend.md),
+[PROD-ADR-0015](./0015-stateful-data-stores-stay-external.md),
+[PROD-ADR-0023](./0023-authenticated-otlp-trace-and-log-export.md)) stay as they are; the
 cluster uses host-published addresses and ports instead of container addresses
 on the shared docker network `k3d-hyhome`.
 
-## Context
+### 책임과 적용 범위
+
+이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
+
+## 내용 계약
+
+### 입력과 전제
+
+적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
+
+### 본문과 규칙
+
+#### 개발 맥락과 제약
 
 The state as of 2026-09-23:
 
@@ -46,7 +64,27 @@ The state as of 2026-09-23:
 - The k3d API certificate's SAN lacks `192.168.0.13`. Once OpenBao leaves
   `k3d-hyhome`, it cannot reach the API by the name `k3d-hyhome-server-0`.
 
-## Decision
+#### 검토한 기술 대안
+
+**Make the cluster self-sufficient**
+
+- Good:
+  - Changes in the external workspace have no effect.
+- Bad:
+  - It reverses PROD-ADR-0012, PROD-ADR-0015, and PROD-ADR-0023, and the cluster would have
+    to own new storage and secret backends.
+
+**Restore the external workspace's `k3d-hyhome` attachment**
+
+- Good:
+  - No change to this repository.
+- Bad:
+  - It conflicts with the external workspace owner's decision.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+#### 선택과 근거
 
 - The cluster reaches external services at the host address `192.168.0.13`
   and host-published ports. The `*-external` Service names in the `platform`
@@ -72,15 +110,23 @@ The state as of 2026-09-23:
   `mng-pg` is the external workspace's administration database and not a
   contract of this repository.
 
-## Explicit Non-goals
+##### Lifecycle Traceability
+
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| [PROD-ADR-0012](./0012-openbao-secret-backend.md) | Keeps OpenBao as the secret backend; replaces the cluster-internal `vault-external` HTTP path with HTTPS through the external Traefik | N/A — no affected Spec |
+| [PROD-ADR-0015](./0015-stateful-data-stores-stay-external.md) | Keeps PostgreSQL and Valkey external; moves their endpoints from container addresses to host-published ports | N/A — no affected Spec |
+| N/A — aDR-0046; Git history keeps it | Keeps in-cluster collection with an external backend; moves the backend endpoints to host-published ports | N/A — no affected Spec |
+
+#### 운영 영향 및 이관 대상
+
+**Explicit Non-goals**
 
 - Changing the external workspace's port publishing, bind addresses, or
   Traefik routes; publishing Prometheus and Grafana on the host is a request to
   the external workspace
 - Fixing the cause of the Alloy OTLP `4317` connection refusal
 - Moving the external backends into the cluster
-
-## Consequences
 
 - **Positive**:
   - The two workspaces no longer share a docker network or container
@@ -97,28 +143,25 @@ The state as of 2026-09-23:
   - Until Prometheus and Grafana are published on the host, remote write and
     Kiali's metric queries do not work.
 
-## Alternatives
+## 적용과 확인
 
-### Make the cluster self-sufficient
+### 적용 방법
 
-- Good:
-  - Changes in the external workspace have no effect.
-- Bad:
-  - It reverses ADR-0020, ADR-0023, and ADR-0046, and the cluster would have
-    to own new storage and secret backends.
+결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
 
-### Restore the external workspace's `k3d-hyhome` attachment
+### 확인 기준
 
-- Good:
-  - No change to this repository.
-- Bad:
-  - It conflicts with the external workspace owner's decision.
+연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
 
-## Traceability
+## 관계와 출처
+
+### 관련 문서
+
+관련 정책과 결정은 본문의 링크가 연결한다.
 
 **Current-state clarification (2026-11-05).** The PostgreSQL route
 (`pg-router`, `15432/15433`) and the PostgreSQL bootstrap warning above are
-retired by [ADR-0027](./0027-external-data-service-contract-alignment.md);
+retired by [PROD-ADR-0017](./0017-external-data-service-contract-alignment.md);
 `mng-pg` and `dev-pg` are host-loopback only and no PostgreSQL K8s interface is
 declared. The Valkey and observability clauses are unchanged.
 
@@ -142,14 +185,10 @@ Kiali and the Rollouts controller call those names directly:
 Every other clause of this decision is unchanged.
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0003, REQ-0004-FR-0010
-- **AD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0006-current-local-gitops-platform.md)
+- **AD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
-- **Related ADR**: [`./0020-openbao-secret-backend.md`](./0020-openbao-secret-backend.md)
+- **Related ADR**: [`./0020-openbao-secret-backend.md`](./0012-openbao-secret-backend.md)
 
-### Lifecycle Traceability
+### 외부 근거
 
-| Decision lineage | Replacement relation | Affected Spec |
-| --- | --- | --- |
-| [ADR-0020](./0020-openbao-secret-backend.md) | Keeps OpenBao as the secret backend; replaces the cluster-internal `vault-external` HTTP path with HTTPS through the external Traefik | N/A |
-| [ADR-0023](./0023-stateful-data-stores-stay-external.md) | Keeps PostgreSQL and Valkey external; moves their endpoints from container addresses to host-published ports | N/A |
-| ADR-0046 | Keeps in-cluster collection with an external backend; moves the backend endpoints to host-published ports | N/A |
+저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

@@ -1,14 +1,18 @@
 ---
 title: "Authenticated OTLP Export of k8s Traces and Logs"
-version: "1.0.0"
-type: "sdlc/architecture-decision"
+version: "2.0.0"
+type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-03"
-artifact_id: "ADR-0046"
+updated: "2026-12-14"
+artifact_id: "PROD-ADR-0023"
+scope:
+  subject: "hy-home.k8s"
+  layer: "product"
+created: "2026-12-14"
 ---
 
-# ADR-0046: Authenticated OTLP Export of k8s Traces and Logs
+# PROD-ADR-0023: Authenticated OTLP Export of k8s Traces and Logs
 
 ## 문서 개요
 
@@ -23,7 +27,7 @@ operator use it.
 ### 책임과 적용 범위
 
 This ADR owns where k8s telemetry is collected, how each signal leaves the
-cluster and which label identifies the cluster. AD-0006 owns the current
+cluster and which label identifies the cluster. PROD-AD-0003 owns the current
 structure and runbook 0007 the operating procedure.
 hy-home.docker owns the receiver, its storage and its label mapping.
 
@@ -41,9 +45,9 @@ the earlier decision was deleted in that change.
 
 ### 본문과 규칙
 
-#### Context
+#### 개발 맥락과 제약
 
-##### Problem and Drivers
+**Problem and Drivers**
 
 - Istio sidecars send traces to `alloy-external` on `192.168.0.13:4317`, an
   anonymous OTLP receiver, and the in-cluster Alloy pushes logs to Loki on
@@ -52,21 +56,21 @@ the earlier decision was deleted in that change.
 - HOME now offers one authenticated receiver for k8s traces and logs and will
   retire the anonymous k8s sends once this cluster moves.
 - Metrics already travel over TLS with Basic Auth to
-  `https://prometheus.hy.home.arpa` (ADR-0024), and the 4322 receiver does not
+  `https://prometheus.hy.home.arpa` (PROD-ADR-0016), and the 4322 receiver does not
   accept metrics.
 - This repository runs no storage backend
-  ([ADR-0023](./0023-stateful-data-stores-stay-external.md)).
+  ([PROD-ADR-0015](./0015-stateful-data-stores-stay-external.md)).
 
-##### Decision Scope
+**Decision Scope**
 
 The scope is the collection point, the transport and authentication of each
 signal, and the cluster label. Excluded are the HOME receiver configuration,
 retention and alert rules, the HOME `default` anonymous receiver (which stays
 for other HOME clients), TLS on 4322, and any change to the metric pipeline.
 
-#### Options
+#### 검토한 기술 대안
 
-##### Considered Options
+**Considered Options**
 
 - Collect in-cluster and export traces and logs over authenticated OTLP/HTTP;
   keep metrics on Prometheus remote write.
@@ -75,7 +79,7 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
   4322.
 - Keep the anonymous 4317 and 3100 paths.
 
-##### Trade-offs
+**Trade-offs**
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -84,9 +88,9 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
 | Sidecars send to 4322 directly | No in-cluster trace hop | The Istio OpenTelemetry provider sends gRPC and cannot add a bearer header from a Secret; every meshed namespace would need egress to the host | Not selected |
 | Keep anonymous paths | No change | Unauthenticated writes to the HOME backend stay possible, and HOME retires them | Not selected |
 
-#### Decision
+#### 선택과 근거
 
-##### Chosen Option
+**Chosen Option**
 
 1. **Backend stays external.** Prometheus, Loki, Tempo, Grafana and
    Alertmanager stay in hy-home.docker. No storage backend or Grafana runs in
@@ -99,7 +103,7 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
 3. **Metrics: remote write, unchanged.** Alloy remote-writes metrics to
    `https://prometheus.hy.home.arpa/api/v1/write` through the external Traefik
    with Basic Auth and mkcert CA verification, and labels every series
-   `cluster="k3d-hyhome"` and `env="dev"` (with the ADR-0024
+   `cluster="k3d-hyhome"` and `env="dev"` (with the PROD-ADR-0016
    clarification). Metrics do not move to 4322: they already authenticate over
    TLS, HOME does not accept them there, and an OTLP round trip risks the
    metric names and labels that Rollouts analysis and Kiali depend on.
@@ -117,7 +121,7 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
    for events, `job="kubernetes-events"`.
 6. **Export and authentication.** Traces and logs go to
    `http://alloy-external.platform.svc.cluster.local:4322` (Service and
-   EndpointSlice to `192.168.0.13:4322`, ADR-0024 transport) with
+   EndpointSlice to `192.168.0.13:4322`, PROD-ADR-0016 transport) with
    `Authorization: Bearer <token>`. ESO writes the token from OpenBao
    `secret/platform/k8s-otlp` (property `token`) into Secret
    `monitoring/k8s-otlp-token`, and Alloy reads it from
@@ -133,10 +137,10 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
    no longer allow them.
 9. **NodePort retirement stays.** The metrics NodePort Services
    (`30082-30092`) and the external static scrape job stay retired; only the
-   ingress controller keeps fixed NodePorts (ADR-0022). (Carried from
+   ingress controller keeps fixed NodePorts (PROD-ADR-0014). (Carried from
    the earlier decision.)
 
-##### Authority and Effect
+**Authority and Effect**
 
 The operator, as request owner, asked for this change on 2026-12-03 and
 accepted this record the same day, after the HOME prerequisites and the live
@@ -144,30 +148,30 @@ checks; the earlier decision was deleted in that change. Compliance is confirmed
 `scripts/validate-infrastructure-contracts.sh`, the external-service
 verifier, an offline Alloy check and the live checks of runbook 0007.
 
-###### Sources
+**Sources**
 
 [REQ-0004-FR-0003](../../01.requirements/0004-current-local-gitops-platform.md)
 and [REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md);
-[AD-0006](../01.descriptions/0006-current-local-gitops-platform.md).
+[PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md).
 
-###### Supersession
+**Supersession**
 
 This record supersedes the earlier telemetry decision
 as a whole. Clauses 1, 2, 3 and 9 carry its still-valid decisions and its
 2026-09-23 clarifications; clauses 4 to 8 replace its 2026-09-24 trace
 clarification and its log push. It keeps
-[ADR-0024](./0024-external-services-over-host-addresses.md) as the transport
+[PROD-ADR-0016](./0016-external-services-over-host-addresses.md) as the transport
 decision and does not edit it.
 
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| Earlier telemetry decision | Supersedes it; carries its backend, collection, metric and NodePort decisions and replaces its trace and log paths | N/A |
+| N/A — earlier telemetry decision; Git history keeps it | Supersedes it; carries its backend, collection, metric and NodePort decisions and replaces its trace and log paths | N/A — no affected Spec |
 
-#### Consequences
+#### 운영 영향 및 이관 대상
 
-##### Impacts
+**Impacts**
 
 - **Positive**: no unauthenticated k8s write reaches the HOME backend; one
   pod holds the token; the sidecars need no host egress.
@@ -180,7 +184,7 @@ decision and does not edit it.
   there; a rotated token is read after an Alloy restart; ESO and kubelet
   refresh timing is not verified.
 
-##### Follow-up
+**Follow-up**
 
 The operator applies the HOME receiver, writes the OpenBao value and applies
 the LAN guard before merge, then runs the live checks. Recovery
@@ -206,7 +210,7 @@ receipt at HOME is the live check that the operator runs.
 | Relation | Target |
 | --- | --- |
 | requires | [Current local GitOps platform requirements](../../01.requirements/0004-current-local-gitops-platform.md) |
-| designs | [AD-0006](../01.descriptions/0006-current-local-gitops-platform.md) |
+| designs | [PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md) |
 
 ### 외부 근거
 

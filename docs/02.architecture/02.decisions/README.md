@@ -1,10 +1,10 @@
 ---
 title: "02.architecture/02.decisions (Product ADR)"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-15"
 ---
 
 # 02.architecture/02.decisions (Product ADR)
@@ -76,30 +76,30 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 
 | Path | Purpose |
 | --- | --- |
-| [`./0001-argocd-helm-and-gitops-model.md`](./0001-argocd-helm-and-gitops-model.md) | ArgoCD Helm 설치와 GitOps 모델 결정 |
-| [`./0005-cert-manager-mkcert-ca-issuer.md`](./0005-cert-manager-mkcert-ca-issuer.md) | cert-manager + mkcert rootCA ClusterIssuer 도입 결정 |
-| [`./0007-istio-install-and-ingress-coexist.md`](./0007-istio-install-and-ingress-coexist.md) | Istio 설치와 ingress controller 공존 결정(현재 controller는 Traefik, ADR-0028) |
-| [`./0008-kiali-external-observability.md`](./0008-kiali-external-observability.md) | Kiali + 외부 Prometheus/Grafana/Tempo 연동 결정 |
-| [`./0009-argo-rollouts-progressive-delivery.md`](./0009-argo-rollouts-progressive-delivery.md) | Argo Rollouts 도입과 Rollouts Dashboard 결정 |
-| [`./0010-argo-notifications-slack.md`](./0010-argo-notifications-slack.md) | Argo Notifications Slack(app token) 알림 도입 결정 |
-| [`./0011-current-local-gitops-platform-contract.md`](./0011-current-local-gitops-platform-contract.md) | Current local GitOps platform baseline and agent application of the current authority chain |
-| [`./0012-argo-cd-source-integrity-non-adoption.md`](./0012-argo-cd-source-integrity-non-adoption.md) | Argo CD source-integrity 미채택 결정 |
-| [`./0013-pod-security-admission-per-namespace-adoption.md`](./0013-pod-security-admission-per-namespace-adoption.md) | Pod Security Admission 네임스페이스별 도입 결정 |
-| [`./0014-mutable-target-revision-retention.md`](./0014-mutable-target-revision-retention.md) | 가변 targetRevision 유지 결정 |
-| [`./0019-kiali-operator-installation.md`](./0019-kiali-operator-installation.md) | Kiali operator 설치 결정 |
-| [`./0020-openbao-secret-backend.md`](./0020-openbao-secret-backend.md) | OpenBao 런타임 시크릿 backend 전환 결정 |
-| [`./0021-linux-server-single-host-baseline.md`](./0021-linux-server-single-host-baseline.md) | Linux server single-host baseline 결정 |
-| [`./0022-dedicated-k8s-ingress-router.md`](./0022-dedicated-k8s-ingress-router.md) | Dedicated Kubernetes ingress router 결정 |
-| [`./0023-stateful-data-stores-stay-external.md`](./0023-stateful-data-stores-stay-external.md) | Stateful data store placement 결정 |
-| [`./0024-external-services-over-host-addresses.md`](./0024-external-services-over-host-addresses.md) | External service transport 결정 |
-| [`./0027-external-data-service-contract-alignment.md`](./0027-external-data-service-contract-alignment.md) | 외부 데이터 서비스의 management/development 및 현행 K8s 소비 경계 한정 개정 |
-| [`./0028-ingress-nginx-replacement-with-traefik.md`](./0028-ingress-nginx-replacement-with-traefik.md) | 은퇴한 ingress-nginx를 Traefik ingress-nginx provider로 교체 |
-| [`./0029-istio-supported-release-upgrade.md`](./0029-istio-supported-release-upgrade.md) | Istio 1.31.2 이상으로 재구축하는 결정. GitOps 선언은 1.31.4이며 재구축은 아직 관측되지 않았다. |
-| [`./0032-platform-decision-current-state-amendment.md`](./0032-platform-decision-current-state-amendment.md) | 플랫폼 ADR(0011, 0012, 0014, 0026, 0041, 0050)의 현행 불일치 조항을 운영자 승인으로 한정 개정 |
-| [`./0043-istio-decision-current-state-amendment.md`](./0043-istio-decision-current-state-amendment.md) | ADR-0007·ADR-0029의 현행 불일치 조항(chart 출처·버전·ingress 공존·WSL2 자원 근거·재구축 상태)을 대체하는 amendment (2026-12-01 운영자 수용) |
-| [`./0044-k3d-network-current-state-amendment.md`](./0044-k3d-network-current-state-amendment.md) | ADR-0021·ADR-0022·ADR-0028의 현행 불일치 문장(k3d network와 Traefik MetalLB 주소 `172.18.0.240`)을 `10.250.0.0/24`·`10.250.0.240`으로 대체하는 amendment (2026-12-01 운영자 수용) |
-| [`./0046-authenticated-otlp-trace-and-log-export.md`](./0046-authenticated-otlp-trace-and-log-export.md) | k8s trace와 log를 in-cluster Alloy에서 HOME 인증 OTLP 수신기(`4322`, bearer token)로 보내고 metric은 remote write로 유지하는 결정. |
-| [`./0047-component-version-clause-amendment.md`](./0047-component-version-clause-amendment.md) | ADR-0005·ADR-0019의 버전 문구를 "실제 선언 파일이 버전을 정한다"로 대체하는 amendment (2026-12-03 운영자 수용) |
+| [`./0001-argocd-helm-install-with-app-of-apps.md`](./0001-argocd-helm-install-with-app-of-apps.md) | ArgoCD Helm 설치와 GitOps 모델 결정 |
+| [`./0002-cert-manager-mkcert-ca-issuer.md`](./0002-cert-manager-mkcert-ca-issuer.md) | cert-manager + mkcert rootCA ClusterIssuer 도입 결정 |
+| [`./0003-istio-install-and-ingress-coexist.md`](./0003-istio-install-and-ingress-coexist.md) | Istio 설치와 ingress controller 공존 결정(현재 controller는 Traefik, PROD-ADR-0018) |
+| [`./0004-kiali-external-observability.md`](./0004-kiali-external-observability.md) | Kiali + 외부 Prometheus/Grafana/Tempo 연동 결정 |
+| [`./0005-argo-rollouts-progressive-delivery.md`](./0005-argo-rollouts-progressive-delivery.md) | Argo Rollouts 도입과 Rollouts Dashboard 결정 |
+| [`./0006-argo-notifications-slack.md`](./0006-argo-notifications-slack.md) | Argo Notifications Slack(app token) 알림 도입 결정 |
+| [`./0007-current-local-gitops-platform-contract.md`](./0007-current-local-gitops-platform-contract.md) | Current local GitOps platform baseline and agent application of the current authority chain |
+| [`./0008-argo-cd-source-integrity-non-adoption.md`](./0008-argo-cd-source-integrity-non-adoption.md) | Argo CD source-integrity 미채택 결정 |
+| [`./0009-pod-security-admission-per-namespace-adoption.md`](./0009-pod-security-admission-per-namespace-adoption.md) | Pod Security Admission 네임스페이스별 도입 결정 |
+| [`./0010-mutable-target-revision-retention.md`](./0010-mutable-target-revision-retention.md) | 가변 targetRevision 유지 결정 |
+| [`./0011-kiali-operator-installation.md`](./0011-kiali-operator-installation.md) | Kiali operator 설치 결정 |
+| [`./0012-openbao-secret-backend.md`](./0012-openbao-secret-backend.md) | OpenBao 런타임 시크릿 backend 전환 결정 |
+| [`./0013-linux-server-single-host-baseline.md`](./0013-linux-server-single-host-baseline.md) | Linux server single-host baseline 결정 |
+| [`./0014-dedicated-k8s-ingress-router.md`](./0014-dedicated-k8s-ingress-router.md) | Dedicated Kubernetes ingress router 결정 |
+| [`./0015-stateful-data-stores-stay-external.md`](./0015-stateful-data-stores-stay-external.md) | Stateful data store placement 결정 |
+| [`./0016-external-services-over-host-addresses.md`](./0016-external-services-over-host-addresses.md) | External service transport 결정 |
+| [`./0017-external-data-service-contract-alignment.md`](./0017-external-data-service-contract-alignment.md) | 외부 데이터 서비스의 management/development 및 현행 K8s 소비 경계 한정 개정 |
+| [`./0018-ingress-nginx-replacement-with-traefik.md`](./0018-ingress-nginx-replacement-with-traefik.md) | 은퇴한 ingress-nginx를 Traefik ingress-nginx provider로 교체 |
+| [`./0019-istio-supported-release-upgrade.md`](./0019-istio-supported-release-upgrade.md) | Istio 1.31.2 이상으로 재구축하는 결정. GitOps 선언은 1.31.4이며 재구축은 아직 관측되지 않았다. |
+| [`./0020-platform-decision-current-state-amendment.md`](./0020-platform-decision-current-state-amendment.md) | 플랫폼 ADR(0011, 0012, 0014, 0026, 0041, 0050)의 현행 불일치 조항을 운영자 승인으로 한정 개정 |
+| [`./0021-istio-decision-current-state-amendment.md`](./0021-istio-decision-current-state-amendment.md) | PROD-ADR-0003·ADR-0029의 현행 불일치 조항(chart 출처·버전·ingress 공존·WSL2 자원 근거·재구축 상태)을 대체하는 amendment (2026-12-01 운영자 수용) |
+| [`./0022-k3d-network-current-state-amendment.md`](./0022-k3d-network-current-state-amendment.md) | PROD-ADR-0013·PROD-ADR-0014·ADR-0028의 현행 불일치 문장(k3d network와 Traefik MetalLB 주소 `172.18.0.240`)을 `10.250.0.0/24`·`10.250.0.240`으로 대체하는 amendment (2026-12-01 운영자 수용) |
+| [`./0023-authenticated-otlp-trace-and-log-export.md`](./0023-authenticated-otlp-trace-and-log-export.md) | k8s trace와 log를 in-cluster Alloy에서 HOME 인증 OTLP 수신기(`4322`, bearer token)로 보내고 metric은 remote write로 유지하는 결정. |
+| [`./0024-component-version-clause-amendment.md`](./0024-component-version-clause-amendment.md) | PROD-ADR-0002·ADR-0019의 버전 문구를 "실제 선언 파일이 버전을 정한다"로 대체하는 amendment (2026-12-03 운영자 수용) |
 
 ##### Owners
 
@@ -110,7 +110,7 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 ##### Entry Points
 
 1. 결정의 상위 요구와 참조 구조를 `01.requirements/`, `../01.descriptions/`에서 확인한다.
-2. 새 ADR은 `../../99.templates/02.templates/02.architecture/decision.template.md`에서 시작하고, canonical target pattern은 `docs/02.architecture/02.decisions/####-<short-title>.md`다.
+2. 새 ADR은 `../../99.templates/02.templates/02.architecture/product-architecture-decision.template.md`에서 시작하고, canonical target pattern은 `docs/02.architecture/02.decisions/####-<short-title>.md`다.
 3. `Accepted` ADR의 승인 목표, GitOps manifest의 현재 선언, 관측한 런타임 결과를 구분한다. 목표와 선언이 다르면 현재 구현과 미적용 범위를 표시하고, 런타임 판단은 관측 근거에 연결한다.
 4. ADR이 구현 또는 운영 계약을 바꾸면 같은 변경에서 `05.operations/02.policies/`의 지속 owner를 갱신하고, 의미를 Spec이나 ADR에 의존시키지 않는다.
 5. 현재 기준선에서는 삭제된 결정을 포함한 ADR 번호를 보존하고 재사용을 금지한다. 번호 체계의 초기화는 별도로 승인된 최종 기준선 전환에서 해당 범위의 조건이 충족된 때에만 적용한다.
@@ -134,7 +134,7 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 
 ###### Policy and Templates
 
-- [99.templates ADR Template](../../99.templates/02.templates/02.architecture/decision.template.md)
+- [99.templates ADR Template](../../99.templates/02.templates/02.architecture/product-architecture-decision.template.md)
 
 ##### Checks
 

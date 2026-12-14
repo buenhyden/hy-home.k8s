@@ -1,28 +1,46 @@
 ---
 title: "Ingress-NGINX Replacement with Traefik"
-version: "1.2.1"
-type: "sdlc/architecture-decision"
+version: "2.0.0"
+type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-01"
-layer: "architecture"
-artifact_id: "ADR-0028"
-retained_form: "adr-accepted-retained-form"
+updated: "2026-12-14"
+artifact_id: "PROD-ADR-0018"
+scope:
+  subject: "hy-home.k8s"
+  layer: "product"
+created: "2026-12-14"
 ---
 
-# ADR-0028: Ingress-NGINX Replacement with Traefik
+# PROD-ADR-0018: Ingress-NGINX Replacement with Traefik
 
-## Overview
+## 문서 개요
+
+### 목적과 독자
+
+이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 This decision replaces the retired ingress-nginx controller with Traefik. Traefik
 runs its Kubernetes Ingress-NGINX provider, so the existing `Ingress` objects
 and their annotations keep working unchanged. The
-[ADR-0022](./0022-dedicated-k8s-ingress-router.md) router contract stays: the
+[PROD-ADR-0014](./0014-dedicated-k8s-ingress-router.md) router contract stays: the
 dedicated host address, the fixed NodePorts, the host names and the apex
 redirects. Gateway API is deferred until the Istio upgrade in
-[ADR-0029](./0029-istio-supported-release-upgrade.md).
+[PROD-ADR-0019](./0019-istio-supported-release-upgrade.md).
 
-## Context
+### 책임과 적용 범위
+
+이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
+
+## 내용 계약
+
+### 입력과 전제
+
+적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
+
+### 본문과 규칙
+
+#### 개발 맥락과 제약
 
 - The Kubernetes project retired ingress-nginx. Best-effort maintenance ended
   in March 2026, and the repository was archived on 2026-03-24. The last
@@ -57,12 +75,27 @@ redirects. Gateway API is deferred until the Istio upgrade in
 - The validator's controller identity lives in one `CONTROLLER` declaration, so
   swapping controllers no longer means rewriting QA.
 
-## Decision
+#### 검토한 기술 대안
+
+- **Istio Gateway API now:** rejected for this step. It depends on a
+  six-minor-version Istio upgrade, rewrites every route as `HTTPRoute`, and
+  breaks the canary until the alpha Argo Rollouts Gateway API plugin or a
+  rework replaces it. It also needs a Gateway API validator and new schema and
+  AppProject coverage. It remains the preferred end state after PROD-ADR-0019.
+- **Another Gateway API implementation:** Envoy Gateway, kgateway and NGINX
+  Gateway Fabric would add a second control plane next to Istio, with the same
+  route rewrite. Rejected.
+- **Stay on ingress-nginx 4.15.1:** rejected. There will be no further upstream fixes.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+#### 선택과 근거
 
 - Replace ingress-nginx with Traefik 3.7.15 or later, through the `traefik` Helm
   chart (v42 or later; the Application runs chart 42.1.3), in a dedicated namespace with Istio sidecar injection
   and the Pod Security labels of the current namespace: `audit` and `warn` at
-  `baseline`, per ADR-0013, with a pod-level `RuntimeDefault` seccomp profile.
+  `baseline`, per PROD-ADR-0009, with a pod-level `RuntimeDefault` seccomp profile.
 - `kubernetesIngressNGINX` is the only provider that discovers routes. A static
   `file` provider may hold middleware definitions only, currently the one
   `hsts` middleware applied to the `websecure` entry point, which keeps the HSTS
@@ -76,7 +109,7 @@ redirects. Gateway API is deferred until the Istio upgrade in
 - The ingress-nginx Application and namespace are removed. The Traefik
   Service holds NodePorts `30080` and `30443` and the MetalLB address
   `10.250.0.240` on the k3d network `k3d-hyhome`, which is pinned to
-  `10.250.0.0/24` ([ADR-0044](./0044-k3d-network-current-state-amendment.md)).
+  `10.250.0.0/24` ([PROD-ADR-0022](./0022-k3d-network-current-state-amendment.md)).
 - The apex redirect Ingresses in
   `gitops/platform/ingress-routes/apex-redirects.yaml` live in the `traefik`
   namespace with the Traefik Service as their backend.
@@ -87,15 +120,22 @@ redirects. Gateway API is deferred until the Istio upgrade in
   the Traefik chart value checks cover the NodePorts, the enabled providers and
   the class. The live `verify-ingress-tls.sh` uses the Traefik names.
 
-## Explicit Non-goals
+##### Lifecycle Traceability
+
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| [PROD-ADR-0014](./0014-dedicated-k8s-ingress-router.md) | Replaces only its non-goal that excludes replacing the ingress controller, and its naming of ingress-nginx as the controller. Preserves the dedicated address, NodePort, host and apex redirect contract | N/A — no active Spec package |
+| [PROD-ADR-0019](./0019-istio-supported-release-upgrade.md) | Not replaced. Gateway API adoption is deferred to a decision after that upgrade | N/A — no Spec implements the deferral |
+
+#### 운영 영향 및 이관 대상
+
+**Explicit Non-goals**
 
 - Adopting Gateway API, `HTTPRoute` or the Istio ingress gateway (revisit after
-  the Istio upgrade of ADR-0029).
-- Upgrading Istio (ADR-0029).
+  the Istio upgrade of PROD-ADR-0019).
+- Upgrading Istio (PROD-ADR-0019).
 - Changing host names, TLS issuance, the MetalLB pool or the serverlb address.
 - Adding annotations or Traefik CRD routing.
-
-## Consequences
 
 - Positive: the unmaintained controller leaves the cluster without rewriting
   any route. The adminer mesh path and canary keep their current mechanism.
@@ -123,26 +163,28 @@ redirects. Gateway API is deferred until the Istio upgrade in
   - the PeerAuthentication comment;
   - the operations policies.
 
-## Alternatives
+## 적용과 확인
 
-- **Istio Gateway API now:** rejected for this step. It depends on a
-  six-minor-version Istio upgrade, rewrites every route as `HTTPRoute`, and
-  breaks the canary until the alpha Argo Rollouts Gateway API plugin or a
-  rework replaces it. It also needs a Gateway API validator and new schema and
-  AppProject coverage. It remains the preferred end state after ADR-0029.
-- **Another Gateway API implementation:** Envoy Gateway, kgateway and NGINX
-  Gateway Fabric would add a second control plane next to Istio, with the same
-  route rewrite. Rejected.
-- **Stay on ingress-nginx 4.15.1:** rejected. There will be no further upstream fixes.
+### 적용 방법
 
-## Traceability
+결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
+
+### 확인 기준
+
+연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+관련 정책과 결정은 본문의 링크가 연결한다.
 
 The operator accepted Option B (Traefik provider) on 2026-10-16, after a
 comparison with Istio Gateway API.
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0004, REQ-0004-FR-0010, REQ-0004-NFR-0001)
-- **AD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0006-current-local-gitops-platform.md)
+- **AD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 
 The research behind this decision was read on 2026-10-16. Sources:
 
@@ -154,9 +196,6 @@ The research behind this decision was read on 2026-10-16. Sources:
 - the Istio supported-releases page;
 - the Gateway API and cert-manager release pages.
 
-### Lifecycle Traceability
+### 외부 근거
 
-| Decision lineage | Replacement relation | Affected Spec |
-| --- | --- | --- |
-| [ADR-0022](./0022-dedicated-k8s-ingress-router.md) | Replaces only its non-goal that excludes replacing the ingress controller, and its naming of ingress-nginx as the controller. Preserves the dedicated address, NodePort, host and apex redirect contract | N/A — no active Spec package |
-| [ADR-0029](./0029-istio-supported-release-upgrade.md) | Not replaced. Gateway API adoption is deferred to a decision after that upgrade | N/A — no Spec implements the deferral |
+저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

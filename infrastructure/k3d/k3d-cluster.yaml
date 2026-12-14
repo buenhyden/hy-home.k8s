@@ -9,13 +9,13 @@ image: rancher/k3s:v1.36.6-k3s1
 subnet: "10.250.0.0/24"
 servers: 1
 agents: 3
-# ADR-0024: the API binds only the host address, which k3d also puts in the
+# PROD-ADR-0016: the API binds only the host address, which k3d also puts in the
 # serving certificate SAN; OpenBao Kubernetes auth reaches it there.
 kubeAPI:
   host: 192.168.0.13
   hostIP: 192.168.0.13
   hostPort: '6550'
-# k8s router (ADR-0022): the serverlb binds only the dedicated host address and
+# k8s router (PROD-ADR-0014): the serverlb binds only the dedicated host address and
 # forwards to the fixed Traefik NodePorts.
 ports:
   - port: 192.168.0.14:80:30080

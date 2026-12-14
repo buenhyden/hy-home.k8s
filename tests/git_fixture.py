@@ -29,7 +29,8 @@ def lifecycle_registry_fixture(raw: dict[str, Any]) -> dict[str, Any]:
 
     selected = {
         "governance/rule",
-        "sdlc/architecture-description",
+        "product/architecture-description",
+        "product/architecture-decision",
         "sdlc/spec",
         "sdlc/plan",
         "common/program-non-target",

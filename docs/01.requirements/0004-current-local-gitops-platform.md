@@ -33,7 +33,7 @@ Inputs and assumptions remain in the cited upstream requirements, boundaries, an
 ##### Problem and Outcome
 
 This document owns the user value, operating boundaries, and delivery assurance requirements of the local GitOps platform.
-The concrete topology is the desired state under `gitops/` and `infrastructure/` (navigation: AD-0006),
+The concrete topology is the desired state under `gitops/` and `infrastructure/` (navigation: PROD-AD-0003),
 and [REQ-0003](./0003-workspace-agent-governance-platform.md) owns the common governance, validation, and approval requirements.
 
 Users must be able to reproduce the local platform and change it safely from the repository's desired state and from evidence whose depth is kept distinct.
@@ -66,7 +66,7 @@ Reading secrets, pushing, cloud work, and live mutation each need separate appro
 
 ###### Delivery assurance coverage and limits
 
-The repository checks structure, Kubernetes YAML, required policy tools, secret handling, the ESO/OpenBao boundary (the `vault-backend` ClusterSecretStore uses the Vault-API provider against OpenBao, ADR-0020) and product semantics. The current ingress is Traefik; `gitops/apps/root/platform-traefik-app.yaml` and `gitops/platform/ingress-routes/` own its desired state. Repository-static assurance of FR-0008 and FR-0010 is in place; the remaining custom CRD schema, generated-output and live-observation work stays DEFER under the owners in the trace below. The platform meaning of the former program requirement lives in this document and its common routing, approval, and QA meaning in REQ-0003. This succession does not declare any tranche complete.
+The repository checks structure, Kubernetes YAML, required policy tools, secret handling, the ESO/OpenBao boundary (the `vault-backend` ClusterSecretStore uses the Vault-API provider against OpenBao, PROD-ADR-0012) and product semantics. The current ingress is Traefik; `gitops/apps/root/platform-traefik-app.yaml` and `gitops/platform/ingress-routes/` own its desired state. Repository-static assurance of FR-0008 and FR-0010 is in place; the remaining custom CRD schema, generated-output and live-observation work stays DEFER under the owners in the trace below. The platform meaning of the former program requirement lives in this document and its common routing, approval, and QA meaning in REQ-0003. This succession does not declare any tranche complete.
 
 #### Requirements
 
@@ -221,8 +221,8 @@ or failover claim. This scenario refines REQ-0004-FR-0001 and NFR-0001.
 
 REQ-0004-FR-0009 also inherits the requirement of a former member of a requirement merged into REQ-0003 that examples sit beside their executable sources.
 
-- Current architecture: AD-0006 (Current Local GitOps Platform).
-- Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by AD-0006 (Current Local GitOps Platform).
+- Current architecture: PROD-AD-0003 (Current Local GitOps Platform).
+- Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by PROD-AD-0003 (Current Local GitOps Platform).
 - Shared architecture: [WS-AD-0001](../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md).
 - Current self-source and namespace decisions remain in the decision log.
 
@@ -234,7 +234,7 @@ No downstream link is listed here: the architecture description or Spec that own
 
 The current desired-state structure, Kubernetes syntax, and product static contract must pass their validators.
 Delivery assurance must leave a classification, validation depth, result, and limits for every in-scope surface,
-and does not substitute a static PASS for unobserved remote or runtime state. The per-member trace below states each acceptance condition and routes current architecture to AD-0006.
+and does not substitute a static PASS for unobserved remote or runtime state. The per-member trace below states each acceptance condition and routes current architecture to PROD-AD-0003.
 
 - **Acceptance criterion 01**: Validate the current platform product static contract.
 - **Acceptance criterion 02**: Validate the GitOps ownership and reconciliation boundaries of root, platform, and workload.

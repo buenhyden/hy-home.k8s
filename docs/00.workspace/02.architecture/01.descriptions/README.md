@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/02.architecture/01.descriptions"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # 00.workspace/02.architecture/01.descriptions
@@ -47,7 +47,7 @@ AD-0004은 문서·역할·QA Registry, 도구, CI, 제공자 어댑터의 경�
 
 **Out of Scope**
 
-- 제품 AD(AD-0002, AD-0003, AD-0006)
+- 제품 AD(PROD-AD-0001, PROD-AD-0002, PROD-AD-0003)
 
 ##### Excluded Responsibilities
 
@@ -69,7 +69,7 @@ AD-0004은 문서·역할·QA Registry, 도구, CI, 제공자 어댑터의 경�
 
 ##### Entry Points
 
-1. 새 AD는 `docs/99.templates/02.templates/02.architecture/description.template.md`에서 시작한다.
+1. 새 AD는 `docs/99.templates/02.templates/00.workspace/ws-architecture-description.template.md`에서 시작한다.
 
 ###### Upstream and Downstream
 
@@ -78,7 +78,7 @@ AD-0004은 문서·역할·QA Registry, 도구, CI, 제공자 어댑터의 경�
 
 ###### Policy and Templates
 
-- [Description form](../../../99.templates/02.templates/02.architecture/description.template.md)
+- [Description form](../../../99.templates/02.templates/00.workspace/ws-architecture-description.template.md)
 
 ##### Checks
 

@@ -65,7 +65,7 @@ separate agent CI topology of earlier descriptions are not current contracts.
 | A former description of the document machine owner | This AD: document machine owner, form parity, purpose-specific README, affected routing, CI/security and review boundaries | REQ-0003 member-ID map; terminal ADRs retain original decision citations |
 | A former description of lifecycle and profile evidence | This AD: lifecycle/profile evidence, legal recovery, package-local lineage, Reference/scratch and non-promotable evidence | REQ-0003 member-ID map; original follow-up and supersession chronology unchanged |
 | A former description of authority planes and identity | This AD: authority planes, stable identity, current taxonomy, validator ownership, consumer-zero and lifecycle/body separation | REQ-0003; earlier Spec history is in Archived Lineage |
-| A former description of the shared assurance boundary | This AD: validation routing, CI/QA, approval and direct negative tests; AD-0006 retains platform-specific design | REQ-0003/0004 explicit member transfer |
+| A former description of the shared assurance boundary | This AD: validation routing, CI/QA, approval and direct negative tests; PROD-AD-0003 retains platform-specific design | REQ-0003/0004 explicit member transfer |
 
 The replacement record and this responsibility table express semantic succession, not a new claim that historical
 ADRs originally served this AD. Superseded ADR bodies are deleted (WS-ADR-0019).
@@ -160,7 +160,7 @@ cutover evidence does not establish completion of other changes.
 
 This document owns ownership boundaries, flows, evidence classes, and quality attributes. Machine routes, schemas, state enums,
 the role roster, validator argv, and task state are referenced at their canonical owners below and not copied.
-AD-0006 (Current Local GitOps Platform) owns the GitOps desired state and the platform interfaces.
+PROD-AD-0003 (Current Local GitOps Platform) owns the GitOps desired state and the platform interfaces.
 The existence of a file does not prove the installed runtime's discovery or permission enforcement, nor hosted CI success;
 actual validation state is confirmed in the relevant Task.
 
@@ -481,7 +481,7 @@ Argo CD reconciles `gitops/` desired state within the existing operating boundar
 `infrastructure/` supplies bootstrap support and `examples/` contains
 examples. `policy/` is Kubernetes
 Conftest/Rego policy, separate from common agent policy. External OpenBao
-(ADR-0020), PostgreSQL, and Valkey remain interface contracts, not services operated by QA.
+(PROD-ADR-0012), PostgreSQL, and Valkey remain interface contracts, not services operated by QA.
 
 A local commit does not authorize push, PR creation, workflow dispatch, release,
 cluster mutation, or external service changes. Hosted, native provider, and live

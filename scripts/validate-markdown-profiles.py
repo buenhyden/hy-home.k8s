@@ -2253,47 +2253,6 @@ def _frontmatter_body(
                         "missing or invalid cancellation",
                     )
                 )
-        # W03-D22, SPEC-0225: the layer key stays only on an accepted ADR that
-        # keeps the retained form, which its retained_form marker selects.
-        marked = "retained_form" in data
-        if (
-            "layer" in data
-            and "layer" in contract.allowed
-            and (
-                data.get("status") != "accepted"
-                or (
-                    profile.form is not None
-                    and not profile.form.retains_identity(
-                        expected_artifact_id(path, profile) or "", marked
-                    )
-                )
-            )
-        ):
-            diagnostics.append(
-                _diagnostic(
-                    "FM-LAYER-ADR",
-                    path,
-                    profile,
-                    "layer only on an accepted document that keeps the retained form",
-                    f"layer on status {data.get('status')!r} of {path.name}",
-                )
-            )
-        # SPEC-0225 (Q07-H01): the marker selects the retained ADR form, so it
-        # stays only on an accepted ADR; a later status drops the retained form.
-        if (
-            "retained_form" in data
-            and "retained_form" in contract.allowed
-            and data.get("status") != "accepted"
-        ):
-            diagnostics.append(
-                _diagnostic(
-                    "FM-RETAINED-FORM",
-                    path,
-                    profile,
-                    "retained_form only on an accepted document",
-                    f"retained_form on status {data.get('status')!r} of {path.name}",
-                )
-            )
         if (
             profile.profile_id == "operation/incident"
             and data.get("status") == "resolved"

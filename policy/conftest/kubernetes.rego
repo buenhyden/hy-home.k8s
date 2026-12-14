@@ -68,7 +68,7 @@ deny contains msg if {
 	msg := sprintf("container image must not use latest tag: %s uses %s", [resource_name, image])
 }
 
-# ADR-0027 retired the postgres-ha/pg-router write/read route on 15432/15433, so
+# PROD-ADR-0017 retired the postgres-ha/pg-router write/read route on 15432/15433, so
 # no NetworkPolicy may open egress to it again: not by its port, not inside an
 # endPort range, and not by an all-ports rule to an address outside the
 # cluster's pod and service networks.
@@ -84,7 +84,7 @@ deny contains msg if {
 	is_number(port.port)
 	port.port <= retired
 	retired <= object.get(port, "endPort", port.port)
-	msg := sprintf("NetworkPolicy must not allow the retired PG HA port %v (ADR-0027): %s", [retired, resource_name])
+	msg := sprintf("NetworkPolicy must not allow the retired PG HA port %v (PROD-ADR-0017): %s", [retired, resource_name])
 }
 
 deny contains msg if {
@@ -92,7 +92,7 @@ deny contains msg if {
 	some rule in input.spec.egress
 	count(object.get(rule, "ports", [])) == 0
 	reaches_outside_cluster(rule)
-	msg := sprintf("NetworkPolicy must not allow all ports outside the cluster, which includes the retired PG HA ports (ADR-0027): %s", [resource_name])
+	msg := sprintf("NetworkPolicy must not allow all ports outside the cluster, which includes the retired PG HA ports (PROD-ADR-0017): %s", [resource_name])
 }
 
 # A port entry without a port opens every port of its protocol (R62-18).
@@ -102,7 +102,7 @@ deny contains msg if {
 	some port in object.get(rule, "ports", [])
 	not port.port
 	reaches_outside_cluster(rule)
-	msg := sprintf("NetworkPolicy must not allow every %v port outside the cluster, which includes the retired PG HA ports (ADR-0027): %s", [object.get(port, "protocol", "TCP"), resource_name])
+	msg := sprintf("NetworkPolicy must not allow every %v port outside the cluster, which includes the retired PG HA ports (PROD-ADR-0017): %s", [object.get(port, "protocol", "TCP"), resource_name])
 }
 
 reaches_outside_cluster(rule) if count(object.get(rule, "to", [])) == 0

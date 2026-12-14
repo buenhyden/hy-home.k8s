@@ -15,7 +15,7 @@ path "secret/metadata/platform/notifications" {
   capabilities = ["read", "list"]
 }
 
-# Prometheus HTTP API Basic Auth for Alloy, Kiali and Rollouts (ADR-0024)
+# Prometheus HTTP API Basic Auth for Alloy, Kiali and Rollouts (PROD-ADR-0016)
 path "secret/data/platform/prometheus-api" {
   capabilities = ["read", "list"]
 }
@@ -24,7 +24,7 @@ path "secret/metadata/platform/prometheus-api" {
   capabilities = ["read", "list"]
 }
 
-# Grafana Viewer service account token for Kiali (ADR-0024)
+# Grafana Viewer service account token for Kiali (PROD-ADR-0016)
 path "secret/data/platform/grafana-api" {
   capabilities = ["read", "list"]
 }
@@ -33,7 +33,7 @@ path "secret/metadata/platform/grafana-api" {
   capabilities = ["read", "list"]
 }
 
-# Bearer token for the in-cluster Alloy OTLP export to the HOME receiver (ADR-0046)
+# Bearer token for the in-cluster Alloy OTLP export to the HOME receiver (PROD-ADR-0023)
 path "secret/data/platform/k8s-otlp" {
   capabilities = ["read", "list"]
 }

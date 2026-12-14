@@ -53,16 +53,6 @@ LOADER = importlib.import_module("frontmatter_yaml")
 # Numbers are fixture values the caller writes; the generator allocates none.
 SPEC = "docs/03.specs/9001-sample"
 SAMPLES: dict[str, tuple[str, str | None, str | None]] = {
-    "sdlc/architecture-description": (
-        "docs/02.architecture/01.descriptions/9001-sample.md",
-        "AD-9001",
-        None,
-    ),
-    "sdlc/architecture-decision": (
-        "docs/02.architecture/02.decisions/9001-sample.md",
-        "ADR-9001",
-        None,
-    ),
     "sdlc/requirement": ("docs/01.requirements/9001-sample.md", "REQ-9001", None),
     "sdlc/spec": (f"{SPEC}/spec.md", "SPEC-9001", None),
     "sdlc/plan": (f"{SPEC}/plan.md", "SPEC-9001-PLAN-0001", "SPEC-9001"),

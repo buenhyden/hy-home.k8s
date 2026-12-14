@@ -43,7 +43,7 @@ def check(items):
     expected = {
         "valkey-external": {("tcp-valkey", 6379, 26379, "TCP")},
         "tempo-external": {("http", 3200, 3200, "TCP")},
-        # Authenticated OTLP/HTTP receiver for traces and logs (ADR-0046).
+        # Authenticated OTLP/HTTP receiver for traces and logs (PROD-ADR-0023).
         "alloy-external": {("http-otlp-auth", 4322, 4322, "TCP")},
     }
     services = {}

@@ -362,6 +362,8 @@ class CutoverRepositoryCase(unittest.TestCase):
             "UPDATED": "2026-11-11",
             "PREDECESSOR_ADR_ID": "N/A",
             "AFFECTED_SPEC_LINK": "N/A",
+            "SUBJECT": "hy-home.k8s",
+            "CREATED": "2026-11-11",
             **fields,
         }.items():
             text = text.replace("{{" + key + "}}", value)
@@ -411,15 +413,17 @@ class CutoverCommandTest(CutoverRepositoryCase):
     def adr(self, number: int, *, identity: int | None = None) -> bytes:
         template = (
             self.root
-            / "docs/99.templates/02.templates/02.architecture/decision.template.md"
+            / "docs/99.templates/02.templates/02.architecture/product-architecture-decision.template.md"
         )
         text = (
             template.read_text()
             .replace("{{TITLE}}", f"Synthetic decision {number}")
             .replace("{{OWNER}}", "platform")
             .replace("{{UPDATED}}", "2026-11-11")
-            .replace("{{ARTIFACT_ID}}", f"ADR-{identity or number:04d}")
+            .replace("{{ARTIFACT_ID}}", f"PROD-ADR-{identity or number:04d}")
             .replace("{{PREDECESSOR_ADR_ID}}", "N/A")
+            .replace("{{SUBJECT}}", "hy-home.k8s")
+            .replace("{{CREATED}}", "2026-11-11")
             .replace("{{AFFECTED_SPEC_LINK}}", "N/A")
         )
         return (text + f"\nUnique body {number} " + "z" * 2_000 + "\n").encode()
@@ -429,7 +433,7 @@ class CutoverCommandTest(CutoverRepositoryCase):
             "snapshot": self.base,
             "deleted": [self.paths[2]],
             "renamed": {self.paths[5]: self.new_path},
-            "identities": {ident("ADR", 5): ident("ADR", 2)},
+            "identities": {ident("PROD-ADR", 5): ident("PROD-ADR", 2)},
             "approved_by": "operator",
             "approval_ref": "approval-1",
         }
@@ -453,7 +457,7 @@ class CutoverCommandTest(CutoverRepositoryCase):
             "CUTOVER-DELETION": self.good(deleted=[self.paths[2], self.paths[1]]),
             "CUTOVER-RENAME": self.good(renamed={}),
             "CUTOVER-IDENTITY": self.good(
-                identities={ident("ADR", 5): ident("ADR", 3)}
+                identities={ident("PROD-ADR", 5): ident("PROD-ADR", 3)}
             ),
             "CUTOVER-RECORD": "{not json",
         }
@@ -467,7 +471,7 @@ class CutoverCommandTest(CutoverRepositoryCase):
         # The record names a different renumbering, so the second ADR is no longer
         # admitted for this document and the ordinary reuse rule refuses it.
         result, output = self.run_check(
-            self.good(identities={ident("ADR", 5): ident("ADR", 3)})
+            self.good(identities={ident("PROD-ADR", 5): ident("PROD-ADR", 3)})
         )
         self.assertEqual(result, 1, output)
         self.assertIn("LIFECYCLE-IDENTITY-REUSE", output)
@@ -559,8 +563,8 @@ class CutoverRenumberedStateTest(CutoverRepositoryCase):
     def render(self, kind: str, number: int, identity: int, note: str = "") -> bytes:
         if kind == "ADR":
             text = self.template(
-                "02.architecture/decision.template.md",
-                ARTIFACT_ID=f"ADR-{identity:04d}",
+                "02.architecture/product-architecture-decision.template.md",
+                ARTIFACT_ID=f"PROD-ADR-{identity:04d}",
             ).replace('status: "proposed"', 'status: "accepted"', 1)
         else:
             text = self.template(
@@ -603,7 +607,7 @@ class CutoverRenumberedStateTest(CutoverRepositoryCase):
             "deleted": sorted(self.gone.values()),
             "renamed": {self.kept[kind]: self.moved[kind] for kind in self.kept},
             "identities": {
-                ident("ADR", 2): ident("ADR", 1),
+                ident("PROD-ADR", 2): ident("PROD-ADR", 1),
                 ident("REQ", 2): ident("REQ", 1),
             },
             "approved_by": "operator",
@@ -650,8 +654,8 @@ class CutoverRenumberedStateTest(CutoverRepositoryCase):
         self.assertIn("CUTOVER-PAIR-CONTENT", output)
 
     def test_only_identity_and_path_tokens_may_differ_in_a_pair(self) -> None:
-        old = f"\nSee {self.kept['ADR']}, ./0002-kept.md and {ident('ADR', 2)}.\n"
-        new = f"\nSee {self.moved['ADR']}, ./0001-kept.md and {ident('ADR', 1)}.\n"
+        old = f"\nSee {self.kept['ADR']}, ./0002-kept.md and {ident('PROD-ADR', 2)}.\n"
+        new = f"\nSee {self.moved['ADR']}, ./0001-kept.md and {ident('PROD-ADR', 1)}.\n"
         self.rebuild(old, new)
         result, output = self.run_check(self.good())
         self.assertEqual(result, 0, output)
@@ -664,7 +668,7 @@ class CutoverRenumberedStateTest(CutoverRepositoryCase):
         result, output = self.run_check(
             self.good(
                 identities={
-                    ident("ADR", 2): ident("ADR", 1),
+                    ident("PROD-ADR", 2): ident("PROD-ADR", 1),
                     ident("REQ", 2): ident("REQ", 3),
                 }
             )

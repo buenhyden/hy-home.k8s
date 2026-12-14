@@ -4,7 +4,7 @@ metadata:
   name: platform-traefik
   namespace: argocd
   # Removing this Application deletes its resources, including
-  # the cluster-scoped ones. Traefik is the k8s router (ADR-0022, ADR-0028).
+  # the cluster-scoped ones. Traefik is the k8s router (PROD-ADR-0014, PROD-ADR-0018).
   finalizers:
     - resources-finalizer.argocd.argoproj.io
   annotations:
@@ -20,7 +20,7 @@ spec:
       # Only the Ingress-NGINX provider runs; the Traefik CRDs are not needed.
       skipCrds: true
       values: |
-        # k8s router (ADR-0022): the k3d serverlb forwards 192.168.0.14:80/443
+        # k8s router (PROD-ADR-0014): the k3d serverlb forwards 192.168.0.14:80/443
         # to the fixed NodePorts below, and the Service keeps MetalLB address
         # 10.250.0.240. Traefik serves the existing `nginx` class, creates no
         # IngressClass and publishes Ingress status from this Service. The

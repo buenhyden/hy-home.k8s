@@ -1,4 +1,4 @@
-# ADR-0024: pods resolve the external Traefik names they call (OpenBao for
+# PROD-ADR-0016: pods resolve the external Traefik names they call (OpenBao for
 # ESO, Prometheus API and Grafana for Alloy, Kiali and Rollouts) to the host
 # address. k3s CoreDNS imports *.server keys of this ConfigMap as extra zones.
 apiVersion: v1

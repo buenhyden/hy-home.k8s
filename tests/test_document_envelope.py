@@ -93,14 +93,14 @@ class CommonEnvelopeConsumerTests(unittest.TestCase):
         cases = (
             (
                 "docs/00.workspace/02.architecture/01.descriptions/0006-example.md",
-                "sdlc/architecture-description",
-                "WS-AD-0001",
+                "workspace/architecture-description",
+                "WS-AD-0006",
                 "workspace",
             ),
             (
                 "docs/02.architecture/01.descriptions/0007-example.md",
-                "sdlc/architecture-description",
-                "AD-0006",
+                "product/architecture-description",
+                "PROD-AD-0007",
                 "product",
             ),
             (
