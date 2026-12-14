@@ -94,7 +94,7 @@ class CommonEnvelopeConsumerTests(unittest.TestCase):
             (
                 "docs/00.workspace/02.architecture/01.descriptions/0006-example.md",
                 "sdlc/architecture-description",
-                "AD-0004",
+                "WS-AD-0001",
                 "workspace",
             ),
             (

@@ -36,6 +36,24 @@ def lifecycle_registry_fixture(raw: dict[str, Any]) -> dict[str, Any]:
         *(domain["profile_ids"][0] for domain in raw["lifecycle_domains"]),
     }
     profiles = [{**profile} for profile in raw["profiles"] if profile["id"] in selected]
+    for profile in profiles:
+        # A kept body contract names only kept profiles.
+        contract = (profile.get("relationships") or {}).get("body_contract")
+        if contract:
+            profile["relationships"] = {
+                **profile["relationships"],
+                "body_contract": {
+                    **contract,
+                    **{
+                        key: [item for item in contract[key] if item in selected]
+                        for key in (
+                            "allowed_source_profile_ids",
+                            "allowed_target_profile_ids",
+                        )
+                        if key in contract
+                    },
+                },
+            }
     roles = {profile.get("document_role") for profile in profiles}
 
     def sections(items: list[dict[str, Any]]) -> list[dict[str, Any]]:

@@ -32,7 +32,7 @@ platform은 이 묶음의 현재 범위를 유지한다. 포함 대상과 해석
 
 이 pack은 이전 두 ADR이 다룬 Stage 98 보존·인용 문제의 외부 증거를
 기록한다. 두 ADR은 tree를 떠났으며 Git history로 복구한다. 현재 Stage 98 결정은
-[ADR-0031](../../../00.workspace/02.architecture/02.decisions/0031-unvalidated-archive.md)이 소유하며,
+[WS-ADR-0008](../../../00.workspace/02.architecture/02.decisions/0008-unvalidated-archive.md)이 소유하며,
 Stage 98은 검증 대상이 아니고 Git history가 유일한 복구 경로다.
 Git이 객체에 이름을 붙이고 보관하는 방식, 대체된 결정과 incident 기록을 보관하는
 방식, 공개 URL 이동을 알리는 방식, schema annotation이 검증과 어떻게 다른지가
@@ -84,7 +84,7 @@ cluster 상태를 입증하지 않으며 여기서 인용했다고 해서 그 �
 #### Related Documents
 
 - [Research collection](../README.md)
-- [ADR-0031](../../../00.workspace/02.architecture/02.decisions/0031-unvalidated-archive.md)
+- [WS-ADR-0008](../../../00.workspace/02.architecture/02.decisions/0008-unvalidated-archive.md)
 - 이전 두 ADR과 Spec 0082는 tree를 떠났으며 Git history가 복구한다. 예:
   `git show 69445fca:docs/02.architecture/decisions/0039-unit-archive-retention-and-citation-table.md`,
   `git show dcbbf84a^:docs/02.architecture/02.decisions/0040-archive-reappraisal-and-verifiable-sources.md`

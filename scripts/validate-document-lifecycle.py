@@ -73,6 +73,7 @@ from document_lifecycle import (
 from document_authority import (
     AuthorityError,
     READABLE_REGISTRY_MAJORS,
+    REGISTRY_MAX_BYTES,
     REGISTRY_PATH as CURRENT_REGISTRY_PATH,
     assert_staged_authority_matches_worktree,
     staged_authority_bytes,
@@ -159,6 +160,12 @@ class Change:
 
 
 _LINK_VALIDATOR_MODULE: ModuleType | None = None
+
+
+# A02B: the workspace decision form keeps the ADR lifecycle and its rules.
+ADR_PROFILE_IDS = frozenset(
+    {"sdlc/architecture-decision", "workspace/architecture-decision"}
+)
 
 
 def _link_validator_module() -> ModuleType:
@@ -576,10 +583,12 @@ def _blob_text(
     root: Path,
     oid: str | None,
     path: PurePosixPath,
+    *,
+    max_bytes: int = DOCUMENT_BLOB_MAX_BYTES,
 ) -> str | None:
     if oid is None:
         return None
-    raw = _blob_bytes(root, oid)
+    raw = _blob_bytes(root, oid, max_bytes=max_bytes)
     try:
         return raw.decode("utf-8")
     except UnicodeDecodeError as exc:
@@ -598,7 +607,7 @@ def _blob_bytes(
         not isinstance(max_bytes, int)
         or isinstance(max_bytes, bool)
         or max_bytes < 0
-        or max_bytes > DOCUMENT_BLOB_MAX_BYTES
+        or max_bytes > max(DOCUMENT_BLOB_MAX_BYTES, REGISTRY_MAX_BYTES)
     ):
         raise InvocationError("Git blob byte budget is invalid")
     size_bytes = _run_git(
@@ -635,7 +644,10 @@ def _registry_blob(
     root: Path,
     oid: str | None,
 ) -> Mapping[str, object]:
-    text = _blob_text(root, oid, PurePosixPath(CURRENT_REGISTRY_PATH))
+    # The registry has its own budget; a document blob keeps the smaller one.
+    text = _blob_text(
+        root, oid, PurePosixPath(CURRENT_REGISTRY_PATH), max_bytes=REGISTRY_MAX_BYTES
+    )
     if text is None:
         raise InvocationError("comparison snapshot lacks the document registry")
     try:
@@ -2092,7 +2104,7 @@ def _history_first_adr_authoring_copy(
 ) -> bool:
     """Admit only a distinct canonical ADR copied into a first proposed ADR."""
     if (
-        target.profile_id != "sdlc/architecture-decision"
+        target.profile_id not in ADR_PROFILE_IDS
         or target.status != "proposed"
         or target.state_issue is not None
         or target.artifact_id is None
@@ -2332,9 +2344,9 @@ def _matching_seed_registry_oid(root: Path, base_commit: str) -> str | None:
         return None
     try:
         current_bytes = read_bounded_bytes(
-            root / CURRENT_REGISTRY_PATH, max_bytes=DOCUMENT_BLOB_MAX_BYTES
+            root / CURRENT_REGISTRY_PATH, max_bytes=REGISTRY_MAX_BYTES
         )
-        historical_bytes = _blob_bytes(root, oid)
+        historical_bytes = _blob_bytes(root, oid, max_bytes=REGISTRY_MAX_BYTES)
     except (OSError, ValueError):
         return None
     return oid if current_bytes == historical_bytes else None
@@ -2647,7 +2659,7 @@ def _committed_task_binding(root: Path, commit: str) -> bool:
     oid = _tree_blob_oid(root, commit, CURRENT_REGISTRY_PATH)
     if oid is None:
         return False
-    text = _blob_text(root, oid, CURRENT_REGISTRY_PATH)
+    text = _blob_text(root, oid, CURRENT_REGISTRY_PATH, max_bytes=REGISTRY_MAX_BYTES)
     try:
         raw = json.loads(text) if text is not None else None
     except (TypeError, ValueError):
@@ -2683,10 +2695,7 @@ def _history_event_diagnostics(
     task_binding = after.profile_id == "sdlc/task" and _committed_task_binding(
         root, commit
     )
-    if (
-        after.profile_id == "sdlc/architecture-decision"
-        and after.status != "superseded"
-    ):
+    if after.profile_id in ADR_PROFILE_IDS and after.status != "superseded":
         # Ordinary ADR creation and forward edges have no body contract.
         # Still bind identity to both complete immutable snapshots; a terminal
         # supersession keeps the full reciprocal-evidence path below.
@@ -2811,7 +2820,7 @@ def _history_proves_cumulative_create(
                         "sdlc/task",
                         "sdlc/spec",
                         "sdlc/plan",
-                        "sdlc/architecture-decision",
+                        *ADR_PROFILE_IDS,
                     }
                 )
                 else None
@@ -3123,8 +3132,7 @@ def _retained_rejected_adr_diagnostics(
             evidence_gap="same-change disposition",
         )
         for path, document in documents.items()
-        if document.profile_id == "sdlc/architecture-decision"
-        and document.status == "rejected"
+        if document.profile_id in ADR_PROFILE_IDS and document.status == "rejected"
     )
 
 

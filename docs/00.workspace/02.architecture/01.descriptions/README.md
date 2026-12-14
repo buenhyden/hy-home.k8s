@@ -59,7 +59,7 @@ AD-0004은 문서·역할·QA Registry, 도구, CI, 제공자 어댑터의 경�
 
 | Path | Purpose |
 | --- | --- |
-| [`./0004-workspace-agent-governance-platform.md`](./0004-workspace-agent-governance-platform.md) | 작업 시스템(문서·에이전트·QA·전달) 구조와 신뢰 경계 |
+| [`./0001-workspace-agent-governance-platform.md`](./0001-workspace-agent-governance-platform.md) | 작업 시스템(문서·에이전트·QA·전달) 구조와 신뢰 경계 |
 
 ##### Owners
 

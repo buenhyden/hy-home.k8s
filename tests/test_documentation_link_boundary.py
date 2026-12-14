@@ -211,7 +211,7 @@ class RetainedLinkAndTemplateTests(unittest.TestCase):
         self.assertEqual(rules(original), [])
         broken = original.replace(parent, "../../01.requirements/9999-missing.md")
         self.assertIn("BODY-LINK-BROKEN", rules(broken))
-        design = "../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md"
+        design = "../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md"
         wrong = original.replace(f"]({parent})", f"]({design})")
         self.assertIn("BODY-LINK-SOURCE-PROFILE", rules(wrong))
 
@@ -746,7 +746,12 @@ class SpecArchitectureLinkTests(unittest.TestCase):
         self.assertEqual(profile.body_contract.target_link_column, "Architecture")
         self.assertEqual(
             profile.body_contract.allowed_target_profile_ids,
-            ("sdlc/architecture-description", "sdlc/architecture-decision"),
+            (
+                "sdlc/architecture-description",
+                "sdlc/architecture-decision",
+                "workspace/architecture-description",
+                "workspace/architecture-decision",
+            ),
         )
 
     def test_spec_architecture_cell_without_a_link_or_to_another_profile_fails(
@@ -839,7 +844,7 @@ class RequirementCoverageTests(unittest.TestCase):
 
     def test_the_explained_exclusion_passes_and_a_bare_one_fails(self) -> None:
         for line in (
-            f"- {MEMBER}: N/A — AD-0004 does not cover it.",
+            f"- {MEMBER}: N/A — WS-AD-0001 does not cover it.",
             f"{MEMBER}: N/A — a reason.",
         ):
             with self.subTest(line=line):

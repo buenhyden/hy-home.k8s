@@ -104,8 +104,8 @@ class ValidationProfileTests(unittest.TestCase):
         # The document contract regressions read the workspace AD and ADRs by
         # folder and the local validation guide by name; those keep them.
         for path in (
-            "docs/00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md",
-            "docs/00.workspace/02.architecture/02.decisions/0017-common-document-contract-v9.md",
+            "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md",
+            "docs/00.workspace/02.architecture/02.decisions/0003-common-document-contract-v9.md",
             "docs/00.workspace/05.environment/0001-local-validation-environment.md",
         ):
             with self.subTest(path=path):

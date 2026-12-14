@@ -41,7 +41,7 @@ platform은 docs/00.workspace/02.architecture의 탐색 경로를 유지한다. 
 
 **In Scope**
 
-- 작업 시스템의 문맥·구성·흐름·상태·신뢰·환경 관점(AD-0004)
+- 작업 시스템의 문맥·구성·흐름·상태·신뢰·환경 관점(WS-AD-0001)
 - 문서 계약, 에이전트 거버넌스, QA·CI, Git·릴리스, 처분에 관한 ADR
 
 <a id="out-of-scope"></a>

@@ -223,7 +223,7 @@ REQ-0004-FR-0009 also inherits the requirement of a former member of a requireme
 
 - Current architecture: AD-0006 (Current Local GitOps Platform).
 - Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by AD-0006 (Current Local GitOps Platform).
-- Shared architecture: [AD-0004](../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md).
+- Shared architecture: [WS-AD-0001](../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md).
 - Current self-source and namespace decisions remain in the decision log.
 
 ##### Verification Links

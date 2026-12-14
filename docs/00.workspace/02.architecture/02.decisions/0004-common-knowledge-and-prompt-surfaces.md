@@ -1,18 +1,24 @@
 ---
 title: "Common Knowledge and Prompt Surfaces"
-version: "1.1.1"
-type: "sdlc/architecture-decision"
-status: "accepted"
+version: "2.0.0"
+type: "workspace/architecture-decision"
+status: "proposed"
 owner: "platform"
-updated: "2026-12-11"
-layer: "architecture"
-artifact_id: "ADR-0018"
-retained_form: "adr-accepted-retained-form"
+updated: "2026-12-14"
+artifact_id: "WS-ADR-0004"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-14"
 ---
 
-# ADR-0018: Common Knowledge and Prompt Surfaces
+# WS-ADR-0004: Common Knowledge and Prompt Surfaces
 
-## Overview
+## 문서 개요
+
+### 목적과 독자
+
+이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 This decision supersedes a former decision. It replaces that decision's
 unadopted-directory clause and carries forward its authority-location,
@@ -22,7 +28,19 @@ Acceptance records the durable choice; it does not establish native discovery,
 permission enforcement, model resolution or hook delivery, which remain
 separately observable evidence.
 
-## Context
+### 책임과 적용 범위
+
+이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
+
+## 내용 계약
+
+### 입력과 전제
+
+적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
+
+### 본문과 규칙
+
+#### 현재 맥락과 결정 동인
 
 That former decision decided that optional memory, rules, prompts, evaluations and scripts
 folders are not created. That clause was written when no material in the
@@ -44,7 +62,7 @@ authority. Nothing in this decision reopens it, and a competing progress ledger
 of execution state stays barred. The guards are
 `scripts/validation/repository/quality.py`, which refuses a tracked
 `progress.md`, and `tests/test_common_agents_document_routes.py`. The work
-residue ledger of [ADR-0038](./0038-work-residue-ledger-amendment.md) is not
+residue ledger of [WS-ADR-0014](./0014-work-residue-ledger-amendment.md) is not
 such a ledger. The Git-ignored runtime store `.workspace-memory/` (managed by `scripts/workspace_memory.py`), added later, lives outside `.agents/`,
 holds decision context only and is not that retired structure. The retired
 structure is not a ban on workspace SQLite stores: the shared memory, session
@@ -53,7 +71,21 @@ and analysis stores under `.workspace-memory/` are owned by
 (CTX-R009 and CTX-R022), outside `.agents/`, and hold pointers and decision
 context, never a progress ledger of execution state.
 
-## Decision
+#### 검토한 대안
+
+- Absorb the material into existing documents: fewer paths and no new profile,
+  but the prompt input and output contracts are left without an owner, and
+  orientation material continues to accumulate inside policy documents that own
+  a different subject. Rejected.
+- Adopt every optional directory the former decision refused: internally consistent and
+  removes the need for a future successor, but it duplicates owners
+  that already exist (`.agents/governance/`, `.agents/evaluations/` and
+  `scripts/`) and creates directories with no consumer. Rejected.
+- Amend the former decision in place: the smallest diff, but an accepted decision's body
+  is historical evidence of what was decided and when. Rejected in favour of
+  the successor pattern that decision itself used on its own predecessor.
+
+#### 선택된 결정과 이유
 
 1. `.agents/governance/` owns common policies and normative SDLC;
    `.agents/roles/` owns stable role metadata and neutral responsibilities.
@@ -76,7 +108,7 @@ context, never a progress ledger of execution state.
    duplicate policy `.agents/governance/` already owns; and `scripts/` already
    owns executable tooling at the repository root. `.agents/evaluations/` is the
    adopted evaluation evidence owner
-   ([ADR-0025](./0025-agent-contract-and-resource-ownership.md) clause 5), and
+   ([WS-ADR-0005](./0005-agent-contract-and-resource-ownership.md) clause 5), and
    `scripts/validation/registry.json` owns gate selection.
 4. The old documentation governance root is removed after file-by-file review
    and consumer migration. No redirect, fallback or duplicate authority stays.
@@ -89,7 +121,15 @@ context, never a progress ledger of execution state.
    provider write hook validate the new hidden paths. Old-root reintroduction,
    broken links, invalid metadata and widened permissions fail closed.
 
-## Explicit Non-goals
+##### Lifecycle Traceability
+
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| N/A — a former decision on unadopted directories; Git history keeps it | Revises the unadopted-directory clause to adopt a knowledge and a prompt surface; preserves the authority-location, skill-routing, gateway, preservation and validation clauses | N/A — no current Spec package |
+
+#### 긍정적·부정적 영향 및 후속 조치
+
+**Explicit Non-goals**
 
 This decision grants no Git or runtime action authority; the owning Task records
 the current user-authorized scope. Deployment, cluster or OpenBao operation
@@ -102,8 +142,6 @@ was produced from the tree and competed with the documents it described. This
 surface is hand-maintained pointer material whose non-duplication rule is
 enforced by a validator, so it cannot become a second policy store. No renderer
 and no generation step is added for either adopted directory.
-
-## Consequences
 
 The prompt surface gives repeatable requests a contract that can be validated
 and refused against, instead of prose that varies per session. The knowledge
@@ -120,29 +158,27 @@ per concern. Two of the directories that decision refused are adopted here; the
 others keep that decision's answer and its reasoning, and evaluation evidence
 has its owner in `.agents/evaluations/`.
 
-## Alternatives
+## 적용과 확인
 
-- Absorb the material into existing documents: fewer paths and no new profile,
-  but the prompt input and output contracts are left without an owner, and
-  orientation material continues to accumulate inside policy documents that own
-  a different subject. Rejected.
-- Adopt every optional directory the former decision refused: internally consistent and
-  removes the need for a future successor, but it duplicates owners
-  that already exist (`.agents/governance/`, `.agents/evaluations/` and
-  `scripts/`) and creates directories with no consumer. Rejected.
-- Amend the former decision in place: the smallest diff, but an accepted decision's body
-  is historical evidence of what was decided and when. Rejected in favour of
-  the successor pattern that decision itself used on its own predecessor.
+### 적용 방법
 
-## Traceability
+결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
+
+### 확인 기준
+
+연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+관련 정책과 결정은 본문의 링크가 연결한다.
 
 Requirements: REQ-0003-FR-0001, REQ-0003-FR-0002 and REQ-0003-FR-0003 in
 [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 This decision supersedes a former decision, whose body left the tree (see the
-Archived Lineage table in AD-0004).
+Archived Lineage table in WS-AD-0001).
 
-### Lifecycle Traceability
+### 외부 근거
 
-| Decision lineage | Replacement relation | Affected Spec |
-| --- | --- | --- |
-| A former decision on unadopted directories | Revises the unadopted-directory clause to adopt a knowledge and a prompt surface; preserves the authority-location, skill-routing, gateway, preservation and validation clauses | N/A — no current Spec package |
+저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

@@ -132,8 +132,8 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 
 - [용어집 profile과 양식 안내](../../docs/99.templates/README.md)
 - [작업환경 SDLC](../../docs/00.workspace/03.process/0001-sdlc.md)
-- [ADR-0036](../../docs/00.workspace/02.architecture/02.decisions/0036-repository-vocabulary-in-knowledge-surface.md) (공통 지식 표면에 용어 정의 문서 수용)
-- [ADR-0042](../../docs/00.workspace/02.architecture/02.decisions/0042-shared-vocabulary-and-workspace-ownership.md) (제안된 공통·로컬 소유 위치 정리; 인수 전)
+- [WS-ADR-0012](../../docs/00.workspace/02.architecture/02.decisions/0012-repository-vocabulary-in-knowledge-surface.md) (공통 지식 표면에 용어 정의 문서 수용)
+- [WS-ADR-0018](../../docs/00.workspace/02.architecture/02.decisions/0018-shared-vocabulary-and-workspace-ownership.md) (제안된 공통·로컬 소유 위치 정리; 인수 전)
 - [로컬 용어집](../../docs/00.workspace/01.project/0001-glossary.md)
 
 ## 적용과 확인

@@ -192,7 +192,7 @@ form 경로의 대응은 Registry만 소유한다.
   core 구성원을 그대로 담고, 각 템플릿이 core 표의 ID·조건·열·타입을 정확히
   가지는지 엄격 Registry 검사가 확인한다(`REGISTRY_CORE_TABLE`,
   `REGISTRY_CORE_SECTION`). 모든 지역 확장과 `table_id`가 없는 템플릿 지역 표는
-  `authority_ref`를 가진다(SPEC-0222 이전 등록은 `ADR-0037`, SPEC-0222가 추가한
+  `authority_ref`를 가진다(SPEC-0222 이전 등록은 `WS-ADR-0013`, SPEC-0222가 추가한
   것은 `SPEC-0222`). Incident 템플릿의 `Field | Value` 메타데이터 표는 계약 표가
   아니므로 등록하지 않는다(SPEC-0171). 문서 검사는 `required_when`이 `always`인 core 표가 core H2
   안에 정확한 core 머리글로 있는지(`BODY-CORE-TABLE-MISSING`)와 각 core 셀이 열
@@ -245,7 +245,7 @@ form 경로의 대응은 Registry만 소유한다.
   `spec.checks` 표를, Plan은 Work Units의 `Work Breakdown` 표 뒤에 core
   `plan.work_units` 표를, Selected Checks 아래에 core `plan.checks` 표를 둔다.
   기존 `Criteria`, `Work Breakdown`, 승격 표, `Lifecycle Traceability`,
-  `Constraints`, `Quality Scenarios` 표는 `authority_ref: ADR-0037`인 독자 지역
+  `Constraints`, `Quality Scenarios` 표는 `authority_ref: WS-ADR-0013`인 독자 지역
   표로 남는다.
   가장 이른 ADR부터 ADR-0039까지의 accepted ADR은 승인된 일곱 H2를 등록된
   retained form으로 유지하며(W03-D02, W03-D52, W03-D69), 그 범위 뒤의 ADR은

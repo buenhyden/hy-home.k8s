@@ -55,7 +55,7 @@
           "uniqueItems": true,
           "minItems": 7,
           "maxItems": 7,
-          "items": {"enum": ["REQ-0003", "SPEC-0226", "SPEC-0227", "AD-0004", "WS-ENV-0001", "SPEC-0228", "WS-ENV-0002"]}
+          "items": {"enum": ["REQ-0003", "SPEC-0226", "SPEC-0227", "WS-AD-0001", "WS-ENV-0001", "SPEC-0228", "WS-ENV-0002"]}
         },
         "profile_kinds": {
           "type": "object",
@@ -330,7 +330,9 @@
               "workspace-quality-standard",
               "workspace-process-policy",
               "workspace-project",
-              "workspace-glossary"
+              "workspace-glossary",
+              "workspace-architecture-description",
+              "workspace-architecture-decision"
             ]
           },
           "path_pattern": {
@@ -799,13 +801,14 @@
           }
         },
         "korean_allowed_markdown_roots": {
-          "description": "Roots whose English-first Markdown may carry Korean, such as the Korean term column of the workspace glossary (Q07 moved it from .agents/knowledge/) and the fixed Korean headings of the A02B workspace process and quality forms around its English rule text.",
+          "description": "Roots whose English-first Markdown may carry Korean, such as the Korean term column of the workspace glossary (Q07 moved it from .agents/knowledge/) and the fixed Korean headings of the A02B workspace architecture, process and quality forms around its English rule text.",
           "type": "array",
           "uniqueItems": true,
           "items": {
             "enum": [
               ".agents/",
               "docs/00.workspace/01.project/",
+              "docs/00.workspace/02.architecture/",
               "docs/00.workspace/03.process/",
               "docs/00.workspace/04.quality/"
             ]
@@ -1828,7 +1831,9 @@
             "workspace-quality-standard",
             "workspace-process-policy",
             "workspace-project",
-            "workspace-glossary"
+            "workspace-glossary",
+            "workspace-architecture-description",
+            "workspace-architecture-decision"
           ]
         },
         "title": {
@@ -2221,7 +2226,7 @@
           "pattern": "\\S"
         },
         "authority_ref": {
-          "description": "SPEC-0222: the decision that registered a local table of its own (ADR-0037 before SPEC-0222, SPEC-0222 for the tables it added); a template table carries exactly one of table_id and authority_ref.",
+          "description": "SPEC-0222: the decision that registered a local table of its own (WS-ADR-0013 before SPEC-0222, SPEC-0222 for the tables it added); a template table carries exactly one of table_id and authority_ref.",
           "type": "string",
           "pattern": "\\S"
         }

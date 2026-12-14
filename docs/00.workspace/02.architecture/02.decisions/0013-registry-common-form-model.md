@@ -1,29 +1,47 @@
 ---
 title: "Registry Common Form Model"
-version: "1.0.3"
-type: "sdlc/architecture-decision"
-status: "accepted"
+version: "2.0.0"
+type: "workspace/architecture-decision"
+status: "proposed"
 owner: "platform"
-updated: "2026-12-02"
-layer: "architecture"
-artifact_id: "ADR-0037"
-retained_form: "adr-accepted-retained-form"
+updated: "2026-12-14"
+artifact_id: "WS-ADR-0013"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-14"
 ---
 
-# ADR-0037: Registry Common Form Model
+# WS-ADR-0013: Registry Common Form Model
 
-## Overview
+## 문서 개요
+
+### 목적과 독자
+
+이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 This accepted amendment adds optional keys to the generation-10 Stage 99
 registry so it can carry one common document form per role. It amends the
 current-state clarification of accepted
-[ADR-0017](./0017-common-document-contract-v9.md), which lists the generation-10
-top-level keys. ADR-0017 keeps its body; this decision amends it, as ADR-0036
-amended ADR-0018. Every other ADR-0017 clause stays.
+[WS-ADR-0003](./0003-common-document-contract-v9.md), which lists the generation-10
+top-level keys. WS-ADR-0003 keeps its body; this decision amends it, as WS-ADR-0012
+amended WS-ADR-0004. Every other WS-ADR-0003 clause stays.
 
 The current user accepted this decision on 2026-11-12. The acceptance is recorded in the owning Task. It accepts no criterion by itself.
 
-## Context
+### 책임과 적용 범위
+
+이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
+
+## 내용 계약
+
+### 입력과 전제
+
+적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
+
+### 본문과 규칙
+
+#### 현재 맥락과 결정 동인
 
 The current requirements require the approved registry itself to carry the COMMON-DOC-FORM-1 section contract (H2 and H3 with section
 IDs, parents, order, conditions, required and prohibited content and empty
@@ -35,10 +53,22 @@ generation-10 registry models required and optional H2 lists only, and the
 non-delegable authority guard admits an exact profile key set.
 [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md)
 makes the registry the single machine owner of document form;
-[AD-0004](../01.descriptions/0004-workspace-agent-governance-platform.md) is the
+[WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) is the
 governance view.
 
-## Decision
+#### 검토한 대안
+
+- **Bump to generation 11:** rejected; the fail-closed pre-edit guard and the
+  history reader pin generation 10, and earlier optional keys were added
+  without a bump.
+- **Add keys without amending WS-ADR-0003:** rejected; its current key list would
+  become false.
+- **A separate form file beside the registry:** rejected; two machine owners of
+  document form would contradict REQ-0003-FR-0012.
+- **A bare `role` key:** rejected; the authority guard reserves agent field
+  names.
+
+#### 선택된 결정과 이유
 
 1. **Top-level keys.** `schema_version` stays 10, as it did when
    `readme_navigation`, `document_language` and `shared_contract` were added
@@ -65,22 +95,28 @@ governance view.
    validators and the owning Task.
 
 **Current-state clarification (2026-11-14).**
-[ADR-0040](./0040-accepted-decision-retained-form.md) narrows Decision 5 for
+[WS-ADR-0016](./0016-accepted-decision-retained-form.md) narrows Decision 5 for
 the ADR role. The retained H2 lists of the accepted ADRs from the earliest one to
-ADR-0039 stay, with their checks, as a registered extension under Decision 2
+WS-ADR-0015 stay, with their checks, as a registered extension under Decision 2
 until a successor replaces each of those ADRs; the H2 lists of profiles still
 leave with the change that moves the last role. Every other clause of this
 record stays.
 
-## Explicit Non-goals
+##### Lifecycle Traceability
 
-- Editing ADR-0017's body or any other ADR-0017 clause.
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| [WS-ADR-0003](./0003-common-document-contract-v9.md) | Amends only the current-state key list; every other clause stays | N/A — no current Spec package |
+
+#### 긍정적·부정적 영향 및 후속 조치
+
+**Explicit Non-goals**
+
+- Editing WS-ADR-0003's body or any other WS-ADR-0003 clause.
 - Changing any current document's headings in the change that adopts this
   decision.
 - A document generator; templates stay hand-copied and checked.
 - Moving `docs/99.templates/` (Q-08 keeps the path).
-
-## Consequences
 
 - **Positive:** one registry carries the same form for every document of a
   role, and the Policy role, template definitions and contract approval facts
@@ -91,26 +127,26 @@ record stays.
   documents; the ADR family keeps its current form for accepted ADRs until each
   is replaced.
 
-## Alternatives
+## 적용과 확인
 
-- **Bump to generation 11:** rejected; the fail-closed pre-edit guard and the
-  history reader pin generation 10, and earlier optional keys were added
-  without a bump.
-- **Add keys without amending ADR-0017:** rejected; its current key list would
-  become false.
-- **A separate form file beside the registry:** rejected; two machine owners of
-  document form would contradict REQ-0003-FR-0012.
-- **A bare `role` key:** rejected; the authority guard reserves agent field
-  names.
+### 적용 방법
 
-## Traceability
+결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
+
+### 확인 기준
+
+연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+관련 정책과 결정은 본문의 링크가 연결한다.
 
 - **Requirements:** [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md), [REQ-0003-FR-0027](../../../01.requirements/0003-workspace-agent-governance-platform.md).
-- **Architecture:** [AD-0004](../01.descriptions/0004-workspace-agent-governance-platform.md).
+- **Architecture:** [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
 - **Change:** N/A — no current Spec package; its acceptance and exact source are summarized in REQ-0003 Archived Lineage.
 
-### Lifecycle Traceability
+### 외부 근거
 
-| Decision lineage | Replacement relation | Affected Spec |
-| --- | --- | --- |
-| [ADR-0017](./0017-common-document-contract-v9.md) | Amends only the current-state key list; every other clause stays | N/A — no current Spec package |
+저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

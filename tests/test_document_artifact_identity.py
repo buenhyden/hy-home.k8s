@@ -112,6 +112,14 @@ class PathArtifactIdentityTest(unittest.TestCase):
                 "docs/00.workspace/01.project/0072-glossary.md",
                 "WS-PRJ-0072",
             ),
+            "workspace/architecture-description": (
+                "docs/00.workspace/02.architecture/01.descriptions/0072-example.md",
+                "WS-AD-0072",
+            ),
+            "workspace/architecture-decision": (
+                "docs/00.workspace/02.architecture/02.decisions/0072-example.md",
+                "WS-ADR-0072",
+            ),
             "operation/incident": (
                 "docs/05.operations/04.incidents/2026/inc-0072-example/incident.md",
                 "inc-2026-0072",

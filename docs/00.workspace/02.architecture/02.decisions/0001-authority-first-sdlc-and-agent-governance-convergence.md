@@ -1,18 +1,24 @@
 ---
 title: "Authority-First SDLC and Agent Governance Convergence"
-version: "1.1.1"
-type: "sdlc/architecture-decision"
-status: "accepted"
+version: "2.0.0"
+type: "workspace/architecture-decision"
+status: "proposed"
 owner: "platform"
-updated: "2026-12-11"
-layer: "architecture"
-artifact_id: "ADR-0015"
-retained_form: "adr-accepted-retained-form"
+updated: "2026-12-14"
+artifact_id: "WS-ADR-0001"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-14"
 ---
 
-# ADR-0015: Authority-First SDLC and Agent Governance Convergence
+# WS-ADR-0001: Authority-First SDLC and Agent Governance Convergence
 
-## Overview
+## 문서 개요
+
+### 목적과 독자
+
+이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 This accepted decision establishes the terminal ownership model for SDLC
 documents, Spec-driven execution, operations, references, Archive evidence,
@@ -27,7 +33,19 @@ Git recovery. It replaces conflicting document-family, Archive-census,
 provider-cardinality, script-census, and mutable-SHA designs in its accepted
 predecessors.
 
-## Context
+### 책임과 적용 범위
+
+이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
+
+## 내용 계약
+
+### 입력과 전제
+
+적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
+
+### 본문과 규칙
+
+#### 현재 맥락과 결정 동인
 
 The repository has repeatedly encoded the same policy in prose, registries,
 templates, validators, aggregate shell blocks, fixtures, current-document
@@ -61,9 +79,40 @@ Those sources support the separation of responsibilities below. They do not
 mandate the exact local paths, IDs, status labels, or work-package order; those
 are repository governance decisions.
 
-## Decision
+#### 검토한 대안
 
-### Authority-first convergence
+**Preserve the current taxonomy and add more transition exceptions**
+
+Rejected because it keeps duplicated PRD/SRS/Interface, provider, Archive,
+fixture, and validator owners and makes every ordinary change re-authorize old
+transitions.
+
+**Perform one repository-wide mechanical rewrite**
+
+Rejected because partial states would be unreviewable and recovery evidence
+would lag deletions.
+
+**Keep four provider surfaces but mark Gemini/Antigravity dormant**
+
+Rejected because tracked adapters, contracts, fixtures, and gates remain
+current maintenance obligations even when runtime support is absent. Antigravity
+is instead supported as the third provider and gets a native surface only when
+it is implemented.
+
+**Preserve full-body Archive records and exact corpus counts**
+
+Rejected because Git already stores the prior bodies, count pins are mutable
+current state, and the extra copies do not improve recovery once a reachable
+commit and bounded mapping are proven.
+
+**Merge Spec, Plan, and Tasks into one file**
+
+Rejected because behavior, implementation strategy, and execution evidence
+have different lifecycle and review responsibilities even when co-located.
+
+#### 선택된 결정과 이유
+
+**Authority-first convergence**
 
 For each concern, implementation proceeds in this order:
 
@@ -76,7 +125,7 @@ For each concern, implementation proceeds in this order:
 6. close the complete ownership graph before declaring the repository
    converged.
 
-### Terminal document topology and ownership
+**Terminal document topology and ownership**
 
 - Stage 00 contains human workspace governance only. Common agent policy,
   roles and skills live under `.agents/governance/`, `.agents/roles/` and
@@ -101,7 +150,7 @@ For each concern, implementation proceeds in this order:
   active policy.
 - Stage 98 is the unvalidated archive: it keeps its README and disposition
   structure, and Git alone recovers a document that left a stage
-  ([ADR-0031](./0031-unvalidated-archive.md)).
+  ([WS-ADR-0008](./0008-unvalidated-archive.md)).
 - Stage 99 is the sole document-contract machine authority through
   `registry.json` and its two schemas; its templates are copyable projections,
   not parallel rule owners.
@@ -109,7 +158,7 @@ For each concern, implementation proceeds in this order:
 The root `DESIGN.md` remains the UI/design-system authority and is not a Stage
 03 technical-design artifact.
 
-### Stable identity and lifecycle
+**Stable identity and lifecycle**
 
 Numeric authored document identities use exactly four digits. Type is inferred
 from the parent route, while stable frontmatter retains typed IDs. Requirement
@@ -139,7 +188,7 @@ Dates remain in frontmatter or evidence metadata. The only path partition
 exception is `incidents/<year>/inc-####-<slug>/` with fixed `incident.md` and
 `postmortem.md` siblings.
 
-### Spec-driven content boundary
+**Spec-driven content boundary**
 
 The Spec owns goals, observable behavior, Technical Approach, Acceptance
 Contract, interfaces, and failure conditions. The Plan owns implementation
@@ -156,7 +205,7 @@ stay true after the change is promoted to its Stage 05 owner and does not
 depend on a Stage 02 file for its meaning.
 Tests remain with their responsible production module.
 
-### AI-agent governance boundary
+**AI-agent governance boundary**
 
 `.agents/governance/` owns human policy and responsibilities.
 `.agents/roles/registry.json`, validated by `.agents/roles/registry.schema.json`,
@@ -189,7 +238,7 @@ only redacted, secret-free results. Checkpoint and handoff state contains only
 bounded task and validation summaries. Third-party CI actions retain full
 commit identity where that supply-chain identity is the security contract.
 
-### Scripts, fixtures, gates, and byte identity
+**Scripts, fixtures, gates, and byte identity**
 
 `scripts/` stays flat with `scripts/validation/` for the registry-owned
 validation graph. Independent validator tests and fixtures live under top-level
@@ -213,10 +262,10 @@ payloads, or Git-reachable Archive recovery objects. Current HEADs, ordinary
 documents, validators, registries, templates, line numbers, and corpus counts
 use semantic validation rather than byte pins.
 
-### Archive and migration boundary
+**Archive and migration boundary**
 
 Git is the default full-content archive. Stage 98 is unvalidated
-([ADR-0031](./0031-unvalidated-archive.md)): no archive validator, Migration,
+([WS-ADR-0008](./0008-unvalidated-archive.md)): no archive validator, Migration,
 Tombstone or recovery identity exists, and a document that left its stage is
 recovered from Git. Routine moves and merges create no redundant full-body
 copies. Secret-bearing history is excluded from ordinary preservation and
@@ -228,7 +277,22 @@ table and deleted in the same change; the successor names it in `supersedes`
 and Traceability. Active documents link a current owner, not an archived file.
 Deletion remains atomic with consumer-zero proof.
 
-## Explicit Non-goals
+##### Lifecycle Traceability
+
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| N/A — a former decision on provider-specific shared surfaces; Git history keeps it | This decision replaces its provider-specific shared surfaces and custom-hook model while preserving its historical decision body and stable identity. | N/A — no current Spec package |
+| N/A — a former decision on the metadata baseline and profile inventory; Git history keeps it | Partially supersedes its fixed metadata baseline and old profile inventory; preserves the declarative document registry as sole document machine authority. | N/A — no current Spec package |
+| N/A — a former decision on full-body, per-source and Tombstone records; Git history keeps it | Supersedes mandatory full-body, one-record-per-source, and no-Tombstone clauses; preserves explicit recovery and non-authoritative history. | N/A — no current Spec package |
+| N/A — a former decision on providers, the role and adapter census and the harness machine owner; Git history keeps it | Supersedes four-provider, Gemini/Antigravity, fixed 12/48, and harness-machine-owner clauses; preserves provider-native deltas, evidence classes, bounded execution, and least privilege. | N/A — no current Spec package |
+| N/A — a former decision on `tasks.md`, the agent contract and the ArchiveEnvelope; Git history keeps it | Partially supersedes `tasks.md`, old agent-contract, and ArchiveEnvelope clauses; preserves Stage 03 co-location, retired Stage 04, stable Stage 05, no Release, and consumer-first migration. | N/A — no current Spec package |
+| N/A — a former decision on the terminal form split, prefixed AD path and script inventory; Git history keeps it | Supersedes its terminal form split, prefixed AD path, mandatory child forms, exact Archive/census/SHA design, and fixed script inventory; preserves AD/ADR meaning, stable identity integrity, native interface contracts, consumer-zero, provenance, and recovery intent. | N/A — no current Spec package |
+| N/A — a former decision on the identity family table; Git history keeps it | Partially supersedes only its old family table; preserves four-digit identity, lowercase Incident package, atomic migration, and immutable historical paths. | N/A — no current Spec package |
+| [WS-ADR-0002](./0002-current-corpus-retention-and-validation-ownership.md) | Scoped amendment only: top-level independent tests/fixtures and responsibility/risk-based module review replace the two validation-layout clauses named above; WS-ADR-0001 remains accepted. | N/A — no current Spec package |
+
+#### 긍정적·부정적 영향 및 후속 조치
+
+**Explicit Non-goals**
 
 - Rewriting Git history or deleting evidence whose recovery is unproven.
 - Claiming ISO, NIST, SRE, OpenAI, or Anthropic conformance from local path
@@ -240,9 +304,7 @@ Deletion remains atomic with consumer-zero proof.
 - Replacing root `DESIGN.md` or changing live infrastructure, credentials,
   provider accounts, hosted settings, or external services.
 
-## Consequences
-
-### Positive
+**Positive**
 
 - Each permanent concern has one human owner, one machine owner where needed,
   and one validator implementation.
@@ -254,7 +316,7 @@ Deletion remains atomic with consumer-zero proof.
   rebaselines.
 - Git replaces tracked full-body snapshot duplication.
 
-### Costs and trade-offs
+**Costs and trade-offs**
 
 - Authority-first convergence temporarily preserves compatibility wrappers and
   reviewed transition aliases until all consumers move.
@@ -265,65 +327,39 @@ Deletion remains atomic with consumer-zero proof.
   deliberately; Antigravity stays a supported provider whose native surface its
   implementing change adds.
 
-### Operational implications
+**Operational implications**
 
 - Each deletion is recoverable by its own logical commit.
 - Push, merge, release publication, and worktree cleanup remain explicit human
   handoff actions.
 
-## Alternatives
+## 적용과 확인
 
-### Preserve the current taxonomy and add more transition exceptions
+### 적용 방법
 
-Rejected because it keeps duplicated PRD/SRS/Interface, provider, Archive,
-fixture, and validator owners and makes every ordinary change re-authorize old
-transitions.
+결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
 
-### Perform one repository-wide mechanical rewrite
+### 확인 기준
 
-Rejected because partial states would be unreviewable and recovery evidence
-would lag deletions.
+연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
 
-### Keep four provider surfaces but mark Gemini/Antigravity dormant
+## 관계와 출처
 
-Rejected because tracked adapters, contracts, fixtures, and gates remain
-current maintenance obligations even when runtime support is absent. Antigravity
-is instead supported as the third provider and gets a native surface only when
-it is implemented.
+### 관련 문서
 
-### Preserve full-body Archive records and exact corpus counts
-
-Rejected because Git already stores the prior bodies, count pins are mutable
-current state, and the extra copies do not improve recovery once a reachable
-commit and bounded mapping are proven.
-
-### Merge Spec, Plan, and Tasks into one file
-
-Rejected because behavior, implementation strategy, and execution evidence
-have different lifecycle and review responsibilities even when co-located.
-
-## Traceability
+관련 정책과 결정은 본문의 링크가 연결한다.
 
 Later accepted decisions amend parts of this topology without superseding the
-whole record. [ADR-0016](./0016-current-corpus-retention-and-validation-ownership.md)
+whole record. [WS-ADR-0002](./0002-current-corpus-retention-and-validation-ownership.md)
 amends exactly two validation-layout clauses (tests and fixtures stay under
 top-level `tests/`, and module review follows responsibility and risk rather
-than a mandatory above-800-line exception); every other ADR-0015 clause and its
-`accepted` status remain authoritative. [ADR-0017](./0017-common-document-contract-v9.md)
+than a mandatory above-800-line exception); every other WS-ADR-0001 clause and its
+`accepted` status remain authoritative. [WS-ADR-0003](./0003-common-document-contract-v9.md)
 governs the router envelope, and the agent-governance owners are
 `.agents/governance/` and `.agents/roles/registry.json`.
 
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) — REQ-0003-FR-0001, REQ-0003-FR-0010, REQ-0003-FR-0012, REQ-0003-FR-0013, REQ-0003-FR-0014, REQ-0003-FR-0015, REQ-0003-FR-0020, REQ-0003-FR-0023
 
-### Lifecycle Traceability
+### 외부 근거
 
-| Decision lineage | Replacement relation | Affected Spec |
-| --- | --- | --- |
-| A former decision on provider-specific shared surfaces | This decision replaces its provider-specific shared surfaces and custom-hook model while preserving its historical decision body and stable identity. | N/A — no current Spec package |
-| A former decision on the metadata baseline and profile inventory | Partially supersedes its fixed metadata baseline and old profile inventory; preserves the declarative document registry as sole document machine authority. | N/A — no current Spec package |
-| A former decision on full-body, per-source and Tombstone records | Supersedes mandatory full-body, one-record-per-source, and no-Tombstone clauses; preserves explicit recovery and non-authoritative history. | N/A — no current Spec package |
-| A former decision on providers, the role and adapter census and the harness machine owner | Supersedes four-provider, Gemini/Antigravity, fixed 12/48, and harness-machine-owner clauses; preserves provider-native deltas, evidence classes, bounded execution, and least privilege. | N/A — no current Spec package |
-| A former decision on `tasks.md`, the agent contract and the ArchiveEnvelope | Partially supersedes `tasks.md`, old agent-contract, and ArchiveEnvelope clauses; preserves Stage 03 co-location, retired Stage 04, stable Stage 05, no Release, and consumer-first migration. | N/A — no current Spec package |
-| A former decision on the terminal form split, prefixed AD path and script inventory | Supersedes its terminal form split, prefixed AD path, mandatory child forms, exact Archive/census/SHA design, and fixed script inventory; preserves AD/ADR meaning, stable identity integrity, native interface contracts, consumer-zero, provenance, and recovery intent. | N/A — no current Spec package |
-| A former decision on the identity family table | Partially supersedes only its old family table; preserves four-digit identity, lowercase Incident package, atomic migration, and immutable historical paths. | N/A — no current Spec package |
-| [ADR-0016](./0016-current-corpus-retention-and-validation-ownership.md) | Scoped amendment only: top-level independent tests/fixtures and responsibility/risk-based module review replace the two validation-layout clauses named above; ADR-0015 remains accepted. | N/A — no current Spec package |
+저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

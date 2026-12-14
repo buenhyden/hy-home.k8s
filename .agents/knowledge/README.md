@@ -61,7 +61,7 @@ validator다.
 | --- | --- |
 | [Project Map](project-map.md) | 최상위 트리별 소유 범위와 각각의 진입 문서. |
 | [Domain Index](domains.md) | 운영 도메인별 정규 소유자, 진입 경로, 행이 유효한 조건. |
-| [Repository Vocabulary](glossary.md) | 공통 작업·거버넌스 용어의 단일 의미 원본과 규칙 소유자 링크. 규칙은 서술하지 않는다(ADR-0036). |
+| [Repository Vocabulary](glossary.md) | 공통 작업·거버넌스 용어의 단일 의미 원본과 규칙 소유자 링크. 규칙은 서술하지 않는다(WS-ADR-0012). |
 | [K8s Workspace Vocabulary](../../docs/00.workspace/01.project/0001-glossary.md) | K8s 로컬 용어의 뜻을 찾는 작업환경 경로. |
 
 ##### Owners

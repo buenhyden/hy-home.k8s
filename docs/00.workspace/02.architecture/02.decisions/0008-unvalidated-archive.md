@@ -1,24 +1,42 @@
 ---
 title: "Unvalidated Archive"
-version: "1.1.0"
-type: "sdlc/architecture-decision"
-status: "accepted"
+version: "2.0.0"
+type: "workspace/architecture-decision"
+status: "proposed"
 owner: "platform"
-updated: "2026-12-11"
-layer: "architecture"
-artifact_id: "ADR-0031"
-retained_form: "adr-accepted-retained-form"
+updated: "2026-12-14"
+artifact_id: "WS-ADR-0008"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-14"
 ---
 
-# ADR-0031: Unvalidated Archive
+# WS-ADR-0008: Unvalidated Archive
 
-## Overview
+## 문서 개요
+
+### 목적과 독자
+
+이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 `docs/98.archive/` stops being a validated stage. No validator reads it, no
 migration is recorded or proved, and no current document depends on the
 archive or on Git history to be understood. The directory keeps its README and disposition structure.
 
-## Context
+### 책임과 적용 범위
+
+이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
+
+## 내용 계약
+
+### 입력과 전제
+
+적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
+
+### 본문과 규칙
+
+#### 현재 맥락과 결정 동인
 
 A former decision kept retained
 units frozen, catalogued and re-verified: a Retention Catalog with Git
@@ -35,7 +53,14 @@ every CI/CD check of the archive's files and entries, together with the
 migration checks, and then to delete the archived files and keep only the
 README and structure.
 
-## Decision
+#### 검토한 대안
+
+- **Keep the code and disable the gates.** Rejected: the operator asked for
+  deletion, and dormant validators still constrain every later change.
+- **Keep the archive bodies without validation.** Rejected: the operator
+  asked to keep only the README and structure.
+
+#### 선택된 결정과 이유
 
 - `docs/98.archive/**` is outside the document inventory. No profile, form,
   lifecycle, link, catalog, retention, citation, assessment, envelope or
@@ -56,14 +81,20 @@ README and structure.
 - The archive keeps its README and disposition directories. Its earlier
   bodies, tombstones, migration ledgers and catalog leave the tree.
 
-## Explicit Non-goals
+##### Lifecycle Traceability
+
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| N/A — a former decision on archive retention; Git history keeps it | Supersedes that decision, removed from the decision log and summarized in WS-AD-0001 Archived Lineage; no retention unit, catalog or citation table carries forward | N/A — no current Spec package |
+
+#### 긍정적·부정적 영향 및 후속 조치
+
+**Explicit Non-goals**
 
 - Rewriting completed Task evidence or historical ADR text that describes the
   earlier model.
 - Changing lifecycle states, supersession, or secret scanning for current
   documents.
-
-## Consequences
 
 - QA no longer selects archive gates, and validators no longer carry frozen
   generation exemptions.
@@ -74,20 +105,25 @@ README and structure.
   existing link into the archive stays unchecked, so a completed record that
   cannot be edited keeps its bytes.
 
-## Alternatives
+## 적용과 확인
 
-- **Keep the code and disable the gates.** Rejected: the operator asked for
-  deletion, and dormant validators still constrain every later change.
-- **Keep the archive bodies without validation.** Rejected: the operator
-  asked to keep only the README and structure.
+### 적용 방법
 
-## Traceability
+결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
+
+### 확인 기준
+
+연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+관련 정책과 결정은 본문의 링크가 연결한다.
 
 Requirement: REQ-0003-FR-0020 in
 [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 
-### Lifecycle Traceability
+### 외부 근거
 
-| Decision lineage | Replacement relation | Affected Spec |
-| --- | --- | --- |
-| A former decision on archive retention | Supersedes that decision, removed from the decision log and summarized in AD-0004 Archived Lineage; no retention unit, catalog or citation table carries forward | N/A — no current Spec package |
+저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

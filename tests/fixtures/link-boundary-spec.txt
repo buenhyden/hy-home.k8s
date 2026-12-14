@@ -108,8 +108,8 @@ None apply.
 
 | Requirement ID | Spec criterion | Architecture | Verification method |
 | --- | --- | --- | --- |
-| [REQ-0003-FR-0026](../../01.requirements/0003-workspace-agent-governance-platform.md) | AC-0001 | [AD-0006](../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md) | Read review |
-| [REQ-0003-FR-0005](../../01.requirements/0003-workspace-agent-governance-platform.md) | AC-0002 | [AD-0006](../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md) | Read-only observation |
+| [REQ-0003-FR-0026](../../01.requirements/0003-workspace-agent-governance-platform.md) | AC-0001 | [AD-0006](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) | Read review |
+| [REQ-0003-FR-0005](../../01.requirements/0003-workspace-agent-governance-platform.md) | AC-0002 | [AD-0006](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) | Read-only observation |
 
 ## 적용과 확인
 

@@ -32,7 +32,7 @@ Read the current request, owner and rule conditions before applying this policy.
 ##### Objective
 
 Retain only the context needed to resume safely. Repository state and the
-owning SDLC document, not a memory ledger, determine current truth; the retired progress ledger stays retired, and the work residue ledger of ADR-0038 is a different, residue-only owner.
+owning SDLC document, not a memory ledger, determine current truth; the retired progress ledger stays retired, and the work residue ledger of WS-ADR-0014 is a different, residue-only owner.
 
 ##### Applies To
 
