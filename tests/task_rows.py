@@ -1,9 +1,9 @@
-"""Core Task rows from compact fixture rows written with the SPEC-0203 names.
+"""Core Task rows from compact fixture rows.
 
-The rule tests keep their fixtures short: a fixture row names its cells as a
-SPEC-0203 Task did (`ID`, `Consumer`, `Current owner`, `yes` and `no`). This
+The rule tests keep their fixtures short: a fixture row names its cells with
+short names (`ID`, `Consumer`, `Current owner`, `yes` and `no`). This
 builder renames them to the core names the rules read. Production code reads
-only the core header (SPEC-0223 WORK-003).
+only the core header.
 """
 
 from __future__ import annotations

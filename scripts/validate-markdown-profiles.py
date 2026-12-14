@@ -839,7 +839,7 @@ def _table_diagnostics(
     body: str,
     status: str = "",
 ) -> list[Diagnostic]:
-    """SPEC-0169: check the profile's template tables inside their sections.
+    """Check the profile's template tables inside their sections.
 
     A table is identified by its first header cell or a reordered column prefix.
     Body-contract tables keep their own checks. The heading tree checks
@@ -848,10 +848,10 @@ def _table_diagnostics(
 
     body = _role_body(body, profile)
     if profile.body_contract and profile.body_contract.task_execution:
-        return []  # The Task table reader owns every Task table (SPEC-0222).
+        return []  # The Task table reader owns every Task table.
     owned = {profile.body_contract.table_heading} if profile.body_contract else set()
     if profile.policy_rule_ids is not None:
-        # SPEC-0222: the policy rule check owns the two rule tables.
+        # The policy rule check owns the two rule tables.
         owned |= {
             profile.policy_rule_ids.rules_table_name,
             profile.policy_rule_ids.level_table_name,
@@ -868,7 +868,7 @@ def _table_diagnostics(
         return header[0] == keys[0] or sorted(header) == sorted(keys[: len(header)])
 
     def owner(header: list[str], table) -> bool:
-        """SPEC-0222: tables that share a first key share a header by fit: an
+        """Tables that share a first key share a header by fit: an
         exact fit wins. Otherwise a header inside a core section stays a core
         table's, and among core tables of one section only the best fit claims
         it, so one drifted table is reported once; a local table takes the
@@ -948,7 +948,7 @@ def _core_table_diagnostics(
     body: str,
     status: str = "",
 ) -> list[Diagnostic]:
-    """SPEC-0222: the core tables of a core-role form in one document or template.
+    """The core tables of a core-role form in one document or template.
 
     A core table whose `required_when` is `always` must appear with exactly its
     core header inside its core H2 (BODY-CORE-TABLE-MISSING); a conditional one
@@ -1034,7 +1034,7 @@ def _requirement_quality_diagnostics(
 ) -> list[Diagnostic]:
     """Keep requirement kinds in their own tables and resolve declared NFRs.
 
-    SPEC-0222: both requirement H3 hold an instance of the core
+    Both requirement H3 hold an instance of the core
     requirement.requirements table; Functional Requirements keeps at least one
     member.
     """
@@ -1182,7 +1182,7 @@ class RuleScan:
     control_rows: int
     tokens: tuple[str, ...]  # every rule reference token, in reading order
     rules_tables: tuple[tuple[tuple[str, ...], tuple[tuple[str, ...], ...]], ...]
-    # SPEC-0222: tokens followed by rule text in a list item or a first table cell;
+    # Tokens followed by rule text in a list item or a first table cell;
     # that text belongs in the core Rules table, so each one is refused.
     worded: tuple[str, ...] = ()
 
@@ -1198,7 +1198,7 @@ def _group_heading(level: int) -> re.Pattern[str]:
 
 
 def _scan_requirements(section: str, group_level: int = 4) -> RuleScan:
-    """SPEC-0194: read the rule units, tokens and Rules tables of one section.
+    """Read the rule units, tokens and Rules tables of one section.
 
     Only visible Markdown is read. A definition token is a code span holding one
     rule ID as the first content of a list item or of the first cell of a table
@@ -1376,7 +1376,7 @@ RULE_LEVEL_COLUMNS = ("Rule ID", "Level", "Status")
 
 
 def policy_rule_rows(text: str) -> tuple[tuple[str, str], ...]:
-    """SPEC-0206, SPEC-0222: the (Rule ID, Status) of each row of one policy's
+    """The (Rule ID, Status) of each row of one policy's
     rule level table, the local table keyed by Rule ID under Requirements.
 
     The lifecycle check reads policy history through this one reader. Only a
@@ -1415,7 +1415,7 @@ def _rules_status_fault(
 def _policy_rule_diagnostics(
     path: PurePosixPath, profile: DocumentProfile, body: str
 ) -> list[Diagnostic]:
-    """SPEC-0194, SPEC-0222: the policy rule ID rules over one authored policy.
+    """The policy rule ID rules over one authored policy.
 
     Under Requirements the core Rules table holds each current rule (its
     condition, requirement text, enforcement and evidence) and the local rule
@@ -2198,7 +2198,7 @@ def _frontmatter_body(
                         repr(data.get("resolved_at")),
                     )
                 )
-            # SPEC-0171, SPEC-0221: the Incident form holds resolution evidence
+            # The Incident form holds resolution evidence
             # in its unique Resolution > Verified State H3, named by section id
             # (its Resolution parent is enforced by BODY-H3-PARENT, not here).
             located = (
@@ -2251,7 +2251,7 @@ def _frontmatter_body(
 def _form_tree_diagnostics(
     path: PurePosixPath, profile: DocumentProfile, scan: HeadingScan
 ) -> list[Diagnostic]:
-    """SPEC-0168 QA-C02: check the H2 and H3 headings against the role's form."""
+    """Check the H2 and H3 headings against the role's form."""
 
     form = profile.form
     assert form is not None
@@ -2324,7 +2324,7 @@ def _form_tree_diagnostics(
         )
 
     def bare(index: int) -> bool:
-        # SPEC-0182: the whole body up to the next heading is one bare statement.
+        # The whole body up to the next heading is one bare statement.
         # A reworded statement passes; whether a line explains is semantic review.
         lines = [(line.strip(), fenced) for line, fenced in scan.bodies[index]]
         lines = [(line, fenced) for line, fenced in lines if line]
@@ -2394,7 +2394,7 @@ def _form_tree_diagnostics(
         if profile.mode == "template":
             continue
         # An empty section is judged on authored documents only; a bare
-        # statement (SPEC-0182) on every non-template document of a form.
+        # statement on every non-template document of a form.
         authored = profile.mode == "authored"
         if authored and not children and empty(index, parent.link_only):
             add("BODY-SECTION-EMPTY", "a section with authored content", title or "")
@@ -2461,8 +2461,8 @@ def _body_diagnostics(
         diagnostics.append(
             _diagnostic(rule, path, profile, "all fenced blocks are closed", "unclosed")
         )
-    # SPEC-0168: a profile whose role has a form is checked against its section
-    # tree. A profile without a form has no heading rule (SPEC-0205).
+    # A profile whose role has a form is checked against its section
+    # tree. A profile without a form has no heading rule.
     if profile.form is None:
         return diagnostics
     h1 = [title for level, title in scan.headings if level == 1]
@@ -2541,7 +2541,7 @@ def document_language_diagnostics(
     content_paths: frozenset[PurePosixPath] | None = None,
     english_only_paths: frozenset[PurePosixPath] | None = None,
 ) -> list[Diagnostic]:
-    """SPEC-0093: each document is written in the language its profile names."""
+    """Each document is written in the language its profile names."""
 
     contract = getattr(registry, "document_language", None)
     if contract is None:
@@ -2854,7 +2854,7 @@ def _task_table_diagnostics(
     body: str,
     status: str,
 ) -> list[Diagnostic]:
-    """Read every Task table under the core header (SPEC-0222)."""
+    """Read every Task table under the core header."""
 
     contract = profile.body_contract
     assert contract is not None and contract.task_execution is not None

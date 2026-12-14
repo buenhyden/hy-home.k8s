@@ -1,4 +1,4 @@
-"""SPEC-0207: the Registry Schema Version is a SemVer string read by its MAJOR number.
+"""The Registry Schema Version is a SemVer string read by its MAJOR number.
 
 No test here holds a version literal for the current registry: every value
 derives from `REGISTRY_MAJOR` and `READABLE_REGISTRY_MAJORS`, so a later MAJOR
@@ -29,7 +29,6 @@ from tests.git_fixture import GitFixture  # noqa: E402
 
 REGISTRY_FILE = ROOT / "docs/99.templates/registry.json"
 SCHEMA_FILE = ROOT / "docs/99.templates/01.contracts/document-profile.schema.json"
-LAST_INTEGER_GENERATION = 10
 # Past Python's int-conversion limit of 4300 digits; the grammar allows it.
 HUGE_MAJOR_VALUE = "1" * 5000 + ".0.0"
 
@@ -115,7 +114,7 @@ class RegistryValueTests(unittest.TestCase):
         )
 
     def test_readable_majors_are_the_implemented_major_only(self) -> None:
-        # SPEC-0225 (Q07-H01): no reader keeps an older generation.
+        # No reader keeps an older generation.
         self.assertEqual(
             AUTHORITY.READABLE_REGISTRY_MAJORS, (AUTHORITY.REGISTRY_MAJOR,)
         )
@@ -126,24 +125,6 @@ class RegistryValueTests(unittest.TestCase):
 
 
 class ReaderFunctionTests(unittest.TestCase):
-    def test_each_integer_generation_maps_to_n_zero_zero(self) -> None:
-        for generation in range(1, LAST_INTEGER_GENERATION + 1):
-            with self.subTest(generation=generation):
-                self.assertEqual(
-                    CONTRACTS.registry_schema_version({"schema_version": generation}),
-                    f"{generation}.0.0",
-                )
-
-    def test_generation_ten_does_not_map_to_one_zero_zero(self) -> None:
-        mapped = CONTRACTS.registry_schema_version(
-            {"schema_version": LAST_INTEGER_GENERATION}
-        )
-        self.assertEqual(mapped, f"{LAST_INTEGER_GENERATION}.0.0")
-        self.assertNotEqual(mapped, "1.0.0")
-        self.assertEqual(
-            CONTRACTS.registry_schema_version({"schema_version": 1}), "1.0.0"
-        )
-
     def test_a_grammar_string_is_returned_as_is(self) -> None:
         for value in (current_value(), f"{AUTHORITY.REGISTRY_MAJOR}.4.7", next_value()):
             with self.subTest(value=value):
@@ -159,7 +140,9 @@ class ReaderFunctionTests(unittest.TestCase):
             False,
             0,
             -1,
-            LAST_INTEGER_GENERATION + 1,
+            1,
+            10,
+            11,
             major,
             None,
             1.0,
@@ -194,16 +177,19 @@ class LoaderTests(unittest.TestCase):
     def test_the_repository_registry_loads_through_supplied_inputs(self) -> None:
         self.assertEqual(rules_of_load(raw_registry()), set())
 
-    def test_an_integer_is_refused_with_a_message_that_names_the_mapping(self) -> None:
-        previous = LAST_INTEGER_GENERATION
-        raw = raw_registry()
-        raw["schema_version"] = previous
-        diagnostics = load_diagnostics(raw)
-        self.assertEqual({item.rule_id for item in diagnostics}, {"REGISTRY_SCHEMA"})
-        self.assertIn(
-            f"{previous}.0.0",
-            " ".join(f"{item.expected} {item.actual}" for item in diagnostics),
-        )
+    def test_an_integer_is_refused(self) -> None:
+        for value in (1, 10, 11):
+            with self.subTest(value=value):
+                raw = raw_registry()
+                raw["schema_version"] = value
+                diagnostics = load_diagnostics(raw)
+                self.assertEqual(
+                    {item.rule_id for item in diagnostics}, {"REGISTRY_SCHEMA"}
+                )
+                self.assertIn(
+                    "an integer is refused",
+                    " ".join(item.actual for item in diagnostics),
+                )
 
     def test_another_major_number_is_refused(self) -> None:
         for value in (previous_value(), next_value()):
@@ -274,9 +260,9 @@ class HistoryReaderTests(unittest.TestCase):
     def test_an_older_generation_blob_falls_back_to_the_current_registry(
         self,
     ) -> None:
-        # SPEC-0225 (Q07-H01): generation 10 and every MAJOR below the current
-        # one are no longer read as themselves.
-        for value in (LAST_INTEGER_GENERATION, f"{AUTHORITY.REGISTRY_MAJOR - 1}.0.0"):
+        # An integer and every MAJOR below the current one are not read as
+        # themselves.
+        for value in (10, f"{AUTHORITY.REGISTRY_MAJOR - 1}.0.0"):
             with self.subTest(value=value):
                 raw = self.own_blob(
                     lambda item, value=value: item.update(schema_version=value)
@@ -323,7 +309,7 @@ class HistoryReaderTests(unittest.TestCase):
             "text": "ten",
             "boolean": True,
             "zero": 0,
-            "above-mapping": LAST_INTEGER_GENERATION + 1,
+            "integer": 11,
             "prerelease": f"{AUTHORITY.REGISTRY_MAJOR}.0.0-rc.1",
             "null": None,
             "huge-major": HUGE_MAJOR_VALUE,

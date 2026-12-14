@@ -3181,7 +3181,7 @@ def _fragment_diagnostic(
     raw: str,
     target: PurePosixPath,
 ) -> Diagnostic | None:
-    """SPEC-0193: a link fragment must name an anchor its Markdown target offers."""
+    """A link fragment must name an anchor its Markdown target offers."""
 
     fragment = unquote(raw.split("#", 1)[1]) if "#" in raw else ""
     if (
@@ -3590,7 +3590,7 @@ def _body_contract_rows(
 ) -> list[dict[str, str]] | None:
     """Return a shape-valid lifecycle table; local validation owns shape errors.
 
-    A Task's rows are its work items under the core names (SPEC-0222).
+    A Task's rows are its work items under the core names.
     """
 
     contract = profile.body_contract
@@ -3703,15 +3703,15 @@ def task_base_evidence_rows(
 ) -> list[dict[str, str]] | None:
     """Read Task evidence without changing its cells, under the core names.
 
-    `binding` is the evidence binding of the registry of the side that is read
-    (SPEC-0203). Its section selects the table, and a side whose registry binds the
-    old names is carried under the recorded names by the header map, so a rule sees
-    the same cells before and after the rename. Only a registry from before the
-    binding existed, which passes none, reads the literal `## Task Evidence`. The
-    table must hold the identity column that the binding names; the exact columns
-    are the profile validator's rule, and the retention rule refuses a recorded
-    cell whose column is missing instead of reading it as empty. Every table that
-    is not under the core header is not read (SPEC-0223).
+     `binding` is the evidence binding of the registry of the side that is read
+    . Its section selects the table, and a side whose registry binds the
+     old names is carried under the recorded names by the header map, so a rule sees
+     the same cells before and after the rename. Only a registry from before the
+     binding existed, which passes none, reads the literal `## Task Evidence`. The
+     table must hold the identity column that the binding names; the exact columns
+     are the profile validator's rule, and the retention rule refuses a recorded
+     cell whose column is missing instead of reading it as empty. Every table that
+     is not under the core header is not read.
     """
 
     section_name = getattr(binding, "evidence_section", None) or "Task Evidence"
@@ -4592,7 +4592,7 @@ _COVERAGE_STATUS = "approved"
 
 
 def _form_section_title(profile: DocumentProfile, section_id: str) -> str | None:
-    """SPEC-0197: the registry heading of one form section, by its section id."""
+    """The registry heading of one form section, by its section id."""
 
     pending = list(profile.form.sections) if profile.form is not None else []
     while pending:
@@ -4606,7 +4606,7 @@ def _form_section_title(profile: DocumentProfile, section_id: str) -> str | None
 def _requirement_coverage_diagnostics(
     context: Context, profiles_by_id: dict[str, DocumentProfile]
 ) -> list[Diagnostic]:
-    """SPEC-0197 (W03-D55, W03-D57): every member of an approved Requirement is cited.
+    """Every member of an approved Requirement is cited.
 
     The registry relation `requirement-basis` names the citing profiles and the
     body-contract column of each. A member that no citing document cites in an
@@ -5073,7 +5073,7 @@ def readme_navigation_diagnostics(
     readmes: Mapping[PurePosixPath, ReadmeSource],
     tree: TrackedTree,
 ) -> list[Diagnostic]:
-    """SPEC-0091: each README lists only its direct children."""
+    """Each README lists only its direct children."""
 
     diagnostics: list[Diagnostic] = []
     for path, source in sorted(readmes.items(), key=lambda item: item[0].as_posix()):

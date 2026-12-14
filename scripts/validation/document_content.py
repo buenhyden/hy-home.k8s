@@ -571,7 +571,7 @@ def _index_findings(
     table_reader: TableReader,
     index_columns: tuple[str, ...],
 ) -> list[Finding]:
-    # SPEC-0222: the index is the core paths table of the Current Contents H2.
+    # The index is the core paths table of the Current Contents H2.
     table = table_reader(text, INDEX_SECTION)
     if table is None:
         return [("DOC-INDEX-TABLE", INDEX_SECTION, "missing-or-ambiguous-table")]

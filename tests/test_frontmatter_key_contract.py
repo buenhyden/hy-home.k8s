@@ -1,4 +1,4 @@
-"""SPEC-0181: the frontmatter key registry, its checks, its projection and its dialect."""
+"""The frontmatter key registry, its checks, its projection and its dialect."""
 
 from __future__ import annotations
 

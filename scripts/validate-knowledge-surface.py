@@ -158,7 +158,7 @@ def _knowledge_documents(root: Path) -> list[str]:
 
 
 def _check_readme(root: Path, documents: Sequence[str]) -> list[Finding]:
-    # SPEC-0091: whether the README reaches each document is the README
+    # Whether the README reaches each document is the README
     # navigation contract's completeness rule; this surface only requires the
     # README to exist once it has documents.
     if documents and not (root / KNOWLEDGE_README).is_file():

@@ -92,7 +92,7 @@ class LifecycleEvidenceDocument:
     body_rows: tuple[tuple[tuple[str, str], ...], ...] = ()
     task_evidence_rows: tuple[tuple[tuple[str, str], ...], ...] = ()
     task_disposition_valid: bool = True
-    # SPEC-0193: the artifact identifiers named by the `supersedes` and
+    # The artifact identifiers named by the `supersedes` and
     # `superseded_by` frontmatter keys, read for the whole-tree supersession walk.
     supersedes_ids: tuple[str, ...] = ()
     superseded_by_ids: tuple[str, ...] = ()
@@ -106,7 +106,7 @@ class PolicyCodeSection:
     reserved: frozenset[str]
     # path -> code of every record; a code split by SDLC-R036 has two paths.
     paths: Mapping[str, str] = field(default_factory=dict)
-    # SPEC-0225 (Q07-H01): the declared rule ID baseline; a section without the
+    # The declared rule ID baseline; a section without the
     # key is baseline 1. Codes and rule IDs are kept only within one baseline.
     baseline: int = 1
 
@@ -129,7 +129,7 @@ class LifecycleEvidenceContext:
         PurePosixPath, tuple[tuple[tuple[str, str], ...], ...]
     ] = field(default_factory=dict)
     local_contract_issues: tuple[tuple[PurePosixPath, str, str, str, str], ...] = ()
-    # SPEC-0206: rule ID -> (path, Status) of every Rules table at each snapshot,
+    # Rule ID -> (path, Status) of every Rules table at each snapshot,
     # and the code section of each registry; `None` is a registry without one.
     base_policy_rules: Mapping[str, tuple[PurePosixPath, str]] = field(
         default_factory=dict
@@ -518,7 +518,7 @@ def supersession_cycle_diagnostics(
     *,
     base_mode: LifecycleBaseMode,
 ) -> tuple[LifecycleDiagnostic, ...]:
-    """SPEC-0193: refuse a document that is reachable from itself.
+    """Refuse a document that is reachable from itself.
 
     `supersedes` and `superseded_by` form one successor graph over the whole
     proposed tree, so a lifecycle domain without a superseded state is covered
@@ -1024,7 +1024,7 @@ def registry_version_diagnostics(
 def policy_history_diagnostics(
     context: LifecycleEvidenceContext, *, base_mode: LifecycleBaseMode
 ) -> tuple[LifecycleDiagnostic, ...]:
-    """SPEC-0206: a rule ID never leaves its table or returns from `retired`, and
+    """A rule ID never leaves its table or returns from `retired`, and
     a registered code never changes, across the base and the proposal.
 
     A base registry without the code section has no record to keep, so no rule.
@@ -1035,7 +1035,7 @@ def policy_history_diagnostics(
         return ()
     proposed = context.proposed_policy_section or PolicyCodeSection({}, frozenset())
     if proposed.baseline != base.baseline:
-        # SPEC-0225 (Q07-H01): a change that declares a new baseline is the
+        # A change that declares a new baseline is the
         # user-approved reset DOCLIFE-R022 names; it may drop reserved codes and
         # reissue rule IDs. Within one baseline every refusal below holds.
         return ()

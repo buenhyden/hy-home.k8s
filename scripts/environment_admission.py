@@ -25,7 +25,7 @@ from typing import Any
 APP_LIMIT = 4
 HOST_BUDGET = {"cpu": 4, "memory_mib": 8192, "disk_mib": 8192, "instances": 2}
 # One bounded run gets 3 CPUs: on 2 the k3s start failed at a different step
-# each run (SPEC-0229 EVD-075); the operator chose 3 of the 4-CPU host budget,
+# each run; the operator chose 3 of the 4-CPU host budget,
 # leaving 1 for the controller worker.
 RUN_BUDGET = {"cpu": 3, "memory_mib": 4096, "disk_mib": 4096, "instances": 1}
 # The cluster ceiling of 1200 s is headroom above the 600 s the current host

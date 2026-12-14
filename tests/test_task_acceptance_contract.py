@@ -152,8 +152,8 @@ class TaskHistoryRetentionTests(unittest.TestCase):
                 )
 
     def test_a_changed_fragment_in_a_recorded_evidence_row_is_refused(self) -> None:
-        # SPEC-0200 retired its one-use fragment route: the comparison is a plain
-        # text comparison again, so the mapped fragment reads as a changed criterion.
+        # The comparison is a plain
+        # text comparison, so the mapped fragment reads as a changed criterion.
         for cell in (
             "[VAL-P03-001](../spec.md#criteria)",
             "[VAL-P03-002](../spec.md#success-criteria--verification-plan)",

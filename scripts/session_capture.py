@@ -3,7 +3,7 @@
 
 Each transcript line keeps its structure: provider, session and event IDs, the
 transcript path, byte offset, line digest, record kind, time, tool name,
-ordinal and tool-failure flag. Q02/D10 (SPEC-0233) adds selected content in
+ordinal and tool-failure flag. Q02/D10 adds selected content in
 the same transaction: the visible user prompt, the visible response and the
 tool result, never hidden reasoning, tool arguments or injected meta lines.
 Each value is redacted whole, then abridged, re-checked and capped in UTF-8
@@ -58,7 +58,7 @@ HOOK_BUSY_TIMEOUT_MS = 2000
 SCAN_BUSY_TIMEOUT_MS = 5000
 SCAN_CHUNK_LIMIT = 4 * 1024 * 1024
 # Revision 3 keeps one core event per transcript line with its observation
-# map; the live archive measured 1.28 GB at migration (SPEC-0293).
+# map; the live archive measured 1.28 GB at migration.
 DATABASE_LIMIT = 2 * 1024 * 1024 * 1024
 TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}")
 # A sub-agent ID names a child as `<parent>/agent/<id>`, so it holds no slash.

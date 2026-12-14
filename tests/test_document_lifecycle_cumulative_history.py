@@ -2092,7 +2092,7 @@ class RegistryBlobBudgetTest(unittest.TestCase):
 
 
 class RegistryHistoryHeadingTest(unittest.TestCase):
-    """SPEC-0225 (Q07-H01): the replay reads only the current MAJOR; a blob of an
+    """The replay reads only the current MAJOR; a blob of an
     older generation is classified with the current registry, and no H2 list is
     built for any registry."""
 

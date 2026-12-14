@@ -479,7 +479,7 @@ if grep -rPq '(argo|argocd|kiali|headlamp|rollouts|adminer)\.hy\.home\.arpa' \
   fail 'k8s hosts must use hy-k8s.home.arpa, not hy.home.arpa (PROD-ADR-0014)'
 fi
 
-# SPEC-0251: Argo CD does not wait for Application health, so an injected
+# Argo CD does not wait for Application health, so an injected
 # Deployment can start before istiod; the bootstrap restarts it once istiod
 # is available.
 require_pattern '^ensure_injected_sidecars\(\)' "$ROOT_DIR/infrastructure/bootstrap-local.sh"

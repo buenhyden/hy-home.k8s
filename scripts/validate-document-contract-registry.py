@@ -539,7 +539,7 @@ def _assert_reference_pack_topology(root: Path, registry: Registry) -> None:
 # is not the document it produces, so it carries neither the document's identity
 # nor the layer that document will live in.
 # `layer` stays here for the architecture decision template, whose profile keeps
-# it optional for accepted ADRs only (SPEC-0184).
+# it optional for accepted ADRs only.
 TEMPLATE_OMITTED_KEYS = ("artifact_id", "layer")
 
 

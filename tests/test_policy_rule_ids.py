@@ -1,4 +1,4 @@
-"""SPEC-0194: the policy rule ID contract, its registry section and document rules."""
+"""The policy rule ID contract, its registry section and document rules."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ TEMPLATES = {
     "common/template-governance-rule": "docs/99.templates/02.templates/93.common/rule.template.md",
     "common/template-operation-policy": "docs/99.templates/02.templates/05.operations/policy.template.md",
 }
-# SPEC-0222: the core Rules table and the local Rule Levels table keyed by Rule ID.
+# The core Rules table and the local Rule Levels table keyed by Rule ID.
 CORE_COLUMNS = ("Rule ID", "Condition", "Requirement", "Enforcement", "Evidence")
 LEVEL_COLUMNS = ("Rule ID", "Level", "Status")
 FORMER_COLUMNS = ("Rule ID", "Condition", "Level", "Evidence", "Status")
@@ -127,7 +127,7 @@ LANGUAGES = {
 class Fixture:
     """One synthetic policy for a language; runs the document rules over a body.
 
-    SPEC-0222: the core Rules table holds each active rule with its text, and the
+    The core Rules table holds each active rule with its text, and the
     Rule Levels table keyed by Rule ID holds every issued ID, its level and status.
     """
 
@@ -484,7 +484,7 @@ class RuleIdTests(EachLanguage):
 
 
 class ReferenceTokenTests(EachLanguage):
-    """SPEC-0222: a token left in the body only refers to a current rule."""
+    """A token left in the body only refers to a current rule."""
 
     def test_an_h4_reference_names_one_active_row(self) -> None:
         def check(f: Fixture) -> None:
@@ -624,7 +624,7 @@ class CoverageFloorTests(EachLanguage):
 
 
 class GateRetiredTests(EachLanguage):
-    """SPEC-0204: no adoption state stands between a policy and the contract."""
+    """No adoption state stands between a policy and the contract."""
 
     def test_a_record_with_a_state_key_is_refused(self) -> None:
         for state in ("pending", "adopted"):
@@ -920,7 +920,7 @@ class RulesTableDefinitionTests(unittest.TestCase):
         wrong = body.replace(
             "| Rule ID | Level | Status |", "| Rule ID | Status | Level |"
         )
-        # SPEC-0222: inside the core H2 a header that is no registered table's
+        # Inside the core H2 a header that is no registered table's
         # exact header drifts the core Rules table too, so both refuse it.
         self.assertEqual(
             [d.rule_id for d in MARKDOWN._table_diagnostics(f.path, template, wrong)],

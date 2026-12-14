@@ -35,7 +35,7 @@ SELECTOR_RELATIVE_PATH = "scripts/select-affected-surfaces.py"
 SAMPLE_DOCUMENT = "docs/01.requirements/README.md"
 
 
-# The path and trust tests run for an admitted request (SPEC-0231): each call
+# The path and trust tests run for an admitted request: each call
 # carries a fixture session whose receipt is admitted for its repository,
 # unless the caller supplies its own receipt directory.
 _BRIEF_STATE = tempfile.TemporaryDirectory(prefix="pre-edit-brief-")
@@ -180,7 +180,7 @@ def setUpModule():
         # The guard reads each checkout's registry, and a checkout of HEAD
         # holds the registry of the previous commit while a registry change is
         # in flight. Carry the registry this tree carries so the fixture stays a
-        # matching revision of it (SPEC-0207).
+        # matching revision of it.
         for checkout in (main, linked):
             shutil.copyfile(
                 ROOT / "docs/99.templates/registry.json",
@@ -732,7 +732,7 @@ class ProviderAdapterOwnershipTest(unittest.TestCase):
             self.assertIn(".codex/hooks/", command)
 
     def test_the_codex_registration_blocks_outside_the_repository(self):
-        """SPEC-0114: a session directory without this checkout must not skip
+        """A session directory without this checkout must not skip
         the guard; the runtime blocks only on exit 2."""
         registration = json.loads(CODEX_REGISTRATION_PATH.read_text(encoding="utf-8"))
         command = registration["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
@@ -1067,7 +1067,7 @@ class ProviderScopedEnvironmentTests(unittest.TestCase):
         for line in guard_source.splitlines():
             if line.startswith(("SELECTOR_TIMEOUT_SECONDS =", "GIT_TIMEOUT_SECONDS =")):
                 exec(line, namespace)  # noqa: S102 - one reviewed constant line
-        # SPEC-0114: a hook killed by its timeout lets the call through, so the
+        # A hook killed by its timeout lets the call through, so the
         # registration covers the selector plus the guard's four Git probe sites.
         bound = (
             namespace["SELECTOR_TIMEOUT_SECONDS"] + 4 * namespace["GIT_TIMEOUT_SECONDS"]
@@ -1093,7 +1093,7 @@ class ProviderScopedEnvironmentTests(unittest.TestCase):
 
 
 class FailClosedGuardTests(unittest.TestCase):
-    """SPEC-0114: no tool shape, carrier or failure lets a write pass unchecked."""
+    """No tool shape, carrier or failure lets a write pass unchecked."""
 
     def load_guard(self):
         import importlib.util
@@ -1211,7 +1211,7 @@ class FailClosedGuardTests(unittest.TestCase):
 
 
 class FolderAgentRulesTests(unittest.TestCase):
-    """SPEC-0149: folder AGENTS.md text reaches the model on writes."""
+    """Folder AGENTS.md text reaches the model on writes."""
 
     TARGET = "docs/03.specs/README.md"
     CHAIN_MARKERS = (
@@ -1266,7 +1266,7 @@ class FolderAgentRulesTests(unittest.TestCase):
         self.assertNotIn(self.CHAIN_MARKERS[0], context)
 
     def test_a_change_without_a_session_is_refused(self):
-        """SPEC-0231: no session means no request receipt, so no change."""
+        """No session means no request receipt, so no change."""
         with tempfile.TemporaryDirectory() as empty:
             result = run_hook(
                 json.dumps(
@@ -1327,7 +1327,7 @@ class FolderAgentRulesTests(unittest.TestCase):
 
 
 class RequestBriefAdmissionTest(unittest.TestCase):
-    """SPEC-0231: a detected change needs the current request's shown brief."""
+    """A detected change needs the current request's shown brief."""
 
     BRIEF = {
         "goal": "Edit the sample document",

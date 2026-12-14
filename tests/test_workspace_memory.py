@@ -1,4 +1,4 @@
-"""Shared workspace memory store contract (SPEC-0109 VAL-MEMORY-001)."""
+"""Shared workspace memory store contract."""
 
 from __future__ import annotations
 
@@ -793,7 +793,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
         self.assertEqual(self.found(marker, include_stale=True), [(visible, "text")])
 
     def test_search_marks_an_unresolved_conflict(self) -> None:
-        # D09 (SPEC-0232): a conflicted memory is not evidence by default.
+        # D09: a conflicted memory is not evidence by default.
         item = self.current({"narrative": "port 5433"})
         self.write(
             memory_id=item, expected_revision=0, body=SHORT | {"narrative": "port 5432"}
@@ -1104,7 +1104,7 @@ class SharedCoreTest(unittest.TestCase):
 
 
 class CommonMemoryMeaningTest(unittest.TestCase):
-    """D09 common meaning on the existing store (SPEC-0232)."""
+    """D09 common meaning on the existing store."""
 
     setUp = WorkspaceMemoryTest.setUp
     write = WorkspaceMemoryTest.write

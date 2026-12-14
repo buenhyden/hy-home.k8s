@@ -72,7 +72,7 @@ def clone_registry(registry: dict[str, Any]) -> dict[str, Any]:
 
 
 def requirement_sample() -> tuple[PurePosixPath, str, str, str]:
-    """SPEC-0225 (Q07-H01): the first current requirement document, found by
+    """The first current requirement document, found by
     route, with its ID, its first FR member and another package's ID, so no
     test depends on a real number or slug."""
 

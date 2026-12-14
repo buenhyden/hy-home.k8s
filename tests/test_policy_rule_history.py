@@ -1,4 +1,4 @@
-"""Policy rule ID and code history across Git snapshots (SPEC-0206)."""
+"""Policy rule ID and code history across Git snapshots."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def policy(
     head = "# Policy\n\n## Rules\n\n### Requirements\n\n"
     if rows is None:
         return head + "No table.\n"
-    # SPEC-0222: the core Rules table holds the active rules; the Rule Levels
+    # The core Rules table holds the active rules; the Rule Levels
     # table keyed by Rule ID holds every issued ID with its status.
     core = [
         "| Rule ID | Condition | Requirement | Enforcement | Evidence |",
@@ -72,9 +72,9 @@ def registry_blob(
     reserved: tuple[str, ...] = (),
     baseline: int | None = None,
 ) -> str:
-    """The registry blob; `None` is a registry from before SPEC-0194.
+    """The registry blob; `None` is a registry without the policy rule ID section.
 
-    `baseline` None leaves the key out, which reads as baseline 1 (SPEC-0225).
+    `baseline` None leaves the key out, which reads as baseline 1.
     """
 
     # MAJOR 1 is not readable by the history reader, so the typed reading falls
@@ -283,7 +283,7 @@ class PolicyHistoryTest(unittest.TestCase):
         self.assertEqual(self.history(base, proposed), {"POLICY-CODE-CHANGE"})
 
     def test_a_declared_new_baseline_is_the_only_reset(self) -> None:
-        # SPEC-0225 (Q07-H01): within one baseline (an absent key reads as 1) a
+        # Within one baseline (an absent key reads as 1) a
         # reserved code and a rule ID are kept; raising the baseline is the
         # user-approved Q-07 reset that may drop them.
         def run(before: int | None, after: int | None) -> set[str]:
