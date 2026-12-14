@@ -662,7 +662,6 @@ def _body_contract_diagnostics(
     status: str,
     body_contracts: str,
     path_prefixes: tuple[PurePosixPath, ...] = (),
-    marked: bool = False,
 ) -> list[Diagnostic]:
     """Validate one registry-owned lifecycle table deterministically."""
 
@@ -672,9 +671,7 @@ def _body_contract_diagnostics(
     ):
         return []
     diagnostics: list[Diagnostic] = []
-    location = profile.body_contract_location(
-        status, expected_artifact_id(path, profile) or "", marked
-    )
+    location = profile.body_contract_location()
     if location is None:
         return []
     section_title, table_heading = location
@@ -818,16 +815,10 @@ def _body_contract_diagnostics(
     return sorted(diagnostics, key=diagnostic_sort_key)
 
 
-def _form_heading(
-    form: CommonForm,
-    section_id: str,
-    status: str = "",
-    identity: str = "",
-    marked: bool = False,
-) -> tuple[int, str] | None:
+def _form_heading(form: CommonForm, section_id: str) -> tuple[int, str] | None:
     """The heading level and title of a form section or local H3 extension."""
 
-    return form.section_heading(section_id, status, identity, marked)
+    return form.section_heading(section_id)
 
 
 def _role_body(body: str, profile: DocumentProfile) -> str:
@@ -847,7 +838,6 @@ def _table_diagnostics(
     profile: DocumentProfile,
     body: str,
     status: str = "",
-    marked: bool = False,
 ) -> list[Diagnostic]:
     """SPEC-0169: check the profile's template tables inside their sections.
 
@@ -866,7 +856,6 @@ def _table_diagnostics(
             profile.policy_rule_ids.rules_table_name,
             profile.policy_rule_ids.level_table_name,
         }
-    identity = expected_artifact_id(path, profile) or ""
     found: list[Diagnostic] = []
 
     def exact(header: list[str], table) -> bool:
@@ -903,9 +892,7 @@ def _table_diagnostics(
 
     for table in profile.tables:
         heading = (
-            None
-            if profile.form is None
-            else _form_heading(profile.form, table.section, status, identity, marked)
+            None if profile.form is None else _form_heading(profile.form, table.section)
         )
         if table.name in owned or heading is None:
             continue
@@ -960,7 +947,6 @@ def _core_table_diagnostics(
     profile: DocumentProfile,
     body: str,
     status: str = "",
-    marked: bool = False,
 ) -> list[Diagnostic]:
     """SPEC-0222: the core tables of a core-role form in one document or template.
 
@@ -970,8 +956,7 @@ def _core_table_diagnostics(
     is still refused. In a document, each row of a core table is
     checked by `core_cell_faults` (BODY-CORE-TABLE-CELL); a template keeps prompt
     cells, so only its header is checked. A drifted header is BODY-TABLE-COLUMNS.
-    The Task reader owns the Task tables, and a retained identity keeps its
-    recorded tables.
+    The Task reader owns the Task tables.
     """
 
     body = _role_body(body, profile)
@@ -982,13 +967,10 @@ def _core_table_diagnostics(
         or (profile.body_contract and profile.body_contract.task_execution)
     ):
         return []
-    identity = expected_artifact_id(path, profile) or ""
-    if profile.form.retained_headings(status, identity, marked) is not None:
-        return []
     found: list[Diagnostic] = []
     for table in core:
         keys = [column.key for column in table.columns]
-        heading = _form_heading(profile.form, table.section, status, identity, marked)
+        heading = _form_heading(profile.form, table.section)
         section = (
             None
             if heading is None
@@ -1625,12 +1607,6 @@ def starter_placeholder(value: str) -> str | None:
     return match.group(0) if match else None
 
 
-@dataclass(frozen=True)
-class RequiredH2Content:
-    empty: tuple[str, ...]
-    nested_roles: tuple[str, ...]
-
-
 _BARE_PLACEHOLDER = re.compile(r"(?i)^(?:TBD|TODO|N/A|NA|pending)[\s.!?]*$")
 # One bare statement: a closed English "states no <words>" shape, or one Korean
 # sentence about this document that ends in 없다. with no reason connective.
@@ -1696,58 +1672,6 @@ def _substantive_section_body(
         if visible and not _BARE_PLACEHOLDER.fullmatch(visible) and visible != "---":
             return True
     return False
-
-
-def _scan_required_h2_content(
-    scan: HeadingScan,
-    required_headings: Sequence[str],
-    *,
-    substantive_body: bool,
-    link_only_headings: frozenset[str] = frozenset(),
-) -> RequiredH2Content:
-    """Scan required H2 bodies once, preserving the legacy empty-body rule."""
-
-    required = frozenset(required_headings)
-    empty: list[str] = []
-    nested_roles: list[str] = []
-    current_heading: str | None = None
-    current_has_content = False
-    current_lines: list[tuple[str, bool]] = []
-
-    def close_current() -> None:
-        nonlocal current_heading, current_has_content, current_lines
-        if current_heading is not None and not (
-            _substantive_section_body(
-                current_lines,
-                links_are_content=current_heading in link_only_headings,
-            )
-            if substantive_body
-            else current_has_content
-        ):
-            empty.append(current_heading)
-        current_heading = None
-        current_has_content = False
-        current_lines = []
-
-    for (level, title), lines in zip(scan.headings, scan.bodies, strict=True):
-        if level <= 2:
-            close_current()
-            if level == 2 and title in required:
-                current_heading = title
-        elif substantive_body and title in required:
-            nested_roles.append(title)
-
-        if current_heading is not None:
-            current_has_content = (
-                current_has_content
-                or level > 2
-                or any(line.strip() for line, _ in lines)
-            )
-            if substantive_body:
-                current_lines.extend(lines)
-
-    close_current()
-    return RequiredH2Content(tuple(empty), tuple(nested_roles))
 
 
 def _diagnostic(
@@ -2527,7 +2451,6 @@ def _body_diagnostics(
     profile: DocumentProfile,
     body: str,
     status: str = "",
-    marked: bool = False,
 ) -> list[Diagnostic]:
     body = _role_body(body, profile)
     scan = scan_headings(body)
@@ -2539,21 +2462,10 @@ def _body_diagnostics(
             _diagnostic(rule, path, profile, "all fenced blocks are closed", "unclosed")
         )
     # SPEC-0168: a profile whose role has a form is checked against its section
-    # tree, unless a retained form names this status (and, when it carries an
-    # identity bound, the path-derived identity) and supplies H2 lists. A profile
-    # without a form has no heading rule (SPEC-0205).
-    headings = None
-    tree = profile.form is not None
-    if profile.form is not None:
-        headings = profile.form.retained_headings(
-            status, expected_artifact_id(path, profile) or "", marked
-        )
-        if headings is not None:
-            tree = False
-    if not tree and headings is None:
+    # tree. A profile without a form has no heading rule (SPEC-0205).
+    if profile.form is None:
         return diagnostics
     h1 = [title for level, title in scan.headings if level == 1]
-    h2 = [title for level, title in scan.headings if level == 2]
     if len(h1) != 1:
         rule = "README_H1" if readme else "BODY-H1"
         diagnostics.append(
@@ -2572,72 +2484,7 @@ def _body_diagnostics(
                 placeholder,
             )
         )
-    if tree:
-        diagnostics.extend(_form_tree_diagnostics(path, profile, scan))
-        diagnostics.extend(_template_residue_diagnostics(path, profile, body))
-        return diagnostics
-    missing = [heading for heading in headings.required if heading not in h2]
-    diagnostics.extend(
-        _diagnostic("BODY-HEADING-REQUIRED", path, profile, "required H2", heading)
-        for heading in missing
-    )
-    if headings.ordered and not missing:
-        observed_order = [heading for heading in h2 if heading in headings.required]
-        if observed_order != list(headings.required):
-            diagnostics.append(
-                _diagnostic(
-                    "BODY-H2-ORDER",
-                    path,
-                    profile,
-                    json.dumps(headings.required),
-                    json.dumps(observed_order),
-                )
-            )
-    if profile.mode == "authored":
-        h2_counts = collections.Counter(h2)
-        link_only_headings = frozenset(
-            section.title for section in profile.form.sections if section.link_only
-        )
-        section_content = _scan_required_h2_content(
-            scan,
-            headings.required,
-            substantive_body=headings.substantive_body,
-            link_only_headings=link_only_headings,
-        )
-        diagnostics.extend(
-            _diagnostic(
-                "BODY-HEADING-EMPTY",
-                path,
-                profile,
-                "required H2 contains authored body content",
-                heading,
-            )
-            for heading in section_content.empty
-            if h2_counts[heading] == 1
-        )
-        diagnostics.extend(
-            _diagnostic(
-                "BODY-HEADING-NESTED-ROLE",
-                path,
-                profile,
-                "required role headings occur only at H2",
-                heading,
-            )
-            for heading in section_content.nested_roles
-        )
-    duplicate = sorted(
-        heading for heading, count in collections.Counter(h2).items() if count > 1
-    )
-    diagnostics.extend(
-        _diagnostic("BODY-H2-DUPLICATE", path, profile, "unique H2", heading)
-        for heading in duplicate
-    )
-    represented = set(headings.allowed)
-    diagnostics.extend(
-        _diagnostic("BODY-HEADING-UNSUPPORTED", path, profile, "allowed H2", heading)
-        for heading in h2
-        if heading not in represented
-    )
+    diagnostics.extend(_form_tree_diagnostics(path, profile, scan))
     diagnostics.extend(_template_residue_diagnostics(path, profile, body))
     return diagnostics
 
@@ -2972,16 +2819,12 @@ def validate_document_text(
                     str(exc),
                 )
             )
-    # SPEC-0225 (Q07-H01): the retained form is chosen by the document's marker.
-    marked = "retained_form" in metadata
     if include_body:
-        diagnostics.extend(_body_diagnostics(path, profile, body, status, marked))
+        diagnostics.extend(_body_diagnostics(path, profile, body, status))
         if profile.mode in {"authored", "template"}:
-            diagnostics.extend(_table_diagnostics(path, profile, body, status, marked))
+            diagnostics.extend(_table_diagnostics(path, profile, body, status))
         if profile.mode in {"authored", "template", "router"}:
-            diagnostics.extend(
-                _core_table_diagnostics(path, profile, body, status, marked)
-            )
+            diagnostics.extend(_core_table_diagnostics(path, profile, body, status))
         if profile.mode == "authored" and profile.profile_id == "sdlc/requirement":
             diagnostics.extend(_requirement_quality_diagnostics(path, profile, body))
         if profile.mode == "authored":
@@ -2991,7 +2834,7 @@ def validate_document_text(
         return sorted(diagnostics, key=diagnostic_sort_key)
     binding = profile.body_contract.task_execution if profile.body_contract else None
     if binding and binding.evidence_section:
-        diagnostics.extend(_task_table_diagnostics(path, profile, body, status, marked))
+        diagnostics.extend(_task_table_diagnostics(path, profile, body, status))
     diagnostics.extend(
         _body_contract_diagnostics(
             path,
@@ -3000,7 +2843,6 @@ def validate_document_text(
             status,
             body_contracts,
             body_contract_path_prefixes,
-            marked,
         )
     )
     return sorted(diagnostics, key=diagnostic_sort_key)
@@ -3011,7 +2853,6 @@ def _task_table_diagnostics(
     profile: DocumentProfile,
     body: str,
     status: str,
-    marked: bool = False,
 ) -> list[Diagnostic]:
     """Read every Task table under the core header (SPEC-0222)."""
 
@@ -3057,9 +2898,7 @@ def _task_table_diagnostics(
                 "ragged evidence row",
             )
         ]
-    location = profile.body_contract_location(
-        status, expected_artifact_id(path, profile) or "", marked
-    )
+    location = profile.body_contract_location()
     section = location[0] if location else contract.section
     work_items = table(section, binding.work_item_heading or None)
     if work_items is not None and work_items[0][:1] != list(

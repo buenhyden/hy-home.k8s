@@ -29,7 +29,6 @@ DOCUMENT_READERS = (
     "scripts/validate-markdown-profiles.py",
     "scripts/validate-links-and-owners.py",
     "scripts/validate-document-contract-registry.py",
-    "tests/test_operations_section_contract.py",
     "tests/test_operations_lineage_contract.py",
     "tests/test_shared_contract_binding.py",
     "tests/test_document_scope_selection.py",

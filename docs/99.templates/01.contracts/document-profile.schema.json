@@ -1598,7 +1598,9 @@
         "verification",
         "review",
         "removal",
-        "authority_ref"
+        "authority_ref",
+        "parent_id",
+        "title"
       ],
       "properties": {
         "id": {
@@ -1607,8 +1609,7 @@
         },
         "kind": {
           "enum": [
-            "local_h3",
-            "retained_form"
+            "local_h3"
           ]
         },
         "condition": {
@@ -1642,149 +1643,11 @@
         "artifact_ids": {
           "$ref": "#/$defs/research_member_ids"
         },
-        "statuses": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "retained_sections": {
-          "$ref": "#/$defs/heading_lists"
-        },
-        "identity_bound": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "frontmatter_marker": {
-          "description": "SPEC-0225 (Q07-H01): a frontmatter key whose presence, with the value its schema fixes, selects this retained form instead of an identity bound.",
-          "type": "string",
-          "pattern": "^[a-z][a-z_]*$"
-        },
-        "body_contract": {
-          "description": "SPEC-0221: on a retained form only, where the retained document keeps its body-contract table.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "section",
-            "table_heading"
-          ],
-          "properties": {
-            "section": {
-              "type": "string",
-              "pattern": "\\S"
-            },
-            "table_heading": {
-              "type": "string",
-              "pattern": "\\S"
-            }
-          }
-        },
-        "section_titles": {
-          "description": "SPEC-0221: on a retained form only, the H3 title the retained document keeps for a form section id.",
-          "type": "object",
-          "minProperties": 1,
-          "propertyNames": {
-            "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*(?:\\.[0-9]+)?$"
-          },
-          "additionalProperties": {
-            "type": "string",
-            "pattern": "\\S"
-          }
-        },
         "authority_ref": {
           "type": "string",
           "pattern": "\\S"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "local_h3"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "required": [
-              "parent_id",
-              "title"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "statuses"
-                  ]
-                },
-                {
-                  "required": [
-                    "retained_sections"
-                  ]
-                },
-                {
-                  "required": [
-                    "identity_bound"
-                  ]
-                },
-                {
-                  "required": [
-                    "body_contract"
-                  ]
-                },
-                {
-                  "required": [
-                    "section_titles"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "retained_form"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "required": [
-              "statuses",
-              "retained_sections"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "artifact_ids"
-                  ]
-                },
-                {
-                  "required": [
-                    "parent_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "title"
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      ]
+      }
     },
     "common_form": {
       "type": "object",

@@ -712,30 +712,13 @@ def _body_text(text: str) -> str:
     return text if closing < 0 else text[closing + 5 :]
 
 
-def _form_heading(
-    registry: Registry,
-    form_id: str,
-    section_id: str,
-    document: LifecycleDocument | None = None,
-) -> str | None:
-    """The heading line (``### Title``) of one form section, or None when it is absent.
-
-    With a document, a retained form's own title for that identity applies
-    (SPEC-0221).
-    """
+def _form_heading(registry: Registry, form_id: str, section_id: str) -> str | None:
+    """The heading line (``### Title``) of one form section, or None when it is absent."""
 
     form = next(
         (item for item in registry.common_forms if item.form_id == form_id), None
     )
-    found = (
-        None
-        if form is None
-        else form.section_heading(
-            section_id,
-            (document.status or "") if document is not None else "",
-            (document.artifact_id or "") if document is not None else "",
-        )
-    )
+    found = None if form is None else form.section_heading(section_id)
     return None if found is None else "#" * found[0] + " " + found[1]
 
 
@@ -933,14 +916,14 @@ def _local_plan_task_contract_issues(
     def plan_headings(
         plan: LifecycleDocument,
     ) -> tuple[str | None, str | None, str | None]:
-        """Promotion, goal and constraints headings; a retained Plan keeps its own."""
+        """Promotion, goal and constraints headings of the Plan form."""
         # SPEC-0221: Global Constraints is an H4 of Overview > Constraints.
-        goal = _form_heading(registry, "plan", "plan.intent.2", plan)
+        goal = _form_heading(registry, "plan", "plan.intent.2")
         constraints = (
             "#" * (goal.count("#") + 1) + " Global Constraints" if goal else None
         )
         return (
-            _form_heading(registry, "plan", "plan.promotion.1", plan),
+            _form_heading(registry, "plan", "plan.promotion.1"),
             goal,
             constraints,
         )
@@ -1028,7 +1011,7 @@ def _local_plan_task_contract_issues(
         plan_path, _ = direct_parent(path, "sdlc/task") or (None, None)
         plan = proposed_documents.get(plan_path) if plan_path else None
         promotion_heading = plan_headings(plan)[0] if plan is not None else None
-        receipt_heading = _form_heading(registry, "task", "task.handoff.1", task)
+        receipt_heading = _form_heading(registry, "task", "task.handoff.1")
         if (
             plan_path not in proposed_texts
             or promotion_heading is None

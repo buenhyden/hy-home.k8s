@@ -1222,10 +1222,10 @@ class FormSection:
 
 @dataclass(frozen=True)
 class FormExtension:
-    """A registered departure from a form: a local H3 or a retained H2 list."""
+    """A registered departure from a form: a local H3."""
 
     extension_id: str
-    kind: Literal["local_h3", "retained_form"]
+    kind: Literal["local_h3"]
     condition: str
     owner: str
     verification: str
@@ -1233,35 +1233,9 @@ class FormExtension:
     removal: str
     parent_id: str | None = None
     title: str | None = None
-    statuses: tuple[str, ...] = ()
-    retained: HeadingContract | None = None
-    # SPEC-0198 (W03-D52): an anchored expression over the artifact identity that
-    # bounds a retained form; None keeps the kind's selection by status alone.
-    identity_bound: str | None = None
-    # SPEC-0225 (Q07-H01): a frontmatter key whose presence selects the retained
-    # form instead of an identity bound, so no ID number selects it.
-    frontmatter_marker: str | None = None
-    # SPEC-0221: where a retained document keeps its body-contract table, as
-    # (section, table heading); None keeps the profile's body contract.
-    body_contract: tuple[str, str] | None = None
-    # SPEC-0221: the H3 title a retained document keeps for a form section id.
-    section_titles: tuple[tuple[str, str], ...] = ()
     artifact_ids: tuple[str, ...] = ()
     # SPEC-0222: the decision that registered this extension.
     authority_ref: str = ""
-
-    def keeps_identity(self, identity: str, marked: bool = False) -> bool:
-        """Whether a retained form admits this document.
-
-        A marker form admits exactly a document that carries its frontmatter
-        marker; otherwise the identity bound, if any, decides.
-        """
-
-        if self.frontmatter_marker is not None:
-            return marked
-        return self.identity_bound is None or bool(
-            re.search(self.identity_bound, identity)
-        )
 
 
 @dataclass(frozen=True)
@@ -1281,51 +1255,8 @@ class CommonForm:
     classification: Mapping[str, str] | None = None
     core: Mapping[str, Any] | None = None
 
-    def retained_headings(
-        self, status: str, identity: str = "", marked: bool = False
-    ) -> HeadingContract | None:
-        """The retained H2 lists that replace the tree for this status and identity.
-
-        A retained form with an identity bound applies only to a document whose
-        path-derived artifact identity matches it; an empty identity (a template)
-        matches no bound.
-        """
-
-        for extension in self.extensions:
-            if (
-                extension.kind == "retained_form"
-                and status in extension.statuses
-                and extension.keeps_identity(identity, marked)
-            ):
-                return extension.retained
-        return None
-
-    def retained_body_contract(
-        self, status: str, identity: str = "", marked: bool = False
-    ) -> tuple[str, str] | None:
-        """The (section, table heading) a retained document keeps, if any."""
-
-        for extension in self.extensions:
-            if (
-                extension.kind == "retained_form"
-                and status in extension.statuses
-                and extension.keeps_identity(identity, marked)
-            ):
-                return extension.body_contract
-        return None
-
-    def section_heading(
-        self,
-        section_id: str,
-        status: str = "",
-        identity: str = "",
-        marked: bool = False,
-    ) -> tuple[int, str] | None:
-        """The (level, title) of a form section or local H3 for one document.
-
-        A retained form that names its own title for the section (SPEC-0221)
-        replaces the form title for its statuses and bounded identities.
-        """
+    def section_heading(self, section_id: str) -> tuple[int, str] | None:
+        """The (level, title) of a form section or local H3 extension."""
 
         found: tuple[int, str] | None = None
         for section in self.sections:
@@ -1339,26 +1270,7 @@ class CommonForm:
                 and extension.title is not None
             ):
                 found = 3, extension.title
-        if found is None:
-            return None
-        for extension in self.extensions:
-            if (
-                extension.kind == "retained_form"
-                and status in extension.statuses
-                and extension.keeps_identity(identity, marked)
-            ):
-                kept = dict(extension.section_titles).get(section_id)
-                return (found[0], kept) if kept is not None else found
         return found
-
-    def retains_identity(self, identity: str, marked: bool = False) -> bool:
-        """Whether any retained form of this form admits the document."""
-
-        return any(
-            extension.kind == "retained_form"
-            and extension.keeps_identity(identity, marked)
-            for extension in self.extensions
-        )
 
 
 @dataclass(frozen=True)
@@ -1429,22 +1341,11 @@ class DocumentProfile:
     # Allowed keys whose key-table data type is boolean; they may be bare.
     boolean_keys: tuple[str, ...] = ()
 
-    def body_contract_location(
-        self, status: str, identity: str = "", marked: bool = False
-    ) -> tuple[str, str] | None:
-        """The H2 and H3 that hold this document's body-contract table.
-
-        A retained form that names its own location (SPEC-0221) applies to its
-        statuses and bounded identities; every other document uses the profile's
-        body contract.
-        """
+    def body_contract_location(self) -> tuple[str, str] | None:
+        """The H2 and H3 that hold this document's body-contract table."""
 
         if self.body_contract is None:
             return None
-        if self.form is not None:
-            kept = self.form.retained_body_contract(status, identity, marked)
-            if kept is not None:
-                return kept
         return self.body_contract.section, self.body_contract.table_heading
 
 
@@ -2345,8 +2246,7 @@ def heading_contract(profile: DocumentProfile) -> HeadingContract:
     A profile with a form takes its required and applicable titles in form order.
     A profile without one has none, except a profile of a registry of
     an earlier MAJOR, which returns the lists that registry carried (history replay
-    only; the current registry carries no list). A retained form of an accepted ADR
-    keeps its own lists in the form extension, read through the form.
+    only; the current registry carries no list).
     """
 
     if profile.form is not None:
@@ -4062,57 +3962,6 @@ def frontmatter_key_table(
     return tuple(rows)
 
 
-def _identity_bound_faults(
-    form_id: str, extension: Mapping[str, Any], where: str
-) -> list[tuple[str, str, str]]:
-    """SPEC-0198: a retained form's bound compiles and is anchored; SPEC-0225: the
-    ADR retained form uses a frontmatter marker instead of a bound."""
-
-    bound = extension.get("identity_bound")
-    marker = extension.get("frontmatter_marker")
-    if form_id == "adr":
-        # SPEC-0225 (Q07-H01): the ADR retained form is selected by its marker,
-        # never by an ID range that a renumbering would change.
-        if marker is None or bound is not None:
-            return [
-                (
-                    "REGISTRY_FORM_EXTENSION",
-                    "a frontmatter_marker and no identity_bound on the ADR retained form",
-                    where,
-                )
-            ]
-        return []
-    if marker is not None and bound is not None:
-        return [
-            (
-                "REGISTRY_FORM_EXTENSION",
-                "either a frontmatter_marker or an identity_bound, not both",
-                where,
-            )
-        ]
-    if bound is None:
-        return []
-    try:
-        re.compile(bound)
-    except re.error as error:
-        return [
-            (
-                "REGISTRY_FORM_EXTENSION",
-                "an identity_bound that compiles as a regular expression",
-                f"{where}: {bound!r}: {error}",
-            )
-        ]
-    if not (bound.startswith("^") and bound.endswith("$")):
-        return [
-            (
-                "REGISTRY_FORM_EXTENSION",
-                "an anchored identity_bound (^...$)",
-                f"{where}: {bound!r}",
-            )
-        ]
-    return []
-
-
 def _form_section_diagnostics(
     form: Mapping[str, Any],
     role_sources: set[str],
@@ -4219,8 +4068,6 @@ def _form_section_diagnostics(
         if extension["id"] in extension_ids:
             faults.append(("REGISTRY_FORM_EXTENSION", "unique extension IDs", where))
         extension_ids.add(extension["id"])
-        if extension["kind"] == "retained_form":
-            faults.extend(_identity_bound_faults(form["form_id"], extension, where))
         if extension["kind"] != "local_h3":
             continue
         if "artifact_ids" in extension and form["form_id"] != "research":
@@ -4762,7 +4609,6 @@ def _common_form_from_mapping(raw: Mapping[str, Any]) -> CommonForm:
         )
 
     def extension(item: Mapping[str, Any]) -> FormExtension:
-        lists = item.get("retained_sections")
         return FormExtension(
             extension_id=item["id"],
             kind=item["kind"],
@@ -4773,30 +4619,8 @@ def _common_form_from_mapping(raw: Mapping[str, Any]) -> CommonForm:
             removal=item["removal"],
             parent_id=item.get("parent_id"),
             title=item.get("title"),
-            statuses=tuple(item.get("statuses", ())),
-            identity_bound=item.get("identity_bound"),
-            frontmatter_marker=item.get("frontmatter_marker"),
             authority_ref=item.get("authority_ref", ""),
-            body_contract=(
-                None
-                if item.get("body_contract") is None
-                else (
-                    item["body_contract"]["section"],
-                    item["body_contract"]["table_heading"],
-                )
-            ),
-            section_titles=tuple(item.get("section_titles", {}).items()),
             artifact_ids=tuple(item.get("artifact_ids", ())),
-            retained=(
-                None
-                if lists is None
-                else HeadingContract(
-                    required=tuple(lists["required"]),
-                    allowed=tuple(lists["required"] + lists["optional"]),
-                    substantive_body=lists.get("substantive_body", False),
-                    ordered=lists.get("ordered", False),
-                )
-            ),
         )
 
     return CommonForm(

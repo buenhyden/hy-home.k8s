@@ -2074,6 +2074,17 @@ class FormRegistryTests(unittest.TestCase):
         self.assertIsNone(by_id["common/provider-native-command"].form)
 
     def test_valid_extensions_are_typed(self) -> None:
+        registry = CONTRACTS.validate_registry(
+            ROOT, self.candidate(extensions=[extension()])
+        )
+        (local,) = registry.common_forms[0].extensions
+        self.assertEqual(
+            (local.kind, local.parent_id, local.title),
+            ("local_h3", "g-procedure", "Cluster Notes"),
+        )
+        self.assertEqual(local.owner, "platform")
+
+    def test_a_retained_form_extension_is_refused(self) -> None:
         retained = {
             "id": "g-legacy",
             "kind": "retained_form",
@@ -2090,17 +2101,11 @@ class FormRegistryTests(unittest.TestCase):
                 "forbidden": [],
             },
         }
-        registry = CONTRACTS.validate_registry(
-            ROOT, self.candidate(extensions=[extension(), retained])
+        # The complete former shape, which the retired contract admitted.
+        self.assertIn(
+            "REGISTRY_SCHEMA",
+            rules_of(self.candidate(extensions=[extension(), retained])),
         )
-        local, kept = registry.common_forms[0].extensions
-        self.assertEqual(
-            (local.kind, local.parent_id, local.title),
-            ("local_h3", "g-procedure", "Cluster Notes"),
-        )
-        self.assertEqual(local.owner, "platform")
-        self.assertEqual((kept.kind, kept.statuses), ("retained_form", ("retired",)))
-        self.assertEqual(kept.retained.required, ("Overview",))
 
     def test_bad_parent_is_refused(self) -> None:
         sections = guide_sections()
@@ -7011,14 +7016,14 @@ class TaskFormTests(unittest.TestCase):
         ] = ["Extra"]
         self.assertTrue(rules_of(raw))
 
-    def test_the_extension_kinds_are_the_local_h3_and_the_retained_form(self) -> None:
+    def test_the_only_extension_kind_is_the_local_h3(self) -> None:
         schema = json.loads(
             (
                 ROOT / "docs/99.templates/01.contracts/document-profile.schema.json"
             ).read_text(encoding="utf-8")
         )
         kinds = schema["$defs"]["form_extension"]["properties"]["kind"]["enum"]
-        self.assertEqual(kinds, ["local_h3", "retained_form"])
+        self.assertEqual(kinds, ["local_h3"])
 
 
 class HeadingListRemovalTests(unittest.TestCase):

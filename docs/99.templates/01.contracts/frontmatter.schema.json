@@ -25,13 +25,6 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(?:[-/][a-z0-9]+)*$"
     },
-    "retained_form": {
-      "const": "adr-accepted-retained-form"
-    },
-    "layer": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-    },
     "status": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
