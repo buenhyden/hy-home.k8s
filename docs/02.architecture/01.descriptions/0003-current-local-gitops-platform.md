@@ -2,7 +2,7 @@
 title: "Current Local GitOps Platform Architecture Description"
 version: "4.0.0"
 type: "product/architecture-description"
-status: "draft"
+status: "in-review"
 owner: "platform"
 updated: "2026-12-14"
 artifact_id: "PROD-AD-0003"

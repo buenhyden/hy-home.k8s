@@ -2,7 +2,7 @@
 title: "Istio Supported Release Upgrade"
 version: "2.0.0"
 type: "product/architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "platform"
 updated: "2026-12-14"
 artifact_id: "PROD-ADR-0019"
