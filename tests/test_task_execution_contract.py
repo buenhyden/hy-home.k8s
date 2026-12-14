@@ -88,7 +88,7 @@ def task_text(status: str, rows: list[str]) -> str:
     """Render one Task whose checks and verdicts follow its compact rows.
 
     A compact row (`row()`) names the work item, criterion, work, owner, state,
-    result and evidence. The default renders the core form (SPEC-0222): Work Items
+    result and evidence. The default renders the core form: Work Items
     for more than one row, the local Lifecycle Traceability and the core evidence
     and decision tables.
     """
@@ -214,7 +214,7 @@ def _frontmatter(kind: str, artifact: str, extra: str = "") -> list[str]:
 
 
 def form_spec_text() -> str:
-    """A Spec in the COMMON-DOC-FORM-1 shape (SPEC-0200)."""
+    """A Spec in the COMMON-DOC-FORM-1 shape."""
 
     return "\n".join(
         [
@@ -232,7 +232,7 @@ def form_spec_text() -> str:
                         "Verification Strategy": [
                             "Concrete fixture text.",
                             "",
-                            # SPEC-0222: the always core checks table, header-only.
+                            # The always core checks table, header-only.
                             "| Check ID | Guarantee | Input | Trust Boundary "
                             "| Required When | Evidence |",
                             "| --- | --- | --- | --- | --- | --- |",
@@ -252,7 +252,7 @@ def form_spec_text() -> str:
 
 
 def form_plan_text() -> str:
-    """A Plan in the COMMON-DOC-FORM-1 shape (SPEC-0200)."""
+    """A Plan in the COMMON-DOC-FORM-1 shape."""
 
     return "\n".join(
         [
@@ -275,7 +275,7 @@ def form_plan_text() -> str:
                             "| WORK-001 | [VAL-P02-001](spec.md#criteria) | Verify | none | "
                             "[SPEC-0106-TSK-0001](01.tasks/tsk-0001-example.md) | Focused test |",
                             "",
-                            # SPEC-0222: the always core work units table, header-only.
+                            # The always core work units table, header-only.
                             "| Work Unit | Outcome | Depends On | Owner | Write Scope "
                             "| Acceptance | Checks |",
                             "| --- | --- | --- | --- | --- | --- | --- |",
@@ -283,7 +283,7 @@ def form_plan_text() -> str:
                         "Selected Checks": [
                             "Concrete fixture text.",
                             "",
-                            # SPEC-0222: the always core checks table, header-only.
+                            # The always core checks table, header-only.
                             "| Check ID | Guarantee | Input | Trust Boundary "
                             "| Required When | Evidence |",
                             "| --- | --- | --- | --- | --- | --- |",
@@ -531,7 +531,7 @@ def core_task_text(
         f"| {UPSTREAM} | undecided | pending | none | none | none | platform | none |"
     ),
 ) -> str:
-    """A Task under the core header (SPEC-0222): Work Items under Work Performed
+    """A Task under the core header: Work Items under Work Performed
     for more than one item, the local Lifecycle Traceability, the core evidence and
     criterion tables."""
 
@@ -614,7 +614,7 @@ def core_task_text(
 
 
 class TaskCoreHeaderTests(unittest.TestCase):
-    """SPEC-0222 WORK-002: the core-bound Task form."""
+    """The core-bound Task form."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -629,7 +629,7 @@ class TaskCoreHeaderTests(unittest.TestCase):
     def test_a_task_table_under_the_retired_recorded_header_is_not_read(
         self,
     ) -> None:
-        """SPEC-0223 WORK-003: with the recorded Tasks gone, only the core header
+        """With the recorded Tasks gone, only the core header
         of a Task table is read."""
 
         from document_contracts import task_table_rows
@@ -2038,7 +2038,7 @@ class AdoptedExecutionParentTests(unittest.TestCase):
             ),
         )
 
-    # SPEC-0200 (W03-H10, W03-H24): the Plan and Task rules read the registry shape.
+    # The Plan and Task rules read the registry shape.
     OLD_CONSTRAINTS = "Keep the approved [Spec](spec.md#scope) parent contract.\n"
     OLD_ROW = "| none | none | No durable contract was introduced |"
 
@@ -2248,7 +2248,7 @@ class OptionalMultiRowStatusTests(unittest.TestCase):
 
 
 class SpecArchitectureColumnTests(unittest.TestCase):
-    """SPEC-0147: a Spec states its constraining architecture in one column."""
+    """A Spec states its constraining architecture in one column."""
 
     def _diagnostics(self, header: str, row: str) -> list[str]:
         registry = load_registry(ROOT)
@@ -2308,7 +2308,7 @@ class SpecArchitectureColumnTests(unittest.TestCase):
 
 
 class TaskTableRowWidthTests(unittest.TestCase):
-    """SPEC-0148: a row wider or narrower than its header is refused."""
+    """A row wider or narrower than its header is refused."""
 
     def test_misplaced_evidence_row_is_refused(self) -> None:
         registry = load_registry(ROOT)
@@ -2369,7 +2369,7 @@ OLD_TASK_H2 = (
 
 
 class TaskFormRegistryCheckTests(unittest.TestCase):
-    """SPEC-0203: the registry refuses a column or a binding the form does not own."""
+    """The registry refuses a column or a binding the form does not own."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -2393,7 +2393,7 @@ class TaskFormRegistryCheckTests(unittest.TestCase):
     def test_a_column_appended_to_the_core_results_table_is_refused(
         self,
     ) -> None:
-        # SPEC-0222: the Results table is the core task.evidence table, so the core
+        # The Results table is the core task.evidence table, so the core
         # check refuses an appended column; no local column extension remains.
         raw = json.loads(json.dumps(self.raw))
         twin = next(

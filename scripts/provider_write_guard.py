@@ -64,7 +64,7 @@ SELECTOR_RELATIVE_PATH = "scripts/select-affected-surfaces.py"
 # while an unbounded read could exhaust memory inside the 25 s deadline.
 PAYLOAD_MAX_BYTES = 4 * 1024 * 1024
 
-# SPEC-0207: the one MAJOR number of the Registry Schema Version this guard
+# The one MAJOR number of the Registry Schema Version this guard
 # accepts. Keep it equal to REGISTRY_MAJOR in scripts/document_authority.py; the
 # guard runs from the trusted checkout with a standard-library dependency only.
 DOC_REGISTRY_MAJOR = 22
@@ -849,7 +849,7 @@ def main(argv: list[str] | None = None) -> int:
             if cursor.is_symlink():
                 reject("HOOK-PATH-SYMLINK")
 
-    # SPEC-0231: a change the guard sees needs the current request's recorded
+    # A change the guard sees needs the current request's recorded
     # brief; the first admitted change shows that brief to the user.
     brief = None
     if paths or shell_targets:
@@ -871,7 +871,7 @@ def main(argv: list[str] | None = None) -> int:
     # systemMessage reaches the user only; additionalContext reaches the model.
     try:
         # Claude loads folder AGENTS.md text natively through each folder's
-        # CLAUDE.md import (SPEC-0151); Codex gets it here once per session.
+        # CLAUDE.md import; Codex gets it here once per session.
         folder_rules, state, supplied = (
             folder_agents_context(
                 resolved_root, [*paths, *shell_targets], data.get("session_id")

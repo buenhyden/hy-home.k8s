@@ -22,7 +22,7 @@ from document_contracts import (  # noqa: E402
 
 APPROVAL_FIELDS = ("approved_by", "approved_at", "effective_from")
 EXTENSION_FIELDS = ("name", "condition", "owner", "verification", "review", "removal")
-# SPEC-0181 and SPEC-0194: the accepted texts of the eight WGOV-CORE extensions, in
+# The accepted texts of the eight WGOV-CORE extensions, in
 # registry order.
 EXTENSION_RECORDS = (
     (
@@ -168,7 +168,7 @@ class SharedContractBindingTests(unittest.TestCase):
 
 
 class SharedContractApprovalFieldsTests(unittest.TestCase):
-    """SPEC-0168: the approved stage, approval facts and extension objects."""
+    """The approved stage, approval facts and extension objects."""
 
     def setUp(self) -> None:
         self.raw = json.loads((ROOT / "docs/99.templates/registry.json").read_text())
@@ -446,7 +446,7 @@ class SharedEditionConsistencyTests(unittest.TestCase):
 
 
 class CommonFormsAdoptionRecordTests(unittest.TestCase):
-    """SPEC-0209: `common_forms` holds a candidate record and refuses approval facts."""
+    """`common_forms` holds a candidate record and refuses approval facts."""
 
     DIGEST = "sha256:" + "a" * 64
 

@@ -1,4 +1,4 @@
-"""SPEC-0183: the one YAML 1.2 frontmatter loader and its five call sites."""
+"""The one YAML 1.2 frontmatter loader and its five call sites."""
 
 from __future__ import annotations
 

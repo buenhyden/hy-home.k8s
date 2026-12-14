@@ -1,4 +1,4 @@
-"""SPEC-0193: the relationship contract, its registry rules and the supersession walk."""
+"""The relationship contract, its registry rules and the supersession walk."""
 
 from __future__ import annotations
 

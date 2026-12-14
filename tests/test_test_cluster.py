@@ -501,7 +501,7 @@ class TestClusterTest(unittest.TestCase):
         external.assert_not_called()
 
     def test_host_route_runs_isolated_in_node_with_a_disk_watchdog(self) -> None:
-        """Option C (SPEC-0229): no VM; an isolated internal network, kubectl
+        """Option C: no VM; an isolated internal network, kubectl
         inside the node and a disk watchdog instead of a hard disk cap."""
         calls, captured = [], {}
         network = "hyk8s-owned-abc12345"

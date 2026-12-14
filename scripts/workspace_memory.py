@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared workspace memory store for Claude and Codex sessions (SPEC-0109).
+"""Shared workspace memory store for Claude and Codex sessions.
 
 One SQLite file at the representative worktree root keeps every memory
 revision and conflict. Memory is decision context, never Task status,
@@ -45,7 +45,7 @@ IDENTITY_KEYS = frozenset(
 CONTRACT_VERSION = "2.0.0"
 RUNTIME_DIR = "runtime"
 MIB = 1024 * 1024
-# Initial limits accepted in the SPEC-0109 Task; logical bytes count every revision
+# Initial accepted limits; logical bytes count every revision
 # and conflict. The 4 GiB store area is observed only (no filesystem quota).
 TIER_LIMITS = {"short-term": 64 * MIB, "long-term": 128 * MIB, "domain": 256 * MIB}
 DOMAIN_LIMIT = 64 * MIB

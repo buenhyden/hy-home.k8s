@@ -17,7 +17,7 @@ from document_contracts import (  # noqa: E402
 from tests.task_rows import core_row  # noqa: E402
 
 
-# The fixtures below use the compact SPEC-0203 names; `core_row` renames them to
+# The fixtures below use the compact names; `core_row` renames them to
 # the core names the rules read.
 def task_contract_issues(works, checks, decisions, status, binding):
     return _task_contract_issues(

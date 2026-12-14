@@ -68,7 +68,7 @@ SPEC_PLAN_FIRST_APPROVED_EXTENSION = (
 TASK_INITIAL_STATES = ("draft", "ready", "in-progress", "blocked")
 # The shared contract's local extensions apply at each of these stages.
 SHARED_STAGES = ("candidate", "approved", "adopted")
-# SPEC-0168: the one policy role that governance/rule and operation/policy share.
+# The one policy role that governance/rule and operation/policy share.
 POLICY_ROLE_SOURCES = ("governance/rule", "operation/policy")
 MARKDOWN_TEMPLATE_PLACEHOLDER = re.compile(r"\{\{[A-Z][A-Z0-9_]*\}\}")
 DOCUMENT_TEXT_MAX_BYTES = 16 * 1024 * 1024
@@ -221,7 +221,7 @@ class TaskExecution:
     evidence_columns: tuple[str, ...] = ()
     evidence_result_states: tuple[str, ...] = ()
     criterion_acceptance_columns: tuple[str, ...] = ()
-    # SPEC-0222: the core task.work_items table, the first table of this H3.
+    # The core task.work_items table, the first table of this H3.
     work_item_heading: str = ""
     work_item_columns: tuple[str, ...] = ()
 
@@ -243,15 +243,14 @@ def direct_parent(
     )
 
 
-# SPEC-0222: the core evidence results that leave a required check open until a
+# The core evidence results that leave a required check open until a
 # later PASS of the same check resolves it.
 UNRESOLVED_EVIDENCE_RESULTS = frozenset(
     {"FAIL", "ERROR", "DEFER", "NOT_RUN", "CANCELLED"}
 )
 
 # The one reader of a Task table header: a Task table is read only under the
-# core header of the registry (SPEC-0222). The recorded SPEC-0203 header left
-# with the last Task that carried it (SPEC-0223).
+# core header of the registry.
 TaskForm = Literal["core"]
 TaskTable = tuple[Sequence[str], Sequence[Sequence[str]]]
 
@@ -281,7 +280,7 @@ def task_table_rows(
 
 @dataclass(frozen=True)
 class TaskTables:
-    """The Task tables of one document under the core names (SPEC-0222)."""
+    """The Task tables of one document under the core names."""
 
     form: TaskForm | None
     work: list[dict[str, str]] | None
@@ -293,7 +292,7 @@ class TaskTables:
 def core_cell_faults(
     table: "TableContract", rows: Sequence[Sequence[str]]
 ) -> list[str]:
-    """SPEC-0222: the cells of a core table's rows that break their core column.
+    """The cells of a core table's rows that break their core column.
 
     Only what the core states without further meaning is checked: a required
     cell left empty, a value outside the column's allowed values (a boolean reads
@@ -668,7 +667,7 @@ def task_contract_issues(
                     f"row {number}: concrete disposition and owner required",
                 )
             )
-        # SPEC-0222: an agent never writes an acceptance or an acceptor; until the
+        # An agent never writes an acceptance or an acceptor; until the
         # operator's recorded Decision, a core row keeps Intent undecided, Accepted
         # By and Reassigned To none, and Acceptance pending.
         if "Intent" in row and row["Decision"].strip() == "none":
@@ -825,7 +824,7 @@ def _plain_table(lines: Sequence[str], start: int) -> list[list[str]]:
 
 
 def _task_row_states(text: str, contract: "BodyContract") -> list[str] | None:
-    """Status cells of the core work item table of a Task (SPEC-0222)."""
+    """Status cells of the core work item table of a Task."""
 
     binding = contract.task_execution
     lines = text.split("\n")
@@ -1040,7 +1039,7 @@ class ReadmeNavigationProfile:
 
 @dataclass(frozen=True)
 class ReadmeNavigation:
-    """SPEC-0091: what a README may list, owned by the registry alone."""
+    """What a README may list, owned by the registry alone."""
 
     placeholders: frozenset[str]
     forbidden_index_columns: frozenset[str]
@@ -1055,7 +1054,7 @@ class ReadmeNavigation:
 
 @dataclass(frozen=True)
 class DocumentLanguage:
-    """SPEC-0093: which language each document is written in."""
+    """Which language each document is written in."""
 
     english_only_roots: tuple[str, ...]
     korean_allowed_markdown_roots: tuple[str, ...]
@@ -1085,7 +1084,7 @@ class DocumentLanguage:
 
 # The twenty-nine form identifiers a form may carry: sixteen COMMON-DOC-FORM-1
 # roles, ten Stage 99 local roles (W03-D09, W03-D26, W03-D34) and the research,
-# audit and data-reference core roles (SPEC-0222).
+# audit and data-reference core roles.
 FormId = Literal[
     "requirement",
     "architecture",
@@ -1128,7 +1127,7 @@ FormId = Literal[
 ]
 
 # The Stage 99 local roles (W03-D09, W03-D20, W03-D34) and the research, audit
-# and data-reference core roles (SPEC-0222) follow; provider-native alone has no
+# and data-reference core roles follow; provider-native alone has no
 # form.
 DocumentRole = Literal[
     "requirement",
@@ -1181,7 +1180,7 @@ class TableColumn:
     meaning: str
     data_type: str
     required: bool
-    # SPEC-0222: the values a core column admits, booleans included.
+    # The values a core column admits, booleans included.
     allowed_values: tuple[str | bool, ...] | None = None
 
 
@@ -1194,7 +1193,7 @@ class TableContract:
     columns: tuple[TableColumn, ...]
     minimum_rows: int
     row_identity: str
-    # SPEC-0222: the core table this template table carries, if any, and the
+    # The core table this template table carries, if any, and the
     # core condition under which a document must render it.
     table_id: str | None = None
     required_when: str | None = None
@@ -1234,7 +1233,7 @@ class FormExtension:
     parent_id: str | None = None
     title: str | None = None
     artifact_ids: tuple[str, ...] = ()
-    # SPEC-0222: the decision that registered this extension.
+    # The decision that registered this extension.
     authority_ref: str = ""
 
 
@@ -1249,7 +1248,7 @@ class CommonForm:
     extension_policy: str
     sections: tuple[FormSection, ...]
     extensions: tuple[FormExtension, ...]
-    # SPEC-0222: the common core role this form binds, its domain or native
+    # The common core role this form binds, its domain or native
     # classification, and the verbatim role-level core members.
     core_role: str | None = None
     classification: Mapping[str, str] | None = None
@@ -1275,7 +1274,7 @@ class CommonForm:
 
 @dataclass(frozen=True)
 class PolicyRuleCode:
-    """One policy's registered rule ID code (SPEC-0194, W03-D53)."""
+    """One policy's registered rule ID code."""
 
     path: str
     code: str
@@ -1294,7 +1293,7 @@ class PolicyRuleIds:
     rules_table_condition: str
     rules_table_minimum_rows: int
     codes: tuple[PolicyRuleCode, ...]
-    # SPEC-0222: the template tables the rule check reads: the core Rules table
+    # The template tables the rule check reads: the core Rules table
     # and the local rule level table keyed by Rule ID.
     rules_table_name: str = ""
     level_table_name: str = ""
@@ -1336,7 +1335,7 @@ class DocumentProfile:
         default=None, hash=False
     )
     tables: tuple[TableContract, ...] = ()
-    # SPEC-0194: set on the authored profiles of the policy role only.
+    # Set on the authored profiles of the policy role only.
     policy_rule_ids: PolicyRuleIds | None = None
     # Allowed keys whose key-table data type is boolean; they may be bare.
     boolean_keys: tuple[str, ...] = ()
@@ -1386,7 +1385,7 @@ class SharedContract:
 
 @dataclass(frozen=True)
 class CommonFormsRecord:
-    """SPEC-0209: the reviewed-input identity of the common form edition.
+    """The reviewed-input identity of the common form edition.
 
     It reuses the candidate fields of the shared-contract record and carries no
     approval fact; it identifies reviewed bytes and proves no approval.
@@ -1400,7 +1399,7 @@ class CommonFormsRecord:
     source_revision: str | None = None
     content_digest: str | None = None
     approval_ref: str | None = None
-    # SPEC-0222: the identity of the adopted common core, as a mapping of
+    # The identity of the adopted common core, as a mapping of
     # contract_id, contract_version and sha256.
     core: Mapping[str, str] | None = None
 
@@ -1439,7 +1438,7 @@ class KeyTestReference:
 
 @dataclass(frozen=True)
 class FrontmatterKey:
-    """SPEC-0181: the one description of a frontmatter key."""
+    """The one description of a frontmatter key."""
 
     key: str
     purpose: str
@@ -1466,7 +1465,7 @@ class FrontmatterLoader:
 
 @dataclass(frozen=True)
 class FrontmatterDialect:
-    """SPEC-0181: the YAML and JSON Schema dialect of frontmatter."""
+    """The YAML and JSON Schema dialect of frontmatter."""
 
     current_yaml: str
     current_library: str
@@ -1482,7 +1481,7 @@ class FrontmatterDialect:
 
 @dataclass(frozen=True)
 class RelationKind:
-    """SPEC-0193: one of the seven relation kinds."""
+    """One of the seven relation kinds."""
 
     id: str
     meaning: str
@@ -1492,7 +1491,7 @@ class RelationKind:
 
 @dataclass(frozen=True)
 class Relation:
-    """SPEC-0193: one document relation; owners and checks are tuples of values."""
+    """One document relation; owners and checks are tuples of values."""
 
     id: str
     kind: str
@@ -1512,7 +1511,7 @@ class Relation:
 
 @dataclass(frozen=True)
 class LinkType:
-    """SPEC-0193: one of the four link types."""
+    """One of the four link types."""
 
     id: str
     meaning: str
@@ -1563,14 +1562,14 @@ class Registry:
     shared_contract: SharedContract | None = None
     common_document_contract: CommonDocumentBinding | None = None
     common_forms: tuple[CommonForm, ...] = ()
-    # A comparison-base registry from before SPEC-0209 has no such record.
+    # A comparison-base registry that predates it has no such record.
     common_forms_record: CommonFormsRecord | None = None
-    # A comparison-base registry from before SPEC-0181 has neither section.
+    # A comparison-base registry that predates it has neither section.
     frontmatter_keys: tuple[FrontmatterKey, ...] = ()
     frontmatter_dialect: FrontmatterDialect | None = None
-    # A comparison-base registry from before SPEC-0193 has no such section.
+    # A comparison-base registry that predates it has no such section.
     relationship_contract: RelationshipContract | None = None
-    # A comparison-base registry from before SPEC-0194 has no such section.
+    # A comparison-base registry that predates it has no such section.
     policy_rule_ids: PolicyRuleIds | None = None
 
 
@@ -1658,29 +1657,21 @@ def _fail(rule_id: str, *, expected: str, actual: str) -> NoReturn:
     )
 
 
-# SPEC-0207: generations 1 to 10 were integers; generation N means `N.0.0`.
-_LAST_INTEGER_GENERATION = 10
-
-
 def registry_schema_version(raw: Mapping[str, Any]) -> str:
     """Return the Registry Schema Version of a registry mapping as a SemVer string.
 
-    A release string of the repository grammar is returned as is. An integer
-    generation 1 to 10 is the one case of a registry read from history and maps
-    to `N.0.0` (SPEC-0207, REQ:890). Anything else is refused.
+    A release string of the repository grammar is returned as is; anything
+    else is refused.
     """
 
     value = raw.get("schema_version") if isinstance(raw, Mapping) else None
-    if type(value) is int and 1 <= value <= _LAST_INTEGER_GENERATION:
-        return f"{value}.0.0"
     if type(value) is str and is_numeric_version(value):
         return value
     _fail(
         "REGISTRY_SCHEMA",
         expected=(
             "schema_version as a SemVer string MAJOR.MINOR.PATCH without "
-            "prerelease or build metadata (a history blob may hold an integer "
-            f"1 to {_LAST_INTEGER_GENERATION}, meaning N.0.0)"
+            "prerelease or build metadata"
         ),
         actual=f"schema_version={value!r}",
     )
@@ -2241,7 +2232,7 @@ def section_usage(
 
 def heading_contract(profile: DocumentProfile) -> HeadingContract:
     """The H2 titles a profile requires and allows: the one accessor of the heading
-    contract (SPEC-0205, W03-D63).
+    contract.
 
     A profile with a form takes its required and applicable titles in form order.
     A profile without one has none, except a profile of a registry of
@@ -2428,7 +2419,7 @@ def _common_document_binding_diagnostics(
         faults.append("workspace subject differs from local identity")
     # The shared core says only "designed-for-local-adoption"; this workspace's
     # adoption lives in the binding: a candidate stays unapproved, an adoption
-    # names who approved it and when (SPEC-0226).
+    # names who approved it and when.
     approval = ("approved_by", "approved_at", "effective_from")
     if contract.get("state") != "designed-for-local-adoption":
         faults.append("core state must be the shared designed-for-local-adoption")
@@ -2683,7 +2674,7 @@ def _terminal_semantic_diagnostics(
             and local_task_recording
             and initial_states == list(TASK_INITIAL_STATES)
         )
-        # SPEC-0210: the Requirement draft state is created in and may be
+        # The Requirement draft state is created in and may be
         # returned to, so its rework edge is the one other inbound exception.
         requirement_initial = family == "requirement" and initial_states == ["draft"]
         if family == "requirement" and {
@@ -3012,7 +3003,7 @@ def _ownership_cycle(edges: Sequence[tuple[str, str]]) -> bool:
 def _relationship_faults(
     root: Path, raw_registry: Mapping[str, Any]
 ) -> list[tuple[str, str, str, str]]:
-    """SPEC-0193 checks of the relationship contract's entries, owners and graph."""
+    """Checks of the relationship contract's entries, owners and graph."""
 
     faults: list[tuple[str, str, str, str]] = []
 
@@ -3211,7 +3202,7 @@ POLICY_RULE_LEVELS = ("required", "recommended", "optional")
 def _policy_rule_faults(
     root: Path, raw_registry: Mapping[str, Any]
 ) -> list[tuple[str, str, str, str]]:
-    """SPEC-0194 checks of the policy rule ID section and its code records."""
+    """Checks of the policy rule ID section and its code records."""
 
     faults: list[tuple[str, str, str, str]] = []
 
@@ -3224,7 +3215,7 @@ def _policy_rule_faults(
         return faults
     if sorted(section["levels"]) != sorted(POLICY_RULE_LEVELS):
         fault(f"levels {list(POLICY_RULE_LEVELS)}", repr(section["levels"]))
-    # SPEC-0222: both named tables are tables of every policy template.
+    # Both named tables are tables of every policy template.
     for profile in raw_registry["profiles"]:
         if (
             profile["mode"] != "template"
@@ -3309,12 +3300,11 @@ def _policy_rule_faults(
 def current_registry_diagnostics(
     root: Path, raw_registry: Mapping[str, Any]
 ) -> tuple[Diagnostic, ...]:
-    """SPEC-0181, SPEC-0193, SPEC-0194 and SPEC-0196 checks of the current registry.
+    """Checks of the current registry's contract records.
 
-    The SPEC-0181 checks cover the key, dialect and extension records, the
-    SPEC-0193 checks the relationship contract, the SPEC-0194 checks the
-    policy rule ID section and the SPEC-0196 checks the TemplateDefinition
-    record of every template. These refuse what a
+    They cover the key, dialect and extension records, the relationship
+    contract, the policy rule ID section and the TemplateDefinition record of
+    every template. These refuse what a
     comparison-base registry legitimately lacks, so they run from the strict
     registry validator when it explicitly requests the current records.
     """
@@ -3691,7 +3681,7 @@ def template_definition_record(
         if form is None
         else [_record_section(item) for item in form["sections"]],
         # The record keeps its own table fields; the core binding of a table
-        # (SPEC-0222) stays in the registry, which the core check reads.
+        # stays in the registry, which the core check reads.
         "tables": [
             {
                 "name": table["name"],
@@ -3722,7 +3712,7 @@ def _headings_extension_faults(
     definition: Mapping[str, Any],
     owners: set[str],
 ) -> list[str]:
-    """SPEC-0196 (W03-D65): what is wrong with a definition's headings_extension."""
+    """What is wrong with a definition's headings_extension."""
 
     stored = definition.get("headings_extension")
     if has_form or role != "provider-native":
@@ -4106,7 +4096,7 @@ def _task_binding_diagnostics(
     profile: Mapping[str, Any], form: Mapping[str, Any] | None, has_form: bool
 ) -> list[tuple[str, str, str]]:
     """A Task binding names required H2 sections of its form, and each of its
-    column lists equals the labels of the core table of its section (SPEC-0222)."""
+    column lists equals the labels of the core table of its section."""
 
     body = (profile.get("relationships") or {}).get("body_contract") or {}
     binding = body.get("task_execution") or {}
@@ -4234,7 +4224,7 @@ def _table_diagnostics(
     return faults
 
 
-# SPEC-0222: the roles of the adopted common core; `domain` and `native` classify
+# The roles of the adopted common core; `domain` and `native` classify
 # a form or native template that no core role describes.
 CORE_ROLES = frozenset(
     {
@@ -4266,7 +4256,7 @@ def _core_role_diagnostics(
     forms: Sequence[Mapping[str, Any]],
     profiles_by_id: Mapping[str, Mapping[str, Any]],
 ) -> list[tuple[str, str, str, str]]:
-    """SPEC-0222: a core-role form carries every core member, and each of its
+    """A core-role form carries every core member, and each of its
     templates carries each core table exactly; no other table claims a core ID."""
 
     faults: list[tuple[str, str, str, str]] = []
@@ -4444,7 +4434,7 @@ def _form_registry_diagnostics(
     profiles_by_id: Mapping[str, Mapping[str, Any]],
     template_regular_paths: frozenset[PurePosixPath] | None = None,
 ) -> list[Diagnostic]:
-    """SPEC-0168: validate forms, role bindings and TemplateDefinitions."""
+    """Validate forms, role bindings and TemplateDefinitions."""
 
     faults: list[tuple[str, str, str, str]] = []
     forms = (raw_registry.get("common_forms") or {}).get("forms", [])
@@ -4729,7 +4719,7 @@ def _typed_registry_from_mapping(raw: Mapping[str, Any]) -> Registry:
         else profile
         for profile in profiles
     )
-    # SPEC-0194: the code record reaches the document check through the profile.
+    # The code record reaches the document check through the profile.
     rule_ids = _policy_rule_ids_from_mapping(raw.get("policy_rule_ids"))
     if rule_ids is not None:
         profiles = tuple(
@@ -5215,14 +5205,7 @@ def _load_published_contract(
         _fail(
             "REGISTRY_SCHEMA",
             expected=f"schema_version as a SemVer string of major {REGISTRY_MAJOR}",
-            actual=(
-                f"schema_version={version!r}; an integer is refused"
-                + (
-                    f" (an integer of an earlier registry means '{version}.0.0')"
-                    if 1 <= version <= _LAST_INTEGER_GENERATION
-                    else ""
-                )
-            ),
+            actual=f"schema_version={version!r}; an integer is refused",
         )
     major = registry_schema_version(payload).split(".")[0]
     # Digit strings compare without int(): the grammar has no leading zero.

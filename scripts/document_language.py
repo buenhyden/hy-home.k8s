@@ -1,4 +1,4 @@
-"""SPEC-0093: pure rules that judge a document's language."""
+"""Pure rules that judge a document's language."""
 
 from __future__ import annotations
 

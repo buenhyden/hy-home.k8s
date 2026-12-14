@@ -15,10 +15,10 @@ HOST_SUFFIX = "hy-k8s.home.arpa"
 ISSUER = "mkcert-ca-issuer"
 ROUTER_ADDRESS = "10.250.0.240"
 
-# The one declaration of the ingress controller identity (SPEC-0119). A
+# The one declaration of the ingress controller identity. A
 # controller swap edits it in the same change as the manifests.
 # Traefik serves IngressClass `nginx` through its Ingress-NGINX provider, so the
-# class and the annotation set keep their ingress-nginx names (SPEC-0121).
+# class and the annotation set keep their ingress-nginx names.
 CONTROLLER = {
     "kind": "traefik",
     "ingressClass": "nginx",

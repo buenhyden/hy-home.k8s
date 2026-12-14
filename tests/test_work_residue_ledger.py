@@ -250,7 +250,7 @@ class AgreementTests(GateCase):
 
 
 class EvidenceReadTests(GateCase):
-    """SPEC-0203: the evidence rows are read through the binding and never as empty."""
+    """The evidence rows are read through the binding and never as empty."""
 
     def test_a_moved_task_is_read_by_evidence_id_and_result(self) -> None:
         self.agree(entries=[], rows=[row(state="terminal", closure="EVD-001")])

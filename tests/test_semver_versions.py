@@ -1,4 +1,4 @@
-"""SPEC-0208: version comparison, tag order and the producer and consumer matrix.
+"""Version comparison, tag order and the producer and consumer matrix.
 
 No test here holds a value of the current registry: every value derives from
 `REGISTRY_MAJOR` and from the registry file, so a later MAJOR step edits no case.
@@ -345,9 +345,8 @@ class RegistryComparisonTests(unittest.TestCase):
                 self.assertEqual([item.rule_id for item in found], [DOWNGRADE])
                 self.assertEqual(found[0].path, PurePosixPath(REGISTRY_PATH))
 
-    def test_a_risen_or_integer_registry_schema_version_is_accepted(self) -> None:
+    def test_a_risen_registry_schema_version_is_accepted(self) -> None:
         for value in (
-            MAJOR - 1,
             f"{MAJOR - 1}.0.0",
             f"{MAJOR}.0.0",
             f"{MAJOR - 1}.9.9",
@@ -360,7 +359,7 @@ class RegistryComparisonTests(unittest.TestCase):
         self.assertEqual(diagnostics(base, proposed), [])
 
     def test_a_schema_version_the_reader_refuses_is_not_compared(self) -> None:
-        for value in ("v11.0.0", f"{MAJOR}.0.0-rc.1", 0, True, None, "x"):
+        for value in ("v11.0.0", f"{MAJOR}.0.0-rc.1", 0, MAJOR - 1, True, None, "x"):
             with self.subTest(value=value):
                 base = {**self.current, "schema_version": value}
                 self.assertEqual(diagnostics(base, self.current), [])
@@ -686,8 +685,7 @@ def dotted(parts: tuple[int, int, int]) -> str:
     return ".".join(map(str, parts))
 
 
-# Copied from the increment classes of the v14.7 case file, as SPEC-0190 copied
-# its cases. Row: class, what the class names, old edition, new edition, the MAJOR
+# Copied from the increment classes of the v14.7 case file. Row: class, what the class names, old edition, new edition, the MAJOR
 # number the old consumer implements, the MAJOR number the new consumer implements.
 MATRIX = (
     ("NO_CHANGE", "an unchanged object", (MAJOR, 0, 0), (MAJOR, 0, 0), MAJOR, MAJOR),

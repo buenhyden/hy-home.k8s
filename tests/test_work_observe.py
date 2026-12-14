@@ -1,4 +1,4 @@
-"""Regressions for the read-only run fact join (SPEC-0236, P13)."""
+"""Regressions for the read-only run fact join."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""SPEC-0168: the common form model, its registry checks and heading-tree checks."""
+"""The common form model, its registry checks and heading-tree checks."""
 
 from __future__ import annotations
 
@@ -230,7 +230,7 @@ RUNBOOK_EXTENSIONS = [
         "title": "Lifecycle Traceability",
     },
 ]
-# SPEC-0222: the core step table of the runbook, guide and their operations peers.
+# The core step table of the runbook, guide and their operations peers.
 CORE_STEP_COLUMNS = ("Step", "Action", "Expected Result", "On Failure")
 CORE_ACTION_COLUMNS = ("Action", "Owner", "Condition", "Evidence")
 RUNBOOK_TABLE_KEYS = {
@@ -261,7 +261,7 @@ ROOT_FORM_TREE = (
     ("Repository Map", ("Current Paths", "Owners")),
     ("Support", ("Help", "Related Documentation")),
 )
-# SPEC-0222: the index tables are the core paths tables of their H2.
+# The index tables are the core paths tables of their H2.
 ROOT_TABLE_KEYS = {
     "Directory Index": (
         "root-readme.map",
@@ -337,8 +337,8 @@ POLICY_EXTENSION = {
     "parent_id": "policy.ownership",
     "title": "Lifecycle Traceability",
 }
-# SPEC-0222: the core Rules table and the local Rule Levels table keyed by Rule ID,
-# whose Status stays the one optional extension (SPEC-0194, W03-D65).
+# The core Rules table and the local Rule Levels table keyed by Rule ID,
+# whose Status stays the one optional extension.
 POLICY_RULES_COLUMNS = (
     "Rule ID",
     "Condition",
@@ -355,7 +355,7 @@ POLICY_LEVELS_TABLE = (
     "Rule ID",
 )
 AGENTS = ("common/folder-agents-guide", "common/template-agents-guide")
-# SPEC-0222 WORK-007: the agent-instructions core tree; the core has no table.
+# The agent-instructions core tree; the core has no table.
 AGENTS_TREE = (
     ("Scope", ("Allowed Scope", "Instruction Precedence")),
     ("Workflow", ("Intake", "Execution")),
@@ -474,8 +474,8 @@ POLICY_OPERATIONS_TABLE_KEYS = {
         "Promoted owner",
     ),
 }
-# SPEC-0195 (W03-D03, W03-D08, W03-D55): the Requirement form, its two local H3
-# extensions and its tables. SPEC-0222 WORK-003: the Functional and Quality
+# The Requirement form, its two local H3
+# extensions and its tables. The Functional and Quality
 # Requirements tables are instances of the core requirement.requirements table
 # (Priority required, in the core's lower case), the core requirement.quality
 # table is defined and not rendered, and Lifecycle Traceability stays a local
@@ -554,7 +554,7 @@ REQUIREMENT_TABLE_KEYS = {
         "Requirement ID",
     ),
 }
-# SPEC-0197 (W03-D03, W03-D08, W03-D57): the Architecture form, its two local H3
+# The Architecture form, its two local H3
 # extensions and its three tables; the description profiles keep their body
 # contract and carry no H2 list.
 ARCHITECTURE_INTERFACE_COLUMNS = (
@@ -564,25 +564,7 @@ ARCHITECTURE_INTERFACE_COLUMNS = (
     "Contract",
     "Failure",
 )
-# SPEC-0198 (W03-D02, W03-D03, W03-D08, W03-D52, W03-D57, W03-D69): the ADR
-# form, its local H3 extension, its retained form for the closed ADR range and
-# its two tables; the decision profiles keep their body contract and carry no
-# H2 list. SPEC-0222 WORK-006 binds the form to the core `decision` role.
-# The closed range from the first ADR to the sixty-first and nothing else.
-ADR_RETAINED_LISTS = {
-    "required": [
-        "Overview",
-        "Context",
-        "Decision",
-        "Explicit Non-goals",
-        "Consequences",
-        "Alternatives",
-        "Traceability",
-    ],
-    "optional": [],
-    "forbidden": [],
-}
-# SPEC-0186: the six small local roles, each (source, twin), its H2 tree with no
+# The six small local roles, each (source, twin), its H2 tree with no
 # H3, and its tables as (name, section id, column keys, minimum rows, identity).
 KNOWLEDGE_FORM = (
     "governance/knowledge",
@@ -799,7 +781,7 @@ SMALL_FORMS = (
         "Related Documents",
     ),
 )
-# SPEC-0188: the governance document (provider note) and governance role forms.
+# The governance document (provider note) and governance role forms.
 # The role tree holds the eight H3 of the Current Contract; the provider tree none.
 GOVERNANCE_ROLE_H3 = (
     "Role",
@@ -850,7 +832,7 @@ GOVERNANCE_FORMS = (
         "Related Documents",
     ),
 )
-# SPEC-0222: the research and audit reports bind their core roles. The thirteen
+# The research and audit reports bind their core roles. The thirteen
 # published members keep the eight H2 of the former reference-report form through
 # an identity-bound retained form until Q07-CUTOVER disposes of them.
 FORMER_REFERENCE_H2 = (
@@ -971,7 +953,7 @@ AUDIT_TABLE_KEYS = {
     ),
 }
 AUDIT_EXTENSIONS = []
-# SPEC-0222: the data reports bind the data-reference core role. Its template
+# The data reports bind the data-reference core role. Its template
 # carries the core schema table and keeps the former data tables as local tables:
 # the producer of a field keyed by Field, the provenance and the generation.
 DATA_REFERENCE = ("reference/data", "common/template-reference-data")
@@ -1008,7 +990,7 @@ DATA_REFERENCE_TABLE_KEYS = {
         "Generation command",
     ),
 }
-# Every local form in registry order: the six small forms, then SPEC-0188's two.
+# Every local form in registry order: the six small forms, then the two larger ones.
 LOCAL_FORMS = SMALL_FORMS + GOVERNANCE_FORMS
 
 
@@ -1026,7 +1008,7 @@ LOCAL_LINK_ONLY = {
 # The research form keeps Primary Sources link-only, as the former reference
 # report kept its Sources section (W03-D36).
 LOCAL_LINK_ONLY["research"] = {"research.sources.1"}
-# SPEC-0200 (W03-D03, W03-D04, W03-D08, W03-D65): the Spec and Plan forms, the
+# The Spec and Plan forms, the
 # Spec's local H3 extension and the four tables; the profiles carry no H2 list.
 SPEC_FORM = ("sdlc/spec", "common/template-sdlc-spec")
 SPEC_FORM_TREE = (
@@ -1111,7 +1093,7 @@ PLAN_FORM_TABLE_KEYS = {
         "Promotion ID",
     ),
 }
-# SPEC-0221: an adopted form takes the target section IDs, <role>.<group> for
+# An adopted form takes the target section IDs, <role>.<group> for
 # an H2 and <role>.<group>.<n> for an H3; every other form keeps the slug IDs.
 TARGET_GROUPS = {
     "guide": ("purpose", "prerequisites", "steps", "troubleshoot"),
@@ -1127,7 +1109,7 @@ TARGET_GROUPS = {
     "stage-readme": ("scope", "contents", "use"),
     "service-readme": ("service", "use", "checks"),
     "skill": ("trigger", "procedure", "output", "verification"),
-    # SPEC-0222: the Task form takes the core section IDs.
+    # The Task form takes the core section IDs.
     "task": ("scope", "work", "evidence", "acceptance", "handoff"),
     "adr": ("context", "options", "decision", "consequences"),
     "agents": ("scope", "workflow", "limits", "verification"),
@@ -1135,7 +1117,7 @@ TARGET_GROUPS = {
     "audit": ("scope", "findings", "actions"),
     "data-reference": ("purpose", "provenance", "interpretation"),
 }
-# SPEC-0222: a form whose ID differs from its core role takes the role's prefix.
+# A form whose ID differs from its core role takes the role's prefix.
 CORE_PREFIX = {"adr": "decision", "agents": "agent-instructions"}
 
 
@@ -1197,7 +1179,7 @@ SDLC_TASK_FORM_EXTENSIONS = [
         "title": "Residue Handoff",
     },
 ]
-# SPEC-0222: the three core tables and the local Lifecycle Traceability table.
+# The three core tables and the local Lifecycle Traceability table.
 SDLC_TASK_FORM_TABLE_KEYS = {
     "Work Items": (
         "task.work",
@@ -1828,7 +1810,7 @@ class RepositoryRegistryTests(unittest.TestCase):
             self.assertEqual(loaded["extensions"], extensions)
             for profile_id in profiles:
                 profile = by_id[profile_id]
-                # SPEC-0205: no profile carries an H2 list.
+                # No profile carries an H2 list.
                 self.assertNotIn("sections", profile)
                 contract = profile["relationships"]["body_contract"]
                 self.assertEqual(contract and contract["section"], body_section)
@@ -1863,7 +1845,7 @@ class RepositoryRegistryTests(unittest.TestCase):
                     for column in table["columns"]:
                         self.assertTrue(column["meaning"])
                         # The research Sources table dates its retrieval (W03-D21);
-                        # a core table takes the core value type (SPEC-0222).
+                        # a core table takes the core value type.
                         self.assertEqual(
                             column["data_type"],
                             core_types.get(
@@ -2238,9 +2220,9 @@ class FormRegistryTests(unittest.TestCase):
             AUTHORITY.validate_registry_authority(raw)
         del raw["common_form"], raw["common_forms"]
         AUTHORITY.validate_registry_authority(raw)
-        # SPEC-0181: the key descriptions and the dialect are admitted top-level
-        # sections, each alone and both absent, as in a comparison-base registry.
-        # SPEC-0194 admits the policy rule ID section the same way.
+        # The key descriptions and the dialect are admitted top-level
+        # sections, each alone and both absent, as in a comparison-base registry;
+        # the policy rule ID section is admitted the same way.
         for section in ("frontmatter_keys", "frontmatter_dialect", "policy_rule_ids"):
             candidate = {**load_raw(), section: {}}
             AUTHORITY.validate_registry_authority(candidate)
@@ -2268,7 +2250,7 @@ class FormRegistryTests(unittest.TestCase):
                 # A local role's template holds a definition, which needs a role.
                 profile.pop("document_role", None)
                 profile.pop("template_definition", None)
-        # SPEC-0205: only the new rule fires; an authored, router or template profile
+        # Only the new rule fires; an authored, router or template profile
         # without a role has no form.
         self.assertEqual(rules_of(raw), {"REGISTRY_FORM_REQUIRED"})
 
@@ -2277,7 +2259,7 @@ class FormRegistryTests(unittest.TestCase):
         REGISTRY_CHECK._assert_template_source_parity(registry)
         raw = self.candidate()
         profile_of(raw, GUIDE[1])["document_role"] = "runbook"
-        # SPEC-0222: the moved template also lacks the runbook core table.
+        # The moved template also lacks the runbook core table.
         self.assertEqual(rules_of(raw), {"REGISTRY_CORE_TABLE"})
         loaded = CONTRACTS._typed_registry_from_mapping(raw)
         with self.assertRaisesRegex(AssertionError, "template/source contract differs"):
@@ -2371,7 +2353,7 @@ def guide_tables(raw: dict) -> list[dict]:
 
 
 class GuideFormRegistryTests(unittest.TestCase):
-    """SPEC-0169 VAL-GUIDEFORM-001: the Guide form, its tables and their checks."""
+    """The Guide form, its tables and their checks."""
 
     def test_the_repository_registry_is_valid(self) -> None:
         self.assertEqual(rules_of(load_raw()), set())
@@ -2569,7 +2551,7 @@ class HeadingScanBodyTests(unittest.TestCase):
 
 
 class HeadingTreeTests(unittest.TestCase):
-    """SPEC-0168 QA-C02: the heading-tree checks on one temporary guide form."""
+    """The heading-tree checks on one temporary guide form."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -2831,7 +2813,7 @@ def guide_body(actions: str, verification: str = "") -> str:
 
 
 class TableCheckTests(unittest.TestCase):
-    """SPEC-0169 VAL-GUIDEFORM-002: the document table check in isolation."""
+    """The document table check in isolation."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -2915,7 +2897,7 @@ class TableCheckTests(unittest.TestCase):
         self.assertEqual(self.found(body, self.strict), ["BODY-TABLE-ROWS"])
 
     def test_a_non_unique_section_heading_is_left_to_the_tree_check(self) -> None:
-        # SPEC-0222: the core table belongs to the Procedure H2.
+        # The core table belongs to the Procedure H2.
         body = guide_body(STEPS) + "\n## Procedure\n\n" + OTHER + "\n"
         self.assertEqual(self.found(body, self.strict), [])
 
@@ -2966,7 +2948,7 @@ class TableCheckTests(unittest.TestCase):
 
 
 class OptionalTrailingColumnTests(unittest.TestCase):
-    """SPEC-0172: optional columns may only trail the required ones."""
+    """Optional columns may only trail the required ones."""
 
     @classmethod
     def raw_with_note(cls, required: bool = False) -> dict:
@@ -3033,7 +3015,7 @@ class OptionalTrailingColumnTests(unittest.TestCase):
 
 
 class RootReadmeFormTests(unittest.TestCase):
-    """SPEC-0172: the Root README form and its table in the repository registry."""
+    """The Root README form and its table in the repository registry."""
 
     BODY = md(
         "# Project",
@@ -3105,7 +3087,7 @@ class RootReadmeFormTests(unittest.TestCase):
 
 
 class StageReadmeFormTests(unittest.TestCase):
-    """SPEC-0173: the Stage README form, its Index table and its navigation."""
+    """The Stage README form, its Index table and its navigation."""
 
     HOME = "### Paths\n\nText."
     HEADER = ("Path", "Purpose")
@@ -3203,7 +3185,7 @@ class StageReadmeFormTests(unittest.TestCase):
                     )
 
     def test_the_table_is_read_in_its_core_h2_and_not_outside(self) -> None:
-        # SPEC-0222: the core table belongs to Current Contents, so an Owners
+        # The core table belongs to Current Contents, so an Owners
         # table is read and a Usage table is not.
         inside = self.with_table("| Path |", "| --- |", "| a |", home="### Owners")
         wrong = self.with_table("| Path |", "| --- |", "| a |", home="### Entry Points")
@@ -3224,7 +3206,7 @@ class StageReadmeFormTests(unittest.TestCase):
 
 
 class ServiceReadmeFormTests(unittest.TestCase):
-    """SPEC-0174: the Service README form, its Commands table and navigation."""
+    """The Service README form, its Commands table and navigation."""
 
     HOME = "### Readiness\n\nText."
     HEADER = ("Command", "Output")
@@ -3425,7 +3407,7 @@ RUNBOOK_BODY = md(
 
 
 class RunbookFormTests(unittest.TestCase):
-    """SPEC-0170 VAL-RUNBOOKFORM-001: the Runbook form, its tables and extensions."""
+    """The Runbook form, its tables and extensions."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -3766,7 +3748,7 @@ class RoleFormTableBody(RoleFormBody):
 
 
 class IncidentFormTests(RoleFormTableBody):
-    """SPEC-0171 VAL-INCIDENTFORM-001: the Incident form, its tables and extension."""
+    """The Incident form, its tables and extension."""
 
     PATH = INCIDENT_PATH
     PROFILES = INCIDENT
@@ -3783,7 +3765,7 @@ class IncidentFormTests(RoleFormTableBody):
         self.assertEqual(self.tables(body), [])
 
     def test_the_core_actions_table_belongs_to_the_response_section(self) -> None:
-        # SPEC-0222: incident.actions sits under Response > Actions.
+        # Incident.actions sits under Response > Actions.
         core = self.table(CORE_ACTION_COLUMNS, ("Roll back", "Ops", "Alert", "none"))
         body = self.with_table(core, home="Rolled back.")
         self.assertEqual(self.tables(body), [])
@@ -3814,7 +3796,7 @@ class IncidentFormTests(RoleFormTableBody):
 
 
 class PostmortemFormTests(RoleFormTableBody):
-    """SPEC-0171 VAL-INCIDENTFORM-001: the Postmortem form, tables and extensions."""
+    """The Postmortem form, tables and extensions."""
 
     PATH = POSTMORTEM_PATH
     PROFILES = POSTMORTEM
@@ -3826,7 +3808,7 @@ class PostmortemFormTests(RoleFormTableBody):
     HOME = "Add a canary."
 
     def test_the_table_is_not_looked_at_outside_its_section(self) -> None:
-        # SPEC-0222: the core table belongs to the whole Actions H2.
+        # The core table belongs to the whole Actions H2.
         wrong = self.table(self.HEADER[:2], ("a", "b"))
         self.assertEqual(self.tables(self.with_table(wrong, home="No canary.")), [])
         inside = self.with_table(wrong, home="#### Source Records")
@@ -3903,7 +3885,7 @@ def policy_body() -> str:
 
 
 class GovernancePolicyFormTests(RoleFormTableBody):
-    """SPEC-0175 VAL-POLICY-001: the Policy form on governance rules."""
+    """The Policy form on governance rules."""
 
     PATH = GOVERNANCE_POLICY_PATH
     PROFILES = POLICY_GOVERNANCE
@@ -3916,7 +3898,7 @@ class GovernancePolicyFormTests(RoleFormTableBody):
     HOME = "Review every change."
 
     def tables(self, text: str) -> list[str]:
-        # SPEC-0222: the rule check owns both rule tables of an authored policy, so
+        # The rule check owns both rule tables of an authored policy, so
         # the generic table check is read on the template twin.
         twin = typed_profiles(load_raw())[self.PROFILES[1]]
         return sorted(
@@ -3934,7 +3916,7 @@ class GovernancePolicyFormTests(RoleFormTableBody):
 
 
 class OperationsPolicyFormTests(RoleFormTableBody):
-    """SPEC-0175 VAL-POLICY-001: the Policy form on operations policies."""
+    """The Policy form on operations policies."""
 
     PATH = OPERATIONS_POLICY_PATH
     PROFILES = POLICY_OPERATIONS
@@ -3947,7 +3929,7 @@ class OperationsPolicyFormTests(RoleFormTableBody):
     HOME = "Review every change."
 
     def tables(self, text: str) -> list[str]:
-        # SPEC-0222: the rule check owns both rule tables of an authored policy, so
+        # The rule check owns both rule tables of an authored policy, so
         # the generic table check is read on the template twin.
         twin = typed_profiles(load_raw())[self.PROFILES[1]]
         return sorted(
@@ -4028,7 +4010,7 @@ def agents_body() -> str:
     )
 
 
-# SPEC-0222 WORK-007: the agent-instructions core members the form carries.
+# The agent-instructions core members the form carries.
 AGENTS_CORE_IDS = (
     "agent-instructions.scope",
     "agent-instructions.scope.1",
@@ -4052,7 +4034,7 @@ AGENTS_CORE_H2 = {
 
 
 class AgentsFormTests(RoleFormBody):
-    """SPEC-0176 VAL-AGENTS-001: the AGENTS form on every AGENTS.md; SPEC-0222
+    """The AGENTS form on every AGENTS.md
     WORK-007 binds it to the agent-instructions core tree."""
 
     PATH = AGENTS_PATH
@@ -4221,7 +4203,7 @@ SKILL_AUTHORITY = "### Authority Boundary\n\nThis procedure applies existing pol
 
 
 class BareSectionTests(unittest.TestCase):
-    """SPEC-0182 VAL-EMPTY-001: BODY-SECTION-BARE refuses a bare statement."""
+    """BODY-SECTION-BARE refuses a bare statement."""
 
     NONE = "None is stated in this document."
     KOREAN = "이 README에는 분류 표가 없다."
@@ -4414,7 +4396,7 @@ class SkillFormBody(RoleFormTableBody, unittest.TestCase):
 
 
 class GovernanceSkillFormTests(SkillFormBody):
-    """SPEC-0177 VAL-SKILL-001: the Skill form on the common workflows."""
+    """The Skill form on the common workflows."""
 
     PATH = GOVERNANCE_SKILL_PATH
     PROFILES = SKILL_GOVERNANCE
@@ -4444,7 +4426,7 @@ class GovernanceSkillFormTests(SkillFormBody):
 
 
 class NativeSkillFormTests(SkillFormBody):
-    """SPEC-0177 VAL-SKILL-001: the Skill form on native SKILL.md packages."""
+    """The Skill form on native SKILL.md packages."""
 
     PATH = NATIVE_SKILL_PATH
     PROFILES = SKILL_NATIVE
@@ -4683,7 +4665,7 @@ class LocalReadmeForm(unittest.TestCase):
 
 
 class ReferencePackFormTests(LocalReadmeForm):
-    """SPEC-0178 VAL-LOCALREADME-001: the Reference Pack README form."""
+    """The Reference Pack README form."""
 
     PATH = PACK_PATH
     PROFILES = PACK_FORM
@@ -4858,7 +4840,7 @@ class ReferencePackFormTests(LocalReadmeForm):
 
 
 class SmallLocalFormTests(unittest.TestCase):
-    """SPEC-0186 VAL-SMALLFORMS-001: the six small local forms (W03-D26)."""
+    """The six small local forms (W03-D26)."""
 
     PATHS = {
         "knowledge-map": PurePosixPath(".agents/knowledge/domains.md"),
@@ -5134,7 +5116,7 @@ class SmallLocalFormTests(unittest.TestCase):
 
 
 class GovernanceRoleFormTests(unittest.TestCase):
-    """SPEC-0188 VAL-GOVROLE-001: the governance role and document forms."""
+    """The governance role and document forms."""
 
     PATHS = {
         "governance-role": PurePosixPath(".agents/roles/quality-engineer.md"),
@@ -5355,7 +5337,7 @@ class GovernanceRoleFormTests(unittest.TestCase):
 
 
 class DataReferenceFormTests(unittest.TestCase):
-    """SPEC-0222 WORK-008: the data reports bind the data-reference core role."""
+    """The data reports bind the data-reference core role."""
 
     PATH = PurePosixPath("docs/90.references/03.data/0001-sample/m0001-sample.md")
 
@@ -5453,7 +5435,7 @@ class DataReferenceFormTests(unittest.TestCase):
     def test_the_registry_carries_the_core_table_and_the_record_stays_projected(
         self,
     ) -> None:
-        # SPEC-0222 WORK-001: the core table identity stays in the registry.
+        # The core table identity stays in the registry.
         tables = profile_of(self.raw, DATA_REFERENCE[1])["template_definition"][
             "tables"
         ]
@@ -5506,7 +5488,7 @@ class DataReferenceFormTests(unittest.TestCase):
 
 
 class ResearchAuditFormTests(unittest.TestCase):
-    """SPEC-0222 WORK-008: the research and audit reports bind their core roles;
+    """The research and audit reports bind their core roles;
     the thirteen published members keep their former H2 until Q07-CUTOVER."""
 
     RES = "docs/90.references/01.research/0001-sample/m{:04d}-sample.md"
@@ -5649,7 +5631,7 @@ class ResearchAuditFormTests(unittest.TestCase):
         self.assertIn("REGISTRY_FORM_EXTENSION", rules_of(raw))
 
 
-# SPEC-0225 (Q07-H01): a synthetic path, so no test depends on a real number.
+# A synthetic path, so no test depends on a real number.
 REQUIREMENT_PATH = PurePosixPath("docs/01.requirements/0001-synthetic-requirement.md")
 REQUIREMENT_HEADER = REQUIREMENT_COLUMNS
 OLD_REQUIREMENT_HEADER = (
@@ -5709,7 +5691,7 @@ def requirement_body(*, quality: bool = True, lineage: bool = True) -> str:
 
 
 class RequirementFormTests(unittest.TestCase):
-    """SPEC-0195 VAL-REQFORM-001: the Requirement form, extensions and tables."""
+    """The Requirement form, extensions and tables."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -5735,7 +5717,7 @@ class RequirementFormTests(unittest.TestCase):
         )
 
     def test_the_form_has_four_h2_eight_h3_all_required(self) -> None:
-        # SPEC-0222 WORK-003: the core requires Quality Requirements always.
+        # The core requires Quality Requirements always.
         form = next(f for f in self.registry.common_forms if f.form_id == "requirement")
         self.assertEqual(form.title, "Requirement")
         self.assertEqual(
@@ -5813,7 +5795,7 @@ class RequirementFormTests(unittest.TestCase):
             "docs/99.templates/registry.json",
             "docs/99.templates/01.contracts/document-profile.schema.json",
             "docs/99.templates/02.templates/01.requirements/requirement-package.template.md",
-            # SPEC-0225: every current requirement document, found by the
+            # Every current requirement document, found by the
             # profile route rather than by number.
             *sorted(
                 path.relative_to(ROOT).as_posix()
@@ -5939,7 +5921,7 @@ class RequirementFormTests(unittest.TestCase):
         moved = body.replace(quality + "\n\n", "").replace(
             "## Scope", quality + "\n\n## Scope"
         )
-        # SPEC-0222 WORK-003: Quality Requirements is required, so moving it
+        # Quality Requirements is required, so moving it
         # also leaves Requirements without it.
         self.assertEqual(self.tree(moved), ["BODY-H3-PARENT", "BODY-H3-REQUIRED"])
 
@@ -5967,7 +5949,7 @@ class RequirementFormTests(unittest.TestCase):
             requirement_table(), requirement_table(REQUIREMENT_HEADER)
         )
         self.assertEqual(self.tables(body), [])
-        # SPEC-0222 WORK-003: the core requires Priority, so the former
+        # The core requires Priority, so the former
         # four-column header without it no longer passes.
         for header in (
             REQUIREMENT_HEADER[:-1],
@@ -5992,7 +5974,7 @@ class RequirementFormTests(unittest.TestCase):
     ) -> None:
         def rules(text: str) -> list[str]:
             # The core table counts rows across both H3; the quality check keeps
-            # the functional minimum of one member (SPEC-0222 WORK-003).
+            # the functional minimum of one member.
             return sorted(
                 [
                     *self.tables(text),
@@ -6068,10 +6050,10 @@ class RequirementFormTests(unittest.TestCase):
                 self.assertRegex(text, rf"(?m)^### {re.escape(h3)}\n\s*<!-- 작성 규칙:")
 
 
-# SPEC-0196 (W03-D56, W03-D65): the full TemplateDefinition record.
+# The full TemplateDefinition record.
 RECORD_SCHEMA = ROOT / "docs/99.templates/01.contracts/template-definition.schema.json"
 
-# SPEC-0222: the research, audit and data-reference core-role forms outside the
+# The research, audit and data-reference core-role forms outside the
 # first sixteen also take the common contract.
 COMMON_RECORD_ROLES = frozenset(FORM_IDS[:16]) | {"research", "audit", "data-reference"}
 
@@ -6099,7 +6081,7 @@ def record_errors(record: dict) -> list:
 
 def form_headings(item: dict) -> dict:
     """The form section as a package heading: every field but the local flag and
-    the section core members, which stay in the registry (SPEC-0222)."""
+    the section core members, which stay in the registry."""
 
     return {
         **{
@@ -6193,7 +6175,7 @@ class TemplateRecordTests(unittest.TestCase):
                     "migration",
                 ):
                     self.assertEqual(record[key], definition[key])
-                # SPEC-0222: the record keeps its own table fields; a core table's
+                # The record keeps its own table fields; a core table's
                 # binding stays in the registry.
                 self.assertEqual(
                     record["tables"],
@@ -6276,7 +6258,7 @@ class TemplateRecordTests(unittest.TestCase):
                 )
 
     def test_every_template_carries_a_definition_since_the_task_form(self) -> None:
-        # SPEC-0203 gave the last SDLC template (the Task) its definition, so no
+        # Every SDLC template, the Task included, has a definition, so no
         # template is left without one and the record is derived for each.
         without = [
             item
@@ -6615,7 +6597,7 @@ def plan_form_body(*, constraints_first: bool = False) -> str:
 
 
 class SpecPlanFormTests(unittest.TestCase):
-    """SPEC-0200 VAL-SPECPLAN-001: the Spec and Plan forms, extension and tables."""
+    """The Spec and Plan forms, extension and tables."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -6832,7 +6814,7 @@ class SpecPlanFormTests(unittest.TestCase):
 
 
 class FormlessRoleTableTests(unittest.TestCase):
-    """VAL-TDREC-002: a role without a form records no table (SPEC-0196, W03-D56)."""
+    """VAL-TDREC-002: a role without a form records no table."""
 
     NATIVE = "common/template-exception-provider-native-metadata"
     TABLE = {
@@ -6897,7 +6879,7 @@ def task_form_body(*, evidence_header: tuple[str, ...] | None = None) -> str:
 
 
 class TaskFormTests(unittest.TestCase):
-    """SPEC-0203 VAL-TASKFORM-001: the Task form, its extensions and its tables."""
+    """The Task form, its extensions and its tables."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -6920,7 +6902,7 @@ class TaskFormTests(unittest.TestCase):
             f for f in self.raw["common_forms"]["forms"] if f["form_id"] == "task"
         )
         self.assertEqual(raw_form["extensions"], SDLC_TASK_FORM_EXTENSIONS)
-        # SPEC-0222: the core evidence table names Work Unit, Location, Required
+        # The core evidence table names Work Unit, Location, Required
         # and Resolves, so no column extension remains.
         self.assertEqual({e.kind for e in form.extensions}, {"local_h3"})
 
@@ -6991,7 +6973,7 @@ class TaskFormTests(unittest.TestCase):
         )
 
     def test_a_column_extension_is_refused(self) -> None:
-        # SPEC-0222: no local table column extends a core table.
+        # No local table column extends a core table.
         raw = copy.deepcopy(self.raw)
         form = next(f for f in raw["common_forms"]["forms"] if f["form_id"] == "task")
         form["extensions"].append(
@@ -7027,7 +7009,7 @@ class TaskFormTests(unittest.TestCase):
 
 
 class HeadingListRemovalTests(unittest.TestCase):
-    """SPEC-0205 (W03-D63): no profile carries an H2 list; every reader takes its H2
+    """No profile carries an H2 list; every reader takes its H2
     from the form of the profile's role through one accessor."""
 
     @classmethod
@@ -7095,12 +7077,12 @@ class HeadingListRemovalTests(unittest.TestCase):
             with self.subTest(profile=profile.profile_id):
                 with self.assertRaises(AttributeError):
                     profile.headings
-                # SPEC-0225: the history list field left with the older MAJORs.
+                # The history list field left with the older MAJORs.
                 with self.assertRaises(AttributeError):
                     profile.listed_headings
 
     def test_a_registry_of_any_major_is_read_with_no_list(self) -> None:
-        # SPEC-0225 (Q07-H01): no reader keeps an older generation, so stale H2
+        # No reader keeps an older generation, so stale H2
         # lists are ignored whatever MAJOR the blob names.
         for version in (
             f"{AUTHORITY.REGISTRY_MAJOR - 1}.0.0",
@@ -7243,7 +7225,7 @@ class HeadingListRemovalTests(unittest.TestCase):
 
 
 class MeaningMapRecoveryPointerTests(unittest.TestCase):
-    """SPEC-0209: no meaning map points at a Task that left the tree."""
+    """No meaning map points at a Task that left the tree."""
 
     @staticmethod
     def meaning_maps(node: object) -> list[str]:
@@ -7269,7 +7251,7 @@ class MeaningMapRecoveryPointerTests(unittest.TestCase):
             r"recover the map from the (SPEC-[0-9]{4}) recovery proof "
             r"in the REQ-0003 Archived Lineage\.$"
         )
-        # SPEC-0221: a later migration replaces a role's map, so the number of
+        # A later migration replaces a role's map, so the number of
         # pointers is history, not a contract; every map that names a recovery
         # proof must point to it in the one form and name its own package.
         for text in self.meaning_maps(load_raw()):
@@ -7281,7 +7263,7 @@ class MeaningMapRecoveryPointerTests(unittest.TestCase):
 
 
 def core_bound_guide(raw: dict) -> dict:
-    """SPEC-0222: bind the guide form to a small synthetic core whose one table
+    """Bind the guide form to a small synthetic core whose one table
     the guide template carries exactly; the real core members arrive per unit."""
 
     form = next(f for f in raw["common_forms"]["forms"] if f["form_id"] == "guide")
@@ -7359,7 +7341,7 @@ def core_bound_guide(raw: dict) -> dict:
 
 
 def unbind_guide(raw: dict) -> dict:
-    """SPEC-0222: the guide form without its core binding, so that a test of a
+    """The guide form without its core binding, so that a test of a
     local table rule can use the guide tables as a plain local fixture."""
 
     form = next(f for f in raw["common_forms"]["forms"] if f["form_id"] == "guide")
@@ -7378,7 +7360,7 @@ def unbind_guide(raw: dict) -> dict:
     return raw
 
 
-# SPEC-0222 WORK-005: the README and skill forms bind their core roles; each
+# The README and skill forms bind their core roles; each
 # template of a role carries the role's core tables with these columns.
 README_CORE_PATHS = (
     ("Path", "path", "path", "정규 위치"),
@@ -7414,7 +7396,7 @@ README_CORE_BINDINGS = {
 
 
 class ReadmeAndSkillCoreBindingTests(unittest.TestCase):
-    """SPEC-0222 VAL-CORE-001: root, stage and service README and skill forms."""
+    """Root, stage and service README and skill forms."""
 
     def test_each_form_binds_its_core_role_and_members(self) -> None:
         raw = load_raw()
@@ -7472,7 +7454,7 @@ class ReadmeAndSkillCoreBindingTests(unittest.TestCase):
 
 
 class CoreRoleBindingTests(unittest.TestCase):
-    """SPEC-0222 VAL-CORE-001: the registry carries the common core binding."""
+    """The registry carries the common core binding."""
 
     def test_the_repository_records_the_core_identity_and_classifications(
         self,
@@ -7676,7 +7658,7 @@ OPERATIONS_TEMPLATES = {
 
 
 class OperationsCoreBindingTests(unittest.TestCase):
-    """SPEC-0222 WORK-004: guide, runbook, incident and postmortem bind the core."""
+    """Guide, runbook, incident and postmortem bind the core."""
 
     @staticmethod
     def form(raw: dict, role: str) -> dict:
@@ -7808,7 +7790,7 @@ class OperationsCoreBindingTests(unittest.TestCase):
     def test_the_registry_carries_the_core_tables_and_the_record_stays_projected(
         self,
     ) -> None:
-        # SPEC-0222 WORK-001: the core binding of a table stays in the registry,
+        # The core binding of a table stays in the registry,
         # which the core check reads; the record keeps its own table fields.
         raw = load_raw()
         for role, template in OPERATIONS_TEMPLATES.items():
@@ -7823,7 +7805,7 @@ class OperationsCoreBindingTests(unittest.TestCase):
                 self.assertFalse(any("table_id" in t for t in record["tables"]))
 
     def test_every_runbook_renders_the_always_core_steps_table(self) -> None:
-        # SPEC-0222: runbook.steps is always required; a runbook whose steps lack
+        # Runbook.steps is always required; a runbook whose steps lack
         # a stated Expected Result keeps its header-only table (W04-CONTENT).
         profile = typed_profiles(load_raw())[RUNBOOK[0]]
         paths = sorted((ROOT / "docs/05.operations/03.runbooks").glob("0*.md"))
@@ -7888,7 +7870,7 @@ CORE_CHECK_TYPES = (
     ("Required When", "required_when", "condition"),
     ("Evidence", "evidence", "string"),
 )
-# SPEC-0222 WORK-003: the requirement, architecture, spec and plan forms bind
+# The requirement, architecture, spec and plan forms bind
 # their core roles; each existing table without a core counterpart stays a
 # registered local table of its own (`authority_ref: WS-ADR-0013`).
 SDLC_CORE = {
@@ -7968,7 +7950,7 @@ def _frontmatter_value(text: str, key: str) -> str:
 
 
 class SdlcCoreBindingTests(unittest.TestCase):
-    """SPEC-0222 WORK-003: requirement, architecture, spec and plan bind the core."""
+    """Requirement, architecture, spec and plan bind the core."""
 
     @staticmethod
     def form(raw: dict, role: str) -> dict:
@@ -8261,7 +8243,7 @@ class SdlcCoreBindingTests(unittest.TestCase):
 
 
 class CoreTableDocumentTests(unittest.TestCase):
-    """SPEC-0222 WORK-009: the document validators refuse a missing always core
+    """The document validators refuse a missing always core
     table, a drifted core header and a core cell of the wrong type."""
 
     AUDIT_PATH = PurePosixPath(
@@ -8551,7 +8533,7 @@ class CoreTableDocumentTests(unittest.TestCase):
 
 
 class TemplateTwinTableTests(unittest.TestCase):
-    """SPEC-0175 W03-H10: two tabled twins may not name one source profile."""
+    """Two tabled twins may not name one source profile."""
 
     def second_twin(self, raw: dict, *, tables: bool) -> dict:
         twin = copy.deepcopy(profile_of(raw, GUIDE[1]))
@@ -8573,7 +8555,7 @@ class TemplateTwinTableTests(unittest.TestCase):
 
     def test_a_second_twin_without_tables_is_not_refused(self) -> None:
         raw = self.second_twin(load_raw(), tables=False)
-        # SPEC-0222: the twin rule stays silent; the core rule still asks every
+        # The twin rule stays silent; the core rule still asks every
         # guide template for the core guide.steps table.
         self.assertEqual(rules_of(raw), {"REGISTRY_CORE_TABLE"})
 

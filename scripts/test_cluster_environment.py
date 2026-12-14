@@ -1,7 +1,7 @@
 """Owned Docker network and selected-cluster environment checks.
 
 The k3d adapter has no per-node writable-layer disk quota. On the host route
-(SPEC-0229 option C) admission accounting plus a polling disk watchdog bound
+admission accounting plus a polling disk watchdog bound
 the run instead: the watchdog kills the node when its measured use passes the
 reserved budget or cannot be measured. That is a bound, not a hard cap.
 """
@@ -412,7 +412,7 @@ def create_network_command(
 ) -> list[str]:
     # On the host route the bridge must hold no host address: an owned test
     # showed a plain --internal network still reaches host services through
-    # its gateway address (SPEC-0229 EVD-085).
+    # its gateway address.
     option = ["-o", f"{ISOLATED_OPTION}=isolated"] if isolated else []
     return [
         "docker",
@@ -543,7 +543,7 @@ def host_pause_tar(run: Callable[..., str], state: Path) -> str:
 
     The isolated node cannot pull, and k3s imports every archive in its
     images directory at start. `k3d image import` left the probe image absent
-    in an actual host run (SPEC-0229 EVD-086), so the archive carries it too.
+    in an actual host run, so the archive carries it too.
     """
     path = state / "pause.tar"
     for image in (PAUSE_IMAGE, PROBE_IMAGE):

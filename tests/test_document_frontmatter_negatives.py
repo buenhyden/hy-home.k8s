@@ -105,7 +105,7 @@ class AuditFormColumnsTest(unittest.TestCase):
         text = payload_markdown(
             AUDIT_FORM.read_text(encoding="utf-8"), profile_id="reference/audit"
         )
-        # SPEC-0222: the local findings table sits under Conflicts and Gaps after
+        # The local findings table sits under Conflicts and Gaps after
         # the core audit.findings table.
         section = text.split("### Conflicts and Gaps", 1)[1].split("\n## ", 1)[0]
         lines = section.splitlines()

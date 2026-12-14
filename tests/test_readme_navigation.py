@@ -1,4 +1,4 @@
-"""Synthetic cases for the README navigation contract (SPEC-0091)."""
+"""Synthetic cases for the README navigation contract."""
 
 from __future__ import annotations
 
@@ -312,7 +312,7 @@ class ReadmeNavigationRegistryTests(unittest.TestCase):
             "exempt_paths": [],
         }
         contract.update(changes)
-        # SPEC-0205: a section is a required title of the form of the profile's role.
+        # A section is a required title of the form of the profile's role.
         return {
             "readme_navigation": contract,
             "common_forms": {

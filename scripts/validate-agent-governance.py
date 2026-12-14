@@ -30,7 +30,7 @@ REGISTRY_PATH = PurePosixPath(".agents/roles/registry.json")
 REGISTRY_SCHEMA_PATH = PurePosixPath(".agents/roles/registry.schema.json")
 REGISTRY_PROVIDER_IDS = ("claude", "codex")
 CODEX_CONFIG_PATH = ".codex/config.toml"
-# The reviewed Codex execpolicy file (SPEC-0114, Git history). A digest keeps
+# The reviewed Codex execpolicy file. A digest keeps
 # it exact the way the config and Claude permission lists are exact; a
 # reviewed edit updates this value together with the file.
 CODEX_RULES_PATH = ".codex/rules/default.rules"
@@ -51,17 +51,17 @@ PROVIDER_HOOK_PATHS = {
 # repository's own validation, so every lifecycle event runs only the
 # provider's capture adapter, which records one row and returns (W08-CAPTURE).
 # Claude's SessionStart on compact|resume may also print the folder AGENTS.md
-# reading instruction (SPEC-0151).
+# reading instruction.
 LIFECYCLE_HOOK_EVENTS = frozenset(
     {"SessionStart", "Stop", "PreCompact", "SubagentStop", "SessionEnd"}
 )
-# Claude also delivers SubagentStart (SPEC-0262); Codex has no such event.
+# Claude also delivers SubagentStart; Codex has no such event.
 PROVIDER_LIFECYCLE_HOOK_EVENTS = {
     "claude": LIFECYCLE_HOOK_EVENTS | {"SubagentStart"},
     "codex": LIFECYCLE_HOOK_EVENTS,
 }
 # UserPromptSubmit runs only the request intake adapter, which binds the
-# request for the brief the write guard admits (SPEC-0231).
+# request for the brief the write guard admits.
 INTAKE_HOOK_EVENT = "UserPromptSubmit"
 PROVIDER_HOOK_EVENTS = {
     provider: frozenset({"PreToolUse", INTAKE_HOOK_EVENT}) | events
@@ -153,10 +153,10 @@ CLAUDE_ALLOWED_PERMISSIONS = (
     "Bash(gh workflow *)",
     "Bash(python3 scripts/release.py *)",
 )
-# SPEC-0214: commit, push, tag, pull request readiness and approval, Release
+# Commit, push, tag, pull request readiness and approval, Release
 # and workflow commands and the release producer run without a native prompt
 # on an operator request, which is their approval, as merges and pull requests
-# already did (SPEC-0114, Git history). Forced merge, direct pushes to `main`,
+# already did. Forced merge, direct pushes to `main`,
 # Release deletion, run cancellation and the matchable push force, delete,
 # mirror and prune, tag force and delete, fetch-into-tag, amend, hook-bypass
 # and executable-carrying option forms, including unique prefixes and
@@ -167,7 +167,7 @@ CLAUDE_ASK_PERMISSIONS = (
     "Bash(git -C *)",
 )
 CLAUDE_REQUIRED_DENY_PERMISSIONS = (
-    # SPEC-0249: the committed `.env.example` stays readable to the file tools,
+    # The committed `.env.example` stays readable to the file tools,
     # so the secret variants are named instead of a `.env.*` wildcard. The
     # shell keeps its wildcard denial below. A new variant name is residual.
     "Read(./.env)",
@@ -1584,9 +1584,9 @@ def _bound_scope(
     return override.get("scope", binding["permission_scopes"][role["permission_class"]])
 
 
-# SPEC-0176 W03-D18: a thin gateway is bounded by its content, not its form
+# A thin gateway is bounded by its content, not its form
 # headings: one H1, the four H2 and eight H3 of the agent-instructions core tree
-# and the seven former form headings it keeps as H4 (SPEC-0222 WORK-007).
+# and the seven former form headings it keeps as H4.
 GATEWAY_MAX_CONTENT_LINES = 30
 GATEWAY_MAX_HEADING_LINES = 20
 _GATEWAY_HEADING = re.compile(r"^ {0,3}#{1,6}(\s|$)")
@@ -1898,7 +1898,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
         or settings["autoMemoryEnabled"] is not False
     ):
         fail("AGENT-NATIVE-METADATA", "unsupported native settings")
-    # SPEC-0109: both providers use the shared workspace memory store, so the
+    # Both providers use the shared workspace memory store, so the
     # project disables native memory; the Codex config holds only that table.
     try:
         codex_config = tomllib.loads(

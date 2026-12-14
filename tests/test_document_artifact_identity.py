@@ -551,7 +551,7 @@ class StagedMergeIdentityTest(unittest.TestCase):
 
 class ScopedDocumentMetadataTests(unittest.TestCase):
     def test_scoped_cli_keeps_global_duplicate_identity_and_pending_census(self):
-        # SPEC-0225 (Q07-H01): two current requirement documents, found by the
+        # Two current requirement documents, found by the
         # route rather than by number; the unrelated one borrows the other's ID.
         found = sorted(
             (ROOT / "docs/01.requirements").glob("[0-9][0-9][0-9][0-9]-*.md")
@@ -625,7 +625,7 @@ class ScopedDocumentMetadataTests(unittest.TestCase):
                 self.assertEqual(MARKDOWN.main(options), 2)
 
     def test_unselected_body_is_skipped_but_malformed_frontmatter_still_fails(self):
-        # SPEC-0225: a current requirement document found by route, not number.
+        # A current requirement document found by route, not number.
         path = PurePosixPath(
             sorted((ROOT / "docs/01.requirements").glob("[0-9][0-9][0-9][0-9]-*.md"))[0]
             .relative_to(ROOT)

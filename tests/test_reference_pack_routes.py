@@ -311,7 +311,7 @@ class ReferencePackRouteTest(unittest.TestCase):
 
 
 class PublishedMemberFreezeTest(unittest.TestCase):
-    """SPEC-0150: a published Stage 90 member is not rewritten."""
+    """A published Stage 90 member is not rewritten."""
 
     @classmethod
     def setUpClass(cls) -> None:

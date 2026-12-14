@@ -1,4 +1,4 @@
-"""Request intake, brief record and first-change admission (SPEC-0231)."""
+"""Request intake, brief record and first-change admission."""
 
 from __future__ import annotations
 
@@ -182,7 +182,7 @@ class RequestBriefTest(unittest.TestCase):
         )
 
     def test_a_receipt_store_write_failure_is_not_called_invalid_json(self):
-        # SPEC-0252: Codex workspace-write leaves the store under .git
+        # Codex workspace-write leaves the store under .git
         # read-only; the operator must see a storage failure, not a JSON one.
         import io
 

@@ -19,8 +19,8 @@ from typing import Any, Mapping, Sequence
 REGISTRY_PATH = PurePosixPath("docs/99.templates/registry.json")
 REGISTRY_MAX_BYTES = 4 * 1024 * 1024
 GIT_TIMEOUT_SECONDS = 10
-# SPEC-0207: the Registry Schema Version is a SemVer string whose MAJOR number
-# the code implements (REGISTRY_MAJOR). SPEC-0225 (Q07-H01): a history reader
+# The Registry Schema Version is a SemVer string whose MAJOR number
+# the code implements (REGISTRY_MAJOR). A history reader
 # reads only that MAJOR; a blob of any other MAJOR is classified with the
 # current registry, so no reader keeps an older generation. A MAJOR step edits
 # REGISTRY_MAJOR and DOC_REGISTRY_MAJOR in scripts/provider_write_guard.py, with
@@ -36,13 +36,11 @@ TOP_LEVEL_KEYS = frozenset(
         "lifecycle_domains",
     }
 )
-# SPEC-0091 adds the README navigation contract, SPEC-0093 the document
-# language contract, SPEC-0168 the common form model and SPEC-0181 the
-# frontmatter key descriptions and dialect, SPEC-0191 the work residue
-# block, SPEC-0193 the relationship contract, SPEC-0194 the policy rule ID
-# section and the reference contract binding. A comparison-base registry from
-# before any of those decisions has none of them, so the keys are admitted
-# beside the required set.
+# The README navigation contract, the document language contract, the common
+# form model, the frontmatter key descriptions and dialect, the work residue
+# block, the relationship contract, the policy rule ID section and the
+# reference contract binding are admitted beside the required set, because a
+# comparison-base registry may predate them.
 OPTIONAL_TOP_LEVEL_KEYS = frozenset(
     {
         "readme_navigation",
@@ -72,7 +70,7 @@ PROFILE_KEYS = frozenset(
         "placeholder_policy",
     }
 )
-# SPEC-0168: a profile may bind a common document role and, as a template, carry
+# A profile may bind a common document role and, as a template, carry
 # its TemplateDefinition. The agent-field ban below stays in force for both.
 OPTIONAL_PROFILE_KEYS = frozenset({"document_role", "template_definition"})
 DOCUMENT_FAMILIES = frozenset(

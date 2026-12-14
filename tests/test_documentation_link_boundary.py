@@ -473,7 +473,7 @@ class StagePathGrammarTests(unittest.TestCase):
 
 
 class FragmentLinkTests(unittest.TestCase):
-    """SPEC-0193: a link fragment names a heading slug or an explicit anchor."""
+    """A link fragment names a heading slug or an explicit anchor."""
 
     source = PurePosixPath("docs/README.md")
     target = PurePosixPath("docs/03.specs/README.md")
@@ -688,7 +688,7 @@ def _spec(*members: str) -> str:
 
 
 class SpecArchitectureLinkTests(unittest.TestCase):
-    """SPEC-0200 (W03-D51, W03-D59): the Spec Architecture column is a link column."""
+    """The Spec Architecture column is a link column."""
 
     AD = "../../02.architecture/01.descriptions/9001-synthetic.md"
 
@@ -770,7 +770,7 @@ class SpecArchitectureLinkTests(unittest.TestCase):
 
 
 class RequirementCoverageTests(unittest.TestCase):
-    """SPEC-0197 VAL-ADFORM-003: REQUIREMENT-COVERAGE over synthetic documents."""
+    """REQUIREMENT-COVERAGE over synthetic documents."""
 
     @classmethod
     def setUpClass(cls) -> None:

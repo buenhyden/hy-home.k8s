@@ -898,7 +898,7 @@ def _local_plan_task_contract_issues(
     """Check only this local adopter's changed Plan and execution inputs.
 
     Each side of a Task comparison is read with the registry of that side: the base
-    text with `base_registry`, the proposed text with `registry` (SPEC-0203).
+    text with `base_registry`, the proposed text with `registry`.
     """
 
     base_registry = base_registry or registry
@@ -909,7 +909,7 @@ def _local_plan_task_contract_issues(
     if plan_profile is None or not plan_form:
         return ()
     # The Plan form names the headings by section id. A form that lacks a section
-    # makes the rule fail instead of skip (SPEC-0225: no old-list registry is read).
+    # makes the rule fail instead of skip (No old-list registry is read).
     promotion_header = ["Promotion ID", "Target Owner", "Acceptance", "Evidence"]
     none_row = ["none", "none", "none", "No durable contract was introduced"]
 
@@ -917,7 +917,7 @@ def _local_plan_task_contract_issues(
         plan: LifecycleDocument,
     ) -> tuple[str | None, str | None, str | None]:
         """Promotion, goal and constraints headings of the Plan form."""
-        # SPEC-0221: Global Constraints is an H4 of Overview > Constraints.
+        # Global Constraints is an H4 of Overview > Constraints.
         goal = _form_heading(registry, "plan", "plan.intent.2")
         constraints = (
             "#" * (goal.count("#") + 1) + " Global Constraints" if goal else None
@@ -1586,7 +1586,7 @@ def _evidence_context(
     *,
     completion_plan: PurePosixPath | None = None,
 ) -> LifecycleEvidenceContext:
-    """Read each side of every Task with the registry of that side (SPEC-0203).
+    """Read each side of every Task with the registry of that side.
 
     `base_registry` reads the base documents; without it the one registry reads both,
     which is right only when the two sides share their Task shape.
@@ -2405,8 +2405,8 @@ def _history_registry(root: Path, commit: str, current: Registry) -> Registry:
     """The typed registry one commit carried, else the current one.
 
     A blob whose MAJOR is not in READABLE_REGISTRY_MAJORS falls back to the current
-    registry; a readable one is read with its own typed reading (SPEC-0203 reads the
-    base side of a comparison with it, so a moving commit finds the base rows).
+    registry; a readable one is read with its own typed reading (a comparison reads its
+    base side with it, so a moving commit finds the base rows).
     """
 
     oid = _tree_blob_oid(root, commit, CURRENT_REGISTRY_PATH)
@@ -3053,7 +3053,7 @@ def _admit_cumulative_create_diagnostics(
 def _policy_code_section(
     registry_blob: Mapping[str, object],
 ) -> PolicyCodeSection | None:
-    """SPEC-0206: the code records and reserved codes of one registry blob.
+    """The code records and reserved codes of one registry blob.
 
     Only the `policy_rule_ids` section is read, as plain JSON (W03-D64), so no
     typed historical registry is built; a blob without it yields no section.
@@ -3724,7 +3724,7 @@ def _evaluate_comparison(
         proposed_snapshot,
         base_mode=mode,  # type: ignore[arg-type]
     )
-    # SPEC-0208: scalar version fields only, from the raw registry blobs.
+    # Scalar version fields only, from the raw registry blobs.
     if (
         base_registry_oid is not None
         and proposed_registry_oid is not None

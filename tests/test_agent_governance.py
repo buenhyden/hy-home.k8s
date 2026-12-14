@@ -504,7 +504,7 @@ class NativeBoundaryTests(unittest.TestCase):
                     self.assert_rejected("AGENT-NATIVE-REFERENCE")
             path.write_text(original)
 
-    # SPEC-0222 WORK-007: one H1, the four H2 and eight H3 of the core tree and
+    # One H1, the four H2 and eight H3 of the core tree and
     # the seven former form headings kept as H4.
     GATEWAY_HEADINGS = ("# Gateway", *(f"## Heading {n}" for n in range(1, 20)))
 
@@ -908,7 +908,7 @@ class NativeBoundaryTests(unittest.TestCase):
                 elif action == "ask-to-allow":
                     permissions["allow"].append(permissions["ask"].pop())
                 elif action == "push-to-ask":
-                    # SPEC-0214: push runs on the user's request without a prompt.
+                    # Push runs on the user's request without a prompt.
                     permissions["allow"].remove("Bash(git push *)")
                     permissions["ask"].append("Bash(git push *)")
                 elif action == "main-push-deny":
@@ -921,7 +921,7 @@ class NativeBoundaryTests(unittest.TestCase):
                 self.assert_rejected("AGENT-NATIVE-PERMISSION")
 
     def test_env_example_is_readable_and_env_secrets_stay_denied(self):
-        # SPEC-0249: only the committed example opens to the file tools; the
+        # Only the committed example opens to the file tools; the
         # shell keeps its wildcard denial for every .env path.
         import json
         from fnmatch import fnmatch
@@ -1305,7 +1305,7 @@ class NativeBoundaryTests(unittest.TestCase):
         self.assert_rejected("AGENT-NATIVE-HOOK")
 
     def test_session_start_is_claude_only_and_compact_or_resume(self):
-        """SPEC-0151: one session event re-injects reading guidance on Claude."""
+        """One session event re-injects reading guidance on Claude."""
         import copy
         import json
 
@@ -1374,7 +1374,7 @@ class NativeBoundaryTests(unittest.TestCase):
                     handler["command"] += extra
                     path.write_text(json.dumps(changed))
                     self.assert_rejected("AGENT-NATIVE-HOOK")
-            # SPEC-0231: the prompt event runs only the request intake adapter.
+            # The prompt event runs only the request intake adapter.
             with self.subTest(provider=provider, case="intake missing"):
                 changed = copy.deepcopy(original)
                 del changed["hooks"]["UserPromptSubmit"]
@@ -1397,7 +1397,7 @@ class NativeBoundaryTests(unittest.TestCase):
         self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
 
     def test_subagent_start_is_a_claude_only_capture_event(self):
-        """SPEC-0262: Claude delivers SubagentStart; Codex has no such event."""
+        """Claude delivers SubagentStart; Codex has no such event."""
         import copy
         import json
 
@@ -1453,7 +1453,7 @@ class ReadOnlyShellScopeTests(unittest.TestCase):
     write guard, not a withheld tool.
     """
 
-    # These roles held no shell before SPEC-0098. Their guardrails now confine
+    # These roles once held no shell. Their guardrails now confine
     # the shell to read-only repository search.
     SEARCH_ONLY_SHELL_ROLES = ("incident-responder", "observability-reviewer")
 
@@ -1530,7 +1530,7 @@ class ReadOnlyShellScopeTests(unittest.TestCase):
 
 
 def _bash_rule_matches(rule: str, command: str) -> bool:
-    """Approximate Claude Code Bash rule matching (SPEC-0114).
+    """Approximate Claude Code Bash rule matching.
 
     The rule text matches from the first character; `*` matches anything,
     `:*` at the end equals a trailing ` *`, and a single trailing ` *` also
@@ -1549,7 +1549,7 @@ def _bash_rule_matches(rule: str, command: str) -> bool:
 
 
 class NativeDenyCoverageTests(unittest.TestCase):
-    """Each named escape must hit a tracked Claude deny rule (SPEC-0114)."""
+    """Each named escape must hit a tracked Claude deny rule."""
 
     @classmethod
     def setUpClass(cls):
@@ -1718,7 +1718,7 @@ class NativeDenyCoverageTests(unittest.TestCase):
                 "gh pr merge 1 --merge",
                 "gh run view 1",
                 "gh run list",
-                # SPEC-0214: delivery commands run on the user's request, which
+                # Delivery commands run on the user's request, which
                 # is their approval, without a native prompt.
                 "git push origin feat/a",
                 "git push -u origin feat/a",
@@ -1760,7 +1760,7 @@ class NativeDenyCoverageTests(unittest.TestCase):
                 "git fetch -p origin",
                 "git fetch -f origin main:x",
                 # Options that share a prefix with an executable-carrying one
-                # but are not it (SPEC-0215).
+                # but are not it.
                 "git push --recurse-submodules=check origin feat/a",
                 "git fetch --update-shallow origin",
                 "git ls-remote --exit-code origin",
@@ -1898,7 +1898,7 @@ class NativeDenyCoverageTests(unittest.TestCase):
                 "git fetch --stdin origin < refs.txt",
                 "git fetch --refmap='+refs/*:refs/*' origin refs/tags/v1",
                 "git fetch --refm='+refs/*:refs/*' origin refs/tags/v1",
-                # SPEC-0215: unique abbreviations of the executable-carrying
+                # Unique abbreviations of the executable-carrying
                 # options, per the Git 2.43 `--help-all` option lists.
                 "git push --rece=sh origin feat/a",
                 "git push origin feat/a --recei sh",
@@ -1932,7 +1932,7 @@ class NativeDenyCoverageTests(unittest.TestCase):
                 "git push origin feat/a--edit",  # contains `--e`
             ),
         )
-        # Recorded residuals (SPEC-0214): no deny rule matches these.
+        # Recorded residuals: no deny rule matches these.
         # Changing one is deliberate.
         expect(
             "allow",

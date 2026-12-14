@@ -1,4 +1,4 @@
-"""Synthetic cases for the document language contract (SPEC-0093)."""
+"""Synthetic cases for the document language contract."""
 
 from __future__ import annotations
 

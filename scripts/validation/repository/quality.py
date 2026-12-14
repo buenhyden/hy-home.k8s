@@ -1068,7 +1068,7 @@ if "## 8. Harness Impact" not in pr_template_text:
 canonical_task_form_text = read_text(
     root / "docs/99.templates/02.templates/03.specs/task.template.md"
 )
-# SPEC-0203 (W03-D61): the eight approval and safety fields stand under the form
+# The eight approval and safety fields stand under the form
 # section Inputs and Authority, the H3 that replaced the old H2.
 _task_authority_heading = "### Inputs and Authority"
 _task_authority_start = canonical_task_form_text.find(_task_authority_heading)

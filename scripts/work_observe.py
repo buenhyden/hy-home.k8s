@@ -4,7 +4,7 @@
 Read-only. Forecast records, parallel run reports and analysis candidates are
 read where their owners keep them; nothing is copied into a new store, and no
 transcript or prompt is read. A key is an artifact ID such as
-`SPEC-0235`, optionally narrowed (`SPEC-0235 WORK-001`); a record matches when
+`SPEC-0001`, optionally narrowed (`SPEC-0001 WORK-001`); a record matches when
 its task reference equals the key or continues it after a space. A source with
 nothing for the key is null with its reason, never zero. Hosted CI timing stays
 in its run log, cited by run ID. With `--session <parent id>` the children the

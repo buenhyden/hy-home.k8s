@@ -135,13 +135,13 @@ SAMPLES: dict[str, tuple[str, str | None, str | None]] = {
 # A fresh document keeps these authoring findings until the author replaces
 # the prompts, the starter H1, the empty sections and the sample rows. A fresh
 # policy carries the sample Rules table, which draws POLICY-RULE-CODE until its
-# code is registered (SPEC-0194). A fresh Requirement carries sample member IDs
+# code is registered. A fresh Requirement carries sample member IDs
 # that the author replaces, so it draws REQUIREMENT-PACKAGE-MEMBER-ID
-# (SPEC-0210).
+# .
 AUTHORING_RULES = frozenset(
     {
         "BODY-AUTHOR-PROMPT",
-        # SPEC-0222: a core cell that holds only its author prompt is empty.
+        # A core cell that holds only its author prompt is empty.
         "BODY-CORE-TABLE-CELL",
         "BODY-H1-PLACEHOLDER",
         "BODY-HEADING-EMPTY",

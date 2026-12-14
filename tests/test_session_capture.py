@@ -346,7 +346,7 @@ class SessionCaptureTest(unittest.TestCase):
             self.assertNotIn(text, self.stored_bytes())
 
     def test_scan_records_structure_and_the_selected_prompt(self) -> None:
-        # Q02 (SPEC-0233): the visible prompt is selected content; structure is unchanged.
+        # Q02: the visible prompt is selected content; structure is unchanged.
         self.hook("SessionStart", source="startup")
         self.append(
             {"type": "user", "message": {"content": PRIVATE_TEXT}},
@@ -597,7 +597,7 @@ class SessionCaptureTest(unittest.TestCase):
         self.assertEqual({s["session_id"] for s in self.capture.sessions()}, {"s-1"})
 
     def test_subagent_start_is_one_parent_pointer_row(self) -> None:
-        """SPEC-0262: a child's start keeps its agent id only, on the parent."""
+        """A child's start keeps its agent id only, on the parent."""
         self.hook("SessionStart", source="startup")
         outcomes = [
             self.hook(
@@ -676,7 +676,7 @@ class SessionCaptureTest(unittest.TestCase):
 
 
 class SelectedContentTest(unittest.TestCase):
-    """Q02/D10 selected content (SPEC-0233): redacted, abridged, bounded, expiring."""
+    """Q02/D10 selected content: redacted, abridged, bounded, expiring."""
 
     setUp = SessionCaptureTest.setUp
     claude_file = SessionCaptureTest.claude_file

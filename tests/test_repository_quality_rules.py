@@ -132,7 +132,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         self.assertNotEqual(text, changed)
         issues = validator.document_content_diagnostics(ROOT, path, profile, changed)
         self.assertIn("DOC-INDEX-HEADER", {issue.rule_id for issue in issues})
-        # SPEC-0222: the index is the core paths table, read from its core H2
+        # The index is the core paths table, read from its core H2
         # whatever deeper heading holds it, and it takes no appended column.
         moved = text.replace("#### 문서 인덱스", "#### Documents", 1)
         self.assertNotEqual(text, moved)
@@ -208,7 +208,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             validator.document_content_diagnostics(ROOT, path, profile, text), []
         )
         # A README that claims no records of either kind; the live README
-        # lists a real incident record since inc-2026-0001 (SPEC-0252).
+        # lists a real incident record since inc-2026-0001.
         claimed_empty = text.replace(
             "| `inc-2026-0001` |", "| No tracked incident records. |"
         )
