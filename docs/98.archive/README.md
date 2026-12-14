@@ -18,24 +18,15 @@
 
 ```text
 98.archive/
-├── README.md
-├── completed/
-│   └── 03.specs/
-├── migrations/
-└── superseded/
-    ├── 01.requirements/
-    ├── 02.architecture/
-    │   ├── decisions/
-    │   └── descriptions/
-    ├── 03.specs/
-    └── 05.operations/
+└── README.md
 ```
 
-- `completed/`: 끝나서 반영된 작업.
-- `superseded/`: 후속 문서가 대체한 문서.
-- `migrations/`: 예전 migration 원장 자리. 새 migration 기록은 만들지 않는다.
-
-빈 디렉터리는 `.gitkeep`으로 유지한다.
+현재 보관된 기록은 없다. 감사·보안·이력 근거가 필요한, 공식적으로 폐기된
+지속 문서만 이 아래에 옮긴다. 기록마다 `status: "deprecated"`, `archived_at`,
+`archive_reason`, `superseded_by`를 갖추며, 저장소 품질 검사가 빠진 기록을
+거절한다(`ARCHIVE-METADATA`). 끝난 제품 설계(`docs/02.architecture/`), 끝난
+Spec 패키지(`docs/03.specs/`), 일회성 `.workspace/` 산출물은 보관하지 않고
+처분한다. 빈 디렉터리를 미리 만들지 않는다.
 
 ## Usage
 

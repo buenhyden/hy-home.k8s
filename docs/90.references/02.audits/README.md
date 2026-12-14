@@ -1,10 +1,10 @@
 ---
 title: "90.references/audits"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 # 90.references/audits
 
@@ -82,15 +82,14 @@ provider 계약을 정의하지 않는다. 이것들은 계속 `.agents/`,
 
 ```text
 02.audits/
-├── 0001-sdlc-governance/              # SDLC 거버넌스 감사 (AUD-0001)
 └── README.md                          # This file
 ```
 
-현재 pack은 [0001-sdlc-governance](./0001-sdlc-governance/README.md) 하나다.
+이 collection은 현재 audit pack을 보유하지 않는다. 이는 현재 처분 결과일 뿐이며,
+고유한 목적과 출처 경계를 갖춘 audit pack의 추가를 금지하지 않는다.
 
 | Path | Purpose |
 | --- | --- |
-| [0001-sdlc-governance/](./0001-sdlc-governance/) | SDLC 거버넌스 감사 (AUD-0001) |
 
 ##### Owners
 
