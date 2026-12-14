@@ -2,7 +2,7 @@
 title: "Document Lifecycle Policy"
 version: "5.0.0"
 type: "workspace/process-policy"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-13"
 artifact_id: "WS-PRC-0003"
