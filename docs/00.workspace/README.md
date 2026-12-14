@@ -75,7 +75,7 @@ SDLC-R036이 소유하며, 2026-11-19 경로 전환으로 W 계층 문서가 이
 | [01.project/](./01.project/) | 범위·소유 정본(SDLC-R036, REQ-0003)으로 가는 진입점과 K8s 로컬 용어 정본 |
 | [02.architecture/](./02.architecture/) | 작업 시스템 Architecture Description(AD-0004)과 작업 시스템 ADR. 제품 플랫폼 구조와 결정은 `docs/02.architecture/` |
 | [03.process/](./03.process/) | SDLC·문서 작성·문서 수명주기·Git 정책과 main 릴리스 준비 Runbook(RUN-0010) |
-| [04.quality/](./04.quality/) | 품질·형식·승인과 안전 정책과 CI/CD QA 안내(GDE-0001) |
+| [04.quality/](./04.quality/) | 품질·형식·승인과 안전 정책과 CI/CD QA 안내(WS-QUA-0004) |
 | [05.environment/](./05.environment/) | checkout 밖의 잠긴 로컬 검증 환경 준비 안내(WS-ENV-0001) |
 | [06.maintenance/](./06.maintenance/) | 참고 자료 유지보수 Runbook(WS-MNT-0001) |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시 |
@@ -91,7 +91,7 @@ SDLC-R036이 소유하며, 2026-11-19 경로 전환으로 W 계층 문서가 이
 | 공통 작업·거버넌스 용어 | [Repository Vocabulary](../../.agents/knowledge/glossary.md) | 공통 의미의 정본이며 각 정책은 운영 규칙을 소유한다. |
 | 작업 시스템 구성·결정 | [02.architecture](./02.architecture/README.md) | AD-0004과 작업 시스템 ADR. 제품 결정과 섞지 않는다. |
 | 변경의 단계와 완료 기준 | [SDLC](03.process/sdlc.md), 04.quality의 quality 정책 | 단계는 SDLC, 완료와 검증은 quality가 소유한다. |
-| 보호 행위와 승인 | [approval and safety](04.quality/approval-and-safety.md) | 에이전트의 실행 직전 확인은 [agent safety execution](../../.agents/governance/approval-and-safety.md)이 소유한다. |
+| 보호 행위와 승인 | [approval and safety](04.quality/0002-approval-and-safety.md) | 에이전트의 실행 직전 확인은 [agent safety execution](../../.agents/governance/approval-and-safety.md)이 소유한다. |
 | 로컬 검증 환경 준비 | [05.environment](./05.environment/README.md) | lock과 실제 interpreter identity로 checkout 밖의 환경을 준비한다. lock은 `.github/requirements/`가 소유한다. |
 | 검증 선택·결과 | [04.quality](./04.quality/README.md)와 [scripts README](../../scripts/README.md) | quality는 의무와 판정, scripts는 실행 진입점을 소유한다. |
 

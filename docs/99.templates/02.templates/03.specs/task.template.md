@@ -40,7 +40,7 @@ parent_ids: ["{{PARENT_ID}}"]
 
 - **Allowed Paths**: `<repository-relative paths>`
 - **Forbidden Paths**: `<repository-relative paths or none>`
-- **Approval Required**: `<current scoped authorization and protected actions still awaiting approval; use the operator approval route in docs/00.workspace/04.quality/approval-and-safety.md>`
+- **Approval Required**: `<current scoped authorization and protected actions still awaiting approval; use the operator approval route in docs/00.workspace/04.quality/0002-approval-and-safety.md>`
 - **Static Validation**: `<commands and expected evidence>`
 - **Live Validation**: `<approved lane or DEFER with reason>`
 - **Secret / Vault Handling**: `<no-read/no-print boundary and owner>`

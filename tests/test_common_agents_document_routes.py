@@ -80,7 +80,10 @@ class CommonAgentsDocumentRoutesTests(unittest.TestCase):
                 "docs/00.workspace/05.environment/0001-local-validation.md",
                 "workspace/environment-spec",
             ),
-            ("docs/00.workspace/04.quality/0001-example.md", "operation/guide"),
+            (
+                "docs/00.workspace/04.quality/0001-example.md",
+                "workspace/quality-standard",
+            ),
             ("docs/05.operations/01.guides/0001-example.md", "operation/guide"),
         ):
             with self.subTest(path=path):
@@ -128,7 +131,7 @@ class CommonAgentsDocumentRoutesTests(unittest.TestCase):
                 contracts.classify_path(self.registry, PurePosixPath(path))
 
     def test_tracked_hidden_markdown_is_in_full_document_inventory(self) -> None:
-        path = PurePosixPath("docs/00.workspace/04.quality/quality.md")
+        path = PurePosixPath("docs/00.workspace/04.quality/0001-quality.md")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             target = root / path

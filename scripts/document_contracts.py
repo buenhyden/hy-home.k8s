@@ -1117,6 +1117,7 @@ FormId = Literal[
     "data-reference",
     "workspace-maintenance-guide",
     "workspace-environment-spec",
+    "workspace-quality-standard",
 ]
 
 # The Stage 99 local roles (W03-D09, W03-D20, W03-D34) and the research, audit
@@ -1154,6 +1155,7 @@ DocumentRole = Literal[
     "provider-native",
     "workspace-maintenance-guide",
     "workspace-environment-spec",
+    "workspace-quality-standard",
 ]
 
 
@@ -3170,7 +3172,7 @@ def _relationship_faults(
                 for profile_id in item["target_profile_ids"]
                 if (profile := profiles.get(profile_id)) is not None
                 and profile["mode"] == "authored"
-                and profile.get("document_role") == "policy"
+                and profile.get("document_role") in POLICY_RULE_ROLES
             ]
             references = {
                 reference
@@ -3310,7 +3312,10 @@ def _policy_rule_faults(
         fault(f"levels {list(POLICY_RULE_LEVELS)}", repr(section["levels"]))
     # SPEC-0222: both named tables are tables of every policy template.
     for profile in raw_registry["profiles"]:
-        if profile["mode"] != "template" or profile.get("document_role") != "policy":
+        if (
+            profile["mode"] != "template"
+            or profile.get("document_role") not in POLICY_RULE_ROLES
+        ):
             continue
         names = {
             table["name"]
@@ -3331,7 +3336,8 @@ def _policy_rule_faults(
     routes = [
         _compile_route(profile["path_pattern"])
         for profile in raw_registry["profiles"]
-        if profile["mode"] == "authored" and profile.get("document_role") == "policy"
+        if profile["mode"] == "authored"
+        and profile.get("document_role") in POLICY_RULE_ROLES
     ]
     seen_paths: set[str] = set()
     by_code: dict[str, list[Mapping[str, Any]]] = {}
@@ -4890,7 +4896,7 @@ def _typed_registry_from_mapping(raw: Mapping[str, Any]) -> Registry:
     if rule_ids is not None:
         profiles = tuple(
             replace(profile, policy_rule_ids=rule_ids)
-            if profile.document_role == "policy" and profile.mode == "authored"
+            if profile.document_role in POLICY_RULE_ROLES and profile.mode == "authored"
             else profile
             for profile in profiles
         )
@@ -4954,6 +4960,12 @@ def _typed_registry_from_mapping(raw: Mapping[str, Any]) -> Registry:
         ),
         policy_rule_ids=rule_ids,
     )
+
+
+# A02B: the workspace process and quality forms carry the policy rule tables.
+POLICY_RULE_ROLES = frozenset(
+    {"policy", "workspace-process-policy", "workspace-quality-standard"}
+)
 
 
 def _policy_rule_ids_from_mapping(
@@ -5169,6 +5181,7 @@ def _document_language_from_mapping(
 
 
 WORKSPACE_GLOSSARY_ROOT = "docs/00.workspace/01.project/"
+WORKSPACE_POLICY_FORM_ROOTS = ("docs/00.workspace/04.quality/",)
 
 
 def _document_language_registry_diagnostics(
@@ -5193,13 +5206,15 @@ def _document_language_registry_diagnostics(
             faults.append(f"english-only root {root} does not end in /")
     for root in contract.get("korean_allowed_markdown_roots", ()):
         # The agent root relaxes its English-only rule; the workspace project
-        # root holds the glossary's Korean term column (Q07 moved it there).
+        # root holds the glossary's Korean term column (Q07 moved it there);
+        # the A02B workspace policy forms keep Korean headings over English rules.
         if not (
-            (root == ".agents/" and root in roots) or root == WORKSPACE_GLOSSARY_ROOT
+            (root == ".agents/" and root in roots)
+            or root in (WORKSPACE_GLOSSARY_ROOT, *WORKSPACE_POLICY_FORM_ROOTS)
         ):
             faults.append(
                 f"Korean-allowed Markdown root {root} is neither the English-only "
-                f".agents/ root nor {WORKSPACE_GLOSSARY_ROOT}"
+                f".agents/ root, {WORKSPACE_GLOSSARY_ROOT} nor a workspace policy form root"
             )
     for suffix in contract["english_only_suffixes"]:
         if not suffix.startswith("."):

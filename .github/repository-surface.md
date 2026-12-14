@@ -58,7 +58,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
   해당 hosted 입력의 검사이며 로컬 staged QA와 구분한다.
 - 로컬 QA 명령과 gate 구성은 `scripts/qa.py`와 validation registry가
   소유한다. 로컬 커밋, PR, main 통합과 인계의 증거 순서는
-  [Quality policy](../docs/00.workspace/04.quality/quality.md#delivery-ownership)가
+  [Quality policy](../docs/00.workspace/04.quality/0001-quality.md#delivery-ownership)가
   소유한다. hosted `ci-summary`와 `style-pr` 결과는 각각 별도의 SHA·run
   identity를 가진다. [main 보호 설정 기록](rulesets/main-protection.md)의
   2026-10-15 원격 read-back은 두 job 모두 GitHub Actions App `15368`의
@@ -162,7 +162,7 @@ full·unit·문서 내용 QA, 배포 CD, live 클러스터·외부 Vault 변경 
 ###### Source Basis
 
 - 현재 workflow 계약은 `.github/workflows/*.yml`과 공통
-  [Quality policy](../docs/00.workspace/04.quality/quality.md)가 소유한다.
+  [Quality policy](../docs/00.workspace/04.quality/0001-quality.md)가 소유한다.
 - 과거 완료 증거는 Git history에 남는다. 완료 Spec을 현재 실행 권위나 읽기 원천으로 사용하지 않는다.
 - 외부 도구 계약이 바뀌면 공식 출처를 확인하고 현재 소유자와 소비자를
   함께 갱신한다.

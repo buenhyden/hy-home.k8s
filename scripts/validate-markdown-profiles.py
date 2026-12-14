@@ -1348,16 +1348,30 @@ def _scan_requirements(section: str) -> RuleScan:
     )
 
 
-def policy_rule_units(text: str, heading: str = "### Requirements") -> RuleScan:
-    """The unit inventory of one policy's Requirements section, empty without it."""
+# The payload heading that holds the Rules tables, by policy profile (A02B).
+POLICY_RULE_HEADINGS = {
+    "governance/rule": "### Requirements",
+    "workspace/quality-standard": "## 단계별 검증 매트릭스",
+    "workspace/process-policy": "## 규범 규칙 표",
+}
 
+
+def policy_rule_units(text: str) -> RuleScan:
+    """The unit inventory of one policy's rules section, empty without it."""
+
+    match = re.search(r'^type: "([^"]+)"$', text[:2000], re.MULTILINE)
+    profile_id = (
+        match.group(1)
+        if match and match.group(1) in POLICY_RULE_HEADINGS
+        else "governance/rule"
+    )
     if has_common_envelope(text):
         try:
-            text = payload_markdown(text, profile_id="governance/rule")
+            text = payload_markdown(text, profile_id=profile_id)
         except CommonDocumentError:
             # The strict profile gate reports the malformed shell itself.
             return _scan_requirements("")
-    section = _exact_heading_section(text, heading)
+    section = _exact_heading_section(text, POLICY_RULE_HEADINGS[profile_id])
     return _scan_requirements("" if section is None else section)
 
 
@@ -1440,7 +1454,17 @@ def _policy_rule_diagnostics(
         return _diagnostic(rule, path, profile, expected, actual)
 
     if record is None:
-        if scan.units or scan.tokens or carried:
+        # A02B: a guide in a policy-capable workspace form (its folder's one
+        # profile) states no rule of its own; it needs a code only once it
+        # carries a rule table or an unregistered rule ID.
+        policy = profile.document_role == "policy"
+        registered = {item.code for item in ids.codes}
+        tokens = [
+            token
+            for token in scan.tokens
+            if policy or token.rsplit("-R", 1)[0] not in registered
+        ]
+        if (scan.units if policy else ()) or tokens or carried:
             return [
                 found(
                     "POLICY-RULE-CODE",

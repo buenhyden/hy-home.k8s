@@ -50,7 +50,7 @@ platform은 이 구조 설명을 유지한다. 통제 기준은 [정책](../02.p
 
 ##### Authority
 
-이 문서는 읽기와 이해를 위한 것이다. live 변경은 [POL-0001](../02.policies/0001-k8s-gitops-operations-policy.md#exceptions)과 [승인 및 안전 정책](../../00.workspace/04.quality/approval-and-safety.md)을 따른다.
+이 문서는 읽기와 이해를 위한 것이다. live 변경은 [POL-0001](../02.policies/0001-k8s-gitops-operations-policy.md#exceptions)과 [승인 및 안전 정책](../../00.workspace/04.quality/0002-approval-and-safety.md)을 따른다.
 
 #### Procedure
 

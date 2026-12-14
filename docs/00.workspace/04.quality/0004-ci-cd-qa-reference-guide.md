@@ -1,11 +1,15 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "2.0.2"
-type: "operation/guide"
+version: "3.0.0"
+type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
-artifact_id: "GDE-0001"
+updated: "2026-12-13"
+artifact_id: "WS-QUA-0004"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-13"
 ---
 
 # CI/CD 및 QA 검증 경계 가이드
@@ -14,29 +18,13 @@ artifact_id: "GDE-0001"
 
 ### 목적과 독자
 
-이 가이드는 CI/CD 및 QA 검증 경계 가이드에 따라 절차를 준비하고 결과를 해석할 작업자와 검토자를 위한 안내다. 독자와 결과는 [Audience](#audience) 및 [Outcome](#outcome)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 이 안내의 범위를 유지한다. 실행 전제는 [Prerequisites](#prerequisites), 실행 흐름은 [Procedure](#procedure)에서 확인한다.
-
-## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
-
-### 본문과 규칙
-
-#### Purpose
-
-##### Audience
+<a id="audience"></a>
 
 - 문서·GitOps·자동화 변경을 작성하거나 검토하는 개발자
 - 정적 검증 결과를 운영 증적으로 해석하는 플랫폼 운영자
 - 허용된 범위 안에서 검증을 수행하고 handoff를 작성하는 AI Agent
 
-##### Outcome
+<a id="outcome"></a>
 
 이 가이드는 변경 작성자가 로컬 정적 검증, GitHub Actions PR branch·title metadata와 별도 선택된 style·목적 검사,
 승인된 런타임 검증을 서로 다른 증적 등급으로 해석하도록 돕는다.
@@ -46,45 +34,55 @@ platform은 이 안내의 범위를 유지한다. 실행 전제는 [Prerequisite
 
 관련 문서: [Reference Maintenance Runbook](../06.maintenance/0001-reference-maintenance-runbook.md)
 
-###### Boundaries
+**Boundaries**
 
 실행 순서나
 복구 절차를 복제하지 않고, 현재 검증 진입점과 증적의 한계를 안내한다. 로컬 QA의
 실행과 결과 캐시는 로컬 QA가 소유한다. 호스팅 PR 검사는 branch·title metadata와 선택된
 style·목적 검사를 각자의 입력에서 확인하며, 현재 범위는
-[Quality Policy](quality.md#requirements)의 QUAL-R006과
+[Quality Policy](0001-quality.md#requirements)의 QUAL-R006과
 [ADR-0041](../02.architecture/02.decisions/0041-affected-pr-gitops-validation.md)의 P01 보완이 소유한다.
 
 검증 명령의 구현은 `scripts/README.md`, CI job 구성은
 `.github/workflows/ci.yml`, 실행·복구 절차는 연결된 Runbook이 소유한다.
 
-#### Prerequisites
+### 책임과 적용 범위
 
-##### Environment
+적용 범위는 [품질 속성과 위험 등급](#품질-속성과-위험-등급)에, 규칙과 단계별 검증은 [단계별 검증 매트릭스](#단계별-검증-매트릭스)에, 예외와 한계는 [실패 처리 및 예외 기준](#실패-처리-및-예외-기준)에 둔다.
+
+## 내용 계약
+
+### 입력과 전제
+
+입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
+
+### 본문과 규칙
+
+#### 품질 속성과 위험 등급
+
+<a id="prerequisites"></a>
 
 - 저장소 checkout과 변경 범위에 대한 읽기 권한
 - 변경한 표면의 소유 Spec, Policy, Runbook 확인
 
 도구 판본: 해당 없음 — 명령의 구현은 `scripts/README.md`가 소유하므로 이 가이드는 도구 판본을 고정하지 않는다.
 
-##### Authority
-
-- [Quality Policy](quality.md)의 증적 경계 이해
+- [Quality Policy](0001-quality.md)의 증적 경계 이해
 - live cluster나 외부 서비스 검증이 필요하면 별도의 명시적 승인
 
 관련 문서: [Agent Execution Policy](../../../.agents/governance/agent-execution.md)
 
-#### Procedure
+#### 단계별 검증 매트릭스
 
-##### Steps
+<a id="procedure"></a>
 
-###### 1. 변경 표면을 먼저 분류한다
+**1. 변경 표면을 먼저 분류한다**
 
 `python3 scripts/validate-affected-surfaces.py --root .`는 registry 계약과
 추적된 경로의 라우팅을 검사한다. 실제 변경 경로 선택과 실행은 아래 QA
 진입점이 소유한다. 라우팅 결과는 실행 권한이나 live 검증 권한을 부여하지 않는다.
 
-###### 2. 가장 작은 로컬 검증에서 시작한다
+**2. 가장 작은 로컬 검증에서 시작한다**
 
 | 변경 상태 | 권장 진입점 | 증적 의미 |
 | --- | --- | --- |
@@ -99,7 +97,7 @@ style·목적 검사를 각자의 입력에서 확인하며, 현재 범위는
 않는다. PR에 선택된 문서 링크·owner 검사는 호스팅 목적 검사에도 포함될 수 있으며, 어느 정적 검사의 PASS도
 외부 URL 가용성을 증명하지 않는다.
 
-###### 3. 호스팅 CI의 소유 경계를 확인한다
+**3. 호스팅 CI의 소유 경계를 확인한다**
 
 `.github/workflows/ci.yml`이 job 이름, 의존 관계, 실행 조건의 canonical
 source이며, job과 required check의 현재 구성은
@@ -114,7 +112,7 @@ source이며, job과 required check의 현재 구성은
 이 문서는 job 목록을 복제하지 않는다. 로컬 성공은 호스팅 환경의
 권한·event·required-check 상태까지 증명하지 않는다.
 
-###### 4. 증적 등급을 구분해 handoff한다
+**4. 증적 등급을 구분해 handoff한다**
 
 - 로컬 정적 검증: checkout에 있는 파일과 도구의 계약을 확인한다.
 - 호스팅 CI: event와 PR branch·trusted-base title metadata, 선택된 PR style·목적 검사의
@@ -132,13 +130,13 @@ source이며, job과 required check의 현재 구성은
 관측값으로 바꾸지 않는다.
 
 handoff 기록 항목은
-[Quality Policy](quality.md)의 handoff evidence
+[Quality Policy](0001-quality.md)의 handoff evidence
 contract가 소유한다. 이 문서는 그 항목을 줄여 옮기지 않는다.
 브랜치 SHA나 고정된 문서 수를 별도의 운영 진실로 복제하지 않는다.
 릴리스는 `CHANGELOG.md`와 `scripts/release.py`가 만들며, 절차는
 [Release Preparation Runbook](../03.process/0010-main-release-preparation-runbook.md)이 소유한다.
 
-###### 5. 규칙별 실행 소유자와 메시지 검증을 구분한다
+**5. 규칙별 실행 소유자와 메시지 검증을 구분한다**
 
 | 규칙 | 실행 소유자 | 유지되는 경계 |
 | --- | --- | --- |
@@ -149,35 +147,23 @@ contract가 소유한다. 이 문서는 그 항목을 줄여 옮기지 않는다
 | Git hook 연결 | `scripts/githooks/`의 `pre-commit`·`commit-msg`·`pre-push` 진입점이 `chained-hook.sh`로 전역 hook과 워크스페이스 hook을 순서대로 실행 | 첫 비정상 종료가 체인을 끝내고 그대로 반환된다. 저장소의 `core.hooksPath` 설정 여부는 로컬 환경 증적이다 |
 
 도구별 규칙 소유와 suppression 기준은
-[Formatting and Linting Policy](formatting-and-linting.md),
+[Formatting and Linting Policy](0003-formatting-and-linting.md),
 hook 연결과 커밋 메시지 검증 절차는
 [Git policy](../03.process/git.md)가 소유한다.
-
-##### Expected Results
 
 - 로컬 PASS를 required check 또는 배포 성공으로 표현하지 않는다.
 - 문서에 CI job 수나 fixture 수를 고정해 currentness를 대체하지 않는다.
 - 실패한 aggregate gate를 더 작은 PASS 몇 개로 상쇄하지 않는다.
 
-#### Troubleshooting
-
-##### Symptoms
+#### 실패 처리 및 예외 기준
 
 - 퇴역 문서의 경로를 redirect 문서로 유지하지 않고 현재 owner로 소비자를
   직접 연결한다.
-
-##### Next Action
 
 - 퇴역한 full/ci의 과거 `NOT_RUN`은 해당 입력의 역사로 보존한다. 현재 선택된
   필수 검사가 미실행이면 그 검사에 `NOT_RUN`과 다음 owner를 기록한다.
   `NOT_APPLICABLE`는 검사 대상이 없을 때만 사용한다.
 - live cluster, OpenBao, 외부 API 검증은 정적 QA의 기본 범위로 확장하지 않는다.
-
-##### Lifecycle Traceability
-
-| Promoted owner | Audience outcome | Operating surface |
-| --- | --- | --- |
-| N/A — no promoted owner | 검증 결과의 범위와 한계를 구분해 handoff한다. | local validators, GitHub Actions, approved runtime evidence |
 
 ## 적용과 확인
 
@@ -193,7 +179,9 @@ hook 연결과 커밋 메시지 검증 절차는
 
 ### 관련 문서
 
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
+| Promoted owner | Audience outcome | Operating surface |
+| --- | --- | --- |
+| N/A — no promoted owner | 검증 결과의 범위와 한계를 구분해 handoff한다. | local validators, GitHub Actions, approved runtime evidence |
 
 ### 외부 근거
 

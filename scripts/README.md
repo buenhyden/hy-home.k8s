@@ -127,7 +127,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 ##### Interfaces
 
 - [Agent execution policy](../.agents/governance/agent-execution.md)
-- [Quality policy](../docs/00.workspace/04.quality/quality.md)
+- [Quality policy](../docs/00.workspace/04.quality/0001-quality.md)
 - [Document authoring policy](../docs/00.workspace/03.process/document-authoring.md)
 
 ###### Security Boundary
@@ -146,7 +146,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
   선언되지 않은 validator나 중복된 규칙 owner를 들여오면 안 된다.
 - 구조화 쓰기 경로 검사는 `provider_write_guard.py`가 소유하고 각 provider
   adapter가 native event를 등록한다. shell 관찰은 advisory이며, 실제 전달과
-  native 강제는 [승인 정책](../docs/00.workspace/04.quality/approval-and-safety.md)과
+  native 강제는 [승인 정책](../docs/00.workspace/04.quality/0002-approval-and-safety.md)과
   provider note의 관측 경계를 따른다. 품질 검증은 명시적으로 실행하는 QA 작업이다.
 - 테스트와 제한된 합성 데이터는 `tests/`와 `tests/fixtures/`에 둔다.
 - 기본 복구 출처는 Git history다. digest는 외부에서 바뀌지 않는 의존성
@@ -244,7 +244,7 @@ metadata와 PR style 결과는 로컬 QA의 대체 증거가 아니다. global Q
 바꾸거나 한정 감사를 수행해도 해당 목적 gate와 명명된 단위 회귀만 선택한다.
 긴 full/ci 일괄 검사와 blanket unit discovery는 현재 완료 조건이 아니다.
 나머지 선택과 인계는
-[Quality policy](../docs/00.workspace/04.quality/quality.md#delivery-ownership)가 소유한다.
+[Quality policy](../docs/00.workspace/04.quality/0001-quality.md#delivery-ownership)가 소유한다.
 
 ```bash
 git diff --check

@@ -112,7 +112,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 "docs/99.templates/02.templates/94.evaluations/evaluation-task.template.md",
                 "document-contract-registry",
             ),
-            ("docs/00.workspace/04.quality/quality.md", "agent-governance"),
+            ("docs/00.workspace/04.quality/0001-quality.md", "agent-governance"),
             (".codex/provider.md", "agent-governance"),
             ("gitops/clusters/local/root-application.yaml", "k8s-manifests"),
         ):
@@ -393,7 +393,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         # checked by the document validators without the full regression.
         for path in (
             ".agents/governance/git.md",
-            "docs/00.workspace/04.quality/quality.md",
+            "docs/00.workspace/04.quality/0001-quality.md",
             ".agents/workflows/work-lifecycle.md",
         ):
             with self.subTest(policy=path):

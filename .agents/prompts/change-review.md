@@ -55,7 +55,7 @@ The subject inputs are `Local difference` and `Staged difference`. When both
 are empty the contract refuses, because there is no difference to review.
 
 The requesting author also supplies, once, the review packet that Git cannot,
-so the reviewer does not reconstruct it ([QUAL-R055](../../docs/00.workspace/04.quality/quality.md#requirements)):
+so the reviewer does not reconstruct it ([QUAL-R055](../../docs/00.workspace/04.quality/0001-quality.md#requirements)):
 
 - the current user request, applicable Spec and design, acceptance IDs, and
   the concrete behavior expected of affected consumers;
@@ -87,7 +87,7 @@ send the same unchanged candidate to two paid providers by default.
 An ordered finding list, one finding per root cause. Each finding names the
 file and line, states the defect in one sentence, gives the concrete condition
 under which it goes wrong, and carries its grade under
-[QUAL-R053](../../docs/00.workspace/04.quality/quality.md#requirements). A finding without a failure
+[QUAL-R053](../../docs/00.workspace/04.quality/0001-quality.md#requirements). A finding without a failure
 condition is a preference and is reported as `NOTE`. State the exact reviewed
 candidate and scope, the review surface, enforcement status (`enforced`,
 `failed`, `unobserved`, `unsupported`), observed source-write result
@@ -120,7 +120,7 @@ enforces the remaining conditions below.
 
 - [Common Prompt Contracts](README.md)
 - [Agent Responsibilities](../roles/README.md)
-- [Quality and Evidence Policy](../../docs/00.workspace/04.quality/quality.md)
+- [Quality and Evidence Policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ## 적용과 확인
 

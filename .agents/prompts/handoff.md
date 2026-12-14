@@ -36,7 +36,7 @@ whatever the session happened to remember.
 #### Authority Boundary
 
 The handoff fields belong to the
-[quality policy](../../docs/00.workspace/04.quality/quality.md#handoff-evidence-contract); this
+[quality policy](../../docs/00.workspace/04.quality/0001-quality.md#handoff-evidence-contract); this
 contract reuses them and redefines none. A handoff records authority; it never
 grants it, and a recorded boundary is not a standing authorization.
 
@@ -87,7 +87,7 @@ enforces the remaining conditions below.
 #### Related Documents
 
 - [Common Prompt Contracts](README.md)
-- [Quality and Evidence Policy](../../docs/00.workspace/04.quality/quality.md)
+- [Quality and Evidence Policy](../../docs/00.workspace/04.quality/0001-quality.md)
 - [Work Lifecycle](../workflows/work-lifecycle.md)
 
 ## 적용과 확인

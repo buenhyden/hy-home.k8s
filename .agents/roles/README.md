@@ -203,7 +203,7 @@ projection을 통해 추가한다. 새 역할 본문은 `status: "draft"`로 만
 없으므로 그 커밋 전에 staged 검증 결과를 읽는다. 작업이 도메인을 넘을 때는 소유권
 전환을 선언하고, 경계가 불분명하거나 충돌하면 에스컬레이션한다.
 
-증거와 인계는 [quality policy](../../docs/00.workspace/04.quality/quality.md)에 따라 기록한다. 활성
+증거와 인계는 [quality policy](../../docs/00.workspace/04.quality/0001-quality.md)에 따라 기록한다. 활성
 Task의 범위가 바뀌면 책임을 다시 판단한다. 정확한 역할, 권한, skill, 인계
 구성은 agent registry에 있다.
 
@@ -217,7 +217,7 @@ Task의 범위가 바뀌면 책임을 다시 판단한다. 정확한 역할, 권
 
 - [SDLC Flow](../../docs/00.workspace/03.process/sdlc.md)
 - [Delegated Development](../workflows/delegated-development.md)
-- [Approval and Safety](../../docs/00.workspace/04.quality/approval-and-safety.md)
+- [Approval and Safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
 - [Document Authoring](../../docs/00.workspace/03.process/document-authoring.md)
 
 ##### Checks

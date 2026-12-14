@@ -1056,7 +1056,9 @@ pr_template_text = read_text(pr_template_path)
 # Harness implementation surfaces: existence and cross-reference contracts only.
 # Wrapper script existence is already enforced by the scripts inventory, so it
 # is not re-validated here.
-approval_boundaries_path = root / "docs/00.workspace/04.quality/approval-and-safety.md"
+approval_boundaries_path = (
+    root / "docs/00.workspace/04.quality/0002-approval-and-safety.md"
+)
 if not approval_boundaries_path.exists():
     fail(f"required harness surface is missing: {rel(approval_boundaries_path)}")
 if "## 8. Harness Impact" not in pr_template_text:

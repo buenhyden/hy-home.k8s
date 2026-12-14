@@ -96,7 +96,7 @@ skill과 provider projection을 소유한다.
 5. 경로 또는 내용 변경 시 해당 README와 현재 cross-link를 함께 점검한다.
    ID는 재사용하지 않고 다른 문서에서는 전체 ID로 추적한다.
 6. 문서 작성 정책(`00.workspace/03.process/document-authoring.md`)과
-   품질·증거 정책(`00.workspace/04.quality/quality.md`)에 따라 검증하고
+   품질·증거 정책(`00.workspace/04.quality/0001-quality.md`)에 따라 검증하고
    현재 Task에 결과·제한·다음 담당자를 기록한다.
 
 정적 검증은 live cluster 변경 승인이나 실제 provider 실행 증거가 아니다.

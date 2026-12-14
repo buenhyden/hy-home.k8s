@@ -336,14 +336,14 @@ class DocumentScopeSelectionTests(unittest.TestCase):
             ],
         )
         policy = ROUTES.select_paths(
-            CONTRACT, ("docs/00.workspace/04.quality/quality.md",), "affected"
+            CONTRACT, ("docs/00.workspace/04.quality/0001-quality.md",), "affected"
         )
         self.assertIn("knowledge-surface", policy["validators"])
         self.assertEqual(policy["unmatchedPaths"], [])
 
     def test_operation_record_paths_select_the_content_reader(self) -> None:
         for path in (
-            "docs/00.workspace/04.quality/0001-ci-cd-qa-reference-guide.md",
+            "docs/00.workspace/04.quality/0004-ci-cd-qa-reference-guide.md",
             "docs/05.operations/02.policies/0002-service-mesh-cert-manager-policy.md",
             "docs/00.workspace/03.process/0010-main-release-preparation-runbook.md",
             "docs/05.operations/04.incidents/2026/inc-2026-new/incident.md",

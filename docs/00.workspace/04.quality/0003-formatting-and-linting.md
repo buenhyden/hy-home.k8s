@@ -1,10 +1,15 @@
 ---
 title: "Formatting and Linting Policy"
-version: "2.0.2"
-type: "governance/rule"
+version: "3.0.0"
+type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-13"
+artifact_id: "WS-QUA-0003"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-13"
 ---
 
 # Formatting and Linting Policy
@@ -17,7 +22,22 @@ Workers and reviewers use Formatting and Linting Policy for the rules in its sta
 
 ### 책임과 적용 범위
 
-The policy's coverage is defined in [Purpose and Scope](#purpose-and-scope) and [Applies To](#applies-to).
+적용 범위는 [품질 속성과 위험 등급](#품질-속성과-위험-등급)에, 규칙과 단계별 검증은 [단계별 검증 매트릭스](#단계별-검증-매트릭스)에, 예외와 한계는 [실패 처리 및 예외 기준](#실패-처리-및-예외-기준)에 둔다.
+
+This policy owns which tool covers which file type, where a shared byte rule
+is declared, and the discipline for suppressing a rule. It does not own lane,
+result, or completion order, which belong to [quality](0001-quality.md); validator
+selection, which belongs to the validation-surface registry; or the rules
+inside a tool's own configuration. Terminal-document immutability belongs to
+[document lifecycle](../03.process/document-lifecycle.md).
+
+- [Quality Policy](0001-quality.md)
+- [Document Lifecycle Policy](../03.process/document-lifecycle.md)
+- [Git Policy](../03.process/git.md)
+
+**Responsibilities**
+
+Responsibilities are stated under Owner and Requirements.
 
 ## 내용 계약
 
@@ -27,16 +47,16 @@ Read the current request, owner and rule conditions before applying this policy.
 
 ### 본문과 규칙
 
-#### Purpose and Scope
+#### 품질 속성과 위험 등급
 
-##### Objective
+<a id="purpose-and-scope"></a>
 
 Each formatting and linting rule has one semantic owner. Git normalization,
 editor hints and hook delivery may project that rule for their distinct jobs,
 and each suppression states why it exists. A configuration file that no tool
 reads is not a convention; it is drift that reads like one.
 
-##### Applies To
+<a id="applies-to"></a>
 
 `.gitattributes` owns Git text and line-ending normalization.
 `.pre-commit-config.yaml` owns hook integration, including pinned revisions,
@@ -44,23 +64,21 @@ stages, arguments and exclusions. Its local staged and selected manual QA
 invocations share the same rule owner; the hosted `ci-summary` job is not a
 formatter. The separate PR-only `style-pr` job may invoke the same selected style
 rule against its own merge input. The job also reports separately selected
-hosted purpose and document-content checks under [QUAL-R006](quality.md#requirements);
+hosted purpose and document-content checks under [QUAL-R006](0001-quality.md#requirements);
 none of these results certifies a local QA run. `.editorconfig` reaches editors only and proves nothing
 about committed bytes.
 
-###### Exclusions
+**Exclusions**
 
 Exclusions of files from formatters and linters are stated under Requirements.
 
-#### Rules
-
-##### Requirements
+#### 단계별 검증 매트릭스
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | FMT-R001 | Always | Keep one semantic owner for each rule. Project it only where a complementary layer needs it: `.gitattributes` for Git normalization, `.editorconfig` for editor hints, and hook or tool configuration for validation and rewriting. Mirrored values across those layers are not separate rules; document their purpose and validate that the committed result agrees. | Semantic review | none |
-| FMT-R002 | For an ordinary authored document or README router edit | For an ordinary authored document or README router edit, select only the applicable document-facing style rules on changed files. Keep the common diff and commit-message checks and the active hook chain; do not add shell, Python, infrastructure or whole-tree formatting merely because the file is Markdown. A change to a formatting rule or hook configuration needs its own focused contract regression under [quality](quality.md#ordinary-document-selection). | `document-contract-tests` | none |
-| FMT-R003 | Always | The selected lint and format rules form the `selected-style` gate. This policy owns only which tool enforces which rule; when and how often the gate runs, which snapshot it reads, and how a local, hosted or deployment result stays distinct belong to [quality](quality.md#validation-lane-contract). Document form, language and the common envelope belong to [document authoring](../03.process/document-authoring.md#requirements). | `selected-style` | none |
+| FMT-R002 | For an ordinary authored document or README router edit | For an ordinary authored document or README router edit, select only the applicable document-facing style rules on changed files. Keep the common diff and commit-message checks and the active hook chain; do not add shell, Python, infrastructure or whole-tree formatting merely because the file is Markdown. A change to a formatting rule or hook configuration needs its own focused contract regression under [quality](0001-quality.md#ordinary-document-selection). | `document-contract-tests` | none |
+| FMT-R003 | Always | The selected lint and format rules form the `selected-style` gate. This policy owns only which tool enforces which rule; when and how often the gate runs, which snapshot it reads, and how a local, hosted or deployment result stays distinct belong to [quality](0001-quality.md#validation-lane-contract). Document form, language and the common envelope belong to [document authoring](../03.process/document-authoring.md#requirements). | `selected-style` | none |
 | FMT-R004 | When the last target of a tool disappears | Keep no configuration for a file type the repository does not contain. When the last target of a tool disappears, remove the tool and its configuration in the same change rather than leaving an unread file. | Semantic review | none |
 | FMT-R005 | Always | Do not add a second tool that enforces a rule an existing tool already enforces. Extend the owner instead. | Semantic review | none |
 | FMT-R006 | When the projection preserves an ownership boundary; before raising a tool revision | Explicitly declare file types or rules when that projection preserves an ownership boundary. A pinned tool may intentionally retain reviewed defaults. Before raising its revision, measure default changes, check whether they widen the rule set or claim another tool's file type, and validate the resulting corpus behavior before accepting the upgrade. | Semantic review | none |
@@ -86,17 +104,21 @@ Exclusions of files from formatters and linters are stated under Requirements.
 | FMT-R011 | required | active |
 | FMT-R012 | required | active |
 
-##### Exceptions
+#### 실패 처리 및 예외 기준
 
 Exception and escalation conditions are stated under Requirements.
 
-###### Approval and Review
+**Approval and Review**
 
 Approval and review conditions are stated under Requirements.
 
-#### Enforcement
+A suppression is measured in a copy of the tracked corpus, not in the working tree, so a finding confined to terminal documents cannot be retired by editing and is only classified. The result holds for the measured hook revision and document states, and must be re-measured when a blocking document changes state or a hook revision moves. The hosted `ci-summary` job is not a formatter.
 
-##### Mechanisms
+## 적용과 확인
+
+### 적용 방법
+
+Apply the rule, enforcement and exception clauses in the payload together.
 
 Measure a suppression before changing it: remove it in a copy of the tracked
 corpus outside the working tree, run the tool over that copy, and classify
@@ -105,42 +127,11 @@ confined to terminal documents cannot be retired by editing; findings in
 current documents can. Re-measure when a blocking document changes state or
 when a hook revision moves, and record the result in the owning Task.
 
-##### Limits
-
-A suppression is measured in a copy of the tracked corpus, not in the working tree, so a finding confined to terminal documents cannot be retired by editing and is only classified. The result holds for the measured hook revision and document states, and must be re-measured when a blocking document changes state or a hook revision moves. The hosted `ci-summary` job is not a formatter.
-
-#### Ownership
-
-##### Owner
-
-This policy owns which tool covers which file type, where a shared byte rule
-is declared, and the discipline for suppressing a rule. It does not own lane,
-result, or completion order, which belong to [quality](quality.md); validator
-selection, which belongs to the validation-surface registry; or the rules
-inside a tool's own configuration. Terminal-document immutability belongs to
-[document lifecycle](../03.process/document-lifecycle.md).
-
-- [Quality Policy](quality.md)
-- [Document Lifecycle Policy](../03.process/document-lifecycle.md)
-- [Git Policy](../03.process/git.md)
-
-###### Responsibilities
-
-Responsibilities are stated under Owner and Requirements.
-
-##### Review Triggers
-
-This policy changes as a governed-document change under the work lifecycle and the document lifecycle policy, with no adoption step of its own; if it needs one, state it here.
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the rule, enforcement and exception clauses in the payload together.
-
 ### 확인 기준
 
 Check named enforcement on actual input and report its evidence level accurately.
+
+This policy changes as a governed-document change under the work lifecycle and the document lifecycle policy, with no adoption step of its own; if it needs one, state it here.
 
 ## 관계와 출처
 

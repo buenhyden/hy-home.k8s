@@ -37,7 +37,7 @@ responsibility, least privilege, and independent evidence.
 Related documents: [Roles](../roles/README.md),
 [Model Selection](../governance/model-selection.md),
 [Work Lifecycle](work-lifecycle.md) and
-[Approval and Safety](../../docs/00.workspace/04.quality/approval-and-safety.md).
+[Approval and Safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md).
 
 ###### Inputs
 
@@ -131,7 +131,7 @@ roster or tool inventory.
    disjoint write sets; a separate worktree is used when the work needs its
    own branch, not by default, and a worktree is never a sandbox.
 6. Require returning workers to report the
-   [quality handoff fields](../../docs/00.workspace/04.quality/quality.md#handoff-evidence-contract).
+   [quality handoff fields](../../docs/00.workspace/04.quality/0001-quality.md#handoff-evidence-contract).
    Review actual changes and commands; a worker's assertion alone is not
    verification. Reconcile the worker snapshot, file hashes and outstanding
    writes using the [resume decision](../governance/context-and-memory.md#resume-decision).

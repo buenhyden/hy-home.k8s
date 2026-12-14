@@ -86,7 +86,7 @@ Updated 2026-09-27 from directly read external evidence; 2026-11-05 edits only c
 
 Each row binds a granular question to U/REQ/Claim/Source, analytic scope, canonical file type, candidate selector, evidence, validation/acceptance, approval/risk, current result, and next role/trigger. File-type and selector cells are code literals because no current existence observation was made. Roles are routing suggestions, never delegated permission. Pass criteria are proposals for a future authorized investigation, not results.
 
-Keep four evidence axes separate. External claims use Verified, Partial, Unverified, DEFER or Contradicted. Sources are new, changed, unchanged or unreachable. Workspace application is **not observed in this cycle**. Record actual document checks using the [canonical QA result vocabulary](../../../00.workspace/04.quality/quality.md#result-vocabulary). No external unfinished item is filled with DEFER to imply completed research. All source identities and current request coverage are in [m0012](m0026-source-coverage.md#requirement-coverage-matrix).
+Keep four evidence axes separate. External claims use Verified, Partial, Unverified, DEFER or Contradicted. Sources are new, changed, unchanged or unreachable. Workspace application is **not observed in this cycle**. Record actual document checks using the [canonical QA result vocabulary](../../../00.workspace/04.quality/0001-quality.md#result-vocabulary). No external unfinished item is filled with DEFER to imply completed research. All source identities and current request coverage are in [m0012](m0026-source-coverage.md#requirement-coverage-matrix).
 
 ###### Follow-up question ledger
 

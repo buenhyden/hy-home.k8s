@@ -77,7 +77,7 @@ Stage 99는 이 정규 파일을 `evaluation-task.template.md`,
 채점 입력과 함께 보존하고, rubric을 고치면 점수를 조용히 다시 쓰지 말고 판본이
 붙은 새 비교를 만든다. 집계 전에 profile, 링크, 출처 근거를 검증한다. 빈 결과
 양식은 자리일 뿐 측정 점수, 짝 실행, 저장소 QA 결과가 아니다. 실행과 검토는
-[quality policy](../../../docs/00.workspace/04.quality/quality.md#agent-evaluation-evidence)와 원래
+[quality policy](../../../docs/00.workspace/04.quality/0001-quality.md#agent-evaluation-evidence)와 원래
 Task를 따르고, 쓸 수 없는 세션과 빠진 응답은 비교가 아니라 근거 공백으로
 넘긴다.
 

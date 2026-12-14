@@ -578,7 +578,7 @@
       "family": "operation",
       "mode": "authored",
       "document_role": "guide",
-      "path_pattern": "^(?:docs/05\\.operations/01\\.guides|docs/00\\.workspace/04\\.quality)/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
+      "path_pattern": "^(?:docs/05\\.operations/01\\.guides)/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
       "artifact_id_pattern": "^GDE-[0-9]{4}$",
       "template_source": "docs/99.templates/02.templates/05.operations/guide.template.md",
       "frontmatter": {
@@ -1396,7 +1396,7 @@
       "family": "governance",
       "mode": "authored",
       "document_role": "policy",
-      "path_pattern": "^(?:\\.agents/governance/(?:agent-execution|approval-and-safety|context-and-memory|git|model-selection)|docs/00\\.workspace/03\\.process/(?:sdlc|document-authoring|document-lifecycle|git)|docs/00\\.workspace/04\\.quality/(?:quality|formatting-and-linting|approval-and-safety))\\.md$",
+      "path_pattern": "^(?:\\.agents/governance/(?:agent-execution|approval-and-safety|context-and-memory|git|model-selection)|docs/00\\.workspace/03\\.process/(?:sdlc|document-authoring|document-lifecycle|git))\\.md$",
       "artifact_id_pattern": null,
       "template_source": "docs/99.templates/02.templates/93.common/rule.template.md",
       "frontmatter": {
@@ -5048,7 +5048,7 @@
         "policy_refs": [
           "docs/00.workspace/03.process/document-authoring.md",
           "docs/00.workspace/03.process/document-lifecycle.md",
-          "docs/00.workspace/04.quality/quality.md",
+          "docs/00.workspace/04.quality/0001-quality.md",
           "docs/00.workspace/03.process/sdlc.md"
         ],
         "vocabulary_refs": [
@@ -5062,7 +5062,7 @@
           "docs/03.specs/AGENTS.md",
           "docs/00.workspace/03.process/document-authoring.md",
           "docs/00.workspace/03.process/document-lifecycle.md",
-          "docs/00.workspace/04.quality/quality.md",
+          "docs/00.workspace/04.quality/0001-quality.md",
           ".agents/workflows/work-lifecycle.md",
           "scripts/document_contracts.py",
           "scripts/document_lifecycle.py",
@@ -5470,7 +5470,7 @@
           "docs/99.templates/01.contracts/document-profile.schema.json",
           "docs/99.templates/02.templates/05.operations/guide.template.md",
           "docs/99.templates/README.md",
-          "docs/00.workspace/04.quality/0001-ci-cd-qa-reference-guide.md",
+          "docs/00.workspace/04.quality/0004-ci-cd-qa-reference-guide.md",
           "scripts/document_contracts.py",
           "scripts/validate-markdown-profiles.py",
           "scripts/validation/repository/form_contracts.py",
@@ -5478,7 +5478,7 @@
         ],
         "validation": {
           "positive": [
-            "GDE-0001 passes the form tree, table, body-contract, author-prompt and residue checks.",
+            "GDE-0005 passes the form tree, table, body-contract, author-prompt and residue checks.",
             "A guide whose Steps table keeps the registered columns passes the document table check."
           ],
           "negative": [
@@ -6364,7 +6364,7 @@
         "policy_refs": [
           "docs/00.workspace/03.process/document-authoring.md",
           "docs/00.workspace/03.process/sdlc.md",
-          "docs/00.workspace/04.quality/approval-and-safety.md"
+          "docs/00.workspace/04.quality/0002-approval-and-safety.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -7939,14 +7939,14 @@
           "docs/99.templates/02.templates/93.common/rule.template.md",
           "docs/99.templates/README.md",
           ".agents/governance/agent-execution.md",
-          "docs/00.workspace/04.quality/approval-and-safety.md",
+          "docs/00.workspace/04.quality/0002-approval-and-safety.md",
           ".agents/governance/context-and-memory.md",
           "docs/00.workspace/03.process/document-authoring.md",
           "docs/00.workspace/03.process/document-lifecycle.md",
-          "docs/00.workspace/04.quality/formatting-and-linting.md",
+          "docs/00.workspace/04.quality/0003-formatting-and-linting.md",
           "docs/00.workspace/03.process/git.md",
           ".agents/governance/model-selection.md",
-          "docs/00.workspace/04.quality/quality.md",
+          "docs/00.workspace/04.quality/0001-quality.md",
           "docs/00.workspace/03.process/sdlc.md",
           "scripts/document_contracts.py",
           "scripts/validate-markdown-profiles.py",
@@ -8685,7 +8685,7 @@
         ],
         "policy_refs": [
           "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/04.quality/quality.md"
+          "docs/00.workspace/04.quality/0001-quality.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -8880,7 +8880,7 @@
         ],
         "policy_refs": [
           "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/04.quality/quality.md"
+          "docs/00.workspace/04.quality/0001-quality.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -9087,7 +9087,7 @@
         ],
         "policy_refs": [
           "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/04.quality/quality.md"
+          "docs/00.workspace/04.quality/0001-quality.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -9527,6 +9527,222 @@
           "rollback": "Revert the change that introduced this form."
         }
       }
+    },
+    {
+      "id": "workspace/quality-standard",
+      "family": "governance",
+      "mode": "authored",
+      "document_role": "workspace-quality-standard",
+      "path_pattern": "^docs/00\\.workspace/04\\.quality/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
+      "artifact_id_pattern": "^WS-QUA-[0-9]{4}$",
+      "template_source": "docs/99.templates/02.templates/00.workspace/ws-quality-standard.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "workspace/quality-standard"
+        }
+      },
+      "lifecycle": {
+        "status_domain": [
+          "draft",
+          "in-review",
+          "active",
+          "deprecated",
+          "superseded",
+          "retired"
+        ]
+      },
+      "relationships": {
+        "source_profile_ids": [],
+        "body_contract": null
+      },
+      "placeholder_policy": "forbidden"
+    },
+    {
+      "id": "common/template-workspace-quality-standard",
+      "family": "common",
+      "mode": "template",
+      "document_role": "workspace-quality-standard",
+      "path_pattern": "^docs/99\\.templates/02\\.templates/00\\.workspace/ws\\-quality\\-standard\\.template\\.md$",
+      "artifact_id_pattern": null,
+      "template_source": "docs/99.templates/02.templates/00.workspace/ws-quality-standard.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "workspace/quality-standard"
+        }
+      },
+      "lifecycle": null,
+      "relationships": {
+        "source_profile_ids": [
+          "workspace/quality-standard"
+        ],
+        "body_contract": null
+      },
+      "placeholder_policy": "template-only",
+      "template_definition": {
+        "contract_id": "STAGE99-LOCAL-FORM-1",
+        "contract_version": "2.0.0",
+        "purpose": "Give authors one form for a workspace quality standard (ISO/IEC 25010).",
+        "responsibility": "The document owns a workspace quality standard (ISO/IEC 25010); other owners keep their own rules and this form restates none.",
+        "non_goals": [
+          "Being a COMMON-DOC-FORM-1 role: this is a Stage 99 local form (A02B).",
+          "Defining approval steps or check algorithms, which stay with the policy owners."
+        ],
+        "policy_refs": [
+          "docs/00.workspace/03.process/document-authoring.md"
+        ],
+        "vocabulary_refs": [
+          ".agents/knowledge/glossary.md"
+        ],
+        "applicability": "Documents under docs/00.workspace/04.quality/ and this template.",
+        "tables": [
+          {
+            "name": "Rules",
+            "section": "workspace-quality-standard-2",
+            "columns": [
+              {
+                "key": "Rule ID",
+                "meaning": "The stable rule ID <CODE>-R<NNN> of the policy's registered code.",
+                "data_type": "identifier",
+                "required": true
+              },
+              {
+                "key": "Condition",
+                "meaning": "When the rule applies.",
+                "data_type": "condition",
+                "required": true
+              },
+              {
+                "key": "Requirement",
+                "meaning": "What is allowed, required or forbidden.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Enforcement",
+                "meaning": "The actual enforcement point, or manual.",
+                "data_type": "reference-or-none",
+                "required": true
+              },
+              {
+                "key": "Evidence",
+                "meaning": "How the guarantee is checked.",
+                "data_type": "reference-or-none",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Rule ID",
+            "authority_ref": "ADR-0037"
+          },
+          {
+            "name": "Rule Levels",
+            "section": "workspace-quality-standard-2",
+            "columns": [
+              {
+                "key": "Rule ID",
+                "meaning": "The stable rule ID issued ascending from 001 without a gap.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Level",
+                "meaning": "The rule level: required, recommended or optional.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Status",
+                "meaning": "active, or retired; followed by a successor rule ID or none.",
+                "data_type": "string",
+                "required": false
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Rule ID",
+            "authority_ref": "ADR-0037"
+          }
+        ],
+        "consumer_paths": [
+          "docs/99.templates/02.templates/00.workspace/ws-quality-standard.template.md",
+          "docs/99.templates/registry.json",
+          "docs/99.templates/01.contracts/document-profile.schema.json",
+          "scripts/validate-markdown-profiles.py",
+          "scripts/document_lifecycle.py"
+        ],
+        "validation": {
+          "positive": [
+            "The template and an authored document pass the form tree check with the required H4 sections beneath the common envelope."
+          ],
+          "negative": [
+            "A document missing a required H4 section fails BODY-HEADING-REQUIRED.",
+            "A document under docs/00.workspace/04.quality/ whose artifact_id is not WS-QUA-NNNN or whose file name number differs fails its profile check."
+          ],
+          "regression": [
+            "tests/test_a02b_forms.py"
+          ]
+        },
+        "migration": {
+          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
+        }
+      }
     }
   ],
   "lifecycle_domains": [
@@ -9710,7 +9926,7 @@
     },
     {
       "family": "governance-operations",
-      "profile_ids": ["operation/guide", "operation/policy", "operation/runbook", "governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "common/native-skill-package", "workspace/maintenance-guide", "workspace/environment-spec"],
+      "profile_ids": ["operation/guide", "operation/policy", "operation/runbook", "governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "common/native-skill-package", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard"],
       "states": {
         "draft": "mutable",
         "in-review": "mutable",
@@ -9931,7 +10147,8 @@
     ],
     "korean_allowed_markdown_roots": [
       ".agents/",
-      "docs/00.workspace/01.project/"
+      "docs/00.workspace/01.project/",
+      "docs/00.workspace/04.quality/"
     ],
     "english_only_suffixes": [
       ".md",
@@ -9941,7 +10158,7 @@
       ".yaml",
       ".yml"
     ],
-    "korean_first_profiles": ["common/readme-repository", "common/readme-stage-index", "common/readme-collection-index", "common/readme-implementation", "reference/audit-pack", "reference/data-pack", "reference/research-pack", "common/readme-runtime-governance", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec"],
+    "korean_first_profiles": ["common/readme-repository", "common/readme-stage-index", "common/readme-collection-index", "common/readme-implementation", "reference/audit-pack", "reference/data-pack", "reference/research-pack", "common/readme-runtime-governance", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard"],
     "english_sections": [
       "AI Agent Requirements",
       "Agent Execution Notes"
@@ -10046,7 +10263,7 @@
       "SPEC-0228",
       "WS-ENV-0002"
     ],
-    "profile_kinds": {"sdlc/requirement": "requirement", "sdlc/architecture-description": "architecture-description", "sdlc/architecture-decision": "architecture-decision", "sdlc/spec": "spec", "sdlc/plan": "plan", "sdlc/task": "task", "operation/guide": "guide", "operation/policy": "policy", "operation/runbook": "runbook", "operation/incident": "incident", "operation/postmortem": "postmortem", "reference/audit": "audit", "reference/research": "research", "reference/data": "data-reference", "governance/knowledge": "knowledge-index", "governance/vocabulary": "glossary", "governance/prompt": "prompt", "governance/provider": "provider", "governance/role": "role", "governance/rule": "rule", "governance/skill": "skill", "common/readme-repository": "readme", "common/readme-stage-index": "readme", "common/readme-collection-index": "readme", "common/readme-implementation": "readme", "reference/audit-pack": "reference-pack", "reference/data-pack": "reference-pack", "reference/research-pack": "reference-pack", "common/readme-runtime-governance": "readme", "common/root-provider-shim": "native-asset", "common/folder-agents-guide": "agent-guide", "common/folder-claude-import": "native-asset", "common/native-skill-package": "native-asset", "common/native-skill-reference": "native-asset", "common/native-skill-asset": "native-asset", "common/repository-runtime-baseline": "native-asset", "common/provider-native-metadata": "native-asset", "common/provider-native-command": "native-asset", "common/codex-agent-binding": "native-asset", "common/github-native-control": "native-asset", "common/native-changelog": "native-asset", "evaluation/task": "evaluation", "evaluation/score": "evaluation", "evaluation/results": "evaluation", "evaluation/raw-output": "evaluation", "workspace/maintenance-guide": "runbook", "workspace/environment-spec": "guide"},
+    "profile_kinds": {"sdlc/requirement": "requirement", "sdlc/architecture-description": "architecture-description", "sdlc/architecture-decision": "architecture-decision", "sdlc/spec": "spec", "sdlc/plan": "plan", "sdlc/task": "task", "operation/guide": "guide", "operation/policy": "policy", "operation/runbook": "runbook", "operation/incident": "incident", "operation/postmortem": "postmortem", "reference/audit": "audit", "reference/research": "research", "reference/data": "data-reference", "governance/knowledge": "knowledge-index", "governance/vocabulary": "glossary", "governance/prompt": "prompt", "governance/provider": "provider", "governance/role": "role", "governance/rule": "rule", "governance/skill": "skill", "common/readme-repository": "readme", "common/readme-stage-index": "readme", "common/readme-collection-index": "readme", "common/readme-implementation": "readme", "reference/audit-pack": "reference-pack", "reference/data-pack": "reference-pack", "reference/research-pack": "reference-pack", "common/readme-runtime-governance": "readme", "common/root-provider-shim": "native-asset", "common/folder-agents-guide": "agent-guide", "common/folder-claude-import": "native-asset", "common/native-skill-package": "native-asset", "common/native-skill-reference": "native-asset", "common/native-skill-asset": "native-asset", "common/repository-runtime-baseline": "native-asset", "common/provider-native-metadata": "native-asset", "common/provider-native-command": "native-asset", "common/codex-agent-binding": "native-asset", "common/github-native-control": "native-asset", "common/native-changelog": "native-asset", "evaluation/task": "evaluation", "evaluation/score": "evaluation", "evaluation/results": "evaluation", "evaluation/raw-output": "evaluation", "workspace/maintenance-guide": "runbook", "workspace/environment-spec": "guide", "workspace/quality-standard": "rule"},
     "excluded_profiles": ["common/program-non-target"],
     "unused_kinds": ["data-model", "contract", "control", "knowledge", "prompt-index", "provider-index"],
     "relation_kinds": ["requires", "designs", "implements", "verifies", "operates", "defines", "cites"]
@@ -21503,6 +21720,95 @@
           "review_trigger": "when a common core role gains this purpose",
           "authority_ref": "ADR-0037"
         }
+      },
+      {
+        "form_id": "workspace-quality-standard",
+        "title": "Workspace Quality Standard",
+        "h1": "{{document_title}}",
+        "language_rule": "워크스페이스·제품 아키텍처 문서는 한국어 본문을 허용한다; 고정 H4 제목은 양식을 그대로 따른다",
+        "extension_policy": "미등록 H4를 임의 생성하지 않는다. 이 양식은 A02B의 Stage 99 지역 역할 양식이며 COMMON-DOC-FORM-1 역할이 아니다.",
+        "sections": [
+          {
+            "section_id": "workspace-quality-standard-1",
+            "level": 2,
+            "parent_id": null,
+            "title": "품질 속성과 위험 등급",
+            "order": 1,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "품질 속성과 위험 등급",
+            "required_content": [
+              "품질 속성과 위험 등급을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-quality-standard-2",
+            "level": 2,
+            "parent_id": null,
+            "title": "단계별 검증 매트릭스",
+            "order": 2,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "Commit · Push · PR · Merge 단계별 검증",
+            "required_content": [
+              "Commit · Push · PR · Merge 단계별 검증을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-quality-standard-3",
+            "level": 2,
+            "parent_id": null,
+            "title": "실패 처리 및 예외 기준",
+            "order": 3,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "실패 처리와 예외 기준",
+            "required_content": [
+              "실패 처리와 예외 기준을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          }
+        ],
+        "extensions": [],
+        "core_role": "domain",
+        "classification": {
+          "owner": "platform",
+          "reason": "a workspace quality standard (ISO/IEC 25010)",
+          "review_trigger": "when a common core role gains this purpose",
+          "authority_ref": "ADR-0037"
+        }
       }
     ],
     "core": {
@@ -22441,7 +22747,7 @@
         "source_profile_ids": [
           "sdlc/plan"
         ],
-        "target_profile_ids": ["governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "sdlc/requirement", "sdlc/architecture-description", "sdlc/architecture-decision", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec"],
+        "target_profile_ids": ["governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "sdlc/requirement", "sdlc/architecture-description", "sdlc/architecture-decision", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard"],
         "cardinality": {
           "per_source": "one-or-more",
           "per_target": "any"
@@ -22717,10 +23023,11 @@
         "id": "policy-authority",
         "kind": "authority",
         "direction": "source_to_target",
-        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec"],
+        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard"],
         "target_profile_ids": [
           "governance/rule",
-          "operation/policy"
+          "operation/policy",
+          "workspace/quality-standard"
         ],
         "cardinality": {
           "per_source": "one-or-more",
@@ -22942,7 +23249,7 @@
         "id": "consumer-impact",
         "kind": "change-impact",
         "direction": "owner_to_consumer",
-        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec"],
+        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard"],
         "target_profile_ids": [],
         "cardinality": {
           "per_source": "one-or-more",
@@ -23307,7 +23614,7 @@
         ]
       },
       {
-        "path": "docs/00.workspace/04.quality/approval-and-safety.md",
+        "path": "docs/00.workspace/04.quality/0002-approval-and-safety.md",
         "code": "SAFE",
         "rules": [
           "SAFE-R001",
@@ -23341,7 +23648,7 @@
         "code": "DOCLIFE"
       },
       {
-        "path": "docs/00.workspace/04.quality/formatting-and-linting.md",
+        "path": "docs/00.workspace/04.quality/0003-formatting-and-linting.md",
         "code": "FMT"
       },
       {
@@ -23378,7 +23685,7 @@
         "code": "MODEL"
       },
       {
-        "path": "docs/00.workspace/04.quality/quality.md",
+        "path": "docs/00.workspace/04.quality/0001-quality.md",
         "code": "QUAL"
       },
       {

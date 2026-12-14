@@ -93,7 +93,7 @@ Approval and review conditions are stated under Requirements.
 ##### Mechanisms
 
 Validate changed contracts and projections, then follow the evidence sequence
-in [quality policy](../../docs/00.workspace/04.quality/quality.md). Revisit this policy when the workspace purpose,
+in [quality policy](../../docs/00.workspace/04.quality/0001-quality.md). Revisit this policy when the workspace purpose,
 authority boundary, or recurring execution failure changes.
 
 ##### Limits
@@ -105,13 +105,13 @@ This policy's enforcement is limited to validating changed contracts and project
 ##### Owner
 
 This policy owns common execution norms. The active Spec and Task own change
-scope; [approval and safety](../../docs/00.workspace/04.quality/approval-and-safety.md) owns protected actions;
+scope; [approval and safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md) owns protected actions;
 [the agent registry](../roles/registry.json) owns roles, permissions,
 handoffs, and skill references. Provider adapters may restrict these
 boundaries, never expand them.
 
 - [SDLC Flow](../../docs/00.workspace/03.process/sdlc.md)
-- [Approval and Safety](../../docs/00.workspace/04.quality/approval-and-safety.md)
+- [Approval and Safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
 - [Document Authoring](../../docs/00.workspace/03.process/document-authoring.md)
 - [Context and Memory](context-and-memory.md)
 

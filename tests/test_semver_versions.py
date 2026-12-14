@@ -164,7 +164,7 @@ def document_text(version: str | None, artifact_id: str | None = None) -> str:
     )
 
 
-RULE_PATH = PurePosixPath("docs/00.workspace/04.quality/quality.md")
+RULE_PATH = PurePosixPath(".agents/governance/git.md")
 SPEC_PATH = PurePosixPath("docs/03.specs/0208-w03-semver-tests/spec.md")
 
 

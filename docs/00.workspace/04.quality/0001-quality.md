@@ -1,10 +1,15 @@
 ---
 title: "Quality and Evidence Policy"
-version: "4.4.0"
-type: "governance/rule"
+version: "5.0.0"
+type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-13"
+artifact_id: "WS-QUA-0001"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-13"
 ---
 
 # Quality and Evidence Policy
@@ -17,7 +22,22 @@ Workers and reviewers use Quality and Evidence Policy for the rules in its state
 
 ### 책임과 적용 범위
 
-The policy's coverage is defined in [Purpose and Scope](#purpose-and-scope) and [Applies To](#applies-to).
+적용 범위는 [품질 속성과 위험 등급](#품질-속성과-위험-등급)에, 규칙과 단계별 검증은 [단계별 검증 매트릭스](#단계별-검증-매트릭스)에, 예외와 한계는 [실패 처리 및 예외 기준](#실패-처리-및-예외-기준)에 둔다.
+
+This policy owns lane, result, completion-order, and handoff meanings.
+The validation-surface contract selects executable checks; validators own
+their rules and bounded execution limits. Aggregates compose those checks.
+Do not duplicate limit constants, fixture matrices, mutable digests, or corpus
+counts in prose.
+
+- [Approval and Safety](0002-approval-and-safety.md)
+- [Work Lifecycle](../../../.agents/workflows/work-lifecycle.md)
+- [Git Policy](../03.process/git.md)
+- [Formatting and Linting Policy](0003-formatting-and-linting.md)
+
+**Responsibilities**
+
+Responsibilities are stated under Owner and Requirements.
 
 ## 내용 계약
 
@@ -27,14 +47,14 @@ Read the current request, owner and rule conditions before applying this policy.
 
 ### 본문과 규칙
 
-#### Purpose and Scope
+#### 품질 속성과 위험 등급
 
-##### Objective
+<a id="purpose-and-scope"></a>
 
 Report exactly what was checked, over which bytes and scope, and with which
 limitations. Passing a local command is not proof of provider or live behavior.
 
-##### Applies To
+<a id="applies-to"></a>
 
 Current infrastructure work uses coverage of applicable validation contracts,
 not fictitious application coverage numbers. Where testable application code
@@ -44,13 +64,13 @@ Reviewers assess acceptance and regression coverage, not merely test counts.
 Provider projections preserve role and permission semantics while using native
 metadata; static parity never proves discovery, model resolution, or execution.
 
-###### Exclusions
+**Exclusions**
 
 This policy excludes no subject within its scope; if one is excluded, name it and its owner here.
 
-#### Rules
+#### 단계별 검증 매트릭스
 
-##### Requirements
+<a id="requirements"></a>
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -61,7 +81,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | QUAL-R005 | When a commit-message or manual-stage check applies | **message/manual**: record applicable commit-message or explicit manual-stage checks individually. | Semantic review | none |
 | QUAL-R006 | Always | **hosted**: `ci-summary` validates PR metadata and `style-pr` aggregates selected style and purpose checks on the exact cumulative base-to-merge candidate. The `pull-request` profile in the validation registry selects affected implementation regressions, document content and static manifest/render/schema/policy consumers; it excludes the local repository-quality aggregate. Purpose checks execute candidate code with a read-only token, no secrets and no persisted checkout credentials. Style configuration and the hashed Python dependency lock come from the reviewed base. One saved invocation plan binds paths, base, candidate and registry; invalid input is not an empty diff. A selected leaf that is missing, skipped, cancelled or failed blocks the aggregate; only an explicit valid nonselection is NOT_APPLICABLE. No blanket full QA or post-merge replay is added. Hosted results require their exact run and candidate; static or local PASS proves no hosted execution. | `ci-python-contract`, `validation-routing-tests` | none |
 | QUAL-R007 | For provider discovery, authenticated operation, remote execution or runtime checks | **remote/live**: provider discovery or authenticated operation, remote execution, and operator-approved runtime checks need direct authorized evidence. Static presence and hosted CI do not imply this lane. | Semantic review | none |
-| QUAL-R008 | Always | Before implementation, identify the required gates and resolve their tools, environment, actual cost/output needs, technical command limits and necessary native execution approval. This is resource preflight, not secret/live authorization; [approval and safety](approval-and-safety.md) owns the latter. If an actual required resource or native permission is unavailable, preserve safe work and report the required check as unexecuted with its next owner. Never change a command or wrapper to evade a resource guard, disable a required check or report a false result. | `scripts/run-validation-lane.py` | none |
+| QUAL-R008 | Always | Before implementation, identify the required gates and resolve their tools, environment, actual cost/output needs, technical command limits and necessary native execution approval. This is resource preflight, not secret/live authorization; [approval and safety](0002-approval-and-safety.md) owns the latter. If an actual required resource or native permission is unavailable, preserve safe work and report the required check as unexecuted with its next owner. Never change a command or wrapper to evade a resource guard, disable a required check or report a false result. | `scripts/run-validation-lane.py` | none |
 | QUAL-R009 | When a Task records a FAIL, DEFER or NOT_RUN result | A modern Task evidence `FAIL` records concrete Command, Input and Location as a `PASS` does. `NOT_RUN` and `DEFER` may use `Pending` where no result artifact exists, while naming the reason and next owner. QA `NOT_APPLICABLE` judges a check's target; it is never the Task criterion verdict `not-required`, which requires a cancelled Task and same-package cancelled Spec with the actual criterion-specific scope and authorization evidence. | `document-lifecycle` | none |
 | QUAL-R010 | Always | `PASS`: the named check ran over the stated scope and met its acceptance condition. | `qa-runner-tests` | none |
 | QUAL-R011 | Always | `NOT_RUN`: the named check did not execute. A selected required gate with this result blocks completion and cannot enter the PASS cache, which is the local evidence index kept by `scripts/qa.py`. A check outside the selected scope stays factual `NOT_RUN` without becoming a new requirement merely because a previous workflow once ran it. | `qa-runner-tests` | none |
@@ -168,7 +188,9 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | QUAL-R054 | required | active |
 | QUAL-R055 | required | active |
 
-###### Validation lane contract
+<a id="validation-lane-contract"></a>
+
+**Validation lane contract**
 
 `QUAL-R001`
 
@@ -178,7 +200,9 @@ content. Each invocation reports its own input and trust boundary. A repository
 link-target result does not establish external URL availability; record that
 as unobserved unless directly authorized and checked.
 
-###### Validation runner envelope
+<a id="validation-runner-envelope"></a>
+
+**Validation runner envelope**
 
 `QUAL-R008`
 
@@ -195,7 +219,9 @@ through the [validation runner](../../../scripts/run-validation-lane.py), which
 owns the reviewed limit constants and treats timeout, pipe overflow or failure,
 or pipes held by descendants after the leader exits as `FAIL`.
 
-###### Result vocabulary
+<a id="result-vocabulary"></a>
+
+**Result vocabulary**
 
 `QUAL-R009`
 
@@ -206,11 +232,15 @@ criterion. An unrelated PASS cannot hide a required unresolved result. The
 Task's Criterion Decisions table owns the single criterion verdict; check
 results, approval, integration and publication are distinct facts.
 
-###### Semantic review
+<a id="semantic-review"></a>
+
+**Semantic review**
 
 `QUAL-R015`
 
-###### Agent evaluation evidence
+<a id="agent-evaluation-evidence"></a>
+
+**Agent evaluation evidence**
 
 `QUAL-R024`
 
@@ -222,7 +252,9 @@ direct session evidence. Keeping evaluation evidence does not register a
 grader as a recurring QA gate. Admission requires a durable consumer, an
 owned failure rule and the validation registry's separate review.
 
-###### QA admission and retirement
+<a id="qa-admission-and-retirement"></a>
+
+**QA admission and retirement**
 
 `QUAL-R025`
 
@@ -263,7 +295,7 @@ select by changed impact, then reuse only a narrowly proven result. Measure
 before claiming a cost or speed improvement. The selected registry contract,
 not a policy sentence, owns the exact gate list and per-check limits.
 
-###### Provider and SQLite repair selection
+**Provider and SQLite repair selection**
 
 A change to a provider handler or the shared SQLite workspace store selects its
 focused regressions with meaningful negative cases: a refused or malformed
@@ -272,11 +304,15 @@ failure that must leave the store unchanged. A positive case alone is not
 enough. A measured cost is a current-run observation only, and an earlier failed
 two-sided comparison is never restated as a passing speed acceptance.
 
-###### Ordinary document selection
+<a id="ordinary-document-selection"></a>
+
+**Ordinary document selection**
 
 `QUAL-R026`
 
-###### Delivery ownership
+<a id="delivery-ownership"></a>
+
+**Delivery ownership**
 
 `QUAL-R027`
 
@@ -290,7 +326,9 @@ two-sided comparison is never restated as a passing speed acceptance.
 | QUAL-R033 | Compare the integrated tree and history with checked inputs. Run only checks invalidated by a changed input; an unchanged merge candidate needs no repeat. Record the actual merge and any remote required-check result separately. |
 | QUAL-R034 | Resolve tools, actual resources, output, technical command limits and necessary native approval for applicable selected gates and named unit regressions, including continuing security guarantees. No session timebox or reserve approval is required. |
 
-###### Canonical completion sequence
+<a id="canonical-completion-sequence"></a>
+
+**Canonical completion sequence**
 
 `QUAL-R035`
 
@@ -299,7 +337,9 @@ reconstruct them with newline iteration or filtered display output. Preserve
 runner boundary failures and optional-tool deferrals rather than treating them
 as successful selected coverage.
 
-###### Handoff evidence contract
+<a id="handoff-evidence-contract"></a>
+
+**Handoff evidence contract**
 
 `QUAL-R042`
 
@@ -312,21 +352,25 @@ acting; a recorded snapshot says which state the evidence described, and a
 recorded boundary keeps a past authorization from being read as a standing
 one. Neither field grants authority, and a stale record never widens it.
 
-###### Supply-chain identity
+**Supply-chain identity**
 
 `QUAL-R051`
 
-##### Exceptions
+#### 실패 처리 및 예외 기준
 
 This policy defines no exception condition of its own; exceptions follow the approval and safety policy's operator approval route. If this policy needs its own, state it here.
 
-###### Approval and Review
+**Approval and Review**
 
 Approval and review conditions are stated under Requirements.
 
-#### Enforcement
+Passing a local command is not proof of provider or live behavior, and a static workflow file cannot establish hosted execution or remote branch protection. A recorded response does not prove that a native skill loaded or a command ran, and formatters or deferred tools cannot silently advance a task to completion; repository, provider-runtime, hosted CI and live checks stay distinct.
 
-##### Mechanisms
+## 적용과 확인
+
+### 적용 방법
+
+Apply the rule, enforcement and exception clauses in the payload together.
 
 Refresh this policy when evidence semantics change, not when a corpus count or
 implementation constant changes. Preserve the distinction between repository,
@@ -335,42 +379,11 @@ cannot silently advance a task to completion.
 
 - [Validation Routing Registry](../../../scripts/validation/registry.json)
 
-##### Limits
-
-Passing a local command is not proof of provider or live behavior, and a static workflow file cannot establish hosted execution or remote branch protection. A recorded response does not prove that a native skill loaded or a command ran, and formatters or deferred tools cannot silently advance a task to completion; repository, provider-runtime, hosted CI and live checks stay distinct.
-
-#### Ownership
-
-##### Owner
-
-This policy owns lane, result, completion-order, and handoff meanings.
-The validation-surface contract selects executable checks; validators own
-their rules and bounded execution limits. Aggregates compose those checks.
-Do not duplicate limit constants, fixture matrices, mutable digests, or corpus
-counts in prose.
-
-- [Approval and Safety](approval-and-safety.md)
-- [Work Lifecycle](../../../.agents/workflows/work-lifecycle.md)
-- [Git Policy](../03.process/git.md)
-- [Formatting and Linting Policy](formatting-and-linting.md)
-
-###### Responsibilities
-
-Responsibilities are stated under Owner and Requirements.
-
-##### Review Triggers
-
-Change and adoption conditions are stated under Enforcement.
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the rule, enforcement and exception clauses in the payload together.
-
 ### 확인 기준
 
 Check named enforcement on actual input and report its evidence level accurately.
+
+Change and adoption conditions are stated under Enforcement.
 
 ## 관계와 출처
 

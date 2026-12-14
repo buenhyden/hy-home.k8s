@@ -152,7 +152,7 @@ not covered. Interactive IDE sessions are not separately observed.
 #### Related Documents
 
 - [Agent Execution](../../governance/agent-execution.md)
-- [Quality Policy](../../../docs/00.workspace/04.quality/quality.md)
+- [Quality Policy](../../../docs/00.workspace/04.quality/0001-quality.md)
 
 ## 적용과 확인
 

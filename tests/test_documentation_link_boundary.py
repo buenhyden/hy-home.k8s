@@ -349,7 +349,7 @@ class StageLinkBoundaryTests(unittest.TestCase):
     def test_leaves_targets_outside_the_numbered_stage_tree_alone(self) -> None:
         for target in (
             "scripts/README.md",
-            "docs/00.workspace/04.quality/quality.md",
+            "docs/00.workspace/04.quality/0001-quality.md",
             "docs-extra/notes.md",
         ):
             with self.subTest(target=target):

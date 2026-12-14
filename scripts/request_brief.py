@@ -61,7 +61,7 @@ POLICY_FILES = (
     ".agents/governance/agent-execution.md",
     ".agents/governance/approval-and-safety.md",
     ".agents/workflows/work-lifecycle.md",
-    "docs/00.workspace/04.quality/quality.md",
+    "docs/00.workspace/04.quality/0001-quality.md",
     ".claude/settings.json",
     ".codex/hooks.json",
     ".codex/config.toml",

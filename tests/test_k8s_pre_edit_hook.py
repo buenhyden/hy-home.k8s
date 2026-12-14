@@ -216,7 +216,7 @@ class PreEditAcceptanceTest(unittest.TestCase):
 
     def test_common_governance_path_is_accepted_without_qa(self):
         result = run_hook(
-            scalar_payload("docs/00.workspace/04.quality/quality.md"), ROOT
+            scalar_payload("docs/00.workspace/04.quality/0001-quality.md"), ROOT
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("qa profile=", result.stdout + result.stderr)

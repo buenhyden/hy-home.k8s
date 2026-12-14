@@ -326,7 +326,8 @@
               "evaluation-results",
               "provider-native",
               "workspace-maintenance-guide",
-              "workspace-environment-spec"
+              "workspace-environment-spec",
+              "workspace-quality-standard"
             ]
           },
           "path_pattern": {
@@ -795,13 +796,14 @@
           }
         },
         "korean_allowed_markdown_roots": {
-          "description": "Roots whose English-first Markdown may carry Korean, such as the Korean term column of the workspace glossary (Q07 moved it from .agents/knowledge/).",
+          "description": "Roots whose English-first Markdown may carry Korean, such as the Korean term column of the workspace glossary (Q07 moved it from .agents/knowledge/) and the fixed Korean headings of the A02B workspace quality form around its English rule text.",
           "type": "array",
           "uniqueItems": true,
           "items": {
             "enum": [
               ".agents/",
-              "docs/00.workspace/01.project/"
+              "docs/00.workspace/01.project/",
+              "docs/00.workspace/04.quality/"
             ]
           }
         },
@@ -1818,7 +1820,8 @@
             "audit",
             "data-reference",
             "workspace-maintenance-guide",
-            "workspace-environment-spec"
+            "workspace-environment-spec",
+            "workspace-quality-standard"
           ]
         },
         "title": {

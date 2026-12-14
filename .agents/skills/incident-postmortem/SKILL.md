@@ -11,7 +11,7 @@ metadata:
 disable-model-invocation: true
 ---
 
-Read `docs/00.workspace/04.quality/approval-and-safety.md` and the selected role before
+Read `docs/00.workspace/04.quality/0002-approval-and-safety.md` and the selected role before
 using this procedure. Skill invocation grants no authority
 ([EXEC-R005](../../governance/agent-execution.md#requirements)).
 
@@ -39,7 +39,7 @@ from the Stage 99 registry entry for the profile being written.
 #### Workspace Boundary
 
 Intermediate analysis is scratch; the
-[QA admission and retirement](../../../docs/00.workspace/04.quality/quality.md#qa-admission-and-retirement)
+[QA admission and retirement](../../../docs/00.workspace/04.quality/0001-quality.md#qa-admission-and-retirement)
 rule sorts temporary from persistent material and moves a needed conclusion into
 its current owner. A durable fact record belongs to the
 `operation/incident` profile and its analysis to `operation/postmortem`. The

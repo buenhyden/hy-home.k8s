@@ -11,7 +11,7 @@ metadata:
 disable-model-invocation: true
 ---
 
-Read `docs/00.workspace/04.quality/approval-and-safety.md` and the selected role before
+Read `docs/00.workspace/04.quality/0002-approval-and-safety.md` and the selected role before
 using this procedure. Skill invocation grants no authority
 ([EXEC-R005](../../governance/agent-execution.md#requirements)).
 
@@ -71,7 +71,7 @@ beyond the active task.
    authoring time rather than reasoning from a similar document, because a
    profile that looks like its neighbour still carries its own contract.
 5. Review the owning README and the links the change touches, then follow
-   [quality policy](../../../docs/00.workspace/04.quality/quality.md) for validation and Task
+   [quality policy](../../../docs/00.workspace/04.quality/0001-quality.md) for validation and Task
    evidence.
 
 ### Failure Handling

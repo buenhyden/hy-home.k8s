@@ -55,7 +55,7 @@ Task는 삭제되었고 Git history에서 복구한다. 그 문서들은 한 번
 
 ##### Interfaces
 
-- [Quality policy](../docs/00.workspace/04.quality/quality.md)
+- [Quality policy](../docs/00.workspace/04.quality/0001-quality.md)
 - [Work lifecycle](../.agents/workflows/work-lifecycle.md)
 
 ###### Configuration Boundary
@@ -180,7 +180,7 @@ git diff --check
 경계 사례를 선택한다.
 
 완료 순서와 PASS/FAIL/DEFER/NOT_RUN/NOT_APPLICABLE의 의미는
-[Quality policy](../docs/00.workspace/04.quality/quality.md)가 소유한다. 이 README는 현재
+[Quality policy](../docs/00.workspace/04.quality/0001-quality.md)가 소유한다. 이 README는 현재
 테스트 진입점을 나열할 뿐 그 정책을 다시 정의하지 않는다.
 
 ##### Failure Handling

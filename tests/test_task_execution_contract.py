@@ -1907,12 +1907,19 @@ class AdoptedExecutionParentTests(unittest.TestCase):
         self,
     ) -> None:
         owner = PurePosixPath(
-            "docs/00.workspace/04.quality/0001-ci-cd-qa-reference-guide.md"
+            "docs/00.workspace/04.quality/0004-ci-cd-qa-reference-guide.md"
         )
-        owner_text = (ROOT / owner).read_text(encoding="utf-8")
+        # The owner is current here whatever the checkout's own state.
+        owner_text = re.sub(
+            r'^status: "[^"]+"$',
+            'status: "active"',
+            (ROOT / owner).read_text(encoding="utf-8"),
+            count=1,
+            flags=re.MULTILINE,
+        )
         plan = self.plan_text().replace(
             self.NONE_ROW,
-            "| Lifecycle | [Guide](../../00.workspace/04.quality/0001-ci-cd-qa-reference-guide.md) | Own current guidance | Existing receipt |",
+            "| Lifecycle | [Guide](../../00.workspace/04.quality/0004-ci-cd-qa-reference-guide.md) | Own current guidance | Existing receipt |",
         )
         base = {self.spec: self.spec_text(), self.plan: plan, owner: owner_text}
         self.assertNotIn(

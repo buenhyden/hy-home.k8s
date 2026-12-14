@@ -44,7 +44,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
    boundary marker in an operations document never grants execution
    authority; live cluster, Vault and DNS actions need the operator's
    explicit approval under
-   [approval and safety](../00.workspace/04.quality/approval-and-safety.md).
+   [approval and safety](../00.workspace/04.quality/0002-approval-and-safety.md).
 3. Mark every mutating command with its boundary (operator-approved,
    break-glass, bootstrap-only) so the repository quality gate can tell an
    example from an instruction.

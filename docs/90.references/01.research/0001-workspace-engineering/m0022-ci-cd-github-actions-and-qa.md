@@ -49,7 +49,7 @@ GitHub.com's mutable pages have no adopted immutable revision and do not prove G
 - [Platform security](m0021-kubernetes-infrastructure-and-security.md)
 - [Source coverage and migration ledger](m0026-source-coverage.md)
 - [GitHub configuration rules](../../../../.github/AGENTS.md)
-- [Quality and Evidence Policy](../../../00.workspace/04.quality/quality.md)
+- [Quality and Evidence Policy](../../../00.workspace/04.quality/0001-quality.md)
 - [Validation routing registry](../../../../scripts/validation/registry.json)
 - [Scripts inventory](../../../../scripts/README.md)
 
@@ -85,7 +85,7 @@ records are in [the pack ledger](m0026-source-coverage.md).
 
 `.github/workflows/` owns tracked workflow declarations; `.github/README.md`
 routes their repository purpose; and
-[Quality and Evidence Policy](../../../00.workspace/04.quality/quality.md)
+[Quality and Evidence Policy](../../../00.workspace/04.quality/0001-quality.md)
 owns local completion order, lane names, result vocabulary, formatter handling,
 and handoff fields. GitHub repository settings own branch protection, rulesets,
 Actions policy, secret availability, environment protection, and retained-run

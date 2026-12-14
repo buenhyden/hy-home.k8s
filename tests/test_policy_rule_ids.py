@@ -33,14 +33,14 @@ CODES = {
     ".agents/governance/agent-execution.md": "EXEC",
     ".agents/governance/approval-and-safety.md": "SAFE",
     ".agents/governance/git.md": "GIT",
-    "docs/00.workspace/04.quality/approval-and-safety.md": "SAFE",
+    "docs/00.workspace/04.quality/0002-approval-and-safety.md": "SAFE",
     ".agents/governance/context-and-memory.md": "CTX",
     "docs/00.workspace/03.process/document-authoring.md": "AUTHOR",
     "docs/00.workspace/03.process/document-lifecycle.md": "DOCLIFE",
-    "docs/00.workspace/04.quality/formatting-and-linting.md": "FMT",
+    "docs/00.workspace/04.quality/0003-formatting-and-linting.md": "FMT",
     "docs/00.workspace/03.process/git.md": "GIT",
     ".agents/governance/model-selection.md": "MODEL",
-    "docs/00.workspace/04.quality/quality.md": "QUAL",
+    "docs/00.workspace/04.quality/0001-quality.md": "QUAL",
     "docs/00.workspace/03.process/sdlc.md": "SDLC",
     "docs/05.operations/02.policies/0001-k8s-gitops-operations-policy.md": "GITOPS",
     "docs/05.operations/02.policies/0002-service-mesh-cert-manager-policy.md": "MESH",
@@ -732,7 +732,8 @@ class RegistryRecordTests(unittest.TestCase):
         for profile in registry.profiles:
             with self.subTest(profile=profile.profile_id):
                 carries = (
-                    profile.document_role == "policy" and profile.mode == "authored"
+                    profile.document_role in CONTRACTS.POLICY_RULE_ROLES
+                    and profile.mode == "authored"
                 )
                 self.assertIs(profile.policy_rule_ids is ids, carries)
 

@@ -383,7 +383,7 @@ class RelationshipRegistryTests(unittest.TestCase):
                 definition["policy_refs"] = [reference]
                 self.assertIn("REGISTRY_RELATION_POLICY_REF", contract_rules(raw))
 
-        reference = "docs/00.workspace/04.quality/quality.md"
+        reference = "docs/00.workspace/04.quality/0001-quality.md"
         definition["policy_refs"] = [reference]
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
