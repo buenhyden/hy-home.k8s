@@ -87,6 +87,14 @@ A02B_FORMS = (
         "workspace-process-policy",
         ("workspace/process-policy", "common/template-workspace-process-policy"),
     ),
+    (
+        "workspace-project",
+        ("workspace/project", "common/template-workspace-project"),
+    ),
+    (
+        "workspace-glossary",
+        ("workspace/glossary", "common/template-workspace-glossary"),
+    ),
 )
 A02B_TEMPLATES = tuple(ids[1] for _, ids in A02B_FORMS)
 ROLE_BINDINGS = {
@@ -2125,6 +2133,8 @@ class RepositoryRegistryTests(unittest.TestCase):
                         if profile.profile_id in POLICY_GOVERNANCE
                         or profile.profile_id in A02B_FORMS[2][1]
                         or profile.profile_id in A02B_FORMS[3][1]
+                        else ["Term ID"]
+                        if profile.profile_id in A02B_FORMS[5][1]
                         else tables[role],
                     )
                 else:
@@ -4980,7 +4990,7 @@ class SmallLocalFormTests(unittest.TestCase):
 
     PATHS = {
         "knowledge-map": PurePosixPath(".agents/knowledge/domains.md"),
-        "vocabulary": PurePosixPath("docs/00.workspace/01.project/glossary.md"),
+        "vocabulary": PurePosixPath(".agents/knowledge/glossary.md"),
         "prompt": PurePosixPath(".agents/prompts/doc-update.md"),
         "evaluation-task": PurePosixPath(".agents/evaluations/harnesses/x/task.md"),
         "evaluation-score": PurePosixPath(".agents/evaluations/harnesses/x/score.md"),

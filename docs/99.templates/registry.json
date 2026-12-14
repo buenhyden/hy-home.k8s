@@ -1168,7 +1168,7 @@
       "family": "governance",
       "mode": "authored",
       "document_role": "vocabulary",
-      "path_pattern": "^(?:\\.agents/knowledge|docs/00\\.workspace/01\\.project)/glossary\\.md$",
+      "path_pattern": "^\\.agents/knowledge/glossary\\.md$",
       "artifact_id_pattern": null,
       "template_source": "docs/99.templates/02.templates/00.workspace/vocabulary.template.md",
       "frontmatter": {
@@ -7462,7 +7462,7 @@
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
         ],
-        "applicability": "The common glossary .agents/knowledge/glossary.md, the local glossary docs/00.workspace/01.project/glossary.md, and their shared template.",
+        "applicability": "The common glossary .agents/knowledge/glossary.md, the local glossary docs/00.workspace/01.project/0001-glossary.md, and their shared template.",
         "tables": [
           {
             "name": "Term ID",
@@ -7528,7 +7528,6 @@
           "scripts/validation/repository/quality.py",
           "tests/test_common_form_tree.py",
           ".agents/knowledge/glossary.md",
-          "docs/00.workspace/01.project/glossary.md",
           "tests/test_validate_knowledge_surface.py"
         ],
         "validation": {
@@ -9959,6 +9958,304 @@
           "rollback": "Revert the change that introduced this form."
         }
       }
+    },
+    {
+      "id": "workspace/project",
+      "family": "governance",
+      "mode": "authored",
+      "document_role": "workspace-project",
+      "path_pattern": "^docs/00\\.workspace/01\\.project/[0-9]{4}-(?!glossary\\.md$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
+      "artifact_id_pattern": "^WS-PRJ-[0-9]{4}$",
+      "template_source": "docs/99.templates/02.templates/00.workspace/ws-project-doc.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "workspace/project"
+        }
+      },
+      "lifecycle": {
+        "status_domain": [
+          "draft",
+          "in-review",
+          "active",
+          "deprecated",
+          "superseded",
+          "retired"
+        ]
+      },
+      "relationships": {
+        "source_profile_ids": [],
+        "body_contract": null
+      },
+      "placeholder_policy": "forbidden"
+    },
+    {
+      "id": "common/template-workspace-project",
+      "family": "common",
+      "mode": "template",
+      "document_role": "workspace-project",
+      "path_pattern": "^docs/99\\.templates/02\\.templates/00\\.workspace/ws\\-project\\-doc\\.template\\.md$",
+      "artifact_id_pattern": null,
+      "template_source": "docs/99.templates/02.templates/00.workspace/ws-project-doc.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "workspace/project"
+        }
+      },
+      "lifecycle": null,
+      "relationships": {
+        "source_profile_ids": [
+          "workspace/project"
+        ],
+        "body_contract": null
+      },
+      "placeholder_policy": "template-only",
+      "template_definition": {
+        "contract_id": "STAGE99-LOCAL-FORM-1",
+        "contract_version": "2.0.0",
+        "purpose": "Give authors one form for the purpose, scope and directory boundary of the workspace.",
+        "responsibility": "The document owns the purpose, scope and directory boundary of the workspace; other owners keep their own rules and this form restates none.",
+        "non_goals": [
+          "Being a COMMON-DOC-FORM-1 role: this is a Stage 99 local form (A02B).",
+          "Defining approval steps or check algorithms, which stay with the policy owners."
+        ],
+        "policy_refs": [
+          "docs/00.workspace/03.process/0002-document-authoring.md"
+        ],
+        "vocabulary_refs": [
+          ".agents/knowledge/glossary.md"
+        ],
+        "applicability": "Documents under docs/00.workspace/01.project/ and this template.",
+        "tables": [],
+        "consumer_paths": [
+          "docs/99.templates/02.templates/00.workspace/ws-project-doc.template.md",
+          "docs/99.templates/registry.json",
+          "docs/99.templates/01.contracts/document-profile.schema.json",
+          "scripts/validate-markdown-profiles.py",
+          "scripts/document_lifecycle.py"
+        ],
+        "validation": {
+          "positive": [
+            "The template and an authored document pass the form tree check with the required H4 sections beneath the common envelope."
+          ],
+          "negative": [
+            "A document missing a required H4 section fails BODY-HEADING-REQUIRED.",
+            "A document under docs/00.workspace/01.project/ whose artifact_id is not WS-PRJ-NNNN or whose file name number differs fails its profile check."
+          ],
+          "regression": [
+            "tests/test_a02b_forms.py"
+          ]
+        },
+        "migration": {
+          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
+        }
+      }
+    },
+    {
+      "id": "workspace/glossary",
+      "family": "governance",
+      "mode": "authored",
+      "document_role": "workspace-glossary",
+      "path_pattern": "^docs/00\\.workspace/01\\.project/[0-9]{4}-glossary\\.md$",
+      "artifact_id_pattern": "^WS-PRJ-[0-9]{4}$",
+      "template_source": "docs/99.templates/02.templates/00.workspace/ws-glossary.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "workspace/glossary"
+        }
+      },
+      "lifecycle": {
+        "status_domain": [
+          "draft",
+          "in-review",
+          "active",
+          "deprecated",
+          "superseded",
+          "retired"
+        ]
+      },
+      "relationships": {
+        "source_profile_ids": [],
+        "body_contract": null
+      },
+      "placeholder_policy": "forbidden"
+    },
+    {
+      "id": "common/template-workspace-glossary",
+      "family": "common",
+      "mode": "template",
+      "document_role": "workspace-glossary",
+      "path_pattern": "^docs/99\\.templates/02\\.templates/00\\.workspace/ws\\-glossary\\.template\\.md$",
+      "artifact_id_pattern": null,
+      "template_source": "docs/99.templates/02.templates/00.workspace/ws-glossary.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "workspace/glossary"
+        }
+      },
+      "lifecycle": null,
+      "relationships": {
+        "source_profile_ids": [
+          "workspace/glossary"
+        ],
+        "body_contract": null
+      },
+      "placeholder_policy": "template-only",
+      "template_definition": {
+        "contract_id": "STAGE99-LOCAL-FORM-1",
+        "contract_version": "2.0.0",
+        "purpose": "Give authors one form for local terms of the workspace, bounded by the common glossary.",
+        "responsibility": "The document owns local terms of the workspace, bounded by the common glossary; other owners keep their own rules and this form restates none.",
+        "non_goals": [
+          "Being a COMMON-DOC-FORM-1 role: this is a Stage 99 local form (A02B).",
+          "Defining approval steps or check algorithms, which stay with the policy owners."
+        ],
+        "policy_refs": [
+          "docs/00.workspace/03.process/0002-document-authoring.md"
+        ],
+        "vocabulary_refs": [
+          ".agents/knowledge/glossary.md"
+        ],
+        "applicability": "Documents under docs/00.workspace/01.project/ and this template.",
+        "tables": [{"name": "Term ID", "section": "workspace-glossary-2", "columns": [{"key": "Term ID", "meaning": "The common term identifier from the adopted vocabulary contract.", "data_type": "string", "required": true}, {"key": "Term", "meaning": "The term.", "data_type": "string", "required": true}, {"key": "Korean", "meaning": "The Korean name of the term.", "data_type": "string", "required": true}, {"key": "Definition", "meaning": "The meaning of the term; no rule is restated.", "data_type": "string", "required": true}, {"key": "Not to Confuse", "meaning": "The term or concept the term is easily mistaken for.", "data_type": "string", "required": true}, {"key": "Policy Owner", "meaning": "The owner role, linked with a relative Markdown link to its existing owner file.", "data_type": "string", "required": true}, {"key": "Contract Version", "meaning": "The vocabulary contract version that adopts the term.", "data_type": "string", "required": true}], "minimum_rows": 0, "row_identity": "Term ID", "authority_ref": "ADR-0037"}],
+        "consumer_paths": [
+          "docs/99.templates/02.templates/00.workspace/ws-glossary.template.md",
+          "docs/99.templates/registry.json",
+          "docs/99.templates/01.contracts/document-profile.schema.json",
+          "scripts/validate-markdown-profiles.py",
+          "scripts/document_lifecycle.py"
+        ],
+        "validation": {
+          "positive": [
+            "The template and an authored document pass the form tree check with the required H4 sections beneath the common envelope."
+          ],
+          "negative": [
+            "A document missing a required H4 section fails BODY-HEADING-REQUIRED.",
+            "A document under docs/00.workspace/01.project/ whose artifact_id is not WS-PRJ-NNNN or whose file name number differs fails its profile check."
+          ],
+          "regression": [
+            "tests/test_a02b_forms.py"
+          ]
+        },
+        "migration": {
+          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
+        }
+      }
     }
   ],
   "lifecycle_domains": [
@@ -10142,7 +10439,7 @@
     },
     {
       "family": "governance-operations",
-      "profile_ids": ["operation/guide", "operation/policy", "operation/runbook", "governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "common/native-skill-package", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy"],
+      "profile_ids": ["operation/guide", "operation/policy", "operation/runbook", "governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "common/native-skill-package", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy", "workspace/project", "workspace/glossary"],
       "states": {
         "draft": "mutable",
         "in-review": "mutable",
@@ -10375,7 +10672,7 @@
       ".yaml",
       ".yml"
     ],
-    "korean_first_profiles": ["common/readme-repository", "common/readme-stage-index", "common/readme-collection-index", "common/readme-implementation", "reference/audit-pack", "reference/data-pack", "reference/research-pack", "common/readme-runtime-governance", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy"],
+    "korean_first_profiles": ["common/readme-repository", "common/readme-stage-index", "common/readme-collection-index", "common/readme-implementation", "reference/audit-pack", "reference/data-pack", "reference/research-pack", "common/readme-runtime-governance", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy", "workspace/project", "workspace/glossary"],
     "english_sections": [
       "AI Agent Requirements",
       "Agent Execution Notes"
@@ -10480,7 +10777,7 @@
       "SPEC-0228",
       "WS-ENV-0002"
     ],
-    "profile_kinds": {"sdlc/requirement": "requirement", "sdlc/architecture-description": "architecture-description", "sdlc/architecture-decision": "architecture-decision", "sdlc/spec": "spec", "sdlc/plan": "plan", "sdlc/task": "task", "operation/guide": "guide", "operation/policy": "policy", "operation/runbook": "runbook", "operation/incident": "incident", "operation/postmortem": "postmortem", "reference/audit": "audit", "reference/research": "research", "reference/data": "data-reference", "governance/knowledge": "knowledge-index", "governance/vocabulary": "glossary", "governance/prompt": "prompt", "governance/provider": "provider", "governance/role": "role", "governance/rule": "rule", "governance/skill": "skill", "common/readme-repository": "readme", "common/readme-stage-index": "readme", "common/readme-collection-index": "readme", "common/readme-implementation": "readme", "reference/audit-pack": "reference-pack", "reference/data-pack": "reference-pack", "reference/research-pack": "reference-pack", "common/readme-runtime-governance": "readme", "common/root-provider-shim": "native-asset", "common/folder-agents-guide": "agent-guide", "common/folder-claude-import": "native-asset", "common/native-skill-package": "native-asset", "common/native-skill-reference": "native-asset", "common/native-skill-asset": "native-asset", "common/repository-runtime-baseline": "native-asset", "common/provider-native-metadata": "native-asset", "common/provider-native-command": "native-asset", "common/codex-agent-binding": "native-asset", "common/github-native-control": "native-asset", "common/native-changelog": "native-asset", "evaluation/task": "evaluation", "evaluation/score": "evaluation", "evaluation/results": "evaluation", "evaluation/raw-output": "evaluation", "workspace/maintenance-guide": "runbook", "workspace/environment-spec": "guide", "workspace/quality-standard": "rule", "workspace/process-policy": "rule"},
+    "profile_kinds": {"sdlc/requirement": "requirement", "sdlc/architecture-description": "architecture-description", "sdlc/architecture-decision": "architecture-decision", "sdlc/spec": "spec", "sdlc/plan": "plan", "sdlc/task": "task", "operation/guide": "guide", "operation/policy": "policy", "operation/runbook": "runbook", "operation/incident": "incident", "operation/postmortem": "postmortem", "reference/audit": "audit", "reference/research": "research", "reference/data": "data-reference", "governance/knowledge": "knowledge-index", "governance/vocabulary": "glossary", "governance/prompt": "prompt", "governance/provider": "provider", "governance/role": "role", "governance/rule": "rule", "governance/skill": "skill", "common/readme-repository": "readme", "common/readme-stage-index": "readme", "common/readme-collection-index": "readme", "common/readme-implementation": "readme", "reference/audit-pack": "reference-pack", "reference/data-pack": "reference-pack", "reference/research-pack": "reference-pack", "common/readme-runtime-governance": "readme", "common/root-provider-shim": "native-asset", "common/folder-agents-guide": "agent-guide", "common/folder-claude-import": "native-asset", "common/native-skill-package": "native-asset", "common/native-skill-reference": "native-asset", "common/native-skill-asset": "native-asset", "common/repository-runtime-baseline": "native-asset", "common/provider-native-metadata": "native-asset", "common/provider-native-command": "native-asset", "common/codex-agent-binding": "native-asset", "common/github-native-control": "native-asset", "common/native-changelog": "native-asset", "evaluation/task": "evaluation", "evaluation/score": "evaluation", "evaluation/results": "evaluation", "evaluation/raw-output": "evaluation", "workspace/maintenance-guide": "runbook", "workspace/environment-spec": "guide", "workspace/quality-standard": "rule", "workspace/process-policy": "rule", "workspace/project": "guide", "workspace/glossary": "glossary"},
     "excluded_profiles": ["common/program-non-target"],
     "unused_kinds": ["data-model", "contract", "control", "knowledge", "prompt-index", "provider-index"],
     "relation_kinds": ["requires", "designs", "implements", "verifies", "operates", "defines", "cites"]
@@ -22115,6 +22412,184 @@
           "review_trigger": "when a common core role gains this purpose",
           "authority_ref": "ADR-0037"
         }
+      },
+      {
+        "form_id": "workspace-project",
+        "title": "Workspace Project Document",
+        "h1": "{{document_title}}",
+        "language_rule": "워크스페이스·제품 아키텍처 문서는 한국어 본문을 허용한다; 고정 H4 제목은 양식을 그대로 따른다",
+        "extension_policy": "미등록 H4를 임의 생성하지 않는다. 이 양식은 A02B의 Stage 99 지역 역할 양식이며 COMMON-DOC-FORM-1 역할이 아니다.",
+        "sections": [
+          {
+            "section_id": "workspace-project-1",
+            "level": 2,
+            "parent_id": null,
+            "title": "프로젝트 정체성과 목적",
+            "order": 1,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "워크스페이스의 정체성과 목적",
+            "required_content": [
+              "워크스페이스의 정체성과 목적을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-project-2",
+            "level": 2,
+            "parent_id": null,
+            "title": "지원 범위와 비대상",
+            "order": 2,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "지원 범위와 명시적 비대상",
+            "required_content": [
+              "지원 범위와 명시적 비대상을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-project-3",
+            "level": 2,
+            "parent_id": null,
+            "title": "디렉터리 및 책임 경계",
+            "order": 3,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "디렉터리별 책임과 정본 소유 경계",
+            "required_content": [
+              "디렉터리별 책임과 정본 소유 경계을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          }
+        ],
+        "extensions": [],
+        "core_role": "domain",
+        "classification": {
+          "owner": "platform",
+          "reason": "the purpose, scope and directory boundary of the workspace",
+          "review_trigger": "when a common core role gains this purpose",
+          "authority_ref": "ADR-0037"
+        }
+      },
+      {
+        "form_id": "workspace-glossary",
+        "title": "Workspace Glossary",
+        "h1": "{{document_title}}",
+        "language_rule": "워크스페이스·제품 아키텍처 문서는 한국어 본문을 허용한다; 고정 H4 제목은 양식을 그대로 따른다",
+        "extension_policy": "미등록 H4를 임의 생성하지 않는다. 이 양식은 A02B의 Stage 99 지역 역할 양식이며 COMMON-DOC-FORM-1 역할이 아니다.",
+        "sections": [
+          {
+            "section_id": "workspace-glossary-1",
+            "level": 2,
+            "parent_id": null,
+            "title": "용어 정의 규칙",
+            "order": 1,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "로컬 용어를 정의하는 규칙",
+            "required_content": [
+              "로컬 용어를 정의하는 규칙을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-glossary-2",
+            "level": 2,
+            "parent_id": null,
+            "title": "로컬 용어 표",
+            "order": 2,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "용어 · 정의 · 사용 맥락 · 정본 소유자 표",
+            "required_content": [
+              "용어 · 정의 · 사용 맥락 · 정본 소유자 표을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-glossary-3",
+            "level": 2,
+            "parent_id": null,
+            "title": "공통 용어집과의 경계",
+            "order": 3,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "공통 용어집과의 경계와 복제 금지",
+            "required_content": [
+              "공통 용어집과의 경계와 복제 금지을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          }
+        ],
+        "extensions": [],
+        "core_role": "domain",
+        "classification": {
+          "owner": "platform",
+          "reason": "local terms of the workspace, bounded by the common glossary",
+          "review_trigger": "when a common core role gains this purpose",
+          "authority_ref": "ADR-0037"
+        }
       }
     ],
     "core": {
@@ -23053,7 +23528,7 @@
         "source_profile_ids": [
           "sdlc/plan"
         ],
-        "target_profile_ids": ["governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "sdlc/requirement", "sdlc/architecture-description", "sdlc/architecture-decision", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy"],
+        "target_profile_ids": ["governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "sdlc/requirement", "sdlc/architecture-description", "sdlc/architecture-decision", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy", "workspace/project", "workspace/glossary"],
         "cardinality": {
           "per_source": "one-or-more",
           "per_target": "any"
@@ -23329,7 +23804,7 @@
         "id": "policy-authority",
         "kind": "authority",
         "direction": "source_to_target",
-        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard", "common/template-workspace-process-policy"],
+        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard", "common/template-workspace-process-policy", "common/template-workspace-project", "common/template-workspace-glossary"],
         "target_profile_ids": [
           "governance/rule",
           "operation/policy",
@@ -23556,7 +24031,7 @@
         "id": "consumer-impact",
         "kind": "change-impact",
         "direction": "owner_to_consumer",
-        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard", "common/template-workspace-process-policy"],
+        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard", "common/template-workspace-process-policy", "common/template-workspace-project", "common/template-workspace-glossary"],
         "target_profile_ids": [],
         "cardinality": {
           "per_source": "one-or-more",

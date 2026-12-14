@@ -238,7 +238,7 @@ class KnowledgeSurfaceValidatorTests(unittest.TestCase):
         self,
         common: str,
         local: str = "",
-        path: str = "docs/00.workspace/01.project/glossary.md",
+        path: str = "docs/00.workspace/01.project/0001-glossary.md",
     ) -> None:
         header = (
             "| Term ID | Term | Korean | Definition | Not to Confuse | Policy Owner "

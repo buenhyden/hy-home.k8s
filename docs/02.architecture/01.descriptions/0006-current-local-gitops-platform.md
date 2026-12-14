@@ -419,7 +419,7 @@ lives; nothing is copied between this description, the ADRs and REQ-0004.
 | 9 Architecture decisions | The [decision log](../02.decisions/) | none |
 | 10 Quality requirements | [Scenarios](#scenarios); REQ-0004 scenarios | Measured values remain operator observations |
 | 11 Risks and technical debt | [Implementation owners and remaining boundaries](#implementation-owners-and-remaining-boundaries) | No separate risk register; residuals stay with their owners |
-| 12 Glossary | [Repository Vocabulary](../../../.agents/knowledge/glossary.md); [local Kubernetes vocabulary](../../00.workspace/01.project/glossary.md) | Shared meanings and platform terminology have separate owners. |
+| 12 Glossary | [Repository Vocabulary](../../../.agents/knowledge/glossary.md); [local Kubernetes vocabulary](../../00.workspace/01.project/0001-glossary.md) | Shared meanings and platform terminology have separate owners. |
 
 ##### Lifecycle Traceability
 

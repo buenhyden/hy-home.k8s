@@ -72,7 +72,7 @@ authorization:
    stable TERM IDs, scope and consumer/policy-owner links. It grants no permission
    and copies no operating rule. ADR-0036's admission of one meaning document into
    the otherwise pointer-only common knowledge surface remains intact.
-2. `docs/00.workspace/01.project/glossary.md` owns local Kubernetes/GitOps terms and
+2. `docs/00.workspace/01.project/0001-glossary.md` owns local Kubernetes/GitOps terms and
    links to common definitions. Scoped local meanings do not redefine common
    terms; aliases are search aids, not another authority.
 3. `docs/00.workspace/` remains the W layer: purpose and local terms in

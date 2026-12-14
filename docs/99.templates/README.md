@@ -139,7 +139,7 @@ form 경로의 대응은 Registry만 소유한다.
   `Authority Boundary`를 쓸 수 있다.
   `governance/knowledge`는 `.agents/knowledge/`의 포인터 문서를,
   `governance/vocabulary`는 `.agents/knowledge/glossary.md`의 공통 용어와
-  `docs/00.workspace/01.project/glossary.md`의 로컬 용어를 같은 form으로 검증하며,
+  `docs/00.workspace/01.project/0001-glossary.md`의 로컬 용어를 같은 form으로 검증하며,
   두 문서는 서로 다른 TERM ID의 정의를 소유한다.
   `governance/prompt`는 `.agents/prompts/`의 요청 계약을 소유하며 두 surface의
   README는 공통 router profile로 해석한다.

@@ -161,7 +161,7 @@
       "scope": "workspace",
       "status": "active",
       "normative_owner": {
-        "path": "docs/00.workspace/01.project/glossary.md",
+        "path": "docs/00.workspace/01.project/0001-glossary.md",
         "format": "markdown"
       },
       "consumers": [

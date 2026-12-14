@@ -42,15 +42,20 @@ class CommonAgentsDocumentRoutesTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.registry = contracts.load_registry(ROOT)
 
-    def test_common_and_local_glossaries_share_the_vocabulary_form(self) -> None:
-        for path in (
-            ".agents/knowledge/glossary.md",
-            "docs/00.workspace/01.project/glossary.md",
+    def test_common_and_local_glossaries_keep_their_own_forms(self) -> None:
+        # A02B: the workspace glossary moved to its folder's own glossary form.
+        for path, profile_id, role in (
+            (".agents/knowledge/glossary.md", "governance/vocabulary", "vocabulary"),
+            (
+                "docs/00.workspace/01.project/0001-glossary.md",
+                "workspace/glossary",
+                "workspace-glossary",
+            ),
         ):
             with self.subTest(path=path):
                 profile = contracts.classify_path(self.registry, PurePosixPath(path))
-                self.assertEqual(profile.profile_id, "governance/vocabulary")
-                self.assertEqual(profile.document_role, "vocabulary")
+                self.assertEqual(profile.profile_id, profile_id)
+                self.assertEqual(profile.document_role, role)
 
     def test_vocabulary_template_names_both_physical_consumers(self) -> None:
         registry = json.loads(
@@ -61,11 +66,7 @@ class CommonAgentsDocumentRoutesTests(unittest.TestCase):
             for profile in registry["profiles"]
             if profile["id"] == "common/template-governance-vocabulary"
         )
-        for path in (
-            ".agents/knowledge/glossary.md",
-            "docs/00.workspace/01.project/glossary.md",
-        ):
-            self.assertIn(path, definition["consumer_paths"])
+        self.assertIn(".agents/knowledge/glossary.md", definition["consumer_paths"])
         self.assertEqual(
             definition["vocabulary_refs"], [".agents/knowledge/glossary.md"]
         )

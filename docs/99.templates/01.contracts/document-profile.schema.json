@@ -328,7 +328,9 @@
               "workspace-maintenance-guide",
               "workspace-environment-spec",
               "workspace-quality-standard",
-              "workspace-process-policy"
+              "workspace-process-policy",
+              "workspace-project",
+              "workspace-glossary"
             ]
           },
           "path_pattern": {
@@ -1824,7 +1826,9 @@
             "workspace-maintenance-guide",
             "workspace-environment-spec",
             "workspace-quality-standard",
-            "workspace-process-policy"
+            "workspace-process-policy",
+            "workspace-project",
+            "workspace-glossary"
           ]
         },
         "title": {

@@ -35,9 +35,11 @@ KNOWLEDGE_ROOT = ".agents/knowledge"
 KNOWLEDGE_README = f"{KNOWLEDGE_ROOT}/README.md"
 POINTER_HEADING = "## Pointer Index"
 GLOSSARIES = frozenset(
-    (".agents/knowledge/glossary.md", "docs/00.workspace/01.project/glossary.md")
+    (".agents/knowledge/glossary.md", "docs/00.workspace/01.project/0001-glossary.md")
 )
 VOCABULARY_HEADING = "## Repository Vocabulary"
+# A02B: the workspace glossary form keeps its term table under this heading.
+LOCAL_VOCABULARY_HEADING = "## 로컬 용어 표"
 EXTENSION_HEADING = "## Local Extensions"
 MAX_DOCUMENT_BYTES = 256 * 1024
 DUPLICATE_SPAN_WORDS = 12
@@ -149,7 +151,7 @@ def _knowledge_documents(root: Path) -> list[str]:
         if entry.is_file() and entry.suffix == ".md" and entry.name != "README.md"
     )
     documents = [f"{KNOWLEDGE_ROOT}/{name}" for name in names]
-    local_glossary = "docs/00.workspace/01.project/glossary.md"
+    local_glossary = "docs/00.workspace/01.project/0001-glossary.md"
     if (root / local_glossary).is_file():
         documents.append(local_glossary)
     return documents
@@ -269,7 +271,9 @@ def _check_vocabulary(
 
     markdown = import_module("validate-links-and-owners")
     body = "\n".join(markdown.root_visible_lines(body))
-    common = _pointer_rows(body, VOCABULARY_HEADING)
+    common = _pointer_rows(body, VOCABULARY_HEADING) or _pointer_rows(
+        body, LOCAL_VOCABULARY_HEADING
+    )
     if not common:
         return [
             Finding(

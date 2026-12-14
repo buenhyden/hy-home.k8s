@@ -33,7 +33,7 @@ platform은 .agents/knowledge의 탐색 경로를 유지한다. 소유 파일은
 
 이 영역은 방향을 잡는 질문과 공통 용어의 뜻을 묻는 질문에 답한다. 어느 트리가 무엇을 소유하는지, 어떤
 도메인에서 무엇을 먼저 열어야 하는지를 알려 준다. 여기에는 포인터와 범위가
-정해진 관측 metadata, 그리고 공통 용어 의미만 정의하는 [Repository Vocabulary](glossary.md)가 있다. K8s 로컬 용어는 [작업환경 용어집](../../docs/00.workspace/01.project/glossary.md)이 소유한다. 정책, 설계, 절차, 현재 상태에 대한 서술은 모두 각
+정해진 관측 metadata, 그리고 공통 용어 의미만 정의하는 [Repository Vocabulary](glossary.md)가 있다. K8s 로컬 용어는 [작업환경 용어집](../../docs/00.workspace/01.project/0001-glossary.md)이 소유한다. 정책, 설계, 절차, 현재 상태에 대한 서술은 모두 각
 행이 가리키는 소유자에게 남는다.
 
 ###### Inputs and Outputs
@@ -62,7 +62,7 @@ validator다.
 | [Project Map](project-map.md) | 최상위 트리별 소유 범위와 각각의 진입 문서. |
 | [Domain Index](domains.md) | 운영 도메인별 정규 소유자, 진입 경로, 행이 유효한 조건. |
 | [Repository Vocabulary](glossary.md) | 공통 작업·거버넌스 용어의 단일 의미 원본과 규칙 소유자 링크. 규칙은 서술하지 않는다(ADR-0036). |
-| [K8s Workspace Vocabulary](../../docs/00.workspace/01.project/glossary.md) | K8s 로컬 용어의 뜻을 찾는 작업환경 경로. |
+| [K8s Workspace Vocabulary](../../docs/00.workspace/01.project/0001-glossary.md) | K8s 로컬 용어의 뜻을 찾는 작업환경 경로. |
 
 ##### Owners
 
