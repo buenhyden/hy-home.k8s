@@ -2,7 +2,7 @@
 title: "Main Release Preparation"
 version: "3.0.0"
 type: "workspace/process-policy"
-status: "draft"
+status: "in-review"
 owner: "platform"
 updated: "2026-12-13"
 artifact_id: "WS-PRC-0005"
