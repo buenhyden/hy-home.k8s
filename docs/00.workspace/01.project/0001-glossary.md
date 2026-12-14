@@ -2,7 +2,7 @@
 title: "K8s Workspace Vocabulary"
 version: "4.0.0"
 type: "workspace/glossary"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-14"
 artifact_id: "WS-PRJ-0001"
