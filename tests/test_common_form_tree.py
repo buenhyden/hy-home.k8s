@@ -916,7 +916,7 @@ RESEARCH_EXTENSIONS = [
         ),
         "parent_id": "research.analysis",
         "title": "Claim-Source Matrix",
-        "authority_ref": "SPEC-0222",
+        "authority_ref": "WS-ADR-0013",
     },
 ]
 AUDIT = ("reference/audit", "common/template-reference-audit")
@@ -5625,7 +5625,7 @@ class ResearchAuditFormTests(unittest.TestCase):
         for form_id in ("research", "audit"):
             for extension in self.forms[form_id]["extensions"]:
                 with self.subTest(extension=extension["id"]):
-                    self.assertEqual(extension["authority_ref"], "SPEC-0222")
+                    self.assertEqual(extension["authority_ref"], "WS-ADR-0013")
                     if extension["kind"] == "retained_form":
                         self.assertIn("Q07-CUTOVER", extension["removal"])
                         self.assertEqual(extension["statuses"], ["published"])
@@ -7003,7 +7003,7 @@ class TaskFormTests(unittest.TestCase):
                 "verification": "v",
                 "review": "r",
                 "removal": "x",
-                "authority_ref": "SPEC-0222",
+                "authority_ref": "WS-ADR-0013",
                 "table": "Results",
                 "columns": ["Extra"],
             }
@@ -8516,17 +8516,7 @@ class CoreTableDocumentTests(unittest.TestCase):
             if "table_id" not in table
         }
         self.assertTrue(refs)
-        self.assertEqual(set(refs.values()), {"WS-ADR-0013", "SPEC-0222"})
-        self.assertEqual(
-            {key for key, value in refs.items() if value == "SPEC-0222"},
-            {
-                ("common/template-operation-policy", "Rule Levels"),
-                ("common/template-governance-rule", "Rule Levels"),
-                ("common/template-reference-data", "Producer"),
-                ("common/template-product-architecture-decision", "Alternatives"),
-                ("common/template-workspace-architecture-decision", "Alternatives"),
-            },
-        )
+        self.assertEqual(set(refs.values()), {"WS-ADR-0013"})
 
     def test_a_local_template_table_without_authority_is_refused(self) -> None:
         raw = load_raw()

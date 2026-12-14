@@ -53,9 +53,9 @@
         "workspace_scope_artifact_ids": {
           "type": "array",
           "uniqueItems": true,
-          "minItems": 7,
-          "maxItems": 7,
-          "items": {"enum": ["REQ-0003", "SPEC-0226", "SPEC-0227", "WS-AD-0001", "WS-ENV-0001", "SPEC-0228", "WS-ENV-0002"]}
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {"enum": ["REQ-0003", "WS-AD-0001", "WS-ENV-0001", "WS-ENV-0002"]}
         },
         "profile_kinds": {
           "type": "object",
@@ -896,7 +896,7 @@
           "$ref": "#/properties/shared_contract/properties/approval_ref"
         },
         "core": {
-          "description": "SPEC-0222: the identity of the adopted common core.",
+          "description": "The identity of the adopted common core.",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -952,14 +952,14 @@
       ]
     },
     "frontmatter_keys": {
-      "description": "One entry per frontmatter key a profile requires, allows, forbids or orders (SPEC-0181).",
+      "description": "One entry per frontmatter key a profile requires, allows, forbids or orders.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/frontmatter_key"
       }
     },
     "frontmatter_dialect": {
-      "description": "The YAML and JSON Schema dialect of frontmatter, as it is and as it is meant to be (SPEC-0181).",
+      "description": "The YAML and JSON Schema dialect of frontmatter, as it is and as it is meant to be.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -1128,7 +1128,7 @@
       }
     },
     "relationship_contract": {
-      "description": "The relation kinds, document relations and link types with their direction, cardinality, owner, consumers, checks and tests (SPEC-0193).",
+      "description": "The relation kinds, document relations and link types with their direction, cardinality, owner, consumers, checks and tests.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -1299,7 +1299,7 @@
       }
     },
     "policy_rule_ids": {
-      "description": "The policy rule ID grammar, the levels, the reserved codes, the condition and minimum of the Rules table and one registered code per policy (SPEC-0194).",
+      "description": "The policy rule ID grammar, the levels, the reserved codes, the condition and minimum of the Rules table and one registered code per policy.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -1324,12 +1324,12 @@
           }
         },
         "baseline": {
-          "description": "SPEC-0225 (Q07-H01): the rule ID baseline. Within one baseline a registered code never changes, the reserved codes never shrink and a rule ID never leaves or is reissued; a change that raises it is the user-approved Q-07 reset. Absent means 1.",
+          "description": "The rule ID baseline. Within one baseline a registered code never changes, the reserved codes never shrink and a rule ID never leaves or is reissued; a change that raises it is the user-approved Q-07 reset. Absent means 1.",
           "type": "integer",
           "minimum": 1
         },
         "reserved_codes": {
-          "description": "Codes no policy may take. The list never shrinks within one baseline; only a user-approved new baseline under the Q-07 contract may shrink it, and the code of a policy that leaves the tree moves to it (SPEC-0206).",
+          "description": "Codes no policy may take. The list never shrinks within one baseline; only a user-approved new baseline under the Q-07 contract may shrink it, and the code of a policy that leaves the tree moves to it.",
           "type": "array",
           "uniqueItems": true,
           "items": {
@@ -1356,12 +1356,12 @@
               "minimum": 1
             },
             "core_table": {
-              "description": "SPEC-0222: the template table that carries the core policy.rules table.",
+              "description": "The template table that carries the core policy.rules table.",
               "type": "string",
               "pattern": "\\S"
             },
             "level_table": {
-              "description": "SPEC-0222: the local template table keyed by Rule ID that carries each rule's Level and Status.",
+              "description": "The local template table keyed by Rule ID that carries each rule's Level and Status.",
               "type": "string",
               "pattern": "\\S"
             }
@@ -2094,7 +2094,7 @@
           "pattern": "\\S"
         },
         "authority_ref": {
-          "description": "SPEC-0222: the decision that registered a local table of its own (WS-ADR-0013 before SPEC-0222, SPEC-0222 for the tables it added); a template table carries exactly one of table_id and authority_ref.",
+          "description": "The decision that registered a local table of its own; a template table carries exactly one of table_id and authority_ref.",
           "type": "string",
           "pattern": "\\S"
         }
@@ -2327,7 +2327,7 @@
       }
     },
     "relation": {
-      "description": "One document relation with its direction, cardinality, owner, consumers, checks and tests (SPEC-0193).",
+      "description": "One document relation with its direction, cardinality, owner, consumers, checks and tests.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -2450,7 +2450,7 @@
       }
     },
     "link_type": {
-      "description": "One link type with its meaning, direction, requiredness, authority, pinning, checks and tests (SPEC-0193).",
+      "description": "One link type with its meaning, direction, requiredness, authority, pinning, checks and tests.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -2515,7 +2515,7 @@
       }
     },
     "core_role": {
-      "description": "SPEC-0222: the common core role a form or native template binds, or its domain or native classification.",
+      "description": "The common core role a form or native template binds, or its domain or native classification.",
       "enum": [
         "requirement",
         "architecture",
@@ -2541,7 +2541,7 @@
       ]
     },
     "core_classification": {
-      "description": "SPEC-0222: why a domain or native form has no core role, and who owns that classification.",
+      "description": "Why a domain or native form has no core role, and who owns that classification.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -2570,7 +2570,7 @@
       }
     },
     "core_table": {
-      "description": "SPEC-0222: one core table of a role, verbatim from the adopted common core.",
+      "description": "One core table of a role, verbatim from the adopted common core.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -2652,7 +2652,7 @@
       }
     },
     "role_core": {
-      "description": "SPEC-0222: the role-level members of the adopted common core, verbatim.",
+      "description": "The role-level members of the adopted common core, verbatim.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -2707,7 +2707,7 @@
       }
     },
     "section_core": {
-      "description": "SPEC-0222: the core members of one section that have no registry field of the same meaning, and its core required_when, which the section's condition must equal; only an H2 carries prohibited_content and empty_policy.",
+      "description": "The core members of one section that have no registry field of the same meaning, and its core required_when, which the section's condition must equal; only an H2 carries prohibited_content and empty_policy.",
       "type": "object",
       "additionalProperties": false,
       "required": [

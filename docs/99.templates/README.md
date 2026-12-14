@@ -1,10 +1,10 @@
 ---
 title: "99.templates"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-15"
 ---
 # 99.templates
 
@@ -161,7 +161,7 @@ form 경로의 대응은 Registry만 소유한다.
   현행 작성 문서는 공통 외피의 네 H2와 여덟 H3를 물리적으로 사용하고,
   이전 역할별 제목과 표는 `본문과 규칙` 아래의 하위 절에 둔다.
   `provider-native`를 뺀 모든 Stage 99 지역 역할은 각자의 지역 form을 쓰며,
-  SPEC-0222에 따라 Stage 90 보고서는 core 역할의 form을 쓴다. 연구 보고서는
+  Stage 90 보고서는 core 역할의 form을 쓴다. 연구 보고서는
   `research`(`Question and Scope`·`Sources`·`Analysis`·`Application and Limits`,
   core 표 `research.sources`), 감사 보고서는 `audit`(`Scope`·`Findings`·`Actions`,
   core 표 `audit.findings`), 자료 보고서는 `data-reference`(`Purpose`·`Provenance`·
@@ -182,9 +182,8 @@ form 경로의 대응은 Registry만 소유한다.
   `template`인 profile은 `provider-native` role을 뺀 모든 경우에 form을 가져야
   한다(`REGISTRY_FORM_REQUIRED`). `native`나 `non-target` profile은 form이 없어도
   되며, 그때 Markdown profile 검증은 fence·frontmatter·placeholder 검사만 적용하고
-  heading 규칙은 적용하지 않는다. 가장 이른 ADR부터 ADR-0039까지의 accepted ADR은
-  등록된 retained form의 H2 목록과 그 검사를 ADR-0040에 따라 유지한다.
-  SPEC-0222에 따라 `common_forms.core`는 채택한 공통 core의 `contract_id`,
+  heading 규칙은 적용하지 않는다.
+  `common_forms.core`는 채택한 공통 core의 `contract_id`,
   `contract_version`, 원본 SHA-256을 기록한다. form의 `core_role`은 19개 core
   역할 중 하나이거나 `domain`이며, form이 없는 `provider-native` 템플릿은
   `template_definition`에 `core_role: native`를 둔다. `domain`과 `native`에는
@@ -192,17 +191,13 @@ form 경로의 대응은 Registry만 소유한다.
   core 구성원을 그대로 담고, 각 템플릿이 core 표의 ID·조건·열·타입을 정확히
   가지는지 엄격 Registry 검사가 확인한다(`REGISTRY_CORE_TABLE`,
   `REGISTRY_CORE_SECTION`). 모든 지역 확장과 `table_id`가 없는 템플릿 지역 표는
-  `authority_ref`를 가진다(SPEC-0222 이전 등록은 `WS-ADR-0013`, SPEC-0222가 추가한
-  것은 `SPEC-0222`). Incident 템플릿의 `Field | Value` 메타데이터 표는 계약 표가
-  아니므로 등록하지 않는다(SPEC-0171). 문서 검사는 `required_when`이 `always`인 core 표가 core H2
+  `authority_ref`로 그 표를 등록한 결정(예: `WS-ADR-0013`)을 가진다. Incident 템플릿의
+  `Field | Value` 메타데이터 표는 계약 표가 아니므로 등록하지 않는다. 문서 검사는 `required_when`이 `always`인 core 표가 core H2
   안에 정확한 core 머리글로 있는지(`BODY-CORE-TABLE-MISSING`)와 각 core 셀이 열
   타입을 지키는지(`BODY-CORE-TABLE-CELL`: 필수 셀 공란, 허용값 밖의 값, 정수 열의
-  비정수)를 확인한다. 템플릿은 머리글만 검사하고, retained identity와 Task 표는
-  제외한다.
-- **Core SDLC forms**: `02.templates/01.requirements/`,
-  `02.templates/02.architecture/`, `02.templates/03.specs/`
-  grouping은 `sdlc/requirement`, `sdlc/architecture-description`,
-  `sdlc/architecture-decision`, `sdlc/spec`, `sdlc/plan`, `sdlc/task` profile의
+  비정수)를 확인한다. 템플릿은 머리글만 검사하고, Task 표는 제외한다.
+- **Core SDLC forms**: `02.templates/01.requirements/`, `02.templates/03.specs/`
+  grouping은 `sdlc/requirement`, `sdlc/spec`, `sdlc/plan`, `sdlc/task` profile의
   form을 담아 단계별 책임과 handoff를 기록한다. `sdlc/requirement`는 이 중
   `requirement` 역할 payload(Traceability 아래 지역 절
   `Lifecycle Traceability`와 `Archived Lineage`)을 쓰며 H2 목록을 두지 않는다.
@@ -210,53 +205,53 @@ form 경로의 대응은 Registry만 소유한다.
   `Quality Requirements`에 둔다. 기능 요구사항 표에는 FR과 IF 행을 둔다.
   현행 문서의 물리 외피는 공통 네 H2와 여덟 H3다. 아래 역할 payload의
   최상위 절과 하위 절은 `본문과 규칙` 아래 H4와 H5로 작성하며, 검증기는
-  이를 논리 H2와 H3로 정규화한다. 등록된 retained form은 그 자체 계약을 따른다.
-  `sdlc/architecture-description`은 `architecture` 역할 payload(
-  Decisions and Adoption 아래 같은 두 지역 절)를 쓰고 H2 목록을 두지 않으며, 각 요구 member를 자신의
-  `Upstream requirement` 열에서 인용한다. Requirement는 downstream 링크 열을
-  두지 않고, 파생 역조회와 `REQUIREMENT-COVERAGE` 검사가 그 자리를 대신한다.
-  `sdlc/architecture-decision`은 core `decision` 역할에 묶인 `adr` form(Context,
-  Options, Decision, Consequences의 역할 절과 Decision 아래 지역 절
-  `Lifecycle Traceability`)을 쓰고 H2 목록을 두지 않는다(SPEC-0222). 근거와 선행
-  결정은 Authority and Effect 아래 `Sources`와 `Supersession` 확장 절에 두고, 대안
-  표는 core `decision.options` 표(`Option`, `Benefit`, `Cost and Risk`,
-  `Reason`)다. 출처 사실이 없는 core 셀이 있는 ADR-0040는 열만 둔 core 표 뒤에
-  기존 `Alternatives` 표를 `authority_ref: SPEC-0222`인 독자 지역 표로 유지한다.
+  이를 논리 H2와 H3로 정규화한다. Requirement는 downstream 링크 열을 두지 않고,
+  아키텍처 문서가 요구 member를 인용하면 파생 역조회와 `REQUIREMENT-COVERAGE`
+  검사가 그 자리를 대신한다.
   `sdlc/spec`은 `spec` 역할 payload(Acceptance Criteria 아래 지역 절
   `Lifecycle Traceability`)를, `sdlc/plan`은 `plan` 역할 payload를
   쓰며 둘 다 H2 목록을 두지 않는다. 두 form은 4.0.0 설계 목표의 제목과 section
-  ID(`spec.intent.1` 등)를 쓴다(SPEC-0221).
+  ID(`spec.intent.1` 등)를 쓴다.
   Spec의 기준 표는 `Criterion ID`와
   `Expected Result` 열로 Acceptance Criteria 아래에 두고, `Architecture` 열은
   architecture description이나 ADR 링크 또는 설명된 제외를 검사받는다. Plan의
   `Work Breakdown` 표는 Work Breakdown > Work Units 아래에, 승격 표
   (`Promotion ID`, `Target Owner`, `Acceptance`, `Evidence`)는 Promotion Map의
   Durable Owners 아래에 둔다.
-  SPEC-0222에 따라 이 네 form은 core `requirement`, `architecture`, `spec`,
-  `plan` 역할에 묶인다. 기능·품질 요구사항 표는 core `requirement.requirements`
+  이 세 form은 core `requirement`, `spec`, `plan` 역할에 묶인다. 기능·품질
+  요구사항 표는 core `requirement.requirements`
   표(`Requirement ID`, `Statement`, `Rationale`, `Acceptance`, `Priority`)의
   인스턴스이고 `Priority`는 `must`, `should`, `could` 중 하나다
   (`BODY-CORE-TABLE-CELL`). `Quality Requirements` H3는 항상 두며, core
   `requirement.quality` 표는 정의만 두고 렌더링하지 않는다. core
   `task.work_items` 표도 frontmatter `status`와 함께 둘 수 없으므로 Task
-  템플릿은 한 항목 Task의 `status`를 두고 이 표를 작성자 안내로만 둔다. 외부 인터페이스를 밝힌
-  architecture description은 Structure > Interfaces에 core
-  `architecture.interface` 표를 둔다. Spec은 Verification Strategy 아래에 core
+  템플릿은 한 항목 Task의 `status`를 두고 이 표를 작성자 안내로만 둔다.
+  Spec은 Verification Strategy 아래에 core
   `spec.checks` 표를, Plan은 Work Units의 `Work Breakdown` 표 뒤에 core
   `plan.work_units` 표를, Selected Checks 아래에 core `plan.checks` 표를 둔다.
-  기존 `Criteria`, `Work Breakdown`, 승격 표, `Lifecycle Traceability`,
-  `Constraints`, `Quality Scenarios` 표는 `authority_ref: WS-ADR-0013`인 독자 지역
-  표로 남는다.
-  가장 이른 ADR부터 ADR-0039까지의 accepted ADR은 승인된 일곱 H2를 등록된
-  retained form으로 유지하며(W03-D02, W03-D52, W03-D69), 그 범위 뒤의 ADR은
-  accepted를 포함한 모든 상태에서 공통 form을 쓴다.
+  기존 `Criteria`, `Work Breakdown`, 승격 표, `Lifecycle Traceability` 표는
+  `authority_ref: WS-ADR-0013`인 독자 지역 표로 남는다.
+- **Architecture forms**: 두 아키텍처 폴더는 각자의 profile과 번호 체계를 쓴다.
+  워크스페이스 작업 체계는 `workspace/architecture-description`(`WS-AD-####`,
+  `ws-architecture-description.template.md`)과
+  `workspace/architecture-decision`(`WS-ADR-####`,
+  `ws-architecture-decision.template.md`)을,
+  제품 설계는 `product/architecture-description`(`PROD-AD-####`,
+  `product-architecture-description.template.md`)과
+  `product/architecture-decision`(`PROD-ADR-####`,
+  `product-architecture-decision.template.md`)을 쓴다.
+  네 form 모두 공통 외피 아래 `본문과 규칙`의 필수 H4로 내용을 담는다. 기술서
+  form은 `External Interfaces`, `Constraints`, `Quality Scenarios` 표를, 결정
+  form은 `Options`와 `Alternatives` 표를 `authority_ref: WS-ADR-0013`인 지역 표로
+  가진다. 제품 설계는 구현 뒤 지속 문서로 승격하고 처분하는 임시 산출물이며,
+  지속 문서는 이를 링크하지 않는다(`LINK-DURABLE-EPHEMERAL`).
 - **Spec forms** (`specs/`): `spec`, `plan`, `task` form이 요구 추적,
   실행 계획, 작업 증거를 소유한다. 별도 data-model 및 native contract
   capacity는 현재 consumer가 없어 Spec 본문과 실제 구현 소유자에게 수렴했다.
 - **Operations forms** (`operations/`): `guide`, `policy`, `runbook`,
   `incident`, `postmortem`의 서로 다른 운영 증거 책임을 유지한다.
   Guide, Runbook, Incident, Postmortem, Policy는 4.0.0 설계 목표의 제목과 section
-  ID를 쓰는 Registry form을 쓴다(SPEC-0221). Guide의 독자·목표는 `Purpose`,
+  ID를 쓰는 Registry form을 쓴다. Guide의 독자·목표는 `Purpose`,
   `Lifecycle Traceability` 관계 표는 `Troubleshooting` 아래에 둔다. Runbook의
   트리거·절차·검증·상향은 form의 `Trigger and Scope`, `Preflight`, `Procedure`,
   `Verification`, `Escalation`에 배치하고, `Lifecycle Traceability` 관계 표는
@@ -268,7 +263,7 @@ form 경로의 대응은 Registry만 소유한다.
   의미를 유지한다. Policy가 규범적 규칙을 진술하면 `Requirements` 아래에 core
   `Rules` 표(Rule ID·Condition·Requirement·Enforcement·Evidence)에 현재 규칙마다
   한 행을, 그 뒤 Rule ID로 묶인 지역 `Rule Levels` 표(Rule ID·Level, 선택 열
-  Status)에 발급한 규칙 ID마다 한 행을 둔다(SPEC-0222). 규칙 ID는 정책의 등록
+  Status)에 발급한 규칙 ID마다 한 행을 둔다. 규칙 ID는 정책의 등록
   code로 만든 `<CODE>-R<NNN>`이고, 규칙의 내용은 Rules 행에만 있으며 본문의 보충
   단락·목록은 ID를 코드 스팬 한 줄로 둔 H4 아래에 남는다. 열이 더 많은 규칙 표는
   Rule ID로 묶인 지역 표로 남는다. `Status`는 `retired;` 뒤에 후속

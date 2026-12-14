@@ -376,15 +376,12 @@ class CommonDocumentProjectionTests(unittest.TestCase):
             set(ids),
             {
                 "REQ-0003",
-                "SPEC-0226",
-                "SPEC-0227",
-                "SPEC-0228",
                 "WS-AD-0001",
                 "WS-ENV-0001",
                 "WS-ENV-0002",
             },
         )
-        for replacement in ("REQ-0999", "SPEC-0226"):
+        for replacement in ("REQ-0999", "WS-AD-0001"):
             with self.subTest(replacement=replacement):
                 raw = json.loads(json.dumps(original))
                 raw["common_document_contract"]["workspace_scope_artifact_ids"][0] = (
