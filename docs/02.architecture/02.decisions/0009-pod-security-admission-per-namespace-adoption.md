@@ -1,10 +1,10 @@
 ---
 title: "Pod Security Admission Per-namespace Adoption"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0009"
 scope:
   subject: "hy-home.k8s"
@@ -250,7 +250,6 @@ namespaces, which is the event those labels exist to surface.
 **Related Documents**
 
 - A former decision — Pod Security Standards staged adoption (left the tree; Git history recovers it)
-- [Kubernetes infrastructure and security research](../../90.references/01.research/0001-workspace-engineering/m0021-kubernetes-infrastructure-and-security.md)
 - [Istio CNI application](../../../gitops/apps/root/platform-istio-cni-app.yaml)
 
 ### 외부 근거

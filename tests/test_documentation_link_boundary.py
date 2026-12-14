@@ -934,14 +934,21 @@ class DurableEphemeralLinkTests(unittest.TestCase):
         self,
     ) -> None:
         product = "docs/02.architecture/02.decisions/0001-argocd-helm-install-with-app-of-apps.md"
-        archived = "docs/98.archive/migrations/.gitkeep"
+        archived = "docs/98.archive/superseded/a.md"
         for source in (
             "docs/00.workspace/03.process/0004-git.md",
             "docs/05.operations/03.runbooks/README.md",
             ".agents/governance/git.md",
         ):
             for target in (product, archived):
-                with self.subTest(source=source, target=target):
+                with (
+                    self.subTest(source=source, target=target),
+                    mock.patch.object(
+                        validator,
+                        "_path_exists_without_dereference",
+                        return_value=True,
+                    ),
+                ):
                     found = self.report(source, target)
                     assert found is not None
                     self.assertEqual(found.rule_id, "LINK-DURABLE-EPHEMERAL")

@@ -309,27 +309,6 @@ class ReferencePackRouteTest(unittest.TestCase):
             ):
                 self.validator._assert_reference_pack_topology(root, self.registry)
 
-    def test_preserved_research_does_not_claim_retired_llm_wiki_as_current(
-        self,
-    ) -> None:
-        pack = ROOT / "docs/90.references/01.research/0001-workspace-engineering"
-        offenders: list[str] = []
-        for path in sorted(pack.glob("*.md")):
-            text = path.read_text(encoding="utf-8")
-            if "The current generator" in text:
-                offenders.append(path.relative_to(ROOT).as_posix())
-            lines = text.splitlines()
-            for index, line in enumerate(lines):
-                if "docs/90.references/llm-wiki/" not in line:
-                    continue
-                context = " ".join(lines[max(0, index - 2) : index + 2]).casefold()
-                if not any(
-                    marker in context
-                    for marker in ("histor", "observation", "retired", "then-")
-                ):
-                    offenders.append(f"{path.relative_to(ROOT).as_posix()}:{index + 1}")
-        self.assertEqual(offenders, [])
-
 
 class PublishedMemberFreezeTest(unittest.TestCase):
     """SPEC-0150: a published Stage 90 member is not rewritten."""

@@ -4839,11 +4839,11 @@ class ReferencePackFormTests(LocalReadmeForm):
         registry = CONTRACTS.load_registry(ROOT)
         for path, profile_id in (
             (
-                "docs/90.references/01.research/0001-workspace-engineering/README.md",
+                "docs/90.references/01.research/0001-example/README.md",
                 "reference/research-pack",
             ),
             (
-                "docs/90.references/02.audits/0001-sdlc-governance/README.md",
+                "docs/90.references/02.audits/0001-example/README.md",
                 "reference/audit-pack",
             ),
             (

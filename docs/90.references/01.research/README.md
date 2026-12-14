@@ -1,10 +1,10 @@
 ---
 title: "90.references/research"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 # 90.references/research
 
@@ -32,8 +32,7 @@ platform은 docs/90.references/01.research의 탐색 경로를 유지한다. 소
 
 > 연구 팩과 보고서, 출처 기록과 연구 종합을 두는 곳이다.
 
-`01.research/`는 워크스페이스 엔지니어링과 아카이브 보존·출처에 관한 연구 팩을
-둔다. 출처에 근거한 발견, 관찰 날짜가 붙은 출처 확인, 종합을
+`01.research/`는 연구 팩을 둔다. 출처에 근거한 발견, 관찰 날짜가 붙은 출처 확인, 종합을
 이후의 plan, spec, guide, task가 인용할 수 있는 안정적인 조회 영역이지만
 이 폴더가 활성 정책의 소유자가 되지는 않는다.
 
@@ -83,17 +82,16 @@ provider 계약을 정의하지 않는다. 이것들은 계속 `.agents/`,
 
 ```text
 01.research/
-├── 0001-workspace-engineering/
-├── 0002-archive-retention-and-provenance/
 └── README.md
 ```
 
 ###### Research Pack Index
 
+이 collection은 현재 research pack을 보유하지 않는다. 이는 현재 처분 결과일 뿐이며,
+고유한 목적과 출처 경계를 갖춘 research pack의 추가를 금지하지 않는다.
+
 | Path | Purpose |
 | --- | --- |
-|   [0001-workspace-engineering/](./0001-workspace-engineering/) | 후속 workspace engineering research pack |
-|   [0002-archive-retention-and-provenance/](./0002-archive-retention-and-provenance/) | archive 보존과 출처 research pack |
 
 각 pack README는 보고서별 연구 책임을 안내하는 `## Pack Index`를 소유한다.
 보고서의 lifecycle·관찰일은 각 보고서가, 출처·주장·요구사항 대응은 pack의

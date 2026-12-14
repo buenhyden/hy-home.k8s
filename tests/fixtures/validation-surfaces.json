@@ -345,7 +345,7 @@
       "lane": "affected",
       "paths": [
         "docs/90.references/01.research/README.md",
-        "docs/90.references/01.research/0001-workspace-engineering/README.md",
+        "docs/90.references/01.research/0001-example/README.md",
         "docs/99.templates/README.md",
         "scripts/validate-links-and-owners.py",
         "scripts/qa.py"

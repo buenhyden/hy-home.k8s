@@ -1,10 +1,10 @@
 ---
 title: "Argo CD Source Integrity Non-adoption"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0008"
 scope:
   subject: "hy-home.k8s"
@@ -192,7 +192,6 @@ orthogonal.
 
 **Related Documents**
 
-- [Kubernetes, infrastructure, and security research](../../90.references/01.research/0001-workspace-engineering/m0021-kubernetes-infrastructure-and-security.md)
 
 ### 외부 근거
 
