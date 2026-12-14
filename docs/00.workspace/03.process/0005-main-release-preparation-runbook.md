@@ -1,14 +1,18 @@
 ---
 title: "Main Release Preparation"
-version: "2.0.2"
-type: "operation/runbook"
+version: "3.0.0"
+type: "workspace/process-policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
-artifact_id: "RUN-0010"
+updated: "2026-12-13"
+artifact_id: "WS-PRC-0005"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-13"
 ---
 
-# Main Release Preparation Runbook
+# Main Release Preparation
 
 ## 문서 개요
 
@@ -18,7 +22,23 @@ artifact_id: "RUN-0010"
 
 ### 책임과 적용 범위
 
-platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#targets), 사전 조건과 권한은 [Preflight](#preflight), 실행·복구는 [Procedure](#procedure)에서 확인한다.
+규칙은 [규범 규칙 표](#규범-규칙-표)에, 집행과 승인 흐름은 [상태 전이 및 승인 절차](#상태-전이-및-승인-절차)에, 예외와 한계는 [예외 처리 및 만료 규칙](#예외-처리-및-만료-규칙)에 둔다.
+
+<a id="trigger"></a>
+
+이 Runbook은 main의 검토된 변경을 정규 `CHANGELOG.md`에 기록하고 한
+생산자로 SemVer tag와 GitHub Release를 준비하는 순서를 제공한다.
+
+main에 통합된 공개 계약 변경을 릴리스하려는 경우 사용한다.
+
+<a id="targets"></a>
+
+릴리스는
+저장소의 공개 계약 이력이다. k3d·ArgoCD·OpenBao의 배포 완료나 live 검증을
+증명하지 않는다. 계약은 이 Runbook과 `scripts/release.py`가 소유하며,
+실제 실행 증적은 해당 변경의 Task가 소유한다.
+
+관련 문서: [`CHANGELOG.md`](../../../CHANGELOG.md), [`scripts/release.py`](../../../scripts/release.py)
 
 ## 내용 계약
 
@@ -28,27 +48,9 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 ### 본문과 규칙
 
-#### Trigger and Scope
+#### 규범 규칙 표
 
-##### Trigger
-
-이 Runbook은 main의 검토된 변경을 정규 `CHANGELOG.md`에 기록하고 한
-생산자로 SemVer tag와 GitHub Release를 준비하는 순서를 제공한다.
-
-main에 통합된 공개 계약 변경을 릴리스하려는 경우 사용한다.
-
-##### Targets
-
-릴리스는
-저장소의 공개 계약 이력이다. k3d·ArgoCD·OpenBao의 배포 완료나 live 검증을
-증명하지 않는다. 계약은 이 Runbook과 `scripts/release.py`가 소유하며,
-실제 실행 증적은 해당 변경의 Task가 소유한다.
-
-관련 문서: [`CHANGELOG.md`](../../../CHANGELOG.md), [`scripts/release.py`](../../../scripts/release.py)
-
-#### Preflight
-
-##### Authority
+<a id="preflight"></a>
 
 - **Type**: Repository release preparation and publication
 - **Executor**: 검토된 main revision과 원격 Release 권한을 확인한 운영자,
@@ -66,16 +68,14 @@ Python과 구현의 trusted resolver가 받아들이는 `git`, `git-cliff`, `gh`
 
 관련 문서: [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml), [Main protection ruleset](../../../.github/rulesets/main-protection.md), [ADR-0026](../02.architecture/02.decisions/0026-local-qa-and-semver-release-ownership.md), [ADR-0030](../02.architecture/02.decisions/0030-single-main-trunk-branch-strategy.md)
 
-##### Environment
-
 먼저
-[Git Policy](git.md)와
+[Git Policy](0004-git.md)와
 [Quality Policy](../04.quality/0001-quality.md)를 읽고,
 실제 main commit·기존 tag/Release·release 설정을 확인한다.
 
-#### Procedure
+#### 상태 전이 및 승인 절차
 
-##### Steps
+<a id="procedure"></a>
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -85,15 +85,6 @@ Python과 구현의 trusted resolver가 받아들이는 `git`, `git-cliff`, `gh`
 | 4 | 게시 직전 현재 main commit, 해당 SemVer tag/Release의 부재 또는 동일 대상, 변경된 승인 조건을 원격에서 확인한다. 이전 `main-<full SHA>` tag는 역사로 그대로 둔다. | 정확한 대상과 재시도 가능 조건이 확정된다. | 기존 tag를 이동해야 하거나 remote 설정·권한이 미관측이다. |
 | 5 | release tool의 `publish` preview를 읽고, 원격 대상·승인·자산을 대조한 운영자, 또는 version과 asset을 명시한 운영자의 현재 요청에 따라 같은 대조를 마친 agent가 operator-approved 단계로 `--execute`를 사용한다. 구현은 정확한 main commit에서 추출한 `CHANGELOG.md`의 릴리스 노트와 모든 자산을 한 draft의 tag·target·prerelease 상태에 묶어 검증한 뒤 게시한다. 게시 후에도 같은 필드·본문과 자산을 재조회한다. immutable Release 설정이 실제 활성이라면 자산 확인 후에만 게시한다. | 하나의 SemVer tag와 Release가 검토된 main commit에 연결된다. | 승인 범위, main blob, 노트 본문, 자산, draft/게시 상태 또는 원격 설정이 다르다. |
 | 6 | tag 대상, Release 상태, `CHANGELOG.md`가 반영된 main SHA를 다시 읽고 Task에 관측 사실을 기록한다. | publish 결과 또는 `DEFER` 원인이 한 owner에 남는다. | 원격 결과가 없으면 로컬 파일로 성공을 추정한다. |
-
-##### Stop Conditions
-
-변경의 필수 로컬 검사가 실패했거나 미실행이고, operator 승인이나 원격 대상이
-불확실하면 게시 단계에서 멈춘다.
-
-#### Verification
-
-##### Expected Results
 
 준비 PR의 문서·링크·상태와 실제 index는 해당 Task의 local QA 증거로
 검증한다. 아래는 구현된 `scripts/release.py`의 CLI이며, 현재 소스와
@@ -147,7 +138,10 @@ python3 scripts/release.py --root . publish --version vX.Y.Z --asset relative/pa
 원격 조회가 없으면 그 단계는 `DEFER`다. CLI 옵션과 동작이 실제 구현에서
 달라지면 이 절차를 먼저 수정한다.
 
-##### Unverified Conditions
+#### 예외 처리 및 만료 규칙
+
+변경의 필수 로컬 검사가 실패했거나 미실행이고, operator 승인이나 원격 대상이
+불확실하면 게시 단계에서 멈춘다.
 
 - 현재 main commit과 release-preparation PR의 reviewed diff
 - 실제 로컬 check receipt와 semantic review 결과가 붙은 Task
@@ -157,29 +151,15 @@ python3 scripts/release.py --root . publish --version vX.Y.Z --asset relative/pa
 GitHub의 표시와 정적 workflow 설정은 서로 다른 입력이다. 실제 게시 여부는
 해당 원격 ref와 Release 관측으로만 판정한다.
 
-##### Lifecycle Traceability
-
-| Promoted owner | Trigger or control | Evidence or recovery owner |
-| --- | --- | --- |
-| N/A — no promoted owner | Reviewed main release-preparation PR, one SemVer producer and external publication boundary | Release Task and observed GitHub Release/tag |
-
-#### Escalation
-
-##### Next Owner
-
 릴리스 준비·게시의 연락 담당자는 [운영 담당자](../../05.operations/README.md#owners)에 기록한다.
 담당자 지정은 현재 요청의 게시 승인이나 원격 대상 확인을 대신하지 않는다.
 원격 결과가 불명확하거나 승인 범위가 달라지면 게시를 멈추고 해당 담당자에게
 현재 Task의 사실과 필요한 결정을 전달한다.
 
-##### Recovery or Forward Repair
-
 게시 전에는 준비 PR에서 승인 범위에 해당하는 `CHANGELOG.md` 변경을 원래 main
 내용과 대조해 되돌리고 preview를 다시 실행한다. 이미 main에 통합한 준비 변경은
 Recovery Procedures의 후속 정정 커밋을 사용한다. 게시 이후의 정정은 다음 승인된
 버전에 반영하고 기존 태그와 Release 이력을 보존한다.
-
-##### Recovery Procedures
 
 준비 PR의 내용 오류는 forward corrective commit으로 고친다. 이미 게시된
 SemVer tag를 이동하거나 덮어쓰지 않는다. 게시 후 정정이 필요한 경우
@@ -200,6 +180,10 @@ Release 이력을 보존한다. 원격 결과가 불명확하면 재시도 전�
 ## 관계와 출처
 
 ### 관련 문서
+
+| Promoted owner | Trigger or control | Evidence or recovery owner |
+| --- | --- | --- |
+| N/A — no promoted owner | Reviewed main release-preparation PR, one SemVer producer and external publication boundary | Release Task and observed GitHub Release/tag |
 
 관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
 

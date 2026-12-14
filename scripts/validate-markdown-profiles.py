@@ -1169,6 +1169,9 @@ _RULE_TOKEN_LINE = re.compile(rf"`({_RULE_ID_TEXT})`\s*")
 _RULE_STATUS_RETIRED = re.compile(rf"retired; (none|{_RULE_ID_TEXT})")
 _LIST_ITEM = re.compile(r"^( *)(?:[-*+]|[0-9]{1,9}[.)])[ \t]+(.*)$")
 _H4_HEADING = re.compile(r"^ {0,3}####[ \t]+(.*?)[ \t]*$")
+# A02B forms register no heading below their fixed H4s; a bold label line of
+# its own there opens the rule group that an H4 opens in the payload of a rule.
+_BOLD_LABEL = re.compile(r"^ {0,3}\*\*([^*]+)\*\*[ \t]*$")
 _THEMATIC_BREAK = re.compile(r"^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$")
 RULES_COLUMN_FIRST = "Rule ID"
 CONTROL_COLUMN_FIRST = "Control"
@@ -1206,7 +1209,13 @@ class RuleScan:
         return (*self.items, *self.rows, *self.groups)
 
 
-def _scan_requirements(section: str) -> RuleScan:
+def _group_heading(level: int) -> re.Pattern[str]:
+    """The heading one level below a rules section opens its rule groups."""
+
+    return re.compile(rf"^ {{0,3}}#{{{level}}}[ \t]+(.*?)[ \t]*$")
+
+
+def _scan_requirements(section: str, group_level: int = 4) -> RuleScan:
     """SPEC-0194: read the rule units, tokens and Rules tables of one section.
 
     Only visible Markdown is read. A definition token is a code span holding one
@@ -1216,6 +1225,7 @@ def _scan_requirements(section: str) -> RuleScan:
     """
 
     lines = _visible_markdown(section).splitlines()
+    group_heading = _H4_HEADING if group_level == 4 else _group_heading(group_level)
     items: list[RuleUnit] = []
     rows: list[RuleUnit] = []
     groups: list[RuleUnit] = []
@@ -1252,7 +1262,9 @@ def _scan_requirements(section: str) -> RuleScan:
     while index < len(lines):
         line = lines[index]
         index += 1
-        heading = _H4_HEADING.match(line)
+        heading = group_heading.match(line)
+        if heading is None and group_level != 4:
+            heading = _BOLD_LABEL.match(line)
         if heading is not None:
             close_label()
             close_group()
@@ -1371,8 +1383,11 @@ def policy_rule_units(text: str) -> RuleScan:
         except CommonDocumentError:
             # The strict profile gate reports the malformed shell itself.
             return _scan_requirements("")
-    section = _exact_heading_section(text, POLICY_RULE_HEADINGS[profile_id])
-    return _scan_requirements("" if section is None else section)
+    heading = POLICY_RULE_HEADINGS[profile_id]
+    section = _exact_heading_section(text, heading)
+    return _scan_requirements(
+        "" if section is None else section, len(heading.partition(" ")[0]) + 1
+    )
 
 
 RULE_LEVEL_COLUMNS = ("Rule ID", "Level", "Status")
@@ -1444,7 +1459,7 @@ def _policy_rule_diagnostics(
     section = _exact_heading_section(body, "#" * heading[0] + " " + heading[1])
     if section is None:
         return []
-    scan = _scan_requirements(section)
+    scan = _scan_requirements(section, heading[0] + 1)
     carried = sum(
         header[0] == RULES_COLUMN_FIRST for header, _ in _visible_tables(body)
     )

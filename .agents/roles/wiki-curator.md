@@ -99,7 +99,7 @@ Per [work lifecycle](../workflows/work-lifecycle.md), run `python3 scripts/valid
 - [doc-writer](doc-writer.md)
 - [supervisor](supervisor.md)
 - [Knowledge maps](../knowledge/README.md)
-- [Document authoring](../../docs/00.workspace/03.process/document-authoring.md)
+- [Document authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
 
 ## 적용과 확인
 

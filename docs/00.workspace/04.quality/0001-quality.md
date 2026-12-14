@@ -32,7 +32,7 @@ counts in prose.
 
 - [Approval and Safety](0002-approval-and-safety.md)
 - [Work Lifecycle](../../../.agents/workflows/work-lifecycle.md)
-- [Git Policy](../03.process/git.md)
+- [Git Policy](../03.process/0004-git.md)
 - [Formatting and Linting Policy](0003-formatting-and-linting.md)
 
 **Responsibilities**

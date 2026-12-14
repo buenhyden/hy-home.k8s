@@ -84,7 +84,7 @@ This document owns product intent and acceptance criteria; the linked downstream
 ###### Agent execution and approval requirements
 
 - **Allowed Actions**: Update the Requirement Package and documentation, run non-destructive static validation, and collect read-only status evidence.
-- **Disallowed Actions**: Expand AppProject permissions without approval, mutate the live cluster directly, or change manifests outside the implementation scope authorized under the [document lifecycle policy](../00.workspace/03.process/document-lifecycle.md#requirements).
+- **Disallowed Actions**: Expand AppProject permissions without approval, mutate the live cluster directly, or change manifests outside the implementation scope authorized under the [document lifecycle policy](../00.workspace/03.process/0003-document-lifecycle.md#requirements).
 - **Human-in-the-loop Requirement**: Required before AppProject cluster resource allow-list changes or rollout promotion policy changes.
 - **Evaluation Expectation**: Verify controller status, Dashboard access, and ArgoCD sync traceability in a downstream validation stage.
 

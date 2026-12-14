@@ -650,7 +650,7 @@ def validate_document_content(
         )
     if relative == ".github/repository-surface.md":
         required_refs = (
-            "docs/00.workspace/03.process/git.md",
+            "docs/00.workspace/03.process/0004-git.md",
             "workflows/ci.yml",
             "scripts/qa.py",
             "PULL_REQUEST_TEMPLATE.md",

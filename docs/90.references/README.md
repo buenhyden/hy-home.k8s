@@ -55,7 +55,7 @@ Stage 90 자료는 공통 거버넌스(`.agents/`)와 현재 Stage 01/02/03/05 o
 인용할 수 있지만,
 Stage 98의 문서나 파일을 인용하거나 cross-link하지 않는다. 일반 처분의
 본문 복구는 Git history가 담당한다. 승인된 최종 전환 대상의 처분은
-[문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md#rules)을 따른다.
+[문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md#rules)을 따른다.
 
 ##### Excluded Responsibilities
 

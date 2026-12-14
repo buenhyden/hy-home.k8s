@@ -730,7 +730,7 @@
       "family": "operation",
       "mode": "authored",
       "document_role": "runbook",
-      "path_pattern": "^(?:docs/05\\.operations/03\\.runbooks|docs/00\\.workspace/03\\.process)/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
+      "path_pattern": "^(?:docs/05\\.operations/03\\.runbooks)/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
       "artifact_id_pattern": "^RUN-[0-9]{4}$",
       "template_source": "docs/99.templates/02.templates/05.operations/runbook.template.md",
       "frontmatter": {
@@ -1396,7 +1396,7 @@
       "family": "governance",
       "mode": "authored",
       "document_role": "policy",
-      "path_pattern": "^(?:\\.agents/governance/(?:agent-execution|approval-and-safety|context-and-memory|git|model-selection)|docs/00\\.workspace/03\\.process/(?:sdlc|document-authoring|document-lifecycle|git))\\.md$",
+      "path_pattern": "^(?:\\.agents/governance/(?:agent-execution|approval-and-safety|context-and-memory|git|model-selection))\\.md$",
       "artifact_id_pattern": null,
       "template_source": "docs/99.templates/02.templates/93.common/rule.template.md",
       "frontmatter": {
@@ -2270,8 +2270,8 @@
           "Defining the Stage, collection, implementation, workspace or reference-pack README forms, which keep their own profiles."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -2397,8 +2397,8 @@
           "Defining the collection README form or the Root, Service, Workspace and Reference Pack README forms, which keep their own profiles."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -2530,8 +2530,8 @@
           "Defining the stage README form or the Root, Service, Workspace and Reference Pack README forms, which keep their own profiles."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -2672,8 +2672,8 @@
           "Defining the Workspace and Reference Pack README forms, which keep their own profiles, or the Stage and Root README forms."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -2866,8 +2866,8 @@
           "Defining a table for the Pack Index, whose contents differ by pack kind."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -2970,8 +2970,8 @@
           "Defining a table for the Pack Index, whose contents differ by pack kind."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -3073,8 +3073,8 @@
           "Defining a table for the Pack Index, whose contents differ by pack kind."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -3173,8 +3173,8 @@
           "Defining the Workspace and Reference Pack README forms, which keep their own profiles, or the Stage and Root README forms."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -3348,8 +3348,8 @@
           "Promoting a Stage 90 claim to a requirement, decision or policy, which its Stage 01, 02 or 05 owner adopts."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -3652,8 +3652,8 @@
           "Promoting a Stage 90 claim to a requirement, decision or policy, which its Stage 01, 02 or 05 owner adopts."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -3877,8 +3877,8 @@
           "Promoting a Stage 90 claim to a requirement, decision or policy, which its Stage 01, 02 or 05 owner adopts."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -4128,8 +4128,8 @@
           "Implementer-level contracts, work orders or execution evidence, which belong to a Spec, Plan or Task."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -4348,8 +4348,8 @@
           "Kubernetes manifests or GitOps desired state, which the description links instead of copying."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -4629,9 +4629,9 @@
           "Durable policy or operating knowledge, which the Promotion Map points to and the current owner holds."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -4642,8 +4642,8 @@
           "docs/99.templates/README.md",
           "docs/03.specs/README.md",
           "docs/03.specs/AGENTS.md",
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md",
           "scripts/document_contracts.py",
           "scripts/document_lifecycle.py",
           "scripts/validate-document-contract-registry.py",
@@ -5046,10 +5046,10 @@
           "A progress ledger separate from the Task rows; the work residue ledger holds residue pointers only."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md",
           "docs/00.workspace/04.quality/0001-quality.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -5060,8 +5060,8 @@
           "docs/99.templates/README.md",
           "docs/03.specs/README.md",
           "docs/03.specs/AGENTS.md",
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md",
           "docs/00.workspace/04.quality/0001-quality.md",
           ".agents/workflows/work-lifecycle.md",
           "scripts/document_contracts.py",
@@ -5458,8 +5458,8 @@
           "Granting authority to run any command."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -5644,9 +5644,9 @@
           "Granting authority for any live action; a record of an action never authorizes repeating it."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -5868,8 +5868,8 @@
           "Granting authority beyond the owning policy, approval and safety documents."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -6161,9 +6161,9 @@
           "Granting authority for any live action; a corrective action never authorizes its own execution."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -6362,8 +6362,8 @@
           "Granting authority to run any command; a command or its boundary marker never authorizes execution."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md",
           "docs/00.workspace/04.quality/0002-approval-and-safety.md"
         ],
         "vocabulary_refs": [
@@ -6384,7 +6384,7 @@
           "docs/05.operations/03.runbooks/0007-k8s-observability-runbook.md",
           "docs/05.operations/03.runbooks/0008-github-app-gitops-onboarding-runbook.md",
           "docs/00.workspace/06.maintenance/0001-reference-maintenance-runbook.md",
-          "docs/00.workspace/03.process/0010-main-release-preparation-runbook.md",
+          "docs/00.workspace/03.process/0005-main-release-preparation-runbook.md",
           "scripts/document_contracts.py",
           "scripts/validate-markdown-profiles.py",
           "scripts/validation/repository/form_contracts.py",
@@ -6561,8 +6561,8 @@
           "Task execution state, evidence or approval, which belong to a Task."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -6831,9 +6831,9 @@
           "Requirement statements or architecture decisions, which belong to the Requirement, the architecture description or an ADR."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -6844,8 +6844,8 @@
           "docs/99.templates/README.md",
           "docs/03.specs/README.md",
           "docs/03.specs/AGENTS.md",
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md",
           "scripts/document_contracts.py",
           "scripts/document_lifecycle.py",
           "scripts/validate-document-contract-registry.py",
@@ -7040,7 +7040,7 @@
           "Holding headings or tables, which this native body does not have."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/agent-execution.md"
         ],
         "vocabulary_refs": [
@@ -7147,7 +7147,7 @@
           "Holding headings or tables, which this native body does not have."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/agent-execution.md"
         ],
         "vocabulary_refs": [
@@ -7237,7 +7237,7 @@
           "Holding frontmatter, headings or tables, which a TOML file does not have."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/agent-execution.md"
         ],
         "vocabulary_refs": [
@@ -7352,7 +7352,7 @@
           "Holding a rule or a definition, which belong to the pointer's owner or to the vocabulary."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/context-and-memory.md"
         ],
         "vocabulary_refs": [
@@ -7456,7 +7456,7 @@
           "Defining approval steps, state transitions, commands or check algorithms, which stay with the owners each row names."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/context-and-memory.md"
         ],
         "vocabulary_refs": [
@@ -7615,7 +7615,7 @@
           "Granting authority or approval, which stays with the active Task and the governance policies."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/agent-execution.md"
         ],
         "vocabulary_refs": [
@@ -7719,7 +7719,7 @@
           "Holding a table: this template records none and its documents keep their prose and links."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/agent-execution.md"
         ],
         "vocabulary_refs": [
@@ -7822,7 +7822,7 @@
           "Holding a table: this template records none and its documents keep their prose and links."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/agent-execution.md"
         ],
         "vocabulary_refs": [
@@ -7926,8 +7926,8 @@
           "Granting authority beyond the owning policy, approval and safety documents."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/sdlc.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0001-sdlc.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -7941,13 +7941,13 @@
           ".agents/governance/agent-execution.md",
           "docs/00.workspace/04.quality/0002-approval-and-safety.md",
           ".agents/governance/context-and-memory.md",
-          "docs/00.workspace/03.process/document-authoring.md",
-          "docs/00.workspace/03.process/document-lifecycle.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
+          "docs/00.workspace/03.process/0003-document-lifecycle.md",
           "docs/00.workspace/04.quality/0003-formatting-and-linting.md",
-          "docs/00.workspace/03.process/git.md",
+          "docs/00.workspace/03.process/0004-git.md",
           ".agents/governance/model-selection.md",
           "docs/00.workspace/04.quality/0001-quality.md",
-          "docs/00.workspace/03.process/sdlc.md",
+          "docs/00.workspace/03.process/0001-sdlc.md",
           "scripts/document_contracts.py",
           "scripts/validate-markdown-profiles.py",
           "scripts/validate-links-and-owners.py",
@@ -8121,7 +8121,7 @@
           "Native SKILL.md packages, which keep their provider frontmatter and use the common/template-native-skill template."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/agent-execution.md"
         ],
         "vocabulary_refs": [
@@ -8248,7 +8248,7 @@
           "Skill reference files and assets, which stay native without a common role."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/agent-execution.md"
         ],
         "vocabulary_refs": [
@@ -8392,7 +8392,7 @@
           "The Claude import files named CLAUDE.md, which stay native and carry no common role."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           ".agents/governance/agent-execution.md"
         ],
         "vocabulary_refs": [
@@ -8684,7 +8684,7 @@
           "Authenticating a score, a provider session or a repository QA result."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           "docs/00.workspace/04.quality/0001-quality.md"
         ],
         "vocabulary_refs": [
@@ -8879,7 +8879,7 @@
           "Authenticating a score, a provider session or a repository QA result."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           "docs/00.workspace/04.quality/0001-quality.md"
         ],
         "vocabulary_refs": [
@@ -9086,7 +9086,7 @@
           "Authenticating a score, a provider session or a repository QA result."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md",
+          "docs/00.workspace/03.process/0002-document-authoring.md",
           "docs/00.workspace/04.quality/0001-quality.md"
         ],
         "vocabulary_refs": [
@@ -9346,7 +9346,7 @@
           "Defining approval steps or check algorithms, which stay with the policy owners."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -9495,7 +9495,7 @@
           "Defining approval steps or check algorithms, which stay with the policy owners."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -9644,7 +9644,7 @@
           "Defining approval steps or check algorithms, which stay with the policy owners."
         ],
         "policy_refs": [
-          "docs/00.workspace/03.process/document-authoring.md"
+          "docs/00.workspace/03.process/0002-document-authoring.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -9732,6 +9732,222 @@
           "negative": [
             "A document missing a required H4 section fails BODY-HEADING-REQUIRED.",
             "A document under docs/00.workspace/04.quality/ whose artifact_id is not WS-QUA-NNNN or whose file name number differs fails its profile check."
+          ],
+          "regression": [
+            "tests/test_a02b_forms.py"
+          ]
+        },
+        "migration": {
+          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
+        }
+      }
+    },
+    {
+      "id": "workspace/process-policy",
+      "family": "governance",
+      "mode": "authored",
+      "document_role": "workspace-process-policy",
+      "path_pattern": "^docs/00\\.workspace/03\\.process/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
+      "artifact_id_pattern": "^WS-PRC-[0-9]{4}$",
+      "template_source": "docs/99.templates/02.templates/00.workspace/ws-process-policy.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "workspace/process-policy"
+        }
+      },
+      "lifecycle": {
+        "status_domain": [
+          "draft",
+          "in-review",
+          "active",
+          "deprecated",
+          "superseded",
+          "retired"
+        ]
+      },
+      "relationships": {
+        "source_profile_ids": [],
+        "body_contract": null
+      },
+      "placeholder_policy": "forbidden"
+    },
+    {
+      "id": "common/template-workspace-process-policy",
+      "family": "common",
+      "mode": "template",
+      "document_role": "workspace-process-policy",
+      "path_pattern": "^docs/99\\.templates/02\\.templates/00\\.workspace/ws\\-process\\-policy\\.template\\.md$",
+      "artifact_id_pattern": null,
+      "template_source": "docs/99.templates/02.templates/00.workspace/ws-process-policy.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "workspace/process-policy"
+        }
+      },
+      "lifecycle": null,
+      "relationships": {
+        "source_profile_ids": [
+          "workspace/process-policy"
+        ],
+        "body_contract": null
+      },
+      "placeholder_policy": "template-only",
+      "template_definition": {
+        "contract_id": "STAGE99-LOCAL-FORM-1",
+        "contract_version": "2.0.0",
+        "purpose": "Give authors one form for a workspace process policy (Diataxis how-to and policy).",
+        "responsibility": "The document owns a workspace process policy (Diataxis how-to and policy); other owners keep their own rules and this form restates none.",
+        "non_goals": [
+          "Being a COMMON-DOC-FORM-1 role: this is a Stage 99 local form (A02B).",
+          "Defining approval steps or check algorithms, which stay with the policy owners."
+        ],
+        "policy_refs": [
+          "docs/00.workspace/03.process/0002-document-authoring.md"
+        ],
+        "vocabulary_refs": [
+          ".agents/knowledge/glossary.md"
+        ],
+        "applicability": "Documents under docs/00.workspace/03.process/ and this template.",
+        "tables": [
+          {
+            "name": "Rules",
+            "section": "workspace-process-policy-1",
+            "columns": [
+              {
+                "key": "Rule ID",
+                "meaning": "The stable rule ID <CODE>-R<NNN> of the policy's registered code.",
+                "data_type": "identifier",
+                "required": true
+              },
+              {
+                "key": "Condition",
+                "meaning": "When the rule applies.",
+                "data_type": "condition",
+                "required": true
+              },
+              {
+                "key": "Requirement",
+                "meaning": "What is allowed, required or forbidden.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Enforcement",
+                "meaning": "The actual enforcement point, or manual.",
+                "data_type": "reference-or-none",
+                "required": true
+              },
+              {
+                "key": "Evidence",
+                "meaning": "How the guarantee is checked.",
+                "data_type": "reference-or-none",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Rule ID",
+            "authority_ref": "ADR-0037"
+          },
+          {
+            "name": "Rule Levels",
+            "section": "workspace-process-policy-1",
+            "columns": [
+              {
+                "key": "Rule ID",
+                "meaning": "The stable rule ID issued ascending from 001 without a gap.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Level",
+                "meaning": "The rule level: required, recommended or optional.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Status",
+                "meaning": "active, or retired; followed by a successor rule ID or none.",
+                "data_type": "string",
+                "required": false
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Rule ID",
+            "authority_ref": "ADR-0037"
+          }
+        ],
+        "consumer_paths": [
+          "docs/99.templates/02.templates/00.workspace/ws-process-policy.template.md",
+          "docs/99.templates/registry.json",
+          "docs/99.templates/01.contracts/document-profile.schema.json",
+          "scripts/validate-markdown-profiles.py",
+          "scripts/document_lifecycle.py"
+        ],
+        "validation": {
+          "positive": [
+            "The template and an authored document pass the form tree check with the required H4 sections beneath the common envelope."
+          ],
+          "negative": [
+            "A document missing a required H4 section fails BODY-HEADING-REQUIRED.",
+            "A document under docs/00.workspace/03.process/ whose artifact_id is not WS-PRC-NNNN or whose file name number differs fails its profile check."
           ],
           "regression": [
             "tests/test_a02b_forms.py"
@@ -9926,7 +10142,7 @@
     },
     {
       "family": "governance-operations",
-      "profile_ids": ["operation/guide", "operation/policy", "operation/runbook", "governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "common/native-skill-package", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard"],
+      "profile_ids": ["operation/guide", "operation/policy", "operation/runbook", "governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "common/native-skill-package", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy"],
       "states": {
         "draft": "mutable",
         "in-review": "mutable",
@@ -10148,6 +10364,7 @@
     "korean_allowed_markdown_roots": [
       ".agents/",
       "docs/00.workspace/01.project/",
+      "docs/00.workspace/03.process/",
       "docs/00.workspace/04.quality/"
     ],
     "english_only_suffixes": [
@@ -10158,7 +10375,7 @@
       ".yaml",
       ".yml"
     ],
-    "korean_first_profiles": ["common/readme-repository", "common/readme-stage-index", "common/readme-collection-index", "common/readme-implementation", "reference/audit-pack", "reference/data-pack", "reference/research-pack", "common/readme-runtime-governance", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard"],
+    "korean_first_profiles": ["common/readme-repository", "common/readme-stage-index", "common/readme-collection-index", "common/readme-implementation", "reference/audit-pack", "reference/data-pack", "reference/research-pack", "common/readme-runtime-governance", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy"],
     "english_sections": [
       "AI Agent Requirements",
       "Agent Execution Notes"
@@ -10263,7 +10480,7 @@
       "SPEC-0228",
       "WS-ENV-0002"
     ],
-    "profile_kinds": {"sdlc/requirement": "requirement", "sdlc/architecture-description": "architecture-description", "sdlc/architecture-decision": "architecture-decision", "sdlc/spec": "spec", "sdlc/plan": "plan", "sdlc/task": "task", "operation/guide": "guide", "operation/policy": "policy", "operation/runbook": "runbook", "operation/incident": "incident", "operation/postmortem": "postmortem", "reference/audit": "audit", "reference/research": "research", "reference/data": "data-reference", "governance/knowledge": "knowledge-index", "governance/vocabulary": "glossary", "governance/prompt": "prompt", "governance/provider": "provider", "governance/role": "role", "governance/rule": "rule", "governance/skill": "skill", "common/readme-repository": "readme", "common/readme-stage-index": "readme", "common/readme-collection-index": "readme", "common/readme-implementation": "readme", "reference/audit-pack": "reference-pack", "reference/data-pack": "reference-pack", "reference/research-pack": "reference-pack", "common/readme-runtime-governance": "readme", "common/root-provider-shim": "native-asset", "common/folder-agents-guide": "agent-guide", "common/folder-claude-import": "native-asset", "common/native-skill-package": "native-asset", "common/native-skill-reference": "native-asset", "common/native-skill-asset": "native-asset", "common/repository-runtime-baseline": "native-asset", "common/provider-native-metadata": "native-asset", "common/provider-native-command": "native-asset", "common/codex-agent-binding": "native-asset", "common/github-native-control": "native-asset", "common/native-changelog": "native-asset", "evaluation/task": "evaluation", "evaluation/score": "evaluation", "evaluation/results": "evaluation", "evaluation/raw-output": "evaluation", "workspace/maintenance-guide": "runbook", "workspace/environment-spec": "guide", "workspace/quality-standard": "rule"},
+    "profile_kinds": {"sdlc/requirement": "requirement", "sdlc/architecture-description": "architecture-description", "sdlc/architecture-decision": "architecture-decision", "sdlc/spec": "spec", "sdlc/plan": "plan", "sdlc/task": "task", "operation/guide": "guide", "operation/policy": "policy", "operation/runbook": "runbook", "operation/incident": "incident", "operation/postmortem": "postmortem", "reference/audit": "audit", "reference/research": "research", "reference/data": "data-reference", "governance/knowledge": "knowledge-index", "governance/vocabulary": "glossary", "governance/prompt": "prompt", "governance/provider": "provider", "governance/role": "role", "governance/rule": "rule", "governance/skill": "skill", "common/readme-repository": "readme", "common/readme-stage-index": "readme", "common/readme-collection-index": "readme", "common/readme-implementation": "readme", "reference/audit-pack": "reference-pack", "reference/data-pack": "reference-pack", "reference/research-pack": "reference-pack", "common/readme-runtime-governance": "readme", "common/root-provider-shim": "native-asset", "common/folder-agents-guide": "agent-guide", "common/folder-claude-import": "native-asset", "common/native-skill-package": "native-asset", "common/native-skill-reference": "native-asset", "common/native-skill-asset": "native-asset", "common/repository-runtime-baseline": "native-asset", "common/provider-native-metadata": "native-asset", "common/provider-native-command": "native-asset", "common/codex-agent-binding": "native-asset", "common/github-native-control": "native-asset", "common/native-changelog": "native-asset", "evaluation/task": "evaluation", "evaluation/score": "evaluation", "evaluation/results": "evaluation", "evaluation/raw-output": "evaluation", "workspace/maintenance-guide": "runbook", "workspace/environment-spec": "guide", "workspace/quality-standard": "rule", "workspace/process-policy": "rule"},
     "excluded_profiles": ["common/program-non-target"],
     "unused_kinds": ["data-model", "contract", "control", "knowledge", "prompt-index", "provider-index"],
     "relation_kinds": ["requires", "designs", "implements", "verifies", "operates", "defines", "cites"]
@@ -21809,6 +22026,95 @@
           "review_trigger": "when a common core role gains this purpose",
           "authority_ref": "ADR-0037"
         }
+      },
+      {
+        "form_id": "workspace-process-policy",
+        "title": "Workspace Process Policy",
+        "h1": "{{document_title}}",
+        "language_rule": "워크스페이스·제품 아키텍처 문서는 한국어 본문을 허용한다; 고정 H4 제목은 양식을 그대로 따른다",
+        "extension_policy": "미등록 H4를 임의 생성하지 않는다. 이 양식은 A02B의 Stage 99 지역 역할 양식이며 COMMON-DOC-FORM-1 역할이 아니다.",
+        "sections": [
+          {
+            "section_id": "workspace-process-policy-1",
+            "level": 2,
+            "parent_id": null,
+            "title": "규범 규칙 표",
+            "order": 1,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "Rule ID · 조건 · 요구사항 · 강제 수단 · 증거 표",
+            "required_content": [
+              "Rule ID · 조건 · 요구사항 · 강제 수단 · 증거 표을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-process-policy-2",
+            "level": 2,
+            "parent_id": null,
+            "title": "상태 전이 및 승인 절차",
+            "order": 2,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "상태 전이와 승인 절차",
+            "required_content": [
+              "상태 전이와 승인 절차을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "workspace-process-policy-3",
+            "level": 2,
+            "parent_id": null,
+            "title": "예외 처리 및 만료 규칙",
+            "order": 3,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "예외 처리와 만료 규칙",
+            "required_content": [
+              "예외 처리와 만료 규칙을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          }
+        ],
+        "extensions": [],
+        "core_role": "domain",
+        "classification": {
+          "owner": "platform",
+          "reason": "a workspace process policy (Diataxis how-to and policy)",
+          "review_trigger": "when a common core role gains this purpose",
+          "authority_ref": "ADR-0037"
+        }
       }
     ],
     "core": {
@@ -22747,7 +23053,7 @@
         "source_profile_ids": [
           "sdlc/plan"
         ],
-        "target_profile_ids": ["governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "sdlc/requirement", "sdlc/architecture-description", "sdlc/architecture-decision", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard"],
+        "target_profile_ids": ["governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "sdlc/requirement", "sdlc/architecture-description", "sdlc/architecture-decision", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy"],
         "cardinality": {
           "per_source": "one-or-more",
           "per_target": "any"
@@ -23023,11 +23329,12 @@
         "id": "policy-authority",
         "kind": "authority",
         "direction": "source_to_target",
-        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard"],
+        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard", "common/template-workspace-process-policy"],
         "target_profile_ids": [
           "governance/rule",
           "operation/policy",
-          "workspace/quality-standard"
+          "workspace/quality-standard",
+          "workspace/process-policy"
         ],
         "cardinality": {
           "per_source": "one-or-more",
@@ -23249,7 +23556,7 @@
         "id": "consumer-impact",
         "kind": "change-impact",
         "direction": "owner_to_consumer",
-        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard"],
+        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard", "common/template-workspace-process-policy"],
         "target_profile_ids": [],
         "cardinality": {
           "per_source": "one-or-more",
@@ -23640,11 +23947,11 @@
         "code": "CTX"
       },
       {
-        "path": "docs/00.workspace/03.process/document-authoring.md",
+        "path": "docs/00.workspace/03.process/0002-document-authoring.md",
         "code": "AUTHOR"
       },
       {
-        "path": "docs/00.workspace/03.process/document-lifecycle.md",
+        "path": "docs/00.workspace/03.process/0003-document-lifecycle.md",
         "code": "DOCLIFE"
       },
       {
@@ -23661,7 +23968,7 @@
         ]
       },
       {
-        "path": "docs/00.workspace/03.process/git.md",
+        "path": "docs/00.workspace/03.process/0004-git.md",
         "code": "GIT",
         "rules": [
           "GIT-R001",
@@ -23689,7 +23996,7 @@
         "code": "QUAL"
       },
       {
-        "path": "docs/00.workspace/03.process/sdlc.md",
+        "path": "docs/00.workspace/03.process/0001-sdlc.md",
         "code": "SDLC"
       },
       {

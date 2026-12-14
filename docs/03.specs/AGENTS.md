@@ -42,7 +42,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
 2. Create a new Spec and Plan as `draft` and approve them in a separate
    commit after review. When scoped user approval and actual batch review
    precede their first Git record, the local first-record approval extension
-   in the [document lifecycle policy](../00.workspace/03.process/document-lifecycle.md)
+   in the [document lifecycle policy](../00.workspace/03.process/0003-document-lifecycle.md)
    permits both same-package documents to enter at `approved` together only
    with the exact review and approval receipt in the Task's Results table. Keep
    the user's request in the Task's Inputs and Authority; do not invent a draft-only commit or omit observed
@@ -75,7 +75,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
    deleted no later than the exit commit of the package whose Task holds its
    closure row. An unresolved condition defers the deletion. The
    staged `LIFECYCLE-PACKAGE-EXIT` check refuses the wrong shape; see the
-   [document lifecycle policy](../00.workspace/03.process/document-lifecycle.md).
+   [document lifecycle policy](../00.workspace/03.process/0003-document-lifecycle.md).
 
 ### Execution
 

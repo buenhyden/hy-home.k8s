@@ -64,7 +64,7 @@ This workspace has one integration branch and no environment promotion chain,
 so the generic multi-branch models a deployment guide usually lists do not
 describe it. `main` is the integration base, a change reaches it through a
 prefixed branch and review, and Argo CD reconciles the merged desired state
-under operator control. [Git policy](../../../docs/00.workspace/03.process/git.md) owns the branch,
+under operator control. [Git policy](../../../docs/00.workspace/03.process/0004-git.md) owns the branch,
 merge and finish rules, `.github/workflows/ci.yml` owns the executable branch
 shape, and [approval and safety](../../../docs/00.workspace/04.quality/0002-approval-and-safety.md) owns
 which actions need explicit authorization.

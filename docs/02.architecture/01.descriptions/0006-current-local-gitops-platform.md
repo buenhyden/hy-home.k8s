@@ -73,7 +73,7 @@ The architecture's core goals are local reproducibility, GitOps-first ownership,
 Agent execution, provider, memory and validation structure belongs to the
 [workspace architecture](../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md).
 [Approval and safety](../../00.workspace/04.quality/0002-approval-and-safety.md)
-owns protected live actions, and the [document lifecycle](../../00.workspace/03.process/document-lifecycle.md)
+owns protected live actions, and the [document lifecycle](../../00.workspace/03.process/0003-document-lifecycle.md)
 owns document authority and disposition. This product view consumes those owners
 without defining their rules again.
 

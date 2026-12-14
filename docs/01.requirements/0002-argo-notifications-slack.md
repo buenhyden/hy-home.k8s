@@ -84,7 +84,7 @@ This document owns the user value and security boundary of notifications; the li
 ###### Agent execution and approval requirements
 
 - **Allowed Actions**: Update the Requirement Package and documentation, run non-destructive static validation, and collect read-only status evidence.
-- **Disallowed Actions**: Store Slack credentials in plaintext, modify secret backend paths without approval, or change manifests outside the implementation scope authorized under the [document lifecycle policy](../00.workspace/03.process/document-lifecycle.md#requirements).
+- **Disallowed Actions**: Store Slack credentials in plaintext, modify secret backend paths without approval, or change manifests outside the implementation scope authorized under the [document lifecycle policy](../00.workspace/03.process/0003-document-lifecycle.md#requirements).
 - **Human-in-the-loop Requirement**: Required before initial notification credential registration or Slack channel permission changes.
 - **Evaluation Expectation**: Verify controller status, ExternalSecret readiness, and Slack notification receipt in a downstream validation stage.
 

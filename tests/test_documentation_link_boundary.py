@@ -933,7 +933,7 @@ class DurableEphemeralLinkTests(unittest.TestCase):
         )
         archived = "docs/98.archive/migrations/.gitkeep"
         for source in (
-            "docs/00.workspace/03.process/git.md",
+            "docs/00.workspace/03.process/0004-git.md",
             "docs/05.operations/03.runbooks/README.md",
             ".agents/governance/git.md",
         ):
@@ -944,7 +944,7 @@ class DurableEphemeralLinkTests(unittest.TestCase):
                     self.assertEqual(found.rule_id, "LINK-DURABLE-EPHEMERAL")
 
     def test_routers_missing_targets_and_other_sources_pass(self) -> None:
-        source = "docs/00.workspace/03.process/git.md"
+        source = "docs/00.workspace/03.process/0004-git.md"
         self.assertIsNone(self.report(source, "docs/98.archive/README.md"))
         self.assertIsNone(self.report(source, "docs/02.architecture/README.md"))
         self.assertIsNone(self.report(source, "docs/02.architecture/missing.md"))

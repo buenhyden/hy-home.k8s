@@ -29,8 +29,8 @@ SPEC.loader.exec_module(VALIDATOR)
 from document_contracts import load_registry  # noqa: E402
 
 REGISTRY = "docs/99.templates/registry.json"
-GIT_POLICY = "docs/00.workspace/03.process/git.md"
-SDLC_POLICY = "docs/00.workspace/03.process/sdlc.md"
+GIT_POLICY = "docs/00.workspace/03.process/0004-git.md"
+SDLC_POLICY = "docs/00.workspace/03.process/0001-sdlc.md"
 MOVED_POLICY = ".agents/governance/git-moved.md"
 HISTORY_RULES = {"POLICY-RULE-DELETE", "POLICY-RULE-REISSUE", "POLICY-CODE-CHANGE"}
 

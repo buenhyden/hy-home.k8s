@@ -29,11 +29,11 @@ is declared, and the discipline for suppressing a rule. It does not own lane,
 result, or completion order, which belong to [quality](0001-quality.md); validator
 selection, which belongs to the validation-surface registry; or the rules
 inside a tool's own configuration. Terminal-document immutability belongs to
-[document lifecycle](../03.process/document-lifecycle.md).
+[document lifecycle](../03.process/0003-document-lifecycle.md).
 
 - [Quality Policy](0001-quality.md)
-- [Document Lifecycle Policy](../03.process/document-lifecycle.md)
-- [Git Policy](../03.process/git.md)
+- [Document Lifecycle Policy](../03.process/0003-document-lifecycle.md)
+- [Git Policy](../03.process/0004-git.md)
 
 **Responsibilities**
 
@@ -78,7 +78,7 @@ Exclusions of files from formatters and linters are stated under Requirements.
 | --- | --- | --- | --- | --- |
 | FMT-R001 | Always | Keep one semantic owner for each rule. Project it only where a complementary layer needs it: `.gitattributes` for Git normalization, `.editorconfig` for editor hints, and hook or tool configuration for validation and rewriting. Mirrored values across those layers are not separate rules; document their purpose and validate that the committed result agrees. | Semantic review | none |
 | FMT-R002 | For an ordinary authored document or README router edit | For an ordinary authored document or README router edit, select only the applicable document-facing style rules on changed files. Keep the common diff and commit-message checks and the active hook chain; do not add shell, Python, infrastructure or whole-tree formatting merely because the file is Markdown. A change to a formatting rule or hook configuration needs its own focused contract regression under [quality](0001-quality.md#ordinary-document-selection). | `document-contract-tests` | none |
-| FMT-R003 | Always | The selected lint and format rules form the `selected-style` gate. This policy owns only which tool enforces which rule; when and how often the gate runs, which snapshot it reads, and how a local, hosted or deployment result stays distinct belong to [quality](0001-quality.md#validation-lane-contract). Document form, language and the common envelope belong to [document authoring](../03.process/document-authoring.md#requirements). | `selected-style` | none |
+| FMT-R003 | Always | The selected lint and format rules form the `selected-style` gate. This policy owns only which tool enforces which rule; when and how often the gate runs, which snapshot it reads, and how a local, hosted or deployment result stays distinct belong to [quality](0001-quality.md#validation-lane-contract). Document form, language and the common envelope belong to [document authoring](../03.process/0002-document-authoring.md#requirements). | `selected-style` | none |
 | FMT-R004 | When the last target of a tool disappears | Keep no configuration for a file type the repository does not contain. When the last target of a tool disappears, remove the tool and its configuration in the same change rather than leaving an unread file. | Semantic review | none |
 | FMT-R005 | Always | Do not add a second tool that enforces a rule an existing tool already enforces. Extend the owner instead. | Semantic review | none |
 | FMT-R006 | When the projection preserves an ownership boundary; before raising a tool revision | Explicitly declare file types or rules when that projection preserves an ownership boundary. A pinned tool may intentionally retain reviewed defaults. Before raising its revision, measure default changes, check whether they widen the rule set or claim another tool's file type, and validate the resulting corpus behavior before accepting the upgrade. | Semantic review | none |

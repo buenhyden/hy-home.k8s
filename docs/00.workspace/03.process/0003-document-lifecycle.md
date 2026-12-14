@@ -1,10 +1,15 @@
 ---
 title: "Document Lifecycle Policy"
-version: "4.4.0"
-type: "governance/rule"
+version: "5.0.0"
+type: "workspace/process-policy"
 status: "active"
 owner: "platform"
 updated: "2026-12-13"
+artifact_id: "WS-PRC-0003"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-13"
 ---
 
 # Document Lifecycle Policy
@@ -17,24 +22,14 @@ Workers and reviewers use Document Lifecycle Policy for the rules in its stated 
 
 ### 책임과 적용 범위
 
-The policy's coverage is defined in [Purpose and Scope](#purpose-and-scope) and [Applies To](#applies-to).
+규칙은 [규범 규칙 표](#규범-규칙-표)에, 집행과 승인 흐름은 [상태 전이 및 승인 절차](#상태-전이-및-승인-절차)에, 예외와 한계는 [예외 처리 및 만료 규칙](#예외-처리-및-만료-규칙)에 둔다.
 
-## 내용 계약
-
-### 입력과 전제
-
-Read the current request, owner and rule conditions before applying this policy.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+<a id="purpose-and-scope"></a>
 
 This policy governs document promotion, blocking, supersession, retirement,
 withdrawal, and historical recovery across the repository.
 
-##### Applies To
+<a id="applies-to"></a>
 
 A new artifact ID must be higher than every ID of its kind in the comparison
 base, so it never reuses a number that is still present. The base maximum is
@@ -50,13 +45,37 @@ evidence is not rewritten to satisfy a later profile.
 - [Common Agent Governance](../../../.agents/README.md)
 - Archive Stage (`docs/98.archive/README.md`)
 
-###### Exclusions
+**Exclusions**
 
 This policy excludes no subject within its scope; if one is excluded, name it and its owner here.
 
-#### Rules
+The Stage 99 registry (`docs/99.templates/registry.json`) is the sole machine
+owner for lifecycle states, directed transitions, and the internal `mutable`,
+`current`, and `terminal` validation classes. Documents carry only their
+profile status. This policy explains evidence obligations and does not repeat
+the machine transition table.
 
-##### Requirements
+- [Software Development Lifecycle](0001-sdlc.md)
+- Document Profile Registry (`docs/99.templates/registry.json`)
+- [Document Authoring Policy](0002-document-authoring.md)
+
+**Responsibilities**
+
+Responsibilities are stated under Owner and Requirements.
+
+## 내용 계약
+
+### 입력과 전제
+
+Read the current request, owner and rule conditions before applying this policy.
+
+### 본문과 규칙
+
+#### 규범 규칙 표
+
+<a id="rules"></a>
+
+<a id="requirements"></a>
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -136,17 +155,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
   The operator verifies the original approval and current revocation before
   executing or resuming. A receipt never supplies criterion acceptance.
 
-##### Exceptions
-
-Exception and escalation conditions are stated under Requirements.
-
-###### Approval and Review
-
-Approval and review conditions are stated under Requirements.
-
-#### Enforcement
-
-##### Mechanisms
+#### 상태 전이 및 승인 절차
 
 Lifecycle validators use bounded regular-file reads, strict UTF-8, explicit
 subprocess timeouts, and stage-zero Git bytes. Illegal edges, incomplete
@@ -163,31 +172,15 @@ map with continuous 1..N numbering, no active work and an empty ledger.
 Holds, consumers and authority stay manual. Review this policy
 whenever the registry lifecycle catalog changes.
 
-##### Limits
+#### 예외 처리 및 만료 규칙
+
+Exception and escalation conditions are stated under Requirements.
+
+**Approval and Review**
+
+Approval and review conditions are stated under Requirements.
 
 The lifecycle validators do not decide holds, consumers or authority, which stay manual. A placeholder or date alone cannot establish resolution, and the manual disposition review of a document's normative, historical, audit and recovery value is not performed by a validator.
-
-#### Ownership
-
-##### Owner
-
-The Stage 99 registry (`docs/99.templates/registry.json`) is the sole machine
-owner for lifecycle states, directed transitions, and the internal `mutable`,
-`current`, and `terminal` validation classes. Documents carry only their
-profile status. This policy explains evidence obligations and does not repeat
-the machine transition table.
-
-- [Software Development Lifecycle](sdlc.md)
-- Document Profile Registry (`docs/99.templates/registry.json`)
-- [Document Authoring Policy](document-authoring.md)
-
-###### Responsibilities
-
-Responsibilities are stated under Owner and Requirements.
-
-##### Review Triggers
-
-Change and adoption conditions are stated under Enforcement.
 
 ## 적용과 확인
 
@@ -198,6 +191,8 @@ Apply the rule, enforcement and exception clauses in the payload together.
 ### 확인 기준
 
 Check named enforcement on actual input and report its evidence level accurately.
+
+Change and adoption conditions are stated under Enforcement.
 
 ## 관계와 출처
 

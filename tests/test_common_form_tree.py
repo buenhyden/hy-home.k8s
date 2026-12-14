@@ -83,6 +83,10 @@ A02B_FORMS = (
         "workspace-quality-standard",
         ("workspace/quality-standard", "common/template-workspace-quality-standard"),
     ),
+    (
+        "workspace-process-policy",
+        ("workspace/process-policy", "common/template-workspace-process-policy"),
+    ),
 )
 A02B_TEMPLATES = tuple(ids[1] for _, ids in A02B_FORMS)
 ROLE_BINDINGS = {
@@ -1620,7 +1624,7 @@ def definition(**fields: object) -> dict:
         "purpose": "Give authors the guide form.",
         "responsibility": "One guide per procedure.",
         "non_goals": ["Runbook steps"],
-        "policy_refs": ["docs/00.workspace/03.process/document-authoring.md"],
+        "policy_refs": ["docs/00.workspace/03.process/0002-document-authoring.md"],
         "vocabulary_refs": ["docs/99.templates/registry.json"],
         "applicability": "Stage 05 guides",
         "consumer_paths": ["scripts/validate-markdown-profiles.py"],
@@ -2120,6 +2124,7 @@ class RepositoryRegistryTests(unittest.TestCase):
                         governance_tables
                         if profile.profile_id in POLICY_GOVERNANCE
                         or profile.profile_id in A02B_FORMS[2][1]
+                        or profile.profile_id in A02B_FORMS[3][1]
                         else tables[role],
                     )
                 else:
@@ -4763,8 +4768,8 @@ class LocalReadmeForm(unittest.TestCase):
                 self.assertEqual(
                     definition_["policy_refs"],
                     [
-                        "docs/00.workspace/03.process/document-authoring.md",
-                        "docs/00.workspace/03.process/document-lifecycle.md",
+                        "docs/00.workspace/03.process/0002-document-authoring.md",
+                        "docs/00.workspace/03.process/0003-document-lifecycle.md",
                     ],
                 )
                 self.assertEqual(
@@ -5949,8 +5954,8 @@ class RequirementFormTests(unittest.TestCase):
         self.assertEqual(
             definition_["policy_refs"],
             [
-                "docs/00.workspace/03.process/document-authoring.md",
-                "docs/00.workspace/03.process/sdlc.md",
+                "docs/00.workspace/03.process/0002-document-authoring.md",
+                "docs/00.workspace/03.process/0001-sdlc.md",
             ],
         )
         self.assertEqual(
@@ -6351,8 +6356,8 @@ class ArchitectureFormTests(unittest.TestCase):
         self.assertEqual(
             definition_["policy_refs"],
             [
-                "docs/00.workspace/03.process/document-authoring.md",
-                "docs/00.workspace/03.process/sdlc.md",
+                "docs/00.workspace/03.process/0002-document-authoring.md",
+                "docs/00.workspace/03.process/0001-sdlc.md",
             ],
         )
         self.assertEqual(
@@ -6887,8 +6892,8 @@ class AdrFormTests(unittest.TestCase):
         self.assertEqual(
             definition_["policy_refs"],
             [
-                "docs/00.workspace/03.process/document-authoring.md",
-                "docs/00.workspace/03.process/sdlc.md",
+                "docs/00.workspace/03.process/0002-document-authoring.md",
+                "docs/00.workspace/03.process/0001-sdlc.md",
             ],
         )
         for path in definition_["consumer_paths"]:
@@ -8791,7 +8796,7 @@ class OperationsCoreBindingTests(unittest.TestCase):
 
     def test_the_converted_runbook_passes_and_its_former_header_fails(self) -> None:
         path = PurePosixPath(
-            "docs/00.workspace/03.process/0010-main-release-preparation-runbook.md"
+            "docs/05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md"
         )
         text = (ROOT / path).read_text(encoding="utf-8")
         profile = typed_profiles(load_raw())[RUNBOOK[0]]

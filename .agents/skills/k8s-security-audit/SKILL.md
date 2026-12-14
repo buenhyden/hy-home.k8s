@@ -157,7 +157,7 @@ A dimension not audited is stated in Dimension Results, never read as clean.
 State where each finding stands rather than ticking it off. Accepting an
 unresolved CRITICAL finding weakens security semantics, which
 [approval and safety](../../../docs/00.workspace/04.quality/0002-approval-and-safety.md) places outside
-what an audit may decide for itself, and [the SDLC flow](../../../docs/00.workspace/03.process/sdlc.md)
+what an audit may decide for itself, and [the SDLC flow](../../../docs/00.workspace/03.process/0001-sdlc.md)
 never infers approval from a checkbox. A report that carries the acceptance
 box also carries the invitation to tick it.
 

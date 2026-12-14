@@ -1530,9 +1530,17 @@ class AdoptedExecutionParentTests(unittest.TestCase):
 
     def test_completed_task_receipt_names_each_promotion_and_anchor(self) -> None:
         # SDLC-ROWS: each Plan promotion row reaches its anchor and the Task receipt.
-        owner_path = PurePosixPath("docs/00.workspace/03.process/document-lifecycle.md")
-        owner_text = (ROOT / owner_path).read_text(encoding="utf-8")
-        target = "../../00.workspace/03.process/document-lifecycle.md"
+        owner_path = PurePosixPath(
+            "docs/00.workspace/03.process/0003-document-lifecycle.md"
+        )
+        owner_text = re.sub(
+            r'^status: "[^"]+"$',
+            'status: "active"',
+            (ROOT / owner_path).read_text(encoding="utf-8"),
+            count=1,
+            flags=re.MULTILINE,
+        )
+        target = "../../00.workspace/03.process/0003-document-lifecycle.md"
         none_plan = self.plan_text()
         plan = none_plan.replace(
             self.NONE_ROW,
@@ -1566,12 +1574,20 @@ class AdoptedExecutionParentTests(unittest.TestCase):
         )
 
     def test_promotion_requires_current_owner_and_sole_none_decision(self) -> None:
-        owner_path = PurePosixPath("docs/00.workspace/03.process/document-lifecycle.md")
-        owner_text = (ROOT / owner_path).read_text(encoding="utf-8")
+        owner_path = PurePosixPath(
+            "docs/00.workspace/03.process/0003-document-lifecycle.md"
+        )
+        owner_text = re.sub(
+            r'^status: "[^"]+"$',
+            'status: "active"',
+            (ROOT / owner_path).read_text(encoding="utf-8"),
+            count=1,
+            flags=re.MULTILINE,
+        )
         plan = self.plan_text()
         valid_row = (
             "| Lifecycle contract | "
-            "[current owner](../../00.workspace/03.process/document-lifecycle.md) "
+            "[current owner](../../00.workspace/03.process/0003-document-lifecycle.md) "
             "| The sentence is in force | `Current Contract` |"
         )
         current = plan.replace(self.NONE_ROW, valid_row)
@@ -1596,9 +1612,9 @@ class AdoptedExecutionParentTests(unittest.TestCase):
             current
             + "\n| Promotion ID | Target Owner | Acceptance | Evidence |\n"
             + "| --- | --- | --- | --- |\n"
-            + "| Other | [current owner](../../00.workspace/03.process/document-lifecycle.md) | Done | `Current Contract` |\n",
+            + "| Other | [current owner](../../00.workspace/03.process/0003-document-lifecycle.md) | Done | `Current Contract` |\n",
             current.replace(
-                "../../00.workspace/03.process/document-lifecycle.md",
+                "../../00.workspace/03.process/0003-document-lifecycle.md",
                 "01.tasks/tsk-0001-fixture.md",
             ),
         ):

@@ -345,7 +345,7 @@ class DocumentScopeSelectionTests(unittest.TestCase):
         for path in (
             "docs/00.workspace/04.quality/0004-ci-cd-qa-reference-guide.md",
             "docs/05.operations/02.policies/0002-service-mesh-cert-manager-policy.md",
-            "docs/00.workspace/03.process/0010-main-release-preparation-runbook.md",
+            "docs/00.workspace/03.process/0005-main-release-preparation-runbook.md",
             "docs/05.operations/04.incidents/2026/inc-2026-new/incident.md",
         ):
             with self.subTest(path=path):

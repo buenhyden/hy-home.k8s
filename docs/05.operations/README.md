@@ -1,10 +1,10 @@
 ---
 title: "05.operations"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-14"
 ---
 # 05.operations
 
@@ -65,7 +65,7 @@ platform은 docs/05.operations의 탐색 경로를 유지한다. 소유 파일�
 
 **Release Evidence Boundary**
 
-반복 가능한 발행 절차는 Runbook `RUN-0010`에 둔다.
+반복 가능한 발행 절차는 Runbook `WS-PRC-0005`에 둔다.
 개별 발행의 로컬 변경과 검증은 해당 Task와 Git에 기록하고, 발행 이력은
 [CHANGELOG](../../CHANGELOG.md)에 남긴다. 태그, GitHub Release, hosted CI,
 provider/runtime, 실제 운영 검증은 각각 관측한 결과를 링크한다.
@@ -187,14 +187,14 @@ cluster, OpenBao, secret, ArgoCD 같은 고위험 명령의 실행 경계는 언
 
 ###### Policy and Templates
 
-- [Document Stage Routing](../00.workspace/03.process/document-authoring.md)
+- [Document Stage Routing](../00.workspace/03.process/0002-document-authoring.md)
 - [Templates README](../99.templates/README.md)
 - [Local Agent Registry](../../.agents/roles/registry.json)
 - [Approval Boundaries](../00.workspace/04.quality/0002-approval-and-safety.md)
 
 ##### Checks
 
-1. 현재 구현과 충돌하거나 소유 문서와 중복되는 운영 문서는 활성 소비자를 현재 Policy/Runbook으로 전환한 뒤 [Document Lifecycle Policy](../00.workspace/03.process/document-lifecycle.md)에 따라 처분한다. 대체 Guide·Policy·Runbook이 `supersedes`에 선행 문서의 ID를 기록한다. 수명주기 검사기는 그 관계에서 후속 문서를 찾아 현재 소유자를 확인한다.
+1. 현재 구현과 충돌하거나 소유 문서와 중복되는 운영 문서는 활성 소비자를 현재 Policy/Runbook으로 전환한 뒤 [Document Lifecycle Policy](../00.workspace/03.process/0003-document-lifecycle.md)에 따라 처분한다. 대체 Guide·Policy·Runbook이 `supersedes`에 선행 문서의 ID를 기록한다. 수명주기 검사기는 그 관계에서 후속 문서를 찾아 현재 소유자를 확인한다.
 
 ## 적용과 확인
 

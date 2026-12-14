@@ -96,7 +96,7 @@ forbids.
 - **Requirements:** [REQ-0003-FR-0015, REQ-0003-FR-0020 and REQ-0003-FR-0028](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [AD-0004](../01.descriptions/0004-workspace-agent-governance-platform.md).
 - **Change:** N/A — no current Spec package; its acceptance and exact source are summarized in REQ-0003 Archived Lineage.
-- **Policy:** [document lifecycle](../../03.process/document-lifecycle.md).
+- **Policy:** [document lifecycle](../../03.process/0003-document-lifecycle.md).
 
 ### Lifecycle Traceability
 

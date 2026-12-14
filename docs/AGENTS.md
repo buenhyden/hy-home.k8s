@@ -51,8 +51,8 @@ Canonical sources are the documents linked or named in the opening paragraph and
 #### Local Obligations
 
 1. Follow the [work lifecycle](../.agents/workflows/work-lifecycle.md),
-   [document authoring](00.workspace/03.process/document-authoring.md) and
-   [document lifecycle](00.workspace/03.process/document-lifecycle.md) policies.
+   [document authoring](00.workspace/03.process/0002-document-authoring.md) and
+   [document lifecycle](00.workspace/03.process/0003-document-lifecycle.md) policies.
 2. Choose the owning stage and profile from `docs/99.templates/registry.json`
    and start from the matching form in `docs/99.templates/02.templates/`.
 3. Write agent-executable sections such as `AI Agent Requirements` and

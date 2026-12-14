@@ -68,7 +68,7 @@ KEYS = (
     "created",
 )
 
-GOV_PATH = "docs/00.workspace/03.process/document-lifecycle.md"
+GOV_PATH = ".agents/governance/agent-execution.md"
 GOV = {
     "title": '"Example"',
     "version": '"1.0.0"',

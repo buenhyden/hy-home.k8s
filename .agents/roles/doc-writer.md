@@ -101,7 +101,7 @@ Per [work lifecycle](../workflows/work-lifecycle.md), run `scripts/validate-mark
 - [docs-researcher](docs-researcher.md)
 - [supervisor](supervisor.md)
 - [wiki-curator](wiki-curator.md)
-- [Document authoring](../../docs/00.workspace/03.process/document-authoring.md)
+- [Document authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
 - [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ## 적용과 확인

@@ -48,7 +48,7 @@ Verification State에 UNKNOWN으로 남긴다.
 
 먼저 Pack Contract와 Evidence Boundary를 읽고, 보고서에서 발견 사항과 그 처분을
 확인한다. 현재 규칙은 보고서가 아니라
-[SDLC 정책](../../../00.workspace/03.process/sdlc.md)에서 읽는다.
+[SDLC 정책](../../../00.workspace/03.process/0001-sdlc.md)에서 읽는다.
 
 ## Review and Closure
 
@@ -63,5 +63,5 @@ Verification State에 UNKNOWN으로 남긴다.
 ## Related Documents
 
 - [Audits collection](../README.md)
-- [SDLC 정책](../../../00.workspace/03.process/sdlc.md)
+- [SDLC 정책](../../../00.workspace/03.process/0001-sdlc.md)
 - SPEC-0146 (completed; summarized in the [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md))

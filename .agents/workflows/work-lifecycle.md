@@ -34,8 +34,8 @@ updated: "2026-11-20"
 Use one intake-to-handoff procedure for substantial repository work rather than
 separate bootstrap, preflight, and postflight rule copies.
 
-Related policy and responsibility documents: [SDLC Flow](../../docs/00.workspace/03.process/sdlc.md),
-[Document Authoring](../../docs/00.workspace/03.process/document-authoring.md),
+Related policy and responsibility documents: [SDLC Flow](../../docs/00.workspace/03.process/0001-sdlc.md),
+[Document Authoring](../../docs/00.workspace/03.process/0002-document-authoring.md),
 [Context and Memory](../governance/context-and-memory.md) and
 [Roles](../roles/README.md).
 
@@ -80,7 +80,7 @@ The procedure parts are Intake, Resume, Implementation and Completion.
    scope and conditions. Draft authoring, review and focused document checks
    use the writing scope. Before dependent implementation, operation or
    completion, confirm a current authority separate from the draft and apply
-   [the lifecycle policy](../../docs/00.workspace/03.process/document-lifecycle.md#rules).
+   [the lifecycle policy](../../docs/00.workspace/03.process/0003-document-lifecycle.md#rules).
 5. Resolve selected required-check tools, environment, actual resource/output
    needs, technical command limits and necessary native execution approval through
    [quality preflight](../../docs/00.workspace/04.quality/0001-quality.md#validation-runner-envelope).
@@ -150,7 +150,7 @@ end the loop.
    rollback, residual risk, and next owner. Write residue as a `Residue Handoff`
    row in that Task and an entry in the work residue ledger in the same change;
    a terminal entry leaves the ledger before its package exit.
-5. Follow [Git policy](../../docs/00.workspace/03.process/git.md) for requested logical commits and
+5. Follow [Git policy](../../docs/00.workspace/03.process/0004-git.md) for requested logical commits and
    branch finish. Do not infer push, merge, or cleanup approval.
 
 Hooks are supplemental evidence or enforcement only when their intended

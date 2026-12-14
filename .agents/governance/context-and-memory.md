@@ -182,7 +182,7 @@ Temporary checkpoints and provider-local memory are advisory and confer no
 execution authority.
 
 - [Work Lifecycle](../workflows/work-lifecycle.md)
-- [Document Lifecycle](../../docs/00.workspace/03.process/document-lifecycle.md)
+- [Document Lifecycle](../../docs/00.workspace/03.process/0003-document-lifecycle.md)
 - [Approval and Safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
 - [Quality Policy](../../docs/00.workspace/04.quality/0001-quality.md)
 

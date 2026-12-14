@@ -128,7 +128,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 
 - [Agent execution policy](../.agents/governance/agent-execution.md)
 - [Quality policy](../docs/00.workspace/04.quality/0001-quality.md)
-- [Document authoring policy](../docs/00.workspace/03.process/document-authoring.md)
+- [Document authoring policy](../docs/00.workspace/03.process/0002-document-authoring.md)
 
 ###### Security Boundary
 
@@ -281,7 +281,7 @@ selected style·nonstyle gate는 그 Python의 `pre_commit` module이 없으면
 
 커밋 hook은 Git 설정 `hyhome.validationVenv`가 가리키는 환경을 `PATH` 맨 앞에
 두고 실행한다. hook 연결과 `HOOK-ENV` 실패 조건은
-[Git policy](../docs/00.workspace/03.process/git.md)가 소유한다.
+[Git policy](../docs/00.workspace/03.process/0004-git.md)가 소유한다.
 
 staged QA는 첫 commit부터 정확한 index와 staged 설정을 읽으며, 무관한
 unstaged·미추적 파일을 입력으로 삼지 않는다. 구현 회귀 suite는 affected quick과
@@ -305,7 +305,7 @@ pre-commit run <hook-id> --hook-stage manual --files <reviewed-path>...
 
 commit-msg는 별도이며 실제 후보 UTF-8 메시지에는 pinned Commitizen과
 `commit-message-exceptions`를 같은 파일로 적용하는
-[공통 Git 정책](../docs/00.workspace/03.process/git.md#commit-message-validation)을 따른다.
+[공통 Git 정책](../docs/00.workspace/03.process/0004-git.md#commit-message-validation)을 따른다.
 활성 hook에서 같은 입력의 leaf가 실제 실행되었다면 수동으로 반복하지 않는다.
 수동 fallback 검증은 hook 설치·전달 증거를 대신하지 않는다.
 

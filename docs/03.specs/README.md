@@ -163,7 +163,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 
 ##### Checks
 
-1. 끝난 package는 지속 계약을 현재 소유 문서로 승격한 뒤 README를 갱신하고 tree를 떠난다. `Archived Lineage` 항목이나 `commit:path` 복구 증거는 요구하지 않는다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인하며, 원본은 Git 이력에 남는다([ADR-0031](../00.workspace/02.architecture/02.decisions/0031-unvalidated-archive.md)). 개별 단순 처분마다 새 Spec을 만들지 않는다.
+1. 끝난 package는 지속 계약을 현재 소유 문서로 승격한 뒤 README를 갱신하고 tree를 떠난다. `Archived Lineage` 항목이나 `commit:path` 복구 증거는 요구하지 않는다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인하며, 원본은 Git 이력에 남는다([ADR-0031](../00.workspace/02.architecture/02.decisions/0031-unvalidated-archive.md)). 개별 단순 처분마다 새 Spec을 만들지 않는다.
 
 ## 적용과 확인
 

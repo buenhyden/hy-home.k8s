@@ -35,13 +35,13 @@ CODES = {
     ".agents/governance/git.md": "GIT",
     "docs/00.workspace/04.quality/0002-approval-and-safety.md": "SAFE",
     ".agents/governance/context-and-memory.md": "CTX",
-    "docs/00.workspace/03.process/document-authoring.md": "AUTHOR",
-    "docs/00.workspace/03.process/document-lifecycle.md": "DOCLIFE",
+    "docs/00.workspace/03.process/0002-document-authoring.md": "AUTHOR",
+    "docs/00.workspace/03.process/0003-document-lifecycle.md": "DOCLIFE",
     "docs/00.workspace/04.quality/0003-formatting-and-linting.md": "FMT",
-    "docs/00.workspace/03.process/git.md": "GIT",
+    "docs/00.workspace/03.process/0004-git.md": "GIT",
     ".agents/governance/model-selection.md": "MODEL",
     "docs/00.workspace/04.quality/0001-quality.md": "QUAL",
-    "docs/00.workspace/03.process/sdlc.md": "SDLC",
+    "docs/00.workspace/03.process/0001-sdlc.md": "SDLC",
     "docs/05.operations/02.policies/0001-k8s-gitops-operations-policy.md": "GITOPS",
     "docs/05.operations/02.policies/0002-service-mesh-cert-manager-policy.md": "MESH",
     "docs/05.operations/02.policies/0003-rollouts-notifications-headlamp-policy.md": "ROLLOUT",
@@ -974,6 +974,19 @@ class UnitReaderTests(unittest.TestCase):
             (2, 1, 1, 1),
         )
         self.assertEqual(len(scan.units), 4)
+
+    def test_a_bold_label_opens_a_rule_group_only_in_a02b_forms(self) -> None:
+        # An A02B rules section sits one level higher and registers no heading
+        # below its fixed H4, so a bold label line opens the group there.
+        section = (
+            "**Layers**\n\n`RULE-R001`\n\n"
+            "| Key | Meaning |\n| --- | --- |\n| A | agent |\n"
+        )
+        form = MARKDOWN._scan_requirements(section, 3)
+        self.assertEqual([unit.covered for unit in form.units], [True, True])
+        self.assertEqual(form.tokens, ("RULE-R001",))
+        rule = MARKDOWN._scan_requirements(section)
+        self.assertEqual(len(rule.groups), 0)
 
 
 if __name__ == "__main__":

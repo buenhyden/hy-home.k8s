@@ -41,13 +41,13 @@
 
 1. 현재 문서는 이 디렉터리 대신 현재 owner를 링크한다. 이 디렉터리를 가리키는
    링크는 검사하지 않으며, 대상이 없어도 실패하지 않는다.
-2. 더 이상 현재가 아닌 문서는 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)의
+2. 더 이상 현재가 아닌 문서는 [문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md)의
    처분 전 확인을 거친 뒤 삭제하거나 해당 disposition으로 옮긴다. 판단과
    복구 증거는 기존 Task에 남기고, 미해결 조건이 있으면 해당 처분을 보류한다.
 
 ## Related Documents
 
 - [Docs README](../README.md)
-- [Document Lifecycle](../00.workspace/03.process/document-lifecycle.md)
+- [Document Lifecycle](../00.workspace/03.process/0003-document-lifecycle.md)
 - [ADR-0031: Unvalidated Archive](../00.workspace/02.architecture/02.decisions/0031-unvalidated-archive.md)
 - [ADR-0034: Manual Document Disposition Review](../00.workspace/02.architecture/02.decisions/0034-manual-document-disposition-review.md)

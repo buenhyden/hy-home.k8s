@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/03.process"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-14"
 ---
 
 # 00.workspace/03.process
@@ -59,11 +59,11 @@ platform은 docs/00.workspace/03.process의 탐색 경로를 유지한다. 소�
 
 | Path | Purpose |
 | --- | --- |
-| [sdlc.md](./sdlc.md) | SDLC 단계, 변경 종류, 책임 계층(SDLC-R036) |
-| [document-authoring.md](./document-authoring.md) | 문서 작성과 stage 라우팅 |
-| [document-lifecycle.md](./document-lifecycle.md) | 문서 상태, 처분, 이동(DOCLIFE-R023) |
-| [git.md](./git.md) | 커밋·브랜치·릴리스·Git 시점 공통 기준 |
-| [`./0010-main-release-preparation-runbook.md`](./0010-main-release-preparation-runbook.md) | main CHANGELOG 준비와 SemVer Release 게시 절차 |
+| [0001-sdlc.md](./0001-sdlc.md) | WS-PRC-0001: SDLC 단계, 변경 종류, 책임 계층(SDLC-R036) |
+| [0002-document-authoring.md](./0002-document-authoring.md) | WS-PRC-0002: 문서 작성과 stage 라우팅 |
+| [0003-document-lifecycle.md](./0003-document-lifecycle.md) | WS-PRC-0003: 문서 상태, 처분, 이동(DOCLIFE-R023) |
+| [0004-git.md](./0004-git.md) | WS-PRC-0004: 커밋·브랜치·릴리스·Git 시점 공통 기준 |
+| [0005-main-release-preparation-runbook.md](./0005-main-release-preparation-runbook.md) | WS-PRC-0005: main CHANGELOG 준비와 SemVer Release 게시 절차 |
 
 ##### Owners
 

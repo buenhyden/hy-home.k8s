@@ -85,7 +85,7 @@ The [current source observations](m0026-source-coverage.md#current-source-observ
 - [LLM-WIKI routing](m0020-llm-wiki-and-knowledge-routing.md)
 - [Source coverage and migration ledger](m0026-source-coverage.md)
 - [Document profiles](../../../99.templates/registry.json)
-- [Document Authoring Policy](../../../00.workspace/03.process/document-authoring.md)
+- [Document Authoring Policy](../../../00.workspace/03.process/0002-document-authoring.md)
 
 ### Versions and Dates
 

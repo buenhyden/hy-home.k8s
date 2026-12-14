@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/01.project"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-14"
 ---
 
 # 00.workspace/01.project
@@ -68,7 +68,7 @@ platform은 docs/00.workspace/01.project의 탐색 경로를 유지한다. 소�
 
 | 찾는 것 | 정본 |
 | --- | --- |
-| 책임 계층과 범위 | `../03.process/sdlc.md`의 SDLC-R036 |
+| 책임 계층과 범위 | `../03.process/0001-sdlc.md`의 SDLC-R036 |
 | 작업 시스템의 장기 요구 | [REQ-0003](../../01.requirements/0003-workspace-agent-governance-platform.md) |
 | K8s 로컬 용어의 뜻 | [glossary.md](./glossary.md) |
 | 공통 작업·거버넌스 용어의 뜻 | [공통 용어집](../../../.agents/knowledge/glossary.md) |
