@@ -2,7 +2,7 @@
 title: "Agent and Document Governance Architecture Description (AD)"
 version: "5.0.0"
 type: "workspace/architecture-description"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-14"
 artifact_id: "WS-AD-0001"
