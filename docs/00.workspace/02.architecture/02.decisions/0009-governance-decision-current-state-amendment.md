@@ -1,10 +1,10 @@
 ---
 title: "Governance Decision Current-State Amendment"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0009"
 scope:
   subject: "hy-home.k8s"
@@ -83,6 +83,9 @@ sources are:
 - **Restoring the replaced checks and runner**: rejected; WS-ADR-0006 and
   WS-ADR-0008 removed them deliberately.
 - **Editing the accepted clauses in place**: rejected by Stage 02 rule 3.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

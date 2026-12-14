@@ -1,10 +1,10 @@
 ---
 title: "Single Main Trunk Branch Strategy"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0007"
 scope:
   subject: "hy-home.k8s"
@@ -83,6 +83,9 @@ versioned software with several supported versions.
 - **Direct commits to `main`.** Rejected: the Git policy merges every change
   through a pull request after hosted checks and independent review, and
   feature branches carry the Spec and Task evidence.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

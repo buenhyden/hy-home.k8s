@@ -1,10 +1,10 @@
 ---
 title: "Common Knowledge and Prompt Surfaces"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0004"
 scope:
   subject: "hy-home.k8s"
@@ -84,6 +84,9 @@ context, never a progress ledger of execution state.
 - Amend the former decision in place: the smallest diff, but an accepted decision's body
   is historical evidence of what was decided and when. Rejected in favour of
   the successor pattern that decision itself used on its own predecessor.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

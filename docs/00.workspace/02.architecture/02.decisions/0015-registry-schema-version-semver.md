@@ -1,10 +1,10 @@
 ---
 title: "Registry Schema Version SemVer Amendment"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0015"
 scope:
   subject: "hy-home.k8s"
@@ -75,6 +75,9 @@ governance view.
   owners of one fact would drift.
 - **Keep the value at 10 for additive keys**: rejected; the strict consumers
   reject an unknown key, so such a key is a breaking change.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

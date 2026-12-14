@@ -1,10 +1,10 @@
 ---
 title: "Registry Common Form Model"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0013"
 scope:
   subject: "hy-home.k8s"
@@ -67,6 +67,9 @@ governance view.
   document form would contradict REQ-0003-FR-0012.
 - **A bare `role` key:** rejected; the authority guard reserves agent field
   names.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

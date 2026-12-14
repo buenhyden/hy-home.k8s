@@ -1,10 +1,10 @@
 ---
 title: "Manual Document Disposition Review"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0010"
 scope:
   subject: "hy-home.k8s"
@@ -90,6 +90,9 @@ execution and criterion acceptance.
 - **Allow every new Spec or Plan to start approved:** rejected; ordinary
   creation remains draft-only, and missing pair, review, scope, byte or
   approval context cannot obtain the exception.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

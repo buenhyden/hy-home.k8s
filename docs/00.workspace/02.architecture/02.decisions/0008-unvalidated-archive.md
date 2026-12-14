@@ -1,10 +1,10 @@
 ---
 title: "Unvalidated Archive"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0008"
 scope:
   subject: "hy-home.k8s"
@@ -59,6 +59,9 @@ README and structure.
   deletion, and dormant validators still constrain every later change.
 - **Keep the archive bodies without validation.** Rejected: the operator
   asked to keep only the README and structure.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

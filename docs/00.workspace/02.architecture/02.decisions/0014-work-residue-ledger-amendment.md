@@ -1,10 +1,10 @@
 ---
 title: "Work Residue Ledger Amendment"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0014"
 scope:
   subject: "hy-home.k8s"
@@ -81,6 +81,9 @@ that exist.
   on demand.
 - **Superseding each of the four ADRs**: rejected because their other clauses
   stay current.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

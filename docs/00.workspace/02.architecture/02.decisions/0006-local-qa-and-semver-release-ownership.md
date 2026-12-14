@@ -1,10 +1,10 @@
 ---
 title: "Local QA and SemVer Release Ownership"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0006"
 scope:
   subject: "hy-home.k8s"
@@ -81,6 +81,9 @@ targets merely because the same general request names them.
 - Synchronize Issue, Spec, Task and Project bodies and statuses both ways.
   This provides editable copies but makes the authoritative execution state
   ambiguous and adds reconciliation machinery without a distinct owner.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 

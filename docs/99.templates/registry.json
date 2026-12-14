@@ -9807,7 +9807,113 @@
           ".agents/knowledge/glossary.md"
         ],
         "applicability": "Documents under docs/00.workspace/02.architecture/01.descriptions/ and this template.",
-        "tables": [],
+        "tables": [
+          {
+            "name": "External Interfaces",
+            "section": "workspace-architecture-description-3",
+            "columns": [
+              {
+                "key": "Interface",
+                "meaning": "경계",
+                "data_type": "identifier",
+                "required": true
+              },
+              {
+                "key": "Producer",
+                "meaning": "생산자",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Consumer",
+                "meaning": "소비자",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Contract",
+                "meaning": "입출력 의미",
+                "data_type": "reference",
+                "required": true
+              },
+              {
+                "key": "Failure",
+                "meaning": "실패 처리",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Interface",
+            "authority_ref": "WS-ADR-0013"
+          },
+          {
+            "name": "Constraints",
+            "section": "workspace-architecture-description-2",
+            "columns": [
+              {
+                "key": "Architecture ID",
+                "meaning": "Free-text identifier of the constraint row; no identifier grammar is defined.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Constraint",
+                "meaning": "The constraint that limits the architecture, stated as a checkable fact.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Affected Components",
+                "meaning": "The components, boundaries or views the constraint limits.",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Architecture ID",
+            "authority_ref": "WS-ADR-0013"
+          },
+          {
+            "name": "Quality Scenarios",
+            "section": "workspace-architecture-description-5",
+            "columns": [
+              {
+                "key": "Quality attribute",
+                "meaning": "The quality attribute the scenario exercises.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Stimulus",
+                "meaning": "The event or condition that starts the scenario.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Environment",
+                "meaning": "The operating context in which the stimulus occurs.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Response",
+                "meaning": "What the architecture does in response.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Measure",
+                "meaning": "The observable measure that shows the response.",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Quality attribute",
+            "authority_ref": "WS-ADR-0013"
+          }
+        ],
         "consumer_paths": [
           "docs/99.templates/02.templates/00.workspace/ws-architecture-description.template.md",
           "docs/99.templates/registry.json",
@@ -10001,7 +10107,62 @@
           ".agents/knowledge/glossary.md"
         ],
         "applicability": "Documents under docs/00.workspace/02.architecture/02.decisions/ and this template.",
-        "tables": [],
+        "tables": [
+          {
+            "name": "Options",
+            "section": "workspace-architecture-decision-2",
+            "columns": [
+              {
+                "key": "Option",
+                "meaning": "대안",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Benefit",
+                "meaning": "장점",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Cost and Risk",
+                "meaning": "비용과 위험",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Reason",
+                "meaning": "선택·배제 근거",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Option",
+            "authority_ref": "WS-ADR-0013"
+          },
+          {
+            "name": "Alternatives",
+            "section": "workspace-architecture-decision-2",
+            "columns": [
+              {
+                "key": "Alternative",
+                "meaning": "The alternative that was considered, named as the option it is.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Trade-off",
+                "meaning": "What choosing that alternative would gain, risk or cost, and why it was not selected.",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Alternative",
+            "authority_ref": "SPEC-0222"
+          }
+        ],
         "consumer_paths": [
           "docs/99.templates/02.templates/00.workspace/ws-architecture-decision.template.md",
           "docs/99.templates/registry.json",

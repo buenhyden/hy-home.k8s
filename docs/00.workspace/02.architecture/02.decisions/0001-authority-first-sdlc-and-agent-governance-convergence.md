@@ -1,10 +1,10 @@
 ---
 title: "Authority-First SDLC and Agent Governance Convergence"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0001"
 scope:
   subject: "hy-home.k8s"
@@ -109,6 +109,9 @@ commit and bounded mapping are proven.
 
 Rejected because behavior, implementation strategy, and execution evidence
 have different lifecycle and review responsibilities even when co-located.
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
 
 #### 선택된 결정과 이유
 
