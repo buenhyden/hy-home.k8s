@@ -2,7 +2,7 @@
 title: "Argo Notifications Slack Architecture Description"
 version: "4.0.0"
 type: "product/architecture-description"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-14"
 artifact_id: "PROD-AD-0002"
