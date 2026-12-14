@@ -77,160 +77,6 @@
       "placeholder_policy": "forbidden"
     },
     {
-      "id": "sdlc/architecture-description",
-      "family": "sdlc",
-      "mode": "authored",
-      "document_role": "architecture",
-      "path_pattern": "^(?:docs/02\\.architecture/01\\.descriptions)/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
-      "artifact_id_pattern": "^AD-[0-9]{4}$",
-      "template_source": "docs/99.templates/02.templates/02.architecture/description.template.md",
-      "frontmatter": {
-        "mode": "required",
-        "required": [
-          "title",
-          "version",
-          "type",
-          "status",
-          "owner",
-          "updated",
-          "artifact_id"
-        ],
-        "optional": [
-          "supersedes"
-        ],
-        "forbidden": [],
-        "order": [
-          "title",
-          "version",
-          "type",
-          "status",
-          "owner",
-          "updated",
-          "artifact_id",
-          "supersedes"
-        ],
-        "constants": {
-          "type": "sdlc/architecture-description"
-        }
-      },
-      "lifecycle": {
-        "status_domain": [
-          "draft",
-          "in-review",
-          "active"
-        ]
-      },
-      "relationships": {
-        "source_profile_ids": [],
-        "body_contract": {
-          "section": "Decisions and Adoption",
-          "table_heading": "Lifecycle Traceability",
-          "enforced_statuses": [
-            "draft",
-            "in-review",
-            "active"
-          ],
-          "required_columns": [
-            "Upstream requirement",
-            "Quality attribute or boundary",
-            "ADR / Spec"
-          ],
-          "identifier_columns": [
-            {
-              "column": "Upstream requirement",
-              "kind": "requirement"
-            }
-          ],
-          "source_link_column": "Upstream requirement",
-          "target_link_column": "ADR / Spec",
-          "allowed_source_profile_ids": [
-            "sdlc/requirement"
-          ],
-          "allowed_target_profile_ids": [
-            "sdlc/architecture-decision",
-            "workspace/architecture-decision",
-            "sdlc/spec"
-          ],
-          "allow_explicit_exclusion": true
-        }
-      },
-      "placeholder_policy": "forbidden"
-    },
-    {
-      "id": "sdlc/architecture-decision",
-      "family": "sdlc",
-      "mode": "authored",
-      "document_role": "adr",
-      "path_pattern": "^(?:docs/02\\.architecture/02\\.decisions)/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
-      "artifact_id_pattern": "^ADR-[0-9]{4}$",
-      "template_source": "docs/99.templates/02.templates/02.architecture/decision.template.md",
-      "frontmatter": {
-        "mode": "required",
-        "required": [
-          "title",
-          "version",
-          "type",
-          "status",
-          "owner",
-          "updated",
-          "artifact_id"
-        ],
-        "optional": [
-          "layer",
-          "retained_form",
-          "supersedes"
-        ],
-        "forbidden": [],
-        "order": [
-          "title",
-          "version",
-          "type",
-          "status",
-          "owner",
-          "updated",
-          "layer",
-          "artifact_id",
-          "retained_form",
-          "supersedes"
-        ],
-        "constants": {
-          "type": "sdlc/architecture-decision",
-          "layer": "architecture"
-        }
-      },
-      "lifecycle": {
-        "status_domain": [
-          "proposed",
-          "accepted",
-          "rejected"
-        ]
-      },
-      "relationships": {
-        "source_profile_ids": [],
-        "body_contract": {
-          "section": "Decision",
-          "table_heading": "Lifecycle Traceability",
-          "enforced_statuses": [
-            "proposed"
-          ],
-          "required_columns": [
-            "Decision lineage",
-            "Replacement relation",
-            "Affected Spec"
-          ],
-          "identifier_columns": [],
-          "source_link_column": "Decision lineage",
-          "target_link_column": "Affected Spec",
-          "allowed_source_profile_ids": ["sdlc/architecture-description", "sdlc/architecture-decision", "workspace/architecture-description", "workspace/architecture-decision"],
-          "allowed_target_profile_ids": [
-            "sdlc/spec"
-          ],
-          "allow_explicit_exclusion": true
-        }
-      },
-      "placeholder_policy": "forbidden"
-    },
-    {
       "id": "sdlc/spec",
       "family": "sdlc",
       "mode": "authored",
@@ -306,7 +152,12 @@
           "allowed_source_profile_ids": [
             "sdlc/requirement"
           ],
-          "allowed_target_profile_ids": ["sdlc/architecture-description", "sdlc/architecture-decision", "workspace/architecture-description", "workspace/architecture-decision"],
+          "allowed_target_profile_ids": [
+            "workspace/architecture-description",
+            "workspace/architecture-decision",
+            "product/architecture-description",
+            "product/architecture-decision"
+          ],
           "allow_explicit_exclusion": true
         }
       },
@@ -1124,9 +975,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -1181,9 +1030,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -1238,9 +1085,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -1295,9 +1140,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -1352,9 +1195,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -1409,9 +1250,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -1466,9 +1305,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -4041,499 +3878,6 @@
       }
     },
     {
-      "id": "common/template-sdlc-architecture-decision",
-      "family": "common",
-      "mode": "template",
-      "document_role": "adr",
-      "path_pattern": "^docs/99\\.templates/02\\.templates/02\\.architecture/decision\\.template\\.md$",
-      "artifact_id_pattern": null,
-      "template_source": "docs/99.templates/02.templates/02.architecture/decision.template.md",
-      "frontmatter": {
-        "mode": "required",
-        "required": [
-          "title",
-          "version",
-          "type",
-          "status",
-          "owner",
-          "updated",
-          "artifact_id"
-        ],
-        "optional": [
-          "layer",
-          "retained_form",
-          "supersedes"
-        ],
-        "forbidden": [],
-        "order": [
-          "title",
-          "version",
-          "type",
-          "status",
-          "owner",
-          "updated",
-          "layer",
-          "artifact_id",
-          "retained_form",
-          "supersedes"
-        ],
-        "constants": {
-          "type": "sdlc/architecture-decision",
-          "layer": "architecture"
-        }
-      },
-      "lifecycle": null,
-      "relationships": {
-        "source_profile_ids": [
-          "sdlc/architecture-decision"
-        ],
-        "body_contract": {
-          "section": "Decision",
-          "table_heading": "Lifecycle Traceability",
-          "enforced_statuses": [
-            "proposed"
-          ],
-          "required_columns": [
-            "Decision lineage",
-            "Replacement relation",
-            "Affected Spec"
-          ],
-          "identifier_columns": [],
-          "source_link_column": "Decision lineage",
-          "target_link_column": "Affected Spec",
-          "allowed_source_profile_ids": ["sdlc/architecture-description", "sdlc/architecture-decision", "workspace/architecture-description", "workspace/architecture-decision"],
-          "allowed_target_profile_ids": [
-            "sdlc/spec"
-          ],
-          "allow_explicit_exclusion": true
-        }
-      },
-      "placeholder_policy": "template-only",
-      "template_definition": {
-        "contract_id": "COMMON-DOC-FORM-1",
-        "contract_version": "2.0.0",
-        "purpose": "Give authors one form for an architecture decision record that states the context, the chosen option and its authority, the alternatives, the consequences and the traceability of one durable decision.",
-        "responsibility": "An ADR owns one durable decision, its decision maker, effect and lineage; the current structure it changes stays with the Architecture Description, requirements with the Requirement and implementer-level contracts with the Spec.",
-        "non_goals": [
-          "The current system structure, which belongs to an Architecture Description.",
-          "Requirement statements or acceptance criteria, which belong to a Requirement.",
-          "Implementer-level contracts, work orders or execution evidence, which belong to a Spec, Plan or Task."
-        ],
-        "policy_refs": [
-          "docs/00.workspace/03.process/0002-document-authoring.md",
-          "docs/00.workspace/03.process/0001-sdlc.md"
-        ],
-        "vocabulary_refs": [
-          ".agents/knowledge/glossary.md"
-        ],
-        "applicability": "Every sdlc/architecture-decision document under docs/02.architecture/02.decisions/ or docs/00.workspace/02.architecture/02.decisions/ and its template; an accepted ADR that carries retained_form keeps the seven H2 it was accepted with under the retained form.",
-        "consumer_paths": [
-          "docs/99.templates/registry.json",
-          "docs/99.templates/01.contracts/document-profile.schema.json",
-          "docs/99.templates/02.templates/02.architecture/decision.template.md",
-          "docs/99.templates/README.md",
-          "docs/02.architecture/README.md",
-          "docs/02.architecture/02.decisions/README.md",
-          "docs/00.workspace/02.architecture/02.decisions/0016-accepted-decision-retained-form.md",
-          "scripts/document_contracts.py",
-          "scripts/validate-document-contract-registry.py",
-          "scripts/validate-markdown-profiles.py",
-          "scripts/validation/repository/form_contracts.py",
-          "tests/test_common_form_tree.py",
-          "tests/test_frontmatter_key_contract.py"
-        ],
-        "validation": {
-          "positive": [
-            "The 36 accepted ADRs marked retained_form pass the retained form and WS-ADR-0016 and the template pass the form tree, body-contract, table, author-prompt and residue checks.",
-            "An accepted ADR inside the identity bound passes the retained H2 lists and an accepted ADR outside it passes the form tree.",
-            "The Options table accepts zero rows, and WS-ADR-0016 keeps its Alternatives table unchanged as a local table of its own after a header-only Options table."
-          ],
-          "negative": [
-            "An accepted ADR without retained_form that keeps the retained H2 lists fails the form tree.",
-            "A retained form of the ADR role without an anchored identity bound, or with one that matches WS-ADR-0016, fails REGISTRY_FORM_EXTENSION.",
-            "A layer key on an accepted ADR without retained_form fails FM-LAYER-ADR.",
-            "A Lifecycle Traceability table whose keys differ from the body contract fails REGISTRY_TABLE_BODY_CONTRACT."
-          ],
-          "regression": [
-            "Current decision profiles derive their role payload from the form beneath the common four-H2/eight-H3 envelope; accepted retained-form ADRs keep their recorded layout.",
-            "tests/test_common_form_tree.py asserts exactly the ADR form, its two extensions, its two tables and this definition in the repository registry."
-          ]
-        },
-        "migration": {
-          "meaning_map": "No accepted ADR changes form (W03-D02): the retained form keeps the seven H2 of the ADRs marked retained_form and the decision template moves its former prompts into the five H2 and ten H3 of the form, with the Overview prompt under Chosen Option and the Traceability prompt above the Lifecycle Traceability table; the SPEC-0198 Task records each placement. SPEC-0222 WORK-006 binds the form to the core decision role: Alternatives becomes Options before Decision, the Traceability H2 leaves the form with its Sources and Supersession prompts kept as H4 under Authority and Effect and Lifecycle Traceability kept as the local H3 of Decision, and the Alternatives table becomes the core decision.options table; where a required core cell has no source fact (WS-ADR-0016), the core table is rendered header-only and the Alternatives table stays unchanged after it as a local table of its own; the SPEC-0222 Task records each placement.",
-          "retained_history": "Git history retains the seven-heading decision layout, the five-H2 form and their previous templates.",
-          "rollback": "Revert the SPEC-0222 WORK-006 commit, then the SPEC-0198 implementation commit."
-        },
-        "tables": [
-          {
-            "name": "Options",
-            "section": "decision.options",
-            "columns": [
-              {
-                "key": "Option",
-                "id": "option",
-                "meaning": "대안",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Benefit",
-                "id": "benefit",
-                "meaning": "장점",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Cost and Risk",
-                "id": "cost",
-                "meaning": "비용과 위험",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Reason",
-                "id": "reason",
-                "meaning": "선택·배제 근거",
-                "data_type": "string",
-                "required": true
-              }
-            ],
-            "minimum_rows": 0,
-            "row_identity": "Option",
-            "table_id": "decision.options",
-            "required_when": "always",
-            "empty_policy": "발생하지 않은 관측·승인을 만들지 않음. 정의에는 열만 두며 실제 행은 발생 또는 적용 때 작성"
-          },
-          {
-            "name": "Alternatives",
-            "section": "decision.options.2",
-            "columns": [
-              {
-                "key": "Alternative",
-                "meaning": "The alternative that was considered, named as the option it is.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Trade-off",
-                "meaning": "What choosing that alternative would gain, risk or cost, and why it was not selected.",
-                "data_type": "string",
-                "required": true
-              }
-            ],
-            "minimum_rows": 0,
-            "row_identity": "Alternative",
-            "authority_ref": "SPEC-0222"
-          },
-          {
-            "name": "Lifecycle Traceability",
-            "section": "adr-lifecycle-traceability",
-            "columns": [
-              {
-                "key": "Decision lineage",
-                "meaning": "Link to the architecture description or ADR the decision follows from, or the owner that holds its lineage.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Replacement relation",
-                "meaning": "Whether the decision supersedes a predecessor decision, or N/A for a first decision.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Affected Spec",
-                "meaning": "Link to the Spec the decision affects, or an N/A reason when the Spec left the tree.",
-                "data_type": "string",
-                "required": true
-              }
-            ],
-            "minimum_rows": 1,
-            "row_identity": "Decision lineage",
-            "authority_ref": "WS-ADR-0013"
-          }
-        ]
-      }
-    },
-    {
-      "id": "common/template-sdlc-architecture-description",
-      "family": "common",
-      "mode": "template",
-      "document_role": "architecture",
-      "path_pattern": "^docs/99\\.templates/02\\.templates/02\\.architecture/description\\.template\\.md$",
-      "artifact_id_pattern": null,
-      "template_source": "docs/99.templates/02.templates/02.architecture/description.template.md",
-      "frontmatter": {
-        "mode": "required",
-        "required": [
-          "title",
-          "version",
-          "type",
-          "status",
-          "owner",
-          "updated",
-          "artifact_id"
-        ],
-        "optional": [
-          "supersedes"
-        ],
-        "forbidden": [],
-        "order": [
-          "title",
-          "version",
-          "type",
-          "status",
-          "owner",
-          "updated",
-          "artifact_id",
-          "supersedes"
-        ],
-        "constants": {
-          "type": "sdlc/architecture-description"
-        }
-      },
-      "lifecycle": null,
-      "relationships": {
-        "source_profile_ids": [
-          "sdlc/architecture-description"
-        ],
-        "body_contract": {
-          "section": "Decisions and Adoption",
-          "table_heading": "Lifecycle Traceability",
-          "enforced_statuses": [
-            "draft",
-            "in-review",
-            "active"
-          ],
-          "required_columns": [
-            "Upstream requirement",
-            "Quality attribute or boundary",
-            "ADR / Spec"
-          ],
-          "identifier_columns": [
-            {
-              "column": "Upstream requirement",
-              "kind": "requirement"
-            }
-          ],
-          "source_link_column": "Upstream requirement",
-          "target_link_column": "ADR / Spec",
-          "allowed_source_profile_ids": [
-            "sdlc/requirement"
-          ],
-          "allowed_target_profile_ids": [
-            "sdlc/architecture-decision",
-            "workspace/architecture-decision",
-            "sdlc/spec"
-          ],
-          "allow_explicit_exclusion": true
-        }
-      },
-      "placeholder_policy": "template-only",
-      "template_definition": {
-        "contract_id": "COMMON-DOC-FORM-1",
-        "contract_version": "2.0.0",
-        "purpose": "Give authors one form for one system view that distinguishes the approved structure, the current configuration, and directly observed deployment and behavior.",
-        "responsibility": "An architecture description owns the target and current structure of one system, the evidence boundary of its operational observations, and the requirement-to-architecture relation. It cites every requirement it serves and links the decisions and Spec contracts at their current owners.",
-        "non_goals": [
-          "Requirement statements or acceptance criteria, which belong to a Requirement.",
-          "Decisions, which belong to an ADR, and implementer-level contracts, which belong to a Spec.",
-          "Kubernetes manifests or GitOps desired state, which the description links instead of copying."
-        ],
-        "policy_refs": [
-          "docs/00.workspace/03.process/0002-document-authoring.md",
-          "docs/00.workspace/03.process/0001-sdlc.md"
-        ],
-        "vocabulary_refs": [
-          ".agents/knowledge/glossary.md"
-        ],
-        "applicability": "Every sdlc/architecture-description document under docs/02.architecture/01.descriptions/ and its template.",
-        "consumer_paths": [
-          "docs/99.templates/registry.json",
-          "docs/99.templates/01.contracts/document-profile.schema.json",
-          "docs/99.templates/02.templates/02.architecture/description.template.md",
-          "docs/99.templates/README.md",
-          "docs/02.architecture/README.md",
-          "docs/02.architecture/01.descriptions/0002-argo-rollouts-progressive-delivery.md",
-          "docs/02.architecture/01.descriptions/0003-argo-notifications-slack.md",
-          "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md",
-          "docs/02.architecture/01.descriptions/0006-current-local-gitops-platform.md",
-          "scripts/document_contracts.py",
-          "scripts/document_lifecycle.py",
-          "scripts/validate-document-contract-registry.py",
-          "scripts/validate-markdown-profiles.py",
-          "scripts/validate-links-and-owners.py",
-          "scripts/validate-document-lifecycle.py",
-          "scripts/validation/repository/form_contracts.py",
-          "tests/test_common_form_tree.py"
-        ],
-        "validation": {
-          "positive": [
-            "The four descriptions and the template pass the form tree, table, body-contract, author-prompt and residue checks.",
-            "A description whose Lifecycle Traceability table cites requirement members and ends with an Archived Lineage section passes the form tree.",
-            "The Constraints and Quality Scenarios tables accept zero rows.",
-            "A description that states an external interface carries the core architecture.interface table in Structure, header-only while a stated fact is missing; a description that states none carries no such table."
-          ],
-          "negative": [
-            "A description that keeps a previous H2 title such as Current Structure fails the form tree.",
-            "A Lifecycle Traceability table whose keys differ from the body contract fails REGISTRY_TABLE_BODY_CONTRACT.",
-            "An H3 under the wrong H2, including Archived Lineage outside Decisions and Adoption, fails BODY-H3-PARENT.",
-            "An interface table whose columns differ from Interface, Producer, Consumer, Contract and Failure fails BODY-TABLE-COLUMNS."
-          ],
-          "regression": [
-            "The loaded description profiles derive their role payload from the form beneath the common four-H2/eight-H3 envelope; profiles carry no H2 heading list.",
-            "tests/test_common_form_tree.py asserts exactly the Architecture form, its two local extensions, its three tables and this definition in the repository registry."
-          ]
-        },
-        "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the four descriptions and of the template into the five H2 and ten H3 of the 4.0.0 design target without changing it: Purpose and Readers and Context become H4 under Context and Boundaries > System Boundary, Contracts becomes Structure > Interfaces, Runtime and Deployment and Failure Boundaries become Runtime Behavior > Normal Flow and Failure and Recovery, Quality and Risks becomes Quality Scenarios > Scenarios, Decision Links becomes Decisions with Requirement Mapping as its H4, Currentness and Lineage becomes Adoption Boundaries, Trade-offs is written from each description's own facts, and Lifecycle Traceability and Archived Lineage stay local H3 under Decisions and Adoption. SPEC-0222 WORK-003 binds the form to the core architecture role: the core architecture.interface table sits under Structure > Interfaces, header-only in AD-0002, AD-0003 and AD-0006, which state no failure handling per interface; WS-AD-0001 leaves external service interfaces to AD-0006 and carries none; the Constraints, Quality Scenarios and Lifecycle Traceability tables stay local tables of their own; the SPEC-0222 Task records each placement.",
-          "retained_history": "Git history retains the six-H2 Architecture Description layout of SPEC-0197, the table set of SPEC-0221 and their templates.",
-          "rollback": "Revert the SPEC-0222 WORK-003 commit, then the SPEC-0221 WORK-002 commit."
-        },
-        "tables": [
-          {
-            "name": "External Interfaces",
-            "section": "architecture.structure",
-            "columns": [
-              {
-                "key": "Interface",
-                "id": "interface",
-                "meaning": "경계",
-                "data_type": "identifier",
-                "required": true
-              },
-              {
-                "key": "Producer",
-                "id": "producer",
-                "meaning": "생산자",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Consumer",
-                "id": "consumer",
-                "meaning": "소비자",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Contract",
-                "id": "contract",
-                "meaning": "입출력 의미",
-                "data_type": "reference",
-                "required": true
-              },
-              {
-                "key": "Failure",
-                "id": "failure",
-                "meaning": "실패 처리",
-                "data_type": "string",
-                "required": true
-              }
-            ],
-            "minimum_rows": 0,
-            "row_identity": "Interface",
-            "table_id": "architecture.interface",
-            "required_when": "external_interface",
-            "empty_policy": "발생하지 않은 관측·승인을 만들지 않음. 정의에는 열만 두며 실제 행은 발생 또는 적용 때 작성"
-          },
-          {
-            "name": "Constraints",
-            "section": "architecture.context.2",
-            "columns": [
-              {
-                "key": "Architecture ID",
-                "meaning": "Free-text identifier of the constraint row; no identifier grammar is defined.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Constraint",
-                "meaning": "The constraint that limits the architecture, stated as a checkable fact.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Affected Components",
-                "meaning": "The components, boundaries or views the constraint limits.",
-                "data_type": "string",
-                "required": true
-              }
-            ],
-            "minimum_rows": 0,
-            "row_identity": "Architecture ID",
-            "authority_ref": "WS-ADR-0013"
-          },
-          {
-            "name": "Quality Scenarios",
-            "section": "architecture.quality.1",
-            "columns": [
-              {
-                "key": "Quality attribute",
-                "meaning": "The quality attribute the scenario exercises.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Stimulus",
-                "meaning": "The event or condition that starts the scenario.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Environment",
-                "meaning": "The operating context in which the stimulus occurs.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Response",
-                "meaning": "What the architecture does in response.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Measure",
-                "meaning": "The observable measure that shows the response.",
-                "data_type": "string",
-                "required": true
-              }
-            ],
-            "minimum_rows": 0,
-            "row_identity": "Quality attribute",
-            "authority_ref": "WS-ADR-0013"
-          },
-          {
-            "name": "Lifecycle Traceability",
-            "section": "architecture-lifecycle-traceability",
-            "columns": [
-              {
-                "key": "Upstream requirement",
-                "meaning": "Link to the cited requirement member, or an N/A reason naming an acceptance-only criterion.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Quality attribute or boundary",
-                "meaning": "The quality attribute or boundary the description states for the member.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "ADR / Spec",
-                "meaning": "Link to the ADR or Spec that records the decision, or an explicit exclusion with its reason.",
-                "data_type": "string",
-                "required": true
-              }
-            ],
-            "minimum_rows": 1,
-            "row_identity": "Upstream requirement",
-            "authority_ref": "WS-ADR-0013"
-          }
-        ]
-      }
-    },
-    {
       "id": "common/template-sdlc-plan",
       "family": "common",
       "mode": "template",
@@ -6805,7 +6149,12 @@
           "allowed_source_profile_ids": [
             "sdlc/requirement"
           ],
-          "allowed_target_profile_ids": ["sdlc/architecture-description", "sdlc/architecture-decision", "workspace/architecture-description", "workspace/architecture-decision"],
+          "allowed_target_profile_ids": [
+            "workspace/architecture-description",
+            "workspace/architecture-decision",
+            "product/architecture-description",
+            "product/architecture-decision"
+          ],
           "allow_explicit_exclusion": true
         }
       },
@@ -7305,9 +6654,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -7409,9 +6756,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -7567,9 +6912,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -7671,9 +7014,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -7774,9 +7115,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -7878,9 +7217,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -8073,9 +7410,7 @@
           "superseded_by",
           "artifact_id"
         ],
-        "forbidden": [
-          "layer"
-        ],
+        "forbidden": [],
         "order": [
           "title",
           "version",
@@ -8464,8 +7799,7 @@
         ],
         "optional": [],
         "forbidden": [
-          "artifact_id",
-          "layer"
+          "artifact_id"
         ],
         "order": [
           "title",
@@ -8515,8 +7849,7 @@
         ],
         "optional": [],
         "forbidden": [
-          "artifact_id",
-          "layer"
+          "artifact_id"
         ],
         "order": [
           "title",
@@ -8566,8 +7899,7 @@
         ],
         "optional": [],
         "forbidden": [
-          "artifact_id",
-          "layer"
+          "artifact_id"
         ],
         "order": [
           "title",
@@ -8639,8 +7971,7 @@
         ],
         "optional": [],
         "forbidden": [
-          "artifact_id",
-          "layer"
+          "artifact_id"
         ],
         "order": [
           "title",
@@ -8834,8 +8165,7 @@
         ],
         "optional": [],
         "forbidden": [
-          "artifact_id",
-          "layer"
+          "artifact_id"
         ],
         "order": [
           "title",
@@ -9041,8 +8371,7 @@
         ],
         "optional": [],
         "forbidden": [
-          "artifact_id",
-          "layer"
+          "artifact_id"
         ],
         "order": [
           "title",
@@ -10220,7 +9549,59 @@
           ".agents/knowledge/glossary.md"
         ],
         "applicability": "Documents under docs/00.workspace/01.project/ and this template.",
-        "tables": [{"name": "Term ID", "section": "workspace-glossary-2", "columns": [{"key": "Term ID", "meaning": "The common term identifier from the adopted vocabulary contract.", "data_type": "string", "required": true}, {"key": "Term", "meaning": "The term.", "data_type": "string", "required": true}, {"key": "Korean", "meaning": "The Korean name of the term.", "data_type": "string", "required": true}, {"key": "Definition", "meaning": "The meaning of the term; no rule is restated.", "data_type": "string", "required": true}, {"key": "Not to Confuse", "meaning": "The term or concept the term is easily mistaken for.", "data_type": "string", "required": true}, {"key": "Policy Owner", "meaning": "The owner role, linked with a relative Markdown link to its existing owner file.", "data_type": "string", "required": true}, {"key": "Contract Version", "meaning": "The vocabulary contract version that adopts the term.", "data_type": "string", "required": true}], "minimum_rows": 0, "row_identity": "Term ID", "authority_ref": "WS-ADR-0013"}],
+        "tables": [
+          {
+            "name": "Term ID",
+            "section": "workspace-glossary-2",
+            "columns": [
+              {
+                "key": "Term ID",
+                "meaning": "The common term identifier from the adopted vocabulary contract.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Term",
+                "meaning": "The term.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Korean",
+                "meaning": "The Korean name of the term.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Definition",
+                "meaning": "The meaning of the term; no rule is restated.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Not to Confuse",
+                "meaning": "The term or concept the term is easily mistaken for.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Policy Owner",
+                "meaning": "The owner role, linked with a relative Markdown link to its existing owner file.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Contract Version",
+                "meaning": "The vocabulary contract version that adopts the term.",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Term ID",
+            "authority_ref": "WS-ADR-0013"
+          }
+        ],
         "consumer_paths": [
           "docs/99.templates/02.templates/00.workspace/ws-glossary.template.md",
           "docs/99.templates/registry.json",
@@ -10289,11 +9670,45 @@
         }
       },
       "lifecycle": {
-        "status_domain": ["draft", "in-review", "active"]
+        "status_domain": [
+          "draft",
+          "in-review",
+          "active"
+        ]
       },
       "relationships": {
         "source_profile_ids": [],
-        "body_contract": {"section": "이해관계자와 관심사", "table_heading": "Lifecycle Traceability", "enforced_statuses": ["draft", "in-review", "active"], "required_columns": ["Upstream requirement", "Quality attribute or boundary", "ADR / Spec"], "identifier_columns": [{"column": "Upstream requirement", "kind": "requirement"}], "source_link_column": "Upstream requirement", "target_link_column": "ADR / Spec", "allowed_source_profile_ids": ["sdlc/requirement"], "allowed_target_profile_ids": ["workspace/architecture-decision", "sdlc/architecture-decision", "sdlc/spec"], "allow_explicit_exclusion": true}
+        "body_contract": {
+          "section": "이해관계자와 관심사",
+          "table_heading": "Lifecycle Traceability",
+          "enforced_statuses": [
+            "draft",
+            "in-review",
+            "active"
+          ],
+          "required_columns": [
+            "Upstream requirement",
+            "Quality attribute or boundary",
+            "ADR / Spec"
+          ],
+          "identifier_columns": [
+            {
+              "column": "Upstream requirement",
+              "kind": "requirement"
+            }
+          ],
+          "source_link_column": "Upstream requirement",
+          "target_link_column": "ADR / Spec",
+          "allowed_source_profile_ids": [
+            "sdlc/requirement"
+          ],
+          "allowed_target_profile_ids": [
+            "workspace/architecture-decision",
+            "sdlc/spec",
+            "product/architecture-decision"
+          ],
+          "allow_explicit_exclusion": true
+        }
       },
       "placeholder_policy": "forbidden"
     },
@@ -10343,7 +9758,37 @@
         "source_profile_ids": [
           "workspace/architecture-description"
         ],
-        "body_contract": {"section": "이해관계자와 관심사", "table_heading": "Lifecycle Traceability", "enforced_statuses": ["draft", "in-review", "active"], "required_columns": ["Upstream requirement", "Quality attribute or boundary", "ADR / Spec"], "identifier_columns": [{"column": "Upstream requirement", "kind": "requirement"}], "source_link_column": "Upstream requirement", "target_link_column": "ADR / Spec", "allowed_source_profile_ids": ["sdlc/requirement"], "allowed_target_profile_ids": ["workspace/architecture-decision", "sdlc/architecture-decision", "sdlc/spec"], "allow_explicit_exclusion": true}
+        "body_contract": {
+          "section": "이해관계자와 관심사",
+          "table_heading": "Lifecycle Traceability",
+          "enforced_statuses": [
+            "draft",
+            "in-review",
+            "active"
+          ],
+          "required_columns": [
+            "Upstream requirement",
+            "Quality attribute or boundary",
+            "ADR / Spec"
+          ],
+          "identifier_columns": [
+            {
+              "column": "Upstream requirement",
+              "kind": "requirement"
+            }
+          ],
+          "source_link_column": "Upstream requirement",
+          "target_link_column": "ADR / Spec",
+          "allowed_source_profile_ids": [
+            "sdlc/requirement"
+          ],
+          "allowed_target_profile_ids": [
+            "workspace/architecture-decision",
+            "sdlc/spec",
+            "product/architecture-decision"
+          ],
+          "allow_explicit_exclusion": true
+        }
       },
       "placeholder_policy": "template-only",
       "template_definition": {
@@ -10431,11 +9876,39 @@
         }
       },
       "lifecycle": {
-        "status_domain": ["proposed", "accepted", "rejected"]
+        "status_domain": [
+          "proposed",
+          "accepted",
+          "rejected"
+        ]
       },
       "relationships": {
         "source_profile_ids": [],
-        "body_contract": {"section": "선택된 결정과 이유", "table_heading": "Lifecycle Traceability", "enforced_statuses": ["proposed"], "required_columns": ["Decision lineage", "Replacement relation", "Affected Spec"], "identifier_columns": [], "source_link_column": "Decision lineage", "target_link_column": "Affected Spec", "allowed_source_profile_ids": ["workspace/architecture-description", "workspace/architecture-decision", "sdlc/architecture-description", "sdlc/architecture-decision"], "allowed_target_profile_ids": ["sdlc/spec"], "allow_explicit_exclusion": true}
+        "body_contract": {
+          "section": "선택된 결정과 이유",
+          "table_heading": "Lifecycle Traceability",
+          "enforced_statuses": [
+            "proposed"
+          ],
+          "required_columns": [
+            "Decision lineage",
+            "Replacement relation",
+            "Affected Spec"
+          ],
+          "identifier_columns": [],
+          "source_link_column": "Decision lineage",
+          "target_link_column": "Affected Spec",
+          "allowed_source_profile_ids": [
+            "workspace/architecture-description",
+            "workspace/architecture-decision",
+            "product/architecture-description",
+            "product/architecture-decision"
+          ],
+          "allowed_target_profile_ids": [
+            "sdlc/spec"
+          ],
+          "allow_explicit_exclusion": true
+        }
       },
       "placeholder_policy": "forbidden"
     },
@@ -10485,7 +9958,31 @@
         "source_profile_ids": [
           "workspace/architecture-decision"
         ],
-        "body_contract": {"section": "선택된 결정과 이유", "table_heading": "Lifecycle Traceability", "enforced_statuses": ["proposed"], "required_columns": ["Decision lineage", "Replacement relation", "Affected Spec"], "identifier_columns": [], "source_link_column": "Decision lineage", "target_link_column": "Affected Spec", "allowed_source_profile_ids": ["workspace/architecture-description", "workspace/architecture-decision", "sdlc/architecture-description", "sdlc/architecture-decision"], "allowed_target_profile_ids": ["sdlc/spec"], "allow_explicit_exclusion": true}
+        "body_contract": {
+          "section": "선택된 결정과 이유",
+          "table_heading": "Lifecycle Traceability",
+          "enforced_statuses": [
+            "proposed"
+          ],
+          "required_columns": [
+            "Decision lineage",
+            "Replacement relation",
+            "Affected Spec"
+          ],
+          "identifier_columns": [],
+          "source_link_column": "Decision lineage",
+          "target_link_column": "Affected Spec",
+          "allowed_source_profile_ids": [
+            "workspace/architecture-description",
+            "workspace/architecture-decision",
+            "product/architecture-description",
+            "product/architecture-decision"
+          ],
+          "allowed_target_profile_ids": [
+            "sdlc/spec"
+          ],
+          "allow_explicit_exclusion": true
+        }
       },
       "placeholder_policy": "template-only",
       "template_definition": {
@@ -10519,6 +10016,567 @@
           "negative": [
             "A document missing a required H4 section fails BODY-HEADING-REQUIRED.",
             "A document under docs/00.workspace/02.architecture/02.decisions/ whose artifact_id is not WS-ADR-NNNN or whose file name number differs fails its profile check."
+          ],
+          "regression": [
+            "tests/test_a02b_forms.py"
+          ]
+        },
+        "migration": {
+          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
+        }
+      }
+    },
+    {
+      "id": "product/architecture-description",
+      "family": "sdlc",
+      "mode": "authored",
+      "document_role": "product-architecture-description",
+      "path_pattern": "^docs/02\\.architecture/01\\.descriptions/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
+      "artifact_id_pattern": "^PROD-AD-[0-9]{4}$",
+      "template_source": "docs/99.templates/02.templates/02.architecture/product-architecture-description.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "product/architecture-description"
+        }
+      },
+      "lifecycle": {
+        "status_domain": [
+          "draft",
+          "in-review",
+          "active"
+        ]
+      },
+      "relationships": {
+        "source_profile_ids": [],
+        "body_contract": {
+          "section": "지속 운영 문서 승격 계획",
+          "table_heading": "Lifecycle Traceability",
+          "enforced_statuses": [
+            "draft",
+            "in-review",
+            "active"
+          ],
+          "required_columns": [
+            "Upstream requirement",
+            "Quality attribute or boundary",
+            "ADR / Spec"
+          ],
+          "identifier_columns": [
+            {
+              "column": "Upstream requirement",
+              "kind": "requirement"
+            }
+          ],
+          "source_link_column": "Upstream requirement",
+          "target_link_column": "ADR / Spec",
+          "allowed_source_profile_ids": [
+            "sdlc/requirement"
+          ],
+          "allowed_target_profile_ids": [
+            "product/architecture-decision",
+            "workspace/architecture-decision",
+            "sdlc/spec"
+          ],
+          "allow_explicit_exclusion": true
+        }
+      },
+      "placeholder_policy": "forbidden"
+    },
+    {
+      "id": "common/template-product-architecture-description",
+      "family": "common",
+      "mode": "template",
+      "document_role": "product-architecture-description",
+      "path_pattern": "^docs/99\\.templates/02\\.templates/02\\.architecture/product\\-architecture\\-description\\.template\\.md$",
+      "artifact_id_pattern": null,
+      "template_source": "docs/99.templates/02.templates/02.architecture/product-architecture-description.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "product/architecture-description"
+        }
+      },
+      "lifecycle": null,
+      "relationships": {
+        "source_profile_ids": [
+          "product/architecture-description"
+        ],
+        "body_contract": {
+          "section": "지속 운영 문서 승격 계획",
+          "table_heading": "Lifecycle Traceability",
+          "enforced_statuses": [
+            "draft",
+            "in-review",
+            "active"
+          ],
+          "required_columns": [
+            "Upstream requirement",
+            "Quality attribute or boundary",
+            "ADR / Spec"
+          ],
+          "identifier_columns": [
+            {
+              "column": "Upstream requirement",
+              "kind": "requirement"
+            }
+          ],
+          "source_link_column": "Upstream requirement",
+          "target_link_column": "ADR / Spec",
+          "allowed_source_profile_ids": [
+            "sdlc/requirement"
+          ],
+          "allowed_target_profile_ids": [
+            "product/architecture-decision",
+            "workspace/architecture-decision",
+            "sdlc/spec"
+          ],
+          "allow_explicit_exclusion": true
+        }
+      },
+      "placeholder_policy": "template-only",
+      "template_definition": {
+        "contract_id": "STAGE99-LOCAL-FORM-1",
+        "contract_version": "2.0.0",
+        "purpose": "Give authors one form for an ephemeral product design promoted to durable owners after delivery (ISO/IEC/IEEE 42010, arc42).",
+        "responsibility": "The document owns an ephemeral product design promoted to durable owners after delivery (ISO/IEC/IEEE 42010, arc42); other owners keep their own rules and this form restates none.",
+        "non_goals": [
+          "Being a COMMON-DOC-FORM-1 role: this is a Stage 99 local form (A02B).",
+          "Defining approval steps or check algorithms, which stay with the policy owners."
+        ],
+        "policy_refs": [
+          "docs/00.workspace/03.process/0002-document-authoring.md"
+        ],
+        "vocabulary_refs": [
+          ".agents/knowledge/glossary.md"
+        ],
+        "applicability": "Documents under docs/02.architecture/01.descriptions/ and this template.",
+        "tables": [
+          {
+            "name": "External Interfaces",
+            "section": "product-architecture-description-2",
+            "columns": [
+              {
+                "key": "Interface",
+                "meaning": "경계",
+                "data_type": "identifier",
+                "required": true
+              },
+              {
+                "key": "Producer",
+                "meaning": "생산자",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Consumer",
+                "meaning": "소비자",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Contract",
+                "meaning": "입출력 의미",
+                "data_type": "reference",
+                "required": true
+              },
+              {
+                "key": "Failure",
+                "meaning": "실패 처리",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Interface",
+            "authority_ref": "WS-ADR-0013"
+          },
+          {
+            "name": "Constraints",
+            "section": "product-architecture-description-1",
+            "columns": [
+              {
+                "key": "Architecture ID",
+                "meaning": "Free-text identifier of the constraint row; no identifier grammar is defined.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Constraint",
+                "meaning": "The constraint that limits the architecture, stated as a checkable fact.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Affected Components",
+                "meaning": "The components, boundaries or views the constraint limits.",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Architecture ID",
+            "authority_ref": "WS-ADR-0013"
+          },
+          {
+            "name": "Quality Scenarios",
+            "section": "product-architecture-description-3",
+            "columns": [
+              {
+                "key": "Quality attribute",
+                "meaning": "The quality attribute the scenario exercises.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Stimulus",
+                "meaning": "The event or condition that starts the scenario.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Environment",
+                "meaning": "The operating context in which the stimulus occurs.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Response",
+                "meaning": "What the architecture does in response.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Measure",
+                "meaning": "The observable measure that shows the response.",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Quality attribute",
+            "authority_ref": "WS-ADR-0013"
+          }
+        ],
+        "consumer_paths": [
+          "docs/99.templates/02.templates/02.architecture/product-architecture-description.template.md",
+          "docs/99.templates/registry.json",
+          "docs/99.templates/01.contracts/document-profile.schema.json",
+          "scripts/validate-markdown-profiles.py",
+          "scripts/document_lifecycle.py"
+        ],
+        "validation": {
+          "positive": [
+            "The template and an authored document pass the form tree check with the required H4 sections beneath the common envelope."
+          ],
+          "negative": [
+            "A document missing a required H4 section fails BODY-HEADING-REQUIRED.",
+            "A document under docs/02.architecture/01.descriptions/ whose artifact_id is not PROD-AD-NNNN or whose file name number differs fails its profile check."
+          ],
+          "regression": [
+            "tests/test_a02b_forms.py"
+          ]
+        },
+        "migration": {
+          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
+        }
+      }
+    },
+    {
+      "id": "product/architecture-decision",
+      "family": "sdlc",
+      "mode": "authored",
+      "document_role": "product-architecture-decision",
+      "path_pattern": "^docs/02\\.architecture/02\\.decisions/[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.md$",
+      "artifact_id_pattern": "^PROD-ADR-[0-9]{4}$",
+      "template_source": "docs/99.templates/02.templates/02.architecture/product-architecture-decision.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "product/architecture-decision"
+        }
+      },
+      "lifecycle": {
+        "status_domain": [
+          "proposed",
+          "accepted",
+          "rejected"
+        ]
+      },
+      "relationships": {
+        "source_profile_ids": [],
+        "body_contract": {
+          "section": "선택과 근거",
+          "table_heading": "Lifecycle Traceability",
+          "enforced_statuses": [
+            "proposed"
+          ],
+          "required_columns": [
+            "Decision lineage",
+            "Replacement relation",
+            "Affected Spec"
+          ],
+          "identifier_columns": [],
+          "source_link_column": "Decision lineage",
+          "target_link_column": "Affected Spec",
+          "allowed_source_profile_ids": [
+            "product/architecture-description",
+            "product/architecture-decision",
+            "workspace/architecture-description",
+            "workspace/architecture-decision"
+          ],
+          "allowed_target_profile_ids": [
+            "sdlc/spec"
+          ],
+          "allow_explicit_exclusion": true
+        }
+      },
+      "placeholder_policy": "forbidden"
+    },
+    {
+      "id": "common/template-product-architecture-decision",
+      "family": "common",
+      "mode": "template",
+      "document_role": "product-architecture-decision",
+      "path_pattern": "^docs/99\\.templates/02\\.templates/02\\.architecture/product\\-architecture\\-decision\\.template\\.md$",
+      "artifact_id_pattern": null,
+      "template_source": "docs/99.templates/02.templates/02.architecture/product-architecture-decision.template.md",
+      "frontmatter": {
+        "mode": "required",
+        "required": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created"
+        ],
+        "optional": [
+          "supersedes"
+        ],
+        "forbidden": [],
+        "order": [
+          "title",
+          "version",
+          "type",
+          "status",
+          "owner",
+          "updated",
+          "artifact_id",
+          "scope",
+          "created",
+          "supersedes"
+        ],
+        "constants": {
+          "type": "product/architecture-decision"
+        }
+      },
+      "lifecycle": null,
+      "relationships": {
+        "source_profile_ids": [
+          "product/architecture-decision"
+        ],
+        "body_contract": {
+          "section": "선택과 근거",
+          "table_heading": "Lifecycle Traceability",
+          "enforced_statuses": [
+            "proposed"
+          ],
+          "required_columns": [
+            "Decision lineage",
+            "Replacement relation",
+            "Affected Spec"
+          ],
+          "identifier_columns": [],
+          "source_link_column": "Decision lineage",
+          "target_link_column": "Affected Spec",
+          "allowed_source_profile_ids": [
+            "product/architecture-description",
+            "product/architecture-decision",
+            "workspace/architecture-description",
+            "workspace/architecture-decision"
+          ],
+          "allowed_target_profile_ids": [
+            "sdlc/spec"
+          ],
+          "allow_explicit_exclusion": true
+        }
+      },
+      "placeholder_policy": "template-only",
+      "template_definition": {
+        "contract_id": "STAGE99-LOCAL-FORM-1",
+        "contract_version": "2.0.0",
+        "purpose": "Give authors one form for an ephemeral product decision promoted to durable owners after delivery (MADR).",
+        "responsibility": "The document owns an ephemeral product decision promoted to durable owners after delivery (MADR); other owners keep their own rules and this form restates none.",
+        "non_goals": [
+          "Being a COMMON-DOC-FORM-1 role: this is a Stage 99 local form (A02B).",
+          "Defining approval steps or check algorithms, which stay with the policy owners."
+        ],
+        "policy_refs": [
+          "docs/00.workspace/03.process/0002-document-authoring.md"
+        ],
+        "vocabulary_refs": [
+          ".agents/knowledge/glossary.md"
+        ],
+        "applicability": "Documents under docs/02.architecture/02.decisions/ and this template.",
+        "tables": [
+          {
+            "name": "Options",
+            "section": "product-architecture-decision-2",
+            "columns": [
+              {
+                "key": "Option",
+                "meaning": "대안",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Benefit",
+                "meaning": "장점",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Cost and Risk",
+                "meaning": "비용과 위험",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Reason",
+                "meaning": "선택·배제 근거",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Option",
+            "authority_ref": "WS-ADR-0013"
+          },
+          {
+            "name": "Alternatives",
+            "section": "product-architecture-decision-2",
+            "columns": [
+              {
+                "key": "Alternative",
+                "meaning": "The alternative that was considered, named as the option it is.",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Trade-off",
+                "meaning": "What choosing that alternative would gain, risk or cost, and why it was not selected.",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 0,
+            "row_identity": "Alternative",
+            "authority_ref": "SPEC-0222"
+          }
+        ],
+        "consumer_paths": [
+          "docs/99.templates/02.templates/02.architecture/product-architecture-decision.template.md",
+          "docs/99.templates/registry.json",
+          "docs/99.templates/01.contracts/document-profile.schema.json",
+          "scripts/validate-markdown-profiles.py",
+          "scripts/document_lifecycle.py"
+        ],
+        "validation": {
+          "positive": [
+            "The template and an authored document pass the form tree check with the required H4 sections beneath the common envelope."
+          ],
+          "negative": [
+            "A document missing a required H4 section fails BODY-HEADING-REQUIRED.",
+            "A document under docs/02.architecture/02.decisions/ whose artifact_id is not PROD-ADR-NNNN or whose file name number differs fails its profile check."
           ],
           "regression": [
             "tests/test_a02b_forms.py"
@@ -10564,8 +10622,9 @@
     {
       "family": "architecture-description",
       "profile_ids": [
-        "sdlc/architecture-description"
-      , "workspace/architecture-description"],
+        "workspace/architecture-description",
+        "product/architecture-description"
+      ],
       "states": {
         "draft": "mutable",
         "in-review": "mutable",
@@ -10585,8 +10644,9 @@
     {
       "family": "adr",
       "profile_ids": [
-        "sdlc/architecture-decision"
-      , "workspace/architecture-decision"],
+        "workspace/architecture-decision",
+        "product/architecture-decision"
+      ],
       "states": {
         "proposed": "mutable",
         "accepted": "current",
@@ -10713,7 +10773,25 @@
     },
     {
       "family": "governance-operations",
-      "profile_ids": ["operation/guide", "operation/policy", "operation/runbook", "governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "common/native-skill-package", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy", "workspace/project", "workspace/glossary"],
+      "profile_ids": [
+        "operation/guide",
+        "operation/policy",
+        "operation/runbook",
+        "governance/knowledge",
+        "governance/vocabulary",
+        "governance/prompt",
+        "governance/provider",
+        "governance/role",
+        "governance/rule",
+        "governance/skill",
+        "common/native-skill-package",
+        "workspace/maintenance-guide",
+        "workspace/environment-spec",
+        "workspace/quality-standard",
+        "workspace/process-policy",
+        "workspace/project",
+        "workspace/glossary"
+      ],
       "states": {
         "draft": "mutable",
         "in-review": "mutable",
@@ -10936,6 +11014,7 @@
       ".agents/",
       "docs/00.workspace/01.project/",
       "docs/00.workspace/02.architecture/",
+      "docs/02.architecture/",
       "docs/00.workspace/03.process/",
       "docs/00.workspace/04.quality/"
     ],
@@ -10947,7 +11026,31 @@
       ".yaml",
       ".yml"
     ],
-    "korean_first_profiles": ["common/readme-repository", "common/readme-stage-index", "common/readme-collection-index", "common/readme-implementation", "reference/audit-pack", "reference/data-pack", "reference/research-pack", "common/readme-runtime-governance", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy", "workspace/project", "workspace/glossary", "workspace/architecture-description", "workspace/architecture-decision"],
+    "korean_first_profiles": [
+      "common/readme-repository",
+      "common/readme-stage-index",
+      "common/readme-collection-index",
+      "common/readme-implementation",
+      "reference/audit-pack",
+      "reference/data-pack",
+      "reference/research-pack",
+      "common/readme-runtime-governance",
+      "operation/guide",
+      "operation/policy",
+      "operation/runbook",
+      "operation/incident",
+      "operation/postmortem",
+      "workspace/maintenance-guide",
+      "workspace/environment-spec",
+      "workspace/quality-standard",
+      "workspace/process-policy",
+      "workspace/project",
+      "workspace/glossary",
+      "workspace/architecture-description",
+      "workspace/architecture-decision",
+      "product/architecture-description",
+      "product/architecture-decision"
+    ],
     "english_sections": [
       "AI Agent Requirements",
       "Agent Execution Notes"
@@ -11052,10 +11155,81 @@
       "SPEC-0228",
       "WS-ENV-0002"
     ],
-    "profile_kinds": {"sdlc/requirement": "requirement", "sdlc/architecture-description": "architecture-description", "sdlc/architecture-decision": "architecture-decision", "sdlc/spec": "spec", "sdlc/plan": "plan", "sdlc/task": "task", "operation/guide": "guide", "operation/policy": "policy", "operation/runbook": "runbook", "operation/incident": "incident", "operation/postmortem": "postmortem", "reference/audit": "audit", "reference/research": "research", "reference/data": "data-reference", "governance/knowledge": "knowledge-index", "governance/vocabulary": "glossary", "governance/prompt": "prompt", "governance/provider": "provider", "governance/role": "role", "governance/rule": "rule", "governance/skill": "skill", "common/readme-repository": "readme", "common/readme-stage-index": "readme", "common/readme-collection-index": "readme", "common/readme-implementation": "readme", "reference/audit-pack": "reference-pack", "reference/data-pack": "reference-pack", "reference/research-pack": "reference-pack", "common/readme-runtime-governance": "readme", "common/root-provider-shim": "native-asset", "common/folder-agents-guide": "agent-guide", "common/folder-claude-import": "native-asset", "common/native-skill-package": "native-asset", "common/native-skill-reference": "native-asset", "common/native-skill-asset": "native-asset", "common/repository-runtime-baseline": "native-asset", "common/provider-native-metadata": "native-asset", "common/provider-native-command": "native-asset", "common/codex-agent-binding": "native-asset", "common/github-native-control": "native-asset", "common/native-changelog": "native-asset", "evaluation/task": "evaluation", "evaluation/score": "evaluation", "evaluation/results": "evaluation", "evaluation/raw-output": "evaluation", "workspace/maintenance-guide": "runbook", "workspace/environment-spec": "guide", "workspace/quality-standard": "rule", "workspace/process-policy": "rule", "workspace/project": "guide", "workspace/glossary": "glossary", "workspace/architecture-description": "architecture-description", "workspace/architecture-decision": "architecture-decision"},
-    "excluded_profiles": ["common/program-non-target"],
-    "unused_kinds": ["data-model", "contract", "control", "knowledge", "prompt-index", "provider-index"],
-    "relation_kinds": ["requires", "designs", "implements", "verifies", "operates", "defines", "cites"]
+    "profile_kinds": {
+      "sdlc/requirement": "requirement",
+      "sdlc/spec": "spec",
+      "sdlc/plan": "plan",
+      "sdlc/task": "task",
+      "operation/guide": "guide",
+      "operation/policy": "policy",
+      "operation/runbook": "runbook",
+      "operation/incident": "incident",
+      "operation/postmortem": "postmortem",
+      "reference/audit": "audit",
+      "reference/research": "research",
+      "reference/data": "data-reference",
+      "governance/knowledge": "knowledge-index",
+      "governance/vocabulary": "glossary",
+      "governance/prompt": "prompt",
+      "governance/provider": "provider",
+      "governance/role": "role",
+      "governance/rule": "rule",
+      "governance/skill": "skill",
+      "common/readme-repository": "readme",
+      "common/readme-stage-index": "readme",
+      "common/readme-collection-index": "readme",
+      "common/readme-implementation": "readme",
+      "reference/audit-pack": "reference-pack",
+      "reference/data-pack": "reference-pack",
+      "reference/research-pack": "reference-pack",
+      "common/readme-runtime-governance": "readme",
+      "common/root-provider-shim": "native-asset",
+      "common/folder-agents-guide": "agent-guide",
+      "common/folder-claude-import": "native-asset",
+      "common/native-skill-package": "native-asset",
+      "common/native-skill-reference": "native-asset",
+      "common/native-skill-asset": "native-asset",
+      "common/repository-runtime-baseline": "native-asset",
+      "common/provider-native-metadata": "native-asset",
+      "common/provider-native-command": "native-asset",
+      "common/codex-agent-binding": "native-asset",
+      "common/github-native-control": "native-asset",
+      "common/native-changelog": "native-asset",
+      "evaluation/task": "evaluation",
+      "evaluation/score": "evaluation",
+      "evaluation/results": "evaluation",
+      "evaluation/raw-output": "evaluation",
+      "workspace/maintenance-guide": "runbook",
+      "workspace/environment-spec": "guide",
+      "workspace/quality-standard": "rule",
+      "workspace/process-policy": "rule",
+      "workspace/project": "guide",
+      "workspace/glossary": "glossary",
+      "workspace/architecture-description": "architecture-description",
+      "workspace/architecture-decision": "architecture-decision",
+      "product/architecture-description": "architecture-description",
+      "product/architecture-decision": "architecture-decision"
+    },
+    "excluded_profiles": [
+      "common/program-non-target"
+    ],
+    "unused_kinds": [
+      "data-model",
+      "contract",
+      "control",
+      "knowledge",
+      "prompt-index",
+      "provider-index"
+    ],
+    "relation_kinds": [
+      "requires",
+      "designs",
+      "implements",
+      "verifies",
+      "operates",
+      "defines",
+      "cites"
+    ]
   },
   "common_forms": {
     "contract_id": "COMMON-DOC-FORM-1",
@@ -19218,1132 +19392,6 @@
         }
       },
       {
-        "form_id": "architecture",
-        "title": "Architecture",
-        "h1": "{{document_title}}",
-        "language_rule": "Stage 01~03 비README 본문 영어; README·운영 설명 한국어; 나머지 실제 역할 정책과 정확히 바인딩",
-        "extension_policy": "미등록 H2/H3를 임의 생성하지 않는다. 실제 고유 의미는 조건·위치·이름·소유자·시험을 공통 확장 정의에 등록하며 다른 역할의 양식을 강제하지 않는다.",
-        "sections": [
-          {
-            "section_id": "architecture.context",
-            "level": 2,
-            "parent_id": null,
-            "title": "Context and Boundaries",
-            "order": 1,
-            "requiredness": "required",
-            "condition": "always",
-            "content": "구조가 준수하는 맥락·경계·제약",
-            "required_content": [
-              "구조가 준수하는 맥락·경계·제약에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
-            ],
-            "prohibited_content": [
-              "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
-            ],
-            "empty_policy": "explain_none_or_not_applicable",
-            "validation_ids": [
-              "FORM-STRUCTURE",
-              "FORM-CONTENT-REVIEW"
-            ],
-            "children": [
-              {
-                "section_id": "architecture.context.1",
-                "level": 3,
-                "parent_id": "architecture.context",
-                "title": "System Boundary",
-                "order": 1,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "대상 시스템·판본·환경 경계와 독자·외부 맥락",
-                "required_content": [
-                  "대상 시스템·판본·환경 경계와 독자·외부 맥락을 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "System Boundary",
-                  "required_when": "always",
-                  "content_rule": "외부 시스템·책임·제약 중 System Boundary에 해당하는 사실·규칙만 기록"
-                }
-              },
-              {
-                "section_id": "architecture.context.2",
-                "level": 3,
-                "parent_id": "architecture.context",
-                "title": "Constraints",
-                "order": 2,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "요구·품질·기술·보안 제약",
-                "required_content": [
-                  "요구·품질·기술·보안 제약을 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Constraints",
-                  "required_when": "always",
-                  "content_rule": "외부 시스템·책임·제약 중 Constraints에 해당하는 사실·규칙만 기록"
-                }
-              }
-            ],
-            "link_only": false,
-            "core": {
-              "title_ko": "문맥과 경계",
-              "required_when": "always",
-              "content_rule": "외부 시스템·책임·제약",
-              "prohibited_content": "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
-              "empty_policy": "필수 핵심은 구체 내용으로 작성한다. 조건부 소절은 해당할 때만 렌더링하며 빈 placeholder를 완료 문서에 남기지 않는다."
-            }
-          },
-          {
-            "section_id": "architecture.structure",
-            "level": 2,
-            "parent_id": null,
-            "title": "Structure",
-            "order": 2,
-            "requiredness": "required",
-            "condition": "always",
-            "content": "지금 적용되는 구조와 구성요소 간 계약",
-            "required_content": [
-              "지금 적용되는 구조와 구성요소 간 계약에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
-            ],
-            "prohibited_content": [
-              "선언된 구조나 설계 목표를 직접 확인한 운영 상태로 기록하지 않는다.",
-              "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
-            ],
-            "empty_policy": "explain_none_or_not_applicable",
-            "validation_ids": [
-              "FORM-STRUCTURE",
-              "FORM-CONTENT-REVIEW"
-            ],
-            "children": [
-              {
-                "section_id": "architecture.structure.1",
-                "level": 3,
-                "parent_id": "architecture.structure",
-                "title": "Building Blocks",
-                "order": 1,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "컴포넌트·책임·소유자",
-                "required_content": [
-                  "컴포넌트·책임·소유자를 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Building Blocks",
-                  "required_when": "always",
-                  "content_rule": "컴포넌트·인터페이스·데이터 중 Building Blocks에 해당하는 사실·규칙만 기록"
-                }
-              },
-              {
-                "section_id": "architecture.structure.2",
-                "level": 3,
-                "parent_id": "architecture.structure",
-                "title": "Interfaces",
-                "order": 2,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "입출력·호출·스키마·호환 조건",
-                "required_content": [
-                  "입출력·호출·스키마·호환 조건을 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Interfaces",
-                  "required_when": "always",
-                  "content_rule": "컴포넌트·인터페이스·데이터 중 Interfaces에 해당하는 사실·규칙만 기록"
-                }
-              }
-            ],
-            "link_only": false,
-            "core": {
-              "title_ko": "구조",
-              "required_when": "always",
-              "content_rule": "컴포넌트·인터페이스·데이터",
-              "prohibited_content": "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
-              "empty_policy": "필수 핵심은 구체 내용으로 작성한다. 조건부 소절은 해당할 때만 렌더링하며 빈 placeholder를 완료 문서에 남기지 않는다."
-            }
-          },
-          {
-            "section_id": "architecture.behavior",
-            "level": 2,
-            "parent_id": null,
-            "title": "Runtime Behavior",
-            "order": 3,
-            "requiredness": "required",
-            "condition": "always",
-            "content": "실행 중 상호작용과 실패 경계",
-            "required_content": [
-              "실행 중 상호작용과 실패 경계에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
-            ],
-            "prohibited_content": [
-              "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
-            ],
-            "empty_policy": "explain_none_or_not_applicable",
-            "validation_ids": [
-              "FORM-STRUCTURE",
-              "FORM-CONTENT-REVIEW"
-            ],
-            "children": [
-              {
-                "section_id": "architecture.behavior.1",
-                "level": 3,
-                "parent_id": "architecture.behavior",
-                "title": "Normal Flow",
-                "order": 1,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "실행·배치·상호작용과 환경별 차이",
-                "required_content": [
-                  "실행·배치·상호작용과 환경별 차이를 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "구성 선언, 실행 예정 명령 또는 정적 검사 결과를 운영 관측으로 제시하지 않는다.",
-                  "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Normal Flow",
-                  "required_when": "always",
-                  "content_rule": "정상·실패·권한·운영 중 Normal Flow에 해당하는 사실·규칙만 기록"
-                }
-              },
-              {
-                "section_id": "architecture.behavior.2",
-                "level": 3,
-                "parent_id": "architecture.behavior",
-                "title": "Failure and Recovery",
-                "order": 2,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "실패·재시도·격리·복구 경계",
-                "required_content": [
-                  "실패·재시도·격리·복구 경계를 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Failure and Recovery",
-                  "required_when": "always",
-                  "content_rule": "정상·실패·권한·운영 중 Failure and Recovery에 해당하는 사실·규칙만 기록"
-                }
-              }
-            ],
-            "link_only": false,
-            "core": {
-              "title_ko": "동작",
-              "required_when": "always",
-              "content_rule": "정상·실패·권한·운영",
-              "prohibited_content": "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
-              "empty_policy": "필수 핵심은 구체 내용으로 작성한다. 조건부 소절은 해당할 때만 렌더링하며 빈 placeholder를 완료 문서에 남기지 않는다."
-            }
-          },
-          {
-            "section_id": "architecture.quality",
-            "level": 2,
-            "parent_id": null,
-            "title": "Quality Scenarios",
-            "order": 4,
-            "requiredness": "required",
-            "condition": "always",
-            "content": "품질 시나리오와 그 대가",
-            "required_content": [
-              "품질 시나리오와 그 대가에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
-            ],
-            "prohibited_content": [
-              "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
-            ],
-            "empty_policy": "explain_none_or_not_applicable",
-            "validation_ids": [
-              "FORM-STRUCTURE",
-              "FORM-CONTENT-REVIEW"
-            ],
-            "children": [
-              {
-                "section_id": "architecture.quality.1",
-                "level": 3,
-                "parent_id": "architecture.quality",
-                "title": "Scenarios",
-                "order": 1,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "품질 시나리오·위험·후속 소유자",
-                "required_content": [
-                  "품질 시나리오·위험·후속 소유자를 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Scenarios",
-                  "required_when": "always",
-                  "content_rule": "품질 시나리오와 검증 중 Scenarios에 해당하는 사실·규칙만 기록"
-                }
-              },
-              {
-                "section_id": "architecture.quality.2",
-                "level": 3,
-                "parent_id": "architecture.quality",
-                "title": "Trade-offs",
-                "order": 2,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "선택한 구조가 얻는 품질과 포기하는 것",
-                "required_content": [
-                  "선택한 구조가 얻는 품질과 포기하는 것을 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-                  "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Trade-offs",
-                  "required_when": "always",
-                  "content_rule": "품질 시나리오와 검증 중 Trade-offs에 해당하는 사실·규칙만 기록"
-                }
-              }
-            ],
-            "link_only": false,
-            "core": {
-              "title_ko": "품질",
-              "required_when": "always",
-              "content_rule": "품질 시나리오와 검증",
-              "prohibited_content": "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
-              "empty_policy": "필수 핵심은 구체 내용으로 작성한다. 조건부 소절은 해당할 때만 렌더링하며 빈 placeholder를 완료 문서에 남기지 않는다."
-            }
-          },
-          {
-            "section_id": "architecture.decisions",
-            "level": 2,
-            "parent_id": null,
-            "title": "Decisions and Adoption",
-            "order": 5,
-            "requiredness": "required",
-            "condition": "always",
-            "content": "결정 근거와 현행 채택 경계",
-            "required_content": [
-              "결정 근거와 현행 채택 경계에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
-            ],
-            "prohibited_content": [
-              "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
-            ],
-            "empty_policy": "explain_none_or_not_applicable",
-            "validation_ids": [
-              "FORM-STRUCTURE",
-              "FORM-CONTENT-REVIEW"
-            ],
-            "children": [
-              {
-                "section_id": "architecture.decisions.1",
-                "level": 3,
-                "parent_id": "architecture.decisions",
-                "title": "Decisions",
-                "order": 1,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "효력 있는 ADR·선택의 이유와 요구 연결",
-                "required_content": [
-                  "효력 있는 ADR·선택의 이유와 요구 연결을 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Decisions",
-                  "required_when": "always",
-                  "content_rule": "대안·선택 근거·현재 적용 차이 중 Decisions에 해당하는 사실·규칙만 기록"
-                }
-              },
-              {
-                "section_id": "architecture.decisions.2",
-                "level": 3,
-                "parent_id": "architecture.decisions",
-                "title": "Adoption Boundaries",
-                "order": 2,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "현행 판본·대체·역사 참조와 채택 경계",
-                "required_content": [
-                  "현행 판본·대체·역사 참조와 채택 경계를 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "과거 실행 로그를 현행 구조로 취급하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Adoption Boundaries",
-                  "required_when": "always",
-                  "content_rule": "대안·선택 근거·현재 적용 차이 중 Adoption Boundaries에 해당하는 사실·규칙만 기록"
-                }
-              }
-            ],
-            "link_only": false,
-            "core": {
-              "title_ko": "결정과 적용",
-              "required_when": "always",
-              "content_rule": "대안·선택 근거·현재 적용 차이",
-              "prohibited_content": "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
-              "empty_policy": "필수 핵심은 구체 내용으로 작성한다. 조건부 소절은 해당할 때만 렌더링하며 빈 placeholder를 완료 문서에 남기지 않는다."
-            }
-          }
-        ],
-        "extensions": [
-          {
-            "id": "architecture-lifecycle-traceability",
-            "kind": "local_h3",
-            "condition": "an architecture description in a status the body contract enforces (draft, in-review, active) maps each cited requirement to its quality attribute or boundary and its ADR or Spec",
-            "owner": "platform",
-            "verification": "the body-contract check",
-            "review": "when the Architecture form version changes",
-            "removal": "when architecture lineage has another registered owner",
-            "parent_id": "architecture.decisions",
-            "title": "Lifecycle Traceability",
-            "authority_ref": "WS-ADR-0013"
-          },
-          {
-            "id": "architecture-archived-lineage",
-            "kind": "local_h3",
-            "condition": "an architecture description summarizes the deleted or archived documents whose current meaning it owns, so that Git history recovers each of them",
-            "owner": "platform",
-            "verification": "optional history read by no check, removed at P17",
-            "review": "when the Architecture form version changes",
-            "removal": "when architecture lineage has another registered owner",
-            "parent_id": "architecture.decisions",
-            "title": "Archived Lineage",
-            "authority_ref": "WS-ADR-0013"
-          }
-        ],
-        "core_role": "architecture",
-        "core": {
-          "purpose": "목표 구조와 현재 적용 상태",
-          "non_goals": "다른 역할의 상태·정책 정본 대체",
-          "metadata_policy": {
-            "envelope": "frontmatter",
-            "fields": [
-              {
-                "key": "title",
-                "value_type": "string",
-                "required_when": "always",
-                "meaning": "문서 목적을 나타내는 제목"
-              },
-              {
-                "key": "version",
-                "value_type": "document-semver",
-                "required_when": "always",
-                "meaning": "ASCII 숫자 세 요소 판본"
-              },
-              {
-                "key": "type",
-                "value_type": "role-binding",
-                "required_when": "always",
-                "meaning": "역할과 정확하게 대응하는 문서 타입"
-              },
-              {
-                "key": "owner",
-                "value_type": "string",
-                "required_when": "always",
-                "meaning": "현재 의미 소유자"
-              },
-              {
-                "key": "updated",
-                "value_type": "date",
-                "required_when": "always",
-                "meaning": "실제 문서 변경일"
-              },
-              {
-                "key": "status",
-                "value_type": "role-state",
-                "required_when": "always",
-                "meaning": "역할에 따른 상태; 실행 승인이나 인수를 대체하지 않음"
-              }
-            ],
-            "extension_rule": "선택 native 문법은 공급자 검증, domain field는 이름공간과 소유자·실제 소비자를 갖는 별도 모듈",
-            "document_version_pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
-          },
-          "tables": [
-            {
-              "table_id": "architecture.interface",
-              "section_id": "architecture.structure",
-              "required_when": "external_interface",
-              "columns": [
-                {
-                  "key": "interface",
-                  "label": "Interface",
-                  "value_type": "identifier",
-                  "meaning": "경계",
-                  "required": true
-                },
-                {
-                  "key": "producer",
-                  "label": "Producer",
-                  "value_type": "string",
-                  "meaning": "생산자",
-                  "required": true
-                },
-                {
-                  "key": "consumer",
-                  "label": "Consumer",
-                  "value_type": "string",
-                  "meaning": "소비자",
-                  "required": true
-                },
-                {
-                  "key": "contract",
-                  "label": "Contract",
-                  "value_type": "reference",
-                  "meaning": "입출력 의미",
-                  "required": true
-                },
-                {
-                  "key": "failure",
-                  "label": "Failure",
-                  "value_type": "string",
-                  "meaning": "실패 처리",
-                  "required": true
-                }
-              ],
-              "empty_policy": "발생하지 않은 관측·승인을 만들지 않음. 정의에는 열만 두며 실제 행은 발생 또는 적용 때 작성"
-            }
-          ],
-          "language": {
-            "headings": "en",
-            "body": "로컬 승인 언어 계약; 본문 언어가 core heading·column을 바꾸지 않음"
-          },
-          "status": "DESIGN_PROPOSAL_NOT_ADOPTED",
-          "relationships": {
-            "authored_direction": "consumer-to-direct-owner",
-            "reverse_links": "derived",
-            "missing_target": "unresolved-not-pass",
-            "deletion": "transfer-current-meaning-before-removal"
-          },
-          "lifecycle": {
-            "axis": "document-purpose",
-            "draft_rule": "authoring-allowed-not-execution-authority",
-            "transition_authority": "explicit-scoped-authority",
-            "acceptance_rule": "required-evidence-and-authorized-acceptance-separate"
-          },
-          "rules": [
-            "single-meaning-owner",
-            "no-synthetic-evidence",
-            "no-release-document-role",
-            "no-package-path-runtime-dependency"
-          ]
-        }
-      },
-      {
-        "form_id": "adr",
-        "title": "ADR",
-        "h1": "{{document_title}}",
-        "language_rule": "Stage 01~03 비README 본문 영어; README·운영 설명 한국어; 나머지 실제 역할 정책과 정확히 바인딩",
-        "extension_policy": "미등록 H2/H3를 임의 생성하지 않는다. 실제 고유 의미는 조건·위치·이름·소유자·시험을 공통 확장 정의에 등록하며 다른 역할의 양식을 강제하지 않는다.",
-        "sections": [
-          {
-            "section_id": "decision.context",
-            "level": 2,
-            "parent_id": null,
-            "title": "Context",
-            "order": 1,
-            "requiredness": "required",
-            "condition": "always",
-            "content": "결정이 필요한 상황",
-            "required_content": [
-              "결정이 필요한 상황에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
-            ],
-            "prohibited_content": [
-              "accepted를 구현·인수 완료로 치환하지 않는다.",
-              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
-            ],
-            "empty_policy": "explain_none_or_not_applicable",
-            "validation_ids": [
-              "FORM-STRUCTURE",
-              "FORM-CONTENT-REVIEW"
-            ],
-            "children": [
-              {
-                "section_id": "decision.context.1",
-                "level": 3,
-                "parent_id": "decision.context",
-                "title": "Problem and Drivers",
-                "order": 1,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "문제·결정 동인·제약",
-                "required_content": [
-                  "문제·결정 동인·제약을 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "accepted를 구현·인수 완료로 치환하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Problem and Drivers",
-                  "required_when": "always",
-                  "content_rule": "결정할 문제와 실제 제약 중 Problem and Drivers에 해당하는 사실·규칙만 기록"
-                }
-              },
-              {
-                "section_id": "decision.context.2",
-                "level": 3,
-                "parent_id": "decision.context",
-                "title": "Decision Scope",
-                "order": 2,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "결정 범위·영향받는 소비자",
-                "required_content": [
-                  "결정 범위·영향받는 소비자를 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "accepted를 구현·인수 완료로 치환하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Decision Scope",
-                  "required_when": "always",
-                  "content_rule": "결정할 문제와 실제 제약 중 Decision Scope에 해당하는 사실·규칙만 기록"
-                }
-              }
-            ],
-            "link_only": false,
-            "core": {
-              "title_ko": "문제와 조건",
-              "required_when": "always",
-              "content_rule": "결정할 문제와 실제 제약",
-              "prohibited_content": "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
-              "empty_policy": "필수 핵심은 구체 내용으로 작성한다. 조건부 소절은 해당할 때만 렌더링하며 빈 placeholder를 완료 문서에 남기지 않는다."
-            }
-          },
-          {
-            "section_id": "decision.options",
-            "level": 2,
-            "parent_id": null,
-            "title": "Options",
-            "order": 2,
-            "requiredness": "required",
-            "condition": "always",
-            "content": "대안 비교",
-            "required_content": [
-              "대안 비교에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
-            ],
-            "prohibited_content": [
-              "accepted를 구현·인수 완료로 치환하지 않는다.",
-              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
-            ],
-            "empty_policy": "explain_none_or_not_applicable",
-            "validation_ids": [
-              "FORM-STRUCTURE",
-              "FORM-CONTENT-REVIEW"
-            ],
-            "children": [
-              {
-                "section_id": "decision.options.1",
-                "level": 3,
-                "parent_id": "decision.options",
-                "title": "Considered Options",
-                "order": 1,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "실제 고려한 대안",
-                "required_content": [
-                  "실제 고려한 대안을 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "accepted를 구현·인수 완료로 치환하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Considered Options",
-                  "required_when": "always",
-                  "content_rule": "실현 가능한 선택·비용·위험 중 Considered Options에 해당하는 사실·규칙만 기록"
-                }
-              },
-              {
-                "section_id": "decision.options.2",
-                "level": 3,
-                "parent_id": "decision.options",
-                "title": "Trade-offs",
-                "order": 2,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "장점·위험·비용·비채택 사유",
-                "required_content": [
-                  "장점·위험·비용·비채택 사유를 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "accepted를 구현·인수 완료로 치환하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Trade-offs",
-                  "required_when": "always",
-                  "content_rule": "실현 가능한 선택·비용·위험 중 Trade-offs에 해당하는 사실·규칙만 기록"
-                }
-              }
-            ],
-            "link_only": false,
-            "core": {
-              "title_ko": "대안",
-              "required_when": "always",
-              "content_rule": "실현 가능한 선택·비용·위험",
-              "prohibited_content": "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
-              "empty_policy": "필수 핵심은 구체 내용으로 작성한다. 조건부 소절은 해당할 때만 렌더링하며 빈 placeholder를 완료 문서에 남기지 않는다."
-            }
-          },
-          {
-            "section_id": "decision.decision",
-            "level": 2,
-            "parent_id": null,
-            "title": "Decision",
-            "order": 3,
-            "requiredness": "required",
-            "condition": "always",
-            "content": "선택한 결정과 효력",
-            "required_content": [
-              "선택한 결정과 효력에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
-            ],
-            "prohibited_content": [
-              "accepted를 구현·인수 완료로 치환하지 않는다.",
-              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
-            ],
-            "empty_policy": "explain_none_or_not_applicable",
-            "validation_ids": [
-              "FORM-STRUCTURE",
-              "FORM-CONTENT-REVIEW"
-            ],
-            "children": [
-              {
-                "section_id": "decision.decision.1",
-                "level": 3,
-                "parent_id": "decision.decision",
-                "title": "Chosen Option",
-                "order": 1,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "선택·적용 조건·규범 소유자",
-                "required_content": [
-                  "선택·적용 조건·규범 소유자를 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "accepted를 구현·인수 완료로 치환하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Chosen Option",
-                  "required_when": "always",
-                  "content_rule": "선택과 근거·효력 범위 중 Chosen Option에 해당하는 사실·규칙만 기록"
-                }
-              },
-              {
-                "section_id": "decision.decision.2",
-                "level": 3,
-                "parent_id": "decision.decision",
-                "title": "Authority and Effect",
-                "order": 2,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "결정자·승인 증거·효력 시점",
-                "required_content": [
-                  "결정자·승인 증거·효력 시점을 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "accepted를 구현·인수 완료로 치환하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Authority and Effect",
-                  "required_when": "always",
-                  "content_rule": "선택과 근거·효력 범위 중 Authority and Effect에 해당하는 사실·규칙만 기록"
-                }
-              }
-            ],
-            "link_only": false,
-            "core": {
-              "title_ko": "결정",
-              "required_when": "always",
-              "content_rule": "선택과 근거·효력 범위",
-              "prohibited_content": "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
-              "empty_policy": "필수 핵심은 구체 내용으로 작성한다. 조건부 소절은 해당할 때만 렌더링하며 빈 placeholder를 완료 문서에 남기지 않는다."
-            }
-          },
-          {
-            "section_id": "decision.consequences",
-            "level": 2,
-            "parent_id": null,
-            "title": "Consequences",
-            "order": 4,
-            "requiredness": "required",
-            "condition": "always",
-            "content": "결정의 결과와 책임",
-            "required_content": [
-              "결정의 결과와 책임에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
-            ],
-            "prohibited_content": [
-              "accepted를 구현·인수 완료로 치환하지 않는다.",
-              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
-            ],
-            "empty_policy": "explain_none_or_not_applicable",
-            "validation_ids": [
-              "FORM-STRUCTURE",
-              "FORM-CONTENT-REVIEW"
-            ],
-            "children": [
-              {
-                "section_id": "decision.consequences.1",
-                "level": 3,
-                "parent_id": "decision.consequences",
-                "title": "Impacts",
-                "order": 1,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "구현·운영·품질 영향",
-                "required_content": [
-                  "구현·운영·품질 영향을 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "accepted를 구현·인수 완료로 치환하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Impacts",
-                  "required_when": "always",
-                  "content_rule": "소비자·실패·재검토 조건 중 Impacts에 해당하는 사실·규칙만 기록"
-                }
-              },
-              {
-                "section_id": "decision.consequences.2",
-                "level": 3,
-                "parent_id": "decision.consequences",
-                "title": "Follow-up",
-                "order": 2,
-                "requiredness": "required",
-                "condition": "always",
-                "content": "이행·회복·후속 책임과 검증",
-                "required_content": [
-                  "이행·회복·후속 책임과 검증을 사실/가정과 구분해 명시하고 실제 참조로 연결한다."
-                ],
-                "prohibited_content": [
-                  "accepted를 구현·인수 완료로 치환하지 않는다.",
-                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
-                ],
-                "empty_policy": "explain_none_or_not_applicable",
-                "validation_ids": [
-                  "FORM-STRUCTURE",
-                  "FORM-CONTENT-REVIEW"
-                ],
-                "children": [],
-                "link_only": false,
-                "core": {
-                  "title_ko": "Follow-up",
-                  "required_when": "always",
-                  "content_rule": "소비자·실패·재검토 조건 중 Follow-up에 해당하는 사실·규칙만 기록"
-                }
-              }
-            ],
-            "link_only": false,
-            "core": {
-              "title_ko": "영향",
-              "required_when": "always",
-              "content_rule": "소비자·실패·재검토 조건",
-              "prohibited_content": "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
-              "empty_policy": "필수 핵심은 구체 내용으로 작성한다. 조건부 소절은 해당할 때만 렌더링하며 빈 placeholder를 완료 문서에 남기지 않는다."
-            }
-          }
-        ],
-        "extensions": [
-          {
-            "id": "adr-lifecycle-traceability",
-            "kind": "local_h3",
-            "condition": "a decision in a status the body contract enforces (proposed) maps its lineage, its replacement relation and its affected Spec",
-            "owner": "platform",
-            "verification": "the body-contract check",
-            "review": "when the ADR form version changes",
-            "removal": "when decision lineage has another registered owner",
-            "parent_id": "decision.decision",
-            "title": "Lifecycle Traceability",
-            "authority_ref": "WS-ADR-0013"
-          },
-          {
-            "id": "adr-accepted-retained-form",
-            "kind": "retained_form",
-            "condition": "an accepted ADR that carries retained_form keeps the seven H2 it was accepted with; every other ADR takes the form tree in every status (SPEC-0225: selected by the marker, not by an ID range)",
-            "owner": "platform",
-            "verification": "tests/test_common_form_tree.py",
-            "review": "when a retained ADR is replaced by a successor",
-            "removal": "when no ADR carrying retained_form remains in the tree, each having been replaced by a successor; the marker is never added to a new ADR",
-            "statuses": [
-              "accepted"
-            ],
-            "frontmatter_marker": "retained_form",
-            "retained_sections": {
-              "required": [
-                "Overview",
-                "Context",
-                "Decision",
-                "Explicit Non-goals",
-                "Consequences",
-                "Alternatives",
-                "Traceability"
-              ],
-              "optional": [],
-              "forbidden": []
-            },
-            "body_contract": {
-              "section": "Traceability",
-              "table_heading": "Lifecycle Traceability"
-            },
-            "authority_ref": "WS-ADR-0013"
-          }
-        ],
-        "core_role": "decision",
-        "core": {
-          "purpose": "중요 설계 선택의 이유",
-          "non_goals": "다른 역할의 상태·정책 정본 대체",
-          "metadata_policy": {
-            "envelope": "frontmatter",
-            "fields": [
-              {
-                "key": "title",
-                "value_type": "string",
-                "required_when": "always",
-                "meaning": "문서 목적을 나타내는 제목"
-              },
-              {
-                "key": "version",
-                "value_type": "document-semver",
-                "required_when": "always",
-                "meaning": "ASCII 숫자 세 요소 판본"
-              },
-              {
-                "key": "type",
-                "value_type": "role-binding",
-                "required_when": "always",
-                "meaning": "역할과 정확하게 대응하는 문서 타입"
-              },
-              {
-                "key": "owner",
-                "value_type": "string",
-                "required_when": "always",
-                "meaning": "현재 의미 소유자"
-              },
-              {
-                "key": "updated",
-                "value_type": "date",
-                "required_when": "always",
-                "meaning": "실제 문서 변경일"
-              },
-              {
-                "key": "status",
-                "value_type": "role-state",
-                "required_when": "always",
-                "meaning": "역할에 따른 상태; 실행 승인이나 인수를 대체하지 않음"
-              }
-            ],
-            "extension_rule": "선택 native 문법은 공급자 검증, domain field는 이름공간과 소유자·실제 소비자를 갖는 별도 모듈",
-            "document_version_pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
-          },
-          "tables": [
-            {
-              "table_id": "decision.options",
-              "section_id": "decision.options",
-              "required_when": "always",
-              "columns": [
-                {
-                  "key": "option",
-                  "label": "Option",
-                  "value_type": "string",
-                  "meaning": "대안",
-                  "required": true
-                },
-                {
-                  "key": "benefit",
-                  "label": "Benefit",
-                  "value_type": "string",
-                  "meaning": "장점",
-                  "required": true
-                },
-                {
-                  "key": "cost",
-                  "label": "Cost and Risk",
-                  "value_type": "string",
-                  "meaning": "비용과 위험",
-                  "required": true
-                },
-                {
-                  "key": "reason",
-                  "label": "Reason",
-                  "value_type": "string",
-                  "meaning": "선택·배제 근거",
-                  "required": true
-                }
-              ],
-              "empty_policy": "발생하지 않은 관측·승인을 만들지 않음. 정의에는 열만 두며 실제 행은 발생 또는 적용 때 작성"
-            }
-          ],
-          "language": {
-            "headings": "en",
-            "body": "로컬 승인 언어 계약; 본문 언어가 core heading·column을 바꾸지 않음"
-          },
-          "status": "DESIGN_PROPOSAL_NOT_ADOPTED",
-          "relationships": {
-            "authored_direction": "consumer-to-direct-owner",
-            "reverse_links": "derived",
-            "missing_target": "unresolved-not-pass",
-            "deletion": "transfer-current-meaning-before-removal"
-          },
-          "lifecycle": {
-            "axis": "document-purpose",
-            "draft_rule": "authoring-allowed-not-execution-authority",
-            "transition_authority": "explicit-scoped-authority",
-            "acceptance_rule": "required-evidence-and-authorized-acceptance-separate"
-          },
-          "rules": [
-            "single-meaning-owner",
-            "no-synthetic-evidence",
-            "no-release-document-role",
-            "no-package-path-runtime-dependency"
-          ]
-        }
-      },
-      {
         "form_id": "spec",
         "title": "Spec",
         "h1": "{{document_title}}",
@@ -22994,7 +22042,20 @@
             "children": []
           }
         ],
-        "extensions": [{"id": "workspace-architecture-lifecycle-traceability", "kind": "local_h3", "condition": "a workspace architecture description in a status the body contract enforces (draft, in-review, active) maps each cited requirement to its quality attribute or boundary and its ADR or Spec", "owner": "platform", "verification": "the body-contract check", "review": "when the workspace architecture description form version changes", "removal": "when architecture lineage has another registered owner", "parent_id": "workspace-architecture-description-1", "title": "Lifecycle Traceability", "authority_ref": "WS-ADR-0013"}],
+        "extensions": [
+          {
+            "id": "workspace-architecture-lifecycle-traceability",
+            "kind": "local_h3",
+            "condition": "a workspace architecture description in a status the body contract enforces (draft, in-review, active) maps each cited requirement to its quality attribute or boundary and its ADR or Spec",
+            "owner": "platform",
+            "verification": "the body-contract check",
+            "review": "when the workspace architecture description form version changes",
+            "removal": "when architecture lineage has another registered owner",
+            "parent_id": "workspace-architecture-description-1",
+            "title": "Lifecycle Traceability",
+            "authority_ref": "WS-ADR-0013"
+          }
+        ],
         "core_role": "domain",
         "classification": {
           "owner": "platform",
@@ -23107,13 +22168,278 @@
             "children": []
           }
         ],
-        "extensions": [{"id": "workspace-decision-lifecycle-traceability", "kind": "local_h3", "condition": "a proposed workspace decision maps its lineage, replacement relation and affected Spec", "owner": "platform", "verification": "the body-contract check", "review": "when the workspace architecture decision form version changes", "removal": "when decision lineage has another registered owner", "parent_id": "workspace-architecture-decision-3", "title": "Lifecycle Traceability", "authority_ref": "WS-ADR-0013"}],
+        "extensions": [
+          {
+            "id": "workspace-decision-lifecycle-traceability",
+            "kind": "local_h3",
+            "condition": "a proposed workspace decision maps its lineage, replacement relation and affected Spec",
+            "owner": "platform",
+            "verification": "the body-contract check",
+            "review": "when the workspace architecture decision form version changes",
+            "removal": "when decision lineage has another registered owner",
+            "parent_id": "workspace-architecture-decision-3",
+            "title": "Lifecycle Traceability",
+            "authority_ref": "WS-ADR-0013"
+          }
+        ],
         "core_role": "domain",
         "classification": {
           "owner": "platform",
           "reason": "one workspace governance decision (MADR)",
           "review_trigger": "when a common core role gains this purpose",
           "authority_ref": "WS-ADR-0013"
+        }
+      },
+      {
+        "form_id": "product-architecture-description",
+        "title": "Product Architecture Description",
+        "h1": "{{document_title}}",
+        "language_rule": "워크스페이스·제품 아키텍처 문서는 한국어 본문을 허용한다; 고정 H4 제목은 양식을 그대로 따른다",
+        "extension_policy": "미등록 H4를 임의 생성하지 않는다. 이 양식은 A02B의 Stage 99 지역 역할 양식이며 COMMON-DOC-FORM-1 역할이 아니다.",
+        "sections": [
+          {
+            "section_id": "product-architecture-description-1",
+            "level": 2,
+            "parent_id": null,
+            "title": "설계 대상과 제품 경계",
+            "order": 1,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "설계 대상과 제품 경계",
+            "required_content": [
+              "설계 대상과 제품 경계을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "product-architecture-description-2",
+            "level": 2,
+            "parent_id": null,
+            "title": "컴포넌트 및 데이터 흐름",
+            "order": 2,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "컴포넌트와 데이터 흐름",
+            "required_content": [
+              "컴포넌트와 데이터 흐름을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "product-architecture-description-3",
+            "level": 2,
+            "parent_id": null,
+            "title": "배포·운영 토폴로지",
+            "order": 3,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "배포와 운영 토폴로지",
+            "required_content": [
+              "배포와 운영 토폴로지을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "product-architecture-description-4",
+            "level": 2,
+            "parent_id": null,
+            "title": "지속 운영 문서 승격 계획",
+            "order": 4,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "지속 운영 문서로 승격할 계획",
+            "required_content": [
+              "지속 운영 문서로 승격할 계획을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          }
+        ],
+        "extensions": [
+          {
+            "id": "product-architecture-lifecycle-traceability",
+            "kind": "local_h3",
+            "condition": "a product architecture description in a status the body contract enforces maps each cited requirement to its quality attribute or boundary and its ADR or Spec",
+            "owner": "platform",
+            "verification": "the body-contract check",
+            "review": "when the product-architecture-description form version changes",
+            "removal": "when lineage has another registered owner",
+            "parent_id": "product-architecture-description-4",
+            "title": "Lifecycle Traceability",
+            "authority_ref": "WS-ADR-0013"
+          }
+        ],
+        "core_role": "domain",
+        "classification": {
+          "owner": "platform",
+          "reason": "an ephemeral product design promoted to durable owners after delivery (ISO/IEC/IEEE 42010, arc42)",
+          "review_trigger": "when a common core role gains this purpose",
+          "authority_ref": "ADR-0037"
+        }
+      },
+      {
+        "form_id": "product-architecture-decision",
+        "title": "Product Architecture Decision",
+        "h1": "{{document_title}}",
+        "language_rule": "워크스페이스·제품 아키텍처 문서는 한국어 본문을 허용한다; 고정 H4 제목은 양식을 그대로 따른다",
+        "extension_policy": "미등록 H4를 임의 생성하지 않는다. 이 양식은 A02B의 Stage 99 지역 역할 양식이며 COMMON-DOC-FORM-1 역할이 아니다.",
+        "sections": [
+          {
+            "section_id": "product-architecture-decision-1",
+            "level": 2,
+            "parent_id": null,
+            "title": "개발 맥락과 제약",
+            "order": 1,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "개발 맥락과 제약",
+            "required_content": [
+              "개발 맥락과 제약을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "product-architecture-decision-2",
+            "level": 2,
+            "parent_id": null,
+            "title": "검토한 기술 대안",
+            "order": 2,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "검토한 기술 대안",
+            "required_content": [
+              "검토한 기술 대안을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "product-architecture-decision-3",
+            "level": 2,
+            "parent_id": null,
+            "title": "선택과 근거",
+            "order": 3,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "선택과 근거",
+            "required_content": [
+              "선택과 근거을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          },
+          {
+            "section_id": "product-architecture-decision-4",
+            "level": 2,
+            "parent_id": null,
+            "title": "운영 영향 및 이관 대상",
+            "order": 4,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "운영 영향과 이관 대상",
+            "required_content": [
+              "운영 영향과 이관 대상을(를) 사실과 근거로 구체적으로 적는다."
+            ],
+            "prohibited_content": [
+              "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "link_only": false,
+            "children": []
+          }
+        ],
+        "extensions": [
+          {
+            "id": "product-decision-lifecycle-traceability",
+            "kind": "local_h3",
+            "condition": "a proposed product decision maps its lineage, replacement relation and affected Spec",
+            "owner": "platform",
+            "verification": "the body-contract check",
+            "review": "when the product-architecture-decision form version changes",
+            "removal": "when lineage has another registered owner",
+            "parent_id": "product-architecture-decision-3",
+            "title": "Lifecycle Traceability",
+            "authority_ref": "WS-ADR-0013"
+          }
+        ],
+        "core_role": "domain",
+        "classification": {
+          "owner": "platform",
+          "reason": "an ephemeral product decision promoted to durable owners after delivery (MADR)",
+          "review_trigger": "when a common core role gains this purpose",
+          "authority_ref": "ADR-0037"
         }
       }
     ],
@@ -23329,53 +22655,6 @@
       "negative_test": {
         "module": "tests/test_frontmatter_key_contract.py",
         "test": "test_superseded_by_refused"
-      }
-    },
-    {
-      "key": "layer",
-      "purpose": "Names the stage a document lives in; kept only on accepted ADRs marked retained_form, which are not edited in place.",
-      "data_type": "string",
-      "condition": "Allowed, never required, on the architecture decision profile and only on an accepted ADR that carries retained_form (FM-LAYER-ADR); refused on every other profile and on every other ADR.",
-      "authoring_owner": "derived",
-      "derived_from": "The stage folder of the document path.",
-      "duplicate_source": "The stage folder of the document path (W03-D22).",
-      "consumer_paths": [
-        "scripts/validate-markdown-profiles.py",
-        "scripts/validate-document-contract-registry.py"
-      ],
-      "lifecycle": "Retained on an accepted ADR in the range until a successor replaces it; never added to a new document.",
-      "migration": "Removed from every other document by SPEC-0184 (W03-D22, W03-H25); an accepted ADR in the range keeps it until a successor replaces it, and SPEC-0198 bounds it by the retained form's identity (W03-D52).",
-      "positive_test": {
-        "module": "tests/test_frontmatter_key_contract.py",
-        "test": "test_layer_accepted"
-      },
-      "negative_test": {
-        "module": "tests/test_frontmatter_key_contract.py",
-        "test": "test_layer_refused"
-      }
-    },
-    {
-      "key": "retained_form",
-      "purpose": "Marks an accepted ADR that keeps the retained seven-H2 form it was accepted with, so the form is chosen by the document and not by its ID number (SPEC-0225, Q07-H01).",
-      "data_type": "string, the id of the retained form it selects (adr-accepted-retained-form)",
-      "condition": "Allowed, never required, on the architecture decision profile; only the value adr-accepted-retained-form and only on an accepted ADR (FM-RETAINED-FORM); refused on every other profile.",
-      "authoring_owner": "author",
-      "derived_from": "",
-      "duplicate_source": "",
-      "consumer_paths": [
-        "scripts/document_contracts.py",
-        "scripts/validate-markdown-profiles.py",
-        "scripts/validate-links-and-owners.py"
-      ],
-      "lifecycle": "Kept on a retained ADR until a successor replaces it; never added to a new ADR.",
-      "migration": "Added by SPEC-0225 to the 36 accepted ADRs that the former ID bound the earliest ADR up to WS-ADR-0015 selected.",
-      "positive_test": {
-        "module": "tests/test_frontmatter_key_contract.py",
-        "test": "test_retained_form_accepted"
-      },
-      "negative_test": {
-        "module": "tests/test_frontmatter_key_contract.py",
-        "test": "test_retained_form_refused"
       }
     },
     {
@@ -23867,7 +23146,10 @@
           "sdlc/task",
           "sdlc/plan"
         ],
-        "target_profile_ids": ["sdlc/plan", "sdlc/spec"],
+        "target_profile_ids": [
+          "sdlc/plan",
+          "sdlc/spec"
+        ],
         "cardinality": {
           "per_source": "exactly-one",
           "per_target": "any"
@@ -23924,8 +23206,8 @@
         "direction": "source_to_target",
         "source_profile_ids": [
           "sdlc/spec",
-          "sdlc/architecture-description",
-          "workspace/architecture-description"
+          "workspace/architecture-description",
+          "product/architecture-description"
         ],
         "target_profile_ids": [
           "sdlc/requirement"
@@ -23941,12 +23223,12 @@
             "key": "Requirement ID"
           },
           {
-            "profile_id": "sdlc/architecture-description",
+            "profile_id": "workspace/architecture-description",
             "carrier": "body_contract",
             "key": "Upstream requirement"
           },
           {
-            "profile_id": "workspace/architecture-description",
+            "profile_id": "product/architecture-description",
             "carrier": "body_contract",
             "key": "Upstream requirement"
           }
@@ -23989,13 +23271,9 @@
         "kind": "constraint",
         "direction": "source_to_target",
         "source_profile_ids": [
-          "sdlc/spec",
-          "sdlc/architecture-description",
-          "sdlc/architecture-decision"
+          "sdlc/spec"
         ],
         "target_profile_ids": [
-          "sdlc/architecture-description",
-          "sdlc/architecture-decision",
           "sdlc/spec"
         ],
         "cardinality": {
@@ -24007,21 +23285,6 @@
             "profile_id": "sdlc/spec",
             "carrier": "body_contract",
             "key": "Architecture"
-          },
-          {
-            "profile_id": "sdlc/architecture-description",
-            "carrier": "body_contract",
-            "key": "ADR / Spec"
-          },
-          {
-            "profile_id": "sdlc/architecture-decision",
-            "carrier": "body_contract",
-            "key": "Decision lineage"
-          },
-          {
-            "profile_id": "sdlc/architecture-decision",
-            "carrier": "body_contract",
-            "key": "Affected Spec"
           }
         ],
         "reverse_view": "Derived by scripts/document-backlinks.py; a constraint is never a second parent.",
@@ -24059,7 +23322,31 @@
         "source_profile_ids": [
           "sdlc/plan"
         ],
-        "target_profile_ids": ["governance/knowledge", "governance/vocabulary", "governance/prompt", "governance/provider", "governance/role", "governance/rule", "governance/skill", "sdlc/requirement", "sdlc/architecture-description", "sdlc/architecture-decision", "operation/guide", "operation/policy", "operation/runbook", "operation/incident", "operation/postmortem", "workspace/maintenance-guide", "workspace/environment-spec", "workspace/quality-standard", "workspace/process-policy", "workspace/project", "workspace/glossary", "workspace/architecture-description", "workspace/architecture-decision"],
+        "target_profile_ids": [
+          "governance/knowledge",
+          "governance/vocabulary",
+          "governance/prompt",
+          "governance/provider",
+          "governance/role",
+          "governance/rule",
+          "governance/skill",
+          "sdlc/requirement",
+          "operation/guide",
+          "operation/policy",
+          "operation/runbook",
+          "operation/incident",
+          "operation/postmortem",
+          "workspace/maintenance-guide",
+          "workspace/environment-spec",
+          "workspace/quality-standard",
+          "workspace/process-policy",
+          "workspace/project",
+          "workspace/glossary",
+          "workspace/architecture-description",
+          "workspace/architecture-decision",
+          "product/architecture-description",
+          "product/architecture-decision"
+        ],
         "cardinality": {
           "per_source": "one-or-more",
           "per_target": "any"
@@ -24099,8 +23386,6 @@
         "direction": "source_to_target",
         "source_profile_ids": [
           "sdlc/requirement",
-          "sdlc/architecture-description",
-          "sdlc/architecture-decision",
           "sdlc/task",
           "operation/guide",
           "operation/policy",
@@ -24121,8 +23406,6 @@
         ],
         "target_profile_ids": [
           "sdlc/requirement",
-          "sdlc/architecture-description",
-          "sdlc/architecture-decision",
           "sdlc/task",
           "operation/guide",
           "operation/policy",
@@ -24148,16 +23431,6 @@
         "canonical_owners": [
           {
             "profile_id": "sdlc/requirement",
-            "carrier": "frontmatter",
-            "key": "supersedes"
-          },
-          {
-            "profile_id": "sdlc/architecture-description",
-            "carrier": "frontmatter",
-            "key": "supersedes"
-          },
-          {
-            "profile_id": "sdlc/architecture-decision",
             "carrier": "frontmatter",
             "key": "supersedes"
           },
@@ -24335,7 +23608,53 @@
         "id": "policy-authority",
         "kind": "authority",
         "direction": "source_to_target",
-        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard", "common/template-workspace-process-policy", "common/template-workspace-project", "common/template-workspace-glossary", "common/template-workspace-architecture-description", "common/template-workspace-architecture-decision"],
+        "source_profile_ids": [
+          "common/template-readme-repository",
+          "common/template-readme-stage-index",
+          "common/template-readme-collection-index",
+          "common/template-readme-implementation",
+          "common/template-readme-audit-pack",
+          "common/template-readme-data-pack",
+          "common/template-readme-research-pack",
+          "common/template-readme-runtime-governance",
+          "common/template-reference-audit",
+          "common/template-reference-research",
+          "common/template-reference-data",
+          "common/template-operation-guide",
+          "common/template-operation-incident",
+          "common/template-operation-policy",
+          "common/template-operation-postmortem",
+          "common/template-operation-runbook",
+          "common/template-exception-provider-native-metadata",
+          "common/template-exception-provider-native-command",
+          "common/template-exception-provider-native-codex",
+          "common/template-governance-knowledge",
+          "common/template-governance-vocabulary",
+          "common/template-governance-prompt",
+          "common/template-governance-provider",
+          "common/template-governance-role",
+          "common/template-governance-rule",
+          "common/template-governance-skill",
+          "common/template-native-skill",
+          "common/template-agents-guide",
+          "common/template-evaluation-task",
+          "common/template-evaluation-score",
+          "common/template-evaluation-results",
+          "common/template-sdlc-requirement",
+          "common/template-sdlc-spec",
+          "common/template-sdlc-plan",
+          "common/template-sdlc-task",
+          "common/template-workspace-maintenance-guide",
+          "common/template-workspace-environment-spec",
+          "common/template-workspace-quality-standard",
+          "common/template-workspace-process-policy",
+          "common/template-workspace-project",
+          "common/template-workspace-glossary",
+          "common/template-workspace-architecture-description",
+          "common/template-workspace-architecture-decision",
+          "common/template-product-architecture-description",
+          "common/template-product-architecture-decision"
+        ],
         "target_profile_ids": [
           "governance/rule",
           "operation/policy",
@@ -24508,16 +23827,6 @@
             "key": "template_definition.policy_refs"
           },
           {
-            "profile_id": "common/template-sdlc-architecture-description",
-            "carrier": "registry_key",
-            "key": "template_definition.policy_refs"
-          },
-          {
-            "profile_id": "common/template-sdlc-architecture-decision",
-            "carrier": "registry_key",
-            "key": "template_definition.policy_refs"
-          },
-          {
             "profile_id": "common/template-sdlc-spec",
             "carrier": "registry_key",
             "key": "template_definition.policy_refs"
@@ -24562,7 +23871,53 @@
         "id": "consumer-impact",
         "kind": "change-impact",
         "direction": "owner_to_consumer",
-        "source_profile_ids": ["common/template-readme-repository", "common/template-readme-stage-index", "common/template-readme-collection-index", "common/template-readme-implementation", "common/template-readme-audit-pack", "common/template-readme-data-pack", "common/template-readme-research-pack", "common/template-readme-runtime-governance", "common/template-reference-audit", "common/template-reference-research", "common/template-reference-data", "common/template-operation-guide", "common/template-operation-incident", "common/template-operation-policy", "common/template-operation-postmortem", "common/template-operation-runbook", "common/template-exception-provider-native-metadata", "common/template-exception-provider-native-command", "common/template-exception-provider-native-codex", "common/template-governance-knowledge", "common/template-governance-vocabulary", "common/template-governance-prompt", "common/template-governance-provider", "common/template-governance-role", "common/template-governance-rule", "common/template-governance-skill", "common/template-native-skill", "common/template-agents-guide", "common/template-evaluation-task", "common/template-evaluation-score", "common/template-evaluation-results", "common/template-sdlc-requirement", "common/template-sdlc-architecture-description", "common/template-sdlc-architecture-decision", "common/template-sdlc-spec", "common/template-sdlc-plan", "common/template-sdlc-task", "common/template-workspace-maintenance-guide", "common/template-workspace-environment-spec", "common/template-workspace-quality-standard", "common/template-workspace-process-policy", "common/template-workspace-project", "common/template-workspace-glossary", "common/template-workspace-architecture-description", "common/template-workspace-architecture-decision"],
+        "source_profile_ids": [
+          "common/template-readme-repository",
+          "common/template-readme-stage-index",
+          "common/template-readme-collection-index",
+          "common/template-readme-implementation",
+          "common/template-readme-audit-pack",
+          "common/template-readme-data-pack",
+          "common/template-readme-research-pack",
+          "common/template-readme-runtime-governance",
+          "common/template-reference-audit",
+          "common/template-reference-research",
+          "common/template-reference-data",
+          "common/template-operation-guide",
+          "common/template-operation-incident",
+          "common/template-operation-policy",
+          "common/template-operation-postmortem",
+          "common/template-operation-runbook",
+          "common/template-exception-provider-native-metadata",
+          "common/template-exception-provider-native-command",
+          "common/template-exception-provider-native-codex",
+          "common/template-governance-knowledge",
+          "common/template-governance-vocabulary",
+          "common/template-governance-prompt",
+          "common/template-governance-provider",
+          "common/template-governance-role",
+          "common/template-governance-rule",
+          "common/template-governance-skill",
+          "common/template-native-skill",
+          "common/template-agents-guide",
+          "common/template-evaluation-task",
+          "common/template-evaluation-score",
+          "common/template-evaluation-results",
+          "common/template-sdlc-requirement",
+          "common/template-sdlc-spec",
+          "common/template-sdlc-plan",
+          "common/template-sdlc-task",
+          "common/template-workspace-maintenance-guide",
+          "common/template-workspace-environment-spec",
+          "common/template-workspace-quality-standard",
+          "common/template-workspace-process-policy",
+          "common/template-workspace-project",
+          "common/template-workspace-glossary",
+          "common/template-workspace-architecture-description",
+          "common/template-workspace-architecture-decision",
+          "common/template-product-architecture-description",
+          "common/template-product-architecture-decision"
+        ],
         "target_profile_ids": [],
         "cardinality": {
           "per_source": "one-or-more",
@@ -24726,16 +24081,6 @@
           },
           {
             "profile_id": "common/template-sdlc-requirement",
-            "carrier": "registry_key",
-            "key": "template_definition.consumer_paths"
-          },
-          {
-            "profile_id": "common/template-sdlc-architecture-description",
-            "carrier": "registry_key",
-            "key": "template_definition.consumer_paths"
-          },
-          {
-            "profile_id": "common/template-sdlc-architecture-decision",
             "carrier": "registry_key",
             "key": "template_definition.consumer_paths"
           },

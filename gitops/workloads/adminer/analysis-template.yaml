@@ -25,7 +25,7 @@ spec:
         prometheus:
           address: https://prometheus.hy.home.arpa
           # Basic Auth header from the platform-owned apps/prometheus-api-auth
-          # Secret; the controller trusts the gateway CA (ADR-0024).
+          # Secret; the controller trusts the gateway CA (PROD-ADR-0016).
           headers:
             - key: Authorization
               value: "{{args.prometheus-authorization}}"

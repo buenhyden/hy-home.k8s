@@ -171,7 +171,7 @@ This establishes no runtime enforcement.
 This decision does not change operating permissions, model entitlement,
 provider trust, sandbox controls, credentials, or approval for external writes.
 It does not authorize cluster, OpenBao
-(ADR-0020),
+(PROD-ADR-0012),
 cloud, Argo CD, publishing, paid calls or
 remote dispatch. It creates no competing progress ledger of execution state, provider session
 store, new document taxonomy or parallel gate registry; the work residue ledger

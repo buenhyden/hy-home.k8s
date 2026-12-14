@@ -40,13 +40,13 @@ platform은 examples/azure의 진입 경로를 유지한다. 이 경로의 파�
 
 - [Examples index](../README.md)
 - REQ-0004 — 현재 플랫폼 요구사항 (`docs/01.requirements/README.md`)
-- AD-0006 — 현재 플랫폼 아키텍처 (`docs/02.architecture/01.descriptions/README.md`)
+- PROD-AD-0003 — 현재 플랫폼 아키텍처 (`docs/02.architecture/01.descriptions/README.md`)
 
 ###### Current authority transfer
 
 원래의 이전 요구사항·아키텍처 설명 program 계보는 역사적 맥락으로만 남는다.
 현재 플랫폼 요구사항과 아키텍처는 REQ-0004(`docs/01.requirements/README.md`)와
-AD-0006(`docs/02.architecture/01.descriptions/README.md`)이 소유하고 공통 routing, 승인, QA는 REQ-0003(`docs/01.requirements/README.md`)과
+PROD-AD-0003(`docs/02.architecture/01.descriptions/README.md`)이 소유하고 공통 routing, 승인, QA는 REQ-0003(`docs/01.requirements/README.md`)과
 WS-AD-0001(`docs/00.workspace/02.architecture/01.descriptions/README.md`)이 소유한다. package 안의 실행 상태와 끝나지 않은
 0047..0051 의무는 그대로다. 이 이관은 acceptance나 종료를 뜻하지 않는다.
 

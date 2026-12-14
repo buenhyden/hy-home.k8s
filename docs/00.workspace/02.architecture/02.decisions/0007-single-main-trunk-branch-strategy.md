@@ -52,7 +52,7 @@ Three facts bound the choice:
 
 - **Deployment follows `main`.** Thirteen declarations, including the ApplicationSet's generator
   revision, track `main` with automated sync, so a merge to `main` is the
-  deployment (ADR-0014). A
+  deployment (PROD-ADR-0010). A
   separate integration branch would either deploy nothing or need its own
   cluster.
 - **Releases are tags on reviewed `main` commits.** `scripts/release.py` is
@@ -98,14 +98,14 @@ branch in this sense and is not affected.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| N/A — first branch-strategy decision; ADR-0014 and WS-ADR-0006 constrain it as stated in Context | Supersedes no decision | N/A — no current Spec package |
+| N/A — first branch-strategy decision; PROD-ADR-0010 and WS-ADR-0006 constrain it as stated in Context | Supersedes no decision | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
 
 **Explicit Non-goals**
 
 - Changing branch protection, rulesets or required checks.
-- Changing the deployment model decided in ADR-0014 or the release producer
+- Changing the deployment model decided in PROD-ADR-0010 or the release producer
   decided in WS-ADR-0006.
 - Prescribing branch name prefixes.
 
@@ -120,7 +120,7 @@ branch in this sense and is not affected.
   just-in-time release branch, which has not been needed.
 
 Reopen this decision when a second operator or environment is added, when
-two released versions must be supported at once, or when ADR-0014 is
+two released versions must be supported at once, or when PROD-ADR-0010 is
 reopened.
 
 ## 적용과 확인

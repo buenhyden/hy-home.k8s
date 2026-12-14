@@ -1,10 +1,10 @@
 ---
 title: "02.architecture/descriptions (AD)"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-15"
 ---
 
 # 02.architecture/descriptions (AD)
@@ -78,10 +78,10 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 
 | Path | Purpose |
 | --- | --- |
-| [AD-0002](./0002-argo-rollouts-progressive-delivery.md) | Argo Rollouts 점진적 배포 구조. Argo Rollouts 구조의 소유자다. |
-| [AD-0003](./0003-argo-notifications-slack.md) | ArgoCD Notifications와 OpenBao/ESO credential 경계. Notifications 구조의 소유자다. |
+| [PROD-AD-0001](./0001-argo-rollouts-progressive-delivery.md) | Argo Rollouts 점진적 배포 구조. Argo Rollouts 구조의 소유자다. |
+| [PROD-AD-0002](./0002-argo-notifications-slack.md) | ArgoCD Notifications와 OpenBao/ESO credential 경계. Notifications 구조의 소유자다. |
 | [WS-AD-0001](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) | 공통 거버넌스 구조의 현재 소유자다. 이전 Spec package는 삭제되었다. |
-| [AD-0006](./0006-current-local-gitops-platform.md) | 로컬 GitOps 구조의 임시 설계 원본이며 현재 구조 설명은 [운영 가이드](../../05.operations/01.guides/0005-local-gitops-platform.md)가 소유한다. 실행 가능한 desired state와 검증기가 구체적인 구현 계약을 소유한다. |
+| [PROD-AD-0003](./0003-current-local-gitops-platform.md) | 로컬 GitOps 구조의 임시 설계 원본이며 현재 구조 설명은 [운영 가이드](../../05.operations/01.guides/0005-local-gitops-platform.md)가 소유한다. 실행 가능한 desired state와 검증기가 구체적인 구현 계약을 소유한다. |
 
 ##### Owners
 
@@ -92,7 +92,7 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 ##### Entry Points
 
 1. 관련 `01.requirements/` 문서를 먼저 읽어 요구사항 경계를 고정한다.
-2. 새 AD는 `../../99.templates/02.templates/02.architecture/description.template.md`에서 시작하고, canonical target pattern은 `docs/02.architecture/01.descriptions/####-<system-or-domain>.md`다. 안정 ID `AD-####`는 frontmatter에 둔다.
+2. 새 AD는 `../../99.templates/02.templates/02.architecture/product-architecture-description.template.md`에서 시작하고, canonical target pattern은 `docs/02.architecture/01.descriptions/####-<system-or-domain>.md`다. 안정 ID `AD-####`는 frontmatter에 둔다.
 3. 주요 설계 결정은 `02.architecture/02.decisions/`에 별도 ADR로 연결한다.
 4. 구현 계약은 `03.specs/`에 둔다. AD는 Spec을 되돌려 인용하지 않으며 의미를 Spec에 의존하지 않는다.
 
@@ -115,7 +115,7 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 
 ###### Policy and Templates
 
-- [99.templates AD Template](../../99.templates/02.templates/02.architecture/description.template.md)
+- [99.templates AD Template](../../99.templates/02.templates/02.architecture/product-architecture-description.template.md)
 
 ##### Checks
 

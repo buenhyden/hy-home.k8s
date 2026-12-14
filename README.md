@@ -239,7 +239,7 @@ hy-home.k8s/
 | Cloud Examples | AWS EKS 1.35 target, AKS 1.35 target, Terraform AWS provider 6.x                                | provider README와 인접 실행 자산이 함께 소유하는 bounded 참조 구현                              |
 | CI / Quality   | GitHub Actions, pre-commit, markdownlint, shellcheck, kube-linter, actionlint, zizmor | 정적 검증 및 정책 게이트                                                                        |
 
-Cloud 예시의 정확한 버전 기준은 [`examples/`](./examples/) 아래 각 cloud 예시의 실행 소스가 소유한다. 2026-03-24 이후 Ingress NGINX는 upstream retired 상태이므로 로컬 k3d는 Traefik으로 전환했고(ADR-0028), AWS/Azure target은 ALB/Gateway API/AGC 계열로 분리한다.
+Cloud 예시의 정확한 버전 기준은 [`examples/`](./examples/) 아래 각 cloud 예시의 실행 소스가 소유한다. 2026-03-24 이후 Ingress NGINX는 upstream retired 상태이므로 로컬 k3d는 Traefik으로 전환했고(PROD-ADR-0018), AWS/Azure target은 ALB/Gateway API/AGC 계열로 분리한다.
 
 ##### Owners
 

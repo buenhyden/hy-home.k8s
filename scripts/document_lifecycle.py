@@ -583,7 +583,7 @@ def top_level_identity(artifact_id: str) -> tuple[str, int] | None:
     match = _TOP_LEVEL_IDENTITY.fullmatch(artifact_id)
     if match is None:
         return None
-    kind = "AD" if match["kind"] == "ADR" else match["kind"]
+    kind = match["kind"]
     return kind, int(match["number"])
 
 

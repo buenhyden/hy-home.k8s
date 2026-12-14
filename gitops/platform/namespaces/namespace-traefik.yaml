@@ -3,7 +3,7 @@ kind: Namespace
 metadata:
   name: traefik
   labels:
-    # The labels of the current ingress namespace (ADR-0013).
+    # The labels of the current ingress namespace (PROD-ADR-0009).
     pod-security.kubernetes.io/audit: baseline
     pod-security.kubernetes.io/warn: baseline
     istio-injection: enabled

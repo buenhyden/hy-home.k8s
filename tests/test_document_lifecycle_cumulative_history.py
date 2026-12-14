@@ -586,7 +586,7 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
     def adr_document(self, artifact_id: str, *, status: str = "proposed") -> bytes:
         template = (
             self.root
-            / "docs/99.templates/02.templates/02.architecture/decision.template.md"
+            / "docs/99.templates/02.templates/02.architecture/product-architecture-decision.template.md"
         ).read_text()
         text = (
             template.replace("{{TITLE}}", "Synthetic decision")
@@ -594,6 +594,8 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
             .replace("{{UPDATED}}", "2026-11-11")
             .replace("{{ARTIFACT_ID}}", artifact_id)
             .replace("{{PREDECESSOR_ADR_ID}}", "N/A")
+            .replace("{{SUBJECT}}", "hy-home.k8s")
+            .replace("{{CREATED}}", "2026-11-11")
             .replace("{{AFFECTED_SPEC_LINK}}", "N/A")
         )
         return text.replace('status: "proposed"', f'status: "{status}"', 1).encode()
@@ -611,7 +613,7 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
             "docs/00.workspace/02.architecture/02.decisions/0998-other.md"
         )
         self.git.commit(
-            source.as_posix(), self.adr_document("ADR-0998", status="accepted")
+            source.as_posix(), self.adr_document("PROD-ADR-0998", status="accepted")
         )
         self.base = self.oid("HEAD")
         for target, admitted in ((moved, False), (renamed, False)):
@@ -629,10 +631,10 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
 
     def test_rejected_adr_cannot_remain_in_the_candidate(self) -> None:
         target = PurePosixPath("docs/02.architecture/02.decisions/0999-target.md")
-        self.git.commit(target.as_posix(), self.adr_document("ADR-0999"))
+        self.git.commit(target.as_posix(), self.adr_document("PROD-ADR-0999"))
         proposed_commit = self.oid("HEAD")
         (self.root / target).write_bytes(
-            self.adr_document("ADR-0999", status="rejected")
+            self.adr_document("PROD-ADR-0999", status="rejected")
         )
         self.git.run("add", "--", target.as_posix())
 
@@ -657,12 +659,12 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
     def test_distinct_adr_authoring_copies_admit_proposed_then_accepted(self) -> None:
         source = PurePosixPath("docs/02.architecture/02.decisions/0998-source.md")
         target = PurePosixPath("docs/02.architecture/02.decisions/0999-target.md")
-        self.git.commit(source.as_posix(), self.adr_document("ADR-0998"))
+        self.git.commit(source.as_posix(), self.adr_document("PROD-ADR-0998"))
         self.base = self.oid("HEAD")
         for scale in ("high", "low"):
             with self.subTest(scale=scale):
                 self.git.run("reset", "--hard", self.base)
-                target_text = self.adr_document("ADR-0999").decode()
+                target_text = self.adr_document("PROD-ADR-0999").decode()
                 if scale == "low":
                     target_text = target_text.replace(
                         "## Decision\n\n",
@@ -702,13 +704,13 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
     def test_adr_authoring_copy_rejects_invalid_identity_and_provenance(self) -> None:
         source = PurePosixPath("docs/02.architecture/02.decisions/0998-source.md")
         target = PurePosixPath("docs/02.architecture/02.decisions/0999-target.md")
-        self.git.commit(source.as_posix(), self.adr_document("ADR-0998"))
+        self.git.commit(source.as_posix(), self.adr_document("PROD-ADR-0998"))
         self.base = self.oid("HEAD")
         for mutation in ("same-id", "source-mutated", "rename", "first-accepted"):
             with self.subTest(mutation=mutation):
                 self.git.run("reset", "--hard", self.base)
                 payload = self.adr_document(
-                    "ADR-0998" if mutation == "same-id" else "ADR-0999",
+                    "PROD-ADR-0998" if mutation == "same-id" else "PROD-ADR-0999",
                     status="accepted" if mutation == "first-accepted" else "proposed",
                 )
                 if mutation == "rename":
@@ -718,7 +720,7 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
                     self.git.run("commit", "--quiet", "-m", "renamed ADR")
                 elif mutation == "source-mutated":
                     (self.root / source).write_bytes(
-                        self.adr_document("ADR-0998")
+                        self.adr_document("PROD-ADR-0998")
                         + b"\nSource changed in same commit.\n"
                     )
                     (self.root / target).write_bytes(payload)
@@ -746,14 +748,14 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
     ) -> None:
         owner = PurePosixPath("docs/02.architecture/02.decisions/0998-owner.md")
         target = PurePosixPath("docs/02.architecture/02.decisions/0997-target.md")
-        self.git.commit(owner.as_posix(), self.adr_document("ADR-0998"))
+        self.git.commit(owner.as_posix(), self.adr_document("PROD-ADR-0998"))
         base = self.oid("HEAD")
-        self.git.commit(target.as_posix(), self.adr_document("ADR-0997"))
+        self.git.commit(target.as_posix(), self.adr_document("PROD-ADR-0997"))
         result, output = self.explicit(base, self.oid("HEAD"))
         self.assertNotEqual(result, 0, output)
         self.assertIn("LIFECYCLE-IDENTITY-REUSE", output)
         self.git.run("reset", "--hard", base)
-        self.git.commit(target.as_posix(), self.adr_document("ADR-0999"))
+        self.git.commit(target.as_posix(), self.adr_document("PROD-ADR-0999"))
         result, output = self.explicit(base, self.oid("HEAD"))
         self.assertEqual(result, 0, output)
 
@@ -762,9 +764,9 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
     ) -> None:
         owner = PurePosixPath("docs/02.architecture/02.decisions/0998-owner.md")
         target = PurePosixPath("docs/02.architecture/02.decisions/0997-target.md")
-        self.git.commit(owner.as_posix(), self.adr_document("ADR-0998"))
+        self.git.commit(owner.as_posix(), self.adr_document("PROD-ADR-0998"))
         base = self.oid("HEAD")
-        self.git.commit(target.as_posix(), self.adr_document("ADR-0997"))
+        self.git.commit(target.as_posix(), self.adr_document("PROD-ADR-0997"))
         commit = self.oid("HEAD")
         cache = VALIDATOR._CumulativeHistoryCache(self.root, self.registry)
         after = cache._snapshot(commit)[0][target]
@@ -778,9 +780,9 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
         self,
     ) -> None:
         target = PurePosixPath("docs/02.architecture/02.decisions/0999-target.md")
-        self.git.commit(target.as_posix(), self.adr_document("ADR-0999"))
+        self.git.commit(target.as_posix(), self.adr_document("PROD-ADR-0999"))
         proposed_commit = self.oid("HEAD")
-        accepted = self.adr_document("ADR-0999", status="accepted")
+        accepted = self.adr_document("PROD-ADR-0999", status="accepted")
         self.git.commit(target.as_posix(), accepted)
         accepted_commit = self.oid("HEAD")
         cache = VALIDATOR._CumulativeHistoryCache(self.root, self.registry)

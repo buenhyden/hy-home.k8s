@@ -79,17 +79,17 @@ require_pattern 'path:\s*gitops/apps/root' "$ROOT_APP"
 require_pattern 'targetRevision:\s*main' "$ROOT_APP"
 
 echo "[INFO] verify external service contracts"
-# External services are reached through host-published addresses (ADR-0024),
+# External services are reached through host-published addresses (PROD-ADR-0016),
 # never through k3d-hyhome container addresses.
 if grep -rPn '(172\.18\.0\.([0-9]|1[0-9])|10\.250\.0\.[0-9]{1,3})(/32)?$' \
   "$ROOT_DIR/gitops/platform/external-services" \
   "$ROOT_DIR/gitops/platform/network-policies"; then
-  fail 'external service endpoints and egress must use the host address, not k3d-hyhome container addresses (ADR-0024)'
+  fail 'external service endpoints and egress must use the host address, not k3d-hyhome container addresses (PROD-ADR-0016)'
 fi
 [ ! -e "$ROOT_DIR/gitops/platform/external-services/vault-external.yaml" ] ||
-  fail 'vault-external is retired; ESO reaches OpenBao through https://openbao.hy.home.arpa (ADR-0024)'
+  fail 'vault-external is retired; ESO reaches OpenBao through https://openbao.hy.home.arpa (PROD-ADR-0016)'
 if grep -rn 'name: vault-external' "$ROOT_DIR/gitops" "$ROOT_DIR/examples"; then
-  fail 'no manifest may declare the retired vault-external route (ADR-0024)'
+  fail 'no manifest may declare the retired vault-external route (PROD-ADR-0016)'
 fi
 require_pattern 'server:\s*"https://openbao\.hy\.home\.arpa"' "$VAULT_STORE"
 require_pattern 'name:\s*openbao-ca' "$VAULT_STORE"
@@ -101,7 +101,7 @@ require_pattern 'hostIP:\s*192\.168\.0\.13' "$K3D_CONFIG"
 if grep -lP 'sync-wave:\s*"[1-9]' "$ROOT_DIR"/gitops/platform/{monitoring,kiali}/*externalsecret*.yaml; then
   fail 'ExternalSecrets for Alloy and Kiali must sync before their consumers (wave <= 0)'
 fi
-# The router Service keeps the MetalLB address the k8s router uses (ADR-0022).
+# The router Service keeps the MetalLB address the k8s router uses (PROD-ADR-0014).
 require_pattern 'metallb\.io/loadBalancerIPs:\s*10\.250\.0\.240$' "$INGRESS_APP"
 # istio-cni must install into the only CNI bin dir the k3s containerd reads.
 # The chart's platform profile overrides cniBinDir, so the k3s profile is pinned.
@@ -201,7 +201,7 @@ require_pattern 'namespace:\s*argo-rollouts' "$ROLLOUTS_APP"
 require_pattern 'rollouts\.hy-k8s\.home\.arpa' "$ROLLOUTS_APP"
 require_pattern 'secretName:\s*rollouts-dashboard-tls' "$ROLLOUTS_APP"
 # Rollouts events go through the Rollouts controller's own notification
-# engine (ADR-0032 clause 2); ArgoCD Notifications evaluates Applications only.
+# engine (PROD-ADR-0020 clause 2); ArgoCD Notifications evaluates Applications only.
 ROLLOUTS_NOTIFICATION_SECRET="$ROOT_DIR/gitops/platform/eso/rollouts-notification-secret.yaml"
 require_file "$ROLLOUTS_NOTIFICATION_SECRET"
 require_multiline_pattern "notifiers:\\n[[:space:]]+service\\.slack:\\s*\\|\\n[[:space:]]+token:\\s*\\\$slack-token" "$ROLLOUTS_APP"
@@ -267,43 +267,43 @@ require_pattern 'port:\s*3200' "$TEMPO_EXTERNAL"
 require_pattern '192\.168\.0\.13' "$TEMPO_EXTERNAL"
 
 # Traces and logs leave the cluster only through the authenticated HOME
-# receiver (ADR-0046); the anonymous OTLP ports and the Loki push are retired.
+# receiver (PROD-ADR-0023); the anonymous OTLP ports and the Loki push are retired.
 require_pattern 'name:\s*alloy-external' "$ALLOY_EXTERNAL"
 require_pattern 'name:\s*http-otlp-auth' "$ALLOY_EXTERNAL"
 require_pattern 'port:\s*4322' "$ALLOY_EXTERNAL"
 require_pattern '192\.168\.0\.13' "$ALLOY_EXTERNAL"
 if grep -Pq 'port:\s*(4317|4318)\b' "$ALLOY_EXTERNAL"; then
-  fail 'alloy-external carries only the authenticated 4322 receiver (ADR-0046)'
+  fail 'alloy-external carries only the authenticated 4322 receiver (PROD-ADR-0023)'
 fi
 [ ! -e "$ROOT_DIR/gitops/platform/external-services/loki-external.yaml" ] ||
-  fail 'loki-external is retired; logs go to the authenticated OTLP receiver (ADR-0046)'
+  fail 'loki-external is retired; logs go to the authenticated OTLP receiver (PROD-ADR-0023)'
 if grep -rn 'loki-external' "$ROOT_DIR/gitops" "$ROOT_DIR/infrastructure" "$ROOT_DIR/examples"; then
-  fail 'no consumer may name the retired loki-external route (ADR-0046)'
+  fail 'no consumer may name the retired loki-external route (PROD-ADR-0023)'
 fi
 
 # Prometheus API and Grafana are reached by name through the external Traefik
-# (ADR-0024): no in-cluster Service for them, and every client uses HTTPS.
+# (PROD-ADR-0016): no in-cluster Service for them, and every client uses HTTPS.
 for retired in prometheus-external grafana-external; do
   [ ! -e "$ROOT_DIR/gitops/platform/external-services/${retired}.yaml" ] ||
-    fail "${retired} is retired; clients call the external Traefik by name (ADR-0024)"
+    fail "${retired} is retired; clients call the external Traefik by name (PROD-ADR-0016)"
 done
 if grep -rn 'prometheus-external\|grafana-external' "$ROOT_DIR/gitops" "$ROOT_DIR/examples"; then
-  fail 'Prometheus and Grafana clients must use https://prometheus.hy.home.arpa and https://grafana.hy.home.arpa (ADR-0024)'
+  fail 'Prometheus and Grafana clients must use https://prometheus.hy.home.arpa and https://grafana.hy.home.arpa (PROD-ADR-0016)'
 fi
 for host in prometheus grafana; do
   require_pattern "192\\.168\\.0\\.13 ${host}\\.hy\\.home\\.arpa" "$COREDNS_CUSTOM"
 done
 # REQ-0004-IF-0002: text the Wiki reads must not present the retired PostgreSQL
-# route (ADR-0027) as an endpoint.
+# route (PROD-ADR-0017) as an endpoint.
 if grep -rnE '192\.168\.0\.13:1543[23]' "$ROOT_DIR/README.md" "$ROOT_DIR/gitops" "$ROOT_DIR/infrastructure" \
   "$ROOT_DIR/examples" "$ROOT_DIR/docs/00.workspace" "$ROOT_DIR/docs/01.requirements" \
   "$ROOT_DIR/docs/05.operations" "$ROOT_DIR/docs/90.references"; then
-  fail 'the retired PostgreSQL route must not be presented as an endpoint (ADR-0027)'
+  fail 'the retired PostgreSQL route must not be presented as an endpoint (PROD-ADR-0017)'
 fi
-# ADR-0013 pins the enforced pod-security version to the cluster's minor.
+# PROD-ADR-0009 pins the enforced pod-security version to the cluster's minor.
 K8S_MINOR="$(grep -oP '^image: rancher/k3s:\Kv1\.[0-9]+' "$ROOT_DIR/infrastructure/k3d/k3d-cluster.yaml")"
 if grep -rhoP 'enforce-version: \K\S+' "$ROOT_DIR/gitops/platform/namespaces" | grep -vxF "$K8S_MINOR"; then
-  fail "pod-security enforce-version must match the cluster minor $K8S_MINOR (ADR-0013)"
+  fail "pod-security enforce-version must match the cluster minor $K8S_MINOR (PROD-ADR-0009)"
 fi
 KIALI_APP="$ROOT_DIR/gitops/apps/root/platform-kiali-app.yaml"
 require_pattern 'url:\s*"https://prometheus\.hy\.home\.arpa"' "$KIALI_APP"
@@ -377,7 +377,7 @@ require_file "$APPS_NP"
 # Sidecar traces go to the in-cluster Alloy, never to the host address.
 require_multiline_pattern 'kubernetes\.io/metadata\.name:\s*monitoring\n\s+podSelector:\n\s+matchLabels:\n\s+app\.kubernetes\.io/name:\s*alloy-k8s-logs\n\s+ports:\n\s+- protocol: TCP\n\s+port:\s*4317' "$APPS_NP"
 if grep -Pq '192\.168\.0\.13' "$APPS_NP"; then
-  fail 'apps egress must not reach the host address; traces go through the in-cluster Alloy (ADR-0046)'
+  fail 'apps egress must not reach the host address; traces go through the in-cluster Alloy (PROD-ADR-0023)'
 fi
 
 echo "[INFO] verify monitoring namespace NetworkPolicy"
@@ -387,10 +387,10 @@ require_pattern '192\.168\.0\.13/32' "$MONITORING_NP"
 require_pattern 'port:\s*4322' "$MONITORING_NP"
 require_pattern 'port:\s*443' "$MONITORING_NP"
 if grep -Pq 'port:\s*3100\b' "$MONITORING_NP"; then
-  fail 'monitoring egress to the Loki push port is retired (ADR-0046)'
+  fail 'monitoring egress to the Loki push port is retired (PROD-ADR-0023)'
 fi
 
-# In-cluster telemetry collection (ADR-0046): the in-cluster Alloy remote-writes
+# In-cluster telemetry collection (PROD-ADR-0023): the in-cluster Alloy remote-writes
 # k8s metrics to the external Prometheus instead of relying on NodePort scrapes.
 ALLOY_K8S="$ROOT_DIR/gitops/platform/monitoring/alloy-k8s-logs.yaml"
 require_pattern 'prometheus\.remote_write "external_prometheus"' "$ALLOY_K8S"
@@ -411,7 +411,7 @@ pod = next(d for d in docs if d["kind"] == "Deployment")["spec"]["template"]["me
 sys.exit(pod.get("annotations", {}).get("checksum/config") != hashlib.sha256(config.encode()).hexdigest())
 PY
 # Traces and logs: the in-cluster Alloy exports both over OTLP/HTTP with a
-# bearer token read from the ESO-managed Secret (ADR-0046).
+# bearer token read from the ESO-managed Secret (PROD-ADR-0023).
 require_pattern 'otelcol\.receiver\.otlp "istio"' "$ALLOY_K8S"
 require_pattern 'endpoint = "0\.0\.0\.0:4317"' "$ALLOY_K8S"
 require_pattern 'endpoint = "http://alloy-external\.platform\.svc\.cluster\.local:4322"' "$ALLOY_K8S"
@@ -424,7 +424,7 @@ for receiver in pods events; do
   require_pattern "otelcol\\.receiver\\.loki \"${receiver}\"" "$ALLOY_K8S"
 done
 if grep -Pq 'loki\.write\s' "$ALLOY_K8S"; then
-  fail 'logs leave through the authenticated OTLP exporter, not a Loki push (ADR-0046)'
+  fail 'logs leave through the authenticated OTLP exporter, not a Loki push (PROD-ADR-0023)'
 fi
 K8S_OTLP_SECRET="$ROOT_DIR/gitops/platform/monitoring/k8s-otlp-token-externalsecret.yaml"
 require_file "$K8S_OTLP_SECRET"
@@ -433,7 +433,7 @@ require_pattern 'name:\s*vault-backend' "$K8S_OTLP_SECRET"
 require_pattern 'key:\s*platform/k8s-otlp' "$K8S_OTLP_SECRET"
 require_pattern 'property:\s*token' "$K8S_OTLP_SECRET"
 # Istio sidecars send traces over OTLP gRPC to the in-cluster Alloy Service
-# (ADR-0046); the injected namespaces must reach it.
+# (PROD-ADR-0023); the injected namespaces must reach it.
 ISTIOD_APP="$ROOT_DIR/gitops/apps/root/platform-istiod-app.yaml"
 require_pattern 'service:\s*alloy-k8s-otlp\.monitoring\.svc\.cluster\.local' "$ISTIOD_APP"
 # Setting defaultProviders replaces the chart's {metrics: [prometheus]};
@@ -443,9 +443,9 @@ require_multiline_pattern 'defaultProviders:\n\s+metrics:\n\s+- prometheus\n\s+t
 # honor_labels the target's namespace wins and namespace="apps" matches nothing.
 require_multiline_pattern 'prometheus\.scrape "kube_state_metrics" \{[^}]*honor_labels\s*=\s*true' "$ALLOY_K8S"
 # The metrics NodePorts for the retired static scrape stay removed; only
-# the ingress controller keeps fixed NodePorts (router, ADR-0022).
+# the ingress controller keeps fixed NodePorts (router, PROD-ADR-0014).
 if grep -rlP '^\s*type:\s*NodePort\b' "$ROOT_DIR/gitops/platform"; then
-  fail 'metrics NodePort Services are retired; the in-cluster Alloy scrapes pods directly (ADR-0046)'
+  fail 'metrics NodePort Services are retired; the in-cluster Alloy scrapes pods directly (PROD-ADR-0023)'
 fi
 
 echo "[INFO] verify external-secrets egress NetworkPolicy"
@@ -463,7 +463,7 @@ if grep -Pq 'key:\s*secret/apps/<appname>/config' "$SAMPLE_EXTERNAL_SECRET"; the
   fail 'sample ExternalSecret remoteRef.key must omit ClusterSecretStore mount prefix'
 fi
 
-# k8s router contract (ADR-0022): the k3d serverlb binds only the dedicated
+# k8s router contract (PROD-ADR-0014): the k3d serverlb binds only the dedicated
 # host address and forwards to the ingress controller's fixed NodePorts, which
 # with the apex routes and Service shape are checked by
 # scripts/validation/platform/ingress.py; k8s hosts live under hy-k8s.home.arpa.
@@ -471,12 +471,12 @@ K3D_CONFIG="$ROOT_DIR/infrastructure/k3d/k3d-cluster.yaml"
 require_pattern "port:\s*'?192\.168\.0\.14:80:30080'?" "$K3D_CONFIG"
 require_pattern "port:\s*'?192\.168\.0\.14:443:30443'?" "$K3D_CONFIG"
 if grep -Pq "port:\s*'?(80|443):(80|443)'?\s*$" "$K3D_CONFIG"; then
-  fail 'k3d serverlb must not bind host 80/443 on every address (ADR-0022)'
+  fail 'k3d serverlb must not bind host 80/443 on every address (PROD-ADR-0014)'
 fi
 require_pattern '^\s*-\s*platform-ingress-routes-app\.yaml' "$ROOT_KUSTOMIZATION"
 if grep -rPq '(argo|argocd|kiali|headlamp|rollouts|adminer)\.hy\.home\.arpa' \
   "$ROOT_DIR/gitops" "$ROOT_DIR/infrastructure" "$ROOT_DIR/examples"; then
-  fail 'k8s hosts must use hy-k8s.home.arpa, not hy.home.arpa (ADR-0022)'
+  fail 'k8s hosts must use hy-k8s.home.arpa, not hy.home.arpa (PROD-ADR-0014)'
 fi
 
 # SPEC-0251: Argo CD does not wait for Application health, so an injected

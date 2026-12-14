@@ -52,7 +52,7 @@ The 2026-11-05 Stage 02 review recorded, in each ADR's Traceability, accepted
 clauses that later decisions or the implementation replaced without restating
 them. Rule 3 of the Stage 02 instructions forbids rewriting them in place, and
 [WS-ADR-0005](./0005-agent-contract-and-resource-ownership.md) and
-ADR-0027 (External Data Service Contract Alignment) set the
+PROD-ADR-0017 (External Data Service Contract Alignment) set the
 pattern of one accepted record that replaces named clauses. The current
 sources are:
 
@@ -124,7 +124,7 @@ clause with the source named in Context.
    pending knowledge-surface migration is recorded as implemented.
 6. **Secret backend name.** "Vault" in the Non-goals of WS-ADR-0004, WS-ADR-0005 and
    WS-ADR-0006 means the OpenBao backend
-   (ADR-0020).
+   (PROD-ADR-0012).
 7. **Archive lint scope.** WS-ADR-0008's "its files are excluded from formatters
    and Markdown lint" reads: its files other than `docs/98.archive/README.md`
    are excluded; the README stays formatted and linted as the stage index.

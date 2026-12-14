@@ -1,4 +1,4 @@
-# HOME authenticated OTLP/HTTP receiver for k8s traces and logs (ADR-0046):
+# HOME authenticated OTLP/HTTP receiver for k8s traces and logs (PROD-ADR-0023):
 # bearer token, no TLS, no metrics. The anonymous 4317/4318 receiver is no
 # longer used by this cluster.
 apiVersion: v1

@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/02.architecture/02.decisions"
-version: "1.0.1"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-15"
 ---
 
 # 00.workspace/02.architecture/02.decisions
@@ -67,7 +67,7 @@ platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 �
 | [`./0006-local-qa-and-semver-release-ownership.md`](./0006-local-qa-and-semver-release-ownership.md) | 로컬 QA 단계별 책임과 단일 SemVer 릴리스 생산자 결정. 호스팅 검사 조항은 ADR-0041이 개정한다. |
 | [`./0007-single-main-trunk-branch-strategy.md`](./0007-single-main-trunk-branch-strategy.md) | `main` 하나만 장기 branch로 두고 짧은 feature branch로 통합. 이 결정에 기록된 `independent-review` 필수 체크는 당시 설정이며, 현재 선언은 [main 보호 설정](../../../../.github/rulesets/main-protection.md)이 소유한다. |
 | [`./0008-unvalidated-archive.md`](./0008-unvalidated-archive.md) | `docs/98.archive`를 검증하지 않고 Git으로만 복구 |
-| [`./0009-governance-decision-current-state-amendment.md`](./0009-governance-decision-current-state-amendment.md) | 거버넌스 결정(WS-ADR-0007, WS-ADR-0008, WS-ADR-0009, WS-ADR-0012와 ADR-0047, ADR-0048, ADR-0053)의 현행 불일치 조항 개정. 유효 조항은 각 ADR 본문이 직접 기술한다 |
+| [`./0009-governance-decision-current-state-amendment.md`](./0009-governance-decision-current-state-amendment.md) | 거버넌스 결정(WS-ADR-0007, WS-ADR-0008, WS-ADR-0009, WS-ADR-0012와 PROD-ADR-0024, ADR-0048, ADR-0053)의 현행 불일치 조항 개정. 유효 조항은 각 ADR 본문이 직접 기술한다 |
 | [`./0010-manual-document-disposition-review.md`](./0010-manual-document-disposition-review.md) | 현재 문서 처분 전 소비자·보존·권한·Git 원문 복구를 수동으로 확인하는 개정안 |
 | [`./0011-package-exit-shape-check.md`](./0011-package-exit-shape-check.md) | 끝난 Stage 03 package가 잘못된 모양으로 tree를 떠나는 것을 staged commit에서 막도록 WS-ADR-0010 Decision 6을 좁히는 개정 |
 | [`./0012-repository-vocabulary-in-knowledge-surface.md`](./0012-repository-vocabulary-in-knowledge-surface.md) | 공통 knowledge의 포인터 전용 조항을 좁혀 의미만 정의하는 Repository Vocabulary를 허용한다. 공통·로컬 용어의 현행 소유 경계는 ADR-0042가 기록한다. |
@@ -92,7 +92,7 @@ platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 �
 
 ##### Entry Points
 
-1. 새 ADR은 `docs/99.templates/02.templates/02.architecture/decision.template.md`에서 시작하고 target은 `docs/00.workspace/02.architecture/02.decisions/####-<short-title>.md`다.
+1. 새 ADR은 `docs/99.templates/02.templates/00.workspace/ws-architecture-decision.template.md`에서 시작하고 target은 `docs/00.workspace/02.architecture/02.decisions/####-<short-title>.md`다.
 2. 수락된 ADR 본문은 다시 쓰지 않고 후속 ADR로 개정한다.
 
 ###### Upstream and Downstream
@@ -103,7 +103,7 @@ platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 �
 
 ###### Policy and Templates
 
-- [Decision form](../../../99.templates/02.templates/02.architecture/decision.template.md)
+- [Decision form](../../../99.templates/02.templates/00.workspace/ws-architecture-decision.template.md)
 
 ##### Checks
 

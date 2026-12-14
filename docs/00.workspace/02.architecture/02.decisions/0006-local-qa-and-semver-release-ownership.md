@@ -222,7 +222,7 @@ remain actual external operations with their applicable authority and evidence.
 **Explicit Non-goals**
 
 This decision does not change live Kubernetes, Argo CD, the OpenBao secret
-backend (ADR-0020),
+backend (PROD-ADR-0012),
 cloud or external service state, provider trust or credentials. It does not rewrite completed
 Tasks, accepted predecessor decisions or existing tags. It does not create a
 Release document family, a parallel QA registry or a competing progress ledger

@@ -71,7 +71,7 @@ curl -fIs --max-time 5 --cacert "$ROOT_DIR/secrets/certs/rootCA.pem" \
 rg -q '^HTTP/' "$TLS_FALLBACK_OUTPUT" ||
   fail "https fallback endpoint did not return HTTP response"
 
-# k8s router (ADR-0022): the k3d serverlb on K8S_ROUTER_IP:443 must answer for
+# k8s router (PROD-ADR-0014): the k3d serverlb on K8S_ROUTER_IP:443 must answer for
 # the canonical host, and the apex path must redirect to it.
 if [ "$CHECK_K8S_ROUTER" = "true" ]; then
   curl -fIs --max-time 5 --cacert "$ROOT_DIR/secrets/certs/rootCA.pem" --resolve "${ARGOCD_HOST}:443:${K8S_ROUTER_IP}" \

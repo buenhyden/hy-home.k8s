@@ -25,7 +25,7 @@ resolved_at: "2026-12-01T18:09:14+09:00"
 절차는 [RUN-0001](../../../03.runbooks/0001-argocd-platform-bootstrap-runbook.md)이,
 고정 subnet의 현행 계약(`k3d-hyhome` 네트워크 `10.250.0.0/24`, MetalLB pool
 `10.250.0.240`–`10.250.0.250`, Traefik LoadBalancer `10.250.0.240`)은
-`infrastructure/k3d/k3d-cluster.yaml`과 ADR-0044 (K3d Network Current-State Amendment)이 소유한다.
+`infrastructure/k3d/k3d-cluster.yaml`과 PROD-ADR-0022 (K3d Network Current-State Amendment)이 소유한다.
 
 ## 내용 계약
 
@@ -114,7 +114,7 @@ token의 회수가 확인되지 않아 `resolved`로 닫지 않는다.
 | bootstrap token과 채팅에 노출된 operator token을 회수한다 | operator | 각 token의 `bao token lookup`이 실패하거나 최대 수명이 지남 | bootstrap token은 2026-12-01 운영자가 `revoke -self`(Success). 채팅에 노출된 operator token은 14:00:06 KST 발급, 문서상 최대 수명 4시간(hy-home.docker GDE-0085, hy-home.docker RUN-0085)이므로 18:00:06 KST에 만료. 18:09 KST 기준 만료 확인. live role 값은 읽기 권한이 없어 관측하지 못함 |
 | `.env`와 `.env.example`에서 `VAULT_TOKEN`과 `VAULT_SKIP_VERIFY`를 지우고 `.env.example`은 `VAULT_ADDR` 예시만 남긴다. bootstrap은 이 두 값을 쓰지 않는다 | operator | `grep -nE '^(VAULT_TOKEN\|VAULT_SKIP_VERIFY)=' .env .env.example` 결과 없음 | `.env.example`은 PR #389에서 정리됨. 운영자 `.env`는 확인되지 않음 |
 | `.env.example`의 `172.18` 주소를 현행 계약으로 고친다 | operator | `grep -n '172\.18\.' .env.example` 결과 없음 | PR #389에서 정리됨 |
-| ADR-0021, ADR-0022, ADR-0028의 현재 상태 `172.18.0.240` 문장을 고치는 보완 ADR을 쓴다 | platform | 보완 ADR 승인과 병합 | ADR-0044, 운영자가 2026-12-01 수용(PR #388) |
+| PROD-ADR-0013, PROD-ADR-0014, ADR-0028의 현재 상태 `172.18.0.240` 문장을 고치는 보완 ADR을 쓴다 | platform | 보완 ADR 승인과 병합 | PROD-ADR-0022, 운영자가 2026-12-01 수용(PR #388) |
 
 #### Resolution
 
@@ -135,7 +135,7 @@ Actions 표에서 Evidence가 none인 행이 남은 일이다. 각 행의 owner�
 
 ###### Evidence Sources
 
-- ADR-0044 (K3d Network Current-State Amendment)
+- PROD-ADR-0022 (K3d Network Current-State Amendment)
 - buenhyden/hy-home.k8s#385, buenhyden/hy-home.docker#1389
 - 운영자가 공유한 `k3d cluster delete`와 bootstrap 출력(token 없음)
 
@@ -143,7 +143,7 @@ Actions 표에서 Evidence가 none인 행이 남은 일이다. 각 행의 owner�
 
 | Timeline or action | Evidence | Follow-up Task |
 | --- | --- | --- |
-| subnet 고정과 의존 주소 이동 | PR #385 | N/A — closed; current contract: `k3d-hyhome` pinned to `10.250.0.0/24` (ADR-0044, K3d Network Current-State Amendment) |
+| subnet 고정과 의존 주소 이동 | PR #385 | N/A — closed; current contract: `k3d-hyhome` pinned to `10.250.0.0/24` (PROD-ADR-0022, K3d Network Current-State Amendment) |
 | 재구축, CA 재등록, token 회수, `.env.example`, 보완 ADR | Actions 표 | N/A — operator actions and a future ADR are tracked in the Actions table until each has evidence |
 
 ## 적용과 확인

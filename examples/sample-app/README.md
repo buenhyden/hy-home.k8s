@@ -103,7 +103,7 @@ examples/sample-app/
 - `remoteRef.key`는 Vault mount prefix를 제외한 key convention만 기록하며,
   secret values, token, private key는 예시 manifest나 README에 남기지 않는다.
 - `traefik`에 Istio sidecar 주입 → mTLS 체인 완성
-- AnalysisTemplate이 Prometheus API(`https://prometheus.hy.home.arpa`)에 접근 필요. Basic Auth header는 platform이 관리하는 `apps/prometheus-api-auth` Secret에서 읽는다 (ADR-0024)
+- AnalysisTemplate이 Prometheus API(`https://prometheus.hy.home.arpa`)에 접근 필요. Basic Auth header는 platform이 관리하는 `apps/prometheus-api-auth` Secret에서 읽는다 (PROD-ADR-0016)
 
 ##### Selected Start
 

@@ -7,7 +7,7 @@
 #
 # 전제:
 #   - https://prometheus.hy.home.arpa 접근 가능, apps/prometheus-api-auth Secret 존재
-#     (gitops/platform/eso/prometheus-api-auth-secret.yaml, ADR-0024)
+#     (gitops/platform/eso/prometheus-api-auth-secret.yaml, PROD-ADR-0016)
 #   - kube-state-metrics가 apps namespace 파드를 수집 중
 apiVersion: argoproj.io/v1alpha1
 kind: AnalysisTemplate
@@ -32,7 +32,7 @@ spec:
         prometheus:
           address: https://prometheus.hy.home.arpa
           # Basic Auth header from the platform-owned apps/prometheus-api-auth
-          # Secret; the controller trusts the gateway CA (ADR-0024).
+          # Secret; the controller trusts the gateway CA (PROD-ADR-0016).
           headers:
             - key: Authorization
               value: "{{args.prometheus-authorization}}"

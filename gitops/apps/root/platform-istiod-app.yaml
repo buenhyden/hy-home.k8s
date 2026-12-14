@@ -50,7 +50,7 @@ spec:
               sampling: 10
           # Traces go over OTLP gRPC to the in-cluster Alloy, which forwards
           # them with a bearer token to the HOME receiver alloy-external:4322
-          # and on to Tempo (ADR-0046). No Telemetry resource is needed:
+          # and on to Tempo (PROD-ADR-0023). No Telemetry resource is needed:
           # defaultProviders applies the provider to the whole mesh.
           extensionProviders:
             - name: otel-tracing

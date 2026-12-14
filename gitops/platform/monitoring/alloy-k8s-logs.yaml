@@ -1,7 +1,7 @@
 # Alloy in-cluster — k3d/k3s 파드 로그, Kubernetes 이벤트, Istio trace, 메트릭 수집
 # 역할: k3d 클러스터 내부에서 실행되어 로그와 trace는 HOME의 인증 OTLP 수신기
 # (alloy-external:4322, bearer token)로, 메트릭은 외부 Prometheus remote write로
-# push한다 (ADR-0046). 저장과 조회는 외부 workspace 소유.
+# push한다 (PROD-ADR-0023). 저장과 조회는 외부 workspace 소유.
 # 외부 Docker Alloy는 Docker daemon 소켓 기반이라 containerd(k3d) 파드 로그를 볼 수 없음
 # 이 Alloy는 loki.source.kubernetes 컴포넌트로 k8s API 경유 로그 수집 수행
 ---
@@ -200,7 +200,7 @@ data:
 
     // 3-1. HOME 인증 OTLP 수신기 전송 (trace와 log)
     //    alloy-external.platform.svc.cluster.local: ExternalService
-    //    (host 192.168.0.13:4322, OTLP/HTTP, bearer token, ADR-0024, ADR-0046)
+    //    (host 192.168.0.13:4322, OTLP/HTTP, bearer token, PROD-ADR-0016, PROD-ADR-0023)
     //    token은 ESO가 OpenBao secret/platform/k8s-otlp(token)에서 만든
     //    Secret k8s-otlp-token을 /etc/k8s-otlp에 mount한 파일이다.
     otelcol.processor.batch "home" {
@@ -227,7 +227,7 @@ data:
     }
 
     // ----------------------------------------------------------------
-    // 4. 메트릭 수집 (ADR-0046) → 외부 Prometheus remote write
+    // 4. 메트릭 수집 (PROD-ADR-0023) → 외부 Prometheus remote write
     //    pod IP와 API server proxy로 scrape하므로 k3d node 주소나 NodePort에
     //    의존하지 않는다.
     // ----------------------------------------------------------------
@@ -416,7 +416,7 @@ data:
     }
 
     // 4-4. 외부 Prometheus remote write
-    //      외부 Traefik의 Prometheus API route(Basic Auth)로 보낸다 (ADR-0024).
+    //      외부 Traefik의 Prometheus API route(Basic Auth)로 보낸다 (PROD-ADR-0016).
     //      이름은 CoreDNS custom zone이 host 주소로 풀고, 인증서는 mkcert root CA로
     //      검증한다.
     local.file "prometheus_api_username" {
@@ -465,7 +465,7 @@ spec:
         # sha256 of the config.alloy data above. Alloy does not reload a mounted
         # file, so a config change must update this value to roll the pod; the
         # infrastructure contract checks that it matches.
-        checksum/config: fae8d656d4f1ac17af2549f437514b05ac86186c27d2cb7e5ef6817498cac337
+        checksum/config: 72ff19868c358b9de3aa4f49bd14614fc60891787730c8abd6b9adea9fb67468
     spec:
       serviceAccountName: alloy-k8s-logs
       automountServiceAccountToken: true
@@ -545,7 +545,7 @@ spec:
           secret:
             secretName: k8s-otlp-token # pragma: allowlist secret
 ---
-# Istio sidecars send traces here (meshConfig provider otel-tracing, ADR-0046).
+# Istio sidecars send traces here (meshConfig provider otel-tracing, PROD-ADR-0023).
 apiVersion: v1
 kind: Service
 metadata:

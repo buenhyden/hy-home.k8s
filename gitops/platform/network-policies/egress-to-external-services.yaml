@@ -9,7 +9,7 @@ spec:
     - Egress
   egress:
     # OpenBao through the external Traefik and mng-valkey, both on the host
-    # address (ADR-0024)
+    # address (PROD-ADR-0016)
     - to:
         - ipBlock:
             cidr: 192.168.0.13/32

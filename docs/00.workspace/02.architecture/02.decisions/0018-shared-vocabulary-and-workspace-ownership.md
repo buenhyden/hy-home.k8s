@@ -123,7 +123,7 @@ the changed repository contract.
 - [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md)
   requires one owner for shared meanings and separate policy rules.
 - [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) owns the
-  work-system view; AD-0006 (Current Local GitOps Platform)
+  work-system view; PROD-AD-0003 (Current Local GitOps Platform)
   owns the product view.
 - [WS-ADR-0012](0012-repository-vocabulary-in-knowledge-surface.md) admits the common
   glossary and stable IDs without turning knowledge into policy.

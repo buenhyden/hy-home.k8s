@@ -1,11 +1,15 @@
 ---
 title: "Current Local GitOps Platform Architecture Description"
-version: "3.4.2"
-type: "sdlc/architecture-description"
-status: "active"
+version: "4.0.0"
+type: "product/architecture-description"
+status: "draft"
 owner: "platform"
-updated: "2026-12-03"
-artifact_id: "AD-0006"
+updated: "2026-12-14"
+artifact_id: "PROD-AD-0003"
+scope:
+  subject: "hy-home.k8s"
+  layer: "product"
+created: "2026-12-14"
 ---
 
 # Current Local GitOps Platform Architecture Description (AD)
@@ -28,9 +32,13 @@ Inputs and assumptions remain in the cited upstream requirements, boundaries, an
 
 ### 본문과 규칙
 
-#### Context and Boundaries
+#### 설계 대상과 제품 경계
 
-##### System Boundary
+<a id="context-and-boundaries"></a>
+
+<a id="system-boundary"></a>
+
+**System Boundary**
 
 - **Owns**:
   - Local k3d cluster configuration and bootstrap assets.
@@ -45,7 +53,7 @@ Inputs and assumptions remain in the cited upstream requirements, boundaries, an
   - Preserve old conflicting runtime values in active architecture docs.
   - Treat deleted or archived documents as architecture input.
 
-###### Purpose and Readers
+**Purpose and Readers**
 
 This document describes the local GitOps platform using its current desired-state declarations and static contract evidence.
 The structure and deployment views identify the intended topology, with separately scoped runtime observations kept by the operating owners.
@@ -59,16 +67,18 @@ with the Stage 05 owners below, and later changes use their own scoped work unit
 The repository declares a k3d cluster on the Linux server's native Docker Engine, the ArgoCD App-of-Apps, platform Applications, the workload ApplicationSet, and external service interface contracts.
 The architecture's core goals are local reproducibility, GitOps-first ownership, secret-safe integration, and current-document traceability.
 
-###### Context
+**Context**
 
 - **Consumes**:
   - External service runtime readiness.
   - OpenBao source secrets and operator-managed secret rotation.
   - Linux server host Docker, DNS, and network state.
 
-##### Constraints
+<a id="constraints"></a>
 
-###### Agent architecture requirements
+**Constraints**
+
+**Agent architecture requirements**
 
 Agent execution, provider, memory and validation structure belongs to the
 [workspace architecture](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md).
@@ -77,15 +87,21 @@ owns protected live actions, and the [document lifecycle](../../00.workspace/03.
 owns document authority and disposition. This product view consumes those owners
 without defining their rules again.
 
-#### Structure
+#### 컴포넌트 및 데이터 흐름
 
-##### Building Blocks
+<a id="structure"></a>
+
+<a id="building-blocks"></a>
+
+**Building Blocks**
 
 The root application in `gitops/clusters/local/root-application.yaml` points to `gitops/apps/root`.
 Platform Applications then install or configure ArgoCD, namespaces, cert-manager, Traefik, ESO, external services, Headlamp, Istio/Kiali, monitoring, Rollouts, and network policies.
 The apps ApplicationSet owns workload directories under `gitops/workloads/*`.
 
-###### System context and container views
+<a id="system-context-and-container-views"></a>
+
+**System context and container views**
 
 These views follow the [C4 model](https://c4model.com/): a context view of the
 platform and its neighbours, and a container view of what runs inside it. A
@@ -166,30 +182,32 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | C1 | Argo CD | Reconciles the root Application, platform Applications and workload ApplicationSet; applies every other container's manifests; sends notifications to E4. Its Ingress TLS secret `argocd-local-tls` is loaded by bootstrap, not cert-manager | Argo CD Helm release, `argocd` | [Helm values](../../../infrastructure/argocd/values-local.yaml), [bootstrap](../../../infrastructure/bootstrap-local.sh), [cluster declarations](../../../gitops/clusters/local/), [Argo CD config](../../../gitops/platform/argocd/) |
 | C2 | Traefik | Terminates HTTPS for `<name>.hy-k8s.home.arpa` and routes by host; its Pods carry mesh sidecars | Traefik chart, `traefik` | [Application](../../../gitops/apps/root/platform-traefik-app.yaml) |
-| C3 | cert-manager | Issues Ingress TLS from `mkcert-ca-issuer`, whose CA secret bootstrap loads | cert-manager chart, `cert-manager` | [cert-manager](../../../gitops/platform/cert-manager/), [ADR-0005](../02.decisions/0005-cert-manager-mkcert-ca-issuer.md) |
+| C3 | cert-manager | Issues Ingress TLS from `mkcert-ca-issuer`, whose CA secret bootstrap loads | cert-manager chart, `cert-manager` | [cert-manager](../../../gitops/platform/cert-manager/), [PROD-ADR-0002](../02.decisions/0002-cert-manager-mkcert-ca-issuer.md) |
 | C4 | External Secrets Operator | Syncs secrets from OpenBao through `vault-backend` | External Secrets chart, `external-secrets` | [ESO](../../../gitops/platform/eso/) |
-| C5 | Istio istiod and CNI | Mesh control plane for the `traefik` and `apps` namespaces; trace provider `alloy-k8s-otlp.monitoring:4317` (the in-cluster Alloy, ADR-0046) | Istio charts, `istio-system` | [istiod](../../../gitops/apps/root/platform-istiod-app.yaml) |
+| C5 | Istio istiod and CNI | Mesh control plane for the `traefik` and `apps` namespaces; trace provider `alloy-k8s-otlp.monitoring:4317` (the in-cluster Alloy, PROD-ADR-0023) | Istio charts, `istio-system` | [istiod](../../../gitops/apps/root/platform-istiod-app.yaml) |
 | C6 | Kiali | Mesh UI backed by the external Prometheus, Grafana and Tempo | Kiali operator, `istio-system` | [Application](../../../gitops/apps/root/platform-kiali-app.yaml), [Kiali](../../../gitops/platform/kiali/) |
 | C7 | Argo Rollouts | Canary steps with Istio traffic routing and Prometheus analysis; its own notification engine sends completion and abort events to the shared Slack channel | Argo Rollouts chart, `argo-rollouts` | [Application](../../../gitops/apps/root/platform-rollouts-app.yaml) |
 | C8 | Headlamp | Cluster UI | Headlamp chart, `headlamp` | [Headlamp](../../../gitops/platform/headlamp/) |
-| C9 | Alloy and kube-state-metrics | Collect metrics, logs and the sidecars' traces; remote-write metrics, and send traces and logs over OTLP/HTTP with a bearer token to the external `alloy-external:4322` receiver (ADR-0046) | Kustomize manifests, `monitoring` | [monitoring](../../../gitops/platform/monitoring/) |
+| C9 | Alloy and kube-state-metrics | Collect metrics, logs and the sidecars' traces; remote-write metrics, and send traces and logs over OTLP/HTTP with a bearer token to the external `alloy-external:4322` receiver (PROD-ADR-0023) | Kustomize manifests, `monitoring` | [monitoring](../../../gitops/platform/monitoring/) |
 | C10 | Workloads | Application workloads onboarded by the ApplicationSet, currently Adminer | Kustomize per workload, `apps` | [workloads](../../../gitops/workloads/) |
 
-###### Current platform sources and operating owners
+<a id="current-platform-sources-and-operating-owners"></a>
+
+**Current platform sources and operating owners**
 
 | Boundary | Current source and contract | Operating owner |
 | --- | --- | --- |
 | Reconciliation and permissions | [Cluster declarations](../../../gitops/clusters/local/) own the root Application, AppProjects and workload ApplicationSet; the root targets `gitops/apps/root`, and the ApplicationSet scans `gitops/workloads/*`. [Platform Applications](../../../gitops/apps/root/) and [namespace declarations](../../../gitops/platform/namespaces/) own platform desired state. | [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md), [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md) |
-| Host and browser entry | [k3d config](../../../infrastructure/k3d/k3d-cluster.yaml) binds the API to `192.168.0.13:6550` and serverlb to `192.168.0.14:80/443`, forwarding to Traefik NodePorts `30080/30443` (Service `traefik/traefik`, MetalLB `10.250.0.240`; [ADR-0028](../02.decisions/0028-ingress-nginx-replacement-with-traefik.md)). k8s hosts use `<name>.hy-k8s.home.arpa` (`argo` for ArgoCD); [apex redirects](../../../gitops/platform/ingress-routes/) send `hy-k8s.home.arpa/<name>` to the HTTPS subdomain with 301. The external Traefik carries no k8s route (ADR-0021, ADR-0022, ADR-0024). | [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md); operator owns host addresses and name resolution |
-| External secrets | [ESO configuration](../../../gitops/platform/eso/) uses the `vault-backend` store and Vault API provider to reach external OpenBao at `https://openbao.hy.home.arpa` with a pinned CA. Bootstrap owns the CoreDNS host mapping and CA distribution; secret values stay outside Git (ADR-0020, ADR-0024). | [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md), [RUN-0002](../../05.operations/03.runbooks/0002-argocd-eso-vault-recovery-runbook.md) |
-| External data services | [Service and EndpointSlice manifests](../../../gitops/platform/external-services/) declare only the management Valkey interface `valkey-external:6379` → host `192.168.0.13:26379` for ArgoCD. PostgreSQL and development Valkey have no K8s interface, and the retired `postgres-ha`/`pg-router` routes stay retired. A future K8s-to-PostgreSQL path needs a separately reviewed connection, policy and secret design. [ADR-0027](../02.decisions/0027-external-data-service-contract-alignment.md) owns the port and loopback detail; its acceptance does not establish live reconciliation or database reachability. | [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md), [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md); external workspace owns data runtime and backups |
-| Telemetry and service UIs | [Alloy](../../../gitops/platform/monitoring/), [Kiali](../../../gitops/apps/root/platform-kiali-app.yaml) and [Rollouts](../../../gitops/apps/root/platform-rollouts-app.yaml) use the external observability backend. Prometheus and Grafana use HTTPS gateway names, authentication and CA verification; Tempo and the authenticated Alloy OTLP receiver (`4322`, traces and logs) retain Service/EndpointSlice interfaces, and no k8s client pushes to Loki directly. Collection stays in-cluster; storage stays external (ADR-0019, ADR-0024, ADR-0046). | [RUN-0007](../../05.operations/03.runbooks/0007-k8s-observability-runbook.md), [POL-0002](../../05.operations/02.policies/0002-service-mesh-cert-manager-policy.md) |
+| Host and browser entry | [k3d config](../../../infrastructure/k3d/k3d-cluster.yaml) binds the API to `192.168.0.13:6550` and serverlb to `192.168.0.14:80/443`, forwarding to Traefik NodePorts `30080/30443` (Service `traefik/traefik`, MetalLB `10.250.0.240`; [PROD-ADR-0018](../02.decisions/0018-ingress-nginx-replacement-with-traefik.md)). k8s hosts use `<name>.hy-k8s.home.arpa` (`argo` for ArgoCD); [apex redirects](../../../gitops/platform/ingress-routes/) send `hy-k8s.home.arpa/<name>` to the HTTPS subdomain with 301. The external Traefik carries no k8s route (PROD-ADR-0013, PROD-ADR-0014, PROD-ADR-0016). | [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md); operator owns host addresses and name resolution |
+| External secrets | [ESO configuration](../../../gitops/platform/eso/) uses the `vault-backend` store and Vault API provider to reach external OpenBao at `https://openbao.hy.home.arpa` with a pinned CA. Bootstrap owns the CoreDNS host mapping and CA distribution; secret values stay outside Git (PROD-ADR-0012, PROD-ADR-0016). | [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md), [RUN-0002](../../05.operations/03.runbooks/0002-argocd-eso-vault-recovery-runbook.md) |
+| External data services | [Service and EndpointSlice manifests](../../../gitops/platform/external-services/) declare only the management Valkey interface `valkey-external:6379` → host `192.168.0.13:26379` for ArgoCD. PostgreSQL and development Valkey have no K8s interface, and the retired `postgres-ha`/`pg-router` routes stay retired. A future K8s-to-PostgreSQL path needs a separately reviewed connection, policy and secret design. [PROD-ADR-0017](../02.decisions/0017-external-data-service-contract-alignment.md) owns the port and loopback detail; its acceptance does not establish live reconciliation or database reachability. | [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md), [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md); external workspace owns data runtime and backups |
+| Telemetry and service UIs | [Alloy](../../../gitops/platform/monitoring/), [Kiali](../../../gitops/apps/root/platform-kiali-app.yaml) and [Rollouts](../../../gitops/apps/root/platform-rollouts-app.yaml) use the external observability backend. Prometheus and Grafana use HTTPS gateway names, authentication and CA verification; Tempo and the authenticated Alloy OTLP receiver (`4322`, traces and logs) retain Service/EndpointSlice interfaces, and no k8s client pushes to Loki directly. Collection stays in-cluster; storage stays external (PROD-ADR-0011, PROD-ADR-0016, PROD-ADR-0023). | [RUN-0007](../../05.operations/03.runbooks/0007-k8s-observability-runbook.md), [POL-0002](../../05.operations/02.policies/0002-service-mesh-cert-manager-policy.md) |
 
 The executable sources own exact values and versions. These boundaries and the
 accepted decisions explain their purpose; neither a document nor a static PASS
 proves current external availability, secret provisioning or live reconciliation.
 
-###### Delivery assurance architecture transferred from a former description
+**Delivery assurance architecture transferred from a former description**
 
 This AD inherits that description's boundaries for platform validation, interfaces, examples, source revisions, and namespace evidence.
 [WS-AD-0001](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) and
@@ -203,7 +221,7 @@ This AD inherits that description's boundaries for platform validation, interfac
 | Dispatch and GitHub projections | [Validation Registry](../../../scripts/validation/registry.json), [.github](../../../.github/) | The Registry owns lanes and argv; labels/CODEOWNERS projection parity remains an unassigned assurance residual after its withdrawn Spec left the tree |
 | Platform verification | [Validation Registry](../../../scripts/validation/registry.json), [platform assurance](../../../scripts/validation/platform/assurance.py), [static contract checks](../../../scripts/validate-infrastructure-contracts.sh) | Affected-path and exact-index staged selection compose syntax, structure, policy and product checks with the offline render/schema purpose gate. Per-target evidence identifies depth, tool/version, fallback and result; the runner owns the execution lane. Live observation remains separate. |
 | Cloud examples | [AWS](../../../examples/aws/README.md), [Azure](../../../examples/azure/README.md) | Terraform/Bicep format/validate/lint/build; provider credentials, apply, or deploy need separate approval |
-| Local browser/service transport | [k8s router](../../../infrastructure/k3d/k3d-cluster.yaml), [apex redirects](../../../gitops/platform/ingress-routes/), [external service interfaces](../../../gitops/platform/external-services/) | Check the dedicated k8s router (ADR-0022) and the local-only transport exceptions without widening an exception into a general security allowance |
+| Local browser/service transport | [k8s router](../../../infrastructure/k3d/k3d-cluster.yaml), [apex redirects](../../../gitops/platform/ingress-routes/), [external service interfaces](../../../gitops/platform/external-services/) | Check the dedicated k8s router (PROD-ADR-0014) and the local-only transport exceptions without widening an exception into a general security allowance |
 
 Product network policy and test clusters are separate boundaries. The
 product's NetworkPolicies allow egress to the external services on the host's
@@ -267,19 +285,19 @@ reconciliation require separately authorized observation.
 Exact chart, infrastructure, workflow, dependency, and example versions live in the executable
 source or a reviewed lock. The Stage 90 version mirror is not an execution precondition.
 The repository's own source uses `targetRevision: main`, as
-[ADR-0014](../02.decisions/0014-mutable-target-revision-retention.md) decided, kept distinct from the
+[PROD-ADR-0010](../02.decisions/0010-mutable-target-revision-retention.md) decided, kept distinct from the
 exact revisions of external charts; the branch policy is revisited when multiple operators,
 multiple environments, or history rewriting are introduced.
 Images keep the current non-latest tag-or-digest check, with no unverified blanket digest change.
 Further digest/SBOM/provenance obligations are approved follow-on work with a consumer, owner, and trigger.
 The Istio CNI manifest is desired state and proves no actual admission or network state.
 
-##### Interfaces
+**Interfaces**
 
 - **Key Entities / Flows**:
   - ArgoCD reconciles Git manifests into the local cluster.
   - ESO reads approved OpenBao paths through the `vault-backend` ClusterSecretStore and its Vault-API `vault` provider.
-  - External service `Service` and `EndpointSlice` resources expose data and selected telemetry interfaces to workloads; OpenBao, Prometheus and Grafana use the HTTPS gateway paths defined by ADR-0024.
+  - External service `Service` and `EndpointSlice` resources expose data and selected telemetry interfaces to workloads; OpenBao, Prometheus and Grafana use the HTTPS gateway paths defined by PROD-ADR-0016.
 - **Storage Strategy**:
   - Runtime data remains in external PostgreSQL, Valkey, OpenBao, and observability services.
   - This repository stores only interface contracts and configuration.
@@ -294,14 +312,18 @@ The Istio CNI manifest is desired state and proves no actual admission or networ
 | `Service` and `EndpointSlice` interface `valkey-external:6379` | External management Valkey at host `192.168.0.13:26379` | ArgoCD | [external service interfaces](../../../gitops/platform/external-services/) | Endpoint, network or credential failure makes ArgoCD's cache dependency unavailable; compare the declared tuple and secret readiness, then escalate external service recovery to its owner. An EndpointSlice patch requires the separate break-glass boundary. |
 | Read-only knowledge source for the Wiki | Tracked files of this repository at one fixed `main` commit | The LLM Wiki collector on server B, under Docker; Kubernetes deployment of the Wiki is not selected | The read contract is owned by [REQ-0004-IF-0002](../../01.requirements/0004-current-local-gitops-platform.md) | A missing observation stays unobserved, never running; reading creates no Kubernetes object. |
 
-#### Runtime Behavior
+#### 배포·운영 토폴로지
 
-##### Normal Flow
+<a id="runtime-behavior"></a>
+
+<a id="normal-flow"></a>
+
+**Normal Flow**
 
 - **Declared Runtime / Platform**:
   - Linux server shell with the native Docker Engine.
   - k3d cluster named `hyhome`.
-  - Traefik behind the dedicated k8s router (k3d serverlb on `192.168.0.14:443`) for browser access at `<name>.hy-k8s.home.arpa` ([ADR-0022](../02.decisions/0022-dedicated-k8s-ingress-router.md)).
+  - Traefik behind the dedicated k8s router (k3d serverlb on `192.168.0.14:443`) for browser access at `<name>.hy-k8s.home.arpa` ([PROD-ADR-0014](../02.decisions/0014-dedicated-k8s-ingress-router.md)).
 - **Declared Deployment Model**:
   - Bootstrap installs the initial ArgoCD boundary.
   - Steady-state changes flow through Git and ArgoCD reconciliation.
@@ -315,17 +337,17 @@ current live cluster state for this topology. The
 [platform bootstrap runbook](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md)
 and the operating owners listed above own live verification.
 
-###### Deployment mapping
+**Deployment mapping**
 
 | Deployment node | Hosts | Source |
 | --- | --- | --- |
-| Linux server with the native Docker Engine | The k3d node containers and the k3d server load balancer; API at `192.168.0.13:6550`, browser entry at `192.168.0.14:80/443` | [k3d config](../../../infrastructure/k3d/k3d-cluster.yaml), [ADR-0021](../02.decisions/0021-linux-server-single-host-baseline.md) |
+| Linux server with the native Docker Engine | The k3d node containers and the k3d server load balancer; API at `192.168.0.13:6550`, browser entry at `192.168.0.14:80/443` | [k3d config](../../../infrastructure/k3d/k3d-cluster.yaml), [PROD-ADR-0013](../02.decisions/0013-linux-server-single-host-baseline.md) |
 | k3d cluster `hyhome` | Containers C1 to C10 in the namespaces listed above | [namespaces](../../../gitops/platform/namespaces/) |
-| k3d load balancer to Traefik | Forwards to NodePorts `30080/30443`; MetalLB also gives Service `traefik/traefik` the address `10.250.0.240` | [ADR-0028](../02.decisions/0028-ingress-nginx-replacement-with-traefik.md), [MetalLB pool](../../../infrastructure/ipaddresspool.yaml) |
-| CoreDNS host mapping | Resolves `openbao`, `prometheus` and `grafana` under `hy.home.arpa` to `192.168.0.13`, which the ESO, Kiali, Rollouts and Prometheus-auth paths need | [CoreDNS custom](../../../infrastructure/coredns-custom.yaml), [ADR-0024](../02.decisions/0024-external-services-over-host-addresses.md) |
-| hy-home.docker workspace on the same host | E3: OpenBao, management Valkey, Prometheus, Grafana, Loki, Tempo and the Alloy gateway | [external services](../../../gitops/platform/external-services/), [ADR-0024](../02.decisions/0024-external-services-over-host-addresses.md) |
+| k3d load balancer to Traefik | Forwards to NodePorts `30080/30443`; MetalLB also gives Service `traefik/traefik` the address `10.250.0.240` | [PROD-ADR-0018](../02.decisions/0018-ingress-nginx-replacement-with-traefik.md), [MetalLB pool](../../../infrastructure/ipaddresspool.yaml) |
+| CoreDNS host mapping | Resolves `openbao`, `prometheus` and `grafana` under `hy.home.arpa` to `192.168.0.13`, which the ESO, Kiali, Rollouts and Prometheus-auth paths need | [CoreDNS custom](../../../infrastructure/coredns-custom.yaml), [PROD-ADR-0016](../02.decisions/0016-external-services-over-host-addresses.md) |
+| hy-home.docker workspace on the same host | E3: OpenBao, management Valkey, Prometheus, Grafana, Loki, Tempo and the Alloy gateway | [external services](../../../gitops/platform/external-services/), [PROD-ADR-0016](../02.decisions/0016-external-services-over-host-addresses.md) |
 
-##### Failure and Recovery
+**Failure and Recovery**
 
 The interface table separates source reconciliation, secret refresh and the
 external cache dependency. The
@@ -335,18 +357,18 @@ own diagnosis, authorized recovery and post-recovery observations. External
 service data and backups remain with their external owner; repairing a
 repository declaration neither repairs that runtime nor proves recovery.
 
-#### Quality Scenarios
+<a id="scenarios"></a>
 
-##### Scenarios
+**Scenarios**
 
-- **Performance**: Local platform components must stay suitable for the single-host k3d resource budget ([ADR-0021](../02.decisions/0021-linux-server-single-host-baseline.md)).
-- **Security**: Secrets are synced through ESO/OpenBao contracts ([ADR-0020](../02.decisions/0020-openbao-secret-backend.md)) without storing values in Git.
+- **Performance**: Local platform components must stay suitable for the single-host k3d resource budget ([PROD-ADR-0013](../02.decisions/0013-linux-server-single-host-baseline.md)).
+- **Security**: Secrets are synced through ESO/OpenBao contracts ([PROD-ADR-0012](../02.decisions/0012-openbao-secret-backend.md)) without storing values in Git.
 - **Reliability**: Desired state is expressed through GitOps manifests and static contract checks.
 - **Scalability**: Workload onboarding uses ApplicationSet over `gitops/workloads/*`.
 - **Observability**: Kiali and monitoring manifests integrate with external observability endpoints.
 - **Operability**: Static checks and runbooks separate repo-backed validation from live runtime validation.
 
-###### Quality scenario architecture paths
+**Quality scenario architecture paths**
 
 [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md)
 owns each scenario's measure, unit, environment, sample, and threshold or named
@@ -358,27 +380,29 @@ into an observed service-level result.
 | --- | --- | --- |
 | [GitOps reproducibility](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-gitops-reproducibility) ([REQ-0004-FR-0008](../../01.requirements/0004-current-local-gitops-platform.md)) | The [root Application](../../../gitops/clusters/local/root-application.yaml), [platform Applications](../../../gitops/apps/root/), and workload ApplicationSet declare the reconciliation graph. [Platform assurance](../../../scripts/validation/platform/assurance.py) checks reviewed inputs. | Repository render, schema, and reference checks are static evidence; ArgoCD sync and health require separate cluster observation by the Platform Owner under [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md) and [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md). |
 | [Secret and TLS recovery](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-secret-tls-recovery) ([REQ-0004-FR-0003](../../01.requirements/0004-current-local-gitops-platform.md), [REQ-0004-NFR-0002](../../01.requirements/0004-current-local-gitops-platform.md)) | [ESO declarations](../../../gitops/platform/eso/), the CoreDNS host mapping, and the gateway CA connect the cluster to external OpenBao without storing secret values here. | Static endpoint and secret-reference checks do not prove OpenBao availability, successful authentication, or recovery. The approved operator observes store/ExternalSecret status and TLS through [RUN-0002](../../05.operations/03.runbooks/0002-argocd-eso-vault-recovery-runbook.md); the external service owner handles OpenBao state. |
-| [External interface](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-external-interface) ([REQ-0004-FR-0003](../../01.requirements/0004-current-local-gitops-platform.md)) | [Service and EndpointSlice declarations](../../../gitops/platform/external-services/) describe cluster-facing data and telemetry interfaces; [ADR-0023](../02.decisions/0023-stateful-data-stores-stay-external.md) and [ADR-0024](../02.decisions/0024-external-services-over-host-addresses.md) keep the stateful runtime outside the cluster. | A matching declaration is static evidence only. [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md) routes approved connectivity checks to the Platform Owner, while the external workspace owns service uptime and backups. |
-| [Telemetry visibility](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-telemetry) ([REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md)) | [In-cluster Alloy](../../../gitops/platform/monitoring/) collects metrics, logs and traces; [ADR-0046](../02.decisions/0046-authenticated-otlp-trace-and-log-export.md) places storage and query behind external Prometheus and Loki, and [ADR-0046](../02.decisions/0046-authenticated-otlp-trace-and-log-export.md) sends traces and logs through the authenticated OTLP receiver. | Declarative scrape and remote-write routes do not prove receipt. The Observability Owner uses [POL-0004](../../05.operations/02.policies/0004-observability-platform-operations-policy.md), [RUN-0006](../../05.operations/03.runbooks/0006-argocd-metrics-prometheus-runbook.md), and [RUN-0007](../../05.operations/03.runbooks/0007-k8s-observability-runbook.md) for authorized target and stream observations. |
+| [External interface](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-external-interface) ([REQ-0004-FR-0003](../../01.requirements/0004-current-local-gitops-platform.md)) | [Service and EndpointSlice declarations](../../../gitops/platform/external-services/) describe cluster-facing data and telemetry interfaces; [PROD-ADR-0015](../02.decisions/0015-stateful-data-stores-stay-external.md) and [PROD-ADR-0016](../02.decisions/0016-external-services-over-host-addresses.md) keep the stateful runtime outside the cluster. | A matching declaration is static evidence only. [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md) routes approved connectivity checks to the Platform Owner, while the external workspace owns service uptime and backups. |
+| [Telemetry visibility](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-telemetry) ([REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md)) | [In-cluster Alloy](../../../gitops/platform/monitoring/) collects metrics, logs and traces; [PROD-ADR-0023](../02.decisions/0023-authenticated-otlp-trace-and-log-export.md) places storage and query behind external Prometheus and Loki, and [PROD-ADR-0023](../02.decisions/0023-authenticated-otlp-trace-and-log-export.md) sends traces and logs through the authenticated OTLP receiver. | Declarative scrape and remote-write routes do not prove receipt. The Observability Owner uses [POL-0004](../../05.operations/02.policies/0004-observability-platform-operations-policy.md), [RUN-0006](../../05.operations/03.runbooks/0006-argocd-metrics-prometheus-runbook.md), and [RUN-0007](../../05.operations/03.runbooks/0007-k8s-observability-runbook.md) for authorized target and stream observations. |
 | [Workload onboarding](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-workload-onboarding) ([REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md)) | The [workload ApplicationSet](../../../gitops/clusters/local/applicationset-apps.yaml) scans [workload declarations](../../../gitops/workloads/); their Rollout and AnalysisTemplate definitions provide a component-specific progressive-delivery path. | Manifest checks prove declared structure, not a successful rollout or universal availability. The application and Platform Owners capture actual Application, Rollout, pod, ingress, and TLS state under [POL-0005](../../05.operations/02.policies/0005-app-gitops-onboarding-policy.md) and [RUN-0008](../../05.operations/03.runbooks/0008-github-app-gitops-onboarding-runbook.md). |
-| [Single-host recovery](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-single-host-recovery) ([REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md)) | [k3d configuration](../../../infrastructure/k3d/k3d-cluster.yaml) and bootstrap assets implement the local single-host baseline selected by [ADR-0021](../02.decisions/0021-linux-server-single-host-baseline.md). | Static topology and resource preflight do not establish high availability or recovery duration. The Platform Owner records any approved rebuild and service-state observation through [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md) and [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md). |
+| [Single-host recovery](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-single-host-recovery) ([REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md)) | [k3d configuration](../../../infrastructure/k3d/k3d-cluster.yaml) and bootstrap assets implement the local single-host baseline selected by [PROD-ADR-0013](../02.decisions/0013-linux-server-single-host-baseline.md). | Static topology and resource preflight do not establish high availability or recovery duration. The Platform Owner records any approved rebuild and service-state observation through [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md) and [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md). |
 
-###### Implementation owners and remaining boundaries
+<a id="implementation-owners-and-remaining-boundaries"></a>
 
-The repository checks structure, Kubernetes YAML, required policy tools, secret handling and the Vault/ESO boundaries, with offline render/built-in schema checks, per-target depth/tool-version/fallback results and ingress/resource-kind reference integrity for REQ-0004-FR-0008 and REQ-0004-FR-0010. This AD and ADR-0022 retain the current ingress architecture. Custom-CRD-schema, generated-output and live-observation checks are reported as DEFER with their owners. An earlier change delivered the static validation layers. Other planned tranches were retired without successors; their scope has no implementation owner, and this AD's succession does not mean any tranche is complete.
+**Implementation owners and remaining boundaries**
 
-##### Trade-offs
+The repository checks structure, Kubernetes YAML, required policy tools, secret handling and the Vault/ESO boundaries, with offline render/built-in schema checks, per-target depth/tool-version/fallback results and ingress/resource-kind reference integrity for REQ-0004-FR-0008 and REQ-0004-FR-0010. This AD and PROD-ADR-0014 retain the current ingress architecture. Custom-CRD-schema, generated-output and live-observation checks are reported as DEFER with their owners. An earlier change delivered the static validation layers. Other planned tranches were retired without successors; their scope has no implementation owner, and this AD's succession does not mean any tranche is complete.
 
-Local platform components stay inside the single-host k3d resource budget of ADR-0021. Static checks and runbooks keep repository-backed validation apart from live runtime validation, so a configured check or repository-static result is never promoted to an observed service-level result.
+**Trade-offs**
 
-#### Decisions and Adoption
+Local platform components stay inside the single-host k3d resource budget of PROD-ADR-0013. Static checks and runbooks keep repository-backed validation apart from live runtime validation, so a configured check or repository-static result is never promoted to an observed service-level result.
 
-##### Decisions
+#### 지속 운영 문서 승격 계획
 
-- **ADR**: [../decisions/0011-current-local-gitops-platform-contract.md](../02.decisions/0011-current-local-gitops-platform-contract.md)
-- **Current-state amendment**: [ADR-0032](../02.decisions/0032-platform-decision-current-state-amendment.md) replaces the platform ADR clauses that no longer match the repository
+**Decisions**
 
-###### Requirement Mapping
+- **ADR**: [../decisions/0011-current-local-gitops-platform-contract.md](../02.decisions/0007-current-local-gitops-platform-contract.md)
+- **Current-state amendment**: [PROD-ADR-0020](../02.decisions/0020-platform-decision-current-state-amendment.md) replaces the platform ADR clauses that no longer match the repository
+
+**Requirement Mapping**
 
 - **Requirement**: [../../01.requirements/0004-current-local-gitops-platform.md](../../01.requirements/0004-current-local-gitops-platform.md)
 
@@ -394,13 +418,13 @@ Local platform components stay inside the single-host k3d resource budget of ADR
 | REQ-0004-FR-0014, REQ-0004-NFR-0003 | Namespace and artifact assurance | Existing validators retain their current coverage; conditional digest/SBOM/provenance follow-on remains as stated above and is outside the deleted delivery Spec |
 | REQ-0004-FR-0009 | Example-adjacent native validation without cloud deployment | None; N/A — Spec 0050 left the tree; Git history recovers it |
 | REQ-0004-FR-0011 | Ordered review and rollback boundaries for local platform integration | None; N/A — Spec 0051 left the tree; Git history recovers it |
-| REQ-0004-FR-0012, REQ-0004-FR-0013 | Direct executable-source versions and self-source/external-source distinction | Executable manifests and ADR-0014 |
+| REQ-0004-FR-0012, REQ-0004-FR-0013 | Direct executable-source versions and self-source/external-source distinction | Executable manifests and PROD-ADR-0010 |
 
-##### Adoption Boundaries
+**Adoption Boundaries**
 
 - **Implementation evidence**: N/A — current structure is owned here, operating controls by the named Stage 05 documents.
 
-###### arc42 coverage
+**arc42 coverage**
 
 The twelve [arc42](https://arc42.org/overview/) sections are used as a
 content check, not as a required layout. Each row names where the content
@@ -409,13 +433,13 @@ lives; nothing is copied between this description, the ADRs and REQ-0004.
 | arc42 section | Where it is covered | Gap or reason |
 | --- | --- | --- |
 | 1 Introduction and goals | [Context and Boundaries](#context-and-boundaries); REQ-0004 | none |
-| 2 Constraints | [System Boundary](#system-boundary); ADR-0021, ADR-0023 | none |
+| 2 Constraints | [System Boundary](#system-boundary); PROD-ADR-0013, PROD-ADR-0015 | none |
 | 3 Context and scope | [System context view](#system-context-and-container-views); [platform sources](#current-platform-sources-and-operating-owners) | none |
-| 4 Solution strategy | [Current architecture summary](#current-architecture-summary); ADR-0001, ADR-0011 | none |
+| 4 Solution strategy | [Current architecture summary](#current-architecture-summary); PROD-ADR-0001, PROD-ADR-0007 | none |
 | 5 Building block view | [Container view and element table](#system-context-and-container-views) | No component view; components are product internals of upstream charts |
 | 6 Runtime view | Reconciliation prose in [Building Blocks](#building-blocks) | No dynamic diagram or canary flow description; add a dynamic view when a multi-step flow needs review |
 | 7 Deployment view | [Normal Flow](#normal-flow) and its deployment mapping | none |
-| 8 Crosscutting concepts | TLS (ADR-0005), secrets (ADR-0020), mesh (ADR-0007), pod security (ADR-0013), external services (ADR-0024) | Kept in the ADRs, not repeated here |
+| 8 Crosscutting concepts | TLS (PROD-ADR-0002), secrets (PROD-ADR-0012), mesh (PROD-ADR-0003), pod security (PROD-ADR-0009), external services (PROD-ADR-0016) | Kept in the ADRs, not repeated here |
 | 9 Architecture decisions | The [decision log](../02.decisions/) | none |
 | 10 Quality requirements | [Scenarios](#scenarios); REQ-0004 scenarios | Measured values remain operator observations |
 | 11 Risks and technical debt | [Implementation owners and remaining boundaries](#implementation-owners-and-remaining-boundaries) | No separate risk register; residuals stay with their owners |
@@ -427,30 +451,30 @@ ADR links identify durable decisions; a Spec that left the tree does not own the
 
 | Upstream requirement | Quality attribute or boundary | ADR / Spec |
 | --- | --- | --- |
-| [REQ-0004-FR-0001](../../01.requirements/0004-current-local-gitops-platform.md) | Desired-state root ownership of clusters, root apps, platform, and workloads | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
-| [REQ-0004-FR-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The App-of-Apps and ApplicationSet reconciliation boundary | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
-| [REQ-0004-FR-0003](../../01.requirements/0004-current-local-gitops-platform.md) | Separation of the external runtime from the Kubernetes Service/EndpointSlice interface | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
-| [REQ-0004-FR-0004](../../01.requirements/0004-current-local-gitops-platform.md) | Separation of the current Headlamp UI from archived UI history | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
+| [REQ-0004-FR-0001](../../01.requirements/0004-current-local-gitops-platform.md) | Desired-state root ownership of clusters, root apps, platform, and workloads | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-FR-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The App-of-Apps and ApplicationSet reconciliation boundary | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-FR-0003](../../01.requirements/0004-current-local-gitops-platform.md) | Separation of the external runtime from the Kubernetes Service/EndpointSlice interface | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-FR-0004](../../01.requirements/0004-current-local-gitops-platform.md) | Separation of the current Headlamp UI from archived UI history | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
 | [REQ-0004-FR-0005](../../01.requirements/0004-current-local-gitops-platform.md) | Source inventory and resumed-change semantic ownership | N/A — Spec 0047 left the tree; Git history recovers it |
 | [REQ-0004-FR-0006](../../01.requirements/0004-current-local-gitops-platform.md) | Source inventory and resumed-change semantic ownership | N/A — Spec 0047 left the tree; Git history recovers it |
 | [REQ-0004-FR-0007](../../01.requirements/0004-current-local-gitops-platform.md) | Single routing owner with GitHub-native projections | N/A — Spec 0048 left the tree; Git history recovers it |
 | [REQ-0004-FR-0008](../../01.requirements/0004-current-local-gitops-platform.md) | Composed per-target validation depths with explicit tool, fallback, execution lane and result, plus selective test-environment boundaries; static, configured and live evidence stay distinct | N/A — the scoped environment change has no current Spec package |
 | [REQ-0004-FR-0009](../../01.requirements/0004-current-local-gitops-platform.md) | Example-adjacent native validation without cloud deployment | N/A — Spec 0050 left the tree; Git history recovers it |
-| [REQ-0004-FR-0010](../../01.requirements/0004-current-local-gitops-platform.md) | Fail-closed resource and ingress reference integrity with explicit chart/operator declaration boundaries and preserved policy/secret checks | [ADR-0022](../02.decisions/0022-dedicated-k8s-ingress-router.md) |
+| [REQ-0004-FR-0010](../../01.requirements/0004-current-local-gitops-platform.md) | Fail-closed resource and ingress reference integrity with explicit chart/operator declaration boundaries and preserved policy/secret checks | [PROD-ADR-0014](../02.decisions/0014-dedicated-k8s-ingress-router.md) |
 | [REQ-0004-FR-0011](../../01.requirements/0004-current-local-gitops-platform.md) | Ordered review and rollback boundaries for local platform integration | N/A — Spec 0051 left the tree; Git history recovers it |
-| [REQ-0004-FR-0012](../../01.requirements/0004-current-local-gitops-platform.md) | Direct executable-source versions and self-source/external-source distinction | [ADR 0029](../02.decisions/0014-mutable-target-revision-retention.md) |
-| [REQ-0004-FR-0013](../../01.requirements/0004-current-local-gitops-platform.md) | Direct executable-source versions and self-source/external-source distinction | [ADR 0029](../02.decisions/0014-mutable-target-revision-retention.md) |
+| [REQ-0004-FR-0012](../../01.requirements/0004-current-local-gitops-platform.md) | Direct executable-source versions and self-source/external-source distinction | [ADR 0029](../02.decisions/0010-mutable-target-revision-retention.md) |
+| [REQ-0004-FR-0013](../../01.requirements/0004-current-local-gitops-platform.md) | Direct executable-source versions and self-source/external-source distinction | [ADR 0029](../02.decisions/0010-mutable-target-revision-retention.md) |
 | [REQ-0004-FR-0014](../../01.requirements/0004-current-local-gitops-platform.md) | Namespace and artifact assurance | N/A — existing validators retain their current coverage; the conditional digest/SBOM/provenance follow-on is outside the deleted delivery Spec |
-| [REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md) | The explicit scope of the current platform component graph | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
-| [REQ-0004-NFR-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The trust boundary between ESO/Vault references and secret values | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
+| [REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md) | The explicit scope of the current platform component graph | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-NFR-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The trust boundary between ESO/Vault references and secret values | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
 | [REQ-0004-NFR-0003](../../01.requirements/0004-current-local-gitops-platform.md) | Namespace and artifact assurance | N/A — existing validators retain their current coverage; the conditional digest/SBOM/provenance follow-on is outside the deleted delivery Spec |
-| [REQ-0004-NFR-0004](../../01.requirements/0004-current-local-gitops-platform.md) | Pinned platform components stay on upstream-supported versions | N/A — the executable source owns each version; [ADR-0029](../02.decisions/0029-istio-supported-release-upgrade.md) owns the Istio choice |
-| [REQ-0004-IF-0001](../../01.requirements/0004-current-local-gitops-platform.md) | The authority boundary between the active current contract and deleted or archived documents | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
-| [REQ-0004-IF-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The read-only knowledge-source interface for the Wiki collector | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
-| N/A — [Acceptance criterion 01](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Repo-backed evidence owned by static contract verification | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
-| N/A — [Acceptance criterion 02](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Structure validation evidence for root, platform, and workload | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
-| N/A — [Acceptance criterion 03](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | tracked Kubernetes manifest syntax evidence | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
-| N/A — [Acceptance criterion 04](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Currentness evidence from the repository quality gate | [ADR 0014](../02.decisions/0011-current-local-gitops-platform-contract.md) |
+| [REQ-0004-NFR-0004](../../01.requirements/0004-current-local-gitops-platform.md) | Pinned platform components stay on upstream-supported versions | N/A — the executable source owns each version; [PROD-ADR-0019](../02.decisions/0019-istio-supported-release-upgrade.md) owns the Istio choice |
+| [REQ-0004-IF-0001](../../01.requirements/0004-current-local-gitops-platform.md) | The authority boundary between the active current contract and deleted or archived documents | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-IF-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The read-only knowledge-source interface for the Wiki collector | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| N/A — [Acceptance criterion 01](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Repo-backed evidence owned by static contract verification | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| N/A — [Acceptance criterion 02](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Structure validation evidence for root, platform, and workload | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| N/A — [Acceptance criterion 03](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | tracked Kubernetes manifest syntax evidence | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| N/A — [Acceptance criterion 04](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Currentness evidence from the repository quality gate | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
 
 ## 적용과 확인
 

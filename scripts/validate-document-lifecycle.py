@@ -162,9 +162,13 @@ class Change:
 _LINK_VALIDATOR_MODULE: ModuleType | None = None
 
 
-# A02B: the workspace decision form keeps the ADR lifecycle and its rules.
+# A02B: the workspace and product decision forms keep the ADR lifecycle and rules.
 ADR_PROFILE_IDS = frozenset(
-    {"sdlc/architecture-decision", "workspace/architecture-decision"}
+    {
+        "sdlc/architecture-decision",
+        "workspace/architecture-decision",
+        "product/architecture-decision",
+    }
 )
 
 

@@ -181,7 +181,7 @@ external template is copied wholesale.
 **Explicit Non-goals**
 
 - This decision does not change Kubernetes, GitOps, Helm, the OpenBao secret
-  backend (ADR-0020),
+  backend (PROD-ADR-0012),
   ESO, cloud, provider, secret, certificate or live-cluster state.
 - It does not add a release document family, deployment procedure or hosted
   evidence claim.

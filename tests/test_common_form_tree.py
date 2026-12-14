@@ -9,7 +9,6 @@ import json
 import re
 import sys
 import tempfile
-import types
 import unittest
 from pathlib import Path, PurePosixPath
 
@@ -109,6 +108,20 @@ A02B_FORMS = (
             "common/template-workspace-architecture-decision",
         ),
     ),
+    (
+        "product-architecture-description",
+        (
+            "product/architecture-description",
+            "common/template-product-architecture-description",
+        ),
+    ),
+    (
+        "product-architecture-decision",
+        (
+            "product/architecture-decision",
+            "common/template-product-architecture-decision",
+        ),
+    ),
 )
 A02B_TEMPLATES = tuple(ids[1] for _, ids in A02B_FORMS)
 ROLE_BINDINGS = {
@@ -169,7 +182,6 @@ LOCAL_PROFILE_TABLES = {
     **{source: LOCAL_TABLES[twin] for twin, source in LOCAL_SOURCES.items()},
 }
 GUIDE = ("operation/guide", "common/template-operation-guide")
-ADR = ("sdlc/architecture-decision", "common/template-sdlc-architecture-decision")
 GUIDE_TREE = (
     ("Purpose", ("Audience", "Outcome")),
     ("Prerequisites", ("Environment", "Authority")),
@@ -545,51 +557,6 @@ REQUIREMENT_TABLE_KEYS = {
 # SPEC-0197 (W03-D03, W03-D08, W03-D57): the Architecture form, its two local H3
 # extensions and its three tables; the description profiles keep their body
 # contract and carry no H2 list.
-ARCHITECTURE = (
-    "sdlc/architecture-description",
-    "common/template-sdlc-architecture-description",
-)
-ARCHITECTURE_TREE = (
-    ("Context and Boundaries", ("System Boundary", "Constraints")),
-    ("Structure", ("Building Blocks", "Interfaces")),
-    ("Runtime Behavior", ("Normal Flow", "Failure and Recovery")),
-    ("Quality Scenarios", ("Scenarios", "Trade-offs")),
-    ("Decisions and Adoption", ("Decisions", "Adoption Boundaries")),
-)
-ARCHITECTURE_EXTENSIONS = [
-    {
-        "id": "architecture-lifecycle-traceability",
-        "kind": "local_h3",
-        "condition": (
-            "an architecture description in a status the body contract enforces "
-            "(draft, in-review, active) maps each cited requirement to its "
-            "quality attribute or boundary and its ADR or Spec"
-        ),
-        "owner": "platform",
-        "verification": "the body-contract check",
-        "review": "when the Architecture form version changes",
-        "removal": "when architecture lineage has another registered owner",
-        "authority_ref": "WS-ADR-0013",
-        "parent_id": "architecture.decisions",
-        "title": "Lifecycle Traceability",
-    },
-    {
-        "id": "architecture-archived-lineage",
-        "kind": "local_h3",
-        "condition": (
-            "an architecture description summarizes the deleted or archived "
-            "documents whose current meaning it owns, so that Git history "
-            "recovers each of them"
-        ),
-        "owner": "platform",
-        "verification": "optional history read by no check, removed at P17",
-        "review": "when the Architecture form version changes",
-        "removal": "when architecture lineage has another registered owner",
-        "authority_ref": "WS-ADR-0013",
-        "parent_id": "architecture.decisions",
-        "title": "Archived Lineage",
-    },
-]
 ARCHITECTURE_INTERFACE_COLUMNS = (
     "Interface",
     "Producer",
@@ -597,44 +564,11 @@ ARCHITECTURE_INTERFACE_COLUMNS = (
     "Contract",
     "Failure",
 )
-ARCHITECTURE_TABLE_KEYS = {
-    "External Interfaces": (
-        "architecture.structure",
-        ARCHITECTURE_INTERFACE_COLUMNS,
-        0,
-        "Interface",
-    ),
-    "Constraints": (
-        "architecture.context.2",
-        ("Architecture ID", "Constraint", "Affected Components"),
-        0,
-        "Architecture ID",
-    ),
-    "Quality Scenarios": (
-        "architecture.quality.1",
-        ("Quality attribute", "Stimulus", "Environment", "Response", "Measure"),
-        0,
-        "Quality attribute",
-    ),
-    "Lifecycle Traceability": (
-        "architecture-lifecycle-traceability",
-        ("Upstream requirement", "Quality attribute or boundary", "ADR / Spec"),
-        1,
-        "Upstream requirement",
-    ),
-}
 # SPEC-0198 (W03-D02, W03-D03, W03-D08, W03-D52, W03-D57, W03-D69): the ADR
 # form, its local H3 extension, its retained form for the closed ADR range and
 # its two tables; the decision profiles keep their body contract and carry no
 # H2 list. SPEC-0222 WORK-006 binds the form to the core `decision` role.
-ADR_TREE = (
-    ("Context", ("Problem and Drivers", "Decision Scope")),
-    ("Options", ("Considered Options", "Trade-offs")),
-    ("Decision", ("Chosen Option", "Authority and Effect")),
-    ("Consequences", ("Impacts", "Follow-up")),
-)
 # The closed range from the first ADR to the sixty-first and nothing else.
-ADR_BOUND = "^ADR-(?:000[1-9]|00[1-5][0-9]|006[01])$"
 ADR_RETAINED_LISTS = {
     "required": [
         "Overview",
@@ -647,70 +581,6 @@ ADR_RETAINED_LISTS = {
     ],
     "optional": [],
     "forbidden": [],
-}
-ADR_EXTENSIONS = [
-    {
-        "id": "adr-lifecycle-traceability",
-        "kind": "local_h3",
-        "condition": (
-            "a decision in a status the body contract enforces (proposed) maps "
-            "its lineage, its replacement relation and its affected Spec"
-        ),
-        "owner": "platform",
-        "verification": "the body-contract check",
-        "review": "when the ADR form version changes",
-        "removal": "when decision lineage has another registered owner",
-        "authority_ref": "WS-ADR-0013",
-        "parent_id": "decision.decision",
-        "title": "Lifecycle Traceability",
-    },
-    {
-        "id": "adr-accepted-retained-form",
-        "kind": "retained_form",
-        "condition": (
-            "an accepted ADR that carries retained_form keeps the seven H2 it was "
-            "accepted with; every other ADR takes the form tree in every status "
-            "(SPEC-0225: selected by the marker, not by an ID range)"
-        ),
-        "owner": "platform",
-        "verification": "tests/test_common_form_tree.py",
-        "review": "when a retained ADR is replaced by a successor",
-        "removal": (
-            "when no ADR carrying retained_form remains in the tree, each having "
-            "been replaced by a successor; the marker is never added to a new ADR"
-        ),
-        "authority_ref": "WS-ADR-0013",
-        "statuses": ["accepted"],
-        "frontmatter_marker": "retained_form",
-        "retained_sections": ADR_RETAINED_LISTS,
-        "body_contract": {
-            "section": "Traceability",
-            "table_heading": "Lifecycle Traceability",
-        },
-    },
-]
-ADR_TABLE_KEYS = {
-    "Options": (
-        "decision.options",
-        ("Option", "Benefit", "Cost and Risk", "Reason"),
-        0,
-        "Option",
-    ),
-    # SPEC-0222: the former Alternatives table stays as a local table of its
-    # own after the core table, so a recorded row whose Benefit has no source
-    # fact keeps every fact (WS-ADR-0016).
-    "Alternatives": (
-        "decision.options.2",
-        ("Alternative", "Trade-off"),
-        0,
-        "Alternative",
-    ),
-    "Lifecycle Traceability": (
-        "adr-lifecycle-traceability",
-        ("Decision lineage", "Replacement relation", "Affected Spec"),
-        1,
-        "Decision lineage",
-    ),
 }
 # SPEC-0186: the six small local roles, each (source, twin), its H2 tree with no
 # H3, and its tables as (name, section id, column keys, minimum rows, identity).
@@ -1379,8 +1249,6 @@ SDLC_TASK_FORM_TABLE_KEYS = {
 # The twenty-seven roles that carry a form; every other profile keeps its H2 lists.
 FORM_PROFILES = (
     REQUIREMENT
-    + ARCHITECTURE
-    + ADR
     + SPEC_FORM
     + PLAN_FORM
     + SDLC_TASK_FORM
@@ -1411,8 +1279,6 @@ FORM_PROFILES = (
 )
 FORM_TEMPLATES = (
     REQUIREMENT[1],
-    ARCHITECTURE[1],
-    ADR[1],
     SPEC_FORM[1],
     PLAN_FORM[1],
     SDLC_TASK_FORM[1],
@@ -1855,22 +1721,6 @@ class RepositoryRegistryTests(unittest.TestCase):
                 "Traceability",
             ),
             (
-                "architecture",
-                ARCHITECTURE_TREE,
-                ARCHITECTURE_EXTENSIONS,
-                ARCHITECTURE_TABLE_KEYS,
-                ARCHITECTURE,
-                "Decisions and Adoption",
-            ),
-            (
-                "adr",
-                ADR_TREE,
-                ADR_EXTENSIONS,
-                ADR_TABLE_KEYS,
-                ADR,
-                "Decision",
-            ),
-            (
                 "spec",
                 SPEC_FORM_TREE,
                 SPEC_FORM_EXTENSIONS,
@@ -2121,8 +1971,6 @@ class RepositoryRegistryTests(unittest.TestCase):
                             ("skill", SKILL_GOVERNANCE + SKILL_NATIVE),
                             ("reference-pack-readme", PACK_FORM),
                             ("requirement", REQUIREMENT),
-                            ("architecture", ARCHITECTURE),
-                            ("adr", ADR),
                             ("spec", SPEC_FORM),
                             ("plan", PLAN_FORM),
                             ("task", SDLC_TASK_FORM),
@@ -2149,6 +1997,10 @@ class RepositoryRegistryTests(unittest.TestCase):
                         or profile.profile_id in A02B_FORMS[3][1]
                         else ["Term ID"]
                         if profile.profile_id in A02B_FORMS[5][1]
+                        else ["External Interfaces", "Constraints", "Quality Scenarios"]
+                        if profile.profile_id in A02B_FORMS[8][1]
+                        else ["Options", "Alternatives"]
+                        if profile.profile_id in A02B_FORMS[9][1]
                         else tables[role],
                     )
                 else:
@@ -6211,825 +6063,13 @@ class RequirementFormTests(unittest.TestCase):
                 self.assertRegex(text, rf"(?m)^### {re.escape(h3)}\n\s*<!-- 작성 규칙:")
 
 
-ARCHITECTURE_PATH = PurePosixPath(
-    "docs/02.architecture/01.descriptions/0002-argo-rollouts-progressive-delivery.md"
-)
-
-
-def architecture_table(header: tuple[str, ...], *, rows: int = 1) -> str:
-    lines = [
-        "| " + " | ".join(header) + " |",
-        "| " + " | ".join("---" for _ in header) + " |",
-    ]
-    for number in range(rows):
-        lines.append("| " + " | ".join(f"{key} {number}" for key in header) + " |")
-    return "\n".join(lines)
-
-
-def architecture_body(
-    *,
-    constraints: int = 0,
-    scenarios: int = 1,
-    lineage: bool = True,
-    quality_header: tuple[str, ...] = ARCHITECTURE_TABLE_KEYS["Quality Scenarios"][1],
-) -> str:
-    blocks = ["# Description title"]
-    for h2, children in ARCHITECTURE_TREE:
-        blocks.append(f"## {h2}")
-        for h3 in children:
-            text = f"The {h3} of the system."
-            if h3 == "Constraints":
-                text += "\n\n" + architecture_table(
-                    ARCHITECTURE_TABLE_KEYS["Constraints"][1], rows=constraints
-                )
-            if h3 == "Scenarios":
-                text += "\n\n" + architecture_table(quality_header, rows=scenarios)
-            blocks.append(f"### {h3}\n\n{text}")
-    blocks.append(
-        "### Lifecycle Traceability\n\n"
-        + architecture_table(ARCHITECTURE_TABLE_KEYS["Lifecycle Traceability"][1])
-    )
-    if lineage:
-        blocks.append("### Archived Lineage\n\nSPEC-0004 left the tree.")
-    return md(*blocks)
-
-
-class ArchitectureFormTests(unittest.TestCase):
-    """SPEC-0197 VAL-ADFORM-001: the Architecture form, extensions and tables."""
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.raw = load_raw()
-        cls.registry = CONTRACTS.load_registry(ROOT)
-        cls.profiles = {p.profile_id: p for p in cls.registry.profiles}
-        cls.profile = cls.profiles[ARCHITECTURE[0]]
-
-    def tree(self, text: str) -> list[str]:
-        return sorted(
-            item.rule_id
-            for item in MARKDOWN._body_diagnostics(
-                ARCHITECTURE_PATH, self.profile, text, "active"
-            )
-        )
-
-    def tables(self, text: str) -> list[str]:
-        return sorted(
-            item.rule_id
-            for item in MARKDOWN._table_diagnostics(
-                ARCHITECTURE_PATH, self.profile, text
-            )
-        )
-
-    def test_the_form_has_six_h2_twelve_h3_all_required_and_two_extensions(
-        self,
-    ) -> None:
-        form = next(
-            f for f in self.registry.common_forms if f.form_id == "architecture"
-        )
-        self.assertEqual(form.title, "Architecture")
-        self.assertEqual(
-            [(s.title, tuple(c.title for c in s.children)) for s in form.sections],
-            list(ARCHITECTURE_TREE),
-        )
-        every = [n for s in form.sections for n in (s, *s.children)]
-        self.assertEqual([n.title for n in every if n.requiredness != "required"], [])
-        self.assertFalse(any(n.link_only for n in every))
-        self.assertEqual(
-            [(e.extension_id, e.parent_id, e.title) for e in form.extensions],
-            [(e["id"], e["parent_id"], e["title"]) for e in ARCHITECTURE_EXTENSIONS],
-        )
-
-    def test_the_two_profiles_derive_their_headings_and_keep_the_body_contract(
-        self,
-    ) -> None:
-        titles = tuple(title for title, _ in ARCHITECTURE_TREE)
-        for profile_id in ARCHITECTURE:
-            with self.subTest(profile=profile_id):
-                raw = next(p for p in self.raw["profiles"] if p["id"] == profile_id)
-                self.assertNotIn("sections", raw)
-                self.assertEqual(raw["document_role"], "architecture")
-                headings = CONTRACTS.heading_contract(self.profiles[profile_id])
-                self.assertEqual(headings.required, titles)
-                self.assertEqual(headings.allowed, titles)
-                contract = raw["relationships"]["body_contract"]
-                self.assertEqual(contract["section"], "Decisions and Adoption")
-                self.assertEqual(contract["table_heading"], "Lifecycle Traceability")
-                self.assertEqual(
-                    contract["required_columns"],
-                    [
-                        "Upstream requirement",
-                        "Quality attribute or boundary",
-                        "ADR / Spec",
-                    ],
-                )
-                self.assertEqual(contract["source_link_column"], "Upstream requirement")
-                self.assertEqual(contract["target_link_column"], "ADR / Spec")
-                self.assertEqual(
-                    contract["enforced_statuses"], ["draft", "in-review", "active"]
-                )
-
-    def test_the_three_tables_are_recorded_on_the_twin_and_copied_to_the_source(
-        self,
-    ) -> None:
-        twin, source = (self.profiles[i] for i in reversed(ARCHITECTURE))
-        self.assertEqual(source.tables, twin.tables)
-        self.assertEqual(
-            {
-                t.name: (
-                    t.section,
-                    tuple(c.key for c in t.columns),
-                    t.minimum_rows,
-                    t.row_identity,
-                )
-                for t in twin.tables
-            },
-            ARCHITECTURE_TABLE_KEYS,
-        )
-        self.assertTrue(all(c.required for t in twin.tables for c in t.columns))
-
-    def test_the_repository_registry_is_valid_and_its_twin_matches(self) -> None:
-        self.assertEqual(rules_of(self.raw), set())
-        REGISTRY_CHECK._assert_template_source_parity(self.registry)
-
-    def test_the_twin_definition_names_the_form_version_and_every_real_consumer(
-        self,
-    ) -> None:
-        definition_ = self.profiles[ARCHITECTURE[1]].template_definition
-        self.assertEqual(definition_["contract_id"], "COMMON-DOC-FORM-1")
-        self.assertEqual(definition_["contract_version"], "2.0.0")
-        for path in (
-            "docs/99.templates/registry.json",
-            "docs/99.templates/01.contracts/document-profile.schema.json",
-            "docs/99.templates/02.templates/02.architecture/description.template.md",
-            "docs/02.architecture/01.descriptions/0002-argo-rollouts-progressive-delivery.md",
-            "docs/02.architecture/01.descriptions/0003-argo-notifications-slack.md",
-            "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md",
-            "docs/02.architecture/01.descriptions/0006-current-local-gitops-platform.md",
-            "docs/02.architecture/README.md",
-            "docs/99.templates/README.md",
-            "scripts/document_contracts.py",
-            "scripts/document_lifecycle.py",
-            "scripts/validate-document-contract-registry.py",
-            "scripts/validate-markdown-profiles.py",
-            "scripts/validate-links-and-owners.py",
-            "scripts/validate-document-lifecycle.py",
-            "tests/test_common_form_tree.py",
-        ):
-            with self.subTest(path=path):
-                self.assertIn(path, definition_["consumer_paths"])
-                self.assertTrue((ROOT / path).is_file())
-        self.assertEqual(
-            definition_["policy_refs"],
-            [
-                "docs/00.workspace/03.process/0002-document-authoring.md",
-                "docs/00.workspace/03.process/0001-sdlc.md",
-            ],
-        )
-        self.assertEqual(
-            definition_["vocabulary_refs"], [".agents/knowledge/glossary.md"]
-        )
-
-    def test_a_complete_document_passes_with_and_without_rows_or_lineage(self) -> None:
-        for kwargs in ({}, {"constraints": 2}, {"scenarios": 0}, {"lineage": False}):
-            with self.subTest(kwargs=kwargs):
-                body = architecture_body(**kwargs)
-                self.assertEqual(self.tree(body), [])
-                self.assertEqual(self.tables(body), [])
-
-    def test_a_previous_h2_or_a_missing_h3_fails_the_tree(self) -> None:
-        old = architecture_body().replace("## Structure", "## Data Architecture")
-        self.assertLessEqual(
-            {"BODY-HEADING-REQUIRED", "BODY-HEADING-UNSUPPORTED"}, set(self.tree(old))
-        )
-        lost = architecture_body().replace(
-            "### Failure and Recovery\n\nThe Failure and Recovery of the system.\n\n",
-            "",
-        )
-        self.assertEqual(self.tree(lost), ["BODY-H3-REQUIRED"])
-
-    def test_archived_lineage_and_lifecycle_traceability_belong_under_decisions_and_adoption(
-        self,
-    ) -> None:
-        body = architecture_body()
-        lineage = "### Archived Lineage\n\nSPEC-0004 left the tree.\n"
-        for heading in (
-            "## Context and Boundaries",
-            "## Structure",
-            "## Quality Scenarios",
-        ):
-            with self.subTest(before=heading):
-                moved = body.replace(lineage, "").replace(
-                    heading, lineage + "\n" + heading, 1
-                )
-                self.assertEqual(self.tree(moved), ["BODY-H3-PARENT"])
-
-    def test_a_wrong_quality_scenarios_or_constraints_header_is_refused(self) -> None:
-        keys = ARCHITECTURE_TABLE_KEYS["Quality Scenarios"][1]
-        for header in (keys[:-1], (*keys, "Note")):
-            with self.subTest(header=header):
-                body = architecture_body(quality_header=header)
-                self.assertEqual(self.tables(body), ["BODY-TABLE-COLUMNS"])
-        wrong = architecture_body(constraints=1).replace(
-            "| Architecture ID | Constraint | Affected Components |",
-            "| Architecture ID | Constraint | Owner |",
-        )
-        self.assertEqual(self.tables(wrong), ["BODY-TABLE-COLUMNS"])
-
-    def test_the_template_passes_the_form_tree_and_carries_no_archived_lineage(
-        self,
-    ) -> None:
-        twin = self.profiles[ARCHITECTURE[1]]
-        path = PurePosixPath(twin.template)
-        text = (ROOT / path).read_text(encoding="utf-8")
-        self.assertEqual(
-            [
-                item.rule_id
-                for item in MARKDOWN.validate_document_text(text, path, twin, "strict")
-            ],
-            [],
-        )
-        self.assertNotIn("Archived Lineage", text)
-        for h2 in ("Boundaries & Non-goals", "System Overview & Context"):
-            self.assertNotIn(f"## {h2}", text)
-        text = payload_markdown(text, profile_id=ARCHITECTURE[1])
-        for h3 in (h for _, children in ARCHITECTURE_TREE for h in children):
-            with self.subTest(h3=h3):
-                self.assertRegex(text, rf"(?m)^### {re.escape(h3)}\n\s*<!-- 작성 규칙:")
-
-
-class TemplateTwinTableTests(unittest.TestCase):
-    """SPEC-0175 W03-H10: two tabled twins may not name one source profile."""
-
-    def second_twin(self, raw: dict, *, tables: bool) -> dict:
-        twin = copy.deepcopy(profile_of(raw, GUIDE[1]))
-        twin["id"] = "common/template-operation-guide-second"
-        twin["path_pattern"] = (
-            "^docs/99\\.templates/02\\.templates/05\\.operations/guide\\.second$"
-        )
-        if not tables:
-            twin["template_definition"]["tables"] = []
-        raw["profiles"].append(twin)
-        return raw
-
-    def test_the_repository_registry_names_each_source_once(self) -> None:
-        self.assertNotIn("REGISTRY_TABLE_TWIN", rules_of(load_raw()))
-
-    def test_a_source_named_by_two_tabled_twins_is_refused(self) -> None:
-        raw = self.second_twin(load_raw(), tables=True)
-        self.assertIn("REGISTRY_TABLE_TWIN", rules_of(raw))
-
-    def test_a_second_twin_without_tables_is_not_refused(self) -> None:
-        raw = self.second_twin(load_raw(), tables=False)
-        # SPEC-0222: the twin rule stays silent; the core rule still asks every
-        # guide template for the core guide.steps table.
-        self.assertEqual(rules_of(raw), {"REGISTRY_CORE_TABLE"})
-
-
-class RetainedFormTests(unittest.TestCase):
-    """W03-D02, SPEC-0225: a retained form applies by status and, for the ADR role,
-    by the document's retained_form marker; the ADR number no longer decides."""
-
-    INSIDE = PurePosixPath("docs/02.architecture/02.decisions/0050-temporary.md")
-    OUTSIDE = PurePosixPath("docs/02.architecture/02.decisions/0062-temporary.md")
-    GUIDE_PATH = PurePosixPath("docs/05.operations/01.guides/0099-temporary.md")
-    LEGACY = md(
-        "# Decision title",
-        "## Context\n\nWhy we decide.",
-        "## Decision\n\nWe decide.",
-        "## Consequences\n\nWhat follows.",
-    )
-    TREE = md("# Decision title", "## Decision", "### Decision Statement\n\nWe decide.")
-
-    @staticmethod
-    def retained(bound: str | None, marker: str | None = None) -> dict:
-        item = {
-            "id": "a-legacy",
-            "kind": "retained_form",
-            "condition": "accepted decisions keep their H2 headings",
-            "owner": "platform",
-            "verification": "tests/test_common_form_tree.py",
-            "review": "each release",
-            "removal": "when no accepted ADR keeps the old headings",
-            "authority_ref": "WS-ADR-0013",
-            "statuses": ["accepted"],
-            "retained_sections": {
-                "required": ["Context", "Decision", "Consequences"],
-                "optional": [],
-                "forbidden": [],
-            },
-        }
-        if bound is not None:
-            item["identity_bound"] = bound
-        if marker is not None:
-            item["frontmatter_marker"] = marker
-        return item
-
-    @staticmethod
-    def sections() -> list[dict]:
-        return [
-            section(
-                "a-decision",
-                "Decision",
-                2,
-                None,
-                1,
-                children=(
-                    section("a-statement", "Decision Statement", 3, "a-decision", 1),
-                ),
-            )
-        ]
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        raw = with_form(
-            load_raw(),
-            "adr",
-            ADR,
-            cls.sections(),
-            extensions=[cls.retained(None, "retained_form")],
-        )
-        cls.profile = typed_profiles(raw)[ADR[0]]
-        # The kind as SPEC-0168 defined it: no bound, selected by status alone.
-        unbounded = with_form(
-            load_raw(),
-            "guide",
-            GUIDE,
-            cls.sections(),
-            extensions=[cls.retained(None)],
-        )
-        cls.unbounded = typed_profiles(unbounded)[GUIDE[0]]
-
-    def found(
-        self,
-        text: str,
-        status: str,
-        path: PurePosixPath | None = None,
-        marked: bool | None = None,
-    ) -> list[str]:
-        # SPEC-0225: the marker stands in for the former ID range, so INSIDE
-        # is marked and OUTSIDE is not unless a test says otherwise.
-        path = path or self.INSIDE
-        if marked is None:
-            marked = path == self.INSIDE
-        return sorted(
-            item.rule_id
-            for item in MARKDOWN._body_diagnostics(
-                path, self.profile, text, status, marked
-            )
-        )
-
-    def test_retained_form_applies_to_its_statuses_inside_the_range(self) -> None:
-        self.assertEqual(self.found(self.LEGACY, "accepted"), [])
-        self.assertEqual(
-            self.found(self.LEGACY, "proposed"),
-            [
-                "BODY-H3-REQUIRED",
-                "BODY-HEADING-UNSUPPORTED",
-                "BODY-HEADING-UNSUPPORTED",
-            ],
-        )
-
-    def test_an_accepted_adr_inside_the_range_passes_the_retained_form_and_fails_the_tree(
-        self,
-    ) -> None:
-        self.assertEqual(self.found(self.LEGACY, "accepted", self.INSIDE), [])
-        self.assertEqual(
-            self.found(self.TREE, "accepted", self.INSIDE),
-            ["BODY-HEADING-REQUIRED", "BODY-HEADING-REQUIRED"],
-        )
-
-    def test_an_accepted_adr_outside_the_range_passes_the_tree_and_fails_the_retained_form(
-        self,
-    ) -> None:
-        self.assertEqual(self.found(self.TREE, "accepted", self.OUTSIDE), [])
-        self.assertEqual(
-            self.found(self.LEGACY, "accepted", self.OUTSIDE),
-            [
-                "BODY-H3-REQUIRED",
-                "BODY-HEADING-UNSUPPORTED",
-                "BODY-HEADING-UNSUPPORTED",
-            ],
-        )
-
-    def test_the_marker_not_the_number_selects_the_retained_form(self) -> None:
-        # SPEC-0225 (Q07-H01): a renumbered retained ADR keeps its form, and an
-        # unmarked ADR at a former in-range number takes the tree.
-        self.assertEqual(self.found(self.LEGACY, "accepted", self.OUTSIDE, True), [])
-        self.assertEqual(self.found(self.TREE, "accepted", self.INSIDE, False), [])
-
-    def test_the_tree_applies_to_every_other_status_whatever_the_identity(self) -> None:
-        for path in (self.INSIDE, self.OUTSIDE):
-            with self.subTest(path=path.name):
-                self.assertEqual(self.found(self.TREE, "proposed", path), [])
-                self.assertEqual(self.found(self.TREE, "rejected", path), [])
-
-    def test_an_unknown_status_uses_the_tree(self) -> None:
-        self.assertEqual(self.found(self.TREE, ""), [])
-
-    def test_a_template_has_no_identity_and_uses_the_tree(self) -> None:
-        template = PurePosixPath(self.profile.template)
-        self.assertEqual(
-            sorted(
-                i.rule_id
-                for i in MARKDOWN._body_diagnostics(
-                    template, self.profile, self.LEGACY, "accepted"
-                )
-            ),
-            [
-                "BODY-H3-REQUIRED",
-                "BODY-HEADING-UNSUPPORTED",
-                "BODY-HEADING-UNSUPPORTED",
-            ],
-        )
-
-    def test_a_retained_form_without_a_bound_still_selects_by_status(self) -> None:
-        def found(text: str, status: str, path: PurePosixPath) -> list[str]:
-            return sorted(
-                i.rule_id
-                for i in MARKDOWN._body_diagnostics(path, self.unbounded, text, status)
-            )
-
-        for path in (self.GUIDE_PATH, self.INSIDE, self.OUTSIDE):
-            with self.subTest(path=path.name):
-                self.assertEqual(found(self.LEGACY, "accepted", path), [])
-                self.assertEqual(
-                    found(self.TREE, "accepted", path),
-                    ["BODY-HEADING-REQUIRED", "BODY-HEADING-REQUIRED"],
-                )
-                self.assertEqual(found(self.TREE, "proposed", path), [])
-
-    def test_status_reaches_the_check_from_the_frontmatter(self) -> None:
-        def document(status: str, number: str, body: str) -> str:
-            # SPEC-0225: number 0050 stands for a retained ADR, so it carries
-            # the marker.
-            marker = (
-                'retained_form: "adr-accepted-retained-form"\n'
-                if number == "0050"
-                else ""
-            )
-            return (
-                "---\n"
-                'title: "Decision title"\nversion: "1.0.0"\n'
-                'type: "sdlc/architecture-decision"\n'
-                f'status: "{status}"\nowner: "platform"\nupdated: "2026-11-12"\n'
-                f'artifact_id: "ADR-{number}"\n{marker}---\n\n' + body
-            )
-
-        def body_rules(status: str, number: str, body: str) -> list[str]:
-            relative = PurePosixPath(
-                f"docs/02.architecture/02.decisions/{number}-temporary.md"
-            )
-            with tempfile.TemporaryDirectory() as root:
-                path = Path(root) / relative
-                path.parent.mkdir(parents=True)
-                path.write_text(document(status, number, body), encoding="utf-8")
-                found = MARKDOWN.validate_document(
-                    Path(root), relative, self.profile, "strict"
-                )
-            return sorted(i.rule_id for i in found if i.rule_id.startswith("BODY-"))
-
-        self.assertEqual(body_rules("accepted", "0050", self.LEGACY), [])
-        self.assertEqual(body_rules("accepted", "0062", self.TREE), [])
-        self.assertNotEqual(body_rules("accepted", "0062", self.LEGACY), [])
-        self.assertEqual(
-            body_rules("proposed", "0050", self.LEGACY),
-            [
-                "BODY-COMMON-ENVELOPE",
-                "BODY-H3-REQUIRED",
-                "BODY-HEADING-UNSUPPORTED",
-                "BODY-HEADING-UNSUPPORTED",
-            ],
-        )
-        self.assertEqual(
-            body_rules("proposed", "0050", self.TREE), ["BODY-COMMON-ENVELOPE"]
-        )
-
-
-class IdentityBoundTests(unittest.TestCase):
-    """SPEC-0198: a bound is an anchored expression; SPEC-0225: the ADR role selects
-    its retained form by a frontmatter marker and carries no bound."""
-
-    RULE = "REGISTRY_FORM_EXTENSION"
-
-    @staticmethod
-    def with_bound(bound: str | None) -> dict:
-        """The ADR retained form with a bound added, or without its marker."""
-
-        raw = load_raw()
-        form_ = next(f for f in raw["common_forms"]["forms"] if f["form_id"] == "adr")
-        retained = next(e for e in form_["extensions"] if e["kind"] == "retained_form")
-        if bound is None:
-            retained.pop("frontmatter_marker")
-        else:
-            retained["identity_bound"] = bound
-        return raw
-
-    def test_the_repository_adr_retained_form_uses_the_marker_and_no_bound(
-        self,
-    ) -> None:
-        raw = load_raw()
-        form_ = next(f for f in raw["common_forms"]["forms"] if f["form_id"] == "adr")
-        retained = next(e for e in form_["extensions"] if e["kind"] == "retained_form")
-        self.assertEqual(retained["frontmatter_marker"], "retained_form")
-        self.assertNotIn("identity_bound", retained)
-        self.assertEqual(rules_of(raw), set())
-
-    def test_an_unanchored_or_uncompilable_bound_is_refused(self) -> None:
-        for bound in (
-            "ADR-00[0-5][0-9]",
-            "^ADR-00[0-5][0-9]",
-            "ADR-00[0-5][0-9]$",
-            "^ADR-(0001$",
-        ):
-            with self.subTest(bound=bound):
-                self.assertIn(self.RULE, rules_of(self.with_bound(bound)))
-
-    def test_a_retained_form_of_the_adr_role_without_its_marker_is_refused(
-        self,
-    ) -> None:
-        self.assertIn(self.RULE, rules_of(self.with_bound(None)))
-
-    def test_any_bound_on_the_adr_role_is_refused(self) -> None:
-        for bound in (
-            "^ADR-[0-9]{4}$",
-            "^ADR-006[0-2]$",
-            "^ADR-00(?:0[1-9]|[1-6][0-9])$",
-        ):
-            with self.subTest(bound=bound):
-                self.assertIn(self.RULE, rules_of(self.with_bound(bound)))
-
-    def test_a_retained_form_of_another_role_needs_no_bound(self) -> None:
-        raw = with_form(
-            load_raw(),
-            "guide",
-            GUIDE,
-            RetainedFormTests.sections(),
-            extensions=[RetainedFormTests.retained(None)],
-        )
-        self.assertNotIn(self.RULE, rules_of(raw))
-
-    def test_a_local_h3_extension_cannot_carry_a_bound(self) -> None:
-        raw = load_raw()
-        form_ = next(f for f in raw["common_forms"]["forms"] if f["form_id"] == "adr")
-        local = next(e for e in form_["extensions"] if e["kind"] == "local_h3")
-        local["identity_bound"] = ADR_BOUND
-        self.assertNotEqual(rules_of(raw), set())
-
-
-ADR_PATH = PurePosixPath("docs/02.architecture/02.decisions/0062-example.md")
-
-
-def adr_body(*, supersession: bool = True) -> str:
-    """A form-tree ADR: Sources and the optional Supersession stay as H4 under
-    Authority and Effect, and Lifecycle Traceability is the local H3 of Decision."""
-
-    blocks = ["# WS-ADR-0016: Decision title"]
-    for h2, children in ADR_TREE:
-        blocks.append(f"## {h2}")
-        for h3 in children:
-            blocks.append(f"### {h3}\n\nThe {h3} of the decision.")
-            if h3 == "Trade-offs":
-                blocks.append(
-                    "| Option | Benefit | Cost and Risk | Reason |\n"
-                    "| --- | --- | --- | --- |\n"
-                    "| One way | It is simple. | It is slow. | Chosen. |"
-                )
-            if h3 == "Authority and Effect":
-                blocks.append("#### Sources\n\nThe sources of the decision.")
-                if supersession:
-                    blocks.append("#### Supersession\n\nNo predecessor.")
-        if h2 == "Decision":
-            blocks.append(
-                "### Lifecycle Traceability\n\n"
-                "| Decision lineage | Replacement relation | Affected Spec |\n"
-                "| --- | --- | --- |\n"
-                "| Architecture owner | N/A | N/A |"
-            )
-    return md(*blocks)
-
-
-class AdrFormTests(unittest.TestCase):
-    """SPEC-0198 VAL-ADRFORM-001 and VAL-ADRFORM-002: the ADR form and its template."""
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.raw = load_raw()
-        cls.registry = CONTRACTS.load_registry(ROOT)
-        cls.profiles = {p.profile_id: p for p in cls.registry.profiles}
-        cls.profile = cls.profiles[ADR[0]]
-        cls.form = next(f for f in cls.registry.common_forms if f.form_id == "adr")
-
-    def test_the_form_has_the_four_core_h2_and_eight_required_h3(self) -> None:
-        self.assertEqual(self.form.title, "ADR")
-        self.assertEqual(
-            [(s.title, tuple(c.title for c in s.children)) for s in self.form.sections],
-            list(ADR_TREE),
-        )
-        every = [n for s in self.form.sections for n in (s, *s.children)]
-        self.assertEqual([n.title for n in every if n.requiredness != "required"], [])
-        self.assertFalse(any(n.link_only for n in every))
-
-    def test_the_form_registers_one_local_h3_and_one_bounded_retained_form(
-        self,
-    ) -> None:
-        local, retained = self.form.extensions
-        self.assertEqual(
-            (local.kind, local.parent_id, local.title),
-            ("local_h3", "decision.decision", "Lifecycle Traceability"),
-        )
-        self.assertEqual(
-            (
-                retained.kind,
-                retained.statuses,
-                retained.frontmatter_marker,
-                retained.identity_bound,
-            ),
-            ("retained_form", ("accepted",), "retained_form", None),
-        )
-        # The retained ADRs keep reading their lifecycle table under Traceability.
-        self.assertEqual(
-            retained.body_contract, ("Traceability", "Lifecycle Traceability")
-        )
-        self.assertEqual(
-            retained.retained.required, tuple(ADR_RETAINED_LISTS["required"])
-        )
-        self.assertFalse(retained.retained.ordered)
-
-    def test_the_two_profiles_carry_no_h2_list_and_keep_the_body_contract(self) -> None:
-        for profile_id in ADR:
-            with self.subTest(profile=profile_id):
-                raw = next(p for p in self.raw["profiles"] if p["id"] == profile_id)
-                self.assertNotIn("sections", raw)
-                self.assertEqual(raw["document_role"], "adr")
-                contract = raw["relationships"]["body_contract"]
-                self.assertEqual(contract["section"], "Decision")
-                self.assertEqual(contract["table_heading"], "Lifecycle Traceability")
-                self.assertEqual(
-                    contract["required_columns"],
-                    ["Decision lineage", "Replacement relation", "Affected Spec"],
-                )
-                self.assertEqual(contract["enforced_statuses"], ["proposed"])
-
-    def test_the_tables_are_recorded_on_the_twin_and_copied_to_the_source(
-        self,
-    ) -> None:
-        twin, source = (self.profiles[i] for i in reversed(ADR))
-        self.assertEqual(source.tables, twin.tables)
-        self.assertEqual(
-            {
-                t.name: (
-                    t.section,
-                    tuple(c.key for c in t.columns),
-                    t.minimum_rows,
-                    t.row_identity,
-                )
-                for t in twin.tables
-            },
-            ADR_TABLE_KEYS,
-        )
-        self.assertTrue(all(c.required for t in twin.tables for c in t.columns))
-
-    def test_the_stored_definition_and_derived_record_preserve_the_adr_contract(
-        self,
-    ) -> None:
-        definition_ = profile_of(self.raw, ADR[1])["template_definition"]
-        self.assertEqual(
-            sorted(definition_),
-            sorted(
-                [
-                    "purpose",
-                    "responsibility",
-                    "non_goals",
-                    "policy_refs",
-                    "vocabulary_refs",
-                    "applicability",
-                    "consumer_paths",
-                    "validation",
-                    "migration",
-                    "tables",
-                    "contract_id",
-                    "contract_version",
-                ]
-            ),
-        )
-        self.assertEqual(definition_["contract_id"], "COMMON-DOC-FORM-1")
-        self.assertEqual(definition_["contract_version"], "2.0.0")
-        self.assertEqual(
-            definition_["policy_refs"],
-            [
-                "docs/00.workspace/03.process/0002-document-authoring.md",
-                "docs/00.workspace/03.process/0001-sdlc.md",
-            ],
-        )
-        for path in definition_["consumer_paths"]:
-            with self.subTest(path=path):
-                self.assertTrue((ROOT / path).is_file())
-        record = CONTRACTS.template_definition_record(self.raw, ADR[1])
-        self.assertEqual(
-            [e["delta"].split(" ")[:2] for e in record["extensions"]],
-            [
-                ["local_h3", "adr-lifecycle-traceability"],
-                ["retained_form", "adr-accepted-retained-form"],
-            ],
-        )
-        self.assertEqual(rules_of(self.raw), set())
-
-    def test_a_complete_document_passes_in_every_status_with_or_without_supersession(
-        self,
-    ) -> None:
-        for status in ("proposed", "accepted", "rejected"):
-            for kwargs in ({}, {"supersession": False}):
-                with self.subTest(status=status, kwargs=kwargs):
-                    body = adr_body(**kwargs)
-                    self.assertEqual(
-                        sorted(
-                            i.rule_id
-                            for i in MARKDOWN._body_diagnostics(
-                                ADR_PATH, self.profile, body, status
-                            )
-                        ),
-                        [],
-                    )
-
-    def test_an_accepted_adr_without_the_marker_fails_the_retained_headings(
-        self,
-    ) -> None:
-        legacy = md(
-            "# WS-ADR-0016: Decision title",
-            *(f"## {h}\n\nThe {h} text." for h in ADR_RETAINED_LISTS["required"]),
-        )
-        found = {
-            i.rule_id
-            for i in MARKDOWN._body_diagnostics(
-                ADR_PATH, self.profile, legacy, "accepted"
-            )
-        }
-        self.assertIn("BODY-HEADING-UNSUPPORTED", found)
-        inside = PurePosixPath("docs/02.architecture/02.decisions/0061-example.md")
-        self.assertEqual(
-            [
-                i.rule_id
-                for i in MARKDOWN._body_diagnostics(
-                    inside, self.profile, legacy, "accepted", True
-                )
-            ],
-            [],
-        )
-
-    def test_the_accepted_adrs_and_the_template_gain_no_diagnostic(self) -> None:
-        # A02B: workspace decisions have their own profile; this form owns Stage 02.
-        folders = (ROOT / "docs/02.architecture/02.decisions",)
-        for path in sorted(p for f in folders for p in f.glob("00*.md")):
-            relative = PurePosixPath(path.relative_to(ROOT).as_posix())
-            with self.subTest(adr=relative.name):
-                self.assertEqual(
-                    MARKDOWN.validate_document(ROOT, relative, self.profile, "strict"),
-                    [],
-                )
-        twin = self.profiles[ADR[1]]
-        path = PurePosixPath(twin.template)
-        text = (ROOT / path).read_text(encoding="utf-8")
-        self.assertEqual(
-            [
-                i.rule_id
-                for i in MARKDOWN.validate_document_text(text, path, twin, "strict")
-            ],
-            [],
-        )
-
-    def test_the_template_places_an_author_prompt_under_every_h3(self) -> None:
-        text = (ROOT / self.profiles[ADR[1]].template).read_text(encoding="utf-8")
-        text = payload_markdown(text, profile_id=ADR[1])
-        for h2, children in ADR_TREE:
-            self.assertRegex(text, rf"(?m)^## {re.escape(h2)}$")
-            for h3 in children:
-                with self.subTest(h3=h3):
-                    self.assertRegex(
-                        text, rf"(?m)^### {re.escape(h3)}\n\s*<!-- 작성 규칙:"
-                    )
-        # SPEC-0222: the former Traceability H3 stay as H4 under Authority and
-        # Effect, and the local Lifecycle Traceability H3 closes Decision.
-        self.assertRegex(
-            text,
-            r"(?s)### Authority and Effect\n.*\n#### Sources\n\s*<!-- 작성 규칙:"
-            r".*\n#### Supersession\n\s*<!-- 작성 규칙:"
-            r".*\n### Lifecycle Traceability\n.*\n## Consequences\n",
-        )
-        for gone in (
-            "## Overview",
-            "## Explicit Non-goals",
-            "## Alternatives",
-            "## Traceability",
-        ):
-            self.assertNotIn(gone, text)
-
-
 # SPEC-0196 (W03-D56, W03-D65): the full TemplateDefinition record.
 RECORD_SCHEMA = ROOT / "docs/99.templates/01.contracts/template-definition.schema.json"
+
 # SPEC-0222: the research, audit and data-reference core-role forms outside the
 # first sixteen also take the common contract.
 COMMON_RECORD_ROLES = frozenset(FORM_IDS[:16]) | {"research", "audit", "data-reference"}
-SDLC_ROLES = frozenset(FORM_IDS[:6])
+
 HEADINGS_EXTENSION = {
     "id": "provider-native-empty-headings",
     "condition": "the files are read by a native runtime whose own format fixes their shape",
@@ -7661,10 +6701,10 @@ class SpecPlanFormTests(unittest.TestCase):
             self.assertEqual(
                 contract["allowed_target_profile_ids"],
                 [
-                    "sdlc/architecture-description",
-                    "sdlc/architecture-decision",
                     "workspace/architecture-description",
                     "workspace/architecture-decision",
+                    "product/architecture-description",
+                    "product/architecture-decision",
                 ],
             )
             self.assertTrue(contract["allow_explicit_exclusion"])
@@ -8195,29 +7235,6 @@ class HeadingListRemovalTests(unittest.TestCase):
         self.assertEqual(
             MARKDOWN._body_diagnostics(path, profile, "# Example\n\nBody text.\n"), []
         )
-
-    def test_an_accepted_adr_in_the_range_keeps_its_retained_lists(self) -> None:
-        adr = next(
-            p
-            for p in self.registry.profiles
-            if p.profile_id == "sdlc/architecture-decision"
-        )
-        path = PurePosixPath(
-            "docs/02.architecture/02.decisions/0001-argocd-helm-and-gitops-model.md"
-        )
-        text = (ROOT / path).read_text(encoding="utf-8")
-        body = text.split("\n---\n", 1)[1]
-        # SPEC-0225: the real document carries the marker that selects the form.
-        self.assertIn("\nretained_form: ", text)
-        self.assertEqual(
-            MARKDOWN._body_diagnostics(path, adr, body, "accepted", True), []
-        )
-        broken = re.sub(r"(?m)^## Context\s*\n", "", body, count=1)
-        rules = {
-            item.rule_id
-            for item in MARKDOWN._body_diagnostics(path, adr, broken, "accepted", True)
-        }
-        self.assertIn("BODY-HEADING-REQUIRED", rules)
 
 
 class MeaningMapRecoveryPointerTests(unittest.TestCase):
@@ -8858,119 +7875,6 @@ DECISION_OPTIONS_COLUMNS = [
 ]
 
 
-class DecisionCoreBindingTests(unittest.TestCase):
-    """SPEC-0222 WORK-006: the ADR form binds the core decision role."""
-
-    def test_the_adr_form_carries_the_decision_core_and_its_table(self) -> None:
-        raw = load_raw()
-        form = next(f for f in raw["common_forms"]["forms"] if f["form_id"] == "adr")
-        self.assertEqual(form["core_role"], "decision")
-        self.assertEqual(form["core"]["purpose"], "중요 설계 선택의 이유")
-        self.assertEqual(
-            [
-                (
-                    s["section_id"],
-                    s["core"]["title_ko"],
-                    [c["section_id"] for c in s["children"]],
-                )
-                for s in form["sections"]
-            ],
-            DECISION_CORE_TREE,
-        )
-        (core_table,) = form["core"]["tables"]
-        self.assertEqual(
-            (
-                core_table["table_id"],
-                core_table["section_id"],
-                core_table["required_when"],
-                [(c["label"], c["key"]) for c in core_table["columns"]],
-            ),
-            (
-                "decision.options",
-                "decision.options",
-                "always",
-                DECISION_OPTIONS_COLUMNS,
-            ),
-        )
-        table = next(
-            t
-            for t in profile_of(raw, ADR[1])["template_definition"]["tables"]
-            if t.get("table_id") == "decision.options"
-        )
-        self.assertEqual(
-            [(c["key"], c["id"]) for c in table["columns"]], DECISION_OPTIONS_COLUMNS
-        )
-        # The kept Alternatives table is a local table of its own: no core ID.
-        local = next(
-            t
-            for t in profile_of(raw, ADR[1])["template_definition"]["tables"]
-            if t["name"] == "Alternatives"
-        )
-        self.assertEqual(local["authority_ref"], "SPEC-0222")
-        self.assertNotIn("table_id", local)
-        self.assertEqual(rules_of(raw), set())
-        # The record keeps its own table fields (WORK-001); the core binding stays
-        # in the registry, which the core check reads.
-        record = CONTRACTS.template_definition_record(raw, ADR[1])
-        self.assertEqual(record["tables"][0]["name"], "Options")
-        self.assertNotIn("table_id", record["tables"][0])
-        self.assertEqual(current_rules(raw), set())
-
-    def test_the_former_alternatives_header_on_the_adr_template_is_refused(
-        self,
-    ) -> None:
-        raw = load_raw()
-        table = next(
-            t
-            for t in profile_of(raw, ADR[1])["template_definition"]["tables"]
-            if t.get("table_id") == "decision.options"
-        )
-        table["columns"][0]["key"] = "Alternative"
-        self.assertIn("REGISTRY_CORE_TABLE", rules_of(raw))
-
-    def test_a_core_table_cannot_carry_a_local_authority_ref(self) -> None:
-        raw = load_raw()
-        table = next(
-            t
-            for t in profile_of(raw, ADR[1])["template_definition"]["tables"]
-            if t.get("table_id") == "decision.options"
-        )
-        table["authority_ref"] = "SPEC-0222"
-        self.assertIn("REGISTRY_SCHEMA", rules_of(raw))
-
-    def test_the_owner_lineage_reads_each_adr_where_its_form_keeps_the_table(
-        self,
-    ) -> None:
-        link = "[REQ-0003](../../01.requirements/0003-workspace-agent-governance-platform.md)"
-        expected = "docs-01-requirements-0003-workspace-agent-governance-platform-md"
-        registry = CONTRACTS.load_registry(ROOT)
-        for number, section in (("0064", "Decision"), ("0050", "Traceability")):
-            path = PurePosixPath(
-                f"docs/02.architecture/02.decisions/{number}-temporary.md"
-            )
-            text = (
-                '---\ntitle: "Decision title"\nversion: "1.0.0"\n'
-                'type: "sdlc/architecture-decision"\nstatus: "accepted"\n'
-                'owner: "platform"\nupdated: "2026-11-17"\n'
-                f'artifact_id: "ADR-{number}"\n'
-                + (
-                    'retained_form: "adr-accepted-retained-form"\n'
-                    if section == "Traceability"
-                    else ""
-                )
-                + f"---\n\n# ADR-{number}: Decision title\n\n"
-                f"## Context\n\nNo link here.\n\n## {section}\n\nServes {link}.\n"
-            )
-            context = types.SimpleNamespace(
-                root=ROOT,
-                texts={path: text},
-                current_registry=registry,
-                profiles={path: types.SimpleNamespace(profile_id=ADR[0])},
-            )
-            with self.subTest(section=section):
-                self.assertEqual(LINKS._traceability_lineage(context, path), expected)
-
-
 CORE_CHECK_TYPES = (
     ("Check ID", "check_id", "identifier"),
     ("Guarantee", "guarantee", "string"),
@@ -9013,24 +7917,6 @@ SDLC_CORE = {
         },
         ("Lifecycle Traceability",),
     ),
-    "architecture": (
-        "목표 구조와 현재 적용 상태",
-        ARCHITECTURE[1],
-        {
-            "architecture.interface": (
-                "architecture.structure",
-                "external_interface",
-                (
-                    ("Interface", "interface", "identifier"),
-                    ("Producer", "producer", "string"),
-                    ("Consumer", "consumer", "string"),
-                    ("Contract", "contract", "reference"),
-                    ("Failure", "failure", "string"),
-                ),
-            )
-        },
-        ("Constraints", "Quality Scenarios", "Lifecycle Traceability"),
-    ),
     "spec": (
         "범위 있는 변경의 관측 가능한 계약",
         SPEC_FORM[1],
@@ -9064,10 +7950,10 @@ SDLC_CORE = {
 # the missing facts are residue (W04-CONTENT).
 AD_INTERFACE_TABLES = {
     # W04-CONTENT: the interface rows written from each description's own text.
-    "0002-argo-rollouts-progressive-delivery.md": 4,
-    "0003-argo-notifications-slack.md": 5,
+    "0001-argo-rollouts-progressive-delivery.md": 4,
+    "0002-argo-notifications-slack.md": 5,
     # PR #372 added the read-only K8s knowledge source interface row.
-    "0006-current-local-gitops-platform.md": 4,
+    "0003-current-local-gitops-platform.md": 4,
 }
 
 
@@ -9238,9 +8124,9 @@ class SdlcCoreBindingTests(unittest.TestCase):
     def test_each_description_renders_the_interface_table_where_it_applies(
         self,
     ) -> None:
-        profile = typed_profiles(load_raw())[ARCHITECTURE[0]]
-        # A02B: the workspace description has its own profile; this form owns
-        # the Stage 02 product descriptions.
+        profile = typed_profiles(load_raw())["product/architecture-description"]
+        # A02B: the product description form carries the interface table under
+        # its component and data-flow section.
         folders = (ROOT / "docs/02.architecture/01.descriptions",)
         located = {p.name: p.parent for f in folders for p in f.glob("0*.md")}
         self.assertEqual(sorted(located), sorted(AD_INTERFACE_TABLES))
@@ -9248,9 +8134,14 @@ class SdlcCoreBindingTests(unittest.TestCase):
             folder = located[name]
             text = (folder / name).read_text(encoding="utf-8")
             with self.subTest(path=name):
-                projected = payload_markdown(text, profile_id=ARCHITECTURE[0])
+                projected = payload_markdown(
+                    text, profile_id="product/architecture-description"
+                )
                 section = (
-                    MARKDOWN._exact_heading_section(projected, "### Interfaces") or ""
+                    MARKDOWN._exact_heading_section(
+                        projected, "## 컴포넌트 및 데이터 흐름"
+                    )
+                    or ""
                 )
                 found = [
                     len(data)
@@ -9627,7 +8518,7 @@ class CoreTableDocumentTests(unittest.TestCase):
                 ("common/template-operation-policy", "Rule Levels"),
                 ("common/template-governance-rule", "Rule Levels"),
                 ("common/template-reference-data", "Producer"),
-                (ADR[1], "Alternatives"),
+                ("common/template-product-architecture-decision", "Alternatives"),
             },
         )
 
@@ -9661,6 +8552,34 @@ class CoreTableDocumentTests(unittest.TestCase):
             ]
         self.assertTrue(checked)
         self.assertEqual(found, [])
+
+
+class TemplateTwinTableTests(unittest.TestCase):
+    """SPEC-0175 W03-H10: two tabled twins may not name one source profile."""
+
+    def second_twin(self, raw: dict, *, tables: bool) -> dict:
+        twin = copy.deepcopy(profile_of(raw, GUIDE[1]))
+        twin["id"] = "common/template-operation-guide-second"
+        twin["path_pattern"] = (
+            "^docs/99\\.templates/02\\.templates/05\\.operations/guide\\.second$"
+        )
+        if not tables:
+            twin["template_definition"]["tables"] = []
+        raw["profiles"].append(twin)
+        return raw
+
+    def test_the_repository_registry_names_each_source_once(self) -> None:
+        self.assertNotIn("REGISTRY_TABLE_TWIN", rules_of(load_raw()))
+
+    def test_a_source_named_by_two_tabled_twins_is_refused(self) -> None:
+        raw = self.second_twin(load_raw(), tables=True)
+        self.assertIn("REGISTRY_TABLE_TWIN", rules_of(raw))
+
+    def test_a_second_twin_without_tables_is_not_refused(self) -> None:
+        raw = self.second_twin(load_raw(), tables=False)
+        # SPEC-0222: the twin rule stays silent; the core rule still asks every
+        # guide template for the core guide.steps table.
+        self.assertEqual(rules_of(raw), {"REGISTRY_CORE_TABLE"})
 
 
 if __name__ == "__main__":

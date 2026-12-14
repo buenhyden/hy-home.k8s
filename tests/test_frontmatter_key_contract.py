@@ -48,8 +48,6 @@ KEYS = (
     "artifact_id",
     "supersedes",
     "superseded_by",
-    "layer",
-    "retained_form",
     "cancellation",
     "description",
     "parent_ids",
@@ -87,25 +85,6 @@ SPEC = {
     "updated": '"2026-11-13"',
     "artifact_id": '"SPEC-0999"',
 }
-ADR_PATH = "docs/02.architecture/02.decisions/0999-example.md"
-ADR = {
-    "title": '"Example"',
-    "version": '"1.0.0"',
-    "type": '"sdlc/architecture-decision"',
-    "status": '"accepted"',
-    "owner": '"platform"',
-    "updated": '"2026-11-13"',
-    "artifact_id": '"ADR-0999"',
-}
-RETAINED_ADR_PATH = "docs/02.architecture/02.decisions/0028-example.md"
-MARKER = '"adr-accepted-retained-form"'
-# SPEC-0225 (Q07-H01): a retained ADR is the one that carries the marker; its
-# number no longer decides.
-RETAINED_ADR = {**ADR, "artifact_id": '"ADR-0028"', "retained_form": MARKER}
-LAST_ADR_PATH = "docs/02.architecture/02.decisions/0039-example.md"
-LAST_ADR = {**ADR, "artifact_id": '"ADR-0039"', "retained_form": MARKER}
-FIRST_NEW_ADR_PATH = "docs/02.architecture/02.decisions/0040-example.md"
-FIRST_NEW_ADR = {**ADR, "artifact_id": '"ADR-0040"'}
 MNT_PATH = "docs/00.workspace/06.maintenance/0001-example.md"
 MNT = {
     "title": '"Example"',
@@ -143,16 +122,6 @@ AGENT = {
 }
 COMMAND_PATH = ".claude/commands/example.md"
 COMMAND = {"description": '"Run one check."'}
-
-
-def layered(fields: dict[str, str]) -> dict[str, str]:
-    """Insert layer after updated, where the profile order puts it."""
-    out: dict[str, str] = {}
-    for key, value in fields.items():
-        out[key] = value
-        if key == "updated":
-            out["layer"] = '"architecture"'
-    return out
 
 
 def doc(fields: dict[str, str]) -> str:
@@ -276,50 +245,6 @@ class KeyProfileCheckTests(unittest.TestCase):
             "FM-SCHEMA",
         )
 
-    def test_retained_form_accepted(self) -> None:
-        # SPEC-0225: the marker on an accepted ADR, whatever its number.
-        self.accepted(RETAINED_ADR_PATH, RETAINED_ADR)
-        self.accepted(ADR_PATH, {**ADR, "retained_form": MARKER})
-        self.accepted(ADR_PATH, layered({**ADR, "retained_form": MARKER}))
-
-    def test_retained_form_refused(self) -> None:
-        for status in ("proposed", "rejected"):
-            with self.subTest(status=status):
-                self.refused(
-                    RETAINED_ADR_PATH,
-                    {**RETAINED_ADR, "status": f'"{status}"'},
-                    "FM-RETAINED-FORM",
-                )
-        self.assertTrue(
-            self.rules(RETAINED_ADR_PATH, {**RETAINED_ADR, "retained_form": '"other"'})
-        )
-        self.refused(SPEC_PATH, {**SPEC, "retained_form": MARKER}, "FM-KEYSET")
-
-    def test_layer_accepted(self) -> None:
-        # W03-D22, SPEC-0225: only an accepted ADR that carries retained_form.
-        self.accepted(ADR_PATH, ADR)
-        self.accepted(RETAINED_ADR_PATH, RETAINED_ADR)
-        self.accepted(RETAINED_ADR_PATH, layered(RETAINED_ADR))
-        self.accepted(LAST_ADR_PATH, layered(LAST_ADR))
-
-    def test_layer_refused(self) -> None:
-        for status in ("proposed", "rejected", "superseded", "deprecated"):
-            with self.subTest(status=status):
-                self.refused(
-                    RETAINED_ADR_PATH,
-                    layered({**RETAINED_ADR, "status": f'"{status}"'}),
-                    "FM-LAYER-ADR",
-                )
-        # An accepted ADR after the retained range never carries the key.
-        self.refused(ADR_PATH, layered(ADR), "FM-LAYER-ADR")
-        self.refused(FIRST_NEW_ADR_PATH, layered(FIRST_NEW_ADR), "FM-LAYER-ADR")
-        self.refused(
-            RETAINED_ADR_PATH, {**RETAINED_ADR, "layer": '"specs"'}, "FM-VALUE-CONSTANT"
-        )
-        for path, fields in ((SPEC_PATH, SPEC), (GOV_PATH, GOV)):
-            with self.subTest(path=path):
-                self.refused(path, {**fields, "layer": '"specs"'}, "FM-KEYSET")
-
     def test_cancellation_accepted(self) -> None:
         self.accepted(
             TASK_PATH,
@@ -427,18 +352,10 @@ class RegistryKeyContractTests(unittest.TestCase):
                 for field in ("positive_test", "negative_test"):
                     self.assertEqual(set(item[field]), {"module", "test"})
 
-    def test_title_and_layer_name_their_duplicate_sources(self) -> None:
+    def test_title_names_its_duplicate_source(self) -> None:
         raw = self.raw()
         self.assertIn("H1", self.entry(raw, "title")["duplicate_source"])
         self.assertIn("W03-D23", self.entry(raw, "title")["duplicate_source"])
-        layer = self.entry(raw, "layer")
-        self.assertIn("stage folder", layer["duplicate_source"])
-        self.assertIn("accepted ADR", layer["condition"])
-        self.assertIn("W03-D22", layer["migration"])
-        self.assertIn("SPEC-0184", layer["migration"])
-        self.assertIn(
-            "scripts/validate-document-contract-registry.py", layer["consumer_paths"]
-        )
 
     def test_a_missing_entry_is_refused(self) -> None:
         raw = self.raw()
@@ -549,9 +466,6 @@ class RegistryKeyContractTests(unittest.TestCase):
         rows = CONTRACTS.frontmatter_key_table(self.raw(), self.schema, self.bindings)
         table = {(row["document_type"], row["key"]): row for row in rows}
         self.assertIn("sdlc/spec", table[("sdlc/spec", "type")]["allowed_values"])
-        adr = table[("sdlc/architecture-decision", "layer")]
-        self.assertIn("architecture", adr["allowed_values"])
-        self.assertNotIn(("sdlc/spec", "layer"), table)
         self.assertIn(
             NUMERIC_VERSION_PATTERN, table[("sdlc/spec", "version")]["allowed_values"]
         )

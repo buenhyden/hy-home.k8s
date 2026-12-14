@@ -56,14 +56,6 @@ class PathArtifactIdentityTest(unittest.TestCase):
                 "docs/01.requirements/0072-example.md",
                 "REQ-0072",
             ),
-            "sdlc/architecture-description": (
-                "docs/02.architecture/01.descriptions/0072-example.md",
-                "AD-0072",
-            ),
-            "sdlc/architecture-decision": (
-                "docs/02.architecture/02.decisions/0072-example.md",
-                "ADR-0072",
-            ),
             "sdlc/spec": (
                 "docs/03.specs/0072-example/spec.md",
                 "SPEC-0072",
@@ -119,6 +111,14 @@ class PathArtifactIdentityTest(unittest.TestCase):
             "workspace/architecture-decision": (
                 "docs/00.workspace/02.architecture/02.decisions/0072-example.md",
                 "WS-ADR-0072",
+            ),
+            "product/architecture-description": (
+                "docs/02.architecture/01.descriptions/0072-example.md",
+                "PROD-AD-0072",
+            ),
+            "product/architecture-decision": (
+                "docs/02.architecture/02.decisions/0072-example.md",
+                "PROD-ADR-0072",
             ),
             "operation/incident": (
                 "docs/05.operations/04.incidents/2026/inc-0072-example/incident.md",
@@ -271,7 +271,7 @@ class PathArtifactIdentityTest(unittest.TestCase):
                         shutil.copyfile(ROOT / named, target)
             source = (
                 ROOT / "docs/02.architecture/01.descriptions/"
-                "0002-argo-rollouts-progressive-delivery.md"
+                "0001-argo-rollouts-progressive-delivery.md"
             ).read_text(encoding="utf-8")
             paths = (
                 "docs/02.architecture/01.descriptions/0004-alpha.md",
@@ -320,7 +320,7 @@ class CreationStatesTest(unittest.TestCase):
             LIFECYCLE.creation_states(self.domains["operation/guide"]), ("draft",)
         )
         self.assertEqual(
-            LIFECYCLE.creation_states(self.domains["sdlc/architecture-decision"]),
+            LIFECYCLE.creation_states(self.domains["product/architecture-decision"]),
             ("proposed",),
         )
 
@@ -398,10 +398,14 @@ class CurrentNamespaceIdentityTest(unittest.TestCase):
             self.codes([], [self.document("docs/s/0002-n/spec.md", "SPEC-0002")]), []
         )
 
-    def test_ad_and_adr_share_one_sequence(self) -> None:
-        base = [self.document("docs/a/0005-a.md", ident("AD", 5), "sdlc/architecture")]
-        for number, refused in ((4, True), (6, False)):
-            artifact_id = ident("ADR", number)
+    def test_each_architecture_family_numbers_its_own_sequence(self) -> None:
+        # A02B: a description family and a decision family never share numbers.
+        base = [self.document("docs/a/0005-a.md", ident("PROD-AD", 5))]
+        for artifact_id, refused in (
+            (ident("PROD-AD", 4), True),
+            (ident("PROD-AD", 6), False),
+            (ident("PROD-ADR", 4), False),
+        ):
             with self.subTest(artifact_id=artifact_id):
                 new = self.document("docs/d/0099-n.md", artifact_id)
                 self.assertEqual(bool(self.check(base, [new])), refused)
@@ -480,15 +484,17 @@ class StagedMergeIdentityTest(unittest.TestCase):
     def adr(self, number: int) -> bytes:
         template = (
             self.root
-            / "docs/99.templates/02.templates/02.architecture/decision.template.md"
+            / "docs/99.templates/02.templates/02.architecture/product-architecture-decision.template.md"
         )
         text = (
             template.read_text()
             .replace("{{TITLE}}", f"Synthetic decision {number}")
             .replace("{{OWNER}}", "platform")
             .replace("{{UPDATED}}", "2026-11-11")
-            .replace("{{ARTIFACT_ID}}", f"ADR-{number:04d}")
+            .replace("{{ARTIFACT_ID}}", f"PROD-ADR-{number:04d}")
             .replace("{{PREDECESSOR_ADR_ID}}", "N/A")
+            .replace("{{SUBJECT}}", "hy-home.k8s")
+            .replace("{{CREATED}}", "2026-11-11")
             .replace("{{AFFECTED_SPEC_LINK}}", "N/A")
         )
         return (text + f"\nUnique body {number} " + "z" * 2_000 + "\n").encode()

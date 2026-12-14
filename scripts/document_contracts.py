@@ -1123,6 +1123,8 @@ FormId = Literal[
     "workspace-glossary",
     "workspace-architecture-description",
     "workspace-architecture-decision",
+    "product-architecture-description",
+    "product-architecture-decision",
 ]
 
 # The Stage 99 local roles (W03-D09, W03-D20, W03-D34) and the research, audit
@@ -1166,6 +1168,8 @@ DocumentRole = Literal[
     "workspace-glossary",
     "workspace-architecture-description",
     "workspace-architecture-decision",
+    "product-architecture-description",
+    "product-architecture-decision",
 ]
 
 
@@ -5192,6 +5196,7 @@ def _document_language_from_mapping(
 
 WORKSPACE_GLOSSARY_ROOT = "docs/00.workspace/01.project/"
 WORKSPACE_POLICY_FORM_ROOTS = (
+    "docs/02.architecture/",
     "docs/00.workspace/02.architecture/",
     "docs/00.workspace/03.process/",
     "docs/00.workspace/04.quality/",

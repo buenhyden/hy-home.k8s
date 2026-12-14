@@ -28,7 +28,7 @@ spec:
           # AnalysisTemplates query https://prometheus.hy.home.arpa. Go loads
           # every certificate under SSL_CERT_DIR in addition to its default
           # bundle, so the gateway CA from argo-rollouts/hy-home-root-ca is
-          # trusted without replacing the public roots (ADR-0024).
+          # trusted without replacing the public roots (PROD-ADR-0016).
           extraEnv:
             - name: SSL_CERT_DIR
               value: /etc/ssl/certs:/etc/hy-home-ca
@@ -82,7 +82,7 @@ spec:
               cpu: 200m
               memory: 128Mi
         # Rollouts events are sent by this controller's own notification
-        # engine (ADR-0032 clause 2). The controller ships no triggers or
+        # engine (PROD-ADR-0020 clause 2). The controller ships no triggers or
         # templates, so the two below follow the upstream
         # manifests/notifications catalog. argo-rollouts-notification-secret
         # comes from the ExternalSecret in gitops/platform/eso/.

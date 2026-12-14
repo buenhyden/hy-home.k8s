@@ -133,7 +133,7 @@ context, never a progress ledger of execution state.
 
 This decision grants no Git or runtime action authority; the owning Task records
 the current user-authorized scope. Deployment, cluster or OpenBao operation
-(ADR-0020),
+(PROD-ADR-0012),
 credentials, paid model calls, global configuration, trust grants, new hooks
 and model upgrades remain outside the decision.
 

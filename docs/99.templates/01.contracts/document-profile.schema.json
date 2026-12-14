@@ -332,7 +332,9 @@
               "workspace-project",
               "workspace-glossary",
               "workspace-architecture-description",
-              "workspace-architecture-decision"
+              "workspace-architecture-decision",
+              "product-architecture-description",
+              "product-architecture-decision"
             ]
           },
           "path_pattern": {
@@ -810,6 +812,7 @@
               "docs/00.workspace/01.project/",
               "docs/00.workspace/02.architecture/",
               "docs/00.workspace/03.process/",
+              "docs/02.architecture/",
               "docs/00.workspace/04.quality/"
             ]
           }
@@ -1833,7 +1836,9 @@
             "workspace-project",
             "workspace-glossary",
             "workspace-architecture-description",
-            "workspace-architecture-decision"
+            "workspace-architecture-decision",
+            "product-architecture-description",
+            "product-architecture-decision"
           ]
         },
         "title": {

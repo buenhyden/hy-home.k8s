@@ -13,7 +13,7 @@ ROOT_CA_FILE="${ROOT_CA_FILE:-$CERT_DIR/rootCA.pem}"
 ROOT_CA_KEY_FILE="${ROOT_CA_KEY_FILE:-$CERT_DIR/rootCA-key.pem}"
 VAULT_ADDR="${VAULT_ADDR:-https://openbao.hy.home.arpa}"
 VAULT_CA_FILE="${VAULT_CA_FILE:-$ROOT_CA_FILE}"
-# ArgoCD needs the management Valkey LAN publish (ADR-0024). PostgreSQL
+# ArgoCD needs the management Valkey LAN publish (PROD-ADR-0016). PostgreSQL
 # management and development profiles publish only to the Docker host loopback.
 EXTERNAL_HOST_IP="${EXTERNAL_HOST_IP:-192.168.0.13}"
 POSTGRES_MNG_ADDR="${POSTGRES_MNG_ADDR:-127.0.0.1}"
@@ -23,7 +23,7 @@ POSTGRES_DEV_PORT="${POSTGRES_DEV_PORT:-25433}"
 VALKEY_ADDR="${VALKEY_ADDR:-$EXTERNAL_HOST_IP}"
 VALKEY_PORT="${VALKEY_PORT:-26379}"
 
-# ADR-0022: the k3d serverlb binds only K8S_ROUTER_IP. A listener on the same
+# PROD-ADR-0014: the k3d serverlb binds only K8S_ROUTER_IP. A listener on the same
 # port bound to that address or to every address blocks it.
 router_port_in_use() {
   local port="$1"
@@ -150,7 +150,7 @@ validate_cert_for_host() {
 
 if ! k3d cluster list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$CLUSTER_NAME"; then
   ip -4 -o addr show | awk '{print $4}' | cut -d/ -f1 | grep -qx "$K8S_ROUTER_IP" ||
-    fail "k8s router address $K8S_ROUTER_IP is not assigned to this host (operator-owned, ADR-0022)"
+    fail "k8s router address $K8S_ROUTER_IP is not assigned to this host (operator-owned, PROD-ADR-0014)"
   for port in 80 443; do
     if router_port_in_use "$port"; then
       fail "port $port is already bound on $K8S_ROUTER_IP or on every address; bind the external Traefik to its own address first"
@@ -195,7 +195,7 @@ validate_cert_for_host "$CERT_FILE" "$ARGOCD_HOST"
 
 echo "[4/11] Pre-check observability endpoints (warn-only)"
 warn_tcp_dependency "tempo" "$EXTERNAL_HOST_IP" "3200"
-# Authenticated OTLP receiver for k8s traces and logs (ADR-0046).
+# Authenticated OTLP receiver for k8s traces and logs (PROD-ADR-0023).
 warn_tcp_dependency "alloy" "$EXTERNAL_HOST_IP" "4322"
 # Prometheus API and Grafana are reached through the external Traefik on 443.
 
@@ -232,7 +232,7 @@ kubectl -n cert-manager create secret tls mkcert-root-ca \
   --key="$ROOT_CA_KEY_FILE" \
   --dry-run=client -o yaml | kubectl apply -f -
 
-echo "[7.3/11] Resolve and trust the external Traefik names (ADR-0024)"
+echo "[7.3/11] Resolve and trust the external Traefik names (PROD-ADR-0016)"
 kubectl apply -f "$ROOT_DIR/infrastructure/coredns-custom.yaml"
 kubectl -n kube-system rollout restart deployment/coredns
 kubectl -n kube-system rollout status deployment/coredns --timeout=120s
