@@ -2163,7 +2163,7 @@ class RelocationGuardTest(unittest.TestCase):
     def test_an_id_less_pair_needs_the_same_file_name(self) -> None:
         registry = load_registry(ROOT)
         old = PurePosixPath(".agents/governance/agent-execution.md")
-        same = PurePosixPath("docs/00.workspace/03.process/sdlc.md")
+        same = PurePosixPath("docs/00.workspace/03.process/0001-sdlc.md")
         found = VALIDATOR._relocations(
             ((PurePosixPath(".agents/governance/sdlc.md"), same), (old, same)),
             registry,

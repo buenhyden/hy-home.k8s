@@ -48,7 +48,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
    document checks may proceed within the writing scope. Before implementation,
    operation or completion, verify the applicable approved basis or separate
    scoped authority and keep the draft status intact. Follow the
-   [document lifecycle policy](../00.workspace/03.process/document-lifecycle.md#requirements)
+   [document lifecycle policy](../00.workspace/03.process/0003-document-lifecycle.md#requirements)
    for the authority and evidence boundary.
 4. This stage has no `superseded`, `retired` or `deprecated` state. A replaced
    or completed document leaves the tree once its durable obligations are in

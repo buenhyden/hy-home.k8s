@@ -34,8 +34,8 @@ accept or override them.
 #### Related Documents
 
 - [Audit pack](./README.md)
-- [Software Development Lifecycle](../../../00.workspace/03.process/sdlc.md)
-- [Document Lifecycle Policy](../../../00.workspace/03.process/document-lifecycle.md)
+- [Software Development Lifecycle](../../../00.workspace/03.process/0001-sdlc.md)
+- [Document Lifecycle Policy](../../../00.workspace/03.process/0003-document-lifecycle.md)
 - SPEC-0146 (completed; summarized in the [REQ-0003 Archived Lineage](../../../01.requirements/0003-workspace-agent-governance-platform.md))
 
 ### Read Coverage

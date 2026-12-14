@@ -42,9 +42,9 @@ Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decision
 이 stage의 제품 AD/ADR은 임시 설계 문서이며 영구 운영 정본이 아니다. 아직 현재인 제품 의미는 [`../05.operations/`](../05.operations/)의 정책, 런북, 가이드가 지속 owner로 가지며, 임시 설계 문서는 최종 전환(P17)에서 이 stage를 떠난다.
 [`gitops/`](../../gitops/)와 [`정적 계약 검사`](../../scripts/validate-infrastructure-contracts.sh)는
 선언된 구현과 검사 범위의 근거다. 요구와 구현이 다르면
-[SDLC의 충돌 해결 순서](../00.workspace/03.process/sdlc.md#requirements)에 따라
+[SDLC의 충돌 해결 순서](../00.workspace/03.process/0001-sdlc.md#requirements)에 따라
 현재 사용자 요구와 승인된 계약을 기준으로 해당 소유자에서 바로잡는다. ADR을 포함해 더 이상 현재가 아닌 문서는 current consumer와 의미를
-승계한 뒤 이 stage를 떠난다. [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)에 따른 처분 전 확인을 거쳐 삭제하며 Archived Lineage 항목은 요구하지 않는다. 지속 의미는 Git 이력이 아니라 운영 owner에 있어야 한다. Stage 98은
+승계한 뒤 이 stage를 떠난다. [문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md)에 따른 처분 전 확인을 거쳐 삭제하며 Archived Lineage 항목은 요구하지 않는다. 지속 의미는 Git 이력이 아니라 운영 owner에 있어야 한다. Stage 98은
 검증하지 않는 기록 보관소이며 현재 실행 권위가 아니다.
 
 ###### Stage Readers
@@ -134,12 +134,12 @@ Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decision
 
 ###### Policy and Templates
 
-- [Document Stage Routing](../00.workspace/03.process/document-authoring.md)
+- [Document Stage Routing](../00.workspace/03.process/0002-document-authoring.md)
 - [Templates README](../99.templates/README.md)
 
 ##### Checks
 
-1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지한다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다.
+1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지한다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다.
 
 ## 적용과 확인
 

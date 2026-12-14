@@ -27,7 +27,7 @@ are open feature branches. Each Spec package is
 developed on an owned feature branch, often in a linked worktree, and merged
 when the required `ci-summary` and `style-pr` checks pass
 ([main protection record](../../../../.github/rulesets/main-protection.md) and
-[Git policy](../../03.process/git.md)). One operator works with
+[Git policy](../../03.process/0004-git.md)). One operator works with
 agents as additional concurrent writers.
 
 Three facts bound the choice:

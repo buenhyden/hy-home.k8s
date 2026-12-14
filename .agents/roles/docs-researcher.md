@@ -91,7 +91,7 @@ Per [work lifecycle](../workflows/work-lifecycle.md), this role runs no reposito
 - [Agent registry](registry.json)
 - [doc-writer](doc-writer.md)
 - [supervisor](supervisor.md)
-- [Document authoring](../../docs/00.workspace/03.process/document-authoring.md)
+- [Document authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
 
 ## 적용과 확인
 

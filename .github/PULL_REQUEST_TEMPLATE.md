@@ -21,7 +21,7 @@ Fixes # (link to issue if applicable)
 Select every category that applies to this PR. These categories route review;
 they do not define commit-message types. [`.cz.toml`](../.cz.toml) owns the
 supported commit types and message syntax, and
-[Git policy](../docs/00.workspace/03.process/git.md) explains their validation.
+[Git policy](../docs/00.workspace/03.process/0004-git.md) explains their validation.
 
 - [ ] `feat`: New feature or enhancement
 - [ ] `fix`: Bug fix

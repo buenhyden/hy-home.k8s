@@ -28,7 +28,7 @@ created: "2026-12-12"
 
 **Boundaries**
 
-이 절차는 로컬 환경 준비에 한정한다. [Git Policy](../03.process/git.md)는
+이 절차는 로컬 환경 준비에 한정한다. [Git Policy](../03.process/0004-git.md)는
 hook 연결과 `hyhome.validationVenv`의 fail-closed 조건을,
 [scripts README](../../../scripts/README.md)는 QA 진입점과 실행 범위를
 소유한다. [Codex provider note](../../../.codex/provider.md)와
@@ -102,7 +102,7 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
    find "$HOME/.venvs/hyhome-validation" \( ! -user "$(id -un)" -o -perm /022 \) -print
    ```
 
-4. hook에서 이 환경을 쓸 때는 [Git Policy](../03.process/git.md)의
+4. hook에서 이 환경을 쓸 때는 [Git Policy](../03.process/0004-git.md)의
    `hyhome.validationVenv` 연결 절차와 fail-closed 조건을 확인한다. QA는
    [scripts README](../../../scripts/README.md)의 현재 변경 입력에 맞는 진입점을
    선택한다. lock이 바뀌면 기존 환경을 그대로 재사용하지 말고 새 lock으로
@@ -116,7 +116,7 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
   hash 검사를 끄거나 다른 미고정 의존성을 섞지 않는다.
 - `HOOK-ENV`는 Git option 누락, checkout 안의 환경, 실행 파일 누락,
   소유자 또는 mode 불일치 중 하나를 뜻한다. 정확한 조건은
-  [Git Policy](../03.process/git.md)가 소유한다.
+  [Git Policy](../03.process/0004-git.md)가 소유한다.
 - `STYLE-TOOL`/`NONSTYLE-TOOL`은 선택한 Python의 `pre_commit` module
   부재 등을 확인할 신호다. QA의 자세한 진단은
   [scripts README](../../../scripts/README.md)를 따른다.

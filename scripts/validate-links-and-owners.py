@@ -2186,22 +2186,22 @@ _STAGE_MACHINE_READS = frozenset(
             "machine-read",
         ),
         (
-            "docs/00.workspace/03.process/document-authoring.md",
+            "docs/00.workspace/03.process/0002-document-authoring.md",
             "docs/99.templates/registry.json",
             "machine-read",
         ),
         (
-            "docs/00.workspace/03.process/document-authoring.md",
+            "docs/00.workspace/03.process/0002-document-authoring.md",
             "docs/99.templates/01.contracts/frontmatter.schema.json",
             "machine-read",
         ),
         (
-            "docs/00.workspace/03.process/document-lifecycle.md",
+            "docs/00.workspace/03.process/0003-document-lifecycle.md",
             "docs/99.templates/registry.json",
             "machine-read",
         ),
         (
-            "docs/00.workspace/03.process/sdlc.md",
+            "docs/00.workspace/03.process/0001-sdlc.md",
             "docs/99.templates/registry.json",
             "machine-read",
         ),

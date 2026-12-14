@@ -189,7 +189,7 @@ validation of the owning Task's actual batch-review and user-approval receipt.
 The existing lifecycle reader verifies the pair's identity and relationships,
 reviewed byte hashes, approval and review references, scope, and recorded
 validity/revocation checks. The receipt's exact format stays with
-the current [document lifecycle policy](../../03.process/document-lifecycle.md),
+the current [document lifecycle policy](../../03.process/0003-document-lifecycle.md),
 Stage 99 Registry and lifecycle reader. A standalone comparison without that context, or an
 incomplete or mismatched receipt, remains a creation failure.
 
@@ -209,7 +209,7 @@ enforcement is not evidence of successful execution or policy enforcement.
 Before a disposition, source → current semantic owner → every current consumer
 is proven. [ADR-0034](../02.decisions/0034-manual-document-disposition-review.md)
 records the accepted manual-review amendment. Its canonical
-procedure belongs to [document lifecycle](../../03.process/document-lifecycle.md):
+procedure belongs to [document lifecycle](../../03.process/0003-document-lifecycle.md):
 review current and historical consumers, preservation needs, holds and valid
 disposition authority; Git-only removal also needs a reachable exact
 source and temporary recovery with byte comparison. The Task owns those

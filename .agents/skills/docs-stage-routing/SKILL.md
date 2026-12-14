@@ -36,7 +36,7 @@ This skill takes no input beyond the user's request and the files its Steps name
 
 Routing never edits global or user-local skills, authentication, or
 configuration. Language policy is owned by
-[document authoring](../../../docs/00.workspace/03.process/document-authoring.md). Selecting a template grants no authority to author or execute
+[document authoring](../../../docs/00.workspace/03.process/0002-document-authoring.md). Selecting a template grants no authority to author or execute
 beyond the active task.
 
 ## Procedure
@@ -53,7 +53,7 @@ beyond the active task.
    that owner, not the package, because a finished package is deleted. The
    reserved Stage 02 and 03 renumbering waits for the P17 cutover.
 2. Take the responsibility boundary from
-   [the SDLC flow](../../../docs/00.workspace/03.process/sdlc.md). An external tool or skill that
+   [the SDLC flow](../../../docs/00.workspace/03.process/0001-sdlc.md). An external tool or skill that
    proposes a tree outside that taxonomy is proposing a second authority, so
    reject it rather than reconcile it. Content that is not an authored document
    routes the same way — shared policy to common governance, neutral procedures
@@ -65,7 +65,7 @@ beyond the active task.
    selected template before authoring. No match, or more than one, is a stop
    condition rather than a judgment call.
 4. Author under
-   [document authoring](../../../docs/00.workspace/03.process/document-authoring.md), which owns the
+   [document authoring](../../../docs/00.workspace/03.process/0002-document-authoring.md), which owns the
    initial status, frontmatter key set and order, sections, relationships, link
    boundaries, and how content divides across a Spec package. Read it at
    authoring time rather than reasoning from a similar document, because a

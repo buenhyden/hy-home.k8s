@@ -77,7 +77,7 @@ enforces the remaining conditions below.
 #### Related Documents
 
 - [Common Prompt Contracts](README.md)
-- [Document Authoring](../../docs/00.workspace/03.process/document-authoring.md)
+- [Document Authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
 - Document profiles and templates (`docs/99.templates/README.md`)
 
 ## 적용과 확인

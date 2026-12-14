@@ -49,12 +49,12 @@ Canonical sources are the documents linked or named in the opening paragraph and
    the operator's recorded approval. `rejected` is the decision outcome that
    triggers the ADR's exit, not a state kept in the tree: once the manual
    disposition review is satisfied, delete it in the same change, as the
-   [document lifecycle policy](../00.workspace/03.process/document-lifecycle.md)
+   [document lifecycle policy](../00.workspace/03.process/0003-document-lifecycle.md)
    requires; otherwise defer.
 3. An accepted ADR that carries `retained_form` keeps the form it was accepted
    in. A conflicting clause is revised in place, or replaced by a successor,
    only as AUTHOR-R013 in
-   [document authoring](../00.workspace/03.process/document-authoring.md)
+   [document authoring](../00.workspace/03.process/0002-document-authoring.md)
    states. A heading or table move that keeps every sentence and fact is not
    a revision, and folding the still-valid clauses of a current-state
    amendment into the ADRs it amends is not one either; the emptied amendment

@@ -74,7 +74,7 @@ validator다.
 
 ###### Add and Find
 
-1. 문서를 추가하기 전에 [document authoring](../../docs/00.workspace/03.process/document-authoring.md)을
+1. 문서를 추가하기 전에 [document authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)을
    읽고 Stage 99 registry에서 knowledge profile을 고른다.
 2. 읽는 사람이 이 행 없이는 소유자를 찾아 헤매야 할 때만 행을 추가한다. 소유자의
    자체 색인이 이미 말하는 내용을 반복하는 행은 추가하지 않는다.

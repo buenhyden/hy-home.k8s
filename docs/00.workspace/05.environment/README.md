@@ -43,7 +43,7 @@ platform은 docs/00.workspace/05.environment의 탐색 경로를 유지한다. �
 
 ##### Excluded Responsibilities
 
-Git hook 연결·실패 조건은 [Git Policy](../03.process/git.md), QA 명령과
+Git hook 연결·실패 조건은 [Git Policy](../03.process/0004-git.md), QA 명령과
 구현은 [scripts README](../../../scripts/README.md), native provider의
 권한·sandbox 설정은 `.claude/`와 `.codex/`가 소유한다. 이 collection은
 비밀 값, live cluster 접근, 전역 설정의 현재 값을 기록하지 않는다. 이 stage의 영속 workspace 규칙, 임시 제품 설계와 지속하는 docs05 owner의 관계는 [Workspace README](../README.md#excluded-responsibilities)를 따르며 이 목록은 그 규칙을 복제하지 않는다. 세 번째 지원 제공자 Antigravity의 capability는 별도로 확인한다.
@@ -90,13 +90,13 @@ Git hook 연결·실패 조건은 [Git Policy](../03.process/git.md), QA 명령�
 
 ###### Policy and Templates
 
-- [Document Authoring Policy](../03.process/document-authoring.md)
+- [Document Authoring Policy](../03.process/0002-document-authoring.md)
 - [Guide form](../../99.templates/02.templates/05.operations/guide.template.md)
 
 ##### Checks
 
-문서 형식·링크·상태는 [Document Authoring Policy](../03.process/document-authoring.md)와
-[Document Lifecycle Policy](../03.process/document-lifecycle.md)의 선택된 검사를 따른다.
+문서 형식·링크·상태는 [Document Authoring Policy](../03.process/0002-document-authoring.md)와
+[Document Lifecycle Policy](../03.process/0003-document-lifecycle.md)의 선택된 검사를 따른다.
 환경이 실제로 설치되거나 hook이 실행되었는지는 문서 검사만으로 증명하지 않는다.
 
 ## 적용과 확인

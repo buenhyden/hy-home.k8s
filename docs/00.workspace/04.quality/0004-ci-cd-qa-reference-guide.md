@@ -134,7 +134,7 @@ handoff 기록 항목은
 contract가 소유한다. 이 문서는 그 항목을 줄여 옮기지 않는다.
 브랜치 SHA나 고정된 문서 수를 별도의 운영 진실로 복제하지 않는다.
 릴리스는 `CHANGELOG.md`와 `scripts/release.py`가 만들며, 절차는
-[Release Preparation Runbook](../03.process/0010-main-release-preparation-runbook.md)이 소유한다.
+[Release Preparation Runbook](../03.process/0005-main-release-preparation-runbook.md)이 소유한다.
 
 **5. 규칙별 실행 소유자와 메시지 검증을 구분한다**
 
@@ -149,7 +149,7 @@ contract가 소유한다. 이 문서는 그 항목을 줄여 옮기지 않는다
 도구별 규칙 소유와 suppression 기준은
 [Formatting and Linting Policy](0003-formatting-and-linting.md),
 hook 연결과 커밋 메시지 검증 절차는
-[Git policy](../03.process/git.md)가 소유한다.
+[Git policy](../03.process/0004-git.md)가 소유한다.
 
 - 로컬 PASS를 required check 또는 배포 성공으로 표현하지 않는다.
 - 문서에 CI job 수나 fixture 수를 고정해 currentness를 대체하지 않는다.

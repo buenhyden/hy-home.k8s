@@ -109,7 +109,7 @@ profile별 경로·상태·역할별 payload는 [registry](../registry.json)와
 
 - [Document Profile Registry](../registry.json)
 - [Frontmatter Schema](../01.contracts/frontmatter.schema.json)
-- [Document Authoring Policy](../../00.workspace/03.process/document-authoring.md)
+- [Document Authoring Policy](../../00.workspace/03.process/0002-document-authoring.md)
 
 ##### Checks
 

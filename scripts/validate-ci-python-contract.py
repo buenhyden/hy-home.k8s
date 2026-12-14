@@ -20,7 +20,7 @@ WORKFLOW_PATH = Path(".github/workflows/ci.yml")
 PRE_COMMIT_CONFIG_PATH = Path(".pre-commit-config.yaml")
 PR_METADATA_SCRIPT_PATH = Path("scripts/validate-pr-metadata.py")
 PR_TEMPLATE_PATH = Path(".github/PULL_REQUEST_TEMPLATE.md")
-GIT_POLICY_PATH = Path("docs/00.workspace/03.process/git.md")
+GIT_POLICY_PATH = Path("docs/00.workspace/03.process/0004-git.md")
 BRANCH_REGEX_PATTERN = re.compile(r"allowed_branch_regex='\^\(([^)']*)\)/'")
 BRANCH_MESSAGE_PATTERN = re.compile(
     r"PR source branch must start with one of: ([^'\n]*)'"

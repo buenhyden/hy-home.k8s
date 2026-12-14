@@ -164,7 +164,7 @@ Withdrawn, completed and superseded packages are deleted; their retired designs 
 No downstream link is listed here: the architecture description or Spec that owns each member cites it in its own requirement column, `scripts/document-backlinks.py` derives the reverse view and the `REQUIREMENT-COVERAGE` check of `scripts/validate-links-and-owners.py` refuses a member that no document cites.
 
 - REQ-0003-FR-0032: the [common vocabulary](../../.agents/knowledge/glossary.md) owns meanings; AD-0004 describes their owner boundary. [ADR-0036](../00.workspace/02.architecture/02.decisions/0036-repository-vocabulary-in-knowledge-surface.md) admits the vocabulary; [ADR-0042](../00.workspace/02.architecture/02.decisions/0042-shared-vocabulary-and-workspace-ownership.md) (proposed) records the common and local ownership split.
-- Acceptance criterion 13: the release decision is [ADR-0026](../00.workspace/02.architecture/02.decisions/0026-local-qa-and-semver-release-ownership.md) and the release-preparation procedure is [RUN-0010](../00.workspace/03.process/0010-main-release-preparation-runbook.md).
+- Acceptance criterion 13: the release decision is [ADR-0026](../00.workspace/02.architecture/02.decisions/0026-local-qa-and-semver-release-ownership.md) and the release-preparation procedure is [RUN-0010](../00.workspace/03.process/0005-main-release-preparation-runbook.md).
 
 ###### Acceptance Conditions
 

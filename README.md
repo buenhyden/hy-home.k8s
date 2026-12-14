@@ -258,7 +258,7 @@ README는 사람을 위한 안내이고, `AGENTS.md`는 AI 에이전트를 위�
 `scripts/`, `tests/`, `.github/`, `examples/`, `examples/azure/`)에만 README와
 함께 두며 하위 폴더에 적용된다.
 나머지 폴더는 README만 둔다. 판정 규칙은
-문서 작성 정책(`docs/00.workspace/03.process/document-authoring.md`)이 소유한다. 에이전트의 역할과 절차는 [공통 거버넌스](.agents/README.md)에 있다.
+문서 작성 정책(`docs/00.workspace/03.process/0002-document-authoring.md`)이 소유한다. 에이전트의 역할과 절차는 [공통 거버넌스](.agents/README.md)에 있다.
 문서 작성·링크·언어 기준과 에이전트 실행·승인·Git 절차는
 [공통 거버넌스](.agents/README.md)에서 각 정책 소유자를 찾는다.
 
@@ -290,7 +290,7 @@ README는 사람을 위한 안내이고, `AGENTS.md`는 AI 에이전트를 위�
 - [문서 허브](./docs/README.md)
 - [문서 작성 양식과 가이드](./docs/99.templates/README.md)
 - [에이전트 실행 거버넌스](.agents/README.md)
-- 문서 저술 정책 (`docs/00.workspace/03.process/document-authoring.md`)
+- 문서 저술 정책 (`docs/00.workspace/03.process/0002-document-authoring.md`)
 - 현재 로컬 GitOps 플랫폼 요구사항 (`docs/01.requirements/README.md`)
 - Stage 03 Spec 안내 (`docs/03.specs/README.md`)
 - ArgoCD 플랫폼 부트스트랩 Runbook (`docs/05.operations/03.runbooks/README.md`)

@@ -79,7 +79,7 @@ follows [context and memory](../../governance/context-and-memory.md#objective). 
 
 ### Handoff
 
-- `docs/00.workspace/03.process/document-authoring.md`
+- `docs/00.workspace/03.process/0002-document-authoring.md`
 - `.agents/governance/context-and-memory.md`
 - `docs/00.workspace/04.quality/0001-quality.md`
 - `.agents/knowledge/README.md`

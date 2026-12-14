@@ -8,7 +8,7 @@
       "scope": "workspace",
       "status": "active",
       "normative_owner": {
-        "path": "docs/00.workspace/03.process/document-authoring.md",
+        "path": "docs/00.workspace/03.process/0002-document-authoring.md",
         "format": "markdown"
       },
       "consumers": [
@@ -38,7 +38,7 @@
       "scope": "workspace",
       "status": "active",
       "normative_owner": {
-        "path": "docs/00.workspace/03.process/document-authoring.md",
+        "path": "docs/00.workspace/03.process/0002-document-authoring.md",
         "format": "markdown"
       },
       "consumers": [
@@ -60,7 +60,7 @@
       "scope": "workspace",
       "status": "active",
       "normative_owner": {
-        "path": "docs/00.workspace/03.process/document-lifecycle.md",
+        "path": "docs/00.workspace/03.process/0003-document-lifecycle.md",
         "format": "markdown"
       },
       "consumers": [
@@ -81,7 +81,7 @@
       "scope": "workspace",
       "status": "active",
       "normative_owner": {
-        "path": "docs/00.workspace/03.process/git.md",
+        "path": "docs/00.workspace/03.process/0004-git.md",
         "format": "markdown"
       },
       "consumers": [
@@ -178,7 +178,7 @@
       "scope": "agent",
       "status": "active",
       "normative_owner": {
-        "path": "docs/00.workspace/03.process/sdlc.md",
+        "path": "docs/00.workspace/03.process/0001-sdlc.md",
         "format": "markdown",
         "anchor": "request-intake-and-questions"
       },

@@ -102,7 +102,7 @@ Per [work lifecycle](../workflows/work-lifecycle.md), run `scripts/validate-mark
 - [security-auditor](security-auditor.md)
 - [supervisor](supervisor.md)
 - Stage 02 architecture (`docs/02.architecture/`)
-- [Document authoring](../../docs/00.workspace/03.process/document-authoring.md)
+- [Document authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
 
 ## 적용과 확인
 

@@ -58,7 +58,7 @@ execution and criterion acceptance.
 ## Decision
 
 1. **One policy owner.** The
-   [document lifecycle policy](../../03.process/document-lifecycle.md)
+   [document lifecycle policy](../../03.process/0003-document-lifecycle.md)
    owns the manual pre-disposition requirements. Authoring guidance, operating
    procedures and stage navigation refer to that owner. Existing document-type
    disposition routes remain conditional on that review.
@@ -112,7 +112,7 @@ execution and criterion acceptance.
    approval reference, independent batch-review evidence, the pair's scope,
    the exact reviewed Spec and Plan byte hashes, and confirmed validity with
    no revocation. The receipt format belongs to the
-   [document lifecycle policy](../../03.process/document-lifecycle.md),
+   [document lifecycle policy](../../03.process/0003-document-lifecycle.md),
    Stage 99 Registry and existing lifecycle consumer; this ADR does not duplicate that
    schema. Missing, mismatched or unavailable context fails closed, including
    a standalone lifecycle comparison with no receipt context. A recorded
@@ -184,7 +184,7 @@ evidence.
   The 2026-11-10 acceptance of `VAL-DISP-001`, `VAL-DISP-002`
   and `VAL-DISP-003` and the exact source are summarized in
   REQ-0003 Archived Lineage.
-- **Policy and procedure:** [document lifecycle](../../03.process/document-lifecycle.md)
+- **Policy and procedure:** [document lifecycle](../../03.process/0003-document-lifecycle.md)
   and [reference maintenance](../../06.maintenance/0001-reference-maintenance-runbook.md).
 - **First-record approval ownership:** the
   [Stage 99 local extension](../../../99.templates/registry.json),

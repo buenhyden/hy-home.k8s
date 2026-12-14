@@ -46,7 +46,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 
 ###### Policy Routing
 
-- branch 전략은 `docs/00.workspace/03.process/git.md`가 소유한다.
+- branch 전략은 `docs/00.workspace/03.process/0004-git.md`가 소유한다.
   `workflows/ci.yml`의 `ci-summary` job은 PR의 base와 source prefix를
   검사하고, PR title을 신뢰된 base SHA의 `.cz.toml` authored schema로
   검사한다. 같은 job은 PR merge의 부모를 base·head SHA와 대조하고 전체
@@ -127,7 +127,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 
 ###### Bot Actors
 
-규칙은 [GIT-R017](../docs/00.workspace/03.process/git.md#requirements)이
+규칙은 [GIT-R017](../docs/00.workspace/03.process/0004-git.md#requirements)이
 소유하고, 이 표는 2026-12-02에 읽은 실제 설정을 기록한다. actor 이름만으로
 승인, secret, 검사 생략이나 병합을 얻지 않는다.
 

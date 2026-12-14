@@ -173,7 +173,7 @@ form 경로의 대응은 Registry만 소유한다.
   맞춰 검사한다. `contract_id`는 공통 양식이면 `COMMON-DOC-FORM-1`, 지역
   양식이면 `STAGE99-LOCAL-FORM-1`이다. `contract_version`은 그 계약의
   ASCII 숫자 세 요소 판본을 별도 필드에 기록한다. 변경 수준은
-  [작성 정책](../00.workspace/03.process/document-authoring.md#frontmatter-order-and-versions)의
+  [작성 정책](../00.workspace/03.process/0002-document-authoring.md#frontmatter-order-and-versions)의
   소비자 호환성 기준을 따른다.
   `provider-native`의 빈 heading은 조건·소유자·검증·검토·제거 기준을 갖는
   조건부 확장(`headings_extension`)으로 기록한다. profile의 역할별 payload는
@@ -446,15 +446,15 @@ inventory 밖이며 검증하지 않는다.
 ###### Policy and Templates
 
 - [Agent Governance Hub](../../.agents/README.md)
-- [Document Authoring Policy](../00.workspace/03.process/document-authoring.md)
+- [Document Authoring Policy](../00.workspace/03.process/0002-document-authoring.md)
 
 ##### Checks
 
 ###### Task Status Authoring
 
 Task 행 상태와 frontmatter `status`의 작성법은
-[Document Authoring Policy](../00.workspace/03.process/document-authoring.md)와
-[Document Lifecycle Policy](../00.workspace/03.process/document-lifecycle.md)가,
+[Document Authoring Policy](../00.workspace/03.process/0002-document-authoring.md)와
+[Document Lifecycle Policy](../00.workspace/03.process/0003-document-lifecycle.md)가,
 Task 최초 기록이 허용하는 상태와 Spec·Plan의 direct approval·first-record
 approval 예외는 Document Lifecycle Policy가 정본이다. 이 README는 그 규칙을
 다시 적지 않는다. 지역 확장의 정확한 이름은 Registry

@@ -197,7 +197,7 @@ above keep their original evidence date.
 The release document proposed in m0004 belongs to its historical design
 comparison. The [document registry](../../../99.templates/registry.json)
 owns the current form set and schema version. Product tags and GitHub
-Releases follow [RUN-0010](../../../00.workspace/03.process/0010-main-release-preparation-runbook.md).
+Releases follow [RUN-0010](../../../00.workspace/03.process/0005-main-release-preparation-runbook.md).
 
 A later research cycle can succeed the most out-of-date members (m0004,
 m0008, m0012) with fresh members instead of relying on this addendum; the

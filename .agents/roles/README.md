@@ -88,7 +88,7 @@ Architecture Description과 ADR은 구조 관점과 지속 선택을, Spec은 �
 소유한다. 이 경계는 인프라 매니페스트도, 공통 거버넌스 정책도 소유하지 않는다.
 
 - 구조 변경은 완결된 Requirement Package ID와 영향받는 Spec까지 추적한다.
-- 승인된 결정을 바꿀 때는 후속 ADR을 쓴다. 대체된 ADR은 [문서 수명주기 정책](../../docs/00.workspace/03.process/document-lifecycle.md)의
+- 승인된 결정을 바꿀 때는 후속 ADR을 쓴다. 대체된 ADR은 [문서 수명주기 정책](../../docs/00.workspace/03.process/0003-document-lifecycle.md)의
   처분 전 조건을 확인한 뒤 같은 변경에서 삭제한다. 일부 조항만 개정한 경우에는
   기존 ADR을 보존한다.
 - 구현·운영·보안 영향은 각 책임 소유자에게 넘긴다. 모든 문서의 소유권을
@@ -101,7 +101,7 @@ Architecture Description과 ADR은 구조 관점과 지속 선택을, Spec은 �
 작성 문서와 탐색 경로가 유용하고 추적 가능하며 올바른 소유자로 연결되도록
 유지한다. 이 경계는 공통 작성·탐색 관심사와 배정된 문서 편집을 다루며, 모든
 단계 내용에 대한 권한은 아니다. 실질 결정은 각 단계 소유자에게, 정확한 양식은
-Stage 99에 있다. 더는 현행이 아닌 Stage 01~03 문서는 지속 의무를 현행 소유 문서에 둔 뒤 [문서 수명주기 정책](../../docs/00.workspace/03.process/document-lifecycle.md)의
+Stage 99에 있다. 더는 현행이 아닌 Stage 01~03 문서는 지속 의무를 현행 소유 문서에 둔 뒤 [문서 수명주기 정책](../../docs/00.workspace/03.process/0003-document-lifecycle.md)의
 처분 전 조건을 확인하고 삭제한다.
 Stage 98은 검증하지 않는 보관 자리다.
 
@@ -215,10 +215,10 @@ Task의 범위가 바뀌면 책임을 다시 판단한다. 정확한 역할, 권
 
 ###### Policy and Templates
 
-- [SDLC Flow](../../docs/00.workspace/03.process/sdlc.md)
+- [SDLC Flow](../../docs/00.workspace/03.process/0001-sdlc.md)
 - [Delegated Development](../workflows/delegated-development.md)
 - [Approval and Safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
-- [Document Authoring](../../docs/00.workspace/03.process/document-authoring.md)
+- [Document Authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
 
 ##### Checks
 

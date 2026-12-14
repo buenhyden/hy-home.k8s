@@ -167,7 +167,7 @@ contract only; they neither perform nor approve the cutover.
   approved final-baseline allocation.
 - [AD-0004](../01.descriptions/0004-workspace-agent-governance-platform.md) owns
   the work-system view of terminal disposition and identity.
-- The [document lifecycle policy](../../03.process/document-lifecycle.md) owns
+- The [document lifecycle policy](../../03.process/0003-document-lifecycle.md) owns
   the operative rules and the description of each check.
 
 ###### Supersession

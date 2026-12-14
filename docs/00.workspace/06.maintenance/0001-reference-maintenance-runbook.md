@@ -38,8 +38,8 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
   사용, 파괴적 Git 작업은 포함하지 않는다.
 - 처분 대상은 보존·hold·권한과 복구 조건을 먼저 확인하고, 검증에는 검토한
   작업 트리와 최종 Git index를 구분해 사용한다.
-- 문서 작성 규칙은 [document authoring](../03.process/document-authoring.md),
-  처분 규칙은 [document lifecycle](../03.process/document-lifecycle.md)을 따른다.
+- 문서 작성 규칙은 [document authoring](../03.process/0002-document-authoring.md),
+  처분 규칙은 [document lifecycle](../03.process/0003-document-lifecycle.md)을 따른다.
 
 ### 본문과 규칙
 
@@ -50,7 +50,7 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
 - `docs/90.references/`의 pack(`01.research/`, `02.audits/`, `03.data/`)과
   그 member. 지속 운영에 필요한 내용은 `docs/00.workspace/` 또는
   `docs/05.operations/` owner로 옮기고, 최종 상태는 네 README만 남는
-  [DOCLIFE-R025](../03.process/document-lifecycle.md)를 따른다.
+  [DOCLIFE-R025](../03.process/0003-document-lifecycle.md)를 따른다.
 - 작업이 만든 `.workspace/<request-id>/`와 일회성 QA·도구. 필요한 결론을 현재
   owner로 옮긴 뒤 작업 종료 시 삭제한다.
 - 공유 SQLite 저장소. 목적·TTL·정기 분석은 context and memory owner를 따르며,
@@ -114,7 +114,7 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
 
 1. 종료 대상의 current consumer를 canonical owner 또는 직접 저장소 소스로
    전환하고, 역사·감사·복구 소비자, 보존 가치, hold, 처분 권한을 확인한다.
-   [Document Lifecycle Policy](../03.process/document-lifecycle.md)에
+   [Document Lifecycle Policy](../03.process/0003-document-lifecycle.md)에
    따라 판단과 승인 범위를 기존 Task에 기록한다. Git-history-only 방식은
    선택일 뿐 정상 작업의 필수 입력이 아니며(최종 cutover가 commit·tag 이력을
    초기화한다), 고르면 삭제·이동 전에 현재 처분할 원형과 일치하는 정확한 원문
@@ -123,7 +123,7 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
    Results 표나 다른 유형의 기존 관계·처분 기록에 복구 근거를 남긴 뒤 대상만
    처분한다.
    완료된 Stage 03 package의 종료는 이 절차가 아니라
-   [Document Lifecycle Policy](../03.process/document-lifecycle.md)의 package
+   [Document Lifecycle Policy](../03.process/0003-document-lifecycle.md)의 package
    exit을 따른다. 지속 의무가 현재 owner에 있고 Stage 03 README가 같은 변경에서
    갱신되면 `commit:path` 복구 증거가 필요 없다(ADR-0045).
    하나라도 미해결이면 그 처분만 보류하고 원형은 그대로 둔다. archive 본문은
@@ -241,8 +241,8 @@ git diff --check
 
 ### 관련 문서
 
-- [Document Lifecycle Policy](../03.process/document-lifecycle.md)
-- [Document Authoring Policy](../03.process/document-authoring.md)
+- [Document Lifecycle Policy](../03.process/0003-document-lifecycle.md)
+- [Document Authoring Policy](../03.process/0002-document-authoring.md)
 - [Context and Memory](../../../.agents/governance/context-and-memory.md)
 - Stage 90 router: `docs/90.references/README.md`
 

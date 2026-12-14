@@ -32,7 +32,7 @@ created: "2026-12-12"
 [Codex provider note](../../../.codex/provider.md)와
 [Antigravity provider note](../../../.agents/providers/antigravity/provider.md)가,
 수집 내용은 [Context and Memory](../../../.agents/governance/context-and-memory.md)
-CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/git.md)가 소유한다.
+CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/0004-git.md)가 소유한다.
 이 표는 등록된 설정을 옮겨 적은 것이며 native 로딩이나 차단의 실행 근거가
 아니다. 모든 OS·도구 접근을 차단한다고 주장하지 않는다.
 

@@ -29,7 +29,7 @@ approval controls may be stricter; static configuration never proves runtime
 enforcement. Runbooks describe authorized procedures, not standing approval.
 
 - [Agent Execution](../../../.agents/governance/agent-execution.md)
-- [Git Policy](../03.process/git.md)
+- [Git Policy](../03.process/0004-git.md)
 - [Quality Policy](0001-quality.md)
 
 **Responsibilities**
@@ -143,7 +143,7 @@ than asking the human to repeat a completed routine review.
 A same-request or same-Task move to another branch or linked worktree creates
 no new authority and removes none. Re-review the target before the first write
 and ask or block only for the changed impact; an unchanged, already approved
-scope proceeds. Delivery commands stay with the [Git policy](../03.process/git.md#same-request-handoff-and-dependency-cooldown)
+scope proceeds. Delivery commands stay with the [Git policy](../03.process/0004-git.md#same-request-handoff-and-dependency-cooldown)
 and the agent delivery owner, and numeric, command-line and native-provider
 settings stay with their own owners.
 

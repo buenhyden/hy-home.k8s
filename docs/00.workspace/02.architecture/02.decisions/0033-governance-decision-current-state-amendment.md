@@ -43,7 +43,7 @@ sources are:
   outside the document inventory and has no validator, Tombstone, Migration
   record or recovery identity.
 - docs/02.architecture/AGENTS.md rule 3 and
-  [document lifecycle](../../03.process/document-lifecycle.md): a
+  [document lifecycle](../../03.process/0003-document-lifecycle.md): a
   replaced Stage 02 document is summarized in the owning AD's Archived Lineage
   and deleted; the profile allows only `supersedes`.
 - [`docs/99.templates/registry.json`](../../../99.templates/registry.json):

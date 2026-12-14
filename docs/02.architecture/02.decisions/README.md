@@ -138,7 +138,7 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 
 ##### Checks
 
-1. 이 log에는 superseded·retired·deprecated 상태의 ADR을 두지 않는다. 결정 전체를 대체할 때는 새 ADR의 `supersedes`와 Traceability에 이전 ID를 적고, 해당 AD의 `Archived Lineage`에 요약한다. [문서 수명주기 정책](../../00.workspace/03.process/document-lifecycle.md)의 처분 조건을 확인한 뒤 같은 변경에서 삭제한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 새 ADR에 개정 범위를 적는다.
+1. 이 log에는 superseded·retired·deprecated 상태의 ADR을 두지 않는다. 결정 전체를 대체할 때는 새 ADR의 `supersedes`와 Traceability에 이전 ID를 적고, 해당 AD의 `Archived Lineage`에 요약한다. [문서 수명주기 정책](../../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인한 뒤 같은 변경에서 삭제한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 새 ADR에 개정 범위를 적는다.
 2. ADR-0034과 ADR-0035의 보존·복구 조건은 일상 문서 처분과 완료 패키지 종료에 적용한다. 별도로 승인된 Q07 최종 전환의 제거 범위와 조건은 문서 수명주기 정책에서 확인한다.
 
 ## 적용과 확인

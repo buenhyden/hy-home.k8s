@@ -407,7 +407,10 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         # The Git policy holds the admitted branch prefixes of GIT-R009, so a
         # change there runs the CI contract check that compares them.
         selected = self.validator.select_paths(
-            self.contract, ["docs/00.workspace/03.process/git.md"], "affected", ROOT
+            self.contract,
+            ["docs/00.workspace/03.process/0004-git.md"],
+            "affected",
+            ROOT,
         )["validators"]
         self.assertIn("ci-python-contract", selected)
         self.assertNotIn("document-contract-tests", selected)

@@ -1118,6 +1118,7 @@ FormId = Literal[
     "workspace-maintenance-guide",
     "workspace-environment-spec",
     "workspace-quality-standard",
+    "workspace-process-policy",
 ]
 
 # The Stage 99 local roles (W03-D09, W03-D20, W03-D34) and the research, audit
@@ -1156,6 +1157,7 @@ DocumentRole = Literal[
     "workspace-maintenance-guide",
     "workspace-environment-spec",
     "workspace-quality-standard",
+    "workspace-process-policy",
 ]
 
 
@@ -5181,7 +5183,10 @@ def _document_language_from_mapping(
 
 
 WORKSPACE_GLOSSARY_ROOT = "docs/00.workspace/01.project/"
-WORKSPACE_POLICY_FORM_ROOTS = ("docs/00.workspace/04.quality/",)
+WORKSPACE_POLICY_FORM_ROOTS = (
+    "docs/00.workspace/03.process/",
+    "docs/00.workspace/04.quality/",
+)
 
 
 def _document_language_registry_diagnostics(
