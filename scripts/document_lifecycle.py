@@ -1376,7 +1376,7 @@ def package_exit_diagnostics(
     The inputs are full snapshots, so an unchanged Task is still judged. Rules:
     R1 unfinished package deletion, R2 partial deletion, R4 finished Spec or
     Plan edit; a finished package leaves without a lineage record.
-    Recovery proof, holds and authority stay manual (ADR-0034 Decision 6).
+    Recovery proof, holds and authority stay manual (WS-ADR-0010 Decision 6).
     """
 
     packages: dict[str, list[PurePosixPath]] = {}

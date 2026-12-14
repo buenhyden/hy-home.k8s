@@ -379,7 +379,7 @@ class CommonDocumentProjectionTests(unittest.TestCase):
                 "SPEC-0226",
                 "SPEC-0227",
                 "SPEC-0228",
-                "AD-0004",
+                "WS-AD-0001",
                 "WS-ENV-0001",
                 "WS-ENV-0002",
             },

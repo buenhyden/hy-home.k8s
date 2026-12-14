@@ -73,7 +73,7 @@ SDLC-R036이 소유하며, 2026-11-19 경로 전환으로 W 계층 문서가 이
 | Path | Purpose |
 | --- | --- |
 | [01.project/](./01.project/) | 범위·소유 정본(SDLC-R036, REQ-0003)으로 가는 진입점과 K8s 로컬 용어 정본 |
-| [02.architecture/](./02.architecture/) | 작업 시스템 Architecture Description(AD-0004)과 작업 시스템 ADR. 제품 플랫폼 구조와 결정은 `docs/02.architecture/` |
+| [02.architecture/](./02.architecture/) | 작업 시스템 Architecture Description(WS-AD-0001)과 작업 시스템 ADR. 제품 플랫폼 구조와 결정은 `docs/02.architecture/` |
 | [03.process/](./03.process/) | SDLC·문서 작성·문서 수명주기·Git 정책과 main 릴리스 준비 Runbook(WS-PRC-0005) |
 | [04.quality/](./04.quality/) | 품질·형식·승인과 안전 정책과 CI/CD QA 안내(WS-QUA-0004) |
 | [05.environment/](./05.environment/) | checkout 밖의 잠긴 로컬 검증 환경 준비 안내(WS-ENV-0001) |

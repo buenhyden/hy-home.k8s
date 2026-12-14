@@ -32,7 +32,7 @@ changes no manifest, and it claims no observed cluster state.
 
 The accepted Decision and Non-goal clauses of six platform ADRs no longer
 described the repository. Earlier scoped
-amendments ([ADR-0025](../../00.workspace/02.architecture/02.decisions/0025-agent-contract-and-resource-ownership.md),
+amendments ([WS-ADR-0005](../../00.workspace/02.architecture/02.decisions/0005-agent-contract-and-resource-ownership.md),
 [ADR-0027](./0027-external-data-service-contract-alignment.md)) set the
 pattern of one accepted record that replaces named clauses. The current
 sources are:

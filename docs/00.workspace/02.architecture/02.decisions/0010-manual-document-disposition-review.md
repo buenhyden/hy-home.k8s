@@ -1,23 +1,29 @@
 ---
 title: "Manual Document Disposition Review"
-version: "1.0.0"
-type: "sdlc/architecture-decision"
+version: "2.0.0"
+type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-11-10"
-layer: "architecture"
-artifact_id: "ADR-0034"
-retained_form: "adr-accepted-retained-form"
+updated: "2026-12-14"
+artifact_id: "WS-ADR-0010"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-14"
 ---
 
-# ADR-0034: Manual Document Disposition Review
+# WS-ADR-0010: Manual Document Disposition Review
 
-## Overview
+## 문서 개요
+
+### 목적과 독자
+
+이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 This accepted amendment adds manual review before disposing of a current
 governed document. It replaces only the no-record/no-proof disposition clause
-of [ADR-0031](./0031-unvalidated-archive.md), including its unconditional
-Git-recovery interpretation. ADR-0031 keeps every other clause, including the
+of [WS-ADR-0008](./0008-unvalidated-archive.md), including its unconditional
+Git-recovery interpretation. WS-ADR-0008 keeps every other clause, including the
 unvalidated archive and its README lint exception.
 The same change adds a bounded local lifecycle exception for recording a new
 Spec/Plan pair as approved when its actual batch review and user approval are
@@ -27,11 +33,23 @@ The request owner accepted this decision on 2026-11-10. The approval,
 review and acceptance are recorded in REQ-0003 Archived Lineage.
 This accepted decision does not by itself authorize a different disposition.
 
-## Context
+### 책임과 적용 범위
 
-ADR-0031 removed the former archive catalog, migration records and recurring
+이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
+
+## 내용 계약
+
+### 입력과 전제
+
+적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
+
+### 본문과 규칙
+
+#### 현재 맥락과 결정 동인
+
+WS-ADR-0008 removed the former archive catalog, migration records and recurring
 archive validation. Its Decision permits deletion or an archive move without
-a record or proof, relying on Git for recovery. ADR-0031 also keeps the
+a record or proof, relying on Git for recovery. WS-ADR-0008 also keeps the
 archive README formatted and linted.
 
 [REQ-0003-FR-0015 and REQ-0003-FR-0020](../../../01.requirements/0003-workspace-agent-governance-platform.md)
@@ -55,7 +73,25 @@ authorization permits a contextual exception at those existing owners while
 preserving the normal draft initial state and the separate meaning of Task
 execution and criterion acceptance.
 
-## Decision
+#### 검토한 대안
+
+- **Keep unconditional Git recovery:** rejected for the current plan because
+  it provides no pre-disposition evidence for holds, historical consumers or
+  recovery of the exact source.
+- **Restore the full archive validation system:** deferred; the user selected
+  policy and manual procedure first, and recurring archive sweeps would
+  restore the cost deliberately removed by WS-ADR-0008.
+- **Supersede WS-ADR-0008 as a whole document:** rejected; its remaining
+  decisions still apply. A scoped amendment identifies the changed clauses
+  without replacing the record.
+- **Require a draft Git version even after actual batch approval:** rejected
+  for the narrowly authorized case because it requires an intermediate
+  version solely to represent an already observed decision.
+- **Allow every new Spec or Plan to start approved:** rejected; ordinary
+  creation remains draft-only, and missing pair, review, scope, byte or
+  approval context cannot obtain the exception.
+
+#### 선택된 결정과 이유
 
 1. **One policy owner.** The
    [document lifecycle policy](../../03.process/0003-document-lifecycle.md)
@@ -130,7 +166,16 @@ adoption.
 Any individual disposition still requires its own applicable authority and
 evidence.
 
-## Explicit Non-goals
+##### Lifecycle Traceability
+
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| [WS-ADR-0008](./0008-unvalidated-archive.md) | Replaces only the permission to dispose of a document without a record or proof and its unconditional Git-only recovery; preserves archive exclusion and the existing disposition routes | N/A — no current Spec package |
+| [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) | Adds the bounded local first-record Spec/Plan approval exception at the existing policy, Registry and lifecycle reader owners | N/A — no current Spec package |
+
+#### 긍정적·부정적 영향 및 후속 조치
+
+**Explicit Non-goals**
 
 - Disposing of any document by this decision itself, or restoring and
   reassessing the historical deleted corpus.
@@ -145,8 +190,6 @@ evidence.
 - Treating this accepted ADR, a static PASS or the original plan implementation
   request as permission for an unrelated destructive or external action.
 
-## Consequences
-
 - **Positive:** the current owner records why a document can leave the tree
   and demonstrates that Git can recover the intended original bytes.
 - **Trade-off:** disposition still relies on scoped manual review. A bypass
@@ -158,28 +201,24 @@ evidence.
   until its next owner resolves the affected disposition. No live service or
   external publication changes are required by this amendment.
 
-## Alternatives
+## 적용과 확인
 
-- **Keep unconditional Git recovery:** rejected for the current plan because
-  it provides no pre-disposition evidence for holds, historical consumers or
-  recovery of the exact source.
-- **Restore the full archive validation system:** deferred; the user selected
-  policy and manual procedure first, and recurring archive sweeps would
-  restore the cost deliberately removed by ADR-0031.
-- **Supersede ADR-0031 as a whole document:** rejected; its remaining
-  decisions still apply. A scoped amendment identifies the changed clauses
-  without replacing the record.
-- **Require a draft Git version even after actual batch approval:** rejected
-  for the narrowly authorized case because it requires an intermediate
-  version solely to represent an already observed decision.
-- **Allow every new Spec or Plan to start approved:** rejected; ordinary
-  creation remains draft-only, and missing pair, review, scope, byte or
-  approval context cannot obtain the exception.
+### 적용 방법
 
-## Traceability
+결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
+
+### 확인 기준
+
+연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+관련 정책과 결정은 본문의 링크가 연결한다.
 
 - **Requirements:** [REQ-0003-FR-0012, REQ-0003-FR-0015, REQ-0003-FR-0020 and REQ-0003-FR-0027](../../../01.requirements/0003-workspace-agent-governance-platform.md).
-- **Architecture:** [AD-0004](../01.descriptions/0004-workspace-agent-governance-platform.md).
+- **Architecture:** [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
 - **Change and acceptance:** N/A — no current Spec package.
   The 2026-11-10 acceptance of `VAL-DISP-001`, `VAL-DISP-002`
   and `VAL-DISP-003` and the exact source are summarized in
@@ -192,9 +231,6 @@ evidence.
   and the owning Task's actual approval and independent-review receipts;
   criterion `VAL-DISP-003` covers their agreement and failure boundaries.
 
-### Lifecycle Traceability
+### 외부 근거
 
-| Decision lineage | Replacement relation | Affected Spec |
-| --- | --- | --- |
-| [ADR-0031](./0031-unvalidated-archive.md) | Replaces only the permission to dispose of a document without a record or proof and its unconditional Git-only recovery; preserves archive exclusion and the existing disposition routes | N/A — no current Spec package |
-| [AD-0004](../01.descriptions/0004-workspace-agent-governance-platform.md) | Adds the bounded local first-record Spec/Plan approval exception at the existing policy, Registry and lifecycle reader owners | N/A — no current Spec package |
+저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

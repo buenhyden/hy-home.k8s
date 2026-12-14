@@ -417,7 +417,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         # The workspace architecture, which the document suite reads by
         # folder, and the Stage 99 contracts keep the full regression.
         for path in (
-            "docs/00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md",
+            "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md",
             "docs/99.templates/registry.json",
             "scripts/document_contracts.py",
         ):

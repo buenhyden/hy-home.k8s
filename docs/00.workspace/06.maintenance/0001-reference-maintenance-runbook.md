@@ -125,7 +125,7 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
    완료된 Stage 03 package의 종료는 이 절차가 아니라
    [Document Lifecycle Policy](../03.process/0003-document-lifecycle.md)의 package
    exit을 따른다. 지속 의무가 현재 owner에 있고 Stage 03 README가 같은 변경에서
-   갱신되면 `commit:path` 복구 증거가 필요 없다(ADR-0045).
+   갱신되면 `commit:path` 복구 증거가 필요 없다(WS-ADR-0019).
    하나라도 미해결이면 그 처분만 보류하고 원형은 그대로 둔다. archive 본문은
    검증 대상이 아니며, 현재 문서는 archive 파일 대신 현재 owner를 링크한다.
 

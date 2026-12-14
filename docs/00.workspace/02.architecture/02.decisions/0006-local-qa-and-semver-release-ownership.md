@@ -1,18 +1,24 @@
 ---
 title: "Local QA and SemVer Release Ownership"
-version: "1.0.2"
-type: "sdlc/architecture-decision"
+version: "2.0.0"
+type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-02"
-layer: "architecture"
-artifact_id: "ADR-0026"
-retained_form: "adr-accepted-retained-form"
+updated: "2026-12-14"
+artifact_id: "WS-ADR-0006"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-14"
 ---
 
-# ADR-0026: Local QA and SemVer Release Ownership
+# WS-ADR-0006: Local QA and SemVer Release Ownership
 
-## Overview
+## 문서 개요
+
+### 목적과 독자
+
+이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 Record the user-requested design for local quality validation and explicit
 SemVer releases in the public `hy-home.k8s` repository. The operator accepted
@@ -22,12 +28,24 @@ publication, Project activation, authenticated remote setting or native hook
 delivery.
 
 The change is a scoped amendment to the delivery and CI-projection boundaries
-of [ADR-0016](0016-current-corpus-retention-and-validation-ownership.md) and
-[ADR-0018](0018-common-knowledge-and-prompt-surfaces.md). Their remaining owner,
+of [WS-ADR-0002](0002-current-corpus-retention-and-validation-ownership.md) and
+[WS-ADR-0004](0004-common-knowledge-and-prompt-surfaces.md). Their remaining owner,
 document and approval contracts continue to apply. It does not supersede their
 whole documents or rewrite their accepted text.
 
-## Context
+### 책임과 적용 범위
+
+이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
+
+## 내용 계약
+
+### 입력과 전제
+
+적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
+
+### 본문과 규칙
+
+#### 현재 맥락과 결정 동인
 
 The previous delivery model combined local editing and index checks with
 hosted QA and per-main-push SHA tags. Hosted full QA was later removed, leaving
@@ -44,9 +62,31 @@ repository's actual purpose is GitOps desired state, bootstrap
 assets and external-service interfaces; other workspaces do not become test
 targets merely because the same general request names them.
 
-## Decision
+#### 검토한 대안
 
-### One local validation graph
+- Keep local and hosted full QA at every delivery stage. This preserves an
+  independent hosted observation but retains repeated work and conflicts with
+  the selected local execution model.
+- Remove failing or slow checks without transferring their unique rules.
+  This reduces runtime but loses ongoing protection and obscures actual
+  failures; consumer and coverage disposition are required instead.
+- Run one full local suite for every edit and commit. This is simpler to
+  select but makes routine document work depend on unrelated regressions and
+  repeats the same successful leaves.
+- Remove the whole evaluation evidence domain with its obsolete grader. This
+  reduces maintained surfaces but loses the requested comparison and review
+  capacity. Retain the evidence domain and its forms without recurring grading.
+- Retain separate per-push SHA-tag and release producers. This preserves the
+  old publication path but splits release identity and changelog ownership.
+- Synchronize Issue, Spec, Task and Project bodies and statuses both ways.
+  This provides editable copies but makes the authoritative execution state
+  ambiguous and adds reconciliation machinery without a distinct owner.
+
+#### 선택된 결정과 이유
+
+<a id="one-local-validation-graph"></a>
+
+**One local validation graph**
 
 The existing validation registry owns local gate identity, argv, affected
 selection and profiles. Quality policy owns evidence classes, budgets, reuse
@@ -86,7 +126,7 @@ summary or style check succeeds. Deployment style
 evidence requires an actual deployment workflow and run. Actual remote
 required checks remain an observed external boundary.
 
-### Coverage transfer before retirement
+**Coverage transfer before retirement**
 
 Retire proven one-off, legacy, deprecated, duplicate, conflicting and
 excessive execution by transferring each unique ongoing rule, removing its
@@ -95,19 +135,19 @@ Keep necessary results in the existing Task or historical evidence owner.
 Do not create a replacement inventory ledger or a new test suite tied to this
 Spec's identifiers.
 
-The archive is unvalidated ([ADR-0031](./0031-unvalidated-archive.md)), so
+The archive is unvalidated ([WS-ADR-0008](./0008-unvalidated-archive.md)), so
 no recurring archive check or archive regression exists. A fixed migration
 census or cutover completion proof is historical evidence unless a distinct
 current consumer requires it. Prior failures or `NOT_RUN` results are not
 rewritten.
 
-### Retain evaluation evidence without recurring grading
+**Retain evaluation evidence without recurring grading**
 
 The fixed root-level evaluation corpus, the standalone grading runner and
 its recurring registration are retired. The continuing evidence responsibility
 belongs to `.agents/evaluations/` and its form responsibility to Stage 99. The
 package holds `harnesses/`, `templates/`, `README.md` and `results.md` and no
-runner; [ADR-0025](0025-agent-contract-and-resource-ownership.md) clause 5 names
+runner; [WS-ADR-0005](0005-agent-contract-and-resource-ownership.md) clause 5 names
 this owner, and the retired grading path is not reactivated.
 
 Keep `.agents/evaluations/` as the evidence domain for actual comparisons of
@@ -134,7 +174,7 @@ Supplied Skill contracts are reference inputs until separately admitted by
 their current owners. Synthetic comparisons establish no native automatic
 selection, actual command execution, authorization or runtime enforcement.
 
-### One release producer and compatibility contract
+**One release producer and compatibility contract**
 
 Retain Commitizen as the authored message contract through `.cz.toml` and
 `.gitmessage`, with explicitly bounded generated-message exceptions. The
@@ -160,7 +200,7 @@ version and compatibility promise from reviewed release scope; the commit log
 does not authorize an arbitrary first release. The release identifies the
 repository contract rather than certifying deployment or runtime acceptance.
 
-### Work and publication evidence
+**Work and publication evidence**
 
 Issues own requests and priorities, Specs own acceptance contracts, Tasks own
 execution and actual evidence, and Projects display work. One-way metadata
@@ -168,7 +208,18 @@ and links connect these owners; complete Spec/Task copies and bidirectional
 status overwrites are excluded. Remote field updates and Release publication
 remain actual external operations with their applicable authority and evidence.
 
-## Explicit Non-goals
+##### Lifecycle Traceability
+
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| [WS-ADR-0002](0002-current-corpus-retention-and-validation-ownership.md) | Scoped amendment: local QA selection and delivery replace the CI-projection obligation; the single validation registry and remaining ownership contracts continue | N/A — no current Spec package |
+| [WS-ADR-0004](0004-common-knowledge-and-prompt-surfaces.md) | Scoped amendment: local validation and explicit release ownership; common governance and provider boundaries continue | N/A — no current Spec package |
+| [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) | Updated structural view; no whole-document supersession | N/A — no current Spec package |
+| [WS-ADR-0005](0005-agent-contract-and-resource-ownership.md) | Scoped amendment: the exclusive evaluation runner it assigned to `.agents/evaluations/` is retired; the evidence domain and its forms continue | N/A — no current Spec package |
+
+#### 긍정적·부정적 영향 및 후속 조치
+
+**Explicit Non-goals**
 
 This decision does not change live Kubernetes, Argo CD, the OpenBao secret
 backend (ADR-0020),
@@ -176,10 +227,8 @@ cloud or external service state, provider trust or credentials. It does not rewr
 Tasks, accepted predecessor decisions or existing tags. It does not create a
 Release document family, a parallel QA registry or a competing progress ledger
 of execution state; the work residue ledger of
-[ADR-0038](./0038-work-residue-ledger-amendment.md) is not one. It does not assert that local success satisfies
+[WS-ADR-0014](./0014-work-residue-ledger-amendment.md) is not one. It does not assert that local success satisfies
 unobserved remote protection, nor weaken an observed native restriction.
-
-## Consequences
 
 Each delivery stage has an explicit responsibility, and small edits avoid
 unrelated regression discovery. Release history has one committed owner and
@@ -201,27 +250,21 @@ named unit regressions and the affected purpose gates. Release
 publication still depends on authenticated remote state, and any existing
 server-required checks need an explicitly observed transition.
 
-## Alternatives
+## 적용과 확인
 
-- Keep local and hosted full QA at every delivery stage. This preserves an
-  independent hosted observation but retains repeated work and conflicts with
-  the selected local execution model.
-- Remove failing or slow checks without transferring their unique rules.
-  This reduces runtime but loses ongoing protection and obscures actual
-  failures; consumer and coverage disposition are required instead.
-- Run one full local suite for every edit and commit. This is simpler to
-  select but makes routine document work depend on unrelated regressions and
-  repeats the same successful leaves.
-- Remove the whole evaluation evidence domain with its obsolete grader. This
-  reduces maintained surfaces but loses the requested comparison and review
-  capacity. Retain the evidence domain and its forms without recurring grading.
-- Retain separate per-push SHA-tag and release producers. This preserves the
-  old publication path but splits release identity and changelog ownership.
-- Synchronize Issue, Spec, Task and Project bodies and statuses both ways.
-  This provides editable copies but makes the authoritative execution state
-  ambiguous and adds reconciliation machinery without a distinct owner.
+### 적용 방법
 
-## Traceability
+결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
+
+### 확인 기준
+
+연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+관련 정책과 결정은 본문의 링크가 연결한다.
 
 The decision applies the single-owner and retirement requirements
 REQ-0003-FR-0001, REQ-0003-FR-0016, REQ-0003-FR-0024 and REQ-0003-FR-0030;
@@ -230,14 +273,9 @@ REQ-0003-FR-0018, REQ-0003-FR-0026 and REQ-0003-NFR-0002; the unvalidated-archiv
 REQ-0003-FR-0027; release requirement REQ-0003-FR-0029; paired evaluation
 requirement REQ-0003-FR-0031; and consumer migration
 REQ-0003-IF-0001 in [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md).
-[AD-0004](../01.descriptions/0004-workspace-agent-governance-platform.md) carries
+[WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) carries
 the structural view.
 
-### Lifecycle Traceability
+### 외부 근거
 
-| Decision lineage | Replacement relation | Affected Spec |
-| --- | --- | --- |
-| [ADR-0016](0016-current-corpus-retention-and-validation-ownership.md) | Scoped amendment: local QA selection and delivery replace the CI-projection obligation; the single validation registry and remaining ownership contracts continue | N/A — no current Spec package |
-| [ADR-0018](0018-common-knowledge-and-prompt-surfaces.md) | Scoped amendment: local validation and explicit release ownership; common governance and provider boundaries continue | N/A — no current Spec package |
-| [AD-0004](../01.descriptions/0004-workspace-agent-governance-platform.md) | Updated structural view; no whole-document supersession | N/A — no current Spec package |
-| [ADR-0025](0025-agent-contract-and-resource-ownership.md) | Scoped amendment: the exclusive evaluation runner it assigned to `.agents/evaluations/` is retired; the evidence domain and its forms continue | N/A — no current Spec package |
+저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

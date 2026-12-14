@@ -360,7 +360,7 @@ class PublishedMemberFreezeTest(unittest.TestCase):
         base = self.member("published", "Observed [AD](../a.md) once.")
         for staged in (
             self.member("published", "Observed [AD](../a.md) twice."),
-            self.member("published", "Observed [AD-0004](../a.md) once."),
+            self.member("published", "Observed [WS-AD-0001](../a.md) once."),
             self.member("published", 'Observed [AD](../a.md "new prose") once.'),
             self.member("published", "Observed [AD](new sentence here) once."),
         ):

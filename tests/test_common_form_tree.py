@@ -95,6 +95,20 @@ A02B_FORMS = (
         "workspace-glossary",
         ("workspace/glossary", "common/template-workspace-glossary"),
     ),
+    (
+        "workspace-architecture-description",
+        (
+            "workspace/architecture-description",
+            "common/template-workspace-architecture-description",
+        ),
+    ),
+    (
+        "workspace-architecture-decision",
+        (
+            "workspace/architecture-decision",
+            "common/template-workspace-architecture-decision",
+        ),
+    ),
 )
 A02B_TEMPLATES = tuple(ids[1] for _, ids in A02B_FORMS)
 ROLE_BINDINGS = {
@@ -184,7 +198,7 @@ RUNBOOK_EXTENSIONS = [
         "removal": (
             "when the common Runbook form gains an H3 for non-rollback recovery"
         ),
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "runbook.escalation",
         "title": "Recovery Procedures",
     },
@@ -199,7 +213,7 @@ RUNBOOK_EXTENSIONS = [
         "verification": "the body-contract check",
         "review": "when the Runbook form version changes",
         "removal": "when runbook lineage has another registered owner",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "runbook.verification",
         "title": "Lifecycle Traceability",
     },
@@ -307,7 +321,7 @@ POLICY_EXTENSION = {
     "verification": "the body-contract check",
     "review": "when the Policy form version changes",
     "removal": "when policy lineage has another registered owner",
-    "authority_ref": "ADR-0037",
+    "authority_ref": "WS-ADR-0013",
     "parent_id": "policy.ownership",
     "title": "Lifecycle Traceability",
 }
@@ -355,7 +369,7 @@ SKILL_EXTENSION = {
     "verification": "the form tree check",
     "review": "when the Skill form version changes",
     "removal": "when the common Skill form gains an authority H3",
-    "authority_ref": "ADR-0037",
+    "authority_ref": "WS-ADR-0013",
     "parent_id": "skill.trigger",
     "title": "Authority Boundary",
 }
@@ -402,7 +416,7 @@ PACK_EXTENSIONS = [
         "verification": "the form tree check",
         "review": "when the Reference Pack README form changes",
         "removal": ("when the Reference Pack README form gains a matching section"),
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "reference-pack-readme-pack-contract",
         "title": "External Finding Vocabulary",
     },
@@ -416,7 +430,7 @@ PACK_EXTENSIONS = [
         "verification": "the form tree check",
         "review": "when the Reference Pack README form changes",
         "removal": ("when the Reference Pack README form gains a matching section"),
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "reference-pack-readme-pack-contract",
         "title": "Separate Evidence Axes",
     },
@@ -473,7 +487,7 @@ REQUIREMENT_EXTENSIONS = [
         "verification": "the body-contract check",
         "review": "when the Requirement form version changes",
         "removal": "when requirement lineage has another registered owner",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "requirement.relations",
         "title": "Lifecycle Traceability",
     },
@@ -488,7 +502,7 @@ REQUIREMENT_EXTENSIONS = [
         "verification": "optional history read by no check, removed at P17",
         "review": "when the Requirement form version changes",
         "removal": "when requirement lineage has another registered owner",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "requirement.relations",
         "title": "Archived Lineage",
     },
@@ -555,7 +569,7 @@ ARCHITECTURE_EXTENSIONS = [
         "verification": "the body-contract check",
         "review": "when the Architecture form version changes",
         "removal": "when architecture lineage has another registered owner",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "architecture.decisions",
         "title": "Lifecycle Traceability",
     },
@@ -571,7 +585,7 @@ ARCHITECTURE_EXTENSIONS = [
         "verification": "optional history read by no check, removed at P17",
         "review": "when the Architecture form version changes",
         "removal": "when architecture lineage has another registered owner",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "architecture.decisions",
         "title": "Archived Lineage",
     },
@@ -646,7 +660,7 @@ ADR_EXTENSIONS = [
         "verification": "the body-contract check",
         "review": "when the ADR form version changes",
         "removal": "when decision lineage has another registered owner",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "decision.decision",
         "title": "Lifecycle Traceability",
     },
@@ -665,7 +679,7 @@ ADR_EXTENSIONS = [
             "when no ADR carrying retained_form remains in the tree, each having "
             "been replaced by a successor; the marker is never added to a new ADR"
         ),
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "statuses": ["accepted"],
         "frontmatter_marker": "retained_form",
         "retained_sections": ADR_RETAINED_LISTS,
@@ -684,7 +698,7 @@ ADR_TABLE_KEYS = {
     ),
     # SPEC-0222: the former Alternatives table stays as a local table of its
     # own after the core table, so a recorded row whose Benefit has no source
-    # fact keeps every fact (ADR-0040).
+    # fact keeps every fact (WS-ADR-0016).
     "Alternatives": (
         "decision.options.2",
         ("Alternative", "Trade-off"),
@@ -1165,7 +1179,7 @@ SPEC_FORM_EXTENSIONS = [
         "verification": "the body-contract check",
         "review": "when the Spec form version changes",
         "removal": "when Spec traceability has another registered owner",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "spec.acceptance",
         "title": "Lifecycle Traceability",
     },
@@ -1292,7 +1306,7 @@ SDLC_TASK_FORM_EXTENSIONS = [
         "verification": "the body-contract check",
         "review": "when the Task form version changes",
         "removal": "when Task work items have another registered owner",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "task.work",
         "title": "Lifecycle Traceability",
     },
@@ -1308,7 +1322,7 @@ SDLC_TASK_FORM_EXTENSIONS = [
         "verification": "the work residue ledger check of scripts/validate-work-residue-ledger.py",
         "review": "when the work residue ledger design changes or the Task form version changes",
         "removal": "when the work residue ledger has another registered host for residue",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "task.evidence",
         "title": "Residue Handoff",
     },
@@ -1444,7 +1458,7 @@ INCIDENT_EXTENSIONS = [
         "verification": "the body-contract check",
         "review": "when the Incident form version changes",
         "removal": "when incident lineage has another registered owner",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "incident.resolution",
         "title": "Lifecycle Traceability",
     }
@@ -1458,7 +1472,7 @@ POSTMORTEM_EXTENSIONS = [
         "verification": "the body-contract check",
         "review": "when the Postmortem form version changes",
         "removal": "when postmortem lineage has another registered owner",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "postmortem.actions",
         "title": "Lifecycle Traceability",
     },
@@ -1472,7 +1486,7 @@ POSTMORTEM_EXTENSIONS = [
         "verification": "the form tree check",
         "review": "when the Postmortem form version changes",
         "removal": "when the common Postmortem form gains a What Went Well H3",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "postmortem.facts",
         "title": "What Went Well",
     },
@@ -1517,7 +1531,7 @@ GUIDE_EXTENSION = {
     "verification": "the body-contract check",
     "review": "when the Guide form version changes",
     "removal": "when guide lineage has another registered owner",
-    "authority_ref": "ADR-0037",
+    "authority_ref": "WS-ADR-0013",
     "parent_id": "guide.troubleshoot",
     "title": "Lifecycle Traceability",
 }
@@ -1617,7 +1631,7 @@ def extension(**fields: object) -> dict:
         "verification": "tests/test_common_form_tree.py",
         "review": "each release",
         "removal": "when no guide needs it",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
         "parent_id": "g-procedure",
         "title": "Cluster Notes",
     }
@@ -2216,7 +2230,7 @@ class FormRegistryTests(unittest.TestCase):
             "verification": "tests/test_common_form_tree.py",
             "review": "each release",
             "removal": "when no terminal guide remains",
-            "authority_ref": "ADR-0037",
+            "authority_ref": "WS-ADR-0013",
             "statuses": ["retired"],
             "retained_sections": {
                 "required": ["Overview"],
@@ -2391,8 +2405,9 @@ class FormRegistryTests(unittest.TestCase):
             mutate({profile["id"]: profile for profile in raw["profiles"]})
             self.assertIn("REGISTRY_POLICY_ROLE", rules_of(raw))
         raw = load_raw()
+        a02b = {item for _, pair in A02B_FORMS for item in pair}
         for profile in raw["profiles"]:
-            if profile["id"] not in FORM_PROFILES:
+            if profile["id"] not in FORM_PROFILES and profile["id"] not in a02b:
                 # A local role's template holds a definition, which needs a role.
                 profile.pop("document_role", None)
                 profile.pop("template_definition", None)
@@ -6348,7 +6363,7 @@ class ArchitectureFormTests(unittest.TestCase):
             "docs/99.templates/02.templates/02.architecture/description.template.md",
             "docs/02.architecture/01.descriptions/0002-argo-rollouts-progressive-delivery.md",
             "docs/02.architecture/01.descriptions/0003-argo-notifications-slack.md",
-            "docs/00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md",
+            "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md",
             "docs/02.architecture/01.descriptions/0006-current-local-gitops-platform.md",
             "docs/02.architecture/README.md",
             "docs/99.templates/README.md",
@@ -6495,7 +6510,7 @@ class RetainedFormTests(unittest.TestCase):
             "verification": "tests/test_common_form_tree.py",
             "review": "each release",
             "removal": "when no accepted ADR keeps the old headings",
-            "authority_ref": "ADR-0037",
+            "authority_ref": "WS-ADR-0013",
             "statuses": ["accepted"],
             "retained_sections": {
                 "required": ["Context", "Decision", "Consequences"],
@@ -6768,7 +6783,7 @@ def adr_body(*, supersession: bool = True) -> str:
     """A form-tree ADR: Sources and the optional Supersession stay as H4 under
     Authority and Effect, and Lifecycle Traceability is the local H3 of Decision."""
 
-    blocks = ["# ADR-0040: Decision title"]
+    blocks = ["# WS-ADR-0016: Decision title"]
     for h2, children in ADR_TREE:
         blocks.append(f"## {h2}")
         for h3 in children:
@@ -6940,7 +6955,7 @@ class AdrFormTests(unittest.TestCase):
         self,
     ) -> None:
         legacy = md(
-            "# ADR-0040: Decision title",
+            "# WS-ADR-0016: Decision title",
             *(f"## {h}\n\nThe {h} text." for h in ADR_RETAINED_LISTS["required"]),
         )
         found = {
@@ -6961,11 +6976,9 @@ class AdrFormTests(unittest.TestCase):
             [],
         )
 
-    def test_the_36_accepted_adrs_and_the_template_gain_no_diagnostic(self) -> None:
-        folders = (
-            ROOT / "docs/02.architecture/02.decisions",
-            ROOT / "docs/00.workspace/02.architecture/02.decisions",
-        )
+    def test_the_accepted_adrs_and_the_template_gain_no_diagnostic(self) -> None:
+        # A02B: workspace decisions have their own profile; this form owns Stage 02.
+        folders = (ROOT / "docs/02.architecture/02.decisions",)
         for path in sorted(p for f in folders for p in f.glob("00*.md")):
             relative = PurePosixPath(path.relative_to(ROOT).as_posix())
             with self.subTest(adr=relative.name):
@@ -7647,7 +7660,12 @@ class SpecPlanFormTests(unittest.TestCase):
             self.assertEqual(contract["target_link_column"], "Architecture")
             self.assertEqual(
                 contract["allowed_target_profile_ids"],
-                ["sdlc/architecture-description", "sdlc/architecture-decision"],
+                [
+                    "sdlc/architecture-description",
+                    "sdlc/architecture-decision",
+                    "workspace/architecture-description",
+                    "workspace/architecture-decision",
+                ],
             )
             self.assertTrue(contract["allow_explicit_exclusion"])
 
@@ -7784,7 +7802,7 @@ class FormlessRoleTableTests(unittest.TestCase):
         ],
         "minimum_rows": 0,
         "row_identity": "Key",
-        "authority_ref": "ADR-0037",
+        "authority_ref": "WS-ADR-0013",
     }
 
     def test_a_table_on_a_role_without_a_form_fails(self) -> None:
@@ -8332,7 +8350,7 @@ def unbind_guide(raw: dict) -> dict:
     for table in guide_tables(raw):
         for key in ("table_id", "required_when", "empty_policy"):
             table.pop(key, None)
-        table.setdefault("authority_ref", "ADR-0037")
+        table.setdefault("authority_ref", "WS-ADR-0013")
         for column in table["columns"]:
             column.pop("id", None)
     return raw
@@ -8531,7 +8549,7 @@ class CoreRoleBindingTests(unittest.TestCase):
         for key in ("table_id", "required_when", "empty_policy"):
             del table[key]
         # A valid local table now, so only the missing core table is refused.
-        table["authority_ref"] = "ADR-0037"
+        table["authority_ref"] = "WS-ADR-0013"
         self.assertEqual(rules_of(raw), {"REGISTRY_CORE_TABLE"})
         raw = core_bound_guide(load_raw())
         form = next(f for f in raw["common_forms"]["forms"] if f["form_id"] == "guide")
@@ -8963,7 +8981,7 @@ CORE_CHECK_TYPES = (
 )
 # SPEC-0222 WORK-003: the requirement, architecture, spec and plan forms bind
 # their core roles; each existing table without a core counterpart stays a
-# registered local table of its own (`authority_ref: ADR-0037`).
+# registered local table of its own (`authority_ref: WS-ADR-0013`).
 SDLC_CORE = {
     "requirement": (
         "필요·목표·검증 가능한 요구",
@@ -9043,13 +9061,11 @@ SDLC_CORE = {
 }
 # Architecture descriptions that state an external interface render the core
 # table; with no stated failure handling per interface it stays header-only and
-# the missing facts are residue (W04-CONTENT). AD-0004 leaves external service
-# interfaces to their own domains (AD-0006), so it renders none.
+# the missing facts are residue (W04-CONTENT).
 AD_INTERFACE_TABLES = {
     # W04-CONTENT: the interface rows written from each description's own text.
     "0002-argo-rollouts-progressive-delivery.md": 4,
     "0003-argo-notifications-slack.md": 5,
-    "0004-workspace-agent-governance-platform.md": None,
     # PR #372 added the read-only K8s knowledge source interface row.
     "0006-current-local-gitops-platform.md": 4,
 }
@@ -9136,7 +9152,7 @@ class SdlcCoreBindingTests(unittest.TestCase):
                 own = [t for t in definition_["tables"] if "table_id" not in t]
                 self.assertEqual(sorted(t["name"] for t in own), sorted(local))
                 for table in own:
-                    self.assertEqual(table["authority_ref"], "ADR-0037")
+                    self.assertEqual(table["authority_ref"], "WS-ADR-0013")
                 # The record keeps its own table fields (WORK-001).
                 record = CONTRACTS.template_definition_record(raw, template)
                 self.assertEqual(record_errors(record), [])
@@ -9223,12 +9239,9 @@ class SdlcCoreBindingTests(unittest.TestCase):
         self,
     ) -> None:
         profile = typed_profiles(load_raw())[ARCHITECTURE[0]]
-        # Q07: the workspace AD-0004 lives under docs/00.workspace; the
-        # product descriptions stay in Stage 02. Both folders are read.
-        folders = (
-            ROOT / "docs/02.architecture/01.descriptions",
-            ROOT / "docs/00.workspace/02.architecture/01.descriptions",
-        )
+        # A02B: the workspace description has its own profile; this form owns
+        # the Stage 02 product descriptions.
+        folders = (ROOT / "docs/02.architecture/01.descriptions",)
         located = {p.name: p.parent for f in folders for p in f.glob("0*.md")}
         self.assertEqual(sorted(located), sorted(AD_INTERFACE_TABLES))
         for name, rows in AD_INTERFACE_TABLES.items():
@@ -9607,7 +9620,7 @@ class CoreTableDocumentTests(unittest.TestCase):
             if "table_id" not in table
         }
         self.assertTrue(refs)
-        self.assertEqual(set(refs.values()), {"ADR-0037", "SPEC-0222"})
+        self.assertEqual(set(refs.values()), {"WS-ADR-0013", "SPEC-0222"})
         self.assertEqual(
             {key for key, value in refs.items() if value == "SPEC-0222"},
             {

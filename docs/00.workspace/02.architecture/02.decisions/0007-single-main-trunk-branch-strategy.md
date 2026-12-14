@@ -1,18 +1,24 @@
 ---
 title: "Single Main Trunk Branch Strategy"
-version: "1.0.2"
-type: "sdlc/architecture-decision"
+version: "2.0.0"
+type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-02"
-layer: "architecture"
-artifact_id: "ADR-0030"
-retained_form: "adr-accepted-retained-form"
+updated: "2026-12-14"
+artifact_id: "WS-ADR-0007"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-14"
 ---
 
-# ADR-0030: Single Main Trunk Branch Strategy
+# WS-ADR-0007: Single Main Trunk Branch Strategy
 
-## Overview
+## 문서 개요
+
+### 목적과 독자
+
+이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 This repository keeps one long-lived branch, `main`, and develops each change
 on a short-lived feature branch that merges back through a reviewed pull
@@ -20,7 +26,19 @@ request. It adds no `dev` integration branch and no long-lived release
 branch. The decision records an evaluation the repository did not have: the
 existing rules said how to use `main`, not why `main` alone is enough.
 
-## Context
+### 책임과 적용 범위
+
+이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
+
+## 내용 계약
+
+### 입력과 전제
+
+적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
+
+### 본문과 규칙
+
+#### 현재 맥락과 결정 동인
 
 On 2026-10-27 the only long-lived branch on GitHub is `main`; the others
 are open feature branches. Each Spec package is
@@ -39,7 +57,7 @@ Three facts bound the choice:
   cluster.
 - **Releases are tags on reviewed `main` commits.** `scripts/release.py` is
   the only producer of SemVer tags and GitHub Releases, bound to an exact
-  reviewed `main` commit ([ADR-0026](0026-local-qa-and-semver-release-ownership.md)).
+  reviewed `main` commit ([WS-ADR-0006](0006-local-qa-and-semver-release-ownership.md)).
   No version is supported in parallel with another.
 - **Review already happens per branch.** Each feature branch carries its own
   Spec, Task evidence, hosted checks and independent review before merge.
@@ -54,7 +72,19 @@ long-lived `develop` and release branches, and its 2020 note recommends a
 simpler workflow for continuous delivery and keeps git-flow for explicitly
 versioned software with several supported versions.
 
-## Decision
+#### 검토한 대안
+
+- **A long-lived `dev` integration branch (git-flow).** Rejected: no
+  environment deploys it, every change would merge twice, and its source
+  recommends it for parallel supported versions, which this repository does
+  not have.
+- **Permanent release branches.** Rejected: releases are tags on reviewed
+  `main` commits, and no released version is maintained separately.
+- **Direct commits to `main`.** Rejected: the Git policy merges every change
+  through a pull request after hosted checks and independent review, and
+  feature branches carry the Spec and Task evidence.
+
+#### 선택된 결정과 이유
 
 Keep `main` as the only long-lived branch. Develop on short-lived feature
 branches, one per independently reviewable Spec package, merge them through
@@ -64,14 +94,20 @@ that release. The short-lived `release/<tag>` preparation branch that
 `scripts/release.py` opens for every release pull request is a feature
 branch in this sense and is not affected.
 
-## Explicit Non-goals
+##### Lifecycle Traceability
+
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| N/A — first branch-strategy decision; ADR-0014 and WS-ADR-0006 constrain it as stated in Context | Supersedes no decision | N/A — no current Spec package |
+
+#### 긍정적·부정적 영향 및 후속 조치
+
+**Explicit Non-goals**
 
 - Changing branch protection, rulesets or required checks.
 - Changing the deployment model decided in ADR-0014 or the release producer
-  decided in ADR-0026.
+  decided in WS-ADR-0006.
 - Prescribing branch name prefixes.
-
-## Consequences
 
 - One integration point: a merged change is the deployed and releasable
   state, so there is no second branch to keep in sync or to merge twice.
@@ -87,27 +123,27 @@ Reopen this decision when a second operator or environment is added, when
 two released versions must be supported at once, or when ADR-0014 is
 reopened.
 
-## Alternatives
+## 적용과 확인
 
-- **A long-lived `dev` integration branch (git-flow).** Rejected: no
-  environment deploys it, every change would merge twice, and its source
-  recommends it for parallel supported versions, which this repository does
-  not have.
-- **Permanent release branches.** Rejected: releases are tags on reviewed
-  `main` commits, and no released version is maintained separately.
-- **Direct commits to `main`.** Rejected: the Git policy merges every change
-  through a pull request after hosted checks and independent review, and
-  feature branches carry the Spec and Task evidence.
+### 적용 방법
 
-## Traceability
+결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
+
+### 확인 기준
+
+연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+관련 정책과 결정은 본문의 링크가 연결한다.
 
 The decision traces to the delivery requirements
 [REQ-0003-FR-0004 and REQ-0003-FR-0018](../../../01.requirements/0003-workspace-agent-governance-platform.md)
 and the revision policy
 [REQ-0004-FR-0013](../../../01.requirements/0004-current-local-gitops-platform.md).
 
-### Lifecycle Traceability
+### 외부 근거
 
-| Decision lineage | Replacement relation | Affected Spec |
-| --- | --- | --- |
-| N/A — first branch-strategy decision; ADR-0014 and ADR-0026 constrain it as stated in Context | Supersedes no decision | N/A — no current Spec package |
+저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

@@ -48,11 +48,12 @@ Canonical sources are the documents linked or named in the opening paragraph and
    the owner instead.
 3. Put a decision about how work is done (documents, agents, QA, CI, Git,
    release, disposition) in `02.architecture/02.decisions/`; a product
-   platform decision belongs in `docs/02.architecture/02.decisions/`. AD and
-   ADR numbers share one sequence across both; a new number exceeds every
-   number of the sequence in the comparison base, and a renumbering of
-   existing documents is admitted only through the approved cutover candidate
-   (ADR-0045).
+   platform decision belongs in `docs/02.architecture/02.decisions/`. Each
+   architecture folder numbers its own family (A02B): workspace descriptions
+   and decisions are `WS-AD` and `WS-ADR`, product ones keep their own
+   prefixes; a new number exceeds every number of its family in the
+   comparison base, and any other renumbering of existing documents is
+   admitted only through the approved cutover candidate (WS-ADR-0019).
 4. Create a numbered category folder only when it holds a real document;
    update this stage's README in the same change.
 5. A move keeps document IDs, rule IDs and historical bodies (DOCLIFE-R023),

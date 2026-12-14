@@ -598,9 +598,11 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
         )
         return text.replace('status: "proposed"', f'status: "{status}"', 1).encode()
 
-    def test_a_relocation_keeps_profile_name_and_id_or_stays_refused(self) -> None:
-        # DOCLIFE-R023 (Q07): an accepted ADR moved to the workspace stage keeps
-        # its state; the same move under another file name is a new document.
+    def test_a_move_into_another_profile_folder_stays_refused(self) -> None:
+        # DOCLIFE-R023: a relocation keeps its profile, name and ID. Since A02B the
+        # workspace decision folder has its own profile, so moving an accepted
+        # product ADR there is a new document under another profile, whatever
+        # its file name.
         source = PurePosixPath("docs/02.architecture/02.decisions/0998-source.md")
         moved = PurePosixPath(
             "docs/00.workspace/02.architecture/02.decisions/0998-source.md"
@@ -612,7 +614,7 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
             source.as_posix(), self.adr_document("ADR-0998", status="accepted")
         )
         self.base = self.oid("HEAD")
-        for target, admitted in ((moved, True), (renamed, False)):
+        for target, admitted in ((moved, False), (renamed, False)):
             with self.subTest(target=target.as_posix()):
                 self.git.run("reset", "--hard", self.base)
                 (self.root / target).parent.mkdir(parents=True, exist_ok=True)
@@ -1313,7 +1315,7 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
         registry_file.symlink_to(outside)
         self.assertIsNone(VALIDATOR._matching_seed_registry_oid(self.root, self.base))
         registry_file.unlink()
-        registry_file.write_bytes(b"x" * (VALIDATOR.DOCUMENT_BLOB_MAX_BYTES + 1))
+        registry_file.write_bytes(b"x" * (VALIDATOR.REGISTRY_MAX_BYTES + 1))
         self.assertIsNone(VALIDATOR._matching_seed_registry_oid(self.root, self.base))
 
     def test_committed_ref_blobs_ignore_dirty_checkout_and_index(self) -> None:
@@ -2066,6 +2068,25 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
                 proposed_blobs=blobs,
             )
         self.assertEqual(actual, candidates)
+
+
+class RegistryBlobBudgetTest(unittest.TestCase):
+    """The registry has its own byte budget; a document blob keeps the smaller one."""
+
+    def test_a_registry_larger_than_a_document_is_read_with_its_own_budget(
+        self,
+    ) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="registry-budget-")
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name) / "repository"
+        root.mkdir()
+        git = GitFixture(root)
+        padding = " " * (VALIDATOR.DOCUMENT_BLOB_MAX_BYTES + 1)
+        raw = json.dumps({"schema_version": "1.0.0", "padding": padding}).encode()
+        oid = git.run("hash-object", "-w", "--stdin", input_bytes=raw).decode().strip()
+        with self.assertRaises(VALIDATOR.InvocationError):
+            VALIDATOR._blob_bytes(root, oid)
+        self.assertEqual(VALIDATOR._registry_blob(root, oid)["padding"], padding)
 
 
 class RegistryHistoryHeadingTest(unittest.TestCase):

@@ -33,7 +33,7 @@ platform은 docs/02.architecture/01.descriptions의 탐색 경로를 유지한�
 
 > 제품(로컬 k8s GitOps 플랫폼) Requirement Package를 시스템 경계, 품질 속성, 참조 아키텍처로 해석하는 AD collection이다.
 
-작업 시스템 AD(AD-0004)는 [작업 시스템 descriptions](../../00.workspace/02.architecture/01.descriptions/README.md)가 소유한다.
+작업 시스템 AD(WS-AD-0001)는 [작업 시스템 descriptions](../../00.workspace/02.architecture/01.descriptions/README.md)가 소유한다.
 
 이 경로는 Requirement Package를 시스템 경계, 품질 속성, 데이터 흐름,
 보안·관측성·운영성 관점으로 해석하는 AD(Architecture Description) stage다.
@@ -80,7 +80,7 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 | --- | --- |
 | [AD-0002](./0002-argo-rollouts-progressive-delivery.md) | Argo Rollouts 점진적 배포 구조. Argo Rollouts 구조의 소유자다. |
 | [AD-0003](./0003-argo-notifications-slack.md) | ArgoCD Notifications와 OpenBao/ESO credential 경계. Notifications 구조의 소유자다. |
-| [AD-0004](../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md) | 공통 거버넌스 구조의 현재 소유자다. 이전 Spec package는 삭제되었다. |
+| [WS-AD-0001](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) | 공통 거버넌스 구조의 현재 소유자다. 이전 Spec package는 삭제되었다. |
 | [AD-0006](./0006-current-local-gitops-platform.md) | 로컬 GitOps 구조의 임시 설계 원본이며 현재 구조 설명은 [운영 가이드](../../05.operations/01.guides/0005-local-gitops-platform.md)가 소유한다. 실행 가능한 desired state와 검증기가 구체적인 구현 계약을 소유한다. |
 
 ##### Owners
@@ -119,7 +119,7 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 
 ##### Checks
 
-1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지한다. 삭제 전에는 [문서 수명주기 정책](../../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다([ADR-0033](../../00.workspace/02.architecture/02.decisions/0033-governance-decision-current-state-amendment.md)).
+1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지한다. 삭제 전에는 [문서 수명주기 정책](../../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다([WS-ADR-0009](../../00.workspace/02.architecture/02.decisions/0009-governance-decision-current-state-amendment.md)).
 
 ## 적용과 확인
 

@@ -69,7 +69,7 @@ The author compared each member's Source table with [m0026](m0026-source-coverag
 
 ###### Related Documents
 
-Current owners are [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md), [AD-0004](../../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md), [document lifecycle](../../../00.workspace/03.process/0003-document-lifecycle.md), [quality policy](../../../00.workspace/04.quality/0001-quality.md) and the [Codex provider note](../../../../.codex/provider.md).
+Current owners are [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md), [WS-AD-0001](../../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md), [document lifecycle](../../../00.workspace/03.process/0003-document-lifecycle.md), [quality policy](../../../00.workspace/04.quality/0001-quality.md) and the [Codex provider note](../../../../.codex/provider.md).
 
 ##### Versions and Dates
 
@@ -99,7 +99,7 @@ Populating every old blank with a newly inferred fact would merge historical omi
 
 ##### Design Implications
 
-Current workspace behavior belongs to [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) and [AD-0004](../../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md); execution and validation belong to the [quality policy](../../../00.workspace/04.quality/0001-quality.md). Product behavior stays with its product Requirement, Architecture and Operations owners. This research creates no new rule.
+Current workspace behavior belongs to [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) and [WS-AD-0001](../../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md); execution and validation belong to the [quality policy](../../../00.workspace/04.quality/0001-quality.md). Product behavior stays with its product Requirement, Architecture and Operations owners. This research creates no new rule.
 
 ##### Unverified Conditions
 

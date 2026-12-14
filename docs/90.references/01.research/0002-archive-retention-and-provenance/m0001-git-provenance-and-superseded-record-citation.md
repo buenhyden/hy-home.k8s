@@ -38,12 +38,12 @@ or removed public URLs, removing sensitive data, validating conditional schema
 fields, and parsing Markdown links. It was written to bound the Stage 98 choices in
 a former decision. That decision and its successor left the tree (Git history
 recovers them); on 2026-11-05 the current Stage 98 decision is
-[ADR-0031](../../../00.workspace/02.architecture/02.decisions/0031-unvalidated-archive.md).
+[WS-ADR-0008](../../../00.workspace/02.architecture/02.decisions/0008-unvalidated-archive.md).
 
 ###### Research Questions
 
 - How does Git name, keep and lose objects, so that a deleted document can be
-  recovered from history? (informs ADR-0031's Git-history recovery clause)
+  recovered from history? (informs WS-ADR-0008's Git-history recovery clause)
 - What do primary sources say about keeping superseded records, signalling
   moved URLs, removing sensitive data, schema annotations and Markdown link
   parsing?
@@ -119,7 +119,7 @@ repository's local choices.
 ###### Related Documents
 
 - [Research pack](README.md)
-- [ADR-0031](../../../00.workspace/02.architecture/02.decisions/0031-unvalidated-archive.md)
+- [WS-ADR-0008](../../../00.workspace/02.architecture/02.decisions/0008-unvalidated-archive.md)
 - Spec 0082 and two former ADRs left the tree; Git history recovers them (see the pack README)
 
 ##### Versions and Dates
@@ -128,14 +128,14 @@ repository's local choices.
 
 Refresh when a cited Git, HTTP, JSON Schema, or CommonMark section changes, when
 PREMIS becomes reachable and an object, event, agent, or rights distinction is
-needed, or when ADR-0031 or its successor revises retention or citation. Current
+needed, or when WS-ADR-0008 or its successor revises retention or citation. Current
 truth stays with the governance and registry owners named above.
 
 <a id="2026-09-28-retention-and-provenance-addendum"></a>
 
 **2026-09-28 Retention and Provenance Addendum**
 
-The earlier 2026-09-15 findings and source results above remain their dated evidence. The sources below were read directly on 2026-09-28 to assess the proposed Archive standard; they do not grant repository approval. The current local decision was a former ADR when this addendum was written; it has since left the tree and ADR-0031 (2026-11-05) supersedes it. The "frozen exact-byte bodies", "Archive index" and "successor decision" mentioned below describe that earlier local model, which ADR-0031 removed.
+The earlier 2026-09-15 findings and source results above remain their dated evidence. The sources below were read directly on 2026-09-28 to assess the proposed Archive standard; they do not grant repository approval. The current local decision was a former ADR when this addendum was written; it has since left the tree and WS-ADR-0008 (2026-11-05) supersedes it. The "frozen exact-byte bodies", "Archive index" and "successor decision" mentioned below describe that earlier local model, which WS-ADR-0008 removed.
 
 - Digital Preservation Coalition describes iterative retention review, documented responsibility, timing, circumstances and approval for de-accession, and retaining a catalogue entry and process record after disposal. Acquisition and appraisal considers context, value, long-term cost and access. Neither guide prescribes a Git layout, a fixed retention period, local status enum or exact-byte rule. Age alone is not an appraisal result.
 - AWS describes an ADR's context, decision and consequences, and a later ADR superseding an accepted decision. Its advice to mark an old ADR superseded must be reconciled with this repository's frozen exact-byte bodies; current judgment in the Archive index and successor decision is a local choice, not an AWS-prescribed form.
@@ -202,7 +202,7 @@ links, which bears on any comparison that rewrites them.
   old one around, but mark it as superseded", with a reference to its
   replacement (Nygard, 2011). The source keeps superseded decisions and does not
   restrict citing them. Any local citation rule is a local policy choice; as of
-  2026-11-05 ADR-0031 carries no citation table forward for Stage 98.
+  2026-11-05 WS-ADR-0008 carries no citation table forward for Stage 98.
 - A postmortem is "a written record of an incident, its impact, the actions
   taken to mitigate or resolve it, the root cause(s), and the follow-up actions"
   (SRE Book, Postmortem Culture). Well-written postmortems have action items
@@ -247,14 +247,14 @@ links, which bears on any comparison that rewrites them.
 
 ##### Alternatives
 
-This reference weighs no design alternatives, because it records what primary sources say; the local choices belong to ADR-0031, and a later member that compares options records them here.
+This reference weighs no design alternatives, because it records what primary sources say; the local choices belong to WS-ADR-0008, and a later member that compares options records them here.
 
 #### Application and Limits
 
 ##### Design Implications
 
 Local retention, citation and validation decisions belong to
-[ADR-0031](../../../00.workspace/02.architecture/02.decisions/0031-unvalidated-archive.md) and
+[WS-ADR-0008](../../../00.workspace/02.architecture/02.decisions/0008-unvalidated-archive.md) and
 its successors; this reference only informs them.
 
 ##### Unverified Conditions
@@ -269,7 +269,7 @@ certification are outside the scope. Observations date from 2026-09-15 and
 A claim here states what an external source documents. Whether this repository
 retains, cites, or validates something is decided by
 [common governance](../../../../.agents/README.md), the Stage 99 registry, and
-[ADR-0031](../../../00.workspace/02.architecture/02.decisions/0031-unvalidated-archive.md).
+[WS-ADR-0008](../../../00.workspace/02.architecture/02.decisions/0008-unvalidated-archive.md).
 This reference is not policy.
 
 ## 적용과 확인

@@ -1,18 +1,24 @@
 ---
 title: "Current Corpus Retention and Validation Ownership"
-version: "1.1.0"
-type: "sdlc/architecture-decision"
+version: "2.0.0"
+type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-11"
-layer: "architecture"
-artifact_id: "ADR-0016"
-retained_form: "adr-accepted-retained-form"
+updated: "2026-12-14"
+artifact_id: "WS-ADR-0002"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-14"
 ---
 
-# ADR-0016: Current Corpus Retention and Validation Ownership
+# WS-ADR-0002: Current Corpus Retention and Validation Ownership
 
-## Overview
+## 문서 개요
+
+### 목적과 독자
+
+이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 This accepted decision reduces the current document and validation control
 planes to one owner per responsibility. It retains only current, distinct
@@ -21,13 +27,25 @@ governance; removes execution-instance rosters and mutable branch identity
 from permanent contracts; and makes Git the default terminal-history owner.
 
 This decision is the successor to five former decisions (removed from the tree). It also makes exactly two scoped
-amendments to ADR-0015: validator tests and fixtures remain under top-level
+amendments to WS-ADR-0001: validator tests and fixtures remain under top-level
 `tests/` rather than `validation/tests/`, and module review follows
 responsibility and risk rather than a mandatory above-800-line exception.
 These are scoped normative amendments, not an ADR lifecycle supersession:
-ADR-0015 remains accepted and authoritative in every other respect.
+WS-ADR-0001 remains accepted and authoritative in every other respect.
 
-## Context
+### 책임과 적용 범위
+
+이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
+
+## 내용 계약
+
+### 입력과 전제
+
+적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
+
+### 본문과 규칙
+
+#### 현재 맥락과 결정 동인
 
 The current repository expresses overlapping lifecycle and validation rules
 through Stage 00 contracts, the Stage 99 document registry, program and
@@ -43,15 +61,46 @@ Stage 98 even though Git already preserves them. Existing validators can pass
 while these structural ownership conflicts remain, so a green aggregate is
 not by itself evidence that the control plane is coherent.
 
-[ADR-0015](./0015-authority-first-sdlc-and-agent-governance-convergence.md)
+[WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md)
 already establishes authority-first convergence, a minimal active topology,
 consumer-first deletion, bounded validation, and Git-backed recovery. This
 decision applies those principles to the current corpus and validation
 routing.
 
-## Decision
+#### 검토한 대안
 
-### One current owner per responsibility
+**Keep execution rosters in the Stage 99 document registry**
+
+Rejected because document profiles and current work-package instances change
+at different rates. Combining them turns each Spec activation, approval
+wording change, and terminal cleanup into a registry schema concern.
+
+**Copy the Stage 00 validation contract into `scripts/validation/`**
+
+Rejected because a copied registry creates two current routing authorities.
+The source contract, schema, consumers, and validation move as one unit.
+
+**Keep validation routing in Stage 00**
+
+Rejected because Stage 00 is the human governance boundary. Executable
+selection and CI routing belong beside the scripts that implement them.
+
+**Preserve every terminal body or old path in Stage 98**
+
+Rejected because Git already provides the full body and most old paths have no
+immutable consumer. A record without a required lookup purpose increases
+current corpus and redirect complexity without improving recovery.
+
+**Pin the working branch and current corpus for reproducibility**
+
+Rejected because mutable branch and corpus identities make normal edits fail
+for historical rather than semantic reasons. Reproducibility is served by
+sealed recovery objects and external dependency pins at the boundary where
+byte identity is meaningful.
+
+#### 선택된 결정과 이유
+
+**One current owner per responsibility**
 
 The terminal ownership map is:
 
@@ -61,7 +110,7 @@ The terminal ownership map is:
 | Document profiles, frontmatter, lifecycle domains, and document relations | `docs/99.templates/registry.json` | The registry describes document kinds and normalized lifecycle rules, not current execution instances. |
 | Validation selection, routing, command arguments, and CI projection | `scripts/validation/registry.json` | The existing Stage 00 validation-surfaces contract and schema move atomically to this path and are reused rather than copied. |
 | Agent role, permission, skill, and handoff topology | `.agents/roles/registry.json` | Provider projections consume this registry and do not redefine shared authority. |
-| Terminal execution and content history | Git | Stage 98 is unvalidated and outside the corpus ([ADR-0031](./0031-unvalidated-archive.md)), not an active-document dependency or recovery control plane. |
+| Terminal execution and content history | Git | Stage 98 is unvalidated and outside the corpus ([WS-ADR-0008](./0008-unvalidated-archive.md)), not an active-document dependency or recovery control plane. |
 
 Stage 00 remains a human-readable governance stage. Executable contracts
 under Stage 00 move to their machine-owner path or are retired after every
@@ -69,7 +118,7 @@ consumer has moved. The validation registry move includes its schema,
 consumers, tests, and diagnostics in one transition; the old path is removed
 in that same change and is not retained as a redirect or body copy.
 
-### Current corpus retention
+**Current corpus retention**
 
 A current document remains tracked only when it has a distinct current owner,
 an active consumer, or a decision-log obligation. Conflicting predecessors,
@@ -97,7 +146,7 @@ exists and state the needed meaning directly; a current document is
 understood without Git history or an archive path. Stage 98 is unvalidated, and its material never becomes a
 prerequisite for understanding or validating the current corpus.
 
-### Package-local execution authority
+**Package-local execution authority**
 
 The lifecycle-domain definitions are normalized as a top-level
 `lifecycle_domains` registry section. `programLineage.programs`,
@@ -125,17 +174,17 @@ execution links, or duplicate roster authority fail closed.
 
 These instance and roster clauses bar a copy of instance state and a competing
 progress ledger of execution state. The work residue ledger of
-[ADR-0038](./0038-work-residue-ledger-amendment.md) holds residue pointers
+[WS-ADR-0014](./0014-work-residue-ledger-amendment.md) holds residue pointers
 only, never instance state, and is not one.
 
-Consistent with accepted ADR-0015, a frontmatter-free package `README.md` is a
+Consistent with accepted WS-ADR-0001, a frontmatter-free package `README.md` is a
 navigation projection, not an authored lifecycle artifact. Every Stage 03 work
 unit, including a draft package, owns its thin router. Router creation and
 updates are governed by the Markdown profile plus link and owner checks; they
 are not lifecycle state-transition events, and no archive record is created
 solely to admit navigation.
 
-### Validation ownership and evidence
+**Validation ownership and evidence**
 
 The validation registry owns only the executable routing graph: responsibility
 domain, canonical command, selection criteria, arguments, CI consumer, and
@@ -158,7 +207,7 @@ Executable-reference ownership distinguishes four source states. Current
 execution surfaces require a tracked regular target. A non-terminal Stage 03
 package is a proposal and does not claim that its future path exists. Terminal
 documents and Stage 90 evidence use reachable Git as the default recovery
-owner. Stage 98 is unvalidated ([ADR-0031](./0031-unvalidated-archive.md)) and is
+owner. Stage 98 is unvalidated ([WS-ADR-0008](./0008-unvalidated-archive.md)) and is
 never turned back into a current-path requirement. Executable extensions come from the
 registry-owned argv graph rather than a single hard-coded extension.
 
@@ -167,7 +216,7 @@ that external branch-protection consumers can migrate safely. Internal job
 steps and local routing may simplify without claiming that external settings
 have changed.
 
-### SHA and terminal-history boundary
+**SHA and terminal-history boundary**
 
 SHA identity is retained only for an external immutable dependency or sealed
 recovery evidence. Third-party CI action pins and a reachable Git object used
@@ -176,26 +225,33 @@ current HEAD, ordinary document, validator, registry, template, line number,
 or corpus snapshot must not be pinned as permanent current policy.
 
 Git is the default full-body archive. Stage 98 is unvalidated
-([ADR-0031](./0031-unvalidated-archive.md)): no validator reads it, and it
+([WS-ADR-0008](./0008-unvalidated-archive.md)): no validator reads it, and it
 holds no generated prior-body clone or redirect chain. Routine move, merge, supersession, and deletion rely on Git and
 current links without generating one archival record per source document.
 
-## Explicit Non-goals
+##### Lifecycle Traceability
+
+| Decision lineage | Replacement relation | Affected Spec |
+| --- | --- | --- |
+| N/A — five former decisions on instance rosters and validation routing; Git history keeps it | Supersedes their current instance-roster and validation-routing authority; scoped amendment, not lifecycle supersession, of the two identified WS-ADR-0001 validation-layout clauses | N/A — no current Spec package |
+| [WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md) | Preserves WS-ADR-0001 as accepted while applying the reciprocal two-clause scoped amendment | N/A — no current Spec package |
+
+#### 긍정적·부정적 영향 및 후속 조치
+
+**Explicit Non-goals**
 
 - Changing the terminal stage topology, four-digit identity, consumer-first
-  migration, or fail-closed recovery principles accepted by ADR-0015.
+  migration, or fail-closed recovery principles accepted by WS-ADR-0001.
 - Changing live infrastructure, hosted branch protection, remote refs,
   credentials, provider accounts, or deployment state.
 - Rewriting Git history.
 - Treating every old path as an immutable historical link.
 - Defining a permanent validator, fixture, file-size, command, or document
   count.
-- Amending ADR-0015 beyond the validator-test location and mandatory 800-line
+- Amending WS-ADR-0001 beyond the validator-test location and mandatory 800-line
   exception clauses identified by this decision.
 
-## Consequences
-
-### Positive
+**Positive**
 
 - Each rule has one normative or executable owner, so changes no longer fan
   out across unrelated rosters, approval maps, fixtures, and digest ledgers.
@@ -207,7 +263,7 @@ current links without generating one archival record per source document.
   duplication and prevent historical records from becoming current control
   dependencies.
 
-### Costs and trade-offs
+**Costs and trade-offs**
 
 - The validation registry move must update all consumers atomically; a copied
   successor and compatibility redirect would create two current owners.
@@ -222,60 +278,40 @@ current links without generating one archival record per source document.
   branch. Deletion dependent on remote ancestry remains deferred until an
   authorized remote check proves it.
 
-## Alternatives
+## 적용과 확인
 
-### Keep execution rosters in the Stage 99 document registry
+### 적용 방법
 
-Rejected because document profiles and current work-package instances change
-at different rates. Combining them turns each Spec activation, approval
-wording change, and terminal cleanup into a registry schema concern.
+결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
 
-### Copy the Stage 00 validation contract into `scripts/validation/`
+### 확인 기준
 
-Rejected because a copied registry creates two current routing authorities.
-The source contract, schema, consumers, and validation move as one unit.
+연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
 
-### Keep validation routing in Stage 00
+## 관계와 출처
 
-Rejected because Stage 00 is the human governance boundary. Executable
-selection and CI routing belong beside the scripts that implement them.
+### 관련 문서
 
-### Preserve every terminal body or old path in Stage 98
-
-Rejected because Git already provides the full body and most old paths have no
-immutable consumer. A record without a required lookup purpose increases
-current corpus and redirect complexity without improving recovery.
-
-### Pin the working branch and current corpus for reproducibility
-
-Rejected because mutable branch and corpus identities make normal edits fail
-for historical rather than semantic reasons. Reproducibility is served by
-sealed recovery objects and external dependency pins at the boundary where
-byte identity is meaningful.
-
-## Traceability
+관련 정책과 결정은 본문의 링크가 연결한다.
 
 This ADR supersedes the current lineage and routing control-plane decisions of
 five former decisions, which are summarized in
 the Archived Lineage table of
-AD-0004.
+WS-AD-0001.
 The agent topology owner is `.agents/roles/registry.json`.
 
-[ADR-0015](./0015-authority-first-sdlc-and-agent-governance-convergence.md)
-remains the accepted topology and convergence authority. ADR-0016 governs only
-ADR-0015's physical `validation/tests/` co-location requirement and mandatory
+[WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md)
+remains the accepted topology and convergence authority. WS-ADR-0002 governs only
+WS-ADR-0001's physical `validation/tests/` co-location requirement and mandatory
 reviewed exception above 800 lines; those clauses become top-level independent
-tests and responsibility/risk-based module review. ADR-0015 keeps status
-`accepted`, and no other ADR-0015 clause is amended. This ADR preserves
-ADR-0015's single-owner, minimal-current-corpus, consumer-first deletion,
+tests and responsibility/risk-based module review. WS-ADR-0001 keeps status
+`accepted`, and no other WS-ADR-0001 clause is amended. This ADR preserves
+WS-ADR-0001's single-owner, minimal-current-corpus, consumer-first deletion,
 immutable external dependency and Git-recovery principles while defining the
 narrower validation-routing and execution-instance boundaries.
 
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) — REQ-0003-FR-0010, REQ-0003-FR-0012, REQ-0003-FR-0015, REQ-0003-FR-0016, REQ-0003-FR-0020, REQ-0003-FR-0024
 
-### Lifecycle Traceability
+### 외부 근거
 
-| Decision lineage | Replacement relation | Affected Spec |
-| --- | --- | --- |
-| Five former decisions on instance rosters and validation routing | Supersedes their current instance-roster and validation-routing authority; scoped amendment, not lifecycle supersession, of the two identified ADR-0015 validation-layout clauses | N/A — no current Spec package |
-| [ADR-0015](./0015-authority-first-sdlc-and-agent-governance-convergence.md) | Preserves ADR-0015 as accepted while applying the reciprocal two-clause scoped amendment | N/A — no current Spec package |
+저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

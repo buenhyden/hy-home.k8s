@@ -3328,7 +3328,7 @@ def _link_diagnostics(context: Context) -> list[Diagnostic]:
                 diagnostics.append(durable)
                 continue
             if target.is_relative_to(ARCHIVE_ROOT):
-                continue  # ADR-0031: the archive and links into it are unchecked.
+                continue  # WS-ADR-0008: the archive and links into it are unchecked.
             if not _path_exists_without_dereference(
                 context.root, target, context.adapter_targets
             ):
@@ -4564,7 +4564,7 @@ def _body_contract_link_diagnostics(
                 for raw_link in raw_links:
                     kind, target = _local_destination(path, raw_link)
                     if kind == "local" and target.is_relative_to(ARCHIVE_ROOT):
-                        continue  # ADR-0031: links into the archive are unchecked.
+                        continue  # WS-ADR-0008: links into the archive are unchecked.
                     if kind not in {"local", "anchor"} or target not in known_paths:
                         diagnostics.append(
                             _diag(

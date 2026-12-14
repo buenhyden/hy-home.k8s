@@ -59,25 +59,25 @@ platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 �
 
 | Path | Purpose |
 | --- | --- |
-| [`./0015-authority-first-sdlc-and-agent-governance-convergence.md`](./0015-authority-first-sdlc-and-agent-governance-convergence.md) | Authority-first SDLC document, agent governance, Archive, template, and script convergence decision |
-| [`./0016-current-corpus-retention-and-validation-ownership.md`](./0016-current-corpus-retention-and-validation-ownership.md) | Current corpus retention, package-local execution lineage, and validation routing ownership decision |
-| [`./0017-common-document-contract-v9.md`](./0017-common-document-contract-v9.md) | Adopted WORKSPACE-DOCUMENT-CORE 1.1.0 shared contract, local profile adapters and governed router envelope decision |
-| [`./0018-common-knowledge-and-prompt-surfaces.md`](./0018-common-knowledge-and-prompt-surfaces.md) | Common knowledge and prompt surface adoption |
-| [`./0025-agent-contract-and-resource-ownership.md`](./0025-agent-contract-and-resource-ownership.md) | Agent 계약과 resource 소유 경계의 한정 개정 |
-| [`./0026-local-qa-and-semver-release-ownership.md`](./0026-local-qa-and-semver-release-ownership.md) | 로컬 QA 단계별 책임과 단일 SemVer 릴리스 생산자 결정. 호스팅 검사 조항은 ADR-0041이 개정한다. |
-| [`./0030-single-main-trunk-branch-strategy.md`](./0030-single-main-trunk-branch-strategy.md) | `main` 하나만 장기 branch로 두고 짧은 feature branch로 통합. 이 결정에 기록된 `independent-review` 필수 체크는 당시 설정이며, 현재 선언은 [main 보호 설정](../../../../.github/rulesets/main-protection.md)이 소유한다. |
-| [`./0031-unvalidated-archive.md`](./0031-unvalidated-archive.md) | `docs/98.archive`를 검증하지 않고 Git으로만 복구 |
-| [`./0033-governance-decision-current-state-amendment.md`](./0033-governance-decision-current-state-amendment.md) | 거버넌스 ADR(0030, 0031, 0033, 0036, 0047, 0048, 0053)의 현행 불일치 조항 개정. 유효 조항은 각 ADR 본문이 직접 기술한다 |
-| [`./0034-manual-document-disposition-review.md`](./0034-manual-document-disposition-review.md) | 현재 문서 처분 전 소비자·보존·권한·Git 원문 복구를 수동으로 확인하는 개정안 |
-| [`./0035-package-exit-shape-check.md`](./0035-package-exit-shape-check.md) | 끝난 Stage 03 package가 잘못된 모양으로 tree를 떠나는 것을 staged commit에서 막도록 ADR-0034 Decision 6을 좁히는 개정 |
-| [`./0036-repository-vocabulary-in-knowledge-surface.md`](./0036-repository-vocabulary-in-knowledge-surface.md) | 공통 knowledge의 포인터 전용 조항을 좁혀 의미만 정의하는 Repository Vocabulary를 허용한다. 공통·로컬 용어의 현행 소유 경계는 ADR-0042가 기록한다. |
-| [`./0037-registry-common-form-model.md`](./0037-registry-common-form-model.md) | Stage 99 registry(generation 10 유지)에 선택 키를 더해 역할별 공통 문서 양식, 문서 역할, TemplateDefinition, 공유 계약 승인 필드를 담도록 ADR-0017의 현재 상태 키 목록을 개정 |
-| [`./0038-work-residue-ledger-amendment.md`](./0038-work-residue-ledger-amendment.md) | 작업 잔여물(미완료 handoff, conflict, adoption, survey)만 담는 단일 JSON work residue ledger를 허용하도록 ADR-0016, ADR-0018, ADR-0025, ADR-0026의 무원장 조항을 "경쟁하는 progress ledger 금지"로 좁히는 개정 |
-| [`./0039-registry-schema-version-semver.md`](./0039-registry-schema-version-semver.md) | Amendment that makes the Stage 99 registry `schema_version` a SemVer string (generation 10 is `10.0.0`, adoption edition is `11.0.0`) and states the four-level bump rule, amending the integer sentences of ADR-0017 and ADR-0037 Decision 1. The current edition is recorded in `docs/99.templates/registry.json`. |
-| [`./0040-accepted-decision-retained-form.md`](./0040-accepted-decision-retained-form.md) | Amendment that keeps the seven-H2 form for accepted ADRs in the closed range from the earliest ADR to ADR-0039 as a registered retained form, gives every later ADR the common ADR form in every status, and narrows ADR-0037 Decision 5 for the ADR role |
-| [`./0041-affected-pr-gitops-validation.md`](./0041-affected-pr-gitops-validation.md) | PR의 누적 변경에 따라 기존 필수 job `style-pr`에서 style, CI lock, 정적 GitOps identity 검사를 선택해 fail-closed aggregate로 보고하도록 ADR-0026의 호스팅 검사 조항만 개정 (2026-11-18 승인). 선택된 CI lock·GitOps leaf가 실제로 실행된 호스팅 run은 아직 관측되지 않았다. |
-| [`./0042-shared-vocabulary-and-workspace-ownership.md`](./0042-shared-vocabulary-and-workspace-ownership.md) | 이전 결정의 W/A·workspace/product·번호 경계를 유지하면서 공통·로컬 용어와 환경 준비의 소유자를 바로잡는 후속안. P03 구현 권한과 이 ADR의 인수는 별도이며 상태는 proposed다. |
-| [`./0045-package-exit-and-current-namespace-identity.md`](./0045-package-exit-and-current-namespace-identity.md) | 끝난 Stage 03 package가 Archived Lineage 항목과 `commit:path` 복구 증명 없이 tree를 떠나고, 새 식별자는 현재 namespace와 비교하며, 번호 재시작은 승인된 단일 전환 후보로만 허용하도록 ADR-0034·ADR-0035의 lineage 조항만 개정하는 후속안. 기존 Archived Lineage 표는 선택 이력이며 P17에서 제거한다. 상태는 proposed다. |
+| [`./0001-authority-first-sdlc-and-agent-governance-convergence.md`](./0001-authority-first-sdlc-and-agent-governance-convergence.md) | Authority-first SDLC document, agent governance, Archive, template, and script convergence decision |
+| [`./0002-current-corpus-retention-and-validation-ownership.md`](./0002-current-corpus-retention-and-validation-ownership.md) | Current corpus retention, package-local execution lineage, and validation routing ownership decision |
+| [`./0003-common-document-contract-v9.md`](./0003-common-document-contract-v9.md) | Adopted WORKSPACE-DOCUMENT-CORE 1.1.0 shared contract, local profile adapters and governed router envelope decision |
+| [`./0004-common-knowledge-and-prompt-surfaces.md`](./0004-common-knowledge-and-prompt-surfaces.md) | Common knowledge and prompt surface adoption |
+| [`./0005-agent-contract-and-resource-ownership.md`](./0005-agent-contract-and-resource-ownership.md) | Agent 계약과 resource 소유 경계의 한정 개정 |
+| [`./0006-local-qa-and-semver-release-ownership.md`](./0006-local-qa-and-semver-release-ownership.md) | 로컬 QA 단계별 책임과 단일 SemVer 릴리스 생산자 결정. 호스팅 검사 조항은 ADR-0041이 개정한다. |
+| [`./0007-single-main-trunk-branch-strategy.md`](./0007-single-main-trunk-branch-strategy.md) | `main` 하나만 장기 branch로 두고 짧은 feature branch로 통합. 이 결정에 기록된 `independent-review` 필수 체크는 당시 설정이며, 현재 선언은 [main 보호 설정](../../../../.github/rulesets/main-protection.md)이 소유한다. |
+| [`./0008-unvalidated-archive.md`](./0008-unvalidated-archive.md) | `docs/98.archive`를 검증하지 않고 Git으로만 복구 |
+| [`./0009-governance-decision-current-state-amendment.md`](./0009-governance-decision-current-state-amendment.md) | 거버넌스 결정(WS-ADR-0007, WS-ADR-0008, WS-ADR-0009, WS-ADR-0012와 ADR-0047, ADR-0048, ADR-0053)의 현행 불일치 조항 개정. 유효 조항은 각 ADR 본문이 직접 기술한다 |
+| [`./0010-manual-document-disposition-review.md`](./0010-manual-document-disposition-review.md) | 현재 문서 처분 전 소비자·보존·권한·Git 원문 복구를 수동으로 확인하는 개정안 |
+| [`./0011-package-exit-shape-check.md`](./0011-package-exit-shape-check.md) | 끝난 Stage 03 package가 잘못된 모양으로 tree를 떠나는 것을 staged commit에서 막도록 WS-ADR-0010 Decision 6을 좁히는 개정 |
+| [`./0012-repository-vocabulary-in-knowledge-surface.md`](./0012-repository-vocabulary-in-knowledge-surface.md) | 공통 knowledge의 포인터 전용 조항을 좁혀 의미만 정의하는 Repository Vocabulary를 허용한다. 공통·로컬 용어의 현행 소유 경계는 ADR-0042가 기록한다. |
+| [`./0013-registry-common-form-model.md`](./0013-registry-common-form-model.md) | Stage 99 registry(generation 10 유지)에 선택 키를 더해 역할별 공통 문서 양식, 문서 역할, TemplateDefinition, 공유 계약 승인 필드를 담도록 ADR-0017의 현재 상태 키 목록을 개정 |
+| [`./0014-work-residue-ledger-amendment.md`](./0014-work-residue-ledger-amendment.md) | 작업 잔여물(미완료 handoff, conflict, adoption, survey)만 담는 단일 JSON work residue ledger를 허용하도록 WS-ADR-0002, WS-ADR-0004, WS-ADR-0005, ADR-0026의 무원장 조항을 "경쟁하는 progress ledger 금지"로 좁히는 개정 |
+| [`./0015-registry-schema-version-semver.md`](./0015-registry-schema-version-semver.md) | Amendment that makes the Stage 99 registry `schema_version` a SemVer string (generation 10 is `10.0.0`, adoption edition is `11.0.0`) and states the four-level bump rule, amending the integer sentences of WS-ADR-0003 and WS-ADR-0013 Decision 1. The current edition is recorded in `docs/99.templates/registry.json`. |
+| [`./0016-accepted-decision-retained-form.md`](./0016-accepted-decision-retained-form.md) | Amendment that keeps the seven-H2 form for accepted ADRs in the closed range from the earliest ADR to WS-ADR-0015 as a registered retained form, gives every later ADR the common ADR form in every status, and narrows WS-ADR-0013 Decision 5 for the ADR role |
+| [`./0017-affected-pr-gitops-validation.md`](./0017-affected-pr-gitops-validation.md) | PR의 누적 변경에 따라 기존 필수 job `style-pr`에서 style, CI lock, 정적 GitOps identity 검사를 선택해 fail-closed aggregate로 보고하도록 ADR-0026의 호스팅 검사 조항만 개정 (2026-11-18 승인). 선택된 CI lock·GitOps leaf가 실제로 실행된 호스팅 run은 아직 관측되지 않았다. |
+| [`./0018-shared-vocabulary-and-workspace-ownership.md`](./0018-shared-vocabulary-and-workspace-ownership.md) | 이전 결정의 W/A·workspace/product·번호 경계를 유지하면서 공통·로컬 용어와 환경 준비의 소유자를 바로잡는 후속안. P03 구현 권한과 이 ADR의 인수는 별도이며 상태는 proposed다. |
+| [`./0019-package-exit-and-current-namespace-identity.md`](./0019-package-exit-and-current-namespace-identity.md) | 끝난 Stage 03 package가 Archived Lineage 항목과 `commit:path` 복구 증명 없이 tree를 떠나고, 새 식별자는 현재 namespace와 비교하며, 번호 재시작은 승인된 단일 전환 후보로만 허용하도록 WS-ADR-0010·ADR-0035의 lineage 조항만 개정하는 후속안. 기존 Archived Lineage 표는 선택 이력이며 P17에서 제거한다. 상태는 proposed다. |
 
 ##### Owners
 

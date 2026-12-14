@@ -1,14 +1,18 @@
 ---
 title: "Shared Vocabulary and Workspace Ownership"
-version: "1.2.1"
-type: "sdlc/architecture-decision"
+version: "2.0.0"
+type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-11"
-artifact_id: "ADR-0042"
+updated: "2026-12-14"
+artifact_id: "WS-ADR-0018"
+scope:
+  subject: "hy-home.k8s"
+  layer: "workspace"
+created: "2026-12-14"
 ---
 
-# ADR-0042: Shared Vocabulary and Workspace Ownership
+# WS-ADR-0018: Shared Vocabulary and Workspace Ownership
 
 ## 문서 개요
 
@@ -28,9 +32,9 @@ Inputs and assumptions remain in the cited upstream requirements, boundaries, an
 
 ### 본문과 규칙
 
-#### Context
+#### 현재 맥락과 결정 동인
 
-##### Problem and Drivers
+**Problem and Drivers**
 
 A former decision established the physical workspace policy owner and separated work-system
 architecture from the GitOps product. Those boundaries remain useful. Its glossary
@@ -38,7 +42,9 @@ location clause placed shared meanings and local terminology in one document. Th
 current P03 request instead requires separate common and local meaning owners and
 an environment owner with actual preparation content.
 
-##### Decision Scope
+<a id="decision-scope"></a>
+
+**Decision Scope**
 
 Correct vocabulary ownership and name the environment owner. Preserve the W/A
 policy split, architecture subjects, numbered categories, shared AD/ADR sequence
@@ -46,14 +52,14 @@ and stable identifiers. Consumers are knowledge, document profiles and validator
 workspace routers, provider readers and architecture descriptions. Common-contract
 adoption, native permissions, renumbering and later runtime work are excluded.
 
-#### Options
+#### 검토한 대안
 
-##### Considered Options
+**Considered Options**
 
 Keep one local glossary, copy definitions into both locations, or divide meanings
 by scope and update their consumers together.
 
-##### Trade-offs
+**Trade-offs**
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -61,16 +67,18 @@ by scope and update their consumers together.
 | Duplicate definitions | Both entry points contain every definition. | Independent sources can disagree about one meaning. | Conflicts with the single-owner requirement. |
 | Divide by scope | One definition per meaning and explicit local terminology. | Readers and validators follow two owners. | Selected by the current request, preserving IDs and updating consumers together. |
 
-#### Decision
+#### 선택된 결정과 이유
 
-##### Chosen Option
+<a id="decision"></a>
+
+**Chosen Option**
 
 This decision records boundaries implemented under the separate current user
 authorization:
 
 1. `.agents/knowledge/glossary.md` owns shared Repository Vocabulary meanings,
    stable TERM IDs, scope and consumer/policy-owner links. It grants no permission
-   and copies no operating rule. ADR-0036's admission of one meaning document into
+   and copies no operating rule. WS-ADR-0012's admission of one meaning document into
    the otherwise pointer-only common knowledge surface remains intact.
 2. `docs/00.workspace/01.project/0001-glossary.md` owns local Kubernetes/GitOps terms and
    links to common definitions. Scoped local meanings do not redefine common
@@ -100,7 +108,7 @@ authorization:
    IDs stay unchanged. Moves preserve identities and historical bodies under
    DOCLIFE-R023. Final renumbering and history disposition remain later work.
 
-##### Authority and Effect
+**Authority and Effect**
 
 The user's 2026-11-20 P03 request separately authorizes implementation and consumer
 repair, recorded in the authorization of the Task that owns the repair, which the work residue ledger names.
@@ -110,40 +118,40 @@ Implementation, static checks, PR merge and acceptance are separate outcomes.
 Focused knowledge, profile, relationship, link and lifecycle checks confirm only
 the changed repository contract.
 
-###### Sources
+**Sources**
 
 - [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md)
   requires one owner for shared meanings and separate policy rules.
-- [AD-0004](../01.descriptions/0004-workspace-agent-governance-platform.md) owns the
+- [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) owns the
   work-system view; AD-0006 (Current Local GitOps Platform)
   owns the product view.
-- [ADR-0036](0036-repository-vocabulary-in-knowledge-surface.md) admits the common
+- [WS-ADR-0012](0012-repository-vocabulary-in-knowledge-surface.md) admits the common
   glossary and stable IDs without turning knowledge into policy.
 
-###### Supersession
+**Supersession**
 
 That former decision is removed through this authorized correction, with its accepted history
-and retained obligations summarized in AD-0004 Archived Lineage.
-Its acceptance is not acceptance of this successor. Every ADR-0036 clause apart from the later location change is preserved.
+and retained obligations summarized in WS-AD-0001 Archived Lineage.
+Its acceptance is not acceptance of this successor. Every WS-ADR-0012 clause apart from the later location change is preserved.
 No approval or native-runtime result is inferred from replacement.
 
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| AD-0004 Archived Lineage, a former decision | Supersedes that decision under the current authority; retains W/A, architecture and identifier obligations | N/A — no current Spec package |
-| [ADR-0036](0036-repository-vocabulary-in-knowledge-surface.md) | Preserves the common glossary admission and non-location obligations | N/A — no current Spec package |
+| N/A — wS-AD-0001 Archived Lineage, a former decision; Git history keeps it | Supersedes that decision under the current authority; retains W/A, architecture and identifier obligations | N/A — no current Spec package |
+| [WS-ADR-0012](0012-repository-vocabulary-in-knowledge-surface.md) | Preserves the common glossary admission and non-location obligations | N/A — no current Spec package |
 
-#### Consequences
+#### 긍정적·부정적 영향 및 후속 조치
 
-##### Impacts
+**Impacts**
 
 Common readers and both provider gateways reach one meaning owner. Local terms
 remain beside the workspace. The additional navigation boundary is checked by
 existing document and knowledge consumers. Native settings, cluster runtime and
 completed P00/P01/P02 behavior are retained.
 
-##### Follow-up
+**Follow-up**
 
 The current Task records checks, review, delivery and pending decision acceptance.
 A failed change is recovered through a normal corrective PR, with predecessor

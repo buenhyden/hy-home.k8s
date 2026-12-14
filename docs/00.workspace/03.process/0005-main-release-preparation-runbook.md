@@ -66,7 +66,7 @@ Python과 구현의 trusted resolver가 받아들이는 `git`, `git-cliff`, `gh`
 준비하고 해당 릴리스 Task에 관측 결과를 기록한다. 환경 미확보는 그 실행의
 `DEFER`이며 업무 기한이나 검증 reserve 승인으로 바꾸지 않는다.
 
-관련 문서: [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml), [Main protection ruleset](../../../.github/rulesets/main-protection.md), [ADR-0026](../02.architecture/02.decisions/0026-local-qa-and-semver-release-ownership.md), [ADR-0030](../02.architecture/02.decisions/0030-single-main-trunk-branch-strategy.md)
+관련 문서: [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml), [Main protection ruleset](../../../.github/rulesets/main-protection.md), [WS-ADR-0006](../02.architecture/02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0007](../02.architecture/02.decisions/0007-single-main-trunk-branch-strategy.md)
 
 먼저
 [Git Policy](0004-git.md)와

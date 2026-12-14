@@ -41,7 +41,7 @@ created: "2026-12-13"
 실행과 결과 캐시는 로컬 QA가 소유한다. 호스팅 PR 검사는 branch·title metadata와 선택된
 style·목적 검사를 각자의 입력에서 확인하며, 현재 범위는
 [Quality Policy](0001-quality.md#requirements)의 QUAL-R006과
-[ADR-0041](../02.architecture/02.decisions/0041-affected-pr-gitops-validation.md)의 P01 보완이 소유한다.
+[WS-ADR-0017](../02.architecture/02.decisions/0017-affected-pr-gitops-validation.md)의 P01 보완이 소유한다.
 
 검증 명령의 구현은 `scripts/README.md`, CI job 구성은
 `.github/workflows/ci.yml`, 실행·복구 절차는 연결된 Runbook이 소유한다.
@@ -106,7 +106,7 @@ source이며, job과 required check의 현재 구성은
 `independent-review`는 2026-11-03에 제거되었다. 의도한 원격 설정과 읽기 확인
 경계는 [main 보호 기록](../../../.github/rulesets/main-protection.md)이 소유한다.
 `main` 하나의 trunk와 짧은 feature branch 전략은
-[ADR-0030](../02.architecture/02.decisions/0030-single-main-trunk-branch-strategy.md)가
+[WS-ADR-0007](../02.architecture/02.decisions/0007-single-main-trunk-branch-strategy.md)가
 소유한다. 호스팅 workflow는 선택된 목적 검사를 별도 candidate 입력에서 실행하며 로컬 QA의 PASS로 대리하지 않는다.
 호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽고, `main`의 metadata-only 결과를 전체 목적 검사 PASS로 쓰지 않는다.
 이 문서는 job 목록을 복제하지 않는다. 로컬 성공은 호스팅 환경의

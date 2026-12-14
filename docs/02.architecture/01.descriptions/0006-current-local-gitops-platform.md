@@ -71,7 +71,7 @@ The architecture's core goals are local reproducibility, GitOps-first ownership,
 ###### Agent architecture requirements
 
 Agent execution, provider, memory and validation structure belongs to the
-[workspace architecture](../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md).
+[workspace architecture](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md).
 [Approval and safety](../../00.workspace/04.quality/0002-approval-and-safety.md)
 owns protected live actions, and the [document lifecycle](../../00.workspace/03.process/0003-document-lifecycle.md)
 owns document authority and disposition. This product view consumes those owners
@@ -192,7 +192,7 @@ proves current external availability, secret provisioning or live reconciliation
 ###### Delivery assurance architecture transferred from a former description
 
 This AD inherits that description's boundaries for platform validation, interfaces, examples, source revisions, and namespace evidence.
-[AD-0004](../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md) and
+[WS-AD-0001](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) and
 [REQ-0003](../../01.requirements/0003-workspace-agent-governance-platform.md) co-own the common affected-path, CI, approval, and review obligations.
 [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) states the per-member succession of the current platform requirements.
 
@@ -244,7 +244,7 @@ second schema CLI would duplicate their responsibilities. Remote bases,
 generators and plugin flexibility are outside the reviewed loading contract.
 Retired full/CI sweeps are not completion gates. The current workflow declares
 hosted metadata, selected style, changed CI lock and affected GitOps identity
-validation, as [AD-0004](../../00.workspace/02.architecture/01.descriptions/0004-workspace-agent-governance-platform.md) describes. Affected hosted product
+validation, as [WS-AD-0001](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) describes. Affected hosted product
 validation remains a delivery target under [REQ-0003](../../01.requirements/0003-workspace-agent-governance-platform.md).
 Each hosted result requires its own observed input and run. Live cluster
 health requires a separate operating observation.
@@ -389,7 +389,7 @@ Local platform components stay inside the single-host k3d resource budget of ADR
 | Current requirement | Retained architecture boundary | Implementation owner |
 | --- | --- | --- |
 | REQ-0004-FR-0005, REQ-0004-FR-0006 | Source inventory and resumed-change semantic ownership | None; N/A — Spec 0047 left the tree; Git history recovers it |
-| REQ-0004-FR-0007 | Single routing owner with GitHub-native projections | AD-0004; N/A — Spec 0048 left the tree; Git history recovers it |
+| REQ-0004-FR-0007 | Single routing owner with GitHub-native projections | WS-AD-0001; N/A — Spec 0048 left the tree; Git history recovers it |
 | REQ-0004-FR-0008, REQ-0004-FR-0010 | Delivered repository-static layered validation evidence and fail-closed platform reference integrity | N/A — current ingress sources and operating owners are named above, with custom-schema, generated-output and live-observation DEFER explicitly reported |
 | REQ-0004-FR-0014, REQ-0004-NFR-0003 | Namespace and artifact assurance | Existing validators retain their current coverage; conditional digest/SBOM/provenance follow-on remains as stated above and is outside the deleted delivery Spec |
 | REQ-0004-FR-0009 | Example-adjacent native validation without cloud deployment | None; N/A — Spec 0050 left the tree; Git history recovers it |

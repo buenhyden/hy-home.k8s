@@ -1121,6 +1121,8 @@ FormId = Literal[
     "workspace-process-policy",
     "workspace-project",
     "workspace-glossary",
+    "workspace-architecture-description",
+    "workspace-architecture-decision",
 ]
 
 # The Stage 99 local roles (W03-D09, W03-D20, W03-D34) and the research, audit
@@ -1162,6 +1164,8 @@ DocumentRole = Literal[
     "workspace-process-policy",
     "workspace-project",
     "workspace-glossary",
+    "workspace-architecture-description",
+    "workspace-architecture-decision",
 ]
 
 
@@ -5188,6 +5192,7 @@ def _document_language_from_mapping(
 
 WORKSPACE_GLOSSARY_ROOT = "docs/00.workspace/01.project/"
 WORKSPACE_POLICY_FORM_ROOTS = (
+    "docs/00.workspace/02.architecture/",
     "docs/00.workspace/03.process/",
     "docs/00.workspace/04.quality/",
 )
@@ -5511,8 +5516,9 @@ def _typed_profile_class(profile: Mapping[str, Any]) -> str:
     if profile["mode"] == "template" and source_ids:
         source_family = source_ids[0].split("/", 1)[0]
         if source_family in {"workspace", "product"}:
-            # A02B workspace and product architecture profiles are governance.
-            return "governance"
+            # A02B: architecture forms keep the SDLC architecture class; the
+            # other workspace forms are governance.
+            return "sdlc" if "/architecture-" in source_ids[0] else "governance"
         if source_family in {
             "governance",
             "sdlc",
