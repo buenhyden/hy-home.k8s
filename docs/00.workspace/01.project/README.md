@@ -1,6 +1,6 @@
 ---
 title: "00.workspace/01.project"
-version: "1.0.1"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -61,7 +61,7 @@ platform은 docs/00.workspace/01.project의 탐색 경로를 유지한다. 소�
 
 | Path | Purpose |
 | --- | --- |
-| [glossary.md](./glossary.md) | K8s 로컬 용어의 의미, TERM-K8S ID, 소유자와 계약 판본 |
+| [0001-glossary.md](./0001-glossary.md) | WS-PRJ-0001: K8s 로컬 용어의 의미, TERM-K8S ID, 소유자와 계약 판본 |
 | [공통 용어집](../../../.agents/knowledge/glossary.md) | 공유 작업·거버넌스 용어의 의미 원본 |
 
 ##### Owners
@@ -70,7 +70,7 @@ platform은 docs/00.workspace/01.project의 탐색 경로를 유지한다. 소�
 | --- | --- |
 | 책임 계층과 범위 | `../03.process/0001-sdlc.md`의 SDLC-R036 |
 | 작업 시스템의 장기 요구 | [REQ-0003](../../01.requirements/0003-workspace-agent-governance-platform.md) |
-| K8s 로컬 용어의 뜻 | [glossary.md](./glossary.md) |
+| K8s 로컬 용어의 뜻 | [glossary.md](./0001-glossary.md) |
 | 공통 작업·거버넌스 용어의 뜻 | [공통 용어집](../../../.agents/knowledge/glossary.md) |
 
 #### Usage

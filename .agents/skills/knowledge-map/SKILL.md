@@ -45,7 +45,7 @@ This skill takes no input beyond the user's request and the files its Steps name
    `.agents/knowledge/project-map.md` for the tree that owns a path and
    `.agents/knowledge/domains.md` for the entry document of a domain, and
    `.agents/knowledge/glossary.md` for shared term meanings and
-   `docs/00.workspace/01.project/glossary.md` for local Kubernetes meanings; take the
+   `docs/00.workspace/01.project/0001-glossary.md` for local Kubernetes meanings; take the
    owner path, entry path and validity condition from the row and verify each
    against the tree rather than trusting the row.
 3. Apply the current document-authoring rule: outside-doc navigation reaches

@@ -96,7 +96,7 @@ No constraint is recorded separately in this description; the boundaries and non
 | Workspace policy (W) | `docs/00.workspace/` (`03.process/`, `04.quality/`) | SDLC, document, Git, quality, formatting and approval meaning shared by people and agents |
 | Agent policy (A) | `.agents/governance/` | Agent execution, context and memory, model selection, and the agent halves of approval and Git (SAFE-R011, SAFE-R012, SAFE-R017 to SAFE-R019, GIT-R011 to GIT-R013) |
 | Common vocabulary | `.agents/knowledge/glossary.md` | Shared meanings with stable TERM IDs, scope and consumer/policy-owner links; rules stay in their policies |
-| Local vocabulary | `docs/00.workspace/01.project/glossary.md` | Kubernetes/GitOps meanings scoped to this workspace and links to common definitions |
+| Local vocabulary | `docs/00.workspace/01.project/0001-glossary.md` | Kubernetes/GitOps meanings scoped to this workspace and links to common definitions |
 | Workspace environment | [Environment preparation](../../05.environment/README.md) | Reproducible tool and validation preparation, linking actual lock, sandbox and resource owners without claiming runtime evidence |
 | Role metadata | `.agents/roles/registry.json` and adjacent schema | Stable IDs, neutral permission classes, handoffs, skills and provider binding paths |
 | Role bodies and procedures | `.agents/roles/` and `.agents/skills/` | Neutral responsibilities and reusable work steps |

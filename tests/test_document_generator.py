@@ -127,7 +127,7 @@ SAMPLES: dict[str, tuple[str, str | None, str | None]] = {
         None,
     ),
     "governance/knowledge": (".agents/knowledge/sample.md", None, None),
-    "governance/vocabulary": ("docs/00.workspace/01.project/glossary.md", None, None),
+    "governance/vocabulary": (".agents/knowledge/glossary.md", None, None),
     "governance/prompt": (".agents/prompts/sample.md", None, None),
     "governance/provider": (".claude/provider.md", None, None),
     "governance/role": (".agents/roles/sample.md", None, None),

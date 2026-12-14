@@ -33,7 +33,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 
 #### Scope
 
-공통 용어의 의미, TERM ID, 혼동할 개념, 정책 소유자와 계약 판본을 다룬다. K8s 클러스터·context·namespace·application처럼 이 환경에서만 쓰는 의미는 [로컬 용어집](../../docs/00.workspace/01.project/glossary.md)에 둔다. 규칙·상태 전이·검사 알고리즘은 각 정책과 Stage 99 Registry가 소유한다.
+공통 용어의 의미, TERM ID, 혼동할 개념, 정책 소유자와 계약 판본을 다룬다. K8s 클러스터·context·namespace·application처럼 이 환경에서만 쓰는 의미는 [로컬 용어집](../../docs/00.workspace/01.project/0001-glossary.md)에 둔다. 규칙·상태 전이·검사 알고리즘은 각 정책과 Stage 99 Registry가 소유한다.
 
 #### Normative Language
 
@@ -122,7 +122,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 
 #### Local Extensions
 
-공통 의미에 대한 로컬 확장은 없다. K8s에 한정된 용어는 [작업환경 용어집](../../docs/00.workspace/01.project/glossary.md)에서 별도 TERM-K8S ID로 정의한다.
+공통 의미에 대한 로컬 확장은 없다. K8s에 한정된 용어는 [작업환경 용어집](../../docs/00.workspace/01.project/0001-glossary.md)에서 별도 TERM-K8S ID로 정의한다.
 
 #### Maintenance
 
@@ -134,7 +134,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 - [작업환경 SDLC](../../docs/00.workspace/03.process/0001-sdlc.md)
 - [ADR-0036](../../docs/00.workspace/02.architecture/02.decisions/0036-repository-vocabulary-in-knowledge-surface.md) (공통 지식 표면에 용어 정의 문서 수용)
 - [ADR-0042](../../docs/00.workspace/02.architecture/02.decisions/0042-shared-vocabulary-and-workspace-ownership.md) (제안된 공통·로컬 소유 위치 정리; 인수 전)
-- [로컬 용어집](../../docs/00.workspace/01.project/glossary.md)
+- [로컬 용어집](../../docs/00.workspace/01.project/0001-glossary.md)
 
 ## 적용과 확인
 
