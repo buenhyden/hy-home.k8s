@@ -28,6 +28,12 @@ spec:
           # 제거한다. 순서를 바꾸면 새 pod이 istio-init도 CNI도 받지 못한다.
           cni:
             enabled: true
+          # k3s 데이터 저장소(SQLite)가 느려지는 순간 metrics API를 못 읽으면
+          # HPA가 FailedGetResourceMetric이 되고 Argo CD v3.5가 곧바로 Degraded로
+          # 판정한다. 홈 메시는 트래픽이 적어(CPU 3%/80%) 1개로 고정한다.
+          # HPA를 끄면 차트가 Deployment에 replicas를 쓰고, HPA는 prune으로 지워진다.
+          autoscaleEnabled: false
+          replicaCount: 1
           resources:
             requests:
               cpu: 100m
