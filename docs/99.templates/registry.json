@@ -2143,9 +2143,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-005 commit."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -2276,9 +2276,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-005 commit."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -2418,9 +2418,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-005 commit."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -2565,9 +2565,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-005 commit."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -2736,9 +2736,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0178 package renames the three pack-kind contract headings to Pack Contract and the three pack-kind index headings to Pack Index without changing section bodies, and makes the three closure sections conditional.",
-          "retained_history": "Git history retains the three pack profiles that listed their own Contract, Index and closure headings.",
-          "rollback": "Revert the SPEC-0178 implementation commit."
+          "meaning_map": "The form renames the three pack-kind contract headings to Pack Contract and the three pack-kind index headings to Pack Index without changing section bodies, and makes the three closure sections conditional.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": []
       }
@@ -2839,9 +2839,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0178 package renames the three pack-kind contract headings to Pack Contract and the three pack-kind index headings to Pack Index without changing section bodies, and makes the three closure sections conditional.",
-          "retained_history": "Git history retains the three pack profiles that listed their own Contract, Index and closure headings.",
-          "rollback": "Revert the SPEC-0178 implementation commit."
+          "meaning_map": "The form renames the three pack-kind contract headings to Pack Contract and the three pack-kind index headings to Pack Index without changing section bodies, and makes the three closure sections conditional.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": []
       }
@@ -2942,9 +2942,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0178 package renames the three pack-kind contract headings to Pack Contract and the three pack-kind index headings to Pack Index without changing section bodies, and makes the three closure sections conditional.",
-          "retained_history": "Git history retains the three pack profiles that listed their own Contract, Index and closure headings.",
-          "rollback": "Revert the SPEC-0178 implementation commit."
+          "meaning_map": "The form renames the three pack-kind contract headings to Pack Contract and the three pack-kind index headings to Pack Index without changing section bodies, and makes the three closure sections conditional.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": []
       }
@@ -3044,9 +3044,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-005 commit."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -3172,7 +3172,7 @@
         "purpose": "Give authors one form for a Stage 90 audit member that records a dated assurance assessment with its observation boundary and sources.",
         "responsibility": "An audit member owns its dated evidence and states what it cannot establish; it never becomes policy or current authority by itself.",
         "non_goals": [
-          "Changing a core section or table of the audit role, which the adopted common core workspace-document-role-design 4.0.0 owns (SPEC-0222).",
+          "Changing a core section or table of the audit role, which the adopted common core workspace-document-role-design 4.0.0 owns.",
           "Changing the template's headings outside the audit form, which owns them.",
           "Promoting a Stage 90 claim to a requirement, decision or policy, which its Stage 01, 02 or 05 owner adopts."
         ],
@@ -3417,9 +3417,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the eight H2 headings and the conditional H3 titles of the three report kinds, binds the profiles to it and moves this template's tables to form section IDs (SPEC-0189). SPEC-0222 moved the audit reports to the audit core role: Overview to Scope > Subject, with Reference Type, Authority Boundary and Related Documents as H4; Scope to Read Coverage, with Criteria and Inspected Surface and Sources as H4; Definitions / Facts to Findings; Observed Evidence to Evidence; Findings and Gaps to Conflicts and Gaps; Review and Freshness to Actions, with Remediation as Owners, Verification State as Acceptance Conditions and the Review and Freshness text as H4 under it. The core audit.findings table is added; the Criterion, Observation, ID and Remediation tables stay as local tables of their own.",
-          "retained_history": "Git history retains the profiles that listed their H2 headings and the tables named by heading lines.",
-          "rollback": "Revert the SPEC-0222 WORK-008 change, then the SPEC-0189 implementation change."
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the eight H2 headings and the conditional H3 titles of the three report kinds, binds the profiles to it and moves this template's tables to form section IDs. The common core moved the audit reports to the audit core role: Overview to Scope > Subject, with Reference Type, Authority Boundary and Related Documents as H4; Scope to Read Coverage, with Criteria and Inspected Surface and Sources as H4; Definitions / Facts to Findings; Observed Evidence to Evidence; Findings and Gaps to Conflicts and Gaps; Review and Freshness to Actions, with Remediation as Owners, Verification State as Acceptance Conditions and the Review and Freshness text as H4 under it. The core audit.findings table is added; the Criterion, Observation, ID and Remediation tables stay as local tables of their own.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -3476,7 +3476,7 @@
         "purpose": "Give authors one form for a Stage 90 research member that records a dated inquiry with its observation boundary and sources.",
         "responsibility": "A research member owns its dated evidence and states what it cannot establish; it never becomes policy or current authority by itself.",
         "non_goals": [
-          "Changing a core section or table of the research role, which the adopted common core workspace-document-role-design 4.0.0 owns (SPEC-0222).",
+          "Changing a core section or table of the research role, which the adopted common core workspace-document-role-design 4.0.0 owns.",
           "Changing the template's headings outside the research form, which owns them.",
           "Promoting a Stage 90 claim to a requirement, decision or policy, which its Stage 01, 02 or 05 owner adopts."
         ],
@@ -3642,9 +3642,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the eight H2 headings and the conditional H3 titles of the three report kinds, binds the profiles to it and moves this template's tables to form section IDs (SPEC-0189). The m0001 research report's Sources table moves from Source, URL, Checked and Result to Source, Grade, Retrieved and Relevance (W03-D21): its Relevance column holds the recorded retrieval result, not a statement of direct support, and its Grade is Not graded because no grade is on record. SPEC-0222 moved the research reports to the research core role: Overview to Question, with Research Questions and Reference Type as H4 under it; Scope to Scope, with Method as H4; Sources to Sources > Primary Sources, with Related Documents as H4; Review and Freshness as H4 under Versions and Dates; Definitions / Facts and Findings to Analysis > Findings, with Claim-Source Matrix a registered local H3; Recommendations to Design Implications; Limitations to Unverified Conditions, with Authority Boundary as H4. The core research.sources table is added; the Claim and Source tables stay as local tables of their own.",
-          "retained_history": "Git history retains the profiles that listed their H2 headings and the tables named by heading lines.",
-          "rollback": "Revert the SPEC-0222 WORK-008 change, then the SPEC-0189 implementation change."
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the eight H2 headings and the conditional H3 titles of the three report kinds, binds the profiles to it and moves this template's tables to form section IDs. The m0001 research report's Sources table moves from Source, URL, Checked and Result to Source, Grade, Retrieved and Relevance (W03-D21): its Relevance column holds the recorded retrieval result, not a statement of direct support, and its Grade is Not graded because no grade is on record. The common core moved the research reports to the research core role: Overview to Question, with Research Questions and Reference Type as H4 under it; Scope to Scope, with Method as H4; Sources to Sources > Primary Sources, with Related Documents as H4; Review and Freshness as H4 under Versions and Dates; Definitions / Facts and Findings to Analysis > Findings, with Claim-Source Matrix a registered local H3; Recommendations to Design Implications; Limitations to Unverified Conditions, with Authority Boundary as H4. The core research.sources table is added; the Claim and Source tables stay as local tables of their own.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -3701,7 +3701,7 @@
         "purpose": "Give authors one form for a Stage 90 data member that records a reproducible repository-fact snapshot with its observation boundary and sources.",
         "responsibility": "A data member owns its dated evidence and states what it cannot establish; it never becomes policy or current authority by itself.",
         "non_goals": [
-          "Changing a core section or table of the data-reference role, which the adopted common core workspace-document-role-design 4.0.0 owns (SPEC-0222).",
+          "Changing a core section or table of the data-reference role, which the adopted common core workspace-document-role-design 4.0.0 owns.",
           "Changing the template's headings outside the data-reference form, which owns them.",
           "Promoting a Stage 90 claim to a requirement, decision or policy, which its Stage 01, 02 or 05 owner adopts."
         ],
@@ -3779,7 +3779,7 @@
             ],
             "minimum_rows": 0,
             "row_identity": "Field",
-            "authority_ref": "SPEC-0222"
+            "authority_ref": "WS-ADR-0013"
           },
           {
             "name": "Source",
@@ -3868,9 +3868,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the eight H2 headings and the conditional H3 titles of the three report kinds, binds the profiles to it and moves this template's tables to form section IDs (SPEC-0189). SPEC-0222 moved the data reports to the data-reference core role: Overview, Reference Type and Related Documents to Purpose > Consumers, Authority Boundary to Purpose > Boundaries, Scope, Sources and their tables to Provenance > Collection, Definitions / Facts and Schema to Interpretation > Schema and Units, Review and Freshness and Staleness Boundaries to Interpretation > Limits; the Field table became the core data-reference.schema table (Meaning and unit split into Unit and Meaning) and its Producer column a local table keyed by Field.",
-          "retained_history": "Git history retains the profiles that listed their H2 headings and the tables named by heading lines.",
-          "rollback": "Revert the SPEC-0222 WORK-008 data-reference change, then the SPEC-0189 implementation change."
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the eight H2 headings and the conditional H3 titles of the three report kinds, binds the profiles to it and moves this template's tables to form section IDs. The common core moved the data reports to the data-reference core role: Overview, Reference Type and Related Documents to Purpose > Consumers, Authority Boundary to Purpose > Boundaries, Scope, Sources and their tables to Provenance > Collection, Definitions / Facts and Schema to Interpretation > Schema and Units, Review and Freshness and Staleness Boundaries to Interpretation > Limits; the Field table became the core data-reference.schema table (Meaning and unit split into Unit and Meaning) and its Producer column a local table keyed by Field.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -4006,9 +4006,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each body of the Plan template into the five H2 and ten H3 of the 4.0.0 design target without changing a sentence: Goal and Boundary becomes Outcome, Assumptions becomes Constraints with Global Constraints, Risks and Mitigations and Escalation as its H4 in that order, Implementation Strategy becomes Work Breakdown with Work Units and Change and Rollback as its H4, Dependency Order becomes Dependency Edges, Verification Matrix and Stage Placement become Selected Checks and Evidence Plan, Owner and Receipt becomes Durable Owners, Durable Meaning becomes Consumer Updates, and Shared Resources is new. The approved Plans of SPEC-0161 and SPEC-0221 keep their form through the retained form. SPEC-0222 WORK-003 binds the form to the core plan role: the core plan.work_units table follows the Work Breakdown table under Work Breakdown > Work Units and the core plan.checks table sits under Verification Plan > Selected Checks, and the Work Breakdown and Promotion tables stay local tables of their own; the approved Plans of SPEC-0161 and SPEC-0221 keep their bytes through the retained form.",
-          "retained_history": "Git history retains the six-H2 Plan layout of SPEC-0200, the table set of SPEC-0221 and their templates.",
-          "rollback": "Revert the SPEC-0222 WORK-003 commit, then the SPEC-0221 WORK-001 commit."
+          "meaning_map": "The heading map moves each body of the Plan template into the five H2 and ten H3 of the 4.0.0 design target without changing a sentence: Goal and Boundary becomes Outcome, Assumptions becomes Constraints with Global Constraints, Risks and Mitigations and Escalation as its H4 in that order, Implementation Strategy becomes Work Breakdown with Work Units and Change and Rollback as its H4, Dependency Order becomes Dependency Edges, Verification Matrix and Stage Placement become Selected Checks and Evidence Plan, Owner and Receipt becomes Durable Owners, Durable Meaning becomes Consumer Updates, and Shared Resources is new. The common core binds the form to the core plan role: the core plan.work_units table follows the Work Breakdown table under Work Breakdown > Work Units and the core plan.checks table sits under Verification Plan > Selected Checks, and the Work Breakdown and Promotion tables stay local tables of their own;",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -4426,9 +4426,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "SPEC-0222 moves the Task section IDs to the core IDs and the Task tables to the core task.work_items, task.evidence and task.acceptance tables; the local Lifecycle Traceability table keeps the Upstream criterion, Result and Evidence of each Item. The transition adapter for Tasks recorded under the SPEC-0203 header left with the last such Task (SPEC-0223).",
-          "retained_history": "Git history retains the slug section IDs, the SPEC-0203 Task headers and the previous template.",
-          "rollback": "Revert the SPEC-0223 WORK-003 commit, then the SPEC-0222 WORK-002 commit."
+          "meaning_map": "The common core moves the Task section IDs to the core IDs and the Task tables to the core task.work_items, task.evidence and task.acceptance tables; the local Lifecycle Traceability table keeps the Upstream criterion, Result and Evidence of each Item.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -4826,9 +4826,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Purpose gets a new Audience H3 and keeps Outcome with Boundaries as its H4; Permissions becomes Authority; Actions becomes Procedure > Steps and Expected Result becomes Procedure > Expected Results; Troubleshooting becomes Troubleshooting > Symptoms and Exceptions becomes Next Action; Lifecycle Traceability stays a local H3, now under Troubleshooting. SPEC-0222 binds the core guide.steps table under Procedure, conditional on an ordered procedure: Check becomes Expected Result and On Failure is added; GDE-0001 carries no Steps table.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-003 commit; revert the SPEC-0222 WORK-004 commit for the core table."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Purpose gets a new Audience H3 and keeps Outcome with Boundaries as its H4; Permissions becomes Authority; Actions becomes Procedure > Steps and Expected Result becomes Procedure > Expected Results; Troubleshooting becomes Troubleshooting > Symptoms and Exceptions becomes Next Action; Lifecycle Traceability stays a local H3, now under Troubleshooting. The common core binds the core guide.steps table under Procedure, conditional on an ordered procedure: Check becomes Expected Result and On Failure is added; GDE-0001 carries no Steps table.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -5022,9 +5022,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Summary leaves: Event and Current Status become H4 under Impact > Observed Scope, the former Severity and Duration; Events becomes Response > Timeline with Decisions as its H4, Mitigation becomes Response > Actions, Recovery Verification becomes Resolution > Verified State, and Follow-up Owners becomes Remaining Work with Evidence Sources as its H4; Lifecycle Traceability stays a local H3, now under Resolution. SPEC-0222 adds the core incident.actions table (Action, Owner, Condition, Evidence) under Response > Actions; the Events table stays a local table under Timeline.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-003 commit; revert the SPEC-0222 WORK-004 commit for the core table."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Summary leaves: Event and Current Status become H4 under Impact > Observed Scope, the former Severity and Duration; Events becomes Response > Timeline with Decisions as its H4, Mitigation becomes Response > Actions, Recovery Verification becomes Resolution > Verified State, and Follow-up Owners becomes Remaining Work with Evidence Sources as its H4; Lifecycle Traceability stays a local H3, now under Resolution. The common core adds the core incident.actions table (Action, Owner, Condition, Evidence) under Response > Actions; the Events table stays a local table under Timeline.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -5252,9 +5252,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Purpose and Scope takes Objective and Applies To with Exclusions as its H4; Rules takes Requirements and Exceptions with Approval and Review as its H4; Enforcement takes Mechanisms (the former Enforcement H3) and a new Limits written from each policy's own text; Ownership takes Owner (the former Authority, with Responsibilities as its H4) and Review Triggers (the former Change and Adoption); Lifecycle Traceability stays a local H3 under Ownership. SPEC-0222 binds the core policy.rules table (Rule ID, Condition, Requirement, Enforcement, Evidence): Requirement takes each rule's lead text (its bullet, the first paragraph of its H4 group, or the first cell of its table row, with a Required, Allowed or Disallowed label kept), Enforcement takes the former Evidence and Evidence is none; Level and Status move to the local Rule Levels table keyed by Rule ID, which also keeps a retired rule; a rule table with more columns stays keyed by Rule ID.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-003 commit; revert the SPEC-0222 WORK-004 commit for the core tables."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Purpose and Scope takes Objective and Applies To with Exclusions as its H4; Rules takes Requirements and Exceptions with Approval and Review as its H4; Enforcement takes Mechanisms (the former Enforcement H3) and a new Limits written from each policy's own text; Ownership takes Owner (the former Authority, with Responsibilities as its H4) and Review Triggers (the former Change and Adoption); Lifecycle Traceability stays a local H3 under Ownership. The common core binds the core policy.rules table (Rule ID, Condition, Requirement, Enforcement, Evidence): Requirement takes each rule's lead text (its bullet, the first paragraph of its H4 group, or the first cell of its table row, with a Required, Allowed or Disallowed label kept), Enforcement takes the former Evidence and Evidence is none; Level and Status move to the local Rule Levels table keyed by Rule ID, which also keeps a retired rule; a rule table with more columns stays keyed by Rule ID.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -5328,7 +5328,7 @@
             ],
             "minimum_rows": 0,
             "row_identity": "Rule ID",
-            "authority_ref": "SPEC-0222"
+            "authority_ref": "WS-ADR-0013"
           },
           {
             "name": "Control Register",
@@ -5536,9 +5536,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Incident Reference becomes Facts > Timeline with Review Scope as its H4, Observed Impact becomes Facts > Impact with Detection and Response as its H4, Contributing Factors keeps its title under Causes with Causal Analysis as its H4, Uncertainty is new, Actions becomes Actions > Prevention and Verification becomes Owners and Checks with Source Records and Review Decision as its H4; Lifecycle Traceability stays a local H3, now under Actions. SPEC-0222 binds the core postmortem.actions table: Action and Owner keep their names, and Verification gives way to Condition and Evidence; no postmortem document carried the table.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-003 commit; revert the SPEC-0222 WORK-004 commit for the core table."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Incident Reference becomes Facts > Timeline with Review Scope as its H4, Observed Impact becomes Facts > Impact with Detection and Response as its H4, Contributing Factors keeps its title under Causes with Causal Analysis as its H4, Uncertainty is new, Actions becomes Actions > Prevention and Verification becomes Owners and Checks with Source Records and Review Decision as its H4; Lifecycle Traceability stays a local H3, now under Actions. The common core binds the core postmortem.actions table: Action and Owner keep their names, and Verification gives way to Condition and Evidence; no postmortem document carried the table.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -5743,9 +5743,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Purpose becomes Trigger and Scope (Trigger, Targets), Preconditions becomes Preflight (Authority, Environment), Steps becomes Procedure (Steps, Stop Conditions), Validation becomes Verification (Expected Results, Unverified Conditions) and Recovery becomes Escalation (Next Owner, Recovery or Forward Repair, the latter still conditional on a state change); Lifecycle Traceability stays a local H3 under Verification and Recovery Procedures under Escalation. SPEC-0222 binds the core runbook.steps table (Step, Action, Expected Result, On Failure) under Procedure in place of the Triggers table no document used, renames the RUN-0010 columns Expected result and Stop / escalate when, and makes Recovery or Forward Repair required as the core states.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-003 commit; revert the SPEC-0222 WORK-004 commit for the core table."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Purpose becomes Trigger and Scope (Trigger, Targets), Preconditions becomes Preflight (Authority, Environment), Steps becomes Procedure (Steps, Stop Conditions), Validation becomes Verification (Expected Results, Unverified Conditions) and Recovery becomes Escalation (Next Owner, Recovery or Forward Repair, the latter still conditional on a state change); Lifecycle Traceability stays a local H3 under Verification and Recovery Procedures under Escalation. The common core binds the core runbook.steps table (Step, Action, Expected Result, On Failure) under Procedure in place of the Triggers table no document used, renames the RUN-0010 columns Expected result and Stop / escalate when, and makes Recovery or Forward Repair required as the core states.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -5942,9 +5942,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the four Requirements and of the template into the four H2 and eight H3 of the 4.0.0 design target without changing it: the Acceptance Criteria H2 leaves, its Acceptance Conditions and Verification Method become H4 under Traceability > Verification Links, Source and Constraints becomes Sources, Downstream Links becomes Verification Links, and Lifecycle Traceability and Archived Lineage stay local H3 under Traceability. SPEC-0222 WORK-003 binds the form to the core requirement role: Quality Requirements is required, the Functional and Quality Requirements tables are instances of the core requirement.requirements table with Priority required in the core's lower case (Must becomes must), the core requirement.quality table is defined and not rendered, REQ-0001 states in its new Quality Requirements section that it declares no quality member, and Lifecycle Traceability stays a local table of its own; the SPEC-0222 Task records each placement.",
-          "retained_history": "Git history retains the five-H2 Requirement layout of SPEC-0195, the optional trailing Priority of SPEC-0221 and their templates.",
-          "rollback": "Revert the SPEC-0222 WORK-003 commit, then the SPEC-0221 WORK-002 commit."
+          "meaning_map": "The heading map moves each sentence of the four Requirements and of the template into the four H2 and eight H3 of the 4.0.0 design target without changing it: the Acceptance Criteria H2 leaves, its Acceptance Conditions and Verification Method become H4 under Traceability > Verification Links, Source and Constraints becomes Sources, Downstream Links becomes Verification Links, and Lifecycle Traceability and Archived Lineage stay local H3 under Traceability. The common core binds the form to the core requirement role: Quality Requirements is required, the Functional and Quality Requirements tables are instances of the core requirement.requirements table with Priority required in the core's lower case (Must becomes must), the core requirement.quality table is defined and not rendered, REQ-0001 states in its new Quality Requirements section that it declares no quality member, and Lifecycle Traceability stays a local table of its own.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -6209,9 +6209,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each body of the Spec template into the four H2 and eight H3 of the 4.0.0 design target without changing a sentence: Intent becomes Goal with Owning Requirements as its H4, Non-goals becomes Out of Scope, Normal Behavior becomes Inputs and Outputs, Failure and Edge Cases becomes Failure Behavior, Evidence Requirements becomes Verification Strategy with the former References H3 as its H4, Consumers is new, and Lifecycle Traceability stays a local H3 under Acceptance Criteria. The approved Specs of SPEC-0161 and SPEC-0221 keep their form through the retained form. SPEC-0222 WORK-003 binds the form to the core spec role: the core spec.checks table sits under Acceptance Criteria > Verification Strategy, and the Criteria and Lifecycle Traceability tables stay local tables of their own; the approved Specs of SPEC-0161 and SPEC-0221 keep their bytes through the retained form.",
-          "retained_history": "Git history retains the five-H2 Spec layout of SPEC-0200, the table set of SPEC-0221 and their templates.",
-          "rollback": "Revert the SPEC-0222 WORK-003 commit, then the SPEC-0221 WORK-001 commit."
+          "meaning_map": "The heading map moves each body of the Spec template into the four H2 and eight H3 of the 4.0.0 design target without changing a sentence: Intent becomes Goal with Owning Requirements as its H4, Non-goals becomes Out of Scope, Normal Behavior becomes Inputs and Outputs, Failure and Edge Cases becomes Failure Behavior, Evidence Requirements becomes Verification Strategy with the former References H3 as its H4, Consumers is new, and Lifecycle Traceability stays a local H3 under Acceptance Criteria. The common core binds the form to the core spec role: the core spec.checks table sits under Acceptance Criteria > Verification Strategy, and the Criteria and Lifecycle Traceability tables stay local tables of their own;",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -6410,9 +6410,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; this definition records the template as it stands and binds its profiles to the local role (SPEC-0179).",
-          "retained_history": "Git history retains the registry without this role binding and definition.",
-          "rollback": "Revert the SPEC-0179 implementation commit."
+          "meaning_map": "No heading, column or sentence of the template changes; this definition records the template as it stands and binds its profiles to the local role.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "headings_extension": {
           "id": "provider-native-empty-headings",
@@ -6427,7 +6427,7 @@
           "owner": "platform",
           "reason": "the provider reads its own Claude agent frontmatter envelope, which the Markdown core does not describe",
           "review_trigger": "when the provider envelope changes",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       }
     },
@@ -6517,9 +6517,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; this definition records the template as it stands and binds its profiles to the local role (SPEC-0179).",
-          "retained_history": "Git history retains the registry without this role binding and definition.",
-          "rollback": "Revert the SPEC-0179 implementation commit."
+          "meaning_map": "No heading, column or sentence of the template changes; this definition records the template as it stands and binds its profiles to the local role.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "headings_extension": {
           "id": "provider-native-empty-headings",
@@ -6534,7 +6534,7 @@
           "owner": "platform",
           "reason": "the provider reads its own Claude command frontmatter envelope, which the Markdown core does not describe",
           "review_trigger": "when the provider envelope changes",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       }
     },
@@ -6607,9 +6607,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No line of the template changes; this definition records the template as it stands and binds its profile to the local role (SPEC-0181, W03-H14).",
-          "retained_history": "Git history retains the registry without this twin and role binding.",
-          "rollback": "Revert the SPEC-0181 implementation commit."
+          "meaning_map": "No line of the template changes; this definition records the template as it stands and binds its profile to the local role.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "headings_extension": {
           "id": "provider-native-empty-headings",
@@ -6624,7 +6624,7 @@
           "owner": "platform",
           "reason": "the provider reads its own Codex agent TOML envelope, which the Markdown core does not describe",
           "review_trigger": "when the provider envelope changes",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       }
     },
@@ -6724,9 +6724,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it (SPEC-0186).",
-          "retained_history": "Git history retains the profiles that listed their H2 headings.",
-          "rollback": "Revert the SPEC-0186 implementation commit."
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -6880,9 +6880,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids (SPEC-0186).",
-          "retained_history": "Git history retains the profiles that listed their H2 headings and the tables recorded under heading lines.",
-          "rollback": "Revert the SPEC-0186 implementation commit."
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -6982,9 +6982,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it (SPEC-0186).",
-          "retained_history": "Git history retains the profiles that listed their H2 headings.",
-          "rollback": "Revert the SPEC-0186 implementation commit."
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -7083,9 +7083,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it (SPEC-0188).",
-          "retained_history": "Git history retains the profiles that listed their H2 headings.",
-          "rollback": "Revert the SPEC-0188 implementation commit."
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -7185,9 +7185,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the role documents changes; the form records the six H2 headings and the eight H3 of the Current Contract and binds the profiles to it, and the role template gains its eight H3 with author prompts (SPEC-0188).",
-          "retained_history": "Git history retains the profiles that listed their H2 headings.",
-          "rollback": "Revert the SPEC-0188 implementation commit."
+          "meaning_map": "No heading, column or sentence of the role documents changes; the form records the six H2 headings and the eight H3 of the Current Contract and binds the profiles to it, and the role template gains its eight H3 with author prompts.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -7303,9 +7303,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Purpose and Scope takes Objective and Applies To with Exclusions as its H4; Rules takes Requirements and Exceptions with Approval and Review as its H4; Enforcement takes Mechanisms (the former Enforcement H3) and a new Limits written from each policy's own text; Ownership takes Owner (the former Authority, with Responsibilities as its H4) and Review Triggers (the former Change and Adoption); Lifecycle Traceability stays a local H3 under Ownership. SPEC-0222 binds the core policy.rules table (Rule ID, Condition, Requirement, Enforcement, Evidence): Requirement takes each rule's lead text (its bullet, the first paragraph of its H4 group, or the first cell of its table row, with a Required, Allowed or Disallowed label kept), Enforcement takes the former Evidence and Evidence is none; Level and Status move to the local Rule Levels table keyed by Rule ID, which also keeps a retired rule; a rule table with more columns stays keyed by Rule ID.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-003 commit; revert the SPEC-0222 WORK-004 commit for the core tables."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the 4.0.0 design target without changing it: Purpose and Scope takes Objective and Applies To with Exclusions as its H4; Rules takes Requirements and Exceptions with Approval and Review as its H4; Enforcement takes Mechanisms (the former Enforcement H3) and a new Limits written from each policy's own text; Ownership takes Owner (the former Authority, with Responsibilities as its H4) and Review Triggers (the former Change and Adoption); Lifecycle Traceability stays a local H3 under Ownership. The common core binds the core policy.rules table (Rule ID, Condition, Requirement, Enforcement, Evidence): Requirement takes each rule's lead text (its bullet, the first paragraph of its H4 group, or the first cell of its table row, with a Required, Allowed or Disallowed label kept), Enforcement takes the former Evidence and Evidence is none; Level and Status move to the local Rule Levels table keyed by Rule ID, which also keeps a retired rule; a rule table with more columns stays keyed by Rule ID.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -7379,7 +7379,7 @@
             ],
             "minimum_rows": 0,
             "row_identity": "Rule ID",
-            "authority_ref": "SPEC-0222"
+            "authority_ref": "WS-ADR-0013"
           }
         ]
       }
@@ -7482,9 +7482,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-004 commit."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -7626,9 +7626,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0221 heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
-          "retained_history": "Git history retains the previous layout of this role and its template.",
-          "rollback": "Revert the SPEC-0221 WORK-004 commit."
+          "meaning_map": "The heading map moves each sentence of the template and of every current document of this role into the four or three H2 and their H3 of the 4.0.0 design target without changing it; a merged former H3 stays as an H4 with its title, and a new H3 holds only facts the same document states.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": [
           {
@@ -7769,9 +7769,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "The SPEC-0222 heading map moves each sentence of the 16 AGENTS.md files and of the template into the four H2 and eight H3 of the agent-instructions core without changing it: Allowed Surface becomes Allowed Scope, Inspect and Change becomes Execution and Required Checks becomes Checks; Non-goals stays an H4 under Allowed Scope, Canonical Sources under Instruction Precedence, Local Obligations under Intake, Stop and Escalate under Authority, Protected Actions under Secrets and External Effects, and Evidence and Limits and Handoff under Reporting. The Tool Rules table, which no AGENTS.md used, is removed.",
-          "retained_history": "Git history retains the previous AGENTS.md layouts of the 16 files.",
-          "rollback": "Revert the SPEC-0222 WORK-007 commit."
+          "meaning_map": "The heading map moves each sentence of the 16 AGENTS.md files and of the template into the four H2 and eight H3 of the agent-instructions core without changing it: Allowed Surface becomes Allowed Scope, Inspect and Change becomes Execution and Required Checks becomes Checks; Non-goals stays an H4 under Allowed Scope, Canonical Sources under Instruction Precedence, Local Obligations under Intake, Stop and Escalate under Authority, Protected Actions under Secrets and External Effects, and Evidence and Limits and Handoff under Reporting. The Tool Rules table, which no AGENTS.md used, is removed.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         },
         "tables": []
       }
@@ -8136,9 +8136,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids (SPEC-0186).",
-          "retained_history": "Git history retains the profiles that listed their H2 headings and the tables recorded under heading lines.",
-          "rollback": "Revert the SPEC-0186 implementation commit."
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -8342,9 +8342,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids (SPEC-0186).",
-          "retained_history": "Git history retains the profiles that listed their H2 headings and the tables recorded under heading lines.",
-          "rollback": "Revert the SPEC-0186 implementation commit."
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -8539,9 +8539,9 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids (SPEC-0186).",
-          "retained_history": "Git history retains the profiles that listed their H2 headings and the tables recorded under heading lines.",
-          "rollback": "Revert the SPEC-0186 implementation commit."
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids.",
+          "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
+          "rollback": "Revert the change that introduced this form."
         }
       }
     },
@@ -10157,7 +10157,7 @@
             ],
             "minimum_rows": 0,
             "row_identity": "Alternative",
-            "authority_ref": "SPEC-0222"
+            "authority_ref": "WS-ADR-0013"
           }
         ],
         "consumer_paths": [
@@ -10718,7 +10718,7 @@
             ],
             "minimum_rows": 0,
             "row_identity": "Alternative",
-            "authority_ref": "SPEC-0222"
+            "authority_ref": "WS-ADR-0013"
           }
         ],
         "consumer_paths": [
@@ -11286,7 +11286,7 @@
       },
       {
         "name": "Rules table Status column for retired policy rules",
-        "condition": "Applies to every Rules table of this repository: a rule ID is never reused until a user-approved new baseline under the Q-07 contract and a retired rule keeps its row, so the Rule Levels table keyed by Rule ID (SPEC-0222) carries an optional Status column whose value is active, or retired; followed by a successor rule ID or none, and the core Rules table holds only the active rules.",
+        "condition": "Applies to every Rules table of this repository: a rule ID is never reused until a user-approved new baseline under the Q-07 contract and a retired rule keeps its row, so the Rule Levels table keyed by Rule ID carries an optional Status column whose value is active, or retired; followed by a successor rule ID or none, and the core Rules table holds only the active rules.",
         "owner": "buenhyden",
         "verification": "POLICY-RULE-TABLE in the strict Markdown profile check and tests/test_policy_rule_ids.py, run by the document suite of scripts/run-contract-tests.py; POLICY-RULE-REISSUE in the document lifecycle check, which refuses a retired row that becomes active again, and tests/test_policy_rule_history.py, run by the document-lifecycle suite.",
         "review": "When shared_contract.version changes and when the Rules table definition of the Policy TemplateDefinitions changes.",
@@ -11306,11 +11306,8 @@
     "workspace_subject": "hy-home.k8s",
     "workspace_scope_artifact_ids": [
       "REQ-0003",
-      "SPEC-0226",
-      "SPEC-0227",
       "WS-AD-0001",
       "WS-ENV-0001",
-      "SPEC-0228",
       "WS-ENV-0002"
     ],
     "profile_kinds": {
@@ -16217,7 +16214,7 @@
           "owner": "platform",
           "reason": "the README of a reference pack that lists its members, which no core README role describes",
           "review_trigger": "when a common core role gains this purpose",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       },
       {
@@ -16354,7 +16351,7 @@
           "owner": "platform",
           "reason": "the knowledge routing map, which routes to owners and decides nothing",
           "review_trigger": "when a common core role gains this purpose",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       },
       {
@@ -16540,7 +16537,7 @@
           "owner": "platform",
           "reason": "the seven-column repository vocabulary, which no core role describes",
           "review_trigger": "when a common core role gains this purpose",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       },
       {
@@ -16725,7 +16722,7 @@
           "owner": "platform",
           "reason": "a reusable request contract with input and refusal conditions, which no core role describes",
           "review_trigger": "when a common core role gains this purpose",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       },
       {
@@ -16863,7 +16860,7 @@
           "owner": "platform",
           "reason": "skill evaluation trial declarations, which no core role describes",
           "review_trigger": "when a common core role gains this purpose",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       },
       {
@@ -17001,7 +16998,7 @@
           "owner": "platform",
           "reason": "skill evaluation scores with raw locators, which no core role describes",
           "review_trigger": "when a common core role gains this purpose",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       },
       {
@@ -17138,7 +17135,7 @@
           "owner": "platform",
           "reason": "the single aggregate of skill evaluation results, which no core role describes",
           "review_trigger": "when a common core role gains this purpose",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       },
       {
@@ -17299,7 +17296,7 @@
           "owner": "platform",
           "reason": "a provider note that describes native loading without restating policy",
           "review_trigger": "when a common core role gains this purpose",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       },
       {
@@ -17654,7 +17651,7 @@
           "owner": "platform",
           "reason": "a canonical agent role body bound to the agent registry",
           "review_trigger": "when a common core role gains this purpose",
-          "authority_ref": "SPEC-0222 approval (receipt in the SPEC-0222 Task)"
+          "authority_ref": "WS-ADR-0013"
         }
       },
       {
@@ -17674,7 +17671,7 @@
             "removal": "when research.sources carries every claim's source facts and no report keeps the matrix",
             "parent_id": "research.analysis",
             "title": "Claim-Source Matrix",
-            "authority_ref": "SPEC-0222"
+            "authority_ref": "WS-ADR-0013"
           }
         ],
         "sections": [
@@ -24258,7 +24255,7 @@
             "key": "template_definition.consumer_paths"
           }
         ],
-        "reverse_view": "Read from the registry entry; scripts/validate-affected-surfaces.py maps a changed path to its validators. The consumer_paths of a frontmatter key are checked by REGISTRY_KEY_CONSUMER and REGISTRY_KEY_TEST (SPEC-0181).",
+        "reverse_view": "Read from the registry entry; scripts/validate-affected-surfaces.py maps a changed path to its validators. The consumer_paths of a frontmatter key are checked by REGISTRY_KEY_CONSUMER and REGISTRY_KEY_TEST.",
         "consumer_paths": [
           "scripts/document_contracts.py",
           "scripts/validate-affected-surfaces.py"

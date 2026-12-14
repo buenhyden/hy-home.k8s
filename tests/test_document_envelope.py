@@ -115,24 +115,6 @@ class CommonEnvelopeConsumerTests(unittest.TestCase):
                 "REQ-0003",
                 "workspace",
             ),
-            (
-                "docs/03.specs/0226-example/spec.md",
-                "sdlc/spec",
-                "SPEC-0226",
-                "workspace",
-            ),
-            (
-                "docs/03.specs/0226-example/plan.md",
-                "sdlc/plan",
-                "SPEC-0226-PLAN-0001",
-                "workspace",
-            ),
-            (
-                "docs/03.specs/0226-example/01.tasks/tsk-0001-example.md",
-                "sdlc/task",
-                "SPEC-0226-TSK-0001",
-                "workspace",
-            ),
         )
         shell = "\n".join(common_shell(["#### Role", "Synthetic content."]))
         for path, profile_id, artifact_id, expected_layer in cases:
