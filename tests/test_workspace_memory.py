@@ -1496,6 +1496,74 @@ class LayoutIdentityTest(unittest.TestCase):
         self.assertEqual(run("identity")["state"], "active")
         self.assertEqual(run("state", "--to", "maintenance")["state"], "maintenance")
 
+    def test_a_verification_grant_needs_verify_only_and_a_bounded_lifetime(
+        self,
+    ) -> None:
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STATE_DISALLOWED"):
+            MEMORY.grant_verification(self.directory, ["probe"], 1)
+        self.move("maintenance", "fenced", "verify_only")
+        for operations, hours in (
+            (["probe"], 0),
+            (["probe"], 25),
+            (["write"], 1),
+            ([], 1),
+        ):
+            with self.subTest(operations=operations, hours=hours):
+                with self.assertRaisesRegex(
+                    MEMORY.MemoryError_, "VERIFY_TOKEN_INVALID"
+                ):
+                    MEMORY.grant_verification(self.directory, operations, hours)
+        self.assertNotIn("verification", MEMORY.load_identity(self.directory))
+
+    def test_the_probe_admits_the_token_and_changes_nothing(self) -> None:
+        self.move("maintenance", "fenced", "verify_only")
+        issued = MEMORY.grant_verification(self.directory, ["probe"], 1)
+        stored = (self.directory / MEMORY.IDENTITY_NAME).read_text(encoding="utf-8")
+        self.assertNotIn(issued["token"], stored)
+        grant = MEMORY.load_identity(self.directory)["verification"]
+        self.assertEqual(grant["run_id"], issued["run_id"])
+        self.assertEqual(
+            grant["fingerprint"],
+            hashlib.sha256(issued["token"].encode("utf-8")).hexdigest(),
+        )
+        before = self.store.path.read_bytes()
+        result = MEMORY.verify_probe(self.directory, issued["token"], "probe")
+        self.assertEqual(result["verification_run_id"], issued["run_id"])
+        self.assertEqual(result["stores"]["memory.sqlite3"], "ok")
+        self.assertNotIn(issued["token"], json.dumps(result))
+        self.assertEqual(self.store.path.read_bytes(), before)
+        later = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=2)
+        for token, moment in ((issued["token"] + "x", None), (issued["token"], later)):
+            with self.subTest(moment=moment):
+                with self.assertRaisesRegex(
+                    MEMORY.MemoryError_, "VERIFY_TOKEN_INVALID"
+                ):
+                    MEMORY.verify_probe(self.directory, token, "probe", now=moment)
+        self.move("active")
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "STATE_DISALLOWED"):
+            MEMORY.verify_probe(self.directory, issued["token"], "probe")
+
+    def test_the_verify_command_reads_its_token_from_stdin(self) -> None:
+        self.move("maintenance", "fenced", "verify_only")
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            MEMORY.main(
+                ["--root", str(self.root), "verify-grant", "--operation", "probe"]
+            )
+        issued = json.loads(out.getvalue())
+        out = io.StringIO()
+        with (
+            mock.patch("sys.stdout", out),
+            mock.patch("sys.stdin", io.StringIO(issued["token"] + "\n")),
+        ):
+            code = MEMORY.main(
+                ["--root", str(self.root), "verify", "--operation", "probe"]
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            json.loads(out.getvalue())["verification_run_id"], issued["run_id"]
+        )
+
 
 class RuntimeProfileTest(unittest.TestCase):
     """The adopted contract and this workspace's profile name what the code does."""
