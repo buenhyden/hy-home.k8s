@@ -18,6 +18,7 @@ import hmac
 import json
 import os
 import re
+import secrets
 import sqlite3
 import stat
 import subprocess
@@ -540,6 +541,123 @@ def move_state(store_dir: Path, state: str) -> dict[str, Any]:
     moved = transition(load_identity(store_dir), state, owner=True)
     write_identity(store_dir, moved)
     return moved
+
+
+# What a verification token may do in verify_only: `probe` proves every owned
+# store is this workspace at the current generation, lockable and intact.
+VERIFY_OPERATIONS = ("probe",)
+
+
+def grant_verification(
+    store_dir: Path,
+    operations: Sequence[str],
+    hours: float,
+    *,
+    now: dt.datetime | None = None,
+) -> dict[str, Any]:
+    """The transition owner installs a fresh verification grant.
+
+    Only a verify_only identity takes one. identity.json keeps the run ID, the
+    token's SHA-256 fingerprint, the generation, the operations and an expiry of
+    at most one day; the token itself is returned once and never stored. A later
+    state change drops the grant.
+    """
+
+    identity = load_identity(store_dir)
+    if identity.get("state") != "verify_only":
+        raise MemoryError_(
+            "STATE_DISALLOWED: a verification grant needs a verify_only identity"
+        )
+    chosen = sorted(set(operations))
+    if not chosen or any(item not in VERIFY_OPERATIONS for item in chosen):
+        raise MemoryError_(
+            "VERIFY_TOKEN_INVALID: operations must be among "
+            + ", ".join(VERIFY_OPERATIONS)
+        )
+    lifetime = dt.timedelta(hours=hours)
+    if not dt.timedelta(0) < lifetime <= VERIFY_LIFETIME:
+        raise MemoryError_(
+            "VERIFY_TOKEN_INVALID: the lifetime must be above zero and at most 24 hours"
+        )
+    moment = now or dt.datetime.now(dt.timezone.utc)
+    token = secrets.token_urlsafe(32)
+    grant = {
+        "run_id": uuid.uuid4().hex,
+        "fingerprint": hashlib.sha256(token.encode("utf-8")).hexdigest(),
+        "generation": identity["generation"],
+        "operations": chosen,
+        "expires_at": (moment + lifetime).isoformat(),
+    }
+    write_identity(store_dir, dict(identity, verification=grant))
+    return {
+        "run_id": grant["run_id"],
+        "operations": chosen,
+        "expires_at": grant["expires_at"],
+        "token": token,
+    }
+
+
+def verify_probe(
+    store_dir: Path,
+    token: str,
+    operation: str,
+    *,
+    now: dt.datetime | None = None,
+) -> dict[str, Any]:
+    """Run one admitted verification operation; nothing is changed.
+
+    The token is admitted as `verify` work. Each owned store that exists is
+    locked with `begin immediate`, its meta must name this workspace at the
+    current generation and `pragma quick_check` must be `ok`; the transaction is
+    always rolled back. A store with a leftover journal needs `recover` first.
+    """
+
+    identity = load_identity(store_dir)
+    binding = admit(
+        identity,
+        workspace_id=identity["workspace_id"],
+        generation=identity["generation"],
+        work="verify",
+        token={"secret": token},
+        operation=operation,
+        now=now,
+    )
+    stores: dict[str, str] = {}
+    for name in ROTATED_STORES:
+        path = store_dir / name
+        if path.is_symlink():
+            raise MemoryError_(f"MEMORY_UNAVAILABLE: {name} is linked")
+        if not path.exists():
+            stores[name] = "absent"
+            continue
+        if Path(f"{path}-journal").exists():
+            raise MemoryError_(f"MEMORY_RECOVERY_REQUIRED: {name} has a journal")
+        with contextlib.closing(
+            sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, isolation_level=None)
+        ) as connection:
+            connection.execute(f"pragma busy_timeout={BUSY_TIMEOUT_MS}")
+            connection.execute("begin immediate")
+            try:
+                meta = dict(
+                    connection.execute("select key, value from meta").fetchall()
+                )
+                if meta.get("workspace_id") != identity["workspace_id"] or meta.get(
+                    "generation"
+                ) != str(identity["generation"]):
+                    raise MemoryError_(
+                        f"STALE_GENERATION: {name} is not this workspace at "
+                        f"{identity['generation']}"
+                    )
+                if connection.execute("pragma quick_check").fetchall() != [("ok",)]:
+                    raise MemoryError_(f"MEMORY_UNAVAILABLE: {name} fails quick_check")
+            finally:
+                connection.execute("rollback")
+        stores[name] = "ok"
+    return {
+        "verification_run_id": binding["verification_run_id"],
+        "operation": operation,
+        "stores": stores,
+    }
 
 
 def _initialize_empty(
@@ -1771,6 +1889,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     state = commands.add_parser("state")
     state.add_argument("--to", required=True, choices=STATES)
     commands.add_parser("rotate")
+    grant = commands.add_parser("verify-grant")
+    grant.add_argument(
+        "--operation", action="append", required=True, choices=VERIFY_OPERATIONS
+    )
+    grant.add_argument("--hours", type=float, default=1.0)
+    verify = commands.add_parser("verify")
+    verify.add_argument("--operation", required=True, choices=VERIFY_OPERATIONS)
     erase = commands.add_parser("erase")
     erase.add_argument("memory_id")
     erase.add_argument("--owner", required=True)
@@ -1793,6 +1918,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             else:
                 result = rotate_generation(directory)
             result = {k: v for k, v in result.items() if k != "verification"}
+        elif args.command == "verify-grant":
+            directory = representative_root(args.root) / STORE_DIR
+            result = grant_verification(directory, args.operation, args.hours)
+        elif args.command == "verify":
+            # The token arrives on stdin, never as an argument a process list shows.
+            directory = representative_root(args.root) / STORE_DIR
+            result = verify_probe(
+                directory, sys.stdin.readline().strip(), args.operation
+            )
         else:
             store = Store.open(args.root)
             if args.command == "resolve":
