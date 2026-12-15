@@ -1,10 +1,10 @@
 ---
 title: "Reference Maintenance Runbook"
-version: "3.0.0"
+version: "3.0.1"
 type: "workspace/maintenance-guide"
 status: "active"
 owner: "platform"
-updated: "2026-12-13"
+updated: "2026-12-15"
 artifact_id: "WS-MNT-0001"
 scope:
   subject: "hy-home.k8s"
@@ -49,8 +49,8 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
 
 - `docs/90.references/`의 pack(`01.research/`, `02.audits/`, `03.data/`)과
   그 member. 지속 운영에 필요한 내용은 `docs/00.workspace/` 또는
-  `docs/05.operations/` owner로 옮기고, 최종 상태는 네 README만 남는
-  [DOCLIFE-R025](../03.process/0003-document-lifecycle.md)를 따른다.
+  `docs/05.operations/` owner로 옮긴다. 최종 cutover 직후의 상태(네 README만 남음)는
+  [DOCLIFE-R025](../03.process/0003-document-lifecycle.md)가 기록하며, 새 pack은 이 절차로 다시 만들 수 있다.
 - 작업이 만든 `.workspace/<request-id>/`와 일회성 QA·도구. 필요한 결론을 현재
   owner로 옮긴 뒤 작업 종료 시 삭제한다.
 - 공유 SQLite 저장소. 목적·TTL·정기 분석은 context and memory owner를 따르며,
@@ -116,8 +116,8 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
    전환하고, 역사·감사·복구 소비자, 보존 가치, hold, 처분 권한을 확인한다.
    [Document Lifecycle Policy](../03.process/0003-document-lifecycle.md)에
    따라 판단과 승인 범위를 기존 Task에 기록한다. Git-history-only 방식은
-   선택일 뿐 정상 작업의 필수 입력이 아니며(최종 cutover가 commit·tag 이력을
-   초기화한다), 고르면 삭제·이동 전에 현재 처분할 원형과 일치하는 정확한 원문
+   선택일 뿐 정상 작업의 필수 입력이 아니며(최종 cutover가 2026-12-12에 commit·tag 이력을
+   초기화했다), 고르면 삭제·이동 전에 현재 처분할 원형과 일치하는 정확한 원문
    `commit:path`의 도달 가능성을 확인하고 임시 위치에 복구해 현재 원형의
    bytes와 비교한다. 미커밋 차이는 오래된 Git 객체로 보호되지 않는다. 해당 Task의
    Results 표나 다른 유형의 기존 관계·처분 기록에 복구 근거를 남긴 뒤 대상만

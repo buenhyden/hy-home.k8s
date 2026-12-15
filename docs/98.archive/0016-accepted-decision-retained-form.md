@@ -2,7 +2,7 @@
 title: "Accepted Decision Retained Form"
 version: "2.0.1"
 type: "workspace/architecture-decision"
-status: "accepted"
+status: "deprecated"
 owner: "platform"
 updated: "2026-12-15"
 artifact_id: "WS-ADR-0016"
@@ -10,6 +10,9 @@ scope:
   subject: "hy-home.k8s"
   layer: "workspace"
 created: "2026-12-14"
+archived_at: "2026-12-15"
+archive_reason: "The retained ADR form was retired by A02B; every ADR now uses the core decision form."
+superseded_by: "none"
 ---
 
 # WS-ADR-0016: Accepted Decision Retained Form

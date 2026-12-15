@@ -138,6 +138,12 @@ The reason each option was excluded is stated with it under Considered Options.
 
 The decision maker and the confirmation of compliance are stated in item 7 of Chosen Option; the lineage to WS-ADR-0003 and WS-ADR-0013 is in Lifecycle Traceability below.
 
+**Current-state clarification (2026-12-15).** The integer branch of the reader
+function, which Chosen Option 2 and 4 and the Operational item of Impacts keep
+for the history reader, was removed on 2026-12-15. An integer `schema_version`
+is refused like any non-SemVer value, and the history reader reads only SemVer
+strings. Every other clause stays.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -191,7 +197,7 @@ No follow-up work item is stated in this document; the end of the integer branch
 
 - **Requirements:** [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md), [REQ-0003-FR-0027](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
-- **Change:** N/A — no current Spec package; its acceptance and exact source are summarized in REQ-0003 Archived Lineage.
+- **Change:** N/A — no current Spec package; Git history holds its acceptance and exact source.
 
 ### 외부 근거
 

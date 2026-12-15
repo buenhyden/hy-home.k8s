@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/06.maintenance"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-15"
 ---
 
 # 00.workspace/06.maintenance
@@ -67,7 +67,7 @@ platform은 docs/00.workspace/06.maintenance의 탐색 경로를 유지한다. �
 
 ##### Entry Points
 
-1. 새 Runbook은 `docs/99.templates/02.templates/05.operations/runbook.template.md`에서 시작한다.
+1. 새 Runbook은 `docs/99.templates/02.templates/00.workspace/ws-maintenance-guide.template.md`에서 시작한다.
 
 ###### Upstream and Downstream
 
@@ -76,11 +76,11 @@ platform은 docs/00.workspace/06.maintenance의 탐색 경로를 유지한다. �
 
 ###### Policy and Templates
 
-- [Runbook form](../../99.templates/02.templates/05.operations/runbook.template.md)
+- [Maintenance guide form](../../99.templates/02.templates/00.workspace/ws-maintenance-guide.template.md)
 
 ##### Checks
 
-RUN 번호는 제품 Runbook과 하나의 순서를 공유한다.
+`WS-MNT` 번호는 제품 Runbook 계열과 따로 0001부터 매긴다.
 
 ## 적용과 확인
 

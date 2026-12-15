@@ -159,7 +159,7 @@ This section records no separate approval; the lineage of this decision and its 
 
 - **Requirements:** [REQ-0003-FR-0015, REQ-0003-FR-0020 and REQ-0003-FR-0028](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
-- **Change:** N/A — no current Spec package; its acceptance and exact source are summarized in REQ-0003 Archived Lineage.
+- **Change:** N/A — no current Spec package; Git history holds its acceptance and exact source.
 - **Policy:** [document lifecycle](../../03.process/0003-document-lifecycle.md).
 
 ### 외부 근거

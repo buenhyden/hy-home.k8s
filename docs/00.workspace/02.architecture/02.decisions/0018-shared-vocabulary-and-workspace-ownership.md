@@ -120,6 +120,13 @@ Implementation, static checks, PR merge and acceptance are separate outcomes.
 Focused knowledge, profile, relationship, link and lifecycle checks confirm only
 the changed repository contract.
 
+**Current-state clarification (2026-12-15).** P17 finished on 2026-12-12:
+the final renumbering and history reset are done, so "later work" in
+Chosen Option 6 and the P17 pointer in Follow-up are past facts. A02B gave the
+workspace (`WS-`) and product (`PROD-`) families separate numbering from 0001,
+so the shared AD/ADR sequence in Decision Scope and Chosen Option 6 no longer
+holds; each family numbers separately. Every other clause stays.
+
 **Sources**
 
 - [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md)
@@ -132,8 +139,8 @@ the changed repository contract.
 
 **Supersession**
 
-That former decision is removed through this authorized correction, with its accepted history
-and retained obligations summarized in WS-AD-0001 Archived Lineage.
+That former decision is removed through this authorized correction; Git history
+holds it and there is no current Spec package.
 Its acceptance is not acceptance of this successor. Every WS-ADR-0012 clause apart from the later location change is preserved.
 No approval or native-runtime result is inferred from replacement.
 
@@ -141,7 +148,7 @@ No approval or native-runtime result is inferred from replacement.
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| N/A — wS-AD-0001 Archived Lineage, a former decision; Git history keeps it | Supersedes that decision under the current authority; retains W/A, architecture and identifier obligations | N/A — no current Spec package |
+| N/A — a former decision; Git history holds it | Supersedes that decision under the current authority; retains W/A, architecture and identifier obligations | N/A — no current Spec package |
 | [WS-ADR-0012](0012-repository-vocabulary-in-knowledge-surface.md) | Preserves the common glossary admission and non-location obligations | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치

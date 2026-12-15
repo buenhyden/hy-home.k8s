@@ -170,6 +170,19 @@ and cutover-candidate regressions and by the strict profile, link and
 lifecycle checks on the changed documents. Those confirm the repository
 contract only; they neither perform nor approve the cutover.
 
+**Current-state clarification (2026-12-15).** This record is accepted, not
+proposed. P17, the final cutover (Git history reset, document renumbering and
+package exit), finished on 2026-12-12, so the cutover is a past fact and no
+reusable restart exception remains: a new identifier numbers above every
+identifier of its family in the comparison base, and numbering restarts
+through no admission path. A02B gave the workspace (`WS-`) and product
+(`PROD-`) families separate numbering from 0001, so the single AD/ADR sequence
+across both areas in Decision 2 no longer holds; each family numbers
+separately. The Archived Lineage tables are removed, so Decision 4's
+"until then they stay" is past. The `--cutover-candidate` option named in
+Decision Scope and Decision 3 is being removed from the lifecycle validator and
+is no longer an admission path. Every other clause stays.
+
 **Sources**
 
 - [REQ-0003-FR-0020 and REQ-0003-FR-0023](../../../01.requirements/0003-workspace-agent-governance-platform.md)

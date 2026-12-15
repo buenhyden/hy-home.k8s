@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/02.architecture"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-15"
 ---
 
 # 00.workspace/02.architecture
@@ -77,7 +77,7 @@ platform은 docs/00.workspace/02.architecture의 탐색 경로를 유지한다. 
 ##### Entry Points
 
 1. 결정이 어느 시스템을 바꾸는지로 위치를 고른다. 두 영역을 모두 바꾸면 결정의 주된 대상에 두고 다른 쪽 AD에서 링크한다.
-2. AD/ADR 형식과 상태는 제품 영역과 같은 profile(`sdlc/architecture-description`, `sdlc/architecture-decision`)을 쓴다.
+2. AD/ADR 형식과 상태는 워크스페이스 profile(`workspace/architecture-description`, `workspace/architecture-decision`)을 쓴다.
 
 ###### Upstream and Downstream
 
@@ -86,11 +86,12 @@ platform은 docs/00.workspace/02.architecture의 탐색 경로를 유지한다. 
 
 ###### Policy and Templates
 
-- [Architecture forms](../../99.templates/02.templates/02.architecture/)
+- [Description form](../../99.templates/02.templates/00.workspace/ws-architecture-description.template.md)
+- [Decision form](../../99.templates/02.templates/00.workspace/ws-architecture-decision.template.md)
 
 ##### Checks
 
-ADR 번호는 두 영역이 하나의 순서를 공유하며 재사용하지 않는다. 처분은 문서 수명주기 정책을 따른다.
+ADR 번호는 `WS-ADR`와 `PROD-ADR` 계열이 각각 0001부터 따로 매기며 재사용하지 않는다. 처분은 문서 수명주기 정책을 따른다.
 
 ## 적용과 확인
 

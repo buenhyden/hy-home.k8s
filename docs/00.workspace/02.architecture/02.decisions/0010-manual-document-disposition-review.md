@@ -30,7 +30,7 @@ Spec/Plan pair as approved when its actual batch review and user approval are
 already evidenced.
 
 The request owner accepted this decision on 2026-11-10. The approval,
-review and acceptance are recorded in REQ-0003 Archived Lineage.
+review and acceptance are held by Git history; no current Spec package.
 This accepted decision does not by itself authorize a different disposition.
 
 ### 책임과 적용 범위
@@ -244,8 +244,8 @@ The only follow-up recorded is the separately designed enforcement named in the 
 - **Architecture:** [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
 - **Change and acceptance:** N/A — no current Spec package.
   The 2026-11-10 acceptance of `VAL-DISP-001`, `VAL-DISP-002`
-  and `VAL-DISP-003` and the exact source are summarized in
-  REQ-0003 Archived Lineage.
+  and `VAL-DISP-003` and the exact source are held by Git history;
+  no current Spec package.
 - **Policy and procedure:** [document lifecycle](../../03.process/0003-document-lifecycle.md)
   and [reference maintenance](../../06.maintenance/0001-reference-maintenance-runbook.md).
 - **First-record approval ownership:** the

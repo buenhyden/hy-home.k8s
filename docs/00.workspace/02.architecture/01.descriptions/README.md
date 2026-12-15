@@ -1,6 +1,6 @@
 ---
 title: "00.workspace/02.architecture/01.descriptions"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -33,7 +33,7 @@ platform은 docs/00.workspace/02.architecture/01.descriptions의 탐색 경로�
 
 > 작업 시스템 Architecture Description collection이다.
 
-AD-0004은 문서·역할·QA Registry, 도구, CI, 제공자 어댑터의 경계와 흐름, 상태와 신뢰 경계를 설명한다.
+WS-AD-0001은 문서·역할·QA Registry, 도구, CI, 제공자 어댑터의 경계와 흐름, 상태와 신뢰 경계를 설명한다.
 
 ###### Inputs and Outputs
 
@@ -82,7 +82,7 @@ AD-0004은 문서·역할·QA Registry, 도구, CI, 제공자 어댑터의 경�
 
 ##### Checks
 
-AD 번호는 제품 AD와 하나의 순서를 공유한다.
+`WS-AD` 번호는 제품 `PROD-AD`와 따로 0001부터 매긴다.
 
 ## 적용과 확인
 
