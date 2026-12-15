@@ -1,8 +1,8 @@
 ---
 title: "Agent Evaluation Results"
-version: "1.0.1"
+version: "1.0.3"
 type: "evaluation/results"
-status: "draft"
+status: "active"
 owner: "platform"
 updated: "2026-12-15"
 ---
@@ -31,7 +31,7 @@ platform은 이 집계를 유지한다. 개별 쌍의 포함 상태는 [Pair Cov
 
 This is the sole aggregate owner for actual, same-task `noSkill` and
 `withSkill` paired evaluations. As of 2026-10-07, no observed cycle has been
-admitted. This draft establishes capacity under the current
+admitted. This document is the aggregate owner under the current
 [evaluation router](README.md), without claiming a provider session or a
 repository QA result.
 
@@ -59,7 +59,7 @@ performance threshold is inferred from an empty form.
 Historical synthetic fixtures and missing expectations are not observed
 paired outputs. The two user-provided Skill definitions are absent from this
 workspace. No paired session, skill loading, command execution, permission
-enforcement, score truth or human calibration was observed for this draft.
+enforcement, score truth or human calibration has been observed yet.
 
 #### Related Documents
 

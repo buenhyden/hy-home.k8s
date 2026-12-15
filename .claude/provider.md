@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.3"
+version: "2.1.4"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -156,7 +156,7 @@ invocation. The common procedure retains the selected role and user scope.
   One session recorded four `PreCompact` (auto) rows, three on 2026-12-01
   and one on 2026-12-02, each followed by `SessionStart` (`compact`).
 - Tracked settings also register `.claude/hooks/request-intake.sh` on
-  `UserPromptSubmit` and forwards the payload to
+  `UserPromptSubmit`, which forwards the payload to
   `scripts/request_brief.py intake`. Its `additionalContext` reaches the
   model, not the user, and the recorded brief reaches the user through the
   `systemMessage` on the first admitted change. The brief mechanics and the

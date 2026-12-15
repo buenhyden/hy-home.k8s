@@ -1,10 +1,10 @@
 ---
 title: "Local GitOps Platform and Delivery Assurance Requirements"
-version: "4.2.0"
+version: "4.3.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-15"
 artifact_id: "REQ-0004"
 ---
 
@@ -103,7 +103,7 @@ The repository checks structure, Kubernetes YAML, required policy tools, secret 
 ###### Product quality measurement boundary
 
 The following scenarios are the product acceptance inputs the operator
-approved with this Requirement on 2026-11-05; a TBD threshold stays open. A target is a decision threshold, not an
+approved with this Requirement on 2026-11-05; the Platform Owner set the open thresholds on 2026-12-15. A target is a decision threshold, not an
 observed result. The public overviews of [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html),
 [ISO/IEC 25023:2016](https://www.iso.org/standard/35747.html) and
 [ISO/IEC 25030:2019](https://www.iso.org/standard/72116.html) inform the
@@ -138,8 +138,8 @@ threshold is **100%**. With no applicable reference, the owner records
 The sample is the affected cert-manager, ArgoCD, ESO and service-interface
 references at a reviewed revision. Runtime recovery duration is measured
 from the first recorded failure to the first recorded healthy service check
-(minutes), but its acceptance threshold is **TBD by the Platform Owner and
-Security Reviewer** for the named local-cluster incident class; it has not
+(minutes), and its acceptance threshold is **at most 30 minutes**, set by the Platform
+Owner on 2026-12-15 for the named local-cluster incident class; it has not
 been measured by this document. Only a separately authorized operator may
 record the runtime sample, using status and metadata without secret values.
 This scenario refines REQ-0004-FR-0003 and NFR-0002.
@@ -155,9 +155,8 @@ port and CA, with the reviewed desired-state interface. The static metric is
 revision as the sampling frame. A selection with no required tuple is
 `NOT_APPLICABLE` with a reason. Actual DNS, TLS, network reachability and
 service response are a separate operator sample at the named cluster and
-external service; the acceptable response rate and observation window are
-**TBD by the Platform Owner and external-service owner** before live
-acceptance. The tuple comparison does not assert that the external runtime
+external service; live acceptance requires **at least 99% successful responses over a
+15-minute observation window**, set by the Platform Owner on 2026-12-15. The tuple comparison does not assert that the external runtime
 exists or responds. This scenario refines REQ-0004-FR-0003 and FR-0010.
 
 ###### Quality scenario: Telemetry
@@ -194,8 +193,9 @@ The current adminer example's 30-second analysis interval, four samples,
 failure limit one and canary weights are component configuration, not a
 platform-wide availability threshold. Actual Rollout health, ingress/TLS
 and promotion require an approved operator's separate named-cluster sample;
-their service-specific acceptance threshold is **TBD by the application
-owner and Platform Owner**. This scenario refines REQ-0004-FR-0010,
+their acceptance threshold is **zero failed analysis runs and a Healthy
+Rollout within 10 minutes of promotion**, set by the Platform Owner on
+2026-12-15; an application owner may set a stricter service-specific one. This scenario refines REQ-0004-FR-0010,
 FR-0014 and NFR-0001.
 
 ###### Quality scenario: Single-host recovery
@@ -211,8 +211,9 @@ The actual host sysctl value is a separate operator preflight measurement
 on the selected Linux host; source inspection cannot establish it. Recovery
 duration is measured
 from recorded start to a named healthy GitOps/platform check (minutes);
-its target is **TBD by the Platform Owner** after a reviewed local-host
-recovery plan and environment are named. One server is not a production HA
+its target is **at most 60 minutes**, set by the Platform Owner on
+2026-12-15; a reviewed local-host recovery plan and environment still name
+where it is measured. One server is not a production HA
 or failover claim. This scenario refines REQ-0004-FR-0001 and NFR-0001.
 
 #### Traceability
