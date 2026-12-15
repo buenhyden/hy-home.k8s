@@ -1,10 +1,10 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.5"
+version: "2.1.6"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-12"
+updated: "2026-12-15"
 ---
 
 # Codex Provider Notes
@@ -106,8 +106,8 @@ team document, not a special automatic entry filename.
   there; the validator pins its digest; option-first and reordered forms are
   not expressible as prefixes, so without sandbox network a network command
   still needs approval. It also forbids common readers (`cat`, `less`,
-  `head`, `source` and the like) whose first argument is the dotenv secret
-  file . Codex has no file-read deny, so another argument
+  `head`, `source` and the like) whose first argument is `.env` or
+  `.env.local`. Codex has no file-read deny, so another argument
   position, another path to the file or a program that opens it itself is
   not covered, and the workspace sandbox can read the file; this is residual,
   not coverage. The hook
@@ -159,7 +159,7 @@ team document, not a special automatic entry filename.
   `high`, and `read-only`. A probe `apply_patch` was rejected by the read-only
   sandbox, and no hook event was observed in that session. The later
   observation below supersedes only that delivery gap.
-- On 2026-09-27 the Codex tiers were rebound. the Codex tiers. `gpt-5.5`, a legacy model
+- On 2026-09-27 the Codex tiers were rebound: `gpt-5.5`, a legacy model
   that retires from Codex on 2026-10-14, and `gpt-5.3-codex-spark` gave way to
   `gpt-6-sol` for both tiers. At that revision supervisor and architect used
   `native_model_override.codex = gpt-6-astra`; the current override is in
@@ -184,14 +184,18 @@ team document, not a special automatic entry filename.
   that chain beyond the root-to-cwd chain Codex loads itself (Codex only; Claude loads it through folder `CLAUDE.md` imports), once per session (on every call without a `session_id`; not again
   after a context compaction). The current documentation lists `additionalContext` for
   `PreToolUse`, but the response contract observed above on 0.153.4 listed
-  only three fields, and delivery on the installed 0.166.0 is unobserved (the
-  2026-11-06 probe hit the usage limit). If the client rejects the field, it
+  only three fields. Delivery of `additionalContext` on 0.166.0 was
+  unobserved (the 2026-11-06 probe hit the usage limit); the 0.172.0 and
+  0.173.0 observations in the request-intake entry below record the guard's
+  `PreToolUse` context and refusals, and the client's handling of the field
+  itself is not separately recorded. If the client rejects the field, it
   may also drop the `systemMessage` in the same response; no allow or block
   control relies on either field.
-- The guard's shell observation is advisory on this provider as it is on the
-  other: it reports recognized redirection, `tee` and in-place `sed` targets
-  and blocks nothing, and it detects no interpreter-mediated or otherwise
-  indirect write. A patch envelope is different: its file headers reach the
+- On this provider, as on the other, the path boundary only reports
+  recognized redirection, `tee` and in-place `sed` targets and detects no
+  interpreter-mediated or otherwise indirect write; the request-brief gate
+  separately refuses a detected shell write while the request has no recorded
+  brief ([SAFE-R017](../.agents/governance/approval-and-safety.md)). A patch envelope is different: its file headers reach the
   structured path pipeline and receive the same evaluation a structured write
   receives.
 - That registration is tracked configuration checked by the governance
@@ -227,16 +231,12 @@ team document, not a special automatic entry filename.
   including a session after the adapter change of that day. Compaction
   through the changed adapter is not yet observed.
 - `hooks.json` also registers `.codex/hooks/request-intake.sh` on
-  `UserPromptSubmit`. It forwards the payload to
-  `scripts/request_brief.py intake`, which keeps a digest of the prompt, the
-  turn, the workspace, its branch and a policy digest, never the prompt text,
-  and returns model context asking for a brief. Model context is not a user
-  display: the model shows the brief in its reply and records it, and the
-  shared write guard refuses a change it detects until then, binding the
-  change to the same turn. On the first admitted change the guard sends the
-  recorded brief through the user-only `systemMessage`. Like every project
-  hook, the entry runs only after the user trusts it in the `/hooks` review;
-  until then the guard refuses detected changes for a missing receipt.
+  `UserPromptSubmit` and forwards the payload to
+  `scripts/request_brief.py intake`; the brief mechanics are owned by
+  [request intake and questions](../docs/00.workspace/03.process/0001-sdlc.md#request-intake-and-questions).
+  Like every project hook, the entry runs only after the user trusts it in
+  the `/hooks` review; until then the guard refuses detected changes for a
+  missing receipt.
   Whether the installed client shows that message is a separate observation
   not recorded here. Observed on codex-cli 0.172.0
   (2026-12-01): after the `/hooks` trust the intake
@@ -269,7 +269,7 @@ team document, not a special automatic entry filename.
   because the skill told Codex to run `python3 scripts/qa.py`, and the system
   `python3` lacks `pre_commit`; the skill now names the validation environment
   interpreter that
-  [guide 0002](../docs/00.workspace/05.environment/0001-local-validation-environment.md)
+  [local validation environment (WS-ENV-0001)](../docs/00.workspace/05.environment/0001-local-validation-environment.md)
   prepares. On 2026-12-03 (operator-run, client version not recorded, on the
   `main` of that day) the corrected skill ran in Codex: kube-linter passed through
   its pinned v0.8.3 hook, and YAML, GitOps structure, external-service,
@@ -277,14 +277,15 @@ team document, not a special automatic entry filename.
   targets passed. The changed-path `quick` profile selected nothing, the full
   `staged` profile was not run, 17 custom-resource schemas were skipped, and
   9 external chart renders and live state were deferred.
-- Use the shared workspace memory store from
-  [context and memory](../.agents/governance/context-and-memory.md) instead of
-  native memory, and re-observe repository/task state on resume. Shared context and safety rules live in policies, not this note.
-- Reviewed and not adopted on 2026-10-27 : no project MCP server
+- Native memory stays off (`[memories]` above); reusable context lives in the
+  shared workspace memory store of
+  [context and memory](../.agents/governance/context-and-memory.md). Re-observe
+  repository/task state on resume.
+- Reviewed and not adopted on 2026-10-27: no project MCP server
   is registered in `.codex/config.toml`, no IDE shortcut or code-action
-  configuration is tracked, and no model-generated test cases or hook-based
-  automatic memory collection are used. Adding any of them is a separate
-  scoped change.
+  configuration is tracked, and no model-generated test cases are used.
+  Adding any of them is a separate scoped change. Session capture (CTX-R022,
+  above) was adopted after that review; native auto memory stays off.
 - Follow `RTK.md` for shell tooling. Record an unavailable tool or runtime
   instead of inspecting private configuration to manufacture readiness.
 

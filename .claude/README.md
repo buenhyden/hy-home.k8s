@@ -1,10 +1,10 @@
 ---
 title: "Claude Native Adapter"
-version: "3.0.0"
+version: "3.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Claude Native Adapter
@@ -43,14 +43,12 @@ platform은 .claude의 진입 경로를 유지한다. 이 경로의 파일과 �
 - `settings.json`: 현재 권한(allow, ask, deny), bypass 모드 비활성화, 등록된
   사전 동작 hook과 세션 수집 hook, native 자동 memory 비활성화(`autoMemoryEnabled: false`).
   권한 범위와 남은 한계는 [provider.md](provider.md)가 소유한다.
-- `hooks/k8s-pre-edit.sh`: shell과 구조화 파일 도구에 대한 동기식 쓰기
-  경계의 Claude adapter. 자기 provider 이름을 붙여 payload를 넘길 뿐이고,
-  경계 자체는 `scripts/provider_write_guard.py`가 소유한다. provider마다 자기
-  adapter를 등록하므로 두 provider가 함께 의존하는 통제를 한 provider
-  디렉터리가 소유하지 않는다.
-- 같은 hook 디렉터리의 `session-capture.sh`: 세션 수명주기 이벤트를 로컬 세션 수집기
-  `scripts/session_capture.py`에 넘기는 adapter. 위치와 구조만 기록하고 본문은
-  복사하지 않으며, 실패해도 세션을 멈추지 않는다.
+- `hooks/`: Claude hook adapter(`k8s-pre-edit.sh`, `session-start.sh`,
+  `session-capture.sh`, `request-intake.sh`). 각 adapter는 자기 provider
+  이름을 붙여 payload를 공유 스크립트에 넘길 뿐이고, 쓰기 경계는
+  `scripts/provider_write_guard.py`가 소유한다. 등록 표는
+  [hook inventory](../docs/00.workspace/05.environment/0004-hook-inventory.md)가
+  소유한다.
 - `skills/<id>`: 공통 skill package마다 상대 링크 하나.
 - `commands/<id>.md`: 공통 prompt 계약마다 진입점 하나. 각 진입점은 자기
   식별자로 `scripts/prompt-input.py`를 호출할 뿐 자체 계약을 갖지 않으며,
@@ -92,9 +90,9 @@ Claude 세션은 [provider baseline](CLAUDE.md)에서 시작해 선택된 공통
 
 `python3 scripts/validate-agent-governance.py --root .`는 registry,
 binding 표 문법, 정확한 역할·skill 참조, 링크 경계, 중립 상한 권한 일치를
-검사한다. affected와 staged gate는 현재 validation registry에서 실제 입력에
-맞게 선택된다. 퇴역한 full/ci sweep은 완료 명령이 아니다. 실제 native 적재,
-호출, hook 이벤트는 승인된 새 세션에서 따로 얻는 근거다.
+검사한다. 검사 선택과 완료 조건은
+[Quality](../docs/00.workspace/04.quality/0001-quality.md)가 정한다. 실제 native
+적재, 호출, hook 이벤트는 승인된 새 세션에서 따로 얻는 근거다.
 
 ##### Failure Handling
 

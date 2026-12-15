@@ -1,10 +1,10 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-15"
 ---
 
 # Claude Provider Notes
@@ -121,8 +121,10 @@ invocation. The common procedure retains the selected role and user scope.
   `scripts/provider_write_guard.py`, which the adapter resolves from its own
   checkout so a project directory pointed at another tree supplies data and
   never the program. It enforces a boundary only when the intended runtime
-  loads it, and its shell observation is advisory: a shell write is reported,
-  never blocked. A program that opens files itself stays outside it; see
+  loads it. Its path boundary only reports a shell target; the request-brief
+  gate separately refuses a detected shell write while the request has no
+  recorded brief ([SAFE-R017](../.agents/governance/approval-and-safety.md)).
+  A program that opens files itself stays outside it; see
   [approval and safety](../docs/00.workspace/04.quality/0002-approval-and-safety.md).
   Run QA explicitly; edit, Stop, and compaction events do not run whole QA.
   Observed on Claude Code 2.1.327 (2026-11-18):
@@ -154,16 +156,12 @@ invocation. The common procedure retains the selected role and user scope.
   One session recorded four `PreCompact` (auto) rows, three on 2026-12-01
   and one on 2026-12-02, each followed by `SessionStart` (`compact`).
 - Tracked settings also register `.claude/hooks/request-intake.sh` on
-  `UserPromptSubmit`. It forwards the payload to
-  `scripts/request_brief.py intake`, which keeps one receipt per session: a
-  digest of the prompt, never its text, a generation, the workspace, its
-  branch and a policy digest. Its `additionalContext` reaches the model, not
-  the user, so the model shows the brief in its reply and records it with
-  `scripts/request_brief.py record`. The pre-tool guard refuses a change it
-  detects (`BRIEF-MISSING`, `BRIEF-NOT-SHOWN`, `BRIEF-STALE`,
-  `BRIEF-WORKSPACE`) until then and sends the recorded brief through the
-  user-only `systemMessage` on the first admitted change. Read-only calls are
-  never gated, and shell writes are gated only where the guard detects them.
+  `UserPromptSubmit` and forwards the payload to
+  `scripts/request_brief.py intake`. Its `additionalContext` reaches the
+  model, not the user, and the recorded brief reaches the user through the
+  `systemMessage` on the first admitted change. The brief mechanics and the
+  `BRIEF-*` refusals are owned by
+  [request intake and questions](../docs/00.workspace/03.process/0001-sdlc.md#request-intake-and-questions).
 - Here the `read-only-evidence` permission class withholds the structured
   write tools while leaving `Bash` available for search. Its shell write
   prohibition and pre-edit observation are advisory, not a source-write
@@ -173,7 +171,7 @@ invocation. The common procedure retains the selected role and user scope.
   an unavailable or failed boundary for its actual execution surface. How
   this differs from Codex is owned by
   [SAFE-R018](../.agents/governance/approval-and-safety.md#execution-controls).
-- The installed Claude CLI 2.1.328 advertises `--restricted`, `--safe-mode`,
+- Claude CLI 2.1.328 advertised `--restricted`, `--safe-mode`,
   `--strict-mcp-config`, and `--tools`. The selected P06 review route uses a
   separate parent over a disposable packet directory with `--restricted`,
   `--safe-mode`, `--strict-mcp-config`, and `--tools Read`. Restricted mode
@@ -186,9 +184,8 @@ invocation. The common procedure retains the selected role and user scope.
   allowed, `dontAsk` and `mcp__*` denied, then return to the ordinary route.
   The packet supplies the current role and review inputs explicitly. This is
   an advertised configuration path, not evidence that it ran or denied a write.
-  The [environment index](../docs/00.workspace/05.environment/README.md)
-  routes the procedure, and the Stage 03 index
-  routes the Task that records actual boundary and focused-review observations.
+  The [independent review environment](../docs/00.workspace/05.environment/0002-independent-review-environment.md)
+  (WS-ENV-0002) owns the procedure.
 - Claude loads root `CLAUDE.md`, not a folder `AGENTS.md`: with a `CLAUDE.md`
   present, Claude Code 2.1.319 reads no `AGENTS.md`, and the setting that loads
   both is ignored in project settings (observed 2026-11-06). Each folder that
@@ -198,23 +195,24 @@ invocation. The common procedure retains the selected role and user scope.
   import after one Read and after one Write). The documentation says it
   reloads on demand after a compaction; that is not yet observed here.
   The repository quality check refuses a missing or altered import. The root
-  `AGENTS.md` is the Codex gateway and is not imported. The pre-action guard
+  `AGENTS.md` is the Codex and Antigravity gateway and is not imported. The pre-action guard
   also names the target's folder `AGENTS.md` paths on every write, and a
   `SessionStart` hook on `compact|resume` re-injects the instruction to read
   them again; `systemMessage` reaches only the user.
 - Keep managed, project, and user instruction precedence intact. Use imports
   for shared context rather than copying policy into provider files.
 - `settings.json` sets `autoMemoryEnabled: false`, and the validator rejects
-  any other value: both providers keep reusable context in the shared
-  workspace memory store owned by
+  any other value; reusable context lives in the shared workspace memory
+  store owned by
   [context and memory](../.agents/governance/context-and-memory.md). Existing
   native memory files are neither deleted nor imported. A setting proves
   intent only; whether a session honors it is separate runtime evidence.
-- Reviewed and not adopted on 2026-10-27 : no project MCP server
+- Reviewed and not adopted on 2026-10-27: no project MCP server
   is registered (no `.mcp.json` and no MCP key in tracked settings), no IDE
   shortcut, code-action or inline-edit configuration is tracked, and no
-  model-generated test cases or hook-based automatic memory collection are
-  used. Adding any of them is a separate scoped change.
+  model-generated test cases are used. Adding any of them is a separate
+  scoped change. Session capture (CTX-R022, above) was adopted after that
+  review; native auto memory stays off.
 - Treat ignored local warning files as auxiliary context, not shared policy or
   a substitute for repository validators.
 - Do not add native metadata fields from assumptions about another client
