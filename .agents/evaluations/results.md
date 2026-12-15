@@ -1,8 +1,8 @@
 ---
 title: "Agent Evaluation Results"
-version: "1.0.2"
+version: "1.0.3"
 type: "evaluation/results"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-15"
 ---
