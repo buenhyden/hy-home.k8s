@@ -1,10 +1,10 @@
 ---
 title: "Platform Decision Current-State Amendment"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0020"
 scope:
   subject: "hy-home.k8s"
@@ -46,6 +46,8 @@ changes no manifest, and it claims no observed cluster state.
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 The accepted Decision and Non-goal clauses of six platform ADRs no longer
 described the repository. Earlier scoped
 amendments ([WS-ADR-0005](../../00.workspace/02.architecture/02.decisions/0005-agent-contract-and-resource-ownership.md),
@@ -70,7 +72,16 @@ sources are:
   middleware attached to the `websecure` entry point, which keeps the HSTS
   header that ingress-nginx sent on every TLS response.
 
+##### Decision Scope
+
+This document states no separate scope for the context; the clauses it replaces are listed by ADR in Chosen Option below and in the Lifecycle Traceability table.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Successor ADRs that supersede each document**: rejected; it would delete
   six records whose other clauses stay current and churn every inbound link.
@@ -79,14 +90,13 @@ sources are:
   is the reviewed and wanted state.
 - **Editing the accepted clauses in place**: rejected by Stage 02 rule 3.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+Each option's cost and the reason it was excluded or deferred are stated in its Considered Options entry; the Option table above has no rows.
 
 #### 선택과 근거
 
-The operator, as request owner, approved these replacements on 2026-11-05.
-Compliance is confirmed by the strict document checks and by comparing each
-clause with the source named in Context.
+##### Chosen Option
 
 1. **PROD-ADR-0005 Non-goal.** "Forcing automatic promotion (manual promotion is
    the default)" is replaced by: the platform imposes no promotion mode; each
@@ -131,6 +141,12 @@ clause with the source named in Context.
    `websecure`. The plain `kubernetesIngress` and `kubernetesCRD` providers
    stay disabled.
 
+##### Authority and Effect
+
+The operator, as request owner, approved these replacements on 2026-11-05.
+Compliance is confirmed by the strict document checks and by comparing each
+clause with the source named in Context.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -144,12 +160,7 @@ clause with the source named in Context.
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Changing any manifest, chart value or validator.
-- Custom Rollouts notification templates beyond the two catalog trigger and template pairs, or per-Rollout routing.
-- Adopting commit-SHA pinning or Argo CD source integrity.
-- Replacing any of the amended ADRs as a whole.
+##### Impacts
 
 - **Positive**: every accepted platform decision now reads true against the
   repository, and the dated clarifications in the amended ADRs point to one
@@ -159,6 +170,15 @@ clause with the source named in Context.
   responses remain operator observations; this record proves none of them.
   The OpenBao entry must hold `slack_token` before the Rollouts ExternalSecret
   can become ready.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Changing any manifest, chart value or validator.
+- Custom Rollouts notification templates beyond the two catalog trigger and template pairs, or per-Rollout routing.
+- Adopting commit-SHA pinning or Argo CD source integrity.
+- Replacing any of the amended ADRs as a whole.
 
 ## 적용과 확인
 

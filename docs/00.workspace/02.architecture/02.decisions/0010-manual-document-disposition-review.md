@@ -1,6 +1,6 @@
 ---
 title: "Manual Document Disposition Review"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -47,6 +47,8 @@ This accepted decision does not by itself authorize a different disposition.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 WS-ADR-0008 removed the former archive catalog, migration records and recurring
 archive validation. Its Decision permits deletion or an archive move without
 a record or proof, relying on Git for recovery. WS-ADR-0008 also keeps the
@@ -59,11 +61,6 @@ to the current document. Neither a zero count of current consumers nor a
 successful static check establishes that historical consumers are satisfied,
 a preservation hold is resolved, or the exact original bytes are recoverable.
 
-The approved first change concerns current documents and future dispositions.
-It does not reassess earlier removals or restore the retired archive validation
-system. The architecture can add a manual decision at the existing Task and
-policy owners without introducing another registry or storage service.
-
 A new Spec and Plan may have actual batch review and scoped user approval
 before their first Git version. The default draft-only creation rule cannot
 represent that already observed approval without an additional historical
@@ -73,7 +70,19 @@ authorization permits a contextual exception at those existing owners while
 preserving the normal draft initial state and the separate meaning of Task
 execution and criterion acceptance.
 
+##### Decision Scope
+
+The approved first change concerns current documents and future dispositions.
+It does not reassess earlier removals or restore the retired archive validation
+system. The architecture can add a manual decision at the existing Task and
+policy owners without introducing another registry or storage service.
+
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Keep unconditional Git recovery:** rejected for the current plan because
   it provides no pre-disposition evidence for holds, historical consumers or
@@ -91,10 +100,13 @@ execution and criterion acceptance.
   creation remains draft-only, and missing pair, review, scope, byte or
   approval context cannot obtain the exception.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The costs and the reason each option was excluded are stated with that option under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 1. **One policy owner.** The
    [document lifecycle policy](../../03.process/0003-document-lifecycle.md)
@@ -158,6 +170,8 @@ execution and criterion acceptance.
    receipt is checked for structure, relationships and byte identity; the
    validator does not authenticate an external user or approval source.
 
+##### Authority and Effect
+
 The first-record exception does not widen other initial states or transitions,
 alter Task PASS/completion requirements, or authorize past execution
 retroactively. Earlier authoring and QA observations retain their original
@@ -177,6 +191,8 @@ evidence.
 | [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) | Adds the bounded local first-record Spec/Plan approval exception at the existing policy, Registry and lifecycle reader owners | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -203,6 +219,10 @@ evidence.
 - **Operational:** an unresolved hold or recovery failure retains the source
   until its next owner resolves the affected disposition. No live service or
   external publication changes are required by this amendment.
+
+##### Follow-up
+
+The only follow-up recorded is the separately designed enforcement named in the Trade-off item under Impacts; no further work or re-review condition is stated.
 
 ## 적용과 확인
 

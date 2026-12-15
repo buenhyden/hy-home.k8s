@@ -1,6 +1,6 @@
 ---
 title: "Single Main Trunk Branch Strategy"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -40,6 +40,8 @@ existing rules said how to use `main`, not why `main` alone is enough.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 On 2026-10-27 the only long-lived branch on GitHub is `main`; the others
 are open feature branches. Each Spec package is
 developed on an owned feature branch, often in a linked worktree, and merged
@@ -72,7 +74,16 @@ long-lived `develop` and release branches, and its 2020 note recommends a
 simpler workflow for continuous delivery and keeps git-flow for explicitly
 versioned software with several supported versions.
 
+##### Decision Scope
+
+The decision applies to the branch strategy of this repository described under Problem and Drivers; the consumers it affects are the Git policy, the release producer and the deployment model named there.
+
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **A long-lived `dev` integration branch (git-flow).** Rejected: no
   environment deploys it, every change would merge twice, and its source
@@ -84,10 +95,13 @@ versioned software with several supported versions.
   through a pull request after hosted checks and independent review, and
   feature branches carry the Spec and Task evidence.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The costs and the reason each option was excluded are stated with that option under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 Keep `main` as the only long-lived branch. Develop on short-lived feature
 branches, one per independently reviewable Spec package, merge them through
@@ -97,6 +111,10 @@ that release. The short-lived `release/<tag>` preparation branch that
 `scripts/release.py` opens for every release pull request is a feature
 branch in this sense and is not affected.
 
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -104,6 +122,8 @@ branch in this sense and is not affected.
 | N/A — first branch-strategy decision; PROD-ADR-0010 and WS-ADR-0006 constrain it as stated in Context | Supersedes no decision | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -121,6 +141,8 @@ branch in this sense and is not affected.
   deploy yet stays on its feature branch or is disabled in its manifest.
 - A hotfix to an older release has no standing branch; it needs a
   just-in-time release branch, which has not been needed.
+
+##### Follow-up
 
 Reopen this decision when a second operator or environment is added, when
 two released versions must be supported at once, or when PROD-ADR-0010 is

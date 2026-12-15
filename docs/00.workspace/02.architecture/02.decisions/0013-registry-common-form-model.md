@@ -1,6 +1,6 @@
 ---
 title: "Registry Common Form Model"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -43,6 +43,8 @@ The current user accepted this decision on 2026-11-12. The acceptance is recorde
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 The current requirements require the approved registry itself to carry the COMMON-DOC-FORM-1 section contract (H2 and H3 with section
 IDs, parents, order, conditions, required and prohibited content and empty
 policy), a TemplateDefinition for every template, a document-role binding (one
@@ -56,7 +58,16 @@ makes the registry the single machine owner of document form;
 [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) is the
 governance view.
 
+##### Decision Scope
+
+The affected clauses and documents are named in Chosen Option and Lifecycle Traceability below.
+
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Bump to generation 11:** rejected; the fail-closed pre-edit guard and the
   history reader pin generation 10, and earlier optional keys were added
@@ -68,10 +79,13 @@ governance view.
 - **A bare `role` key:** rejected; the authority guard reserves agent field
   names.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The reason each option was excluded is stated with it under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 1. **Top-level keys.** `schema_version` stays 10, as it did when
    `readme_navigation`, `document_language` and `shared_contract` were added
@@ -97,6 +111,8 @@ governance view.
    compliance is confirmed by the registry, Markdown profile and lifecycle
    validators and the owning Task.
 
+##### Authority and Effect
+
 **Current-state clarification (2026-11-14).**
 [WS-ADR-0016](./0016-accepted-decision-retained-form.md) narrows Decision 5 for
 the ADR role. The retained H2 lists of the accepted ADRs from the earliest one to
@@ -113,6 +129,8 @@ record stays.
 
 #### 긍정적·부정적 영향 및 후속 조치
 
+##### Impacts
+
 **Explicit Non-goals**
 
 - Editing WS-ADR-0003's body or any other WS-ADR-0003 clause.
@@ -126,6 +144,9 @@ record stays.
   become machine-readable.
 - **Trade-off:** two heading models coexist until the last role moves, so
   readers must check whether a profile has a form.
+
+##### Follow-up
+
 - **Follow-up:** each role's form arrives with the change that moves its
   documents; the ADR family keeps its current form for accepted ADRs until each
   is replaced.

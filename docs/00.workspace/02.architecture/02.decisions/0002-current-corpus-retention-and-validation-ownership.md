@@ -1,6 +1,6 @@
 ---
 title: "Current Corpus Retention and Validation Ownership"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -47,6 +47,8 @@ WS-ADR-0001 remains accepted and authoritative in every other respect.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 The current repository expresses overlapping lifecycle and validation rules
 through Stage 00 contracts, the Stage 99 document registry, program and
 standalone execution rosters, validators, fixtures, workflow jobs, approval
@@ -61,6 +63,8 @@ Stage 98 even though Git already preserves them. Existing validators can pass
 while these structural ownership conflicts remain, so a green aggregate is
 not by itself evidence that the control plane is coherent.
 
+##### Decision Scope
+
 [WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md)
 already establishes authority-first convergence, a minimal active topology,
 consumer-first deletion, bounded validation, and Git-backed recovery. This
@@ -68,6 +72,11 @@ decision applies those principles to the current corpus and validation
 routing.
 
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Keep execution rosters in the Stage 99 document registry**
 
@@ -98,10 +107,13 @@ for historical rather than semantic reasons. Reproducibility is served by
 sealed recovery objects and external dependency pins at the boundary where
 byte identity is meaningful.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The costs and the reason each option was excluded are stated with that option under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 **One current owner per responsibility**
 
@@ -232,6 +244,10 @@ Git is the default full-body archive. Stage 98 is unvalidated
 holds no generated prior-body clone or redirect chain. Routine move, merge, supersession, and deletion rely on Git and
 current links without generating one archival record per source document.
 
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -240,6 +256,8 @@ current links without generating one archival record per source document.
 | [WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md) | Preserves WS-ADR-0001 as accepted while applying the reciprocal two-clause scoped amendment | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -280,6 +298,10 @@ current links without generating one archival record per source document.
 - Remote durability for a recovery object cannot be inferred from a local
   branch. Deletion dependent on remote ancestry remains deferred until an
   authorized remote check proves it.
+
+##### Follow-up
+
+No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in Impacts.
 
 ## 적용과 확인
 

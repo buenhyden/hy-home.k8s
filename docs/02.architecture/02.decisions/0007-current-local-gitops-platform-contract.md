@@ -1,10 +1,10 @@
 ---
 title: "Current Local GitOps Platform Contract"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0007"
 scope:
   subject: "hy-home.k8s"
@@ -37,10 +37,21 @@ old topology, endpoint, and cluster UI decisions no longer serve as active imple
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 The repository has current desired state under `gitops/`, bootstrap and validation assets under `infrastructure/`, and quality gates under `scripts/`.
 Several older documents described replaced endpoints or removed UI resources. Active architecture must now describe only the repo-backed current state and leave replaced records out of active input.
 
+##### Decision Scope
+
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Keep Old Decisions Active With Current Notes**
 
@@ -52,10 +63,13 @@ Several older documents described replaced endpoints or removed UI resources. Ac
 - Good: Maximally reduces stale content.
 - Bad: Loses in-tree routing to the replacement.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+This record keeps each option's costs and exclusion reasons in its own Bad entry under Considered Options, so no separate cost list is kept here.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - The active platform contract is a single Linux server with the native Docker Engine ([PROD-ADR-0013](./0013-linux-server-single-host-baseline.md)) + k3d + ArgoCD App-of-Apps.
 - Current external service contracts are the `Service` and `EndpointSlice` manifests under `gitops/platform/external-services` ([PROD-ADR-0016](./0016-external-services-over-host-addresses.md)). OpenBao, Prometheus and Grafana are reached through HTTPS gateway names on `192.168.0.13:443`; Loki, Tempo, Alloy OTLP and management Valkey are reached through `Service` and `EndpointSlice` resources to host-published ports.
@@ -63,6 +77,8 @@ Several older documents described replaced endpoints or removed UI resources. Ac
 - Headlamp is the current cluster UI surface under `gitops/apps/root/platform-headlamp-app.yaml` and `gitops/platform/headlamp`.
 - Kiali, Istio, cert-manager, the Traefik ingress controller ([PROD-ADR-0018](./0018-ingress-nginx-replacement-with-traefik.md)), Argo Rollouts, Argo Notifications, monitoring, and ESO/OpenBao integration ([PROD-ADR-0012](./0012-openbao-secret-backend.md)) remain in active scope. The IngressClass `nginx` remains.
 - Old replaced decisions are removed from active input and from this log.
+
+##### Authority and Effect
 
 **Agent decision application**
 
@@ -77,11 +93,7 @@ Several older documents described replaced endpoints or removed UI resources. Ac
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- This ADR does not define live cluster repair or external service startup.
-- This ADR does not store secret values or OpenBao runtime state.
-- This ADR does not preserve old decision bodies in active docs.
+##### Impacts
 
 - **Positive**:
   - Active docs point to one current platform decision.
@@ -90,6 +102,14 @@ Several older documents described replaced endpoints or removed UI resources. Ac
 - **Trade-offs**:
   - Old decision body details are no longer available in active docs.
   - Full historical bodies are not kept in active docs.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- This ADR does not define live cluster repair or external service startup.
+- This ADR does not store secret values or OpenBao runtime state.
+- This ADR does not preserve old decision bodies in active docs.
 
 ## 적용과 확인
 

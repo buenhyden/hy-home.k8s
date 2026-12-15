@@ -1,10 +1,10 @@
 ---
 title: "Linux Server Single-Host Baseline"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0013"
 scope:
   subject: "hy-home.k8s"
@@ -40,12 +40,16 @@ PROD-ADR-0007 unchanged.
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 The platform runs on a single Linux server, not on WSL2 over Windows. The
 host is Ubuntu 24.04 LTS, runs Docker Engine as a native daemon, and its Docker
 context is `default`. The k3d cluster `hyhome` and the containers of the
 external services workspace (`hy-home.docker`) shared the host's Docker network
 `k3d-hyhome`; the external containers have since left it (see the clarification
 in Traceability).
+
+##### Decision Scope
 
 Yet PROD-ADR-0007, the Architecture Description, the Stage 05 documents, the
 infrastructure README, and the static validators still assume a WSL2 shell,
@@ -54,6 +58,11 @@ runtime prerequisites an operator must confirm and turns a nonexistent Windows
 boundary into a failure boundary.
 
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Supersede all of PROD-ADR-0007**
 
@@ -71,16 +80,22 @@ boundary into a failure boundary.
   - Changing an accepted decision's body erases the record of the decision as
     it was made.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - The platform host is a single Linux server. Docker is the host's native
   Docker Engine, and the Docker context is confirmed on the host.
 - Local UI and external service host names use the `hy.home.arpa` domain. The
   operator owns the DNS, host firewall, and external Traefik gateway that
   resolve these names; they are outside repository static validation.
+
+##### Authority and Effect
+
 - The k3d cluster shape, the `k3d-hyhome` network and context, the
   ingress-nginx LoadBalancer `172.18.0.240`, and the external service
   EndpointSlice contract do not change.
@@ -98,6 +113,18 @@ boundary into a failure boundary.
 
 #### 운영 영향 및 이관 대상
 
+##### Impacts
+
+- **Positive**:
+  - The runtime prerequisites and failure boundaries match the actual host.
+  - Nonexistent boundaries such as the Windows portproxy and the WSL gateway
+    disappear from the operations documents.
+- **Trade-offs**:
+  - Accepted ADR bodies written under the WSL2 assumption stay as they are,
+    so readers must read this decision alongside them.
+
+##### Follow-up
+
 **Explicit Non-goals**
 
 - Extending to multiple hosts or a remote cluster
@@ -107,13 +134,6 @@ boundary into a failure boundary.
 - Editing archive records or accepted ADR bodies written under the WSL2
   assumption at the time of their decision
 
-- **Positive**:
-  - The runtime prerequisites and failure boundaries match the actual host.
-  - Nonexistent boundaries such as the Windows portproxy and the WSL gateway
-    disappear from the operations documents.
-- **Trade-offs**:
-  - Accepted ADR bodies written under the WSL2 assumption stay as they are,
-    so readers must read this decision alongside them.
 - **Operational**:
   - The operator maintains `*.hy.home.arpa` resolution in host DNS, and a
     repository static PASS does not prove it.

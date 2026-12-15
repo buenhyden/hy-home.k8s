@@ -1,6 +1,6 @@
 ---
 title: "Repository Vocabulary in the Knowledge Surface"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -46,6 +46,8 @@ itself.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 The current requirements place the Repository Vocabulary at
 `.agents/knowledge/glossary.md`, and on 2026-11-12 the user ruled that they
 prevail over conflicting existing rules. The pointer-only clause of
@@ -55,7 +57,16 @@ follow it. [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-gove
 states the requirement; [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md)
 is the governance view.
 
+##### Decision Scope
+
+The affected clauses and documents are named in Chosen Option and Lifecycle Traceability below.
+
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Glossary elsewhere (for example `.agents/governance/`):** rejected; the
   package fixes the path, and the user ruled that the current requirement
@@ -63,10 +74,13 @@ is the governance view.
 - **Keep the SDLC terminology table as the vocabulary:** rejected; it mixes
   meanings with placement rules and has no stable IDs.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The reason each option was excluded is stated with it under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 1. **One vocabulary document.** `.agents/knowledge/glossary.md` defines the
    meaning of shared governance terms under stable `TERM-` IDs. Each term names
@@ -82,6 +96,10 @@ is the governance view.
 4. **Decision makers and confirmation.** The current user decides acceptance;
    compliance is confirmed by the knowledge validator and the owning Task.
 
+##### Authority and Effect
+
+The decision maker and the confirmation of compliance are stated in item 4 of Chosen Option; the lineage to WS-ADR-0004 is in Lifecycle Traceability below.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -89,6 +107,8 @@ is the governance view.
 | [WS-ADR-0004](0004-common-knowledge-and-prompt-surfaces.md) | Narrows only Decision 3's pointer-only knowledge clause for `.agents/knowledge/glossary.md`; every other clause stays | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -101,6 +121,9 @@ is the governance view.
   map for every other document.
 - **Trade-off:** one document in a pointer surface follows a different form, so
   its readers must know the exception.
+
+##### Follow-up
+
 - **Follow-up:** adopting a later vocabulary edition is a change to the
   glossary and its Contract Version, not to this decision.
 

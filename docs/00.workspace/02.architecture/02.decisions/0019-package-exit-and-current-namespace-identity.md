@@ -1,10 +1,10 @@
 ---
 title: "Package Exit and Current Namespace Identity"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0019"
 scope:
   subject: "hy-home.k8s"
@@ -38,7 +38,7 @@ prepares its checks and performs none of it.
 
 #### 현재 맥락과 결정 동인
 
-**Problem and Drivers**
+##### Problem and Drivers
 
 Three readers made history a required input of ordinary work:
 
@@ -61,7 +61,7 @@ unfinished work and against identifier collision.
 
 <a id="decision-scope"></a>
 
-**Decision Scope**
+##### Decision Scope
 
 In scope: the exit conditions of a finished Stage 03 package, the comparison a
 new artifact identifier must pass, the one admitted restart of numbering, and
@@ -78,26 +78,28 @@ baseline rule; and WS-ADR-0010's first-record approval exception.
 
 #### 검토한 대안
 
-**Considered Options**
-
-Keep permanent reservation of every identifier a lineage row names; keep the
-lineage entry at package exit and change only the identity check; or check
-current owners and the current namespace and admit one exact cutover
-candidate.
-
-**Trade-offs**
-
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 | Keep permanent reservation | A number that ever named a document never names another, even after its namespace empties. | Ordinary work depends on history rows, and the approved cutover's new 0001 is refused. | Rejected: it blocks the final-baseline allocation REQ-0003-FR-0023 approves. |
 | Keep lineage at package exit | One table summarizes every removed package with its recovery command. | The exit check demands a table that P17 removes, and every exit rewrites an approved Requirement. | Rejected: P17 keeps no lineage. |
 | Current owners and current namespace, with one exact cutover candidate | Ordinary work needs no history input; unfinished work, partial deletion and collisions stay refused; the restart is explicit and reviewable. | A removed package has no in-tree summary, and a number above the base maximum can repeat one whose document left. | Selected by the operator's 2026-12-02 request. |
 
+##### Considered Options
+
+Keep permanent reservation of every identifier a lineage row names; keep the
+lineage entry at package exit and change only the identity check; or check
+current owners and the current namespace and admit one exact cutover
+candidate.
+
+##### Trade-offs
+
+The benefit, cost and risk of each option are stated in the option table above.
+
 #### 선택된 결정과 이유
 
 <a id="decision"></a>
 
-**Chosen Option**
+##### Chosen Option
 
 This decision records boundaries implemented under the operator's separate
 current authorization:
@@ -153,7 +155,7 @@ document that keeps an old identifier as history, carries a lowercase anchor of
 one, or shares a folder tail with another rename is refused and has to be
 adjusted in the candidate before the cutover.
 
-**Authority and Effect**
+##### Authority and Effect
 
 The operator's request of 2026-12-02, which entered package prompt
 C11-PREPARE-CUTOVER and its design D11, is the authority for this decision and
@@ -216,7 +218,7 @@ stays accepted for all other clauses.
 
 #### 긍정적·부정적 영향 및 후속 조치
 
-**Impacts**
+##### Impacts
 
 - **Positive:** a finished package leaves without rewriting an approved
   Requirement, identifier checks need no history, and the cutover's new 0001
@@ -231,7 +233,7 @@ stays accepted for all other clauses.
   owner; that stays review. A withdrawal still takes two commits, the
   cancellation and then the deletion.
 
-**Follow-up**
+##### Follow-up
 
 The owning Task records implementation, checks, review, delivery and the
 pending acceptance of this decision. The lifecycle and authoring policies and

@@ -1,10 +1,10 @@
 ---
 title: "Authenticated OTLP Export of k8s Traces and Logs"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0023"
 scope:
   subject: "hy-home.k8s"
@@ -47,7 +47,7 @@ the earlier decision was deleted in that change.
 
 #### 개발 맥락과 제약
 
-**Problem and Drivers**
+##### Problem and Drivers
 
 - Istio sidecars send traces to `alloy-external` on `192.168.0.13:4317`, an
   anonymous OTLP receiver, and the in-cluster Alloy pushes logs to Loki on
@@ -61,7 +61,7 @@ the earlier decision was deleted in that change.
 - This repository runs no storage backend
   ([PROD-ADR-0015](./0015-stateful-data-stores-stay-external.md)).
 
-**Decision Scope**
+##### Decision Scope
 
 The scope is the collection point, the transport and authentication of each
 signal, and the cluster label. Excluded are the HOME receiver configuration,
@@ -70,7 +70,14 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
 
 #### 검토한 기술 대안
 
-**Considered Options**
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+| In-cluster collection, authenticated OTLP for traces and logs, remote write for metrics | One token, held by one pod; sidecars stay inside the cluster; metrics keep a path that already authenticates over TLS | Alloy now carries a trace receiver and Loki-to-OTLP conversion; logs change from Loki labels to resource attributes | Chosen |
+| All signals over 4322 | One export path | HOME does not accept metrics on 4322; an OTLP round trip changes metric names and labels that Rollouts analysis and Kiali query today | Not selected |
+| Sidecars send to 4322 directly | No in-cluster trace hop | The Istio OpenTelemetry provider sends gRPC and cannot add a bearer header from a Secret; every meshed namespace would need egress to the host | Not selected |
+| Keep anonymous paths | No change | Unauthenticated writes to the HOME backend stay possible, and HOME retires them | Not selected |
+
+##### Considered Options
 
 - Collect in-cluster and export traces and logs over authenticated OTLP/HTTP;
   keep metrics on Prometheus remote write.
@@ -79,18 +86,13 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
   4322.
 - Keep the anonymous 4317 and 3100 paths.
 
-**Trade-offs**
+##### Trade-offs
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
-| In-cluster collection, authenticated OTLP for traces and logs, remote write for metrics | One token, held by one pod; sidecars stay inside the cluster; metrics keep a path that already authenticates over TLS | Alloy now carries a trace receiver and Loki-to-OTLP conversion; logs change from Loki labels to resource attributes | Chosen |
-| All signals over 4322 | One export path | HOME does not accept metrics on 4322; an OTLP round trip changes metric names and labels that Rollouts analysis and Kiali query today | Not selected |
-| Sidecars send to 4322 directly | No in-cluster trace hop | The Istio OpenTelemetry provider sends gRPC and cannot add a bearer header from a Secret; every meshed namespace would need egress to the host | Not selected |
-| Keep anonymous paths | No change | Unauthenticated writes to the HOME backend stay possible, and HOME retires them | Not selected |
+The Option table above states the benefit, cost and reason for each option; this document holds no separate alternative trade-off table.
 
 #### 선택과 근거
 
-**Chosen Option**
+##### Chosen Option
 
 1. **Backend stays external.** Prometheus, Loki, Tempo, Grafana and
    Alertmanager stay in hy-home.docker. No storage backend or Grafana runs in
@@ -140,7 +142,7 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
    ingress controller keeps fixed NodePorts (PROD-ADR-0014). (Carried from
    the earlier decision.)
 
-**Authority and Effect**
+##### Authority and Effect
 
 The operator, as request owner, asked for this change on 2026-12-03 and
 accepted this record the same day, after the HOME prerequisites and the live
@@ -171,7 +173,7 @@ decision and does not edit it.
 
 #### 운영 영향 및 이관 대상
 
-**Impacts**
+##### Impacts
 
 - **Positive**: no unauthenticated k8s write reaches the HOME backend; one
   pod holds the token; the sidecars need no host egress.
@@ -184,7 +186,7 @@ decision and does not edit it.
   there; a rotated token is read after an Alloy restart; ESO and kubelet
   refresh timing is not verified.
 
-**Follow-up**
+##### Follow-up
 
 The operator applies the HOME receiver, writes the OpenBao value and applies
 the LAN guard before merge, then runs the live checks. Recovery

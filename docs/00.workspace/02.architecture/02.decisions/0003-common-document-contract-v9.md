@@ -1,6 +1,6 @@
 ---
 title: "Common Document Contract v9 and Governed Router Envelopes"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -47,11 +47,15 @@ remain in force.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 The repository treats `.agents/governance/` as semantic policy authority and the
 Stage 99 Registry as the sole machine owner of document classification.
 Without one contract vocabulary the same facts would appear in Registry prose,
 templates, validators and README conventions, and README routers would sit
 outside the common metadata contract.
+
+##### Decision Scope
 
 The Requirement Package integrates PRD, SRS and interface requirement
 viewpoints. No local Release Record exists: the committed release owner is
@@ -59,6 +63,11 @@ viewpoints. No local Release Record exists: the committed release owner is
 ([WS-ADR-0006](./0006-local-qa-and-semver-release-ownership.md)).
 
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Keep README frontmatter-free.** Rejected because governed routers would remain
 the only Markdown class outside the common metadata contract, forcing separate
@@ -80,10 +89,13 @@ because the repository has no demonstrated consumer that outweighs the
 would move local paths, sections and lifecycle binding into a document that
 other workspaces also consume.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The costs and the reason each option was excluded are stated with that option under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 **Authority and public model**
 
@@ -147,6 +159,18 @@ The Registry's `template_source` and relationship fields own the machine
 binding. A required form has one source; an orphan, duplicate, missing or
 unregistered form is invalid.
 
+**Reference-framework application**
+
+GitHub Spec Kit is applied to the Stage 03 clarify, Spec, Plan, Task,
+implement and verify flow without replacing individual Task records.
+Diátaxis shapes reader intent in Operations documents without replacing stage
+taxonomy. C4 and arc42 guide proportional Architecture Description views.
+ADR practice preserves one decision and successor lineage. Google SRE
+principles shape factual incidents and blameless, tracked postmortems. No
+external template is copied wholesale.
+
+##### Authority and Effect
+
 **Lifecycle and Release boundaries**
 
 Lifecycle domains remain profile-specific. Requirement Packages integrate
@@ -163,16 +187,6 @@ are not inferred from local validation.
 ([WS-ADR-0008](./0008-unvalidated-archive.md)): no archive family, evidence mode,
 generation-aware reader or archive validation applies.
 
-**Reference-framework application**
-
-GitHub Spec Kit is applied to the Stage 03 clarify, Spec, Plan, Task,
-implement and verify flow without replacing individual Task records.
-Diátaxis shapes reader intent in Operations documents without replacing stage
-taxonomy. C4 and arc42 guide proportional Architecture Description views.
-ADR practice preserves one decision and successor lineage. Google SRE
-principles shape factual incidents and blameless, tracked postmortems. No
-external template is copied wholesale.
-
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -180,6 +194,8 @@ external template is copied wholesale.
 | A former decision (removed from the tree), [WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md), and [WS-ADR-0002](./0002-current-corpus-retention-and-validation-ownership.md) | Scoped amendment of README envelope and public Registry-shape clauses; no full supersession | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -201,6 +217,8 @@ Because the shared contract and the local adapters are separate, a shared
 contract edition change is a reviewed Registry binding change, and a local
 profile change never rewrites the shared kinds. A current-only reader keeps the
 validators simpler than a dual-generation reader.
+
+##### Follow-up
 
 Keeping external release evidence out of the document families avoids a
 redundant family; a future audit need for a repository-local release record

@@ -1,10 +1,10 @@
 ---
 title: "Accepted Decision Retained Form"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0016"
 scope:
   subject: "hy-home.k8s"
@@ -34,7 +34,7 @@ created: "2026-12-14"
 
 #### 현재 맥락과 결정 동인
 
-**Problem and Drivers**
+##### Problem and Drivers
 
 [WS-ADR-0013](./0013-registry-common-form-model.md) Decision 5 says the H2 lists
 stay only for profiles whose role has no form yet, and that the change that
@@ -56,7 +56,7 @@ makes the registry the single machine owner of document form;
 [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) is the
 governance view.
 
-**Decision Scope**
+##### Decision Scope
 
 This record covers the ADR role only: the form an accepted ADR is checked
 against, the key `layer`, and how the removal in WS-ADR-0013 Decision 5 reads for
@@ -66,7 +66,10 @@ the list-mode checks stays with the change that moves the last role.
 
 #### 검토한 대안
 
-**Considered Options**
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Retain through WS-ADR-0014:** rejected; WS-ADR-0015 was accepted before this change lands and is written in the old form.
 - **Retain by status alone:** rejected; an ADR accepted in the common form would
@@ -77,10 +80,7 @@ the list-mode checks stays with the change that moves the last role.
 - **Remove the lists with the last role regardless:** rejected; the accepted
   ADRs would then have no H2 contract at all.
 
-**Trade-offs**
-
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
 
 | Alternative | Trade-off |
 | --- | --- |
@@ -92,7 +92,7 @@ the list-mode checks stays with the change that moves the last role.
 
 #### 선택된 결정과 이유
 
-**Chosen Option**
+##### Chosen Option
 
 1. **Retained form.** An accepted ADR whose identity is in the range from the earliest ADR to WS-ADR-0015
    keeps the seven H2 it was accepted with (Overview, Context, Decision,
@@ -114,7 +114,7 @@ the list-mode checks stays with the change that moves the last role.
    range and is never added to a new document, so both accepted-ADR exceptions
    share the one identity discriminator.
 
-**Authority and Effect**
+##### Authority and Effect
 
 The current user is the decision maker and accepted this decision on
 2026-11-14. The acceptance is recorded in the owning Task. It accepts no criterion by itself. The narrowing applies from the time this record
@@ -142,7 +142,7 @@ leaves every other clause of it in force.
 
 #### 긍정적·부정적 영향 및 후속 조치
 
-**Impacts**
+##### Impacts
 
 - **Positive:** the ADR role has a form and a TemplateDefinition, a new ADR
   starts from the common form, and the exception is a registered, bounded and
@@ -152,7 +152,7 @@ leaves every other clause of it in force.
 - **Operational:** the bound is an anchored expression over the artifact
   identity, and `layer` follows it.
 
-**Follow-up**
+##### Follow-up
 
 The retained form is removed when no ADR in the range remains in the tree, each
 having been replaced by a successor. The change that removes the H2-list model

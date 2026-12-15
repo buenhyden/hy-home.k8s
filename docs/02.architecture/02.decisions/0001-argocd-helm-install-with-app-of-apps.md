@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD Helm Install with App-of-Apps and ApplicationSet"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0001"
 scope:
   subject: "hy-home.k8s"
@@ -36,9 +36,20 @@ This ADR settles on a Helm-based ArgoCD install and adopts the App-of-Apps + App
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 Given the external Valkey backend settings, version upgrades, and declarative reproducibility, managing Helm values is better than raw manifests.
 
+##### Decision Scope
+
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Raw install.yaml + kustomize patch**
 
@@ -54,15 +65,22 @@ Given the external Valkey backend settings, version upgrades, and declarative re
 - Bad:
   - More learning and operating complexity, excessive for the local scope
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+This record keeps each option's costs and exclusion reasons in its own Bad entry under Considered Options, so no separate cost list is kept here.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - ArgoCD is installed and upgraded with its Helm chart.
 - A root App-of-Apps application manages the child platform and app applications.
 - The ApplicationSet Git generator automates app declarations.
 - AppProjects are split into `platform` and `apps`, with least privilege applied to `sourceRepos/destinations/roles`.
+
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
 
 ##### Lifecycle Traceability
 
@@ -72,16 +90,20 @@ Given the external Valkey backend settings, version upgrades, and declarative re
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Extending to multi-cluster management
-- Extending the ArgoCD plugin ecosystem
+##### Impacts
 
 - **Positive**:
   - Install, upgrade, and rollback are standardized
   - Permission separation along project boundaries becomes clear
 - **Trade-offs**:
   - The Helm values schema must keep being tracked
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Extending to multi-cluster management
+- Extending the ArgoCD plugin ecosystem
 
 ## 적용과 확인
 

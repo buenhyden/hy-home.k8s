@@ -2026,6 +2026,58 @@ class RepositoryRegistryTests(unittest.TestCase):
         self.assertIn("link_only", schema["$defs"]["section"]["properties"])
 
 
+class ArchitectureCoreBindingTests(unittest.TestCase):
+    """The A02B decision forms bind the core decision role; the description forms
+    stay domain because their sections do not match the core architecture role."""
+
+    def test_decision_forms_bind_the_core_decision_role(self) -> None:
+        raw = load_raw()
+        forms = {form["form_id"]: form for form in raw["common_forms"]["forms"]}
+        for form_id in (
+            "workspace-architecture-decision",
+            "product-architecture-decision",
+        ):
+            with self.subTest(form=form_id):
+                form = forms[form_id]
+                self.assertEqual(form["core_role"], "decision")
+                self.assertNotIn("classification", form)
+                self.assertEqual(
+                    [section["section_id"] for section in form["sections"]],
+                    [
+                        "decision.context",
+                        "decision.options",
+                        "decision.decision",
+                        "decision.consequences",
+                    ],
+                )
+                self.assertTrue(
+                    all(len(section["children"]) == 2 for section in form["sections"])
+                )
+                template = profile_of(raw, f"common/template-{form_id}")
+                self.assertIn(
+                    "decision.options",
+                    {
+                        table.get("table_id")
+                        for table in template["template_definition"]["tables"]
+                    },
+                )
+
+    def test_description_forms_stay_domain_with_a_reason(self) -> None:
+        raw = load_raw()
+        forms = {form["form_id"]: form for form in raw["common_forms"]["forms"]}
+        for form_id in (
+            "workspace-architecture-description",
+            "product-architecture-description",
+        ):
+            with self.subTest(form=form_id):
+                form = forms[form_id]
+                self.assertEqual(form["core_role"], "domain")
+                self.assertIn(
+                    "core architecture role", form["classification"]["reason"]
+                )
+                self.assertEqual(form["classification"]["authority_ref"], "WS-ADR-0013")
+
+
 class FormRegistryTests(unittest.TestCase):
     def setUp(self) -> None:
         self.raw = load_raw()

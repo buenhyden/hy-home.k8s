@@ -1,10 +1,10 @@
 ---
 title: "Istio Supported Release Upgrade"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0019"
 scope:
   subject: "hy-home.k8s"
@@ -38,7 +38,8 @@ target version instead of being upgraded in place.
 
 #### 개발 맥락과 제약
 
-- The three Istio Applications under `gitops/apps/root/` pin 1.25.2.
+##### Problem and Drivers
+
 - Istio 1.25 reached end of life on 2025-09-30. The Istio supported-releases
   page (read 2026-10-16) lists Kubernetes 1.29 to 1.32 for it, while the
   cluster runs Kubernetes 1.35
@@ -49,12 +50,23 @@ target version instead of being upgraded in place.
 - ISTIO-SECURITY-2026-007 (2026-10-15) is fixed in 1.31.2.
 - Istio does not test or recommend upgrading across more than two minor
   versions in one step. The canary revision method is recommended for Helm.
-- The cluster is a disposable local k3d cluster, rebuilt from the repository
-  by `infrastructure/bootstrap-local.sh`.
+
 - Gateway API, which [PROD-ADR-0018](./0018-ingress-nginx-replacement-with-traefik.md)
   defers, is Stable in current Istio.
 
+##### Decision Scope
+
+- The three Istio Applications under `gitops/apps/root/` pin 1.25.2.
+
+- The cluster is a disposable local k3d cluster, rebuilt from the repository
+  by `infrastructure/bootstrap-local.sh`.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Stay on 1.25.2:** rejected. It is out of support and has known advisories.
 - **Stop at 1.30:** rejected. Its end of life is about December 2026.
@@ -65,10 +77,13 @@ target version instead of being upgraded in place.
   upgrades, each needing its own notes and verification, while the cluster
   can be rebuilt from the repository.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+Each option's cost and the reason it was excluded or deferred are stated in its Considered Options entry; the Option table above has no rows.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - Target Istio 1.31.2 or later for `base`, `cni` and `istiod`, with the k3s
   CNI profile and the current values otherwise preserved.
@@ -79,6 +94,10 @@ target version instead of being upgraded in place.
 - Verify STRICT mTLS, the adminer canary and the Kiali, telemetry and tracing
   providers after the rebuild.
 
+##### Authority and Effect
+
+This document records no approval separate from the operator's method choice stated under Chosen Option; the decisions it leaves in place are named in the Lifecycle Traceability table below.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -88,11 +107,7 @@ target version instead of being upgraded in place.
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Adopting Gateway API or the Istio ingress gateway; that is a later decision.
-- Changing the ingress controller (PROD-ADR-0018).
-- Ambient mode.
+##### Impacts
 
 - Positive: the mesh returns to a supported release with security fixes, and
   it is within the cluster's Kubernetes range. Gateway API becomes available as
@@ -103,6 +118,14 @@ target version instead of being upgraded in place.
   next step.
 - Operational: the rebuild is a live change and needs operator approval
   when it runs. Keep the version pinned and track Istio's support window.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Adopting Gateway API or the Istio ingress gateway; that is a later decision.
+- Changing the ingress controller (PROD-ADR-0018).
+- Ambient mode.
 
 ## 적용과 확인
 

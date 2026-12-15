@@ -1,10 +1,10 @@
 ---
 title: "Stateful Data Stores Stay Outside the Cluster"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0015"
 scope:
   subject: "hy-home.k8s"
@@ -39,15 +39,14 @@ connects to them only through Service and EndpointSlice contracts, as before.
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 The state of the two workspaces as of 2026-09-23:
 
 - `postgresql-cluster` consists of three Spilo (Patroni) nodes, three etcd
   nodes, and the HAProxy `pg-router`. It starts only with the opt-in profile
   `postgres-ha` and was stopped at the time of the decision. Only `pg-router`
   joins the k3d network, at `172.18.0.15`.
-- The external workspace's apps (keycloak, dbt, mlflow) use the standalone
-  `mng-pg`. The only consumers of `postgresql-cluster` are this repository's
-  `postgres-app-secret` and the adminer workload.
 - `valkey-cluster` runs in six-node cluster mode and joins only `lab_net`. It
   has no consumer in either workspace. The Valkey this repository's ArgoCD uses
   (`172.18.0.9`) is the standalone `mng-valkey`.
@@ -56,7 +55,18 @@ The state of the two workspaces as of 2026-09-23:
   volumes live inside the node containers and vanish when the cluster is
   recreated.
 
+##### Decision Scope
+
+- The external workspace's apps (keycloak, dbt, mlflow) use the standalone
+  `mng-pg`. The only consumers of `postgresql-cluster` are this repository's
+  `postgres-app-secret` and the adminer workload.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Move both clusters into k8s**
 
@@ -78,13 +88,19 @@ The state of the two workspaces as of 2026-09-23:
   - Mixes the external workspace's operations database and k8s app data in one
     instance.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
 
 #### 선택과 근거
 
+##### Chosen Option
+
 - `postgresql-cluster`, `valkey-cluster`, `mng-pg`, and `mng-valkey` stay in
   the external workspace. This repository does not own their runtime.
+
+##### Authority and Effect
+
 - The PostgreSQL contract is `pg-router` (`172.18.0.15:15432/15433`); for it to
   work, the external workspace's profile `postgres-ha` must be running.
 - The Valkey contract is `mng-valkey` (`172.18.0.9:6379`). `valkey-cluster` is
@@ -98,11 +114,7 @@ The state of the two workspaces as of 2026-09-23:
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Changing the external workspace's cluster configuration, backups, or profiles
-- Introducing a PostgreSQL operator, StorageClass, or backup system in this repository
-- Deciding whether to keep or retire `valkey-cluster`; the external workspace owns that
+##### Impacts
 
 - **Positive**:
   - Data lifetime is decoupled from recreating the k3d cluster.
@@ -111,6 +123,15 @@ The state of the two workspaces as of 2026-09-23:
   - The PostgreSQL contract depends on the external workspace's opt-in
     profile; if that profile is off, the live connection fails despite a
     static PASS.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Changing the external workspace's cluster configuration, backups, or profiles
+- Introducing a PostgreSQL operator, StorageClass, or backup system in this repository
+- Deciding whether to keep or retire `valkey-cluster`; the external workspace owns that
+
 - **Operational**:
   - Before bootstrap and live validation, the operator confirms that
     `pg-router` and `mng-valkey` are running.

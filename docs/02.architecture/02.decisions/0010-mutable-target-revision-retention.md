@@ -1,10 +1,10 @@
 ---
 title: "Mutable Target Revision Retention"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0010"
 scope:
   subject: "hy-home.k8s"
@@ -41,16 +41,7 @@ deployment model.
 
 #### 개발 맥락과 제약
 
-Twelve declarations track `targetRevision: main`. All twelve point at **this
-repository**, not at an upstream chart:
-
-- ten `gitops/apps/root/*-app.yaml` Applications whose source is a path in this
-  repository
-- `gitops/clusters/local/root-application.yaml`, the app-of-apps root
-- `gitops/clusters/local/applicationset-apps.yaml`
-
-Every Application that consumes an external Helm chart already pins an exact
-chart version. The mutable reference is confined to self-reference.
+##### Problem and Drivers
 
 Three facts decide this.
 
@@ -72,7 +63,25 @@ reference, which matters when a branch can be rewritten under a running
 controller. This repository has a single operator, no force-push workflow, and
 Git-revert-first recovery.
 
+##### Decision Scope
+
+Twelve declarations track `targetRevision: main`. All twelve point at **this
+repository**, not at an upstream chart:
+
+- ten `gitops/apps/root/*-app.yaml` Applications whose source is a path in this
+  repository
+- `gitops/clusters/local/root-application.yaml`, the app-of-apps root
+- `gitops/clusters/local/applicationset-apps.yaml`
+
+Every Application that consumes an external Helm chart already pins an exact
+chart version. The mutable reference is confined to self-reference.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Commit-SHA pinning — recommended by PROD-ADR-0008, declined here.** Gives exact
 reproducibility and immunity to branch rewrites. Rejected because it converts
@@ -98,10 +107,13 @@ not work: each child Application re-resolves its own `targetRevision`
 independently, so pinning the root changes nothing about what the children
 deploy.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 Keep `targetRevision: main` on all twelve self-referencing declarations. Do not
 adopt commit-SHA pinning, a promotion branch, or automated pin-bumping.
@@ -111,6 +123,8 @@ model for this lab, not an unclosed gap. The repository is authored and deployed
 by one operator against one cluster, and the delay a promotion step would
 introduce buys nothing that operator does not already have by reading the commit
 they just merged.
+
+##### Authority and Effect
 
 Record equally that this is a property of the current operating model, not a
 judgement that pinning is wrong. It becomes the right answer the moment the
@@ -124,16 +138,7 @@ model changes, and the reversal conditions below name when.
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- This decision does not claim commit-SHA pinning is unnecessary in general; for
-  multi-environment or multi-operator repositories it is standard practice.
-- It does not reopen PROD-ADR-0008's Source Integrity decision, which remains declined
-  on independent grounds.
-- It does not close the Git, chart, and image identity gap recorded in the
-  research pack. That gap stays open and stays recorded.
-- It does not change any Application's sync policy, and asserts no live
-  reconciliation behavior.
+##### Impacts
 
 The identity gap stays open, unchanged, and now has a recorded reason for staying
 open rather than an unexecuted recommendation pointing at it. That is the
@@ -148,6 +153,19 @@ already used for every other mistake.
 Reconciliation stays immediate, which is what makes the lab useful for iterating
 on manifests. Twelve promotion steps per change would have been the main cost of
 the alternative, and it is not incurred.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- This decision does not claim commit-SHA pinning is unnecessary in general; for
+  multi-environment or multi-operator repositories it is standard practice.
+- It does not reopen PROD-ADR-0008's Source Integrity decision, which remains declined
+  on independent grounds.
+- It does not close the Git, chart, and image identity gap recorded in the
+  research pack. That gap stays open and stays recorded.
+- It does not change any Application's sync policy, and asserts no live
+  reconciliation behavior.
 
 Reversal stays cheap. Pinning is a value change in twelve files with no
 structural work, so adopting it later costs no more than adopting it now.

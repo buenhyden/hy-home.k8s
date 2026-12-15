@@ -1,10 +1,10 @@
 ---
 title: "K3d Network Current-State Amendment"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0022"
 scope:
   subject: "hy-home.k8s"
@@ -43,7 +43,7 @@ of one record that replaces named clauses.
 
 #### 개발 맥락과 제약
 
-**Problem and Drivers**
+##### Problem and Drivers
 
 The k3d network was never pinned. After the 2026-12-01 rebuild Docker gave
 `k3d-hyhome` the range `172.23.0.0/16`, because hy-home.docker's `search_net`
@@ -63,7 +63,7 @@ hy-home.docker GDE-0077. The accepted decisions still say:
 - **PROD-ADR-0018:** its 2026-11-05 clarification says the Traefik Application
   uses the MetalLB address `172.18.0.240`.
 
-**Decision Scope**
+##### Decision Scope
 
 The scope is the wording of those statements. Excluded are any manifest,
 chart value or validator; the router address `192.168.0.14`; the API address
@@ -71,23 +71,25 @@ chart value or validator; the router address `192.168.0.14`; the API address
 
 #### 검토한 기술 대안
 
-**Considered Options**
-
-- Amend the named statements in one record.
-- Supersede the three decisions with successor ADRs.
-- Edit the accepted statements in place.
-
-**Trade-offs**
-
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 | Amend the named statements in one record | All three decisions read true; their still-valid clauses and inbound links stay | A reader combines each amended ADR with this record | Chosen |
 | Supersede with successor ADRs | One document per decision | Deletes three records whose other clauses (single Linux host, the dedicated router, the Traefik provider) stay current, and churns inbound links | Not selected |
 | Edit in place | No extra record | Forbidden by Stage 02 rule 3 | Not selected |
 
+##### Considered Options
+
+- Amend the named statements in one record.
+- Supersede the three decisions with successor ADRs.
+- Edit the accepted statements in place.
+
+##### Trade-offs
+
+The Option table above states the benefit, cost and reason for each option; this document holds no separate alternative trade-off table.
+
 #### 선택과 근거
 
-**Chosen Option**
+##### Chosen Option
 
 These statements are replaced; everything else in PROD-ADR-0013, PROD-ADR-0014 and
 PROD-ADR-0018 stays accepted.
@@ -110,7 +112,7 @@ PROD-ADR-0018 stays accepted.
    same delivery. A change to the subnet also moves the NetworkPolicy API
    CIDR and the validators, and rebuilds the cluster.
 
-**Authority and Effect**
+##### Authority and Effect
 
 The operator, as request owner, asked for this update on 2026-12-01 and
 accepted this record the same day in this session. Compliance is
@@ -142,7 +144,7 @@ statements of [PROD-ADR-0013](./0013-linux-server-single-host-baseline.md),
 
 #### 운영 영향 및 이관 대상
 
-**Impacts**
+##### Impacts
 
 - **Positive**: the three accepted decisions read true against the
   repository through this record.
@@ -150,7 +152,7 @@ statements of [PROD-ADR-0013](./0013-linux-server-single-host-baseline.md),
 - **Operational**: the hy-home.docker coupling in clause 4 is an obligation
   on every later address change.
 
-**Follow-up**
+##### Follow-up
 
 A later address change amends clauses 1 and 2 again. Recovery is a revert of
 this record and the three clarifications.

@@ -1,10 +1,10 @@
 ---
 title: "Shared Vocabulary and Workspace Ownership"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0018"
 scope:
   subject: "hy-home.k8s"
@@ -34,7 +34,7 @@ Inputs and assumptions remain in the cited upstream requirements, boundaries, an
 
 #### 현재 맥락과 결정 동인
 
-**Problem and Drivers**
+##### Problem and Drivers
 
 A former decision established the physical workspace policy owner and separated work-system
 architecture from the GitOps product. Those boundaries remain useful. Its glossary
@@ -44,7 +44,7 @@ an environment owner with actual preparation content.
 
 <a id="decision-scope"></a>
 
-**Decision Scope**
+##### Decision Scope
 
 Correct vocabulary ownership and name the environment owner. Preserve the W/A
 policy split, architecture subjects, numbered categories, shared AD/ADR sequence
@@ -54,24 +54,26 @@ adoption, native permissions, renumbering and later runtime work are excluded.
 
 #### 검토한 대안
 
-**Considered Options**
-
-Keep one local glossary, copy definitions into both locations, or divide meanings
-by scope and update their consumers together.
-
-**Trade-offs**
-
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 | One local glossary | No path migration. | Shared meanings stay coupled to local terminology. | Does not meet the current P03 requirement. |
 | Duplicate definitions | Both entry points contain every definition. | Independent sources can disagree about one meaning. | Conflicts with the single-owner requirement. |
 | Divide by scope | One definition per meaning and explicit local terminology. | Readers and validators follow two owners. | Selected by the current request, preserving IDs and updating consumers together. |
 
+##### Considered Options
+
+Keep one local glossary, copy definitions into both locations, or divide meanings
+by scope and update their consumers together.
+
+##### Trade-offs
+
+The benefit, cost and risk of each option are stated in the option table above.
+
 #### 선택된 결정과 이유
 
 <a id="decision"></a>
 
-**Chosen Option**
+##### Chosen Option
 
 This decision records boundaries implemented under the separate current user
 authorization:
@@ -108,7 +110,7 @@ authorization:
    IDs stay unchanged. Moves preserve identities and historical bodies under
    DOCLIFE-R023. Final renumbering and history disposition remain later work.
 
-**Authority and Effect**
+##### Authority and Effect
 
 The user's 2026-11-20 P03 request separately authorizes implementation and consumer
 repair, recorded in the authorization of the Task that owns the repair, which the work residue ledger names.
@@ -144,14 +146,14 @@ No approval or native-runtime result is inferred from replacement.
 
 #### 긍정적·부정적 영향 및 후속 조치
 
-**Impacts**
+##### Impacts
 
 Common readers and both provider gateways reach one meaning owner. Local terms
 remain beside the workspace. The additional navigation boundary is checked by
 existing document and knowledge consumers. Native settings, cluster runtime and
 completed P00/P01/P02 behavior are retained.
 
-**Follow-up**
+##### Follow-up
 
 The current Task records checks, review, delivery and pending decision acceptance.
 A failed change is recovered through a normal corrective PR, with predecessor

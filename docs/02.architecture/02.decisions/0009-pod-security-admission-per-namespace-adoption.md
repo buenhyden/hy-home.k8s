@@ -1,6 +1,6 @@
 ---
 title: "Pod Security Admission Per-namespace Adoption"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -43,6 +43,8 @@ evidence supports, and three namespaces are deliberately held back.
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 Four facts decide this, and two of them are constraints that decision could not see.
 
 **Every workload now satisfies Restricted, except where Istio injects.** The
@@ -71,6 +73,8 @@ pass Restricted at their current chart versions. That is a fact about those
 versions, not a property of the charts. `enforce` there would turn a future chart
 upgrade that regresses into a failed sync rather than a warning.
 
+##### Decision Scope
+
 One namespace was unavailable when this decision was taken: `argocd` holds pods
 but was not GitOps-declared, because bootstrap installs that chart before GitOps
 ownership exists, so a label there would have had no home in this repository.
@@ -82,6 +86,11 @@ so `istio-system` can never satisfy Baseline. That is the recorded cost of the
 CNI trade, not a defect.
 
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Enforce Baseline everywhere now.** The evidence nearly supports it: every
 workload passes Baseline post-CNI. Rejected because "post-CNI" is exactly the
@@ -111,10 +120,13 @@ start rejecting workloads with no repository change. Pinning everything hides th
 fact that a future version would tighten. Splitting them is what makes the warning
 channel useful.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 Apply `pod-security.kubernetes.io` labels to the GitOps-declared namespaces, at a
 level chosen per namespace from its own evidence.
@@ -132,6 +144,19 @@ upgrade with no change to this repository; an unpinned `audit`/`warn` reports
 what a future version would reject without acting on it. The pair gives stable
 enforcement plus forward warning.
 
+Enforce only where compliance is a property of manifests this repository controls
+and does not depend on the unverified CNI change. `monitoring` holds two
+repository-authored workloads with no injection; `platform` holds no pods at all,
+so the label costs nothing and guards future additions.
+
+Use `warn` and `audit` at `baseline` on the injected namespaces deliberately, not
+as a placeholder. That channel is the live verification signal for the CNI
+adoption: if the agent took effect, injected pods produce no warning; if it did
+not, the `istio-init` capabilities warning appears on every one. This converts an
+outstanding verification into an observable rather than an inspection.
+
+##### Authority and Effect
+
 `argocd` was excluded when this decision was taken because it was not
 GitOps-declared. **That has since been amended.** The namespace is now declared
 in `gitops/platform/namespaces/namespace-argocd.yaml` and carries `audit` and
@@ -145,17 +170,6 @@ chart-version argument above: all ten `argo-cd` workloads pass Restricted at the
 pinned version, but enforcing there would mean a regressing chart upgrade locks
 Argo CD out of its own namespace.
 
-Enforce only where compliance is a property of manifests this repository controls
-and does not depend on the unverified CNI change. `monitoring` holds two
-repository-authored workloads with no injection; `platform` holds no pods at all,
-so the label costs nothing and guards future additions.
-
-Use `warn` and `audit` at `baseline` on the injected namespaces deliberately, not
-as a placeholder. That channel is the live verification signal for the CNI
-adoption: if the agent took effect, injected pods produce no warning; if it did
-not, the `istio-init` capabilities warning appears on every one. This converts an
-outstanding verification into an observable rather than an inspection.
-
 ##### Lifecycle Traceability
 
 | Decision lineage                                                                    | Replacement relation                                                                                  | Affected Spec                                            |
@@ -163,6 +177,26 @@ outstanding verification into an observable rather than an inspection.
 | N/A — the former staged-adoption decision after its reversal fired; Git history keeps it | Supersedes steps 2 and 3 of that decision, which Git history keeps as the reasoning that produced the ordering | N/A — standalone decision record with no execution scope |
 
 #### 운영 영향 및 이관 대상
+
+##### Impacts
+
+The convention becomes enforced where it is safe and observed everywhere else. A
+workload can no longer silently omit the hardening pattern in `monitoring` or
+`platform`, which is the failure mode that let `adminer` escape it.
+
+Two namespaces gain a live verification signal they did not have. The CNI
+adoption's outstanding question is answered by whether Baseline warnings appear
+in `apps` and `ingress-nginx`, without any risk of rejection.
+
+`istio-system` is now explicitly and permanently `privileged`. Making that visible
+in the namespace manifest is preferable to leaving it as an unstated default,
+because a reader can see that the exemption is deliberate and why.
+
+A chart upgrade that regresses compliance in the four `audit`-only namespaces will
+warn rather than fail. That is the intended trade for this stage; promoting them
+to `enforce` is a later decision with its own evidence.
+
+##### Follow-up
 
 **Explicit Non-goals**
 
@@ -181,22 +215,6 @@ outstanding verification into an observable rather than an inspection.
 - It does not assess the Kiali operand, cert-manager ACME solver pods, or any
   other runtime-created pod spec.
 - It asserts no admission outcome. No cluster was contacted.
-
-The convention becomes enforced where it is safe and observed everywhere else. A
-workload can no longer silently omit the hardening pattern in `monitoring` or
-`platform`, which is the failure mode that let `adminer` escape it.
-
-Two namespaces gain a live verification signal they did not have. The CNI
-adoption's outstanding question is answered by whether Baseline warnings appear
-in `apps` and `ingress-nginx`, without any risk of rejection.
-
-`istio-system` is now explicitly and permanently `privileged`. Making that visible
-in the namespace manifest is preferable to leaving it as an unstated default,
-because a reader can see that the exemption is deliberate and why.
-
-A chart upgrade that regresses compliance in the four `audit`-only namespaces will
-warn rather than fail. That is the intended trade for this stage; promoting them
-to `enforce` is a later decision with its own evidence.
 
 Reversal is per-namespace and additive. Removing a label restores prior behavior
 immediately, and no label here rejects a workload that runs today, with the single
