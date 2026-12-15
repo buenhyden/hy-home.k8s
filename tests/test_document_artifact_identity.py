@@ -429,21 +429,6 @@ class CurrentNamespaceIdentityTest(unittest.TestCase):
         self.assertEqual(self.codes([spec], [edited]), [])
         self.assertEqual(self.codes([spec], []), [])
 
-    def test_cutover_identities_admit_exactly_the_renumbered_values(self) -> None:
-        base = [
-            self.document("docs/s/0001-a/spec.md", "SPEC-0001"),
-            self.document("docs/s/0005-b/spec.md", "SPEC-0005"),
-        ]
-        moved = self.document("docs/s/0002-b/spec.md", "SPEC-0002")
-        other = self.document("docs/s/0003-c/spec.md", "SPEC-0003")
-        mapping = {"SPEC-0005": "SPEC-0002"}
-        self.assertEqual(self.codes(base, [moved], cutover_identities=mapping), [])
-        self.assertEqual(self.codes(base, [moved]), ["LIFECYCLE-IDENTITY-REUSE"])
-        self.assertEqual(
-            self.codes(base, [other], cutover_identities=mapping),
-            ["LIFECYCLE-IDENTITY-REUSE"],
-        )
-
 
 class StagedMergeIdentityTest(unittest.TestCase):
     """A merge in progress treats the merged parent's identities as existing."""

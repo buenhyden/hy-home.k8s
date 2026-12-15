@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
-from typing import Iterable, Literal, Mapping, Sequence
+from typing import Literal, Mapping, Sequence
 
 from document_authority import (
     AuthorityError,
@@ -592,7 +591,6 @@ def artifact_identity_reuse_diagnostics(
     proposed_documents: Mapping[PurePosixPath, LifecycleDocument],
     *,
     base_mode: LifecycleBaseMode,
-    cutover_identities: Mapping[str, str] | None = None,
     inherited_identities: Mapping[PurePosixPath, str] | None = None,
 ) -> tuple[LifecycleDiagnostic, ...]:
     """Reject a new identity the base already reserves or its namespace has passed.
@@ -600,14 +598,11 @@ def artifact_identity_reuse_diagnostics(
     A new identity is one a document does not already hold at its own path. It
     must be absent from every other base path and, when top-level, number above
     every top-level identity of the same kind in the base (an empty kind admits
-    0001). `cutover_identities` (old -> new) admits exactly the renumbered
-    identities a cutover candidate record names; the candidate check owns
-    whether those match the renames. `inherited_identities` (path -> identity)
+    0001). `inherited_identities` (path -> identity)
     are those a staged merge takes from its merged parent: they exist there, so
     they are not new at the same path.
     """
 
-    admitted = frozenset((cutover_identities or {}).values())
     reserved: dict[str, set[PurePosixPath]] = {}
     highest: dict[str, int] = {}
     for document in base_documents.values():
@@ -622,7 +617,7 @@ def artifact_identity_reuse_diagnostics(
         proposed_documents.items(), key=lambda item: item[0].as_posix()
     ):
         artifact_id = document.artifact_id
-        if artifact_id is None or artifact_id in admitted:
+        if artifact_id is None:
             continue
         base = base_documents.get(path)
         if base is not None and base.artifact_id == artifact_id:
@@ -1109,7 +1104,6 @@ def compare_lifecycle(
     evidence_context: LifecycleEvidenceContext | None = None,
     enforce_task_execution: bool = False,
     base_registry: Registry | None = None,
-    cutover_identities: Mapping[str, str] | None = None,
     inherited_identities: Mapping[PurePosixPath, str] | None = None,
 ) -> tuple[LifecycleDiagnostic, ...]:
     """Compare independently classified snapshots with fixed event precedence.
@@ -1139,7 +1133,6 @@ def compare_lifecycle(
             identity_base,
             identity_proposed,
             base_mode=base_mode,
-            cutover_identities=cutover_identities,
             inherited_identities=inherited_identities,
         )
     )
@@ -1447,304 +1440,6 @@ def package_exit_diagnostics(
                         "finished package Spec and Plan unchanged",
                     )
     return tuple(diagnostics)
-
-
-CUTOVER_LEDGER_PATH = PurePosixPath("docs/03.specs/work-residue-ledger.json")
-_OBJECT_ID = re.compile(r"[0-9a-f]{40}")
-_CUTOVER_KEYS = frozenset(
-    {"snapshot", "deleted", "renamed", "identities", "approved_by", "approval_ref"}
-)
-
-
-@dataclass(frozen=True)
-class CutoverRecord:
-    """The untracked, operator-approved description of one cutover candidate."""
-
-    snapshot: str
-    deleted: frozenset[str]
-    renamed: Mapping[str, str]
-    identities: Mapping[str, str]
-    approved_by: str
-    approval_ref: str
-
-
-def _no_repeated_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    """Build a JSON object, refusing a key that appears twice at any level."""
-
-    found: dict[str, object] = {}
-    for key, value in pairs:
-        if key in found:
-            raise ValueError(f"repeated key {key!r}")
-        found[key] = value
-    return found
-
-
-def parse_cutover_record(text: str) -> tuple[CutoverRecord | None, str]:
-    """Return the record, or None with the reason the text is not a valid one."""
-
-    try:
-        raw = json.loads(text, object_pairs_hook=_no_repeated_keys)
-    except (ValueError, RecursionError) as error:
-        return None, f"not JSON: {error}"
-    if not isinstance(raw, dict) or set(raw) != _CUTOVER_KEYS:
-        return None, f"keys must be exactly {sorted(_CUTOVER_KEYS)}"
-
-    def text_map(name: str) -> bool:
-        value = raw[name]
-        return (
-            isinstance(value, dict)
-            and all(
-                isinstance(k, str) and k and isinstance(v, str) and v
-                for k, v in value.items()
-            )
-            and len(set(value.values())) == len(value)
-        )
-
-    def path_form(value: str) -> bool:
-        path = PurePosixPath(value)
-        return (
-            not path.is_absolute()
-            and ".." not in path.parts
-            and path.as_posix() == value
-        )
-
-    if not isinstance(raw["snapshot"], str) or not _OBJECT_ID.fullmatch(
-        raw["snapshot"]
-    ):
-        return None, "snapshot must be a 40-hex object id"
-    deleted = raw["deleted"]
-    if (
-        not isinstance(deleted, list)
-        or not all(
-            isinstance(item, str) and item and path_form(item) for item in deleted
-        )
-        or len(set(deleted)) != len(deleted)
-    ):
-        return None, "deleted must be a list of distinct repository paths"
-    if not text_map("renamed") or not all(
-        path_form(k) and path_form(v) for k, v in raw["renamed"].items()
-    ):
-        return None, "renamed must map distinct repository paths one to one"
-    if not text_map("identities"):
-        return None, "identities must map identity strings one to one"
-    for name in ("approved_by", "approval_ref"):
-        if not isinstance(raw[name], str) or not raw[name].strip():
-            return None, f"{name} must be a nonempty string"
-    return (
-        CutoverRecord(
-            snapshot=raw["snapshot"],
-            deleted=frozenset(deleted),
-            renamed=dict(raw["renamed"]),
-            identities=dict(raw["identities"]),
-            approved_by=raw["approved_by"],
-            approval_ref=raw["approval_ref"],
-        ),
-        "",
-    )
-
-
-def cutover_expected_text(
-    old_text: str, identities: Mapping[str, str], renamed: Mapping[str, str]
-) -> str:
-    """Return the old document text with the record's tokens renumbered.
-
-    A cutover pair is admitted only when the new text equals this result. Every
-    mapping is applied to the old text in one left-to-right pass, so a shifted
-    chain (3 -> 2 and 2 -> 1) never rewrites a token twice. Identity tokens
-    map as whole numbers (`SPEC-0005` also reaches `SPEC-0005-PLAN-0001`). A
-    renamed path maps in full and by each trailing run of segments that differs
-    (so a relative link such as `../0005-c/spec.md` follows), by each differing
-    trailing run of its folder, and by a changed file name. No other text may
-    differ. A token right after `hy-home.docker ` names the other repository's
-    document and stays.
-    """
-
-    ids = {old: new for old, new in identities.items() if old != new}
-    paths: dict[str, str] = {}
-    for old, new in sorted(renamed.items()):
-        before, after = PurePosixPath(old).parts, PurePosixPath(new).parts
-        paths.setdefault(old, new)
-        for count in range(1, min(len(before), len(after)) + 1):
-            tail = (before[-count:], after[-count:])
-            if tail[0] != tail[1]:
-                paths.setdefault("/".join(tail[0]), "/".join(tail[1]))
-        folders = (before[:-1], after[:-1])
-        for count in range(1, min(len(folders[0]), len(folders[1])) + 1):
-            tail = (folders[0][-count:], folders[1][-count:])
-            if tail[0] != tail[1]:
-                paths.setdefault("/".join(tail[0]), "/".join(tail[1]))
-    if not ids and not paths:
-        return old_text
-
-    def alternation(tokens: Iterable[str]) -> str:
-        return "|".join(
-            re.escape(item) for item in sorted(tokens, key=lambda x: (-len(x), x))
-        )
-
-    parts = []
-    if ids:
-        # An identifier of the other repository (`hy-home.docker AD-0026`) is not ours.
-        parts.append(
-            rf"(?<!hy-home\.docker )(?<!hy-home\.docker\n)"
-            rf"(?<![A-Za-z0-9])(?P<id>{alternation(ids)})(?![0-9])"
-        )
-    if paths:
-        parts.append(
-            rf"(?<![A-Za-z0-9._-])(?P<path>{alternation(paths)})(?![A-Za-z0-9_-])"
-        )
-    return re.sub(
-        "|".join(parts),
-        lambda match: (
-            ids[match["id"]] if match.groupdict().get("id") else paths[match["path"]]
-        ),
-        old_text,
-    )
-
-
-def _set_difference(expected: object, actual: object) -> str:
-    missing = sorted(set(expected) - set(actual))  # type: ignore[call-overload]
-    extra = sorted(set(actual) - set(expected))  # type: ignore[call-overload]
-    return f"missing {missing}, unexpected {extra}"
-
-
-def cutover_candidate_diagnostics(
-    record: CutoverRecord | None,
-    record_issue: str,
-    *,
-    base_commit: str,
-    base_documents: Mapping[PurePosixPath, LifecycleDocument],
-    proposed_documents: Mapping[PurePosixPath, LifecycleDocument],
-    actual_deleted: frozenset[str],
-    actual_renames: Mapping[str, str],
-    actual_identities: Mapping[str, str],
-    ledger_text: str | None,
-    base_mode: LifecycleBaseMode,
-    pair_content_mismatches: Sequence[tuple[PurePosixPath, PurePosixPath]] = (),
-) -> tuple[LifecycleDiagnostic, ...]:
-    """Refuse a cutover candidate that differs from its approved record.
-
-    `actual_*` are observed from the comparison: deleted paths exclude renames,
-    and `actual_identities` maps the old to the new artifact ID of each renamed
-    document. A missing or malformed record is its own refusal, never a pass.
-    """
-
-    root = PurePosixPath(".")
-    found: list[LifecycleDiagnostic] = []
-
-    def refuse(
-        code: str, expected: str, observed: str, path: PurePosixPath = root
-    ) -> None:
-        found.append(
-            _diagnostic(
-                code,
-                path=path,
-                profile="",
-                expected=expected,
-                observed=observed,
-                base_mode=base_mode,
-                evidence_gap="cutover candidate record is operator-approved input",
-            )
-        )
-
-    if record is None:
-        refuse("CUTOVER-RECORD", "a well-formed candidate record", record_issue)
-        return tuple(found)
-    if record.snapshot != base_commit:
-        refuse(
-            "CUTOVER-SNAPSHOT",
-            f"comparison base equals recorded snapshot {record.snapshot}",
-            f"comparison base is {base_commit}",
-        )
-    for old, new in pair_content_mismatches:
-        refuse(
-            "CUTOVER-PAIR-CONTENT",
-            f"{new.as_posix()} equals {old.as_posix()} after the record's "
-            "identity and path renumbering",
-            "the body differs beyond renumbered identities and paths",
-            new,
-        )
-    if record.deleted != actual_deleted:
-        refuse(
-            "CUTOVER-DELETION",
-            "deleted paths equal the record",
-            _set_difference(record.deleted, actual_deleted),
-        )
-    if dict(record.renamed) != dict(actual_renames):
-        refuse(
-            "CUTOVER-RENAME",
-            "renames equal the record",
-            _set_difference(record.renamed.items(), actual_renames.items()),
-        )
-    if dict(record.identities) != dict(actual_identities):
-        refuse(
-            "CUTOVER-IDENTITY",
-            "identity renumbering of renamed documents equals the record",
-            _set_difference(record.identities.items(), actual_identities.items()),
-        )
-    owners: dict[str, list[PurePosixPath]] = {}
-    numbers: dict[str, list[int]] = {}
-    for path, document in sorted(proposed_documents.items()):
-        if document.artifact_id is None:
-            continue
-        owners.setdefault(document.artifact_id, []).append(path)
-        top = top_level_identity(document.artifact_id)
-        if top is not None:
-            numbers.setdefault(top[0], []).append(top[1])
-    for kind in sorted(numbers):
-        if sorted(numbers[kind]) != list(range(1, len(numbers[kind]) + 1)):
-            refuse(
-                "CUTOVER-CONTINUITY",
-                f"kind {kind} numbered continuously 1..{len(numbers[kind])}",
-                f"numbers {sorted(numbers[kind])}",
-            )
-    renumbered = set(record.renamed.values())
-    for old_id, new_id in sorted(record.identities.items()):
-        for path in owners.get(old_id, ()):
-            if old_id != new_id and path.as_posix() not in renumbered:
-                refuse(
-                    "CUTOVER-LEFTOVER",
-                    f"old identity {old_id!r} held only by its renamed successor",
-                    f"{old_id!r} remains at {path.as_posix()}",
-                    path,
-                )
-    for path, document in sorted(proposed_documents.items()):
-        if document.profile_id == "sdlc/task" and (
-            document.status not in _TERMINAL_TASK_STATES
-        ):
-            refuse(
-                "CUTOVER-ACTIVE-WORK",
-                "every Task completed or cancelled",
-                f"Task status {document.status!r}",
-                path,
-            )
-    # A base Task that is not terminal and is gone from the proposed tree is
-    # active work removed by the cutover; a relocated Task is keyed at its new
-    # path by the caller and so stays present.
-    for path, document in sorted(base_documents.items()):
-        if (
-            document.profile_id == "sdlc/task"
-            and document.status not in _TERMINAL_TASK_STATES
-            and path not in proposed_documents
-        ):
-            refuse(
-                "CUTOVER-ACTIVE-WORK",
-                "no non-terminal base Task removed",
-                f"base Task status {document.status!r} absent from the proposed tree",
-                path,
-            )
-    if ledger_text is not None:
-        try:
-            entries = json.loads(ledger_text).get("entries")
-        except (ValueError, AttributeError, RecursionError):
-            entries = None
-        if entries != []:
-            refuse(
-                "CUTOVER-LEDGER",
-                f"{CUTOVER_LEDGER_PATH.as_posix()} holds no entries",
-                "unreadable ledger" if entries is None else f"{len(entries)} entries",
-                CUTOVER_LEDGER_PATH,
-            )
-    return tuple(found)
 
 
 def local_contract_diagnostics(

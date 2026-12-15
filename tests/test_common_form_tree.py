@@ -830,9 +830,8 @@ GOVERNANCE_FORMS = (
         "Related Documents",
     ),
 )
-# The research and audit reports bind their core roles. The thirteen
-# published members keep the eight H2 of the former reference-report form through
-# an identity-bound retained form until Q07-CUTOVER disposes of them.
+# The research and audit reports bind their core roles; the eight H2 of the
+# former reference-report form are refused.
 FORMER_REFERENCE_H2 = (
     "Overview",
     "Reference Type",
@@ -5546,8 +5545,7 @@ class DataReferenceFormTests(unittest.TestCase):
 
 
 class ResearchAuditFormTests(unittest.TestCase):
-    """The research and audit reports bind their core roles;
-    the thirteen published members keep their former H2 until Q07-CUTOVER."""
+    """The research and audit reports bind their core roles."""
 
     RES = "docs/90.references/01.research/0001-sample/m{:04d}-sample.md"
     AUD = "docs/90.references/02.audits/0001-sample/m{:04d}-sample.md"
@@ -5666,9 +5664,6 @@ class ResearchAuditFormTests(unittest.TestCase):
             for extension in self.forms[form_id]["extensions"]:
                 with self.subTest(extension=extension["id"]):
                     self.assertEqual(extension["authority_ref"], "WS-ADR-0013")
-                    if extension["kind"] == "retained_form":
-                        self.assertIn("Q07-CUTOVER", extension["removal"])
-                        self.assertEqual(extension["statuses"], ["published"])
 
     def test_the_claim_matrix_is_a_local_h3_under_analysis_only(self) -> None:
         research = "reference/research"
