@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts Progressive Delivery Architecture Description"
-version: "4.0.0"
+version: "4.0.1"
 type: "product/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-AD-0001"
 scope:
   subject: "hy-home.k8s"
@@ -81,7 +81,7 @@ The platform owns the controller install, dashboard access, AppProject permissio
 
 - **Model/Provider Strategy**: Agents may update docs and manifests only through repo-backed GitOps flow.
 - **Tooling Boundary**: Direct `kubectl apply` or live promotion is not allowed without explicit human approval.
-- **Memory & Context Strategy**: durable change evidence stays in Git history and the owning Requirement's Archived Lineage, and common policy refers to `.agents/governance/`.
+- **Memory & Context Strategy**: durable change evidence stays in Git history, and common policy refers to `.agents/governance/`.
 - **Guardrail Boundary**: the Rollouts controller sends only its completion and abort events to the shared Slack channel; the notification architecture is owned by [PROD-AD-0002](./0002-argo-notifications-slack.md).
 - **Latency / Cost Budget**: Not applicable.
 
