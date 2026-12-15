@@ -669,15 +669,15 @@ class SupersessionCycleTests(unittest.TestCase):
     ) -> None:
         # ADR states are proposed, accepted and rejected: no superseded state, so
         # the accepted predecessor is never edited and the successor alone names it.
-        adr = {"status": "accepted", "profile": "sdlc/architecture-decision"}
+        adr = {"status": "accepted", "profile": "product/architecture-decision"}
         tree = _tree(
-            _view("one", "ADR-9001", **adr),
-            _view("two", "ADR-9002", supersedes=("ADR-9001",), **adr),
+            _view("one", "PROD-ADR-9001", **adr),
+            _view("two", "PROD-ADR-9002", supersedes=("PROD-ADR-9001",), **adr),
         )
         self.assertEqual(_cycles(tree), set())
         looped = _tree(
-            _view("one", "ADR-9001", supersedes=("ADR-9002",), **adr),
-            _view("two", "ADR-9002", supersedes=("ADR-9001",), **adr),
+            _view("one", "PROD-ADR-9001", supersedes=("PROD-ADR-9002",), **adr),
+            _view("two", "PROD-ADR-9002", supersedes=("PROD-ADR-9001",), **adr),
         )
         self.assertEqual(_cycles(looped), {"one", "two"})
 

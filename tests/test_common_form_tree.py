@@ -127,8 +127,6 @@ A02B_TEMPLATES = tuple(ids[1] for _, ids in A02B_FORMS)
 ROLE_BINDINGS = {
     **{ids[0]: role for role, ids in A02B_FORMS},
     "sdlc/requirement": "requirement",
-    "sdlc/architecture-description": "architecture",
-    "sdlc/architecture-decision": "adr",
     "sdlc/spec": "spec",
     "sdlc/plan": "plan",
     "sdlc/task": "task",

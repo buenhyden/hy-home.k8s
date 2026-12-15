@@ -499,8 +499,6 @@ def expected_artifact_id(
     profile_id = profile.profile_id
     if profile_id in {
         "sdlc/requirement",
-        "sdlc/architecture-description",
-        "sdlc/architecture-decision",
         "operation/guide",
         "operation/policy",
         "operation/runbook",
@@ -510,8 +508,6 @@ def expected_artifact_id(
         prefix = {
             **A02B_PREFIXES,
             "sdlc/requirement": "REQ",
-            "sdlc/architecture-description": "AD",
-            "sdlc/architecture-decision": "ADR",
             "operation/guide": "GDE",
             "operation/policy": "POL",
             "operation/runbook": "RUN",
@@ -2738,7 +2734,6 @@ def validate_document_text(
             profile.lifecycle_domain is not None
             and profile.lifecycle_domain.validation_class(status) == "terminal"
         )
-        or (profile.profile_id == "sdlc/architecture-decision" and status == "accepted")
         or (profile.profile_class == "reference" and status == "published")
     )
     shell_required = profile.mode in {"template", "router"} or (

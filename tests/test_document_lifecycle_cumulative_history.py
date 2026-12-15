@@ -1850,7 +1850,7 @@ class CumulativeLifecycleHistoryTest(unittest.TestCase):
         self.commit("draft")
         mismatched = self.document("draft").replace(
             b'type: "governance/rule"',
-            b'type: "sdlc/architecture-description"',
+            b'type: "product/architecture-description"',
         )
         self.git.commit(self.path, mismatched)
         active = self.commit_reviewed_activation()

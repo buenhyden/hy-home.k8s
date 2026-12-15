@@ -362,8 +362,8 @@ class CurrentNamespaceIdentityTest(unittest.TestCase):
         return [item.rule_id for item in self.check(base, proposed, **kwargs)]
 
     def test_unrelated_new_path_cannot_reuse_base_identity(self) -> None:
-        old = self.document("docs/x/0072-old.md", "ADR-0072")
-        new = self.document("docs/x/0072-new.md", "ADR-0072")
+        old = self.document("docs/x/0072-old.md", "WS-ADR-0072")
+        new = self.document("docs/x/0072-new.md", "WS-ADR-0072")
         found = self.check([old], [new])
         self.assertEqual([item.rule_id for item in found], ["LIFECYCLE-IDENTITY-REUSE"])
         self.assertIn("reserved at another", found[0].observed_transition)
