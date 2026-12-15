@@ -47,7 +47,6 @@ from document_contracts import (
     _typed_registry_from_mapping,
 )
 from document_lifecycle import (
-    CutoverRecord,
     LifecycleBaseMode,
     LifecycleDiagnostic,
     LifecycleDocument,
@@ -55,10 +54,6 @@ from document_lifecycle import (
     LifecycleEvidenceDocument,
     LifecycleRename,
     PolicyCodeSection,
-    CUTOVER_LEDGER_PATH,
-    cutover_candidate_diagnostics,
-    cutover_expected_text,
-    parse_cutover_record,
     artifact_identity_reuse_diagnostics,
     compare_lifecycle,
     document_from_text,
@@ -79,10 +74,8 @@ from document_authority import (
     staged_authority_bytes,
 )
 from validation.repository.bounded_io import (
-    BoundedInputError,
     BoundedOutputError,
     read_bytes as read_bounded_bytes,
-    read_text as read_bounded_text,
     run as run_bounded,
 )
 
@@ -3357,136 +3350,6 @@ def _relocate_changes(
     return tuple(out)
 
 
-CUTOVER_RECORD_MAX_BYTES = 1024 * 1024
-
-
-def _read_cutover_record(path: Path) -> tuple[CutoverRecord | None, str]:
-    """Read the untracked candidate record; any failure is a refusal reason."""
-
-    try:
-        return parse_cutover_record(
-            read_bounded_text(path, max_bytes=CUTOVER_RECORD_MAX_BYTES)
-        )
-    except (BoundedInputError, OSError) as error:
-        return None, f"record unreadable: {error}"
-
-
-def _cutover_pairs(
-    root: Path,
-    base_registry: Registry,
-    registry: Registry,
-    identities: Mapping[str, str],
-    renamed: Mapping[str, str],
-    base_blobs: Mapping[PurePosixPath, str],
-    proposed_blobs: Mapping[PurePosixPath, str],
-) -> tuple[
-    dict[PurePosixPath, PurePosixPath],
-    dict[str, str],
-    list[tuple[PurePosixPath, PurePosixPath]],
-]:
-    """Pair each recorded old identity at its base path with its new one.
-
-    The pairing follows the record, never Git similarity. An identity held by
-    no document, by two, or by documents of different profiles is left
-    unpaired, so the record then differs from what is observed. A pair is
-    admitted only when the new text equals the old text after the record's
-    identity and path renumbering (`cutover_expected_text`); any other body is
-    a different document and is returned as a content mismatch, unpaired.
-    """
-
-    def holders(
-        blobs: Mapping[PurePosixPath, str], wanted: set[str]
-    ) -> dict[str, PurePosixPath | None]:
-        found: dict[str, PurePosixPath | None] = {}
-        for path, oid in blobs.items():
-            identity = _artifact_identity(_blob_text(root, oid, path))
-            if isinstance(identity, str) and identity in wanted:
-                found[identity] = None if identity in found else path
-        return found
-
-    before = holders(base_blobs, set(identities))
-    after = holders(proposed_blobs, set(identities.values()))
-    pairs: dict[PurePosixPath, PurePosixPath] = {}
-    paired: dict[str, str] = {}
-    mismatched: list[tuple[PurePosixPath, PurePosixPath]] = []
-    for old_id, new_id in identities.items():
-        old, new = before.get(old_id), after.get(new_id)
-        if old is None or new is None or old in pairs:
-            continue
-        try:
-            same = (
-                classify_path(base_registry, old).profile_id
-                == classify_path(registry, new).profile_id
-            )
-        except DocumentContractError:
-            continue
-        if not same:
-            continue
-        old_text = _blob_text(root, base_blobs.get(old), old)
-        new_text = _blob_text(root, proposed_blobs.get(new), new)
-        if (
-            old_text is None
-            or new_text is None
-            or cutover_expected_text(old_text, identities, renamed) != new_text
-        ):
-            mismatched.append((old, new))
-            continue
-        pairs[old] = new
-        paired[old_id] = new_id
-    return pairs, paired, mismatched
-
-
-def _cutover_diagnostics(
-    root: Path,
-    record: CutoverRecord | None,
-    issue: str,
-    *,
-    mode: str,
-    base_commit: str,
-    proposed_commit: str | None,
-    raw_base_blobs: Mapping[PurePosixPath, str],
-    proposed_blobs: Mapping[PurePosixPath, str],
-    relocations: Mapping[PurePosixPath, PurePosixPath],
-    pair_identities: Mapping[str, str],
-    pair_mismatches: Sequence[tuple[PurePosixPath, PurePosixPath]],
-    base_snapshot: Mapping[PurePosixPath, LifecycleDocument],
-    proposed_snapshot: Mapping[PurePosixPath, LifecycleDocument],
-) -> tuple[LifecycleDiagnostic, ...]:
-    """Observe deletions and moves of governed Markdown, then judge them.
-
-    Every moved document (a cutover pair or an ordinary relocation) is a rename,
-    not a deletion; the record must list each one.
-    """
-
-    deleted = frozenset(
-        path.as_posix()
-        for path in raw_base_blobs
-        if path not in proposed_blobs and path not in relocations
-    )
-    ledger_oid = (
-        _index_blob_oid(root, CUTOVER_LEDGER_PATH)
-        if proposed_commit is None
-        else _tree_blob_oid(root, proposed_commit, CUTOVER_LEDGER_PATH)
-    )
-    return cutover_candidate_diagnostics(
-        record,
-        issue,
-        base_commit=base_commit,
-        base_documents=base_snapshot,
-        proposed_documents=proposed_snapshot,
-        actual_deleted=deleted,
-        actual_renames={
-            old.as_posix(): new.as_posix()
-            for old, new in relocations.items()
-            if old != new
-        },
-        actual_identities=pair_identities,
-        pair_content_mismatches=pair_mismatches,
-        ledger_text=_blob_text(root, ledger_oid, CUTOVER_LEDGER_PATH),
-        base_mode=mode,  # type: ignore[arg-type]
-    )
-
-
 def _evaluate_comparison(
     root: Path,
     registry: Registry,
@@ -3499,7 +3362,6 @@ def _evaluate_comparison(
     evidence_context_factory: Callable[
         ..., LifecycleEvidenceContext
     ] = _evidence_context,
-    cutover_candidate: Path | None = None,
 ) -> tuple[LifecycleDiagnostic, ...]:
     _verify_repository_root(root)
     proposed_commit: str | None = None
@@ -3534,16 +3396,10 @@ def _evaluate_comparison(
             _blob_text(root, base_blobs.get(old), old)
         ) == _artifact_identity(_blob_text(root, proposed_blobs.get(new), new))
 
-    raw_base_blobs = base_blobs
     inherited_identities = (
         _merge_inherited_identities(root, base_commit, base_blobs, proposed_blobs)
         if mode == "staged"
         else {}
-    )
-    cutover_record, cutover_issue = (
-        _read_cutover_record(cutover_candidate)
-        if cutover_candidate is not None
-        else (None, "")
     )
     relocations = dict(
         _relocations(
@@ -3553,22 +3409,6 @@ def _evaluate_comparison(
             same_identity,
         )
     )
-    # A valid record pairs renumbered documents by identity and relocates each
-    # pair, so the document keeps its lifecycle state under its new number.
-    cutover_pairs, paired_identities, pair_mismatches = (
-        _cutover_pairs(
-            root,
-            _history_registry(root, base_commit, registry),
-            registry,
-            cutover_record.identities,
-            cutover_record.renamed,
-            raw_base_blobs,
-            proposed_blobs,
-        )
-        if cutover_record is not None
-        else ({}, {}, [])
-    )
-    relocations.update(cutover_pairs)
     folders = _relocated_folders(relocations, frozenset(base_blobs))
     if relocations:
         base_blobs = {
@@ -3694,27 +3534,8 @@ def _evaluate_comparison(
         evidence_context=evidence_context,
         enforce_task_execution=True,
         base_registry=base_classification_registry,
-        cutover_identities=None
-        if cutover_record is None
-        else cutover_record.identities,
         inherited_identities=inherited_identities,
     )
-    if cutover_candidate is not None:
-        diagnostics += _cutover_diagnostics(
-            root,
-            cutover_record,
-            cutover_issue,
-            mode=mode,
-            base_commit=base_commit,
-            proposed_commit=proposed_commit,
-            raw_base_blobs=raw_base_blobs,
-            proposed_blobs=proposed_blobs,
-            relocations=relocations,
-            pair_identities=paired_identities,
-            pair_mismatches=pair_mismatches,
-            base_snapshot=base_snapshot,
-            proposed_snapshot=proposed_snapshot,
-        )
     diagnostics += validate_current_task_evidence(
         evidence_context,
         base_mode=mode,  # type: ignore[arg-type]
@@ -4201,8 +4022,6 @@ def _format_diagnostic(diagnostic: LifecycleDiagnostic) -> str:
 
 def _validate_arguments(args: argparse.Namespace) -> None:
     refs = (args.from_ref, args.base_ref, args.to_ref)
-    if args.cutover_candidate is not None and args.mode in {"snapshot", "completion"}:
-        raise InvocationError(f"{args.mode} mode forbids --cutover-candidate")
     if args.mode in {"strict", "staged", "snapshot", "completion"} and any(
         ref is not None for ref in refs
     ):
@@ -4229,11 +4048,6 @@ def _parser() -> ArgumentParser:
     parser.add_argument("--base-ref")
     parser.add_argument("--to-ref")
     parser.add_argument("--include-path", action="append", default=[])
-    parser.add_argument(
-        "--cutover-candidate",
-        type=Path,
-        help="untracked cutover record; also checks the candidate against it",
-    )
     return parser
 
 
@@ -4261,7 +4075,6 @@ def _execute(root: Path, args: argparse.Namespace) -> int:
             base_ref=args.base_ref,
             to_ref=args.to_ref,
             include_paths=include_paths,
-            cutover_candidate=args.cutover_candidate,
         )
     for diagnostic in sorted(diagnostics, key=lifecycle_diagnostic_sort_key):
         print(_format_diagnostic(diagnostic))

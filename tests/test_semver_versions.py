@@ -638,7 +638,6 @@ class ValidatorIntegrationTests(unittest.TestCase):
             sorted(set(re.findall(r'add_argument\(\s*"(--[a-z-]+)"', text))),
             [
                 "--base-ref",
-                "--cutover-candidate",
                 "--from-ref",
                 "--include-path",
                 "--mode",
