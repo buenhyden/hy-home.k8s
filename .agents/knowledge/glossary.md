@@ -1,8 +1,8 @@
 ---
 title: "Common Repository Vocabulary"
-version: "1.0.1"
+version: "1.0.2"
 type: "governance/vocabulary"
-status: "draft"
+status: "in-review"
 owner: "platform"
 updated: "2026-12-15"
 ---

@@ -1,8 +1,8 @@
 ---
 title: "Project Map"
-version: "1.0.2"
+version: "1.0.3"
 type: "governance/knowledge"
-status: "draft"
+status: "in-review"
 owner: "platform"
 updated: "2026-12-15"
 ---
