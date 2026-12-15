@@ -1,10 +1,10 @@
 ---
 title: "Commit Message Prompt Contract"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/prompt"
 status: "draft"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Commit Message Prompt Contract
@@ -81,8 +81,8 @@ workstation configuration is Task evidence, never a shared policy assumption.
 
 #### Refusal Conditions
 
-The builder enforces only the empty-subject refusal; the requesting agent
-enforces the remaining conditions below.
+The builder's enforcement scope is stated in the [prompts README](README.md#inputs-and-outputs);
+the requesting agent enforces the remaining conditions below.
 
 - The staged difference is empty. No draft is produced, because a message
   describing nothing is worse than no message.

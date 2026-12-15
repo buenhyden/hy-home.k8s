@@ -47,8 +47,9 @@ unclear ownership or required semantic change before expanding the task.
 2. Identify concrete profile, heading, link, index, or authority drift before editing. For a broad governance audit use
    `workspace-harness-audit` instead.
 3. Apply the smallest authorized fix. Preserve current facts; a historical
-   disposition (including the user-approved P17 disposition) is decided and
-   reported by its owner, not by this repair, and trial-and-error history is
+   disposition is decided and reported by its owner, not by this repair;
+   a new ID exceeds its family in the comparison base and no renumbering path
+   remains ([workspace rule 3](../../../docs/00.workspace/AGENTS.md) and WS-ADR-0019), and trial-and-error history is
    not written into the current canon to satisfy a profile.
 4. Update affected navigation and exact current consumers together.
 5. Run the applicable strict document validators, link/owner and knowledge-surface checks,

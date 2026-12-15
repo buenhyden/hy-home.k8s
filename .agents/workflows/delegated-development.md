@@ -1,10 +1,10 @@
 ---
 title: "Delegated Development"
-version: "2.2.0"
+version: "2.2.1"
 type: "governance/skill"
 status: "active"
 owner: "platform"
-updated: "2026-12-12"
+updated: "2026-12-15"
 ---
 
 # Delegated Development
@@ -41,8 +41,8 @@ Related documents: [Roles](../roles/README.md),
 
 ###### Inputs
 
-Neutral role and skill content lives in common governance; Claude and Codex
-projections add native metadata only. Tracked files do not prove that a runtime
+Neutral role and skill content lives in common governance; the Claude, Codex
+and Antigravity (`.agents/agents/*.md`) projections add native metadata only. Tracked files do not prove that a runtime
 discovers, loads, or enforces them. Delegation requires explicit user or
 applicable instruction authorization and an available runtime mechanism.
 
@@ -99,8 +99,9 @@ roster or tool inventory.
    source, which `scripts/work_observe.py report --key` joins with the
    forecast and analysis records of the same Task.
    Model work is delegated only to the current session's native subagents:
-   Claude's Agent tool or Codex's native subagents, named as the session's
-   own tool list exposes them. The parent splits the work into units with an
+   Claude's Agent tool, Codex's native subagents or Antigravity's
+   `invoke_subagent` tool ([provider note](../providers/antigravity/provider.md)),
+   named as the session's own tool list exposes them. The parent splits the work into units with an
    owner, dependencies, a disjoint write set, expected outputs and checks;
    gives each child only the owning sources, its write set, its result shape
    and its checks; starts independent units together; and collects each

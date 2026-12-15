@@ -1,10 +1,10 @@
 ---
 title: "K8S Implementer Responsibility"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # k8s-implementer Responsibility
@@ -84,7 +84,7 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 #### Validation and Refresh
 
-Per [work lifecycle](../workflows/work-lifecycle.md), run `bash scripts/validate-k8s-manifests.sh`, the external-service endpoint checker and `python3 scripts/qa.py quick` or `staged` over the touched paths; report each as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Reconciliation against a cluster is the live lane and stays unobserved. Review this role when its responsibility changes; update machine references only in the registry.
+Per [work lifecycle](../workflows/work-lifecycle.md), run `bash scripts/validate-k8s-manifests.sh`, the external-service endpoint checker and `python3 scripts/qa.py quick` or `staged` over the touched paths; report each as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Reconciliation against a cluster is the live lane and stays unobserved. Run the Python commands with the validation environment interpreter ([local validation environment](../../docs/00.workspace/05.environment/0001-local-validation-environment.md)). Review this role when its responsibility changes; update machine references only in the registry.
 
 #### Related Documents
 

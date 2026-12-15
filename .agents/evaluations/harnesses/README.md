@@ -1,10 +1,10 @@
 ---
 title: "Agent Evaluation Trial Evidence"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Agent Evaluation Trial Evidence
@@ -38,8 +38,7 @@ Task가 소유한다.
 ###### Inputs and Outputs
 
 실제 cycle마다 작업과 기준선 식별, 두 조건의 입력과 원시 출력, provider·세션
-출처, 한 번의 짝 실행, 신호, 기준 ID, 불완전한 시도를 보관한다. 생성된 예시,
-실행하지 않은 조건, 과거 합성 응답은 관측된 실행이 아니다. native skill 적재,
+출처, 한 번의 짝 실행, 신호, 기준 ID, 불완전한 시도를 보관한다. 관측된 실행의 범위는 [QUAL-R024](../../../docs/00.workspace/04.quality/0001-quality.md#agent-evaluation-evidence)이 정한다. native skill 적재,
 명령 실행, 권한 관측은 각각 직접적인 세션 근거가 필요하다.
 
 cycle 하나는 정확히
@@ -52,7 +51,7 @@ cycle 하나는 정확히
 
 ##### Excluded Responsibilities
 
-이 라우터는 안내와 집계 결과를 소유하지 않는다. 안내는 평가 root가, 승인과 실제 실행 상태는 원래 Task가 소유하며, 유일한 집계 결과 소유자는 상위 라우터가 밝힌다. 양식의 schema는 복사하지 않고 Stage 99를 가리키며, 생성된 예시, 실행하지 않은 조건, 과거 합성 응답은 관측된 실행이 아니다.
+이 라우터는 안내와 집계 결과를 소유하지 않는다. 안내는 평가 root가, 승인과 실제 실행 상태는 원래 Task가 소유하며, 유일한 집계 결과 소유자는 상위 라우터가 밝힌다. 양식의 schema는 복사하지 않고 Stage 99를 가리킨다.
 
 #### Current Contents
 

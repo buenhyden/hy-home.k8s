@@ -75,7 +75,7 @@ This skill has no failure branch of its own beyond recording tool limitations (S
 
 A bounded gap list with current owners, verification results, limitations, and
 next owner in the active Task. Do not recreate machine roster tables; progress
-follows [context and memory](../../governance/context-and-memory.md#objective). Once the work residue ledger exists, the supervisor records an open gap with no Task owner as a work residue ledger entry.
+follows [context and memory](../../governance/context-and-memory.md#objective). The authoring role the Task names records an open gap with no Task owner as an entry in the work residue ledger.
 
 ### Handoff
 

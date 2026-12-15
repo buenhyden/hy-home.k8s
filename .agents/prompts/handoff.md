@@ -1,10 +1,10 @@
 ---
 title: "Handoff Prompt Contract"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/prompt"
 status: "draft"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Handoff Prompt Contract
@@ -74,8 +74,8 @@ is written into the owning Task. A field that silently disappeared fails review.
 
 #### Refusal Conditions
 
-The builder enforces only the empty-subject refusal; the requesting agent
-enforces the remaining conditions below.
+The builder's enforcement scope is stated in the [prompts README](README.md#inputs-and-outputs);
+the requesting agent enforces the remaining conditions below.
 
 - No acceptance identifier or owning Task is supplied, so the handoff would have
   no destination.

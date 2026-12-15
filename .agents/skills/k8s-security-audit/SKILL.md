@@ -73,8 +73,8 @@ anything.
 | ------------ | ---------------------------- | --------------------------------------------------------------------------------- |
 | **CRITICAL** | Immediate stop — block merge | Plaintext secrets, container runtime socket mounted, cluster-admin to workload SA |
 | **HIGH**     | Fix before next release      | Missing NetworkPolicy, root or privileged containers, unrestricted egress         |
-| **MEDIUM**   | Fix within sprint            | Missing readOnlyRootFilesystem, default SA token automount                        |
-| **LOW**      | Track in backlog             | Image tag conventions, label hygiene                                              |
+| **MEDIUM**   | Fix within sprint            | Missing readOnlyRootFilesystem, default SA token automount, floating image tag    |
+| **LOW**      | Track in backlog             | Label hygiene                                                                     |
 
 ### Failure Handling
 

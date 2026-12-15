@@ -1,10 +1,10 @@
 ---
 title: "Project Map"
-version: "1.0.1"
+version: "1.0.2"
 type: "governance/knowledge"
 status: "draft"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-15"
 ---
 
 # Project Map
@@ -43,9 +43,10 @@ them. A disagreement between a row and its owner is resolved by the owner.
 
 | Area | Owner path | Entry path | Stays valid while |
 | --- | --- | --- | --- |
-| Common governance | `.agents/` | `.agents/README.md` | Provider-neutral policy, roles, skills and lifecycle procedures stay here and native adapters stay outside |
+| Common governance | `.agents/` | `.agents/README.md` | Provider-neutral policy, roles, skills and lifecycle procedures stay here; the Claude and Codex native adapters stay outside, and Antigravity's live inside it |
 | Claude adapter | `.claude/` | `.claude/README.md` | Claude remains a tracked provider surface |
 | Codex adapter | `.codex/` | `.codex/README.md` | Codex remains a tracked provider surface |
+| Antigravity adapter | `.agents/providers/antigravity/` | `.agents/providers/antigravity/provider.md` | Antigravity remains a tracked provider surface |
 | Documentation | `docs/` | `docs/README.md` | The stage contract keeps one canonical owner per document purpose |
 | Desired state | `gitops/` | `gitops/README.md` | ArgoCD reconciliation stays the normal change path |
 | Cluster bootstrap | `infrastructure/` | `infrastructure/README.md` | The local k3d platform is created from tracked assets |

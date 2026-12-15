@@ -1,10 +1,10 @@
 ---
 title: "Documentation Update Prompt Contract"
-version: "1.0.1"
+version: "1.0.2"
 type: "governance/prompt"
 status: "draft"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-15"
 ---
 
 # Documentation Update Prompt Contract
@@ -65,8 +65,8 @@ changes a route. Retired subjects are not rewritten to match a new form.
 
 #### Refusal Conditions
 
-The builder enforces only the empty-subject refusal; the requesting agent
-enforces the remaining conditions below.
+The builder's enforcement scope is stated in the [prompts README](README.md#inputs-and-outputs);
+the requesting agent enforces the remaining conditions below.
 
 - No owner can be resolved for the statement, which means the owner must be
   decided before the text is written.

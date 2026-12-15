@@ -1,10 +1,10 @@
 ---
 title: "Agent Evaluation Results"
-version: "1.0.0"
+version: "1.0.1"
 type: "evaluation/results"
 status: "draft"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Evaluation Results
@@ -50,9 +50,8 @@ remain with their own evidence owners and are not counted as complete pairs.
 | Scope | Actual pairs | Criterion ID | Baseline summary | With-skill summary | Calibration reference |
 | --- | --- | --- | --- | --- | --- |
 
-No denominator or score is reported. Aggregate only complete, declared cycles
-with an identified scorer, criterion IDs, score granularity and human
-calibration disposition. Report the actual count and measured scope; no fixed
+No denominator or score is reported. The admission conditions for an aggregate follow
+[QUAL-R024](../../docs/00.workspace/04.quality/0001-quality.md#agent-evaluation-evidence). Report the actual count and measured scope; no fixed
 performance threshold is inferred from an empty form.
 
 #### Limitations

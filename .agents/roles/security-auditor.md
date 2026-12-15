@@ -1,10 +1,10 @@
 ---
 title: "Security Auditor Responsibility"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # security-auditor Responsibility
@@ -88,7 +88,7 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 #### Validation and Refresh
 
-Per [work lifecycle](../workflows/work-lifecycle.md), cite repository-static evidence such as `python3 scripts/validate-github-actions-security.py --root .` and `python3 scripts/validate-agent-governance.py --root .` results with `file:line`, severity and control impact. Report findings, not a lane PASS; hosted and live security state stays unobserved unless directly evidenced. Review this role when its responsibility changes; update machine references only in the registry.
+Per [work lifecycle](../workflows/work-lifecycle.md), cite repository-static evidence such as `python3 scripts/validate-github-actions-security.py --root .` and `python3 scripts/validate-agent-governance.py --root .` results with `file:line`, severity and control impact. Report findings, not a lane PASS; hosted and live security state stays unobserved unless directly evidenced. Run the Python commands with the validation environment interpreter ([local validation environment](../../docs/00.workspace/05.environment/0001-local-validation-environment.md)). Review this role when its responsibility changes; update machine references only in the registry.
 
 #### Related Documents
 

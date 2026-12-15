@@ -17,9 +17,11 @@
     "owner": "scripts/workspace_memory.py",
     "writer_commands": [
       "init",
-      "state --to <state>"
+      "state --to <state>",
+      "rotate",
+      "verify-grant --operation <op>"
     ],
-    "reader_command": "identity"
+    "reader_command": "identity; verify --operation <op>"
   },
   "store_meta_mapping": {
     "table": "meta",
@@ -31,7 +33,7 @@
       "contract_version": null
     },
     "pending": {
-      "contract_version": "not written to the stores until the common logical core is mapped (A04A part 3); a store does not claim a contract it does not yet satisfy"
+      "contract_version": "not written to the stores until the common logical core mapping is adopted (no current owner; pending); a store does not claim a contract it does not yet satisfy"
     }
   },
   "stores": [
@@ -65,7 +67,7 @@
         "forecast.sqlite3": "scripts/work_forecast.py"
       },
       "pending": {
-        "request briefs and question ledger": "kept under the Git common directory (request-briefs/) until A04A part 2"
+        "request briefs and question ledger": "kept under the Git common directory (request-briefs/) (no current owner; pending)"
       }
     },
     "backups": {
@@ -83,7 +85,7 @@
   },
   "logical_core_mapping": {
     "status": "pending",
-    "owner": "A04A part 3",
+    "owner": "no current owner; pending",
     "note": "sessions.sqlite3 storage revision 3 holds the core tables sessions, events, capture_cursors and session_relations under their contract names, with K8s-only values under extensions.k8s and the forgotten table kept as an extension; analysis.sqlite3 storage revision 2 holds analysis_runs, analysis_cursors, candidates, candidate_reviews and promotion_outbox the same way, with lease and recheck kept as extension tables; memory.sqlite3 storage revision 3 holds memory_records, memory_revisions, memory_conflicts and memory_sources, with the memory_usage view and the idempotency, review and erasure extension tables, and the contract sections deferred under adoption.deferred_sections are adopted then"
   },
   "extensions": {

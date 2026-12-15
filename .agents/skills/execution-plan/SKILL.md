@@ -48,16 +48,9 @@ order, verification, risk, and rollback. Use `task-breakdown` for executable uni
 1. Read the approved Spec, related requirements and decisions, current task
    state, and repository evidence.
 2. Group deliverables into logical work units with dependencies and exact
-   ownership. Preserve existing approved work-package IDs. Plan independent
-   units for current-session native child agents, each with a disjoint write
-   set in the task's branch or worktree, as
-   [delegated development](../../workflows/delegated-development.md) states;
-   give a unit its own worktree only when it needs its own branch. An API,
-   SDK or separate CLI worker pool is not parallel execution here, because
-   its runs carry none of the parent's task, question budget, permission
-   ceiling or generation; when a request asks for one, say so and plan native
-   children instead, or run the units in sequence when native delegation is
-   unavailable.
+   ownership. Preserve existing approved work-package IDs. Plan parallel
+   units, write sets and worker rules as
+   [delegated development](../../workflows/delegated-development.md) states.
 3. For each unit identify acceptance, focused checks, risk, rollback,
    approvals, and external limitations. Do not hide unresolved work as done.
 4. Resolve profile `sdlc/plan` and its current template through the Stage 99

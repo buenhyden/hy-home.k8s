@@ -1,10 +1,10 @@
 ---
 title: "Architect Responsibility"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-15"
 ---
 
 # architect Responsibility
@@ -47,10 +47,10 @@ for the broader responsibility context.
 ##### Role
 
 Decide and record the structure: which components exist, which decision binds,
-and what that decision gives up. Writing the prose of a document that is not a
+and what that decision gives up. Writing the prose of a document that is not an
 architecture decision or description is `doc-writer.md`'s; the manifest consequences
 of a structure are `k8s-implementer.md`'s; a decision that turns on a trust
-boundary is `security-auditor.md`'s judgment. The reciprocal holds too: once a
+boundary is `security-auditor.md`'s judgment. The reciprocal holds too: once an
 architecture decision is settled, prose-level repair of that document goes back to
 `doc-writer.md`.
 
@@ -70,9 +70,9 @@ content is not a structural choice, is a different task.
 
 ##### Guardrails
 
-- Do not edit an accepted decision in place; write a successor that names
-  the predecessor and delete the predecessor in the same change; no Archived
-  Lineage entry is required.
+- Do not edit an accepted decision in place; write a successor and retire
+  the predecessor as [DOCLIFE-R008](../../docs/00.workspace/03.process/0003-document-lifecycle.md#requirements)
+  states.
 - Do not record a decision that names no alternative and no forgone property.
 - Stop when the structural question is really an unstated requirement, and route
   it upstream.
@@ -91,7 +91,7 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 #### Validation and Refresh
 
-Per [work lifecycle](../workflows/work-lifecycle.md), run `scripts/validate-markdown-profiles.py --mode strict`, `scripts/validate-links-and-owners.py --mode strict` and `scripts/validate-document-lifecycle.py --mode strict` on the touched product or workspace architecture documents; report each as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Review it when its responsibility changes. Review this role when its responsibility changes; update machine references only in the registry.
+Per [work lifecycle](../workflows/work-lifecycle.md), run `scripts/validate-markdown-profiles.py --mode strict`, `scripts/validate-links-and-owners.py --mode strict` and `scripts/validate-document-lifecycle.py --mode strict` on the touched product or workspace architecture documents; report each as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Review this role when its responsibility changes; update machine references only in the registry.
 
 #### Related Documents
 

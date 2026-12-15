@@ -1,10 +1,10 @@
 ---
 title: "Wiki Curator Responsibility"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # wiki-curator Responsibility
@@ -90,7 +90,7 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 #### Validation and Refresh
 
-Per [work lifecycle](../workflows/work-lifecycle.md), run `python3 scripts/validate-knowledge-surface.py`, `scripts/validate-links-and-owners.py --mode strict` and `scripts/validate-markdown-profiles.py --mode strict`; report each as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Hosted and live lanes are not observed by this role. Review this role when its responsibility changes; update machine references only in the registry.
+Per [work lifecycle](../workflows/work-lifecycle.md), run `python3 scripts/validate-knowledge-surface.py`, `scripts/validate-links-and-owners.py --mode strict` and `scripts/validate-markdown-profiles.py --mode strict`; report each as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Hosted and live lanes are not observed by this role. Run the Python commands with the validation environment interpreter ([local validation environment](../../docs/00.workspace/05.environment/0001-local-validation-environment.md)). Review this role when its responsibility changes; update machine references only in the registry.
 
 #### Related Documents
 

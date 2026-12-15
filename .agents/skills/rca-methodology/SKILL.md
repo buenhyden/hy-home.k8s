@@ -26,8 +26,9 @@ captured evidence, and return the result in the structure this skill owns.
 
 #### Inputs
 
-`references/techniques.md` holds the five techniques worked through on a
-cluster incident, with their pitfalls and the selection guide. It is read for
+`references/techniques.md` holds the four techniques (5 Whys, Fishbone, Fault Tree
+and Change Analysis) worked through on a cluster incident, with a cognitive bias
+checklist, their pitfalls and the selection guide. It is read for
 the technique in use rather than in full, since an analysis applies one or two.
 
 ### When Not to Use

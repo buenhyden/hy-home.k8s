@@ -1,10 +1,10 @@
 ---
 title: "Agent Responsibilities"
-version: "3.0.0"
+version: "3.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-15"
 ---
 
 # Agent Responsibilities
@@ -33,8 +33,9 @@ updated: "2026-12-02"
 
 작업에 필요한 책임을 먼저 고른 뒤, [agent registry](registry.json)에서 중립
 역할을 찾고 선택한 provider의 구체 값은
-[Codex bindings](../../.codex/bindings.json) 또는
-[Claude bindings](../../.claude/bindings.json)에서 가져온다. 역할 projection은
+[Codex bindings](../../.codex/bindings.json),
+[Claude bindings](../../.claude/bindings.json) 또는
+[Antigravity bindings](../providers/antigravity/bindings.json)에서 가져온다. 역할 projection은
 이 값을 소비하며 검증을 받는 native 소비자다.
 이 라우터는 역할 명단이나 권한 목록의 사본이 아니다.
 
@@ -49,7 +50,7 @@ guardrail·입력·출력·인계를 소유하고, 이 문서는 각 역할이 �
 
 ##### Excluded Responsibilities
 
-이 라우터는 역할 명단이나 권한 목록의 사본이 아니며, 책임은 도메인 경계만 설명한다. 실제로 허용되는 동작은 registry 권한과 명시적인 Task 소유권이 정하고, 구체 역할 본문이 자기 guardrail·입력·출력·인계를 소유하며, provider의 구체 값은 각 bindings가 소유한다. 검토 관점은 쓰기 권한이 아니다.
+이 라우터의 제외 범위는 [Purpose](#purpose)와 [Inputs and Outputs](#inputs-and-outputs)에 적은 그대로다.
 
 #### Current Contents
 

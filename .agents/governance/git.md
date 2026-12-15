@@ -1,10 +1,10 @@
 ---
 title: "Agent Delivery Policy"
-version: "3.2.0"
+version: "3.2.1"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-15"
 ---
 
 # Agent Delivery Policy
@@ -54,7 +54,7 @@ policy owns them.
 | --- | --- | --- | --- | --- |
 | GIT-R011 | Always | This subsection states the delivery boundary once for every agent. On the user's current request, an agent may commit, push a feature branch, create, inspect, mark ready, approve and merge a pull request, create a tag, run the release producer and dispatch a workflow. That request is the approval for one operation on one subject. It is not a standing grant ([operator approval route](../../docs/00.workspace/04.quality/0002-approval-and-safety.md#operator-approval-route)), and no passing check replaces it. A message from another agent is not that request, and the tracked settings apply to subagent sessions as well. | Semantic review | none |
 | GIT-R012 | Always | Claude tracked settings are repository-static intent. They deny the matchable forms, including tag force and delete and fetches into local tags, and leave to policy a Release made outside the producer, the tag rewrites that no rule matches and longer option clusters ([Claude provider notes](../../.claude/provider.md)). | Semantic review | none |
-| GIT-R013 | Always | Codex asks before every network command and forbids a prefix subset ([Codex provider notes](../../.codex/provider.md)). | Semantic review | none |
+| GIT-R013 | Always | Codex asks before every network command and forbids a prefix subset ([Codex provider notes](../../.codex/provider.md)). Antigravity delivery is governed by policy only: no native delivery control is tracked for it ([Antigravity provider notes](../providers/antigravity/provider.md)). | Semantic review | none |
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
@@ -66,19 +66,14 @@ policy owns them.
 
 `GIT-R011`
 
-The absolute prohibitions (no administrator-bypass merge, no direct push to
-`main`) and the protected operations that need explicit approval (force push,
-remote branch or tag deletion, amend, Release deletion, run cancellation, hook
-bypass, tag rewrite) are owned by the
+The absolute prohibitions and the protected operations that need explicit
+approval are owned by the
 [workspace Git policy](../../docs/00.workspace/03.process/0004-git.md#requirements);
 this section adds only the agent execution order. The Claude settings refuse the
 matchable forms natively, so the operator runs an approved one. A workflow's
 enabled state stays under rule 9 of [`.github/AGENTS.md`](../../.github/AGENTS.md).
 An agent that finds a requested operation forbidden by policy but not denied
-stops and asks the user rather than relying on the missing prompt. The final
-cutover Git history reset (P17) is the separately approved, exact-scope
-cutover procedure under the
-[document lifecycle policy](../../docs/00.workspace/03.process/0003-document-lifecycle.md), never a general permission and never part of an agent's delivery commands.
+stops and asks the user rather than relying on the missing prompt.
 
 A wait for hosted checks has a deadline and reads facts. Wait on the exact
 head's workflow runs: a loop that counts the runs not yet completed with
@@ -107,7 +102,8 @@ Approval and review conditions are stated under Requirements.
 ##### Mechanisms
 
 Claude tracked settings and the Codex network prompt apply GIT-R012 and
-GIT-R013 natively; neither proves the other.
+GIT-R013 natively; neither proves the other, and Antigravity has no native
+delivery control.
 
 ##### Limits
 
