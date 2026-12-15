@@ -1557,20 +1557,16 @@ class Registry:
     schema_version: str
     profiles: tuple[DocumentProfile, ...]
     lifecycle_domains: tuple[LifecycleDomain, ...]
-    readme_navigation: ReadmeNavigation | None = None
-    document_language: DocumentLanguage | None = None
-    shared_contract: SharedContract | None = None
-    common_document_contract: CommonDocumentBinding | None = None
-    common_forms: tuple[CommonForm, ...] = ()
-    # A comparison-base registry that predates it has no such record.
-    common_forms_record: CommonFormsRecord | None = None
-    # A comparison-base registry that predates it has neither section.
-    frontmatter_keys: tuple[FrontmatterKey, ...] = ()
-    frontmatter_dialect: FrontmatterDialect | None = None
-    # A comparison-base registry that predates it has no such section.
-    relationship_contract: RelationshipContract | None = None
-    # A comparison-base registry that predates it has no such section.
-    policy_rule_ids: PolicyRuleIds | None = None
+    readme_navigation: ReadmeNavigation
+    document_language: DocumentLanguage
+    shared_contract: SharedContract
+    common_document_contract: CommonDocumentBinding
+    common_forms: tuple[CommonForm, ...]
+    common_forms_record: CommonFormsRecord
+    frontmatter_keys: tuple[FrontmatterKey, ...]
+    frontmatter_dialect: FrontmatterDialect
+    relationship_contract: RelationshipContract
+    policy_rule_ids: PolicyRuleIds
 
 
 @dataclass(frozen=True)
@@ -3304,9 +3300,10 @@ def current_registry_diagnostics(
 
     They cover the key, dialect and extension records, the relationship
     contract, the policy rule ID section and the TemplateDefinition record of
-    every template. These refuse what a
-    comparison-base registry legitimately lacks, so they run from the strict
-    registry validator when it explicitly requests the current records.
+    every template. They judge the
+    current registry only: a comparison base is older and is read, never held
+    to rules added after it, so they run from the strict registry validator when
+    it explicitly requests the current records.
     """
 
     faults = _relationship_faults(root, raw_registry)
@@ -4628,26 +4625,15 @@ def _common_form_from_mapping(raw: Mapping[str, Any]) -> CommonForm:
 
 
 def _shared_contract_from_mapping(raw: Mapping[str, Any]) -> SharedContract:
-    # A comparison-base registry from before the object shape lists bare names;
-    # what it never recorded reads as unverified, as for the repository record.
     return SharedContract(
         **{
             **raw,
-            "extensions": tuple(
-                SharedExtension(item, item, *("unverified",) * 4)
-                if isinstance(item, str)
-                else SharedExtension(**item)
-                for item in raw["extensions"]
-            ),
+            "extensions": tuple(SharedExtension(**item) for item in raw["extensions"]),
         }
     )
 
 
-def _common_forms_record_from_mapping(
-    raw: Mapping[str, Any] | None,
-) -> CommonFormsRecord | None:
-    if not raw:
-        return None
+def _common_forms_record_from_mapping(raw: Mapping[str, Any]) -> CommonFormsRecord:
     return CommonFormsRecord(
         **{key: value for key, value in raw.items() if key != "forms"}
     )
@@ -4672,14 +4658,13 @@ def _typed_registry_from_mapping(raw: Mapping[str, Any]) -> Registry:
     }
 
     forms = tuple(
-        _common_form_from_mapping(item)
-        for item in (raw.get("common_forms") or {}).get("forms", ())
+        _common_form_from_mapping(item) for item in raw["common_forms"]["forms"]
     )
     forms_by_role = {form.form_id: form for form in forms}
 
     boolean_keys = frozenset(
         item["key"]
-        for item in raw.get("frontmatter_keys", ())
+        for item in raw["frontmatter_keys"]
         if item.get("data_type") == "boolean"
     )
 
@@ -4720,14 +4705,13 @@ def _typed_registry_from_mapping(raw: Mapping[str, Any]) -> Registry:
         for profile in profiles
     )
     # The code record reaches the document check through the profile.
-    rule_ids = _policy_rule_ids_from_mapping(raw.get("policy_rule_ids"))
-    if rule_ids is not None:
-        profiles = tuple(
-            replace(profile, policy_rule_ids=rule_ids)
-            if profile.document_role in POLICY_RULE_ROLES and profile.mode == "authored"
-            else profile
-            for profile in profiles
-        )
+    rule_ids = _policy_rule_ids_from_mapping(raw["policy_rule_ids"])
+    profiles = tuple(
+        replace(profile, policy_rule_ids=rule_ids)
+        if profile.document_role in POLICY_RULE_ROLES and profile.mode == "authored"
+        else profile
+        for profile in profiles
+    )
     return Registry(
         schema_version=schema_version,
         common_document_contract=(
@@ -4762,29 +4746,22 @@ def _typed_registry_from_mapping(raw: Mapping[str, Any]) -> Registry:
                     ),
                 }
             )
-            if "common_document_contract" in raw
-            else None
         ),
-        shared_contract=(
-            _shared_contract_from_mapping(raw["shared_contract"])
-            if "shared_contract" in raw
-            else None
-        ),
+        shared_contract=_shared_contract_from_mapping(raw["shared_contract"]),
         profiles=profiles,
         lifecycle_domains=domains,
-        readme_navigation=_readme_navigation_from_mapping(raw.get("readme_navigation")),
-        document_language=_document_language_from_mapping(raw.get("document_language")),
+        readme_navigation=_readme_navigation_from_mapping(raw["readme_navigation"]),
+        document_language=_document_language_from_mapping(raw["document_language"]),
         common_forms=forms,
-        common_forms_record=_common_forms_record_from_mapping(raw.get("common_forms")),
+        common_forms_record=_common_forms_record_from_mapping(raw["common_forms"]),
         frontmatter_keys=tuple(
-            _frontmatter_key_from_mapping(item)
-            for item in raw.get("frontmatter_keys", ())
+            _frontmatter_key_from_mapping(item) for item in raw["frontmatter_keys"]
         ),
         frontmatter_dialect=_frontmatter_dialect_from_mapping(
-            raw.get("frontmatter_dialect")
+            raw["frontmatter_dialect"]
         ),
         relationship_contract=_relationship_contract_from_mapping(
-            raw.get("relationship_contract")
+            raw["relationship_contract"]
         ),
         policy_rule_ids=rule_ids,
     )
@@ -4796,11 +4773,7 @@ POLICY_RULE_ROLES = frozenset(
 )
 
 
-def _policy_rule_ids_from_mapping(
-    raw: Mapping[str, Any] | None,
-) -> PolicyRuleIds | None:
-    if raw is None:
-        return None
+def _policy_rule_ids_from_mapping(raw: Mapping[str, Any]) -> PolicyRuleIds:
     return PolicyRuleIds(
         code_pattern=raw["code_pattern"],
         levels=tuple(raw["levels"]),
@@ -4818,11 +4791,7 @@ def _policy_rule_ids_from_mapping(
     )
 
 
-def _relationship_contract_from_mapping(
-    raw: Mapping[str, Any] | None,
-) -> RelationshipContract | None:
-    if raw is None:
-        return None
+def _relationship_contract_from_mapping(raw: Mapping[str, Any]) -> RelationshipContract:
 
     def checks(items: Sequence[Mapping[str, str]]) -> tuple[tuple[str, str], ...]:
         return tuple((item["rule_id"], item["path"]) for item in items)
@@ -4877,11 +4846,7 @@ def _frontmatter_key_from_mapping(raw: Mapping[str, Any]) -> FrontmatterKey:
     )
 
 
-def _frontmatter_dialect_from_mapping(
-    raw: Mapping[str, Any] | None,
-) -> FrontmatterDialect | None:
-    if raw is None:
-        return None
+def _frontmatter_dialect_from_mapping(raw: Mapping[str, Any]) -> FrontmatterDialect:
     return FrontmatterDialect(
         current_yaml=raw["current"]["yaml"],
         current_library=raw["current"]["library"],
@@ -4896,11 +4861,7 @@ def _frontmatter_dialect_from_mapping(
     )
 
 
-def _readme_navigation_from_mapping(
-    raw: Mapping[str, Any] | None,
-) -> ReadmeNavigation | None:
-    if raw is None:
-        return None
+def _readme_navigation_from_mapping(raw: Mapping[str, Any]) -> ReadmeNavigation:
     return ReadmeNavigation(
         placeholders=frozenset(raw["placeholders"]),
         forbidden_index_columns=frozenset(raw["forbidden_index_columns"]),
@@ -4990,11 +4951,7 @@ def _readme_navigation_registry_diagnostics(
     ]
 
 
-def _document_language_from_mapping(
-    raw: Mapping[str, Any] | None,
-) -> DocumentLanguage | None:
-    if raw is None:
-        return None
+def _document_language_from_mapping(raw: Mapping[str, Any]) -> DocumentLanguage:
     return DocumentLanguage(
         english_only_roots=tuple(raw["english_only_roots"]),
         korean_allowed_markdown_roots=tuple(

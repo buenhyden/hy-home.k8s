@@ -2203,7 +2203,9 @@ class FormRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(AUTHORITY.AuthorityError, "STAGE99_AGENT_FIELD"):
             AUTHORITY.validate_registry_authority(raw)
 
-    def test_authority_admits_exactly_the_three_new_optional_keys(self) -> None:
+    def test_authority_admits_the_profile_keys_and_requires_every_section(
+        self,
+    ) -> None:
         raw = self.candidate()
         AUTHORITY.validate_registry_authority(raw)
         profile = next(item for item in raw["profiles"] if item["id"] == GUIDE[1])
@@ -2218,16 +2220,22 @@ class FormRegistryTests(unittest.TestCase):
         raw["common_form"] = {}
         with self.assertRaisesRegex(AUTHORITY.AuthorityError, "REGISTRY_TOP_LEVEL"):
             AUTHORITY.validate_registry_authority(raw)
-        del raw["common_form"], raw["common_forms"]
+        del raw["common_form"]
         AUTHORITY.validate_registry_authority(raw)
-        # The key descriptions and the dialect are admitted top-level
-        # sections, each alone and both absent, as in a comparison-base registry;
-        # the policy rule ID section is admitted the same way.
-        for section in ("frontmatter_keys", "frontmatter_dialect", "policy_rule_ids"):
-            candidate = {**load_raw(), section: {}}
-            AUTHORITY.validate_registry_authority(candidate)
-            del candidate[section]
-            AUTHORITY.validate_registry_authority(candidate)
+        # Every top-level section is required; none may be left out.
+        for section in (
+            "common_forms",
+            "frontmatter_keys",
+            "frontmatter_dialect",
+            "policy_rule_ids",
+        ):
+            with self.subTest(section=section):
+                candidate = load_raw()
+                del candidate[section]
+                with self.assertRaisesRegex(
+                    AUTHORITY.AuthorityError, "REGISTRY_TOP_LEVEL"
+                ):
+                    AUTHORITY.validate_registry_authority(candidate)
         raw = {**load_raw(), "frontmatter_key": {}}
         with self.assertRaisesRegex(AUTHORITY.AuthorityError, "REGISTRY_TOP_LEVEL"):
             AUTHORITY.validate_registry_authority(raw)

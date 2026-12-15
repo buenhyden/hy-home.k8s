@@ -5,14 +5,7 @@
   "description": "Validates the single Stage 99 path, profile, frontmatter, section, lifecycle, relationship, and template-binding authority.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "$schema",
-    "$id",
-    "schema_version",
-    "common_document_contract",
-    "profiles",
-    "lifecycle_domains"
-  ],
+  "required": ["$schema", "$id", "schema_version", "profiles", "lifecycle_domains", "readme_navigation", "document_language", "shared_contract", "common_document_contract", "common_forms", "frontmatter_keys", "frontmatter_dialect", "work_residue", "relationship_contract", "policy_rule_ids", "reference_contract"],
   "properties": {
     "$schema": {
       "const": "./contracts/document-profile.schema.json"

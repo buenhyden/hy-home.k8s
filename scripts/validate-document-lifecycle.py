@@ -767,7 +767,7 @@ def _draft_requirement_basis(
     contract = registry.relationship_contract
     columns = {
         column
-        for relation in (contract.relations if contract else ())
+        for relation in contract.relations
         if relation.id == "requirement-basis"
         for profile_id, carrier, column in relation.canonical_owners
         if profile_id == "sdlc/spec" and carrier == "body_contract"
