@@ -48,6 +48,23 @@ class AgentRegistryTests(unittest.TestCase):
             )
         self.assertEqual(raised.exception.code, code)
 
+    def test_the_registry_names_all_three_providers(self) -> None:
+        providers = {row["id"]: row for row in self.registry["providers"]}
+        self.assertEqual(list(providers), ["claude", "codex", "antigravity"])
+        self.assertEqual(
+            providers["antigravity"],
+            {
+                "id": "antigravity",
+                "gateway": "AGENTS.md",
+                "projection_root": ".agents/agents",
+                "bindings": self.validator.ANTIGRAVITY_BINDINGS_PATH,
+            },
+        )
+        self.validator.validate_registry(REPOSITORY_ROOT, self.registry_copy())
+        dropped = self.registry_copy()
+        dropped["providers"] = dropped["providers"][:2]
+        self.assert_rule(dropped, "AGENT-REGISTRY-SCHEMA")
+
     def test_role_skill_assignments_preserve_domain_and_read_only_boundaries(self):
         roles = {row["id"]: row for row in self.registry["roles"]}
         for role, inappropriate in (
@@ -177,7 +194,7 @@ class CapabilityModelBindingTests(unittest.TestCase):
     def test_a_model_departure_is_declared_rather_than_implied(self) -> None:
         for role in self.registry["roles"]:
             tier = role["capability_tier_ref"].rsplit("#", 1)[-1]
-            for provider in self.validator.REGISTRY_PROVIDER_IDS:
+            for provider in self.validator.NATIVE_PROVIDER_IDS:
                 resolved = self.validator._bound_model(self.bindings, role, provider)
                 binding = self.bindings[provider]
                 with self.subTest(role=role["id"], provider=provider):
@@ -319,9 +336,7 @@ class ProviderBindingLoaderTests(unittest.TestCase):
 
     def test_current_tables_bind_without_widening_and_keep_advisory_bash(self) -> None:
         bindings = self.validator.load_provider_bindings(self.root, self.registry)
-        self.assertEqual(
-            set(bindings), {row["id"] for row in self.registry["providers"]}
-        )
+        self.assertEqual(set(bindings), set(self.validator.NATIVE_PROVIDER_IDS))
         self.assertIn(
             "Bash", bindings["claude"]["permission_scopes"]["read-only-evidence"]
         )
