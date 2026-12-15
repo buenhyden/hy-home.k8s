@@ -1,6 +1,6 @@
 ---
 title: "Authority-First SDLC and Agent Governance Convergence"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -47,6 +47,8 @@ predecessors.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 The repository has repeatedly encoded the same policy in prose, registries,
 templates, validators, aggregate shell blocks, fixtures, current-document
 digests, and historical snapshots. Those controls made earlier migrations
@@ -54,13 +56,6 @@ auditable, but many transition contracts became permanent current owners.
 This produced conflicting terminal shapes, large mutation matrices, exact
 corpus counts, and branch-relative SHA pins that require validator changes for
 ordinary current-document edits.
-
-The active corpus also retains separate PRD, SRS, and Interface forms for a
-small workspace; prefixed architecture and reference paths; one monolithic
-`tasks.md`; optional Stage 03 design/test families; provider-specific agent
-policy copies; a four-surface agent harness including Gemini and Antigravity;
-and an Archive that mirrors full historical bodies. These surfaces overlap in
-purpose and disagree with the final user-approved ownership boundaries.
 
 [ISO/IEC/IEEE 29148](https://www.iso.org/standard/72089.html),
 [ISO/IEC/IEEE 42010](https://www.iso.org/standard/74393.html), and
@@ -79,7 +74,21 @@ Those sources support the separation of responsibilities below. They do not
 mandate the exact local paths, IDs, status labels, or work-package order; those
 are repository governance decisions.
 
+##### Decision Scope
+
+The active corpus also retains separate PRD, SRS, and Interface forms for a
+small workspace; prefixed architecture and reference paths; one monolithic
+`tasks.md`; optional Stage 03 design/test families; provider-specific agent
+policy copies; a four-surface agent harness including Gemini and Antigravity;
+and an Archive that mirrors full historical bodies. These surfaces overlap in
+purpose and disagree with the final user-approved ownership boundaries.
+
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Preserve the current taxonomy and add more transition exceptions**
 
@@ -110,10 +119,13 @@ commit and bounded mapping are proven.
 Rejected because behavior, implementation strategy, and execution evidence
 have different lifecycle and review responsibilities even when co-located.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The costs and the reason each option was excluded are stated with that option under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 **Authority-first convergence**
 
@@ -280,6 +292,10 @@ table and deleted in the same change; the successor names it in `supersedes`
 and Traceability. Active documents link a current owner, not an archived file.
 Deletion remains atomic with consumer-zero proof.
 
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -294,6 +310,8 @@ Deletion remains atomic with consumer-zero proof.
 | [WS-ADR-0002](./0002-current-corpus-retention-and-validation-ownership.md) | Scoped amendment only: top-level independent tests/fixtures and responsibility/risk-based module review replace the two validation-layout clauses named above; WS-ADR-0001 remains accepted. | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -329,6 +347,8 @@ Deletion remains atomic with consumer-zero proof.
 - Dropping the dormant adapters and Gemini CLI reduces provider breadth
   deliberately; Antigravity stays a supported provider whose native surface its
   implementing change adds.
+
+##### Follow-up
 
 **Operational implications**
 

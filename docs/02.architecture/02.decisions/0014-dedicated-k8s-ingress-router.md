@@ -1,10 +1,10 @@
 ---
 title: "Dedicated Kubernetes Ingress Router on hy-k8s.home.arpa"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0014"
 scope:
   subject: "hy-home.k8s"
@@ -42,21 +42,31 @@ host names.
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 - The Traefik of the external services workspace (`hy-home.docker`) holds the
   host's `0.0.0.0:80` and `0.0.0.0:443`. The k3d configuration also maps
   `80:80` and `443:443` on the serverlb, so the two entry points cannot coexist
   on the same host address.
-- k8s routes reached k3d through dynamic config placed in that Traefik's file
-  provider. This repository's `traefik/` reference files and the external
-  workspace's actual files named different backends, and every k8s route
-  change had to touch both repositories.
 - ingress-nginx is a LoadBalancer Service on MetalLB `172.18.0.240`. That
   address sits on the Docker bridge `k3d-hyhome`, so only the server itself can
   reach it; LAN clients cannot.
 - The host uses the static address `192.168.0.13/24` on `enp4s0`, and at the
   time of the decision `192.168.0.14` gave no ARP reply.
 
+##### Decision Scope
+
+- k8s routes reached k3d through dynamic config placed in that Traefik's file
+  provider. This repository's `traefik/` reference files and the external
+  workspace's actual files named different backends, and every k8s route
+  change had to touch both repositories.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Keep the external Traefik forwarding k8s routes**
 
@@ -81,10 +91,13 @@ host names.
 - Bad:
   - It is a Docker bridge address, so LAN clients cannot reach it.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - The host names k8s serves are `<name>.hy-k8s.home.arpa`. The current names
   are `argo` (ArgoCD), `kiali`, `headlamp`, `rollouts`, and `adminer`; a new app
@@ -99,6 +112,9 @@ host names.
   the host's `192.168.0.14:80` and `192.168.0.14:443` and forwards them to the
   fixed ingress-nginx NodePorts `30080` and `30443`. ingress-nginx terminates
   TLS.
+
+##### Authority and Effect
+
 - The ingress-nginx Service keeps its LoadBalancer (`172.18.0.240`). That
   address is the server-internal validation path.
 - The external services workspace's Traefik carries no k8s routes. This
@@ -117,12 +133,7 @@ host names.
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Changing the host names of external services (OpenBao, Grafana, Keycloak, and others)
-- Replacing the ingress controller or adopting the Gateway API
-- Public certificates, ACME, or running a wildcard DNS server
-- Changing the MetalLB address pool
+##### Impacts
 
 - **Positive**:
   - Adding or changing a k8s route takes only this repository's Ingress
@@ -136,6 +147,16 @@ host names.
     `hy-k8s.home.arpa` names to `192.168.0.14`.
   - Clients that used the old `*.hy.home.arpa` k8s addresses must move to the
     new names.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Changing the host names of external services (OpenBao, Grafana, Keycloak, and others)
+- Replacing the ingress controller or adopting the Gateway API
+- Public certificates, ACME, or running a wildcard DNS server
+- Changing the MetalLB address pool
+
 - **Operational**:
   - The k3d serverlb's host address is fixed when the cluster is created.
     Changing it means recreating the cluster.

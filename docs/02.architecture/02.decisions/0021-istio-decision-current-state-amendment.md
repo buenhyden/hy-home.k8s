@@ -1,10 +1,10 @@
 ---
 title: "Istio Decision Current-State Amendment"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0021"
 scope:
   subject: "hy-home.k8s"
@@ -42,7 +42,7 @@ pattern of one record that replaces named clauses.
 
 #### 개발 맥락과 제약
 
-**Problem and Drivers**
+##### Problem and Drivers
 
 On 2026-12-01 the three Istio Applications moved to chart 1.31.4 from
 `https://blob.istio.io/istio-release/charts`. The old host
@@ -60,7 +60,7 @@ say:
 - **PROD-ADR-0019:** its 2026-11-05 clarification says that the rebuild has not
   run and that all three Applications pin 1.25.2.
 
-**Decision Scope**
+##### Decision Scope
 
 The scope is the wording of those clauses. Excluded are any manifest, chart
 value or validator; Istio 1.32; Gateway API; the Istio ingress gateway;
@@ -68,23 +68,25 @@ ambient mode; and any claim that a cluster runs 1.31.4.
 
 #### 검토한 기술 대안
 
-**Considered Options**
-
-- Amend the named clauses in one record.
-- Supersede PROD-ADR-0003 and PROD-ADR-0019 with successor ADRs.
-- Edit the accepted clauses in place.
-
-**Trade-offs**
-
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 | Amend the named clauses in one record | Both decisions read true; their still-valid clauses and inbound links stay | A reader combines each amended ADR with this record | Chosen |
 | Supersede with successor ADRs | One document per decision | Deletes two records whose other clauses (sidecar model, opt-in injection, disabled IngressGateway, the rebuild method) stay current, and churns inbound links | Not selected |
 | Edit in place | No extra record | Forbidden by Stage 02 rule 3 | Not selected |
 
+##### Considered Options
+
+- Amend the named clauses in one record.
+- Supersede PROD-ADR-0003 and PROD-ADR-0019 with successor ADRs.
+- Edit the accepted clauses in place.
+
+##### Trade-offs
+
+The Option table above states the benefit, cost and reason for each option; this document holds no separate alternative trade-off table.
+
 #### 선택과 근거
 
-**Chosen Option**
+##### Chosen Option
 
 These clauses are replaced; everything else in PROD-ADR-0003 and PROD-ADR-0019 stays
 accepted.
@@ -108,7 +110,7 @@ accepted.
    rebuild and its checks are operator observations, recorded where they
    run. This replaces the 2026-11-05 clarification.
 
-**Authority and Effect**
+##### Authority and Effect
 
 The operator, as request owner, asked for this update on 2026-12-01 and
 accepted this record the same day in this session. Compliance is
@@ -139,7 +141,7 @@ clarifications point here.
 
 #### 운영 영향 및 이관 대상
 
-**Impacts**
+##### Impacts
 
 - **Positive**: both accepted Istio decisions read true against the
   repository through this record.
@@ -147,7 +149,7 @@ clarifications point here.
 - **Operational**: the rebuild, STRICT mTLS, the `adminer` canary and the
   Kiali, telemetry and tracing checks remain operator observations.
 
-**Follow-up**
+##### Follow-up
 
 The platform owner records the rebuild observations in the Task that runs
 them. A later Istio version or host change amends clause 1 again. Recovery

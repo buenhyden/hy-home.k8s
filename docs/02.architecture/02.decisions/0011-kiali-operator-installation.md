@@ -1,10 +1,10 @@
 ---
 title: "Kiali Operator Installation"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0011"
 scope:
   subject: "hy-home.k8s"
@@ -40,12 +40,23 @@ PROD-ADR-0016 own the later router and endpoint changes.
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 PROD-ADR-0004 chose the `kiali-server` Helm chart, pinned Kiali 2.6.x, and listed the
 Kiali Operator as a non-goal. A change of 2026-03-30 migrated the
 installation to the operator. The repository has declared that install since,
 so PROD-ADR-0004's install-mode clauses describe a state the tree no longer has.
 
+##### Decision Scope
+
+No separate scope statement exists in this document; the clauses this decision replaces are named in the Lifecycle Traceability table under Chosen Option.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Return to the `kiali-server` chart**
 
@@ -59,10 +70,13 @@ so PROD-ADR-0004's install-mode clauses describe a state the tree no longer has.
 - Bad: an accepted decision would keep contradicting the implementation it
   governs.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - Install Kiali through the `kiali-operator` Helm chart declared by
   `gitops/apps/root/platform-kiali-app.yaml`. The Application owns the chart
@@ -75,8 +89,15 @@ so PROD-ADR-0004's install-mode clauses describe a state the tree no longer has.
   verify the gateway CA supplied by bootstrap; ESO supplies credentials from
   OpenBao references. The Grafana browser link uses the same HTTPS name.
   Tempo remains `http://tempo-external.platform.svc.cluster.local:3200`.
+
+##### Authority and Effect
+
 - Keep PROD-ADR-0004's ingress host, cert-manager TLS and egress NetworkPolicy
   boundary unchanged.
+
+- **Requirement**: [REQ-0004-FR-0004 and REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md)
+- **Current architecture**: [PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md)
+- **Implementation source**: [Kiali Application](../../../gitops/apps/root/platform-kiali-app.yaml)
 
 ##### Lifecycle Traceability
 
@@ -84,11 +105,16 @@ so PROD-ADR-0004's install-mode clauses describe a state the tree no longer has.
 | --- | --- | --- |
 | [PROD-ADR-0004](0004-kiali-external-observability.md) | Replaces only the install-mode/version clauses and operator non-goal; PROD-ADR-0004 stays accepted for its remaining boundaries, with no whole-document supersession | N/A — no affected Spec |
 
-- **Requirement**: [REQ-0004-FR-0004 and REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md)
-- **Current architecture**: [PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md)
-- **Implementation source**: [Kiali Application](../../../gitops/apps/root/platform-kiali-app.yaml)
-
 #### 운영 영향 및 이관 대상
+
+##### Impacts
+
+- **Positive**: the decision log matches the reconciled desired state, and the
+  operator owns the Kiali resource lifecycle.
+- **Trade-offs**: the operator adds a controller and a CRD to a local
+  single-instance install, which is the complexity PROD-ADR-0004 had avoided.
+
+##### Follow-up
 
 **Explicit Non-goals**
 
@@ -96,10 +122,6 @@ so PROD-ADR-0004's install-mode clauses describe a state the tree no longer has.
 - Production-grade authentication.
 - Installing Prometheus, Grafana or Tempo inside the cluster.
 
-- **Positive**: the decision log matches the reconciled desired state, and the
-  operator owns the Kiali resource lifecycle.
-- **Trade-offs**: the operator adds a controller and a CRD to a local
-  single-instance install, which is the complexity PROD-ADR-0004 had avoided.
 - **Operational**: an operator chart upgrade can change the Kiali resource
   schema, so upgrades are reviewed as chart changes.
 

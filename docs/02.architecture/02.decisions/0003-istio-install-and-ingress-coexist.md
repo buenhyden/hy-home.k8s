@@ -1,10 +1,10 @@
 ---
 title: "Istio Default Profile with Traefik Coexistence"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0003"
 scope:
   subject: "hy-home.k8s"
@@ -36,11 +36,22 @@ This ADR settles on installing Istio through Helm with the `default` profile, co
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 A service mesh (mTLS, traffic management, observability) is needed, and the Traefik-based external exposure ([PROD-ADR-0018](./0018-ingress-nginx-replacement-with-traefik.md)) must stay.
 The platform runs on one Linux server ([PROD-ADR-0013](./0013-linux-server-single-host-baseline.md)) with a limited resource budget, so install complexity must be minimal.
 The Istio IngressGateway must coexist with Traefik without port conflicts.
 
+##### Decision Scope
+
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Enable the Istio IngressGateway**
 
@@ -57,10 +68,13 @@ The Istio IngressGateway must coexist with Traefik without port conflicts.
 - Good: convenient profile-based install
 - Bad: cannot be managed declaratively through GitOps
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+This record keeps each option's costs and exclusion reasons in its own Bad entry under Considered Options, so no separate cost list is kept here.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - Istio is installed from the `base`, `cni` and `istiod` Helm charts at `https://blob.istio.io/istio-release/charts`; the version is the one [PROD-ADR-0019](./0019-istio-supported-release-upgrade.md) governs, currently 1.31.4 (a chart pin in Git; whether a cluster runs it is an operator observation).
 - Profile: `default` (no ambient mesh; the sidecar model). The Istio CNI node agent runs at sync wave 1 beside `istio-base`, and istiod enables CNI redirection.
@@ -71,6 +85,10 @@ The Istio IngressGateway must coexist with Traefik without port conflicts.
   - Traefik handles external exposure; the Istio Gateway CR is not used.
 - Sidecar injection is **namespace opt-in**: it applies only to namespaces labeled `istio-injection=enabled`. `apps` and the ingress controller namespace `traefik` ([`namespace-traefik.yaml`](../../../gitops/platform/namespaces/namespace-traefik.yaml)) are injected; `argo-rollouts` and `istio-system` carry no injection label, and `monitoring` is explicitly `disabled`.
 
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -79,12 +97,7 @@ The Istio IngressGateway must coexist with Traefik without port conflicts.
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Using the Istio IngressGateway in place of Traefik
-- Adopting ambient mesh
-- An istioctl-based install (not possible through GitOps)
-- Multi-cluster Istio federation
+##### Impacts
 
 - **Positive**:
   - Service mesh capabilities (mTLS, traffic policy) are gained.
@@ -95,6 +108,15 @@ The Istio IngressGateway must coexist with Traefik without port conflicts.
   - Registering the Istio CRDs requires updating the AppProject clusterResourceWhitelist.
   - Pods with an injected sidecar run more containers and use more resources.
   - Istio must be installed before Kiali.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Using the Istio IngressGateway in place of Traefik
+- Adopting ambient mesh
+- An istioctl-based install (not possible through GitOps)
+- Multi-cluster Istio federation
 
 ## 적용과 확인
 

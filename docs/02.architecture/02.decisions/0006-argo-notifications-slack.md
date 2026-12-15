@@ -1,10 +1,10 @@
 ---
 title: "Argo Notifications with Slack"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0006"
 scope:
   subject: "hy-home.k8s"
@@ -37,10 +37,25 @@ ArgoCD app events (sync failure, health degradation, deployment completion) are 
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 A way to deliver GitOps events (app sync failure, health degradation) and, where enabled, Rollouts events to operators automatically is needed.
 The ArgoCD Helm chart v2.x bundles the Notifications controller, so it can be enabled with `notifications.enabled=true` without a separate install.
 
+##### Decision Scope
+
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
+
+The feasible options are the rows of the Alternative table under Trade-offs.
+
+##### Trade-offs
 
 | Alternative | Trade-off |
 | ------------------------------- | ------------------------------------------------------------------------------------- |
@@ -48,10 +63,9 @@ The ArgoCD Helm chart v2.x bundles the Notifications controller, so it can be en
 | Standalone Notifications deployment | Needless duplication; excessive at this scale |
 | Prometheus Alertmanager → Slack | An external Prometheus already exists, but ArgoCD is the source of GitOps events, so Notifications fits |
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
-
 #### 선택과 근거
+
+##### Chosen Option
 
 - `notifications.enabled: true` is added to the ArgoCD Helm values.
 - Slack authenticates with an app token (`service.slack`, token `$slack-token`), not a webhook. The token is managed as OpenBao `secret/platform/notifications` → ESO ExternalSecret through the `vault-backend` ClusterSecretStore ([PROD-ADR-0012](./0012-openbao-secret-backend.md)) → the `argocd-notifications-secret` k8s Secret.
@@ -59,6 +73,8 @@ The ArgoCD Helm chart v2.x bundles the Notifications controller, so it can be en
 - Default subscriptions send `on-health-degraded`, `on-sync-failed` and `on-deployed` to `slack:hy-home-alerts` ([REQ-0002-NFR-0001](../../01.requirements/0002-argo-notifications-slack.md)).
 - Per-app opt-in: a per-app subscription may add another channel through the annotation `notifications.argoproj.io/subscribe.on-deployed.slack: <channel>`.
 - Rollouts completion and abort events: the Rollouts controller's notification engine uses the same app token from the OpenBao `platform/notifications` entry through its own ExternalSecret in `argo-rollouts`. The `on-rollout-completed` and `on-rollout-aborted` triggers and their templates are defined in the Rollouts chart values after the upstream `manifests/notifications` catalog (the controller ships none), with a default subscription to the shared channel. The OpenBao entry must hold `slack_token` before that ExternalSecret can become ready.
+
+##### Authority and Effect
 
 **Decision status**
 
@@ -72,17 +88,21 @@ Accepted — 2026-03-30
 
 #### 운영 영향 및 이관 대상
 
+##### Impacts
+
+- `argocd-notifications-cm` ConfigMap: templates + triggers (managed through GitOps)
+- `argocd-notifications-secret` (ESO): Slack token (OpenBao `secret/platform/notifications.slack_token`)
+- The `secret/platform/notifications` path must be added to OpenBao by hand (an external bootstrap task) and must hold `slack_token`
+- An `argocd-notifications-controller` Pod is added to the argocd namespace
+
+##### Follow-up
+
 **Explicit Non-goals**
 
 - Email/PagerDuty notifications (the Slack app-token integration only)
 - Automatic per-app notification channel routing (a single shared channel is the default)
 - Custom Rollouts notification templates beyond the two catalog trigger and template pairs
 - Alertmanager integration
-
-- `argocd-notifications-cm` ConfigMap: templates + triggers (managed through GitOps)
-- `argocd-notifications-secret` (ESO): Slack token (OpenBao `secret/platform/notifications.slack_token`)
-- The `secret/platform/notifications` path must be added to OpenBao by hand (an external bootstrap task) and must hold `slack_token`
-- An `argocd-notifications-controller` Pod is added to the argocd namespace
 
 **Operational prerequisite**
 

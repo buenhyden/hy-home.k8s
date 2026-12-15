@@ -1,6 +1,6 @@
 ---
 title: "Work Residue Ledger Amendment"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -48,6 +48,8 @@ The current user accepted this decision on 2026-11-13. The acceptance is recorde
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 The current requirements ask for one machine ledger from which unfinished,
 adoption and survey state is derived, and forbids a competing progress ledger.
 The accepted clauses read more broadly than that rule:
@@ -70,7 +72,16 @@ retired: `scripts/validation/repository/quality.py` refuses a tracked
 `.agents` routes registered. These, not a governance validator, are the guards
 that exist.
 
+##### Decision Scope
+
+The affected clauses and documents are named in Chosen Option and Lifecycle Traceability below.
+
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Keep "no ledger" and carry residue in Task rows only**: rejected; the
   requirements ask for one machine ledger and Task rows cannot detect residue
@@ -82,14 +93,13 @@ that exist.
 - **Superseding each of the four ADRs**: rejected because their other clauses
   stay current.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The reason each option was excluded is stated with it under Considered Options.
 
 #### 선택된 결정과 이유
 
-The operator, as request owner, decided this on 2026-11-13. Compliance is
-confirmed by the strict document checks and by comparing each amended sentence
-with this text.
+##### Chosen Option
 
 1. **Ledger rule.** One JSON ledger with its schema holds work residue only:
    open handoffs, conflicts, adoption items and survey items. The Task and its
@@ -125,6 +135,12 @@ with this text.
    surface holds no residue state. A roster copies instance state; the residue
    ledger holds residue pointers only.
 
+##### Authority and Effect
+
+The operator, as request owner, decided this on 2026-11-13. Compliance is
+confirmed by the strict document checks and by comparing each amended sentence
+with this text.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -135,6 +151,8 @@ with this text.
 | [WS-ADR-0006](./0006-local-qa-and-semver-release-ownership.md) | Narrows the permanent-progress-ledger Non-goal by clarification; every other clause stays | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -150,6 +168,9 @@ with this text.
   no-ledger clauses read consistently, and Markdown-only or JSON-only residue
   becomes detectable once package 2 exists.
 - **Negative**: a reader must combine each amended ADR with this record.
+
+##### Follow-up
+
 - **Operational**: none until package 2; until then no ledger file exists and
   Plan and Task review shows package-local state.
 

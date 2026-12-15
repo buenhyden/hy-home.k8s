@@ -1,6 +1,6 @@
 ---
 title: "Local QA and SemVer Release Ownership"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -47,12 +47,16 @@ whole documents or rewrite their accepted text.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 The previous delivery model combined local editing and index checks with
 hosted QA and per-main-push SHA tags. Hosted full QA was later removed, leaving
 its `NOT_RUN` evidence, an isolated hosted check and now-obsolete job
 projections. A tag-triggered changelog artifact does not provide committed
 release history. Small document edits also select broad checks whose
 implementation-regression purpose differs from content conformance.
+
+##### Decision Scope
 
 The request owner now selects local QA, removal of obsolete or duplicate
 execution after coverage transfer, and one SemVer tag/Release producer with
@@ -63,6 +67,11 @@ assets and external-service interfaces; other workspaces do not become test
 targets merely because the same general request names them.
 
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - Keep local and hosted full QA at every delivery stage. This preserves an
   independent hosted observation but retains repeated work and conflicts with
@@ -82,10 +91,13 @@ targets merely because the same general request names them.
   This provides editable copies but makes the authoritative execution state
   ambiguous and adds reconciliation machinery without a distinct owner.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The costs and the reason each option was excluded are stated with that option under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 <a id="one-local-validation-graph"></a>
 
@@ -211,6 +223,10 @@ and links connect these owners; complete Spec/Task copies and bidirectional
 status overwrites are excluded. Remote field updates and Release publication
 remain actual external operations with their applicable authority and evidence.
 
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -221,6 +237,8 @@ remain actual external operations with their applicable authority and evidence.
 | [WS-ADR-0005](0005-agent-contract-and-resource-ownership.md) | Scoped amendment: the exclusive evaluation runner it assigned to `.agents/evaluations/` is retired; the evidence domain and its forms continue | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -252,6 +270,10 @@ omit a necessary check, so changes to that graph need focused refusal cases,
 named unit regressions and the affected purpose gates. Release
 publication still depends on authenticated remote state, and any existing
 server-required checks need an explicitly observed transition.
+
+##### Follow-up
+
+No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in Impacts.
 
 ## 적용과 확인
 

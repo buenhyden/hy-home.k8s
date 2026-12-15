@@ -1,6 +1,6 @@
 ---
 title: "Governance Decision Current-State Amendment"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -48,6 +48,8 @@ registry or governance file.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 The 2026-11-05 Stage 02 review recorded, in each ADR's Traceability, accepted
 clauses that later decisions or the implementation replaced without restating
 them. Rule 3 of the Stage 02 instructions forbids rewriting them in place, and
@@ -76,7 +78,16 @@ sources are:
   [`.markdownlint-cli2.yaml`](../../../../.markdownlint-cli2.yaml): both exclude
   `docs/98.archive/` except its `README.md`.
 
+##### Decision Scope
+
+The decision applies to the accepted ADR clauses it replaces, listed under Chosen Option and Lifecycle Traceability.
+
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Successor ADRs that supersede each document**: rejected; it would delete
   seven records whose other clauses stay current and churn every inbound link.
@@ -84,14 +95,13 @@ sources are:
   WS-ADR-0008 removed them deliberately.
 - **Editing the accepted clauses in place**: rejected by Stage 02 rule 3.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The costs and the reason each option was excluded are stated with that option under Considered Options.
 
 #### 선택된 결정과 이유
 
-The operator, as request owner, approved these replacements on 2026-11-05.
-Compliance is confirmed by the strict document checks and by comparing each
-clause with the source named in Context.
+##### Chosen Option
 
 1. **Archive clauses.** WS-ADR-0001's "minimal Git-backed lookup layer" with
    Migration and Tombstone records and its recovery-identity rules, WS-ADR-0002's
@@ -132,6 +142,12 @@ clause with the source named in Context.
    and Markdown lint" reads: its files other than `docs/98.archive/README.md`
    are excluded; the README stays formatted and linted as the stage index.
 
+##### Authority and Effect
+
+The operator, as request owner, approved these replacements on 2026-11-05.
+Compliance is confirmed by the strict document checks and by comparing each
+clause with the source named in Context.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -145,6 +161,8 @@ clause with the source named in Context.
 | [WS-ADR-0008](./0008-unvalidated-archive.md) | Replaces only the lint-exclusion scope | N/A — no Spec package; documentation amendment |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -160,6 +178,10 @@ clause with the source named in Context.
 - **Negative**: none; each owner ADR states the current clauses itself.
 - **Operational**: none; the replaced clauses already had no implementing
   check.
+
+##### Follow-up
+
+No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in Impacts.
 
 ## 적용과 확인
 

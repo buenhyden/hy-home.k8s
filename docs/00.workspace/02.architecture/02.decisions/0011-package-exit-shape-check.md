@@ -1,6 +1,6 @@
 ---
 title: "Package Exit Shape Check"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -48,6 +48,8 @@ the owning Task. It authorizes no package disposition by itself.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 WS-ADR-0010 Decisions 4 to 6 define how a completed Stage 03 package leaves the
 tree: the package Task freezes its consumer, hold, authority and method
 decision before the final source commit; the surviving Requirement's Archived
@@ -64,7 +66,16 @@ rejected: WS-ADR-0010 Decision 5 lets a source stay in place without a time
 limit, and marking each deferral would need a new field the lifecycle policy
 forbids.
 
+##### Decision Scope
+
+The affected clauses and documents are named in Chosen Option and Lifecycle Traceability below.
+
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Presence gate:** rejected; it conflicts with WS-ADR-0010 Decision 5 and
   needs a deferral marker the policy forbids.
@@ -72,10 +83,13 @@ forbids.
 - **Range check in CI:** rejected for now; the merge base hides a package
   created and closed in one range.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The reason each option was excluded is stated with it under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 1. **Event-scoped shape check.** In the lifecycle validator's `staged` mode,
    rule `LIFECYCLE-PACKAGE-EXIT` refuses a staged change that deletes any
@@ -95,6 +109,10 @@ forbids.
    in no CI or explicit-ref comparison. WS-ADR-0010 Decision 6 still governs
    everything except the shape named in Decision 1.
 
+##### Authority and Effect
+
+This section records no separate approval; the lineage of this decision and its effect on WS-ADR-0010 are in Lifecycle Traceability below.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -102,6 +120,8 @@ forbids.
 | [WS-ADR-0010](./0010-manual-document-disposition-review.md) | Narrows only Decision 6's "validators do not enforce them" for the Stage 03 package exit shape; every other clause stays | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -116,6 +136,9 @@ forbids.
 - **Trade-off:** a withdrawal takes two commits, the cancellation first and
   the deletion with its lineage summary later. A commit made without the
   active hooks is not checked.
+
+##### Follow-up
+
 - **Follow-up:** replay coverage over committed ranges remains open work.
 
 ## 적용과 확인

@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts for Progressive Delivery"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0005"
 scope:
   subject: "hy-home.k8s"
@@ -37,11 +37,26 @@ The Rollouts Dashboard UI is installed alongside it to provide visual rollout st
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 With only ArgoCD's default Deployment-based delivery, the platform cannot express progressive delivery safety well enough.
 Progressive delivery (canary, blue-green), Prometheus metric-based AnalysisRuns, and an automatic abort/rollback boundary on failure are needed.
 Argo Rollouts comes from the same ecosystem as ArgoCD (argoproj) and integrates with it natively.
 
+##### Decision Scope
+
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
+
+The feasible options are the rows of the Alternative table under Trade-offs.
+
+##### Trade-offs
 
 | Alternative | Trade-off |
 | ------------- | ------------------------------------------------------------ |
@@ -49,10 +64,9 @@ Argo Rollouts comes from the same ecosystem as ArgoCD (argoproj) and integrates 
 | Flagger | Flagger depends heavily on the Istio/Nginx controllers, which adds complexity |
 | Manual deployment | Safe but not automated |
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
-
 #### 선택과 근거
+
+##### Chosen Option
 
 - Argo Rollouts v1.9.0 (chart 2.40.9) is installed in the `argo-rollouts` namespace.
 - Chart: `argoproj.github.io/argo-helm`, chart name: `argo-rollouts`
@@ -60,6 +74,8 @@ Argo Rollouts comes from the same ecosystem as ArgoCD (argoproj) and integrates 
 - Controller metrics are enabled.
 - The platform imposes no promotion mode. Each application chooses manual promotion or timed steps gated by an approved Prometheus AnalysisTemplate in its own Rollout, and a failing check aborts the rollout.
 - The Prometheus analysis provider uses the external Prometheus endpoint, `https://prometheus.hy.home.arpa` ([PROD-ADR-0016](./0016-external-services-over-host-addresses.md)). The controller's own metrics are scraped by in-cluster Alloy (PROD-ADR-0023).
+
+##### Authority and Effect
 
 **Decision status**
 
@@ -73,16 +89,20 @@ Accepted — 2026-03-30
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Imposing a platform-wide promotion mode (manual or automatic)
-- Multi-cluster Rollouts
-- Standardizing custom Analysis metrics platform-wide
+##### Impacts
 
 - The `argo-rollouts` namespace is added
 - AppProject `platform` allows the Rollouts chart repo and the `argo-rollouts` namespace, and the AppProject `apps` namespaceResourceWhitelist allows `Rollout` and `AnalysisTemplate` for workload consumption
 - The host is served by the dedicated k8s router ([PROD-ADR-0014](./0014-dedicated-k8s-ingress-router.md))
 - App teams must convert `Deployment` manifests to `Rollout` (in the apps namespaces)
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Imposing a platform-wide promotion mode (manual or automatic)
+- Multi-cluster Rollouts
+- Standardizing custom Analysis metrics platform-wide
 
 ## 적용과 확인
 

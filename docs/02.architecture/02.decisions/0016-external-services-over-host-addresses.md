@@ -1,10 +1,10 @@
 ---
 title: "External Services Reached Through Host-Published Addresses"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0016"
 scope:
   subject: "hy-home.k8s"
@@ -42,6 +42,8 @@ on the shared docker network `k3d-hyhome`.
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 The state as of 2026-09-23:
 
 - At its owner's direction, the external workspace detached every Compose
@@ -49,9 +51,6 @@ The state as of 2026-09-23:
   fixed addresses, the Traefik k3d routes, the Prometheus NodePort job, and the
   k8s dashboards and alert rules are gone. Containers already running keep
   their old addresses until they are recreated.
-- Every external service contract in this repository used a `172.18.0.x`
-  container address. When the containers are recreated, ESO, the ArgoCD
-  Valkey, log collection, and Kiali all break together.
 - The host's primary address is `192.168.0.13`, and the external Traefik binds
   `80/443` on it. The ports reachable at that address from `k3d-hyhome` are:
   - open: `443` (Traefik), `3100` (Loki), `3200` (Tempo), `26379` (`mng-valkey`),
@@ -64,7 +63,18 @@ The state as of 2026-09-23:
 - The k3d API certificate's SAN lacks `192.168.0.13`. Once OpenBao leaves
   `k3d-hyhome`, it cannot reach the API by the name `k3d-hyhome-server-0`.
 
+##### Decision Scope
+
+- Every external service contract in this repository used a `172.18.0.x`
+  container address. When the containers are recreated, ESO, the ArgoCD
+  Valkey, log collection, and Kiali all break together.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Make the cluster self-sufficient**
 
@@ -81,10 +91,13 @@ The state as of 2026-09-23:
 - Bad:
   - It conflicts with the external workspace owner's decision.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - The cluster reaches external services at the host address `192.168.0.13`
   and host-published ports. The `*-external` Service names in the `platform`
@@ -101,6 +114,9 @@ The state as of 2026-09-23:
   CoreDNS custom zone resolves that name to `192.168.0.13`. The `vault-external`
   Service and EndpointSlice, and the cluster-internal HTTP local-only exception,
   are retired.
+
+##### Authority and Effect
+
 - The k3d API binds only `192.168.0.13:6550` and puts that address in its
   certificate SAN. The OpenBao Kubernetes auth `kubernetes_host` is
   `https://192.168.0.13:6550`.
@@ -120,13 +136,7 @@ The state as of 2026-09-23:
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Changing the external workspace's port publishing, bind addresses, or
-  Traefik routes; publishing Prometheus and Grafana on the host is a request to
-  the external workspace
-- Fixing the cause of the Alloy OTLP `4317` connection refusal
-- Moving the external backends into the cluster
+##### Impacts
 
 - **Positive**:
   - The two workspaces no longer share a docker network or container
@@ -138,6 +148,17 @@ The state as of 2026-09-23:
     a port is narrowed to loopback, the cluster cannot reach it.
   - Bootstrap must manage the CoreDNS custom zone and the root CA ConfigMap.
   - Changing the k3d API bind requires recreating the cluster.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Changing the external workspace's port publishing, bind addresses, or
+  Traefik routes; publishing Prometheus and Grafana on the host is a request to
+  the external workspace
+- Fixing the cause of the Alloy OTLP `4317` connection refusal
+- Moving the external backends into the cluster
+
 - **Operational**:
   - The operator changes the OpenBao `kubernetes_host` to the new address.
   - Until Prometheus and Grafana are published on the host, remote write and

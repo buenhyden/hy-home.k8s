@@ -1,10 +1,10 @@
 ---
 title: "Affected Pull Request GitOps Validation"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "WS-ADR-0017"
 scope:
   subject: "hy-home.k8s"
@@ -34,14 +34,14 @@ created: "2026-12-14"
 
 #### 현재 맥락과 결정 동인
 
-**Problem and Drivers**
+##### Problem and Drivers
 
 The PR metadata and style checks report evidence for different inputs. A PR
 can change the repository's desired Kubernetes state while passing both checks.
 The local GitOps identity validator already reads the declared resource graph
 and rejects malformed, unsupported, missing or duplicate objects.
 
-**Decision Scope**
+##### Decision Scope
 
 This decision amends the hosted-validation clause of WS-ADR-0006. It covers
 selection, execution and reporting of static GitOps identity validation on
@@ -50,22 +50,24 @@ keep their respective input and authority boundaries.
 
 #### 검토한 대안
 
-**Considered Options**
-
-Keep local GitOps validation alone, add one hosted job per leaf, or share the
-existing PR candidate job and environment.
-
-**Trade-offs**
-
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 | Local only | Avoids hosted work. | Leaves hosted GitOps assurance absent. | Not selected: the Problem states a PR can change desired Kubernetes state while passing the hosted metadata and style checks. |
 | Separate leaf jobs | Isolates failure displays. | Duplicates checkout or setup for selected leaves. | not stated in this document |
 | Shared PR job | Shares setup and preserves the required job name. The aggregate distinguishes what each leaf observed. | The workflow definition itself remains editable by a PR. | Chosen: the Decision reports style, CI lock and GitOps identity checks under the existing `style-pr` status. |
 
+##### Considered Options
+
+Keep local GitOps validation alone, add one hosted job per leaf, or share the
+existing PR candidate job and environment.
+
+##### Trade-offs
+
+The benefit, cost and risk of each option are stated in the option table above.
+
 #### 선택된 결정과 이유
 
-**Chosen Option**
+##### Chosen Option
 
 Use the existing `style-pr` status to report selected style, CI lock and
 GitOps identity checks. Bind the reviewed base, head and merge identities and
@@ -74,7 +76,7 @@ The GitOps leaf calls the reviewed base's existing validator against candidate
 data. The final step requires success for each selected leaf and a skipped
 outcome for each unselected leaf.
 
-**Authority and Effect**
+##### Authority and Effect
 
 P01 clarification, 2026-11-20: the current scoped user request extends the
 existing selected PR job to affected purpose checks under D01. It retains
@@ -112,7 +114,7 @@ and [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md)
 
 #### 긍정적·부정적 영향 및 후속 조치
 
-**Impacts**
+##### Impacts
 
 Implemented in `.github/workflows/ci.yml` and accepted by the
 operator on 2026-11-18. The changed GitOps scope gets an additional static
@@ -120,7 +122,7 @@ identity result on the exact PR merge input. A metadata edit still verifies
 applicable candidate checks when same-input hosted evidence cannot be
 authenticated.
 
-**Follow-up**
+##### Follow-up
 
 The topology update reached `main` before any change to the CI dependency
 lock, and the GitOps leaf was inapplicable on that candidate. A hosted run in which the

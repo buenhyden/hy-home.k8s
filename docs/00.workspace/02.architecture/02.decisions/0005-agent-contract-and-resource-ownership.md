@@ -1,6 +1,6 @@
 ---
 title: "Agent Contract and Resource Ownership"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -51,6 +51,8 @@ supersession; its body and metadata remain unchanged.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 The current registry, role boundaries, common workflows, provider projections
 and validation lanes already separate declaration from execution evidence.
 Replacing those working owners would enlarge the migration without resolving
@@ -73,11 +75,18 @@ need revision are narrower:
   Their separation across root trees makes that concern harder to identify
   without adding independent consumers.
 
+##### Decision Scope
+
 These are ownership changes, not evidence that native discovery, model access,
 hook delivery or live operations work. Existing results keep their observed
 scope and date.
 
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Keep the current ownership restrictions.** This minimizes the diff and
   retains simple presence checks, but continues to reject approved skill-owned
@@ -94,10 +103,13 @@ scope and date.
   migration, but gives up cohesion for a single homogeneous concern. The
   decision instead gives the evidence one package owner.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The costs and the reason each option was excluded are stated with that option under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 1. **Preserve the common execution structure.** Common governance remains the
    owner of shared policy; the neutral registry owns role, permission, skill
@@ -155,6 +167,8 @@ scope and date.
    positive and negative verdict are preserved. Synthetic evaluation remains repository-static
    evidence; it cannot certify actual provider behavior.
 
+##### Authority and Effect
+
 The knowledge-surface migration is implemented: its owners are
 `scripts/validate-knowledge-surface.py`, the domain-fact fields in
 `.agents/knowledge/domains.md`, and the skill-owned validator
@@ -168,6 +182,8 @@ This establishes no runtime enforcement.
 | [WS-ADR-0004](0004-common-knowledge-and-prompt-surfaces.md) | User-approved scoped amendment for skill resources, knowledge facts and evaluation ownership, adding current-authority boundaries; WS-ADR-0004 remains accepted for unchanged clauses, with no whole-document supersession | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -193,6 +209,10 @@ and pointer-only knowledge. Fact freshness and deletion now require explicit
 validation and review; merely relocating files would leave the requirement
 unmet. Existing provider differences and unavailable runtime evidence remain
 visible rather than being concealed by a common folder layout.
+
+##### Follow-up
+
+No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in Impacts.
 
 ## 적용과 확인
 

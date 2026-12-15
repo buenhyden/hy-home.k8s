@@ -1,10 +1,10 @@
 ---
 title: "Kiali with External Observability Stack"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0004"
 scope:
   subject: "hy-home.k8s"
@@ -36,11 +36,22 @@ This ADR records the decision to install Kiali from the `kiali-server` Helm char
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 Kiali is needed to visualize the Istio service mesh's traffic topology and metrics.
 Prometheus, Grafana, and Tempo run as an external Docker-hosted observability stack and are connected through GitOps Service/EndpointSlice objects without a separate install inside K8s.
 Docker Traefik proxies `kiali.hy-k8s.home.arpa` to the k3d ingress.
 
+##### Decision Scope
+
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Kiali Operator**
 
@@ -57,10 +68,13 @@ Docker Traefik proxies `kiali.hy-k8s.home.arpa` to the k3d ingress.
 - Good: reuses the existing Grafana
 - Bad: cannot visualize the Istio service mesh topology
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+This record keeps each option's costs and exclusion reasons in its own Bad entry under Considered Options, so no separate cost list is kept here.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - The Kiali `kiali-server` Helm chart (`https://kiali.org/helm-charts`) is installed in the `istio-system` namespace.
   - It runs as a single instance without a separate Kiali Operator.
@@ -75,6 +89,10 @@ Docker Traefik proxies `kiali.hy-k8s.home.arpa` to the k3d ingress.
 - External exposure: a Docker Traefik router `kiali-k3d` is added (managed in the separate Traefik repo).
 - Kiali egress NetworkPolicy: allows only the Prometheus/Grafana/Tempo EndpointSlice addresses and the required Kubernetes/DNS/Istio control-plane egress.
 
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -83,12 +101,7 @@ Docker Traefik proxies `kiali.hy-k8s.home.arpa` to the k3d ingress.
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- An operator-based Kiali install
-- Production-grade authentication hardening (this is local only)
-- Installing Prometheus/Grafana inside K8s
-- Jaeger integration (Tempo is used instead)
+##### Impacts
 
 - **Positive**:
   - Service mesh traffic topology, metrics, and tracing are visible in one UI.
@@ -98,6 +111,15 @@ Docker Traefik proxies `kiali.hy-k8s.home.arpa` to the k3d ingress.
   - The network path to the external Prometheus/Grafana/Tempo must be kept.
   - The Kiali egress NetworkPolicy must state the observability scope.
   - Istio must be installed first.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- An operator-based Kiali install
+- Production-grade authentication hardening (this is local only)
+- Installing Prometheus/Grafana inside K8s
+- Jaeger integration (Tempo is used instead)
 
 ## 적용과 확인
 

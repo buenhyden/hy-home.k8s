@@ -1,10 +1,10 @@
 ---
 title: "Ingress-NGINX Replacement with Traefik"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0018"
 scope:
   subject: "hy-home.k8s"
@@ -42,6 +42,8 @@ redirects. Gateway API is deferred until the Istio upgrade in
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 - The Kubernetes project retired ingress-nginx. Best-effort maintenance ended
   in March 2026, and the repository was archived on 2026-03-24. The last
   release is controller v1.15.1 (chart 4.15.1, 2026-03-19). No further
@@ -52,15 +54,7 @@ redirects. Gateway API is deferred until the Istio upgrade in
   (admission webhook remote code execution) and by the later ingress-nginx CVEs
   through CVE-2026-4342. Chart 4.15.1 fixes those CVEs only until the next
   unpatched issue.
-- The current Ingresses use five ingress-nginx annotations:
-  - `ssl-redirect` on all routes;
-  - `permanent-redirect` on the apex routes;
-  - `app-root` on Kiali;
-  - `service-upstream` and `upstream-vhost` on adminer.
 
-  The last two make the injected controller reach the STRICT-mTLS workload
-  through its mesh host, which keeps the Argo Rollouts canary on the adminer
-  `VirtualService` working.
 - Per the Traefik documentation read on 2026-10-16, Traefik v3.7 supports all
   five annotations through its `kubernetesIngressNGINX` provider, and the
   provider has not been experimental since v3.6.2. Traefik publishes a
@@ -72,10 +66,28 @@ redirects. Gateway API is deferred until the Istio upgrade in
   requires the Istio upgrade first, because 1.25.2 is end of life and outside
   its supported Kubernetes range. It also requires rewriting every route,
   replacing the canary mechanism and adding a new validator.
+
+##### Decision Scope
+
+- The current Ingresses use five ingress-nginx annotations:
+  - `ssl-redirect` on all routes;
+  - `permanent-redirect` on the apex routes;
+  - `app-root` on Kiali;
+  - `service-upstream` and `upstream-vhost` on adminer.
+
+  The last two make the injected controller reach the STRICT-mTLS workload
+  through its mesh host, which keeps the Argo Rollouts canary on the adminer
+  `VirtualService` working.
+
 - The validator's controller identity lives in one `CONTROLLER` declaration, so
   swapping controllers no longer means rewriting QA.
 
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Istio Gateway API now:** rejected for this step. It depends on a
   six-minor-version Istio upgrade, rewrites every route as `HTTPRoute`, and
@@ -87,10 +99,13 @@ redirects. Gateway API is deferred until the Istio upgrade in
   route rewrite. Rejected.
 - **Stay on ingress-nginx 4.15.1:** rejected. There will be no further upstream fixes.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+Each option's cost and the reason it was excluded or deferred are stated in its Considered Options entry; the Option table above has no rows.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - Replace ingress-nginx with Traefik 3.7.15 or later, through the `traefik` Helm
   chart (v42 or later; the Application runs chart 42.1.3), in a dedicated namespace with Istio sidecar injection
@@ -120,6 +135,10 @@ redirects. Gateway API is deferred until the Istio upgrade in
   the Traefik chart value checks cover the NodePorts, the enabled providers and
   the class. The live `verify-ingress-tls.sh` uses the Traefik names.
 
+##### Authority and Effect
+
+This document records no separate approver or approval date for this decision; the earlier decisions it replaces or leaves in place are named in the Lifecycle Traceability table below.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -129,13 +148,7 @@ redirects. Gateway API is deferred until the Istio upgrade in
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Adopting Gateway API, `HTTPRoute` or the Istio ingress gateway (revisit after
-  the Istio upgrade of PROD-ADR-0019).
-- Upgrading Istio (PROD-ADR-0019).
-- Changing host names, TLS issuance, the MetalLB pool or the serverlb address.
-- Adding annotations or Traefik CRD routing.
+##### Impacts
 
 - Positive: the unmaintained controller leaves the cluster without rewriting
   any route. The adminer mesh path and canary keep their current mechanism.
@@ -162,6 +175,16 @@ redirects. Gateway API is deferred until the Istio upgrade in
   - the namespace manifest;
   - the PeerAuthentication comment;
   - the operations policies.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Adopting Gateway API, `HTTPRoute` or the Istio ingress gateway (revisit after
+  the Istio upgrade of PROD-ADR-0019).
+- Upgrading Istio (PROD-ADR-0019).
+- Changing host names, TLS issuance, the MetalLB pool or the serverlb address.
+- Adding annotations or Traefik CRD routing.
 
 ## 적용과 확인
 

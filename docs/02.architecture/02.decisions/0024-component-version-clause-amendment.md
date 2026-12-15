@@ -1,10 +1,10 @@
 ---
 title: "Component Version Clause Amendment"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0024"
 scope:
   subject: "hy-home.k8s"
@@ -39,26 +39,18 @@ forbids rewriting an accepted decision in place.
 
 #### 개발 맥락과 제약
 
-**Problem and Drivers**
+##### Problem and Drivers
 
 PROD-ADR-0002 says that cert-manager v1.17.x is installed. PROD-ADR-0011 names Kiali chart
 `2.10.0` as current. Both versions are gone, and upstream no longer supports
 cert-manager 1.17.
 
-**Decision Scope**
+##### Decision Scope
 
 The scope is those two version clauses. Excluded are every other clause and any
 manifest change.
 
 #### 검토한 기술 대안
-
-**Considered Options**
-
-- Say that the executable source owns the version.
-- Replace the old numbers with the new ones.
-- Leave the clauses as history.
-
-**Trade-offs**
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -66,9 +58,19 @@ manifest change.
 | Write the new numbers | The number is in the decision | Out of date again at the next upgrade | Not selected |
 | Leave as history | No new record | An accepted decision keeps naming an unsupported version | Not selected |
 
+##### Considered Options
+
+- Say that the executable source owns the version.
+- Replace the old numbers with the new ones.
+- Leave the clauses as history.
+
+##### Trade-offs
+
+The Option table above states the benefit, cost and reason for each option; this document holds no separate alternative trade-off table.
+
 #### 선택과 근거
 
-**Chosen Option**
+##### Chosen Option
 
 1. **PROD-ADR-0002:** "cert-manager v1.17.x is installed" reads "cert-manager is
    installed at the version that
@@ -78,7 +80,7 @@ manifest change.
 
 Everything else in both decisions stays accepted.
 
-**Authority and Effect**
+##### Authority and Effect
 
 The operator accepted this record on 2026-12-03 in this session.
 Compliance is confirmed by comparing each clause with the two Applications.
@@ -102,12 +104,12 @@ This record supersedes no decision as a whole. It replaces the named clauses of
 
 #### 운영 영향 및 이관 대상
 
-**Impacts**
+##### Impacts
 
 - **Positive**: an upgrade no longer makes these decisions wrong.
 - **Negative**: a reader combines each amended ADR with this record.
 
-**Follow-up**
+##### Follow-up
 
 None. Recovery is a revert of this record.
 

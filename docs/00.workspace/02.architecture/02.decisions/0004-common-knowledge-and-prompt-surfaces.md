@@ -1,6 +1,6 @@
 ---
 title: "Common Knowledge and Prompt Surfaces"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -42,6 +42,8 @@ separately observable evidence.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 That former decision decided that optional memory, rules, prompts, evaluations and scripts
 folders are not created. That clause was written when no material in the
 repository needed those owners, so a blanket prohibition cost nothing and
@@ -55,6 +57,8 @@ or duplicated inside policy documents that own a different subject. The
 prohibition now blocks work rather than preventing drift, and a decision that
 forbids a directory the repository requires is the kind of stale clause the
 document contract exists to catch.
+
+##### Decision Scope
 
 The retired memory structure is a separate matter. It was retired because a
 generated progress ledger competed with the owning Spec Task for the same
@@ -73,6 +77,11 @@ context, never a progress ledger of execution state.
 
 #### 검토한 대안
 
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
+
 - Absorb the material into existing documents: fewer paths and no new profile,
   but the prompt input and output contracts are left without an owner, and
   orientation material continues to accumulate inside policy documents that own
@@ -85,10 +94,13 @@ context, never a progress ledger of execution state.
   is historical evidence of what was decided and when. Rejected in favour of
   the successor pattern that decision itself used on its own predecessor.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The costs and the reason each option was excluded are stated with that option under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 1. `.agents/governance/` owns common policies and normative SDLC;
    `.agents/roles/` owns stable role metadata and neutral responsibilities.
@@ -124,6 +136,10 @@ context, never a progress ledger of execution state.
    provider write hook validate the new hidden paths. Old-root reintroduction,
    broken links, invalid metadata and widened permissions fail closed.
 
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -131,6 +147,8 @@ context, never a progress ledger of execution state.
 | N/A — a former decision on unadopted directories; Git history keeps it | Revises the unadopted-directory clause to adopt a knowledge and a prompt surface; preserves the authority-location, skill-routing, gateway, preservation and validation clauses | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -151,15 +169,17 @@ and refused against, instead of prose that varies per session. The knowledge
 surface gives orientation material one owner instead of scattering it through
 policy documents that own other subjects.
 
-Both directories add validation obligations before they add value: each needs a
-Stage 99 profile, a template, coverage in the affected-surface contract, and at
-least one named consumer. A directory with no consumer is drift with a nicer
-path, so the adopting work is not complete when the directory exists.
-
 Keeping the memory, rule and script directories unadopted preserves one owner
 per concern. Two of the directories that decision refused are adopted here; the
 others keep that decision's answer and its reasoning, and evaluation evidence
 has its owner in `.agents/evaluations/`.
+
+##### Follow-up
+
+Both directories add validation obligations before they add value: each needs a
+Stage 99 profile, a template, coverage in the affected-surface contract, and at
+least one named consumer. A directory with no consumer is drift with a nicer
+path, so the adopting work is not complete when the directory exists.
 
 ## 적용과 확인
 

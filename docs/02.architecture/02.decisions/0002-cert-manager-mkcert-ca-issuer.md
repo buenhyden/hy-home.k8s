@@ -1,10 +1,10 @@
 ---
 title: "cert-manager with mkcert CA as ClusterIssuer"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0002"
 scope:
   subject: "hy-home.k8s"
@@ -36,11 +36,22 @@ This ADR records the decision to introduce cert-manager as the platform's TLS ce
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 Platform growth (Headlamp, Istio/Kiali, Argo Rollouts Dashboard) increases the number of ingresses that need TLS.
 Previously `bootstrap-local.sh` injected mkcert certificates into K8s Secrets by hand, and that burden grows with every new service.
 The mkcert rootCA is already in the local trust store, so if cert-manager issues certificates from the same rootCA, every new service's TLS is trusted without extra browser setup.
 
+##### Decision Scope
+
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Keep manual mkcert certificate injection**
 
@@ -57,10 +68,13 @@ The mkcert rootCA is already in the local trust store, so if cert-manager issues
 - Good: no rootCA injection needed
 - Bad: browsers do not trust it, and the local trust store must be re-registered
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+This record keeps each option's costs and exclusion reasons in its own Bad entry under Considered Options, so no separate cost list is kept here.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - cert-manager v1.17.x is installed through GitOps as a platform component.
 - The mkcert rootCA (`secrets/certs/rootCA.pem`) is injected at bootstrap as a K8s Secret in the `cert-manager` namespace.
@@ -68,6 +82,10 @@ The mkcert rootCA is already in the local trust store, so if cert-manager issues
 - **New services** (Headlamp, Kiali, Argo Rollouts Dashboard) get TLS certificates through a cert-manager `Certificate` CR.
 - **The existing ArgoCD** keeps the manual `argocd-local-tls` injection (to preserve behavior; it can move in a later Phase).
 - ACME/Let's Encrypt is not used (unsuitable for the local hy-k8s.home.arpa domain).
+
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
 
 ##### Lifecycle Traceability
 
@@ -77,12 +95,7 @@ The mkcert rootCA is already in the local trust store, so if cert-manager issues
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- ACME/Let's Encrypt integration
-- Moving ArgoCD's existing TLS to cert-manager right away (a later Phase)
-- Operating multiple ClusterIssuers
-- Wiring Vault PKI in as a cert-manager issuer
+##### Impacts
 
 - **Positive**:
   - TLS issuance for new services is automated declaratively through GitOps.
@@ -92,6 +105,15 @@ The mkcert rootCA is already in the local trust store, so if cert-manager issues
   - Bootstrap gains a step that injects the rootCA Secret.
   - ArgoCD TLS temporarily stays mixed between cert-manager and manual injection.
   - The cert-manager CRDs must be added to the AppProject clusterResourceWhitelist.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- ACME/Let's Encrypt integration
+- Moving ArgoCD's existing TLS to cert-manager right away (a later Phase)
+- Operating multiple ClusterIssuers
+- Wiring Vault PKI in as a cert-manager issuer
 
 ## 적용과 확인
 

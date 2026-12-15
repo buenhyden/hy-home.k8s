@@ -1,6 +1,6 @@
 ---
 title: "Registry Schema Version SemVer Amendment"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -46,6 +46,8 @@ Task. It accepts no criterion by itself.
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 The current requirements separate the Registry serialization version from the
 profile content version, and say an integer value moves by an explicit mapping
 after its consumers are analysed. On 2026-11-14 the user decided that the
@@ -65,7 +67,16 @@ makes the registry the single machine owner of document form;
 [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) is the
 governance view.
 
+##### Decision Scope
+
+The affected clauses and documents are named in Chosen Option and Lifecycle Traceability below.
+
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **The integer 11**: rejected; an integer cannot carry MINOR and
   PATCH steps, and the user decided the string form.
@@ -76,10 +87,13 @@ governance view.
 - **Keep the value at 10 for additive keys**: rejected; the strict consumers
   reject an unknown key, so such a key is a breaking change.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The reason each option was excluded is stated with it under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 1. **Representation.** `schema_version` is a JSON string holding a SemVer value
    of the repository grammar with no prerelease and no build metadata, in the
@@ -120,6 +134,10 @@ governance view.
    this record. Compliance is confirmed by the registry, Markdown profile,
    links and lifecycle validators, the regression tests and the owning Task.
 
+##### Authority and Effect
+
+The decision maker and the confirmation of compliance are stated in item 7 of Chosen Option; the lineage to WS-ADR-0003 and WS-ADR-0013 is in Lifecycle Traceability below.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -128,6 +146,8 @@ governance view.
 | [WS-ADR-0013](./0013-registry-common-form-model.md) | Amends only Decision 1's integer sentence; every other clause stays | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -148,6 +168,10 @@ governance view.
   guard, the registry value and the schema `const` together, and an old blob
   stays readable while the history window reaches it. The integer branch of the
   reader function ends when no replayed commit predates this change.
+
+##### Follow-up
+
+No follow-up work item is stated in this document; the end of the integer branch of the reader function is stated in the Operational item of Impacts.
 
 ## 적용과 확인
 

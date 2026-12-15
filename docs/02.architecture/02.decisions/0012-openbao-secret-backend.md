@@ -1,10 +1,10 @@
 ---
 title: "OpenBao as the Runtime Secret Backend"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0012"
 scope:
   subject: "hy-home.k8s"
@@ -40,12 +40,16 @@ that former decision.
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 The external services workspace (`hy-home.docker`) retired its Vault
 container and runs OpenBao. That workspace's current facts are:
 
 - containers `openbao` and `openbao-agent`, image `openbao/openbao:2.6.2`
 - the gateway route `https://openbao.hy.home.arpa` on `192.168.0.13:443`
   ([PROD-ADR-0016](./0016-external-services-over-host-addresses.md))
+
+##### Decision Scope
 
 This repository still kept the removed Vault address (`172.18.0.8`) and host
 as its desired state and bootstrap defaults, so ESO pointed at an endpoint that
@@ -54,6 +58,11 @@ Kubernetes auth method, so ESO's `vault` provider and the existing
 ClusterSecretStore work unchanged.
 
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Rename the Kubernetes identifiers to `openbao-*` too**
 
@@ -72,10 +81,13 @@ ClusterSecretStore work unchanged.
   - The external workspace retired Vault, so it points at a backend that does
     not exist.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 - The single source of runtime secrets is the external OpenBao. Plaintext
   secrets are kept out of Git, manifests, documents, and logs.
@@ -89,6 +101,9 @@ ClusterSecretStore work unchanged.
   uses no reviewer JWT (`disable_local_ca_jwt`), so ESO's own token goes to
   TokenReview. Host-side administration and bootstrap use the same address
   with a verified CA.
+
+##### Authority and Effect
+
 - The Kubernetes identifier `vault-backend`, the ESO
   `vault` provider, and the KV paths (`secret/platform/*`,
   `secret/apps/<app>/config`) do not change. These names refer to the API
@@ -102,12 +117,7 @@ ClusterSecretStore work unchanged.
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Renaming the Kubernetes ClusterSecretStore or NetworkPolicy
-- OpenBao operations such as migrating secret values, unsealing, and setting
-  up auth mounts and roles; the external workspace operator owns them
-- Forcing apps to call the OpenBao SDK directly
+##### Impacts
 
 - **Positive**:
   - The desired state, bootstrap, and static validation match the actual
@@ -120,6 +130,16 @@ ClusterSecretStore work unchanged.
     documents must state how the two relate.
   - If an upstream change breaks OpenBao's Vault API compatibility, the ESO
     provider choice must be reconsidered.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Renaming the Kubernetes ClusterSecretStore or NetworkPolicy
+- OpenBao operations such as migrating secret values, unsealing, and setting
+  up auth mounts and roles; the external workspace operator owns them
+- Forcing apps to call the OpenBao SDK directly
+
 - **Operational**:
   - The external operator keeps OpenBao's Kubernetes auth `kubernetes_host`,
     CA, and role settings aligned with this contract; OpenBao uses no reviewer

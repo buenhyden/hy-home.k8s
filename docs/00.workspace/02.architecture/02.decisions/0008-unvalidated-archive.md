@@ -1,6 +1,6 @@
 ---
 title: "Unvalidated Archive"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -38,6 +38,8 @@ archive or on Git history to be understood. The directory keeps its README and d
 
 #### 현재 맥락과 결정 동인
 
+##### Problem and Drivers
+
 A former decision kept retained
 units frozen, catalogued and re-verified: a Retention Catalog with Git
 envelopes, a Retention Assessment table, an ordered citation table, sealed
@@ -53,17 +55,29 @@ every CI/CD check of the archive's files and entries, together with the
 migration checks, and then to delete the archived files and keep only the
 README and structure.
 
+##### Decision Scope
+
+The decision applies to `docs/98.archive/` and to the checks that read it; the consumers it affects are named under Chosen Option.
+
 #### 검토한 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Keep the code and disable the gates.** Rejected: the operator asked for
   deletion, and dormant validators still constrain every later change.
 - **Keep the archive bodies without validation.** Rejected: the operator
   asked to keep only the README and structure.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+The costs and the reason each option was excluded are stated with that option under Considered Options.
 
 #### 선택된 결정과 이유
+
+##### Chosen Option
 
 - `docs/98.archive/**` is outside the document inventory. No profile, form,
   lifecycle, link, catalog, retention, citation, assessment, envelope or
@@ -84,6 +98,10 @@ README and structure.
 - The archive keeps its README and disposition directories. Its earlier
   bodies, tombstones, migration ledgers and catalog leave the tree.
 
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
@@ -91,6 +109,8 @@ README and structure.
 | N/A — a former decision on archive retention; Git history keeps it | Supersedes that decision, removed from the decision log and summarized in WS-AD-0001 Archived Lineage; no retention unit, catalog or citation table carries forward | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
+
+##### Impacts
 
 **Explicit Non-goals**
 
@@ -107,6 +127,10 @@ README and structure.
 - A current document links the current owner, not an archived file. An
   existing link into the archive stays unchecked, so a completed record that
   cannot be edited keeps its bytes.
+
+##### Follow-up
+
+No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in Impacts.
 
 ## 적용과 확인
 

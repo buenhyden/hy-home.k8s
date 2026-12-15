@@ -1,6 +1,6 @@
 ---
 title: "Argo CD Source Integrity Non-adoption"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -44,6 +44,8 @@ would address the same gap.
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 The research pack records a Git, chart, and image identity gap for this
 repository. Three facts frame the decision.
 
@@ -76,7 +78,16 @@ an agent action, and this decision triggers none of it.
 And no commit in this repository is GPG-signed; the pack independently records
 that no Git signature enforcement was observed.
 
+##### Decision Scope
+
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 **Commit-SHA pinning of `targetRevision` — not adopted ([PROD-ADR-0010](./0010-mutable-target-revision-retention.md)).** Replaces
 the mutable branch with an immutable content identity, giving both verifiability
@@ -108,10 +119,13 @@ again every cycle. Recording the decision and its reversal condition is what sto
 the question from being re-litigated, in the same way the blocking-class closure
 of the prior cycle stops structurally unreachable rows from being re-tested.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+Each option's cost and the reason it was rejected are stated with that option under Considered Options, so no separate cost list is kept here.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 Do not adopt Argo CD Source Integrity.
 
@@ -122,6 +136,10 @@ or a trust policy for this purpose.
 
 Commit-SHA pinning of `targetRevision` is not adopted either: [PROD-ADR-0010](./0010-mutable-target-revision-retention.md) retains the mutable `main` revision, so no preferred control is pending. Pinning would address the gap's actual cause without key management, signing discipline or a fail-closed gate, but this decision does not schedule it.
 
+##### Authority and Effect
+
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+
 ##### Lifecycle Traceability
 
 | Decision lineage                                | Replacement relation                                                                             | Affected Spec                                                           |
@@ -129,6 +147,21 @@ Commit-SHA pinning of `targetRevision` is not adopted either: [PROD-ADR-0010](./
 | N/A — direct human approval recorded in the Spec body; Git history keeps it | N/A — first non-adoption decision over a fired research refresh trigger; supersedes no prior ADR | N/A — no active Spec package |
 
 #### 운영 영향 및 이관 대상
+
+##### Impacts
+
+The identity gap stays open and stays recorded. `REQ-WERPC-008` and
+`REQ-WERPC-025` keep `Partial`; declining a capability changes no status.
+
+Reconciliation keeps its current failure surface. Adopting the facility with
+`mode: strict` would have added a fail-closed gate on every synced commit, and no
+warn-only or audit mode could be confirmed in the current documentation. For a
+single-operator lab whose recovery model is Git-revert-first, an unsigned
+fix-up commit or a merge produced by the Git host's default merge button would
+have stopped reconciliation for real workloads until the signing problem was
+resolved. That failure mode is not introduced.
+
+##### Follow-up
 
 **Explicit Non-goals**
 
@@ -142,17 +175,6 @@ Commit-SHA pinning of `targetRevision` is not adopted either: [PROD-ADR-0010](./
   Argo CD's binaries rather than this repository's sources.
 - It does not assess whether Source Integrity is enforced anywhere at runtime. No
   cluster was contacted.
-
-The identity gap stays open and stays recorded. `REQ-WERPC-008` and
-`REQ-WERPC-025` keep `Partial`; declining a capability changes no status.
-
-Reconciliation keeps its current failure surface. Adopting the facility with
-`mode: strict` would have added a fail-closed gate on every synced commit, and no
-warn-only or audit mode could be confirmed in the current documentation. For a
-single-operator lab whose recovery model is Git-revert-first, an unsigned
-fix-up commit or a merge produced by the Git host's default merge button would
-have stopped reconciliation for real workloads until the signing problem was
-resolved. That failure mode is not introduced.
 
 The legacy GPG surface is on a removal path. `AppProject.spec.signatureKeys`,
 `argocd proj add-signature-key`, `remove-signature-key`, and the `verifyResult`

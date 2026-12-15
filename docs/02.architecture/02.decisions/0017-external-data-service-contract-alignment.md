@@ -1,10 +1,10 @@
 ---
 title: "External Data Service Contract Alignment"
-version: "2.0.0"
+version: "2.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 artifact_id: "PROD-ADR-0017"
 scope:
   subject: "hy-home.k8s"
@@ -47,6 +47,8 @@ does not establish remote publication or observed cluster reconciliation.
 
 #### 개발 맥락과 제약
 
+##### Problem and Drivers
+
 At the reviewed local source, Kubernetes required `mng-valkey` for Argo CD
 at host `192.168.0.13:26379`, but also declared optional PostgreSQL
 `postgres-write-external:15432` and `postgres-read-external:15433` through
@@ -55,6 +57,16 @@ database server, while its actual UI could return HTTP 200 without a working
 database connection. The earlier read-only sample found both HA host ports
 refused and did not show `pg-router` in selected Docker metadata. That sample
 does not test the independent management or development PostgreSQL.
+
+[REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md)
+requires reproducible desired state (FR-0001), explicit external data
+interfaces (FR-0003), currently supported UI claims (FR-0004), validation
+depth and truthful live evidence (FR-0008), fail-closed source references
+(FR-0010), and no secret values in Git or logs (NFR-0002). The existing
+observation and local change were recorded in the implementing Task. External Docker runtime and credentials remain outside
+this repository.
+
+##### Decision Scope
 
 The tracked external Compose contracts at
 `77a80bc1478c3dfb46cfe8b8de97aa971817c494` distinguish four services:
@@ -72,15 +84,12 @@ The external workspace's separate LAB PostgreSQL loopback ports
 Kubernetes consumer or a replacement for the removed HA routes. This decision
 does not delete or reconfigure foreign LAB services.
 
-[REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md)
-requires reproducible desired state (FR-0001), explicit external data
-interfaces (FR-0003), currently supported UI claims (FR-0004), validation
-depth and truthful live evidence (FR-0008), fail-closed source references
-(FR-0010), and no secret values in Git or logs (NFR-0002). The existing
-observation and local change were recorded in the implementing Task. External Docker runtime and credentials remain outside
-this repository.
-
 #### 검토한 기술 대안
+
+| Option | Benefit | Cost and Risk | Reason |
+| --- | --- | --- | --- |
+
+##### Considered Options
 
 - **Keep the opt-in HA PostgreSQL route.** This preserves the old Adminer
   default and desired EndpointSlices, but the old K8s LAN `15432/15433`
@@ -98,10 +107,13 @@ this repository.
   ownership, and is unnecessary for the current single-host interface.
   Rejected for this scope.
 
-| Option | Benefit | Cost and Risk | Reason |
-| --- | --- | --- | --- |
+##### Trade-offs
+
+Each option's cost and the reason it was excluded or deferred are stated in its Considered Options entry; the Option table above has no rows.
 
 #### 선택과 근거
+
+##### Chosen Option
 
 1. Keep the data services outside k3d. Argo CD retains one required
    management Valkey interface: `valkey-external.platform.svc.cluster.local`
@@ -128,7 +140,10 @@ this repository.
    Kubernetes, propose and review its purpose, endpoint transport, network
    policy, authentication/Secret flow, TLS and operator evidence before
    adding a K8s route. A localhost publish alone is insufficient.
-5. Static source/consumer checks can establish this repository's local
+
+##### Authority and Effect
+
+1. Static source/consumer checks can establish this repository's local
    contract after review. Argo CD's automatic reconciliation and prune can
    remove old live resources after authorized publication to remote `main`
    and reconciliation; a local merge or source edit does not establish that
@@ -144,16 +159,7 @@ this repository.
 
 #### 운영 영향 및 이관 대상
 
-**Explicit Non-goals**
-
-- Moving PostgreSQL or Valkey into k3d, creating a new PG LAN proxy, or
-  binding the existing PostgreSQL instances on the LAN.
-- Deleting external LAB PostgreSQL or LAB Valkey services, changing their
-  profiles, data, backups, secrets or host ports.
-- Granting remote merge, live cluster mutation, release publication or
-  secret-value access through this ADR.
-- Claiming Adminer database login, authenticated SQL, post-change Argo CD
-  reconciliation or service availability from a manifest or old UI response.
+##### Impacts
 
 - **Positive:** The repository's K8s data contract names its actual required
   `mng-valkey` consumer and stops advertising the former HA PostgreSQL route and
@@ -167,6 +173,19 @@ this repository.
   before publication and
   confirm old-resource removal and current Valkey health afterward. Until
   then the local static result and live outcome are separate.
+
+##### Follow-up
+
+**Explicit Non-goals**
+
+- Moving PostgreSQL or Valkey into k3d, creating a new PG LAN proxy, or
+  binding the existing PostgreSQL instances on the LAN.
+- Deleting external LAB PostgreSQL or LAB Valkey services, changing their
+  profiles, data, backups, secrets or host ports.
+- Granting remote merge, live cluster mutation, release publication or
+  secret-value access through this ADR.
+- Claiming Adminer database login, authenticated SQL, post-change Argo CD
+  reconciliation or service availability from a manifest or old UI response.
 
 ## 적용과 확인
 
