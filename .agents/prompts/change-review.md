@@ -1,8 +1,8 @@
 ---
 title: "Change Review Prompt Contract"
-version: "1.1.1"
+version: "1.1.3"
 type: "governance/prompt"
-status: "draft"
+status: "active"
 owner: "platform"
 updated: "2026-12-15"
 ---

@@ -1,8 +1,8 @@
 ---
 title: "Documentation Update Prompt Contract"
-version: "1.0.2"
+version: "1.0.4"
 type: "governance/prompt"
-status: "draft"
+status: "active"
 owner: "platform"
 updated: "2026-12-15"
 ---

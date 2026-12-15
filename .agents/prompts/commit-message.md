@@ -1,8 +1,8 @@
 ---
 title: "Commit Message Prompt Contract"
-version: "1.0.1"
+version: "1.0.3"
 type: "governance/prompt"
-status: "draft"
+status: "active"
 owner: "platform"
 updated: "2026-12-15"
 ---

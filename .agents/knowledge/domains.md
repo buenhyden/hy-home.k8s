@@ -1,8 +1,8 @@
 ---
 title: "Domain Index"
-version: "1.0.1"
+version: "1.0.3"
 type: "governance/knowledge"
-status: "draft"
+status: "active"
 owner: "platform"
 updated: "2026-12-15"
 ---
