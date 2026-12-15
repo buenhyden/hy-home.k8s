@@ -156,7 +156,7 @@ class ExternalServiceContractsTests(unittest.TestCase):
         self.assertEqual(self.check([service]), [])
 
     def test_retired_postgres_route_cannot_return(self):
-        # ADR-0027 retired the postgres-ha/pg-router 15432/15433 route.
+        # PROD-ADR-0017 retired the postgres-ha/pg-router 15432/15433 route.
         for name in ("pg-router", "postgres-ha", "postgres-write-external"):
             with self.subTest(name=name):
                 docs = copy.deepcopy(self.documents)
