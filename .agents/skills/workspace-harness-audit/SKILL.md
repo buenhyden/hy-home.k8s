@@ -41,7 +41,7 @@ This skill takes no input beyond the user's request and the files its Steps name
   remote action.
 - A finding about native provider behavior needs runtime evidence. Tracked
   configuration shows intent, never discovery or execution. The execution
-  surfaces are Claude and Codex, the registry providers, and Antigravity,
+  surfaces are the three registry providers: Claude, Codex and Antigravity,
   whose notes live under `.agents/providers/antigravity/`; audit each against
   its own provider note rather than assuming one provider's result for
   another.

@@ -28,7 +28,10 @@ from semver_grammar import is_numeric_version
 
 REGISTRY_PATH = PurePosixPath(".agents/roles/registry.json")
 REGISTRY_SCHEMA_PATH = PurePosixPath(".agents/roles/registry.schema.json")
-REGISTRY_PROVIDER_IDS = ("claude", "codex")
+REGISTRY_PROVIDER_IDS = ("claude", "codex", "antigravity")
+# Claude and Codex share the `.{provider}/` native layout the generic checks
+# read; Antigravity's adapters live under `.agents/` and have their own checks.
+NATIVE_PROVIDER_IDS = ("claude", "codex")
 CODEX_CONFIG_PATH = ".codex/config.toml"
 # The reviewed Codex execpolicy file. A digest keeps
 # it exact the way the config and Claude permission lists are exact; a
@@ -780,7 +783,7 @@ def validate_registry(
     if tuple(provider_ids) != REGISTRY_PROVIDER_IDS:
         fail(
             "AGENT-REGISTRY-PROVIDER",
-            "supported providers must be exactly claude and codex",
+            "supported providers must be exactly claude, codex and antigravity",
         )
 
     permission_classes = registry["permission_classes"]
@@ -1393,8 +1396,11 @@ def load_provider_bindings(
     bindings = {}
     for entry in registry["providers"]:
         provider = entry["id"]
+        if provider == "antigravity":
+            # Read by validate_antigravity_projections, under its own schema.
+            continue
         if (
-            provider not in REGISTRY_PROVIDER_IDS
+            provider not in NATIVE_PROVIDER_IDS
             or provider in bindings
             or entry.get("bindings") != f".{provider}/bindings.json"
         ):
@@ -1428,7 +1434,7 @@ def load_provider_bindings(
             ) or not _scope_narrows(provider, scope, granted):
                 fail("AGENT-NATIVE-PERMISSION", "role scope exceeds its class binding")
         bindings[provider] = data
-    if set(bindings) != set(REGISTRY_PROVIDER_IDS):
+    if set(bindings) != set(NATIVE_PROVIDER_IDS):
         fail(code, "provider binding set is incomplete")
     return bindings
 
@@ -1760,7 +1766,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
         capability_tier = role["capability_tier_ref"].rsplit("#", 1)[-1]
         _read_text(root, canonical, "AGENT-REGISTRY-PROJECTION")
         expected_refs = _canonical_reads(role, skills)
-        for provider in REGISTRY_PROVIDER_IDS:
+        for provider in NATIVE_PROVIDER_IDS:
             text = _read_text(
                 root, role_projections(role["id"])[provider], "AGENT-NATIVE-METADATA"
             )
@@ -1851,7 +1857,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             _validate_canonical_reads(root, body, expected_refs)
     # After the role loop, which reads each neutral role under its own code.
     validate_antigravity_projections(root, registry)
-    for provider in REGISTRY_PROVIDER_IDS:
+    for provider in NATIVE_PROVIDER_IDS:
         path = f".{provider}/{provider.upper()}.md"
         baseline = _read_text(root, path, "AGENT-NATIVE-REFERENCE")
         expected = {
@@ -1938,6 +1944,9 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
         validate_provider_hooks(root, "codex", document.get("hooks"))
     validate_antigravity_hooks(root)
     for provider in registry["providers"]:
+        if provider["id"] not in NATIVE_PROVIDER_IDS:
+            # Antigravity shares the Codex gateway, checked as Codex's below.
+            continue
         gateway = _read_text(root, provider["gateway"], "AGENT-NATIVE-REFERENCE")
         required = [
             REGISTRY_PATH.as_posix(),

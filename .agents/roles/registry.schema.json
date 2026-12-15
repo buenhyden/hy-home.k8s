@@ -25,14 +25,17 @@
     },
     "providers": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
+      "minItems": 3,
+      "maxItems": 3,
       "prefixItems": [
         {
           "$ref": "#/$defs/claudeProvider"
         },
         {
           "$ref": "#/$defs/codexProvider"
+        },
+        {
+          "$ref": "#/$defs/antigravityProvider"
         }
       ],
       "items": false
@@ -480,6 +483,30 @@
               "const": false
             }
           }
+        }
+      }
+    },
+    "antigravityProvider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "gateway",
+        "projection_root",
+        "bindings"
+      ],
+      "properties": {
+        "id": {
+          "const": "antigravity"
+        },
+        "gateway": {
+          "const": "AGENTS.md"
+        },
+        "projection_root": {
+          "const": ".agents/agents"
+        },
+        "bindings": {
+          "const": ".agents/providers/antigravity/bindings.json"
         }
       }
     }

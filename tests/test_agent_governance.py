@@ -114,6 +114,8 @@ class NativeBoundaryTests(unittest.TestCase):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, destination)
         for provider in self.registry["providers"]:
+            if provider["id"] not in self.validator.NATIVE_PROVIDER_IDS:
+                continue
             binding = self.root / provider["bindings"]
             data = json.loads(binding.read_text(encoding="utf-8"))
             data["role_overrides"] = {

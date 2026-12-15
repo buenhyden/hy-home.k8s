@@ -14,6 +14,12 @@
       "gateway": "AGENTS.md",
       "projection_root": ".codex/agents",
       "bindings": ".codex/bindings.json"
+    },
+    {
+      "id": "antigravity",
+      "gateway": "AGENTS.md",
+      "projection_root": ".agents/agents",
+      "bindings": ".agents/providers/antigravity/bindings.json"
     }
   ],
   "permission_classes": [
