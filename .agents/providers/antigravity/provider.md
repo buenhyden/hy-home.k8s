@@ -2,9 +2,9 @@
 title: "Antigravity Provider Notes"
 version: "0.6.0"
 type: "governance/provider"
-status: "draft"
+status: "in-review"
 owner: "platform"
-updated: "2026-12-12"
+updated: "2026-12-15"
 ---
 
 # Antigravity Provider Notes
