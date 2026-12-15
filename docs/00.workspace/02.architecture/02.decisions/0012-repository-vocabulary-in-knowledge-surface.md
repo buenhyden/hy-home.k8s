@@ -145,7 +145,7 @@ The decision maker and the confirmation of compliance are stated in item 4 of Ch
 
 - **Requirements:** [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
-- **Change:** N/A — no current Spec package; its acceptance and exact source are summarized in REQ-0003 Archived Lineage.
+- **Change:** N/A — no current Spec package; Git history holds its acceptance and exact source.
 
 ### 외부 근거
 

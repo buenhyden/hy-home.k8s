@@ -113,13 +113,11 @@ The reason each option was excluded is stated with it under Considered Options.
 
 ##### Authority and Effect
 
-**Current-state clarification (2026-11-14).**
-[WS-ADR-0016](./0016-accepted-decision-retained-form.md) narrows Decision 5 for
-the ADR role. The retained H2 lists of the accepted ADRs from the earliest one to
-WS-ADR-0015 stay, with their checks, as a registered extension under Decision 2
-until a successor replaces each of those ADRs; the H2 lists of profiles still
-leave with the change that moves the last role. Every other clause of this
-record stays.
+**Current-state clarification (2026-12-15).**
+A02B retired the retained ADR form, so Decision 5's bounded coexistence no
+longer applies to the ADR role: every ADR uses the core decision form, and the
+H2 lists of profiles whose role has no form yet still leave with the change that
+moves the last role. Every other clause of this record stays.
 
 ##### Lifecycle Traceability
 
@@ -169,7 +167,7 @@ record stays.
 
 - **Requirements:** [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md), [REQ-0003-FR-0027](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
-- **Change:** N/A — no current Spec package; its acceptance and exact source are summarized in REQ-0003 Archived Lineage.
+- **Change:** N/A — no current Spec package; Git history holds its acceptance and exact source.
 
 ### 외부 근거
 

@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/05.environment"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-15"
 ---
 
 # 00.workspace/05.environment
@@ -70,7 +70,7 @@ Git hook 연결·실패 조건은 [Git Policy](../03.process/0004-git.md), QA �
 
 로컬 검증 환경을 새로 만들거나 lock이 바뀌었으면
 [WS-ENV-0001](./0001-local-validation-environment.md)에서 시작한다. 새 guide는
-[Stage 99 Guide form](../../99.templates/02.templates/05.operations/guide.template.md)을
+[Environment spec form](../../99.templates/02.templates/00.workspace/ws-environment-spec.template.md)을
 따라 이 collection에 번호가 붙은 파일로 추가한다.
 
 독립 검토의 실제 권한 경로는 [WS-ENV-0002](./0002-independent-review-environment.md)에서
@@ -91,7 +91,7 @@ Git hook 연결·실패 조건은 [Git Policy](../03.process/0004-git.md), QA �
 ###### Policy and Templates
 
 - [Document Authoring Policy](../03.process/0002-document-authoring.md)
-- [Guide form](../../99.templates/02.templates/05.operations/guide.template.md)
+- [Environment spec form](../../99.templates/02.templates/00.workspace/ws-environment-spec.template.md)
 
 ##### Checks
 

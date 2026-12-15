@@ -1,10 +1,10 @@
 ---
 title: "Approval and Safety Policy"
-version: "3.0.0"
+version: "3.0.1"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-13"
+updated: "2026-12-15"
 artifact_id: "WS-QUA-0002"
 scope:
   subject: "hy-home.k8s"
@@ -138,7 +138,7 @@ the relevant Task and paths; review does not grant writes or authorization.
 Reuse valid approval for the same scope, subject and reviewed revision rather
 than asking the human to repeat a completed routine review.
 
-**Same-request handoff and final cutover**
+**Same-request handoff**
 
 A same-request or same-Task move to another branch or linked worktree creates
 no new authority and removes none. Re-review the target before the first write
@@ -148,9 +148,7 @@ and the agent delivery owner, and numeric, command-line and native-provider
 settings stay with their own owners.
 
 The general ban on force push and history rewrite stays under GIT-R005 in the
-Git policy. The final cutover is a narrow exception that needs its own
-separate, explicit approval of that exact operation through the operator
-approval route below; it covers no other rewrite, branch or repository.
+Git policy.
 
 <a id="operator-approval-route"></a>
 
@@ -186,7 +184,7 @@ This policy states no exception condition of its own; the operator approval rout
 
 Approval and review conditions are stated under Requirements.
 
-A Python or Node script that opens files itself stays outside shell-write observation, and so do permission rules that match shell file commands, so instruction-level and rule-level controls are advisory for that class. SAFE-R018 states that `read-only-evidence` names what the registry grants, not what an operating system enforces, and the two supported providers differ under that one name. External checks that were not executed are reported as such rather than counted as passed.
+A Python or Node script that opens files itself stays outside shell-write observation, and so do permission rules that match shell file commands, so instruction-level and rule-level controls are advisory for that class. SAFE-R018 states that `read-only-evidence` names what the registry grants, not what an operating system enforces, and the providers (Claude, Codex and Antigravity) differ under that one name. External checks that were not executed are reported as such rather than counted as passed.
 
 ## 적용과 확인
 

@@ -106,7 +106,7 @@ This record names no separate approver or approval date; its lineage is recorded
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| N/A — a former decision on archive retention; Git history keeps it | Supersedes that decision, removed from the decision log and summarized in WS-AD-0001 Archived Lineage; no retention unit, catalog or citation table carries forward | N/A — no current Spec package |
+| N/A — a former decision on archive retention; Git history keeps it | Supersedes that decision, removed from the decision log; Git history holds it and there is no current Spec package; no retention unit, catalog or citation table carries forward | N/A — no current Spec package |
 
 #### 긍정적·부정적 영향 및 후속 조치
 

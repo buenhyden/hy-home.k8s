@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/03.process"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 ---
 
 # 00.workspace/03.process
@@ -82,7 +82,7 @@ platform은 docs/00.workspace/03.process의 탐색 경로를 유지한다. 소�
 
 ###### Policy and Templates
 
-- [Rule form](../../99.templates/02.templates/93.common/rule.template.md)
+- [Process policy form](../../99.templates/02.templates/00.workspace/ws-process-policy.template.md)
 
 ##### Checks
 

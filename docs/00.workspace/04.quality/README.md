@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/04.quality"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-13"
+updated: "2026-12-15"
 ---
 
 # 00.workspace/04.quality
@@ -82,7 +82,7 @@ SAFE-R011, R012, R017~R019는 `.agents/governance/approval-and-safety.md`가 소
 
 ###### Policy and Templates
 
-- [Rule form](../../99.templates/02.templates/93.common/rule.template.md)
+- [Quality standard form](../../99.templates/02.templates/00.workspace/ws-quality-standard.template.md)
 
 ##### Checks
 

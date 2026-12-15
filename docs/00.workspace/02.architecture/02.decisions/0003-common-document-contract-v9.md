@@ -154,7 +154,7 @@ template's `version: 0.1.0` is the initial version of the document it creates,
 not a template revision. The Registry contract version owns template
 evolution.
 
-`docs/99.templates/templates/README.md` is the only human template catalog.
+`docs/99.templates/README.md` is the only human template catalog.
 The Registry's `template_source` and relationship fields own the machine
 binding. A required form has one source; an orphan, duplicate, missing or
 unregistered form is invalid.

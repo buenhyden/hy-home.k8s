@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/01.project"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-15"
 ---
 
 # 00.workspace/01.project
@@ -78,7 +78,7 @@ platform은 docs/00.workspace/01.project의 탐색 경로를 유지한다. 소�
 ##### Entry Points
 
 1. 로컬 용어를 추가·변경할 때는 TERM-K8S ID를 재발급하지 않고 계약 판본을 갱신한다. 공통 용어 변경은 [공통 소유자](../../../.agents/knowledge/glossary.md)로 보낸다.
-2. 양식은 `docs/99.templates/02.templates/00.workspace/vocabulary.template.md`를 따른다.
+2. 양식은 `docs/99.templates/02.templates/00.workspace/ws-glossary.template.md`를 따른다.
 
 ###### Upstream and Downstream
 
@@ -87,7 +87,7 @@ platform은 docs/00.workspace/01.project의 탐색 경로를 유지한다. 소�
 
 ###### Policy and Templates
 
-- [Vocabulary form](../../99.templates/02.templates/00.workspace/vocabulary.template.md)
+- [Glossary form](../../99.templates/02.templates/00.workspace/ws-glossary.template.md)
 
 ##### Checks
 

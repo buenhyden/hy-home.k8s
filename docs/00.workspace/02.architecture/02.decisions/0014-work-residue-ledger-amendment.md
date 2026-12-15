@@ -197,7 +197,7 @@ record.
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md)
   FR-0019 and FR-0022.
 - **Architecture**: [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
-- **Specification**: N/A — no current Spec package; its acceptance and exact source are summarized in REQ-0003 Archived Lineage.
+- **Specification**: N/A — no current Spec package; Git history holds its acceptance and exact source.
 
 ### 외부 근거
 

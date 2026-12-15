@@ -199,8 +199,8 @@ path, so the adopting work is not complete when the directory exists.
 
 Requirements: REQ-0003-FR-0001, REQ-0003-FR-0002 and REQ-0003-FR-0003 in
 [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md).
-This decision supersedes a former decision, whose body left the tree (see the
-Archived Lineage table in WS-AD-0001).
+This decision supersedes a former decision, whose body left the tree; Git history
+holds it and there is no current Spec package.
 
 ### 외부 근거
 
