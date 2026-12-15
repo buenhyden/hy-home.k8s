@@ -34,15 +34,6 @@ TOP_LEVEL_KEYS = frozenset(
         "schema_version",
         "profiles",
         "lifecycle_domains",
-    }
-)
-# The README navigation contract, the document language contract, the common
-# form model, the frontmatter key descriptions and dialect, the work residue
-# block, the relationship contract, the policy rule ID section and the
-# reference contract binding are admitted beside the required set, because a
-# comparison-base registry may predate them.
-OPTIONAL_TOP_LEVEL_KEYS = frozenset(
-    {
         "readme_navigation",
         "document_language",
         "shared_contract",
@@ -162,7 +153,7 @@ def validate_registry_authority(registry: Mapping[str, Any]) -> None:
     """Validate the non-delegable Stage 99 registry authority boundary."""
 
     actual_keys = frozenset(registry)
-    if actual_keys - OPTIONAL_TOP_LEVEL_KEYS != TOP_LEVEL_KEYS:
+    if actual_keys != TOP_LEVEL_KEYS:
         raise AuthorityError(
             "REGISTRY_TOP_LEVEL: expected only " + ", ".join(sorted(TOP_LEVEL_KEYS))
         )

@@ -851,7 +851,7 @@ def _table_diagnostics(
         return []  # The Task table reader owns every Task table.
     owned = {profile.body_contract.table_heading} if profile.body_contract else set()
     if profile.policy_rule_ids is not None:
-        # The policy rule check owns the two rule tables.
+        # The policy rule check owns the two rule tables of a policy profile.
         owned |= {
             profile.policy_rule_ids.rules_table_name,
             profile.policy_rule_ids.level_table_name,
@@ -2543,9 +2543,7 @@ def document_language_diagnostics(
 ) -> list[Diagnostic]:
     """Each document is written in the language its profile names."""
 
-    contract = getattr(registry, "document_language", None)
-    if contract is None:
-        return []
+    contract = registry.document_language
     outputs = {
         profile.template: profile.profile_id
         for profile in registry.profiles
@@ -3200,39 +3198,34 @@ def main(argv: Sequence[str] | None = None) -> int:
                     )
                 )
         diagnostics.extend(artifact_identity_uniqueness_diagnostics(identity_documents))
-        language = getattr(registry, "document_language", None)
+        language = registry.document_language
         english_only_texts: dict[PurePosixPath, str] = {}
-        if language is not None:
-            entries = _parse_ls_files_stage_z(
-                _run_git(root, ("ls-files", "--stage", "-z"))
-            )
-            for entry in entries:
-                if (
-                    entry.stage == 0
-                    and entry.mode.startswith("100")
-                    and language.english_only(entry.path)
-                    and not is_opaque_evaluation_output(registry, entry.path)
-                ):
-                    english_only_texts[entry.path] = read_repository_text(
-                        root, entry.path
-                    )
-            for path in changed_paths:
-                if (
-                    path in english_only_texts
-                    or not language.english_only(path)
-                    or is_opaque_evaluation_output(registry, path)
-                ):
-                    continue
-                try:
-                    (root / path).lstat()
-                except FileNotFoundError:
-                    # Deleted Git paths have no current language body.
-                    continue
-                if is_ignored_repository_path(root, path):
-                    raise ValueError(f"changed English-only path is ignored: {path}")
-                # The bounded reader rejects symlinks in every path component,
-                # non-regular files, oversized input and invalid UTF-8.
-                english_only_texts[path] = read_repository_text(root, path)
+        entries = _parse_ls_files_stage_z(_run_git(root, ("ls-files", "--stage", "-z")))
+        for entry in entries:
+            if (
+                entry.stage == 0
+                and entry.mode.startswith("100")
+                and language.english_only(entry.path)
+                and not is_opaque_evaluation_output(registry, entry.path)
+            ):
+                english_only_texts[entry.path] = read_repository_text(root, entry.path)
+        for path in changed_paths:
+            if (
+                path in english_only_texts
+                or not language.english_only(path)
+                or is_opaque_evaluation_output(registry, path)
+            ):
+                continue
+            try:
+                (root / path).lstat()
+            except FileNotFoundError:
+                # Deleted Git paths have no current language body.
+                continue
+            if is_ignored_repository_path(root, path):
+                raise ValueError(f"changed English-only path is ignored: {path}")
+            # The bounded reader rejects symlinks in every path component,
+            # non-regular files, oversized input and invalid UTF-8.
+            english_only_texts[path] = read_repository_text(root, path)
         diagnostics.extend(
             document_language_diagnostics(
                 registry,

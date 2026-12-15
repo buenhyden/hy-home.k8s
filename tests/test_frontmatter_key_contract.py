@@ -413,20 +413,13 @@ class RegistryKeyContractTests(unittest.TestCase):
                 raw["shared_contract"]["extensions"][0][field] = "unverified"
                 self.assertIn("REGISTRY_SHARED_EXTENSION", self.rules(raw))
 
-    def test_a_base_registry_without_the_sections_still_loads(self) -> None:
-        raw = self.raw()
-        del raw["frontmatter_keys"], raw["frontmatter_dialect"]
-        for extension in raw["shared_contract"]["extensions"]:
-            extension.update(
-                condition=extension["name"],
-                owner="unverified",
-                verification="unverified",
-                review="unverified",
-                removal="unverified",
-            )
-        loaded = CONTRACTS.validate_registry(ROOT, raw)
-        self.assertEqual(loaded.frontmatter_keys, ())
-        self.assertIsNone(loaded.frontmatter_dialect)
+    def test_a_registry_without_the_sections_is_refused(self) -> None:
+        for section in ("frontmatter_keys", "frontmatter_dialect"):
+            with self.subTest(section=section):
+                raw = self.raw()
+                del raw[section]
+                with self.assertRaises(CONTRACTS.DocumentContractError):
+                    CONTRACTS.validate_registry(ROOT, raw)
         self.assertEqual(
             len(CONTRACTS.validate_registry(ROOT, self.raw()).frontmatter_keys),
             len(KEYS),

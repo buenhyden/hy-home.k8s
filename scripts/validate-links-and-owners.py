@@ -596,7 +596,7 @@ def _build_context(
         governance_current_states,
         tracked_regular_paths,
         tracked_modes=tracked_modes,
-        readme_navigation=getattr(registry, "readme_navigation", None),
+        readme_navigation=registry.readme_navigation,
         current_registry=registry,
         current_inventory=inventory,
     )
@@ -4617,11 +4617,7 @@ def _requirement_coverage_diagnostics(
     registry = context.current_registry or load_registry(context.root)
     contract = registry.relationship_contract
     relation = next(
-        (
-            item
-            for item in (contract.relations if contract else ())
-            if item.id == _COVERAGE_BASIS
-        ),
+        (item for item in contract.relations if item.id == _COVERAGE_BASIS),
         None,
     )
     if relation is None:
@@ -5139,9 +5135,7 @@ def _readme_navigation_diagnostics(context: Context) -> list[Diagnostic]:
             or context.current_registry
             or load_registry(context.root)
         )
-        navigation = getattr(registry, "readme_navigation", None)
-    if navigation is None:
-        return []
+        navigation = registry.readme_navigation
     readmes = {
         path: ReadmeSource(context.profiles[path].profile_id, context.texts[path])
         for path in context.paths

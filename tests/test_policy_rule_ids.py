@@ -737,13 +737,12 @@ class RegistryRecordTests(unittest.TestCase):
                 )
                 self.assertIs(profile.policy_rule_ids is ids, carries)
 
-    def test_a_missing_section_is_refused_by_the_strict_check_only(self) -> None:
+    def test_a_missing_section_is_refused(self) -> None:
         raw = raw_registry()
         del raw["policy_rule_ids"]
         self.assertIn("REGISTRY_POLICY_RULE_CODE", record_rules(raw))
-        loaded = CONTRACTS.validate_registry(ROOT, raw)
-        self.assertIsNone(loaded.policy_rule_ids)
-        self.assertTrue(all(p.policy_rule_ids is None for p in loaded.profiles))
+        with self.assertRaises(CONTRACTS.DocumentContractError):
+            CONTRACTS.validate_registry(ROOT, raw)
 
     def test_each_registry_refusal(self) -> None:
         def refuse(mutate) -> set[str]:
@@ -803,12 +802,12 @@ class RegistryRecordTests(unittest.TestCase):
             with self.subTest(case=label):
                 self.assertTrue(refuses(mutate))
 
-    def test_the_authority_admits_the_key_and_a_base_registry_without_it(self) -> None:
+    def test_the_authority_requires_the_key_and_nothing_beside_it(self) -> None:
         raw = raw_registry()
         AUTHORITY.validate_registry_authority(raw)
         del raw["policy_rule_ids"]
-        AUTHORITY.validate_registry_authority(raw)
-        self.assertIn("policy_rule_ids", AUTHORITY.OPTIONAL_TOP_LEVEL_KEYS)
+        with self.assertRaisesRegex(AUTHORITY.AuthorityError, "REGISTRY_TOP_LEVEL"):
+            AUTHORITY.validate_registry_authority(raw)
         raw = {**raw_registry(), "policy_rule_id": {}}
         with self.assertRaisesRegex(AUTHORITY.AuthorityError, "REGISTRY_TOP_LEVEL"):
             AUTHORITY.validate_registry_authority(raw)

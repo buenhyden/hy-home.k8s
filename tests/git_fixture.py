@@ -76,11 +76,25 @@ def lifecycle_registry_fixture(raw: dict[str, Any]) -> dict[str, Any]:
             result.append(scoped)
         return result
 
-    # Navigation and language include global profile references unrelated to replay.
+    # Navigation and language keep only the selected profiles' entries.
+    navigation = raw["readme_navigation"]
+    language = raw["document_language"]
     registry = {
-        key: value
-        for key, value in raw.items()
-        if key not in {"readme_navigation", "document_language"}
+        **raw,
+        "readme_navigation": {
+            **navigation,
+            "profiles": {
+                key: value
+                for key, value in navigation["profiles"].items()
+                if key in selected
+            },
+        },
+        "document_language": {
+            **language,
+            "korean_first_profiles": [
+                item for item in language["korean_first_profiles"] if item in selected
+            ],
+        },
     }
     common_document = raw["common_document_contract"]
     profile_kinds = {

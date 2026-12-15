@@ -295,9 +295,7 @@ class RelationshipRegistryTests(unittest.TestCase):
         item = relation(raw_registry(), "supersession")
         self.assertEqual(item["source_profile_ids"], item["target_profile_ids"])
 
-    def test_the_registry_object_exposes_the_section_and_a_base_without_it_loads(
-        self,
-    ) -> None:
+    def test_the_registry_object_exposes_the_section(self) -> None:
         registry = CONTRACTS.load_registry(ROOT)
         contract = registry.relationship_contract
         self.assertIsNotNone(contract)
@@ -306,17 +304,18 @@ class RelationshipRegistryTests(unittest.TestCase):
         self.assertEqual([item.id for item in contract.link_types], list(LINK_TYPES))
         raw = raw_registry()
         del raw["relationship_contract"]
-        loaded = CONTRACTS.validate_registry(ROOT, raw)
-        self.assertIsNone(loaded.relationship_contract)
+        with self.assertRaises(CONTRACTS.DocumentContractError):
+            CONTRACTS.validate_registry(ROOT, raw)
 
-    def test_the_authority_guard_admits_the_section_and_nothing_beside_it(
+    def test_the_authority_guard_requires_the_section_and_nothing_beside_it(
         self,
     ) -> None:
         raw = raw_registry()
         AUTHORITY.validate_registry_authority(raw)
         del raw["relationship_contract"]
-        AUTHORITY.validate_registry_authority(raw)
-        raw["relationship_contracts"] = {}
+        with self.assertRaisesRegex(AUTHORITY.AuthorityError, "REGISTRY_TOP_LEVEL"):
+            AUTHORITY.validate_registry_authority(raw)
+        raw = {**raw_registry(), "relationship_contracts": {}}
         with self.assertRaisesRegex(AUTHORITY.AuthorityError, "REGISTRY_TOP_LEVEL"):
             AUTHORITY.validate_registry_authority(raw)
 

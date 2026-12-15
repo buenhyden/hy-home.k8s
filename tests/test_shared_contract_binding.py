@@ -150,7 +150,7 @@ class SharedContractBindingTests(unittest.TestCase):
         )
         self.assertEqual(validate_registry(ROOT, raw).shared_contract.stage, "adopted")
 
-    def test_absent_binding_remains_compatible_and_unknown_key_fails(self) -> None:
+    def test_absent_binding_and_unknown_key_fail(self) -> None:
         raw = self.prior_task_creation(self.raw)
         spec_plan = next(
             domain
@@ -160,8 +160,10 @@ class SharedContractBindingTests(unittest.TestCase):
         spec_plan["transitions"] = [
             edge for edge in spec_plan["transitions"] if edge != ["draft", "approved"]
         ]
-        del raw["shared_contract"]
-        self.assertIsNone(validate_registry(ROOT, raw).shared_contract)
+        absent = copy.deepcopy(raw)
+        del absent["shared_contract"]
+        with self.assertRaises(DocumentContractError):
+            validate_registry(ROOT, absent)
         raw["unknown_common_source"] = {}
         with self.assertRaises(DocumentContractError):
             validate_registry(ROOT, raw)
@@ -342,26 +344,6 @@ class SharedContractApprovalFieldsTests(unittest.TestCase):
             CONTRACTS.local_extension_names(typed),
             CONTRACTS.local_extension_names(self.raw["shared_contract"]),
         )
-
-    def test_comparison_base_with_bare_extension_names_reads_unchanged(self) -> None:
-        raw = copy.deepcopy(self.raw)
-        shared = raw["shared_contract"]
-        for key in APPROVAL_FIELDS:
-            shared.pop(key, None)
-        shared["extensions"] = [
-            CONTRACTS.extension_name(item) for item in shared["extensions"]
-        ]
-        del raw["common_forms"]
-        for profile in raw["profiles"]:
-            profile.pop("document_role", None)
-        loaded = CONTRACTS._typed_registry_from_mapping(raw)
-        self.assertEqual(loaded.common_forms, ())
-        self.assertIsNone(loaded.shared_contract.approved_by)
-        self.assertIn(
-            SPEC_PLAN_FIRST_APPROVED_EXTENSION,
-            CONTRACTS.local_extension_names(loaded.shared_contract),
-        )
-        self.assertEqual(loaded.shared_contract.extensions[0].owner, "unverified")
 
 
 class SharedEditionConsistencyTests(unittest.TestCase):
