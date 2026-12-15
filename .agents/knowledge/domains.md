@@ -1,10 +1,10 @@
 ---
 title: "Domain Index"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/knowledge"
 status: "draft"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Domain Index
@@ -70,8 +70,8 @@ after invalidation.
       "sha256": "99b67cdd1f884979a771a1b7ca80174f3ff0dab97551014ffe7e06104f4a80e6",
       "path": "gitops/platform/external-services/valkey-external.yaml"
   },
-  "observed_at": "2026-09-29",
-  "valid_for": "2026-12-28",
+  "observed_at": "2026-12-15",
+  "valid_for": "2027-03-15",
   "invalidated_by": [
     "source",
     "scope",

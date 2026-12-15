@@ -501,21 +501,6 @@ REQUIREMENT_EXTENSIONS = [
         "parent_id": "requirement.relations",
         "title": "Lifecycle Traceability",
     },
-    {
-        "id": "requirement-archived-lineage",
-        "kind": "local_h3",
-        "condition": (
-            "a requirement summarizes the deleted or archived documents whose "
-            "current meaning it owns, so that Git history recovers each of them"
-        ),
-        "owner": "platform",
-        "verification": "optional history read by no check, removed at P17",
-        "review": "when the Requirement form version changes",
-        "removal": "when requirement lineage has another registered owner",
-        "authority_ref": "WS-ADR-0013",
-        "parent_id": "requirement.relations",
-        "title": "Archived Lineage",
-    },
 ]
 REQUIREMENT_COLUMNS = (
     "Requirement ID",
@@ -5713,7 +5698,7 @@ def requirement_table(
     return "\n".join(lines)
 
 
-def requirement_body(*, quality: bool = True, lineage: bool = True) -> str:
+def requirement_body(*, quality: bool = True) -> str:
     blocks = [
         "# Requirement title",
         "## Overview",
@@ -5738,8 +5723,6 @@ def requirement_body(*, quality: bool = True, lineage: bool = True) -> str:
         "| --- | --- |\n"
         "| REQ-0001-FR-0001 | The controller is available. |",
     ]
-    if lineage:
-        blocks.append("### Archived Lineage\n\nSPEC-0004 left the tree.")
     return md(*blocks)
 
 
@@ -5978,18 +5961,12 @@ class RequirementFormTests(unittest.TestCase):
         # also leaves Requirements without it.
         self.assertEqual(self.tree(moved), ["BODY-H3-PARENT", "BODY-H3-REQUIRED"])
 
-    def test_archived_lineage_and_lifecycle_traceability_belong_under_traceability(
-        self,
-    ) -> None:
-        body = requirement_body()
-        lineage = "### Archived Lineage\n\nSPEC-0004 left the tree.\n"
-        for heading in ("## Overview", "## Scope", "## Requirements"):
-            with self.subTest(before=heading):
-                moved = body.replace(lineage, "").replace(
-                    heading, lineage + "\n" + heading, 1
-                )
-                self.assertEqual(self.tree(moved), ["BODY-H3-PARENT"])
-        self.assertEqual(self.tree(requirement_body(lineage=False)), [])
+    def test_an_archived_lineage_section_is_refused(self) -> None:
+        lineage = "\n\n### Archived Lineage\n\nSPEC-0004 left the tree.\n"
+        self.assertEqual(self.tree(requirement_body()), [])
+        self.assertEqual(
+            self.tree(requirement_body() + lineage), ["BODY-H3-UNSUPPORTED"]
+        )
 
     def test_the_old_four_column_header_is_refused_and_the_new_one_accepted(
         self,

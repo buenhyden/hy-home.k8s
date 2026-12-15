@@ -19372,18 +19372,6 @@
             "parent_id": "requirement.relations",
             "title": "Lifecycle Traceability",
             "authority_ref": "WS-ADR-0013"
-          },
-          {
-            "id": "requirement-archived-lineage",
-            "kind": "local_h3",
-            "condition": "a requirement summarizes the deleted or archived documents whose current meaning it owns, so that Git history recovers each of them",
-            "owner": "platform",
-            "verification": "optional history read by no check, removed at P17",
-            "review": "when the Requirement form version changes",
-            "removal": "when requirement lineage has another registered owner",
-            "parent_id": "requirement.relations",
-            "title": "Archived Lineage",
-            "authority_ref": "WS-ADR-0013"
           }
         ],
         "core_role": "requirement",
@@ -25082,7 +25070,7 @@
       },
       {
         "id": "historical",
-        "meaning": "Names a commit:path or an Archived Lineage row for recovery and is marked non-authoritative.",
+        "meaning": "Names a commit:path for recovery and is marked non-authoritative.",
         "direction": "source_to_target",
         "requiredness": "conditional",
         "carries_authority": false,

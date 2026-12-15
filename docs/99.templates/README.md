@@ -1,6 +1,6 @@
 ---
 title: "99.templates"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -200,7 +200,7 @@ form 경로의 대응은 Registry만 소유한다.
   grouping은 `sdlc/requirement`, `sdlc/spec`, `sdlc/plan`, `sdlc/task` profile의
   form을 담아 단계별 책임과 handoff를 기록한다. `sdlc/requirement`는 이 중
   `requirement` 역할 payload(Traceability 아래 지역 절
-  `Lifecycle Traceability`와 `Archived Lineage`)을 쓰며 H2 목록을 두지 않는다.
+  `Lifecycle Traceability`)를 쓰며 H2 목록을 두지 않는다.
   추적 표에 이 패키지의 NFR ID를 기록하면 같은 ID의 요구 행을
   `Quality Requirements`에 둔다. 기능 요구사항 표에는 FR과 IF 행을 둔다.
   현행 문서의 물리 외피는 공통 네 H2와 여덟 H3다. 아래 역할 payload의
