@@ -1,10 +1,10 @@
 ---
 title: "Codex Native Adapter"
-version: "3.0.0"
+version: "3.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Codex Native Adapter
@@ -40,15 +40,18 @@ platform은 .codex의 진입 경로를 유지한다. 이 경로의 파일과 경
   skill, 권한의 정규 값.
 - `CODEX.md`: 명시적으로 읽는 provider baseline.
 - [provider.md](provider.md): provider별 적재·지원 계약.
-- `hooks.json`: 사전 동작 guard와 세션 수명주기 수집 hook 등록. Claude 쪽과 같은 validator 규칙
-  family로 판정한다. 등록은 추적되는 설정일 뿐이며, 설치된 client가 hook을
-  발견·적재·전달했다는 근거가 아니다.
+- `hooks.json`: 사전 동작 guard, 요청 접수, 세션 수명주기 수집 hook 등록. Claude
+  쪽과 같은 validator 규칙 family로 판정한다. 등록은 추적되는 설정일 뿐이며
+  client의 발견·적재·전달 근거가 아니다. 등록 표는
+  [hook inventory](../docs/00.workspace/05.environment/0004-hook-inventory.md)가
+  소유한다.
 - `hooks/pre-tool-use.sh`: 공유 쓰기 경계의 Codex adapter. 자기 provider
   이름을 붙여 payload를 넘길 뿐이고, 경계 자체는
   `scripts/provider_write_guard.py`가 소유한다. 이 디렉터리에는 공유 logic이
   없다.
-- 같은 hook 디렉터리의 `session-capture.sh`: 세션 수명주기 이벤트를 `scripts/session_capture.py`에
-  넘기는 수집 adapter. Codex는 사용자가 `/hooks`에서 신뢰한 hook만 실행한다.
+- 같은 hook 디렉터리의 `session-capture.sh`와 `request-intake.sh`: 세션
+  수명주기 이벤트와 요청 접수를 공유 스크립트에 넘기는 adapter. Codex는
+  사용자가 `/hooks`에서 신뢰한 hook만 실행한다.
 - 프로젝트 `commands/`나 `prompts/` 디렉터리는 채택하지 않는다. 중립
   `.agents/prompts/` 계약은 명시적으로 읽고 `scripts/prompt-input.py`가
   소비한다. Claude는 이를 native command로도 투영하지만 그것은 Claude의 편의
@@ -99,10 +102,10 @@ Codex 세션은 [provider baseline](CODEX.md)에서 시작해 선택된 공통 �
 ##### Readiness
 
 `python3 scripts/validate-agent-governance.py --root .`는 registry, native
-문법, 정확한 역할·skill 참조, 링크 경계, 권한 일치를 검사한다. 선택된
-affected, staged, 이름 있는 목적 검사가 각자 선언한 입력을 다룬다. 퇴역한
-`full`/`ci` sweep과 일괄 unit discovery는 로컬 완료 조건이 아니다. 실제 native
-적재, 호출, hook 이벤트는 새 세션과 해당 승인이 필요한 별도 검사다.
+문법, 정확한 역할·skill 참조, 링크 경계, 권한 일치를 검사한다. 검사 선택과
+완료 조건은 [Quality](../docs/00.workspace/04.quality/0001-quality.md)가 정한다.
+실제 native 적재, 호출, hook 이벤트는 새 세션과 해당 승인이 필요한 별도
+검사다.
 
 ##### Failure Handling
 
