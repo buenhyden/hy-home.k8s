@@ -1,10 +1,10 @@
 ---
 title: "Common Prompt Contracts"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Common Prompt Contracts
@@ -40,13 +40,11 @@ platform은 .agents/prompts의 탐색 경로를 유지한다. 소유 파일은 [
 
 계약 식별자는 파일 이름(stem)이다. 각 계약은 필수 입력과 그것을 만드는 정확한
 명령(`scripts/prompt-input.py`의 닫힌 `ALLOWED_COMMANDS` 목록에 있는 것), 출력 형태, 만들어진 초안에 적용하는 검증, 거절 조건을 적는다.
-권한이나 승인 경계는 적지 않으며, 그것은 agent registry와 승인 정책이 계속
-소유한다.
 
 소비자는 [`scripts/prompt-input.py`](../../scripts/prompt-input.py)다. 이
-script는 선언된 입력을 모아 요청을 표준 출력으로 쓴다. model 호출이나 네트워크
-접근을 하지 않고, 저장소나 Git 상태에 아무것도 쓰지 않는다. 만들어진 초안은
-사용자가 받아들이거나 고치거나 버리는 일시적 출력이다.
+script는 선언된 입력을 모아 요청을 표준 출력으로 쓴다. 이 builder가 직접
+집행하는 거절은 빈 subject 거절뿐이며, 각 계약의 나머지 거절 조건은 요청하는
+agent가 집행한다.
 
 ##### Excluded Responsibilities
 

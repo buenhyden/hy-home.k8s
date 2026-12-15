@@ -44,17 +44,13 @@ reviewability determine the unit. Delegation still requires authorization.
 
 1. Read the Spec and Plan work breakdown; preserve approved work-package IDs.
 2. Define each independently reviewable logical unit with exact ownership,
-   dependencies, acceptance, approval boundaries, and verification. Units
-   that run in parallel get disjoint write sets so current-session native
-   children never edit the same file, under
-   [delegated development](../../workflows/delegated-development.md). Keep
-   them in the task's branch or worktree and give a unit its own worktree only
-   when it needs its own branch. Do not assign an API, SDK or CLI worker
-   pool, because its runs inherit none of the parent's task, question budget,
-   permission ceiling or generation.
+   dependencies, acceptance, approval boundaries, and verification. Parallel
+   units, write sets and worker rules follow
+   [delegated development](../../workflows/delegated-development.md).
 3. Allocate an unused package-qualified Task ID using the Stage 99 registry.
-   Never duplicate an ID inside the current namespace; the P17 cutover starts
-   a new namespace at 0001, and nothing is renumbered before it.
+   Never duplicate an ID inside the current namespace. A new ID exceeds every
+   number of its family in the comparison base, and no renumbering path
+   remains ([workspace rule 3](../../../docs/00.workspace/AGENTS.md) and WS-ADR-0019).
 4. Read the registry-selected `sdlc/task` template and create its Task record
    under the Spec package. Use its initial status and legal lifecycle rather
    than a generic draft/completed convention. A role without write permission returns the draft and routes the write to `doc-writer`.

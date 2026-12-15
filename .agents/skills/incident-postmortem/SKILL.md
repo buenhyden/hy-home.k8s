@@ -25,7 +25,7 @@ The `incident-responder` agent leads timeline reconstruction → root cause anal
 
 #### Inputs
 
-Under the execution mode stated above, a read-only role returns the analysis in
+Under the [execution mode](#execution-mode) stated below, a read-only role returns the analysis in
 its response and writes nothing. Creating a scratch file is a write like any other and needs
 authorization. A durable record takes its path, template, and required sections
 from the Stage 99 registry entry for the profile being written.
@@ -133,7 +133,7 @@ Keep the language blameless and system-focused.
 
 | Error Type                        | Strategy                                                            |
 | --------------------------------- | ------------------------------------------------------------------- |
-| Insufficient incident information | Ask additional questions; tag uncertain parts with `[Unconfirmed]`  |
+| Insufficient incident information | Ask additional questions within the [interaction policy](../../config/interaction-policy.json) budget; tag uncertain parts with `[Unconfirmed]`  |
 | Logs/metrics inaccessible         | Reconstruct from verbal accounts; tag with `[Verbal account-based]` |
 | Blaming language                  | Rewrite immediately — blameless culture is an absolute principle    |
 | Incomplete impact data            | Use conservative estimates with explicit confidence levels          |
@@ -173,7 +173,7 @@ The test scenarios are stated below.
 #### Minimal Input Flow
 
 **Prompt**: "The API gateway was slow this morning. Analyze the cause."
-**Expected**: Collect missing details via questions, execute RCA mode, mark uncertain parts clearly.
+**Expected**: Collect missing details via questions within the [interaction policy](../../config/interaction-policy.json) budget, execute RCA mode, mark uncertain parts clearly.
 
 ### Limits
 

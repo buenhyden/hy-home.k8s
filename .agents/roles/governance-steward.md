@@ -1,10 +1,10 @@
 ---
 title: "Governance Steward Responsibility"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # governance-steward Responsibility
@@ -47,7 +47,7 @@ for the broader responsibility context.
 ##### Role
 
 Keep the harness itself correct: the neutral registry, the role bodies, the
-skill packages, and both provider projections. Whether a role behaves as its
+skill packages, and each provider's projections (Claude, Codex and Antigravity). Whether a role behaves as its
 contract claims is `agent-evaluator.md`'s judgment and how a validation lane is
 designed is `quality-engineer.md`'s; routing a piece of work to an owner is
 `supervisor.md`'s. This role changes the definitions, not the work they govern.
@@ -85,7 +85,7 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 #### Validation and Refresh
 
-Per [work lifecycle](../workflows/work-lifecycle.md), run `python3 scripts/validate-agent-governance.py --root .` and `python3 -m unittest tests.test_agent_governance tests.test_validate_agent_registry` plus the strict document checks on touched role bodies; report them as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Native discovery and runtime enforcement are provider-runtime evidence and stay unobserved unless directly evidenced. Review this role when its responsibility changes; update machine references only in the registry.
+Per [work lifecycle](../workflows/work-lifecycle.md), run `python3 scripts/validate-agent-governance.py --root .` and `python3 -m unittest tests.test_agent_governance tests.test_validate_agent_registry` plus the strict document checks on touched role bodies; report them as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Native discovery and runtime enforcement are provider-runtime evidence and stay unobserved unless directly evidenced. Run the Python commands with the validation environment interpreter ([local validation environment](../../docs/00.workspace/05.environment/0001-local-validation-environment.md)). Review this role when its responsibility changes; update machine references only in the registry.
 
 #### Related Documents
 

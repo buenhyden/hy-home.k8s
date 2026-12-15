@@ -1,10 +1,10 @@
 ---
 title: "Change Review Prompt Contract"
-version: "1.1.0"
+version: "1.1.1"
 type: "governance/prompt"
 status: "draft"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Change Review Prompt Contract
@@ -105,8 +105,8 @@ alone does not cause a new whole review under QUAL-R054.
 
 #### Refusal Conditions
 
-The builder enforces only the empty-subject refusal; the requesting agent
-enforces the remaining conditions below.
+The builder's enforcement scope is stated in the [prompts README](README.md#inputs-and-outputs);
+the requesting agent enforces the remaining conditions below.
 
 - Both builder differences are empty, so that local builder has nothing to
   review. An untracked-only path set does not establish a reviewable diff;

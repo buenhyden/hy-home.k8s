@@ -1,10 +1,10 @@
 ---
 title: "Agent Evaluation Evidence"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-15"
 ---
 
 # Agent Evaluation Evidence
@@ -69,13 +69,12 @@ provider·세션 식별, 한 쌍 실행 선언, 채점자와 기준 ID를 cycle�
 
 작업, 실제 출력 두 개, 채점 근거를 관측된 세션에 연결할 수 있을 때만 cycle을
 받아들인다. cycle 하나에는 짝 실행 하나만 두고, 추가 실행은 별도 cycle
-디렉터리를 쓴다. 집계를 주장하기 전에 신호, 채점자와 기준 ID, 한 쌍 단위 점수,
-부분 결과, 사람 보정을 기록한다. 관측이 없으면 `NOT_OBSERVED`, 짝 비교를
+디렉터리를 쓴다. 집계 전 선언, 부분 결과, 사람 보정의 기록 규칙은 [QUAL-R024](../../docs/00.workspace/04.quality/0001-quality.md#agent-evaluation-evidence)이 정한다.
+관측이 없으면 `NOT_OBSERVED`, 짝 비교를
 실행하지 않았으면 `NOT_RUN`으로 남긴다. 작업 승인과 실행 상태는 원래 Task가,
 provider·native·runtime 주장은 원래 근거 소유자가 가진다.
 
-이전의 합성 사례와 응답은 Git과 Task의 과거 근거일 뿐 이 디렉터리의 실제 짝
-실행이 아니다. 합성 fixture에 기대값이 없다고 해서 그것이 skill 없는 응답이
+합성 사례와 응답의 지위는 [QUAL-R024](../../docs/00.workspace/04.quality/0001-quality.md#agent-evaluation-evidence)이 정한다. 합성 fixture에 기대값이 없다고 해서 그것이 skill 없는 응답이
 되지는 않는다. fixture 개수도 이 라우터도 상시 채점기나 QA 관문을 등록하지
 않는다. 작업 공간에 없는 사용자 제공 skill 정의는 참고 기준일 뿐이며, 이
 경로는 그것을 설치하거나 만들지 않는다.
@@ -91,8 +90,7 @@ provider·native·runtime 주장은 원래 근거 소유자가 가진다.
 ###### Validation
 
 실제 입력에서 현재 Stage 99 profile, 링크, 선언된 짝의 완결성, 점수 계산을
-확인한다. 포함되는 모든 cycle에 완결된 실제 짝이 있을 때만 결과를 기록하고,
-불완전한 짝은 미완료로 남긴다. 집계는 고정 품질 임계값 없이 실제 cycle 수를
+확인한다. 결과 기록 조건과 불완전한 짝의 처리는 [QUAL-R024](../../docs/00.workspace/04.quality/0001-quality.md#agent-evaluation-evidence)이 정한다. 집계는 고정 품질 임계값 없이 실제 cycle 수를
 보고한다. 저장소 QA, 독립 의미 검토, provider runtime 관측은 서로 다른 lane이다.
 
 ##### Failure Handling

@@ -1,10 +1,10 @@
 ---
 title: "Common Repository Vocabulary"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/vocabulary"
 status: "draft"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-15"
 ---
 
 # Repository Vocabulary
@@ -33,7 +33,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 
 #### Scope
 
-공통 용어의 의미, TERM ID, 혼동할 개념, 정책 소유자와 계약 판본을 다룬다. K8s 클러스터·context·namespace·application처럼 이 환경에서만 쓰는 의미는 [로컬 용어집](../../docs/00.workspace/01.project/0001-glossary.md)에 둔다. 규칙·상태 전이·검사 알고리즘은 각 정책과 Stage 99 Registry가 소유한다.
+공통 용어의 의미, TERM ID, 혼동할 개념, 정책 소유자와 계약 판본을 다룬다. 용어집의 공통·로컬 소유 분담은 [CTX-R007](../governance/context-and-memory.md#requirements)이 정한다. 규칙·상태 전이·검사 알고리즘은 각 정책과 Stage 99 Registry가 소유한다.
 
 #### Normative Language
 
@@ -96,7 +96,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 | TERM-PROVIDER | Provider | 제공자 | The adapter contract for one agent runtime. | A neutral role | [Agent execution policy](../governance/agent-execution.md) | 1.0.0 |
 | TERM-ROLE | Role | 역할 | A neutral responsibility together with its allowed scope. | An agent instance | [Role registry](../roles/README.md) | 1.0.0 |
 | TERM-AGENT | Agent | 에이전트 | A running instance that acts in some role. | The role definition | [Role registry](../roles/README.md) | 1.0.0 |
-| TERM-NATIVE-SUBAGENT | Native Subagent | 네이티브 하위 에이전트 | A delegated worker started through the current session's own provider mechanism (Claude's Agent tool or Codex's native subagents) under a selected role. | A role definition; an external process | [Delegated Development](../workflows/delegated-development.md) | 0.1.0 |
+| TERM-NATIVE-SUBAGENT | Native Subagent | 네이티브 하위 에이전트 | A delegated worker started through the current session's own provider mechanism (Claude's Agent tool, Codex's native subagents or Antigravity's `invoke_subagent` tool) under a selected role. | A role definition; an external process | [Delegated Development](../workflows/delegated-development.md) | 0.1.0 |
 | TERM-SKILL | Skill | 스킬 | A reusable, invocable procedure. | A native registration | [Agent execution policy](../governance/agent-execution.md) | 1.0.0 |
 | TERM-HOOK | Hook | 훅 | A callback the runtime or Git fires on an event. | A quality gate | [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md) | 1.0.0 |
 | TERM-GATE | Gate | 게이트 | A quality decision that blocks progress when it fails. | The script that implements it | [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md) | 1.0.0 |
@@ -122,7 +122,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 
 #### Local Extensions
 
-공통 의미에 대한 로컬 확장은 없다. K8s에 한정된 용어는 [작업환경 용어집](../../docs/00.workspace/01.project/0001-glossary.md)에서 별도 TERM-K8S ID로 정의한다.
+공통 의미에 대한 로컬 확장은 없다. 로컬 용어의 소유는 [CTX-R007](../governance/context-and-memory.md#requirements)이 정한다.
 
 #### Maintenance
 
@@ -133,7 +133,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 - [용어집 profile과 양식 안내](../../docs/99.templates/README.md)
 - [작업환경 SDLC](../../docs/00.workspace/03.process/0001-sdlc.md)
 - [WS-ADR-0012](../../docs/00.workspace/02.architecture/02.decisions/0012-repository-vocabulary-in-knowledge-surface.md) (공통 지식 표면에 용어 정의 문서 수용)
-- [WS-ADR-0018](../../docs/00.workspace/02.architecture/02.decisions/0018-shared-vocabulary-and-workspace-ownership.md) (제안된 공통·로컬 소유 위치 정리; 인수 전)
+- [WS-ADR-0018](../../docs/00.workspace/02.architecture/02.decisions/0018-shared-vocabulary-and-workspace-ownership.md) (공통·로컬 소유 위치 정리; 수락됨)
 - [로컬 용어집](../../docs/00.workspace/01.project/0001-glossary.md)
 
 ## 적용과 확인

@@ -51,7 +51,7 @@ beyond the active task.
    settle moves to its durable owner (Stage 05 for the product, Stage 00 for
    the workspace) before the package leaves, and a durable document links
    that owner, not the package, because a finished package is deleted. The
-   reserved Stage 02 and 03 renumbering waits for the P17 cutover.
+   A new Stage 02 or 03 ID exceeds every number of its family in the comparison base, and no renumbering path remains ([workspace rule 3](../../../docs/00.workspace/AGENTS.md) and WS-ADR-0019).
 2. Take the responsibility boundary from
    [the SDLC flow](../../../docs/00.workspace/03.process/0001-sdlc.md). An external tool or skill that
    proposes a tree outside that taxonomy is proposing a second authority, so

@@ -1,10 +1,10 @@
 ---
 title: "Model Selection Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Model Selection Policy
@@ -131,7 +131,8 @@ The enforcement checks cover registry tier references, native binding tables, pe
 The [agent registry](../roles/registry.json) owns each role's
 capability-tier reference and neutral permission class. This policy defines
 the tier meanings and escalation boundary. The native binding tables at
-`.claude/bindings.json` and `.codex/bindings.json` own their respective
+`.claude/bindings.json`, `.codex/bindings.json` and
+`.agents/providers/antigravity/bindings.json` own their respective
 configured model, reasoning and permission values. Role projections consume
 those tables under the neutral class ceiling; neither table nor projection
 proves availability, entitlement, resolution or execution.
@@ -139,6 +140,7 @@ proves availability, entitlement, resolution or execution.
 - [Agent Registry](../roles/registry.json)
 - [Codex Provider](../../.codex/provider.md)
 - [Claude Provider](../../.claude/provider.md)
+- [Antigravity Provider](../providers/antigravity/provider.md)
 - [Quality Policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ###### Responsibilities

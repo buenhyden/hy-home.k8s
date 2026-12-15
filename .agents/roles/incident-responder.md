@@ -1,10 +1,10 @@
 ---
 title: "Incident Responder Responsibility"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # incident-responder Responsibility
@@ -101,6 +101,7 @@ Per [work lifecycle](../workflows/work-lifecycle.md), this role runs no check. I
 - [k8s-implementer](k8s-implementer.md)
 - [supervisor](supervisor.md)
 - [Claude provider notes](../../.claude/provider.md)
+- [Read-only evidence boundary (SAFE-R018)](../governance/approval-and-safety.md#execution-controls)
 - [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ## 적용과 확인

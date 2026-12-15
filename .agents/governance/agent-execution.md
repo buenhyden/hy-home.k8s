@@ -1,10 +1,10 @@
 ---
 title: "Agent Execution Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Agent Execution Policy
@@ -56,7 +56,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | EXEC-R001 | Before substantial work | Before substantial work, follow [work lifecycle Intake](../workflows/work-lifecycle.md#intake). | Semantic review | none |
 | EXEC-R002 | Always | Preserve unrelated staged and unstaged work. Make the smallest change that closes the approved requirement; do not add speculative runtime surfaces. | Semantic review | none |
 | EXEC-R003 | Always | Keep root `AGENTS.md` and `CLAUDE.md` as thin gateways. Shared norms belong here, exact agent facts in the registry, and shell guidance in `RTK.md`. | `agent-governance` | none |
-| EXEC-R004 | Before working in a directory | READMEs are for human readers; `AGENTS.md` files are for AI agents. Before working in a directory, read every `AGENTS.md` from the repository root down to that directory; a deeper file adds to, and never widens, the rules above it. How each provider delivers that chain natively, and what is observed of that delivery, belongs to its provider note: [Claude](../../.claude/provider.md) and [Codex](../../.codex/provider.md). | `repository-quality` | none |
+| EXEC-R004 | Before working in a directory | READMEs are for human readers; `AGENTS.md` files are for AI agents. Before working in a directory, read every `AGENTS.md` from the repository root down to that directory; a deeper file adds to, and never widens, the rules above it. How each provider delivers that chain natively, and what is observed of that delivery, belongs to its provider note: [Claude](../../.claude/provider.md), [Codex](../../.codex/provider.md) and [Antigravity](../providers/antigravity/provider.md). | `repository-quality` | none |
 | EXEC-R005 | Intake and completion of work; delegation only when authorized | Use [work lifecycle](../workflows/work-lifecycle.md) for intake and completion, and [delegated development](../workflows/delegated-development.md) when delegation is authorized. A role name or a skill invocation alone grants no write, delegation or approval. | Semantic review | none |
 | EXEC-R006 | Always | Each document's language follows the [document-authoring policy](../../docs/00.workspace/03.process/0002-document-authoring.md#template-markers-and-language). Preserve commands, quotations and raw evidence in their original form, and respond to the user in Korean. | `markdown-profiles` | none |
 | EXEC-R007 | Always | Order work as repository change, review, then operator-controlled reconciliation; command examples must identify any operator-only step. | Semantic review | none |

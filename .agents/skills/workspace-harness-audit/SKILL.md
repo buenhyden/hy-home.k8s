@@ -45,7 +45,7 @@ This skill takes no input beyond the user's request and the files its Steps name
   whose notes live under `.agents/providers/antigravity/`; audit each against
   its own provider note rather than assuming one provider's result for
   another.
-- The question budget is one per task across parents, children, resumes,
+- The question budget is one shared budget per task across parents, children, resumes,
   providers and worktree handoffs, with its value in
   `.agents/config/interaction-policy.json`; a same-request handoff creates no
   new authority ([approval and safety](../../../docs/00.workspace/04.quality/0002-approval-and-safety.md)).

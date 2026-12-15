@@ -62,8 +62,8 @@ with `NONSTYLE-TOOL`.
    assurance check and are a separate depth; a syntax pass is not render or
    schema evidence.
 2. Check kube-linter. `staged` reaches it through `selected-nonstyle`; `quick`
-   does not, so a `quick` result covers syntax, structure and secrets but not
-   lint.
+   lists neither `selected-nonstyle` nor `selected-style`, so a `quick` result
+   carries no kube-linter or style evidence (`qa.py --list` shows the lists).
 3. Check GitOps structure checks. Delegate selectorless cross-file Service and
    EndpointSlice relationships to `external-service-contract-audit`; the central
    QA registry selects its dedicated checker.
@@ -102,4 +102,4 @@ This skill defines no verification step separate from its Steps; the checks the 
 
 ### Limits
 
-A syntax pass is not render or schema evidence, and a `quick` result covers syntax, structure and secrets but not lint. API-schema coverage is limited to the built-in kinds and fixed offline source of the registered checker, an unsupported custom-resource schema is not a schema PASS, and unobserved live state is reported as DEFER.
+A syntax pass is not render or schema evidence, and a `quick` result omits `selected-nonstyle` (kube-linter) and `selected-style`, which only `staged` reaches. API-schema coverage is limited to the built-in kinds and fixed offline source of the registered checker, an unsupported custom-resource schema is not a schema PASS, and unobserved live state is reported as DEFER.
