@@ -1,10 +1,10 @@
 ---
 title: "tests"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-19"
 ---
 
 # tests
@@ -110,8 +110,11 @@ Task는 삭제되었고 Git history에서 복구한다. 그 문서들은 한 번
 4. 전용 named suite와 affected·staged 검증을 변경 입력에 맞춰 선택한다.
    global QA 변경이나 명시적 감사도 목적별 필수 gate로 한정한다. 모든
    `test_*.py`는 `scripts/validation/contract-suites/`의 suite 파일 하나나 직접
-   gate 하나에 속한다. 새 module은 suite 파일과 Registry route를 함께 추가해야
-   분류된다.
+   gate 하나에 속한다(문서 계약 스위트는 `document`, `document-forms`,
+   `document-tasks`, `document-lifecycle`으로 분리되며 `run-contract-tests.py`는
+   모듈 2개 이상을 `--workers auto`로 병렬 실행한다). 순수 Python 회귀 게이트는
+   동일 입력에 대해 `same-lane` 재사용을 선언한다. 새 module은 suite 파일과
+   Registry route를 함께 추가해야 분류된다.
 5. 마지막 독립 소비자가 없어지면 그 fixture도 삭제한다.
 6. 실행할 수 없는 hosted·provider·live 검사는 `DEFER`로 보고하며 로컬 PASS로
    보고하지 않는다.
@@ -143,6 +146,7 @@ method 목록은 관찰 결과일 뿐 거버넌스가 아니다.
 | --- | --- |
 | `git_fixture.py` | lifecycle·release 회귀 테스트를 위해 임시 root에 정확한 Git 객체를 만든다 |
 | `form_headings.py` | Stage 99 registry form의 제목 트리로 현재 form fixture 본문을 만든다. 등록되지 않은 제목은 `KeyError`로 거부한다 |
+| `common_form_tree_support.py` | 분할된 `test_common_form_tree*` 세 모듈이 공유하는 Stage 99 폼 트리 헬퍼와 fixture를 제공한다 |
 | `affected_surface_mutations.py` | affected surface 선택을 위한 routing mutation 사례 |
 | `gitops_change_set_cases.py` | GitOps diff rendering을 위한 change set 사례 |
 | `vault_eso_contract_cases.py` | Vault·ESO 계약과 보안 사례 |

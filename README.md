@@ -1,10 +1,10 @@
 ---
 title: "hy-home.k8s"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-19"
 ---
 # hy-home.k8s
 
@@ -162,9 +162,11 @@ cd hy-home.k8s
 
 로컬 검증은 공통 QA 진입점을 사용한다. `quick`은 변경 범위, `staged`는
 정확한 Git index를 검사한다. 필요한 동작·보안 단위 검사와 목적
-gate를 현재 Registry에서 선택한다. 긴 `full`/`ci` 일괄 검사와 blanket unit
+gate를 현재 Registry에서 선택하며, `scripts/run-contract-tests.py`는
+스위트 내 테스트 모듈을 기본 병렬 워커(`--workers auto`)로 실행한다. 긴 `full`/`ci` 일괄 검사와 blanket unit
 discovery는 현재 완료 조건이 아니다. GitHub Actions의 `ci-summary`는 PR branch metadata와 신뢰된 base의
-`.cz.toml`을 읽는 title 문법을 검사하고, `style-pr`은 선택된 style을
+`.cz.toml`을 읽는 title 및 `base..head` 커밋 메시지 문법을 검사하고, `style-pr`은 메타데이터 전용 `edited` 이벤트를 제외한 PR에서
+선택된 style과 `pull-request` 프로필의 목적·문서·정적 검사를 reviewed-base 키 캐시(`pip`·`pre-commit`·`kustomize`)와 함께
 별도 입력에서 검사한다. title에는 생성 메시지 예외가 없다. 정적 설정과
 로컬 회귀는 hosted 성공을 증명하지 않으며 실제 SHA/run 결과가 없으면
 해당 hosted 검사는 `NOT_RUN`이다.
@@ -221,7 +223,7 @@ hy-home.k8s/
 | `secrets/` | 로컬 인증서 배치 경로. 키 자료는 추적하지 않는다 |
 | `.workspace/` | 요청별 임시 작업(`.workspace/<request-id>/`) 경계. 비밀값을 두지 않고, 아무 파일도 추적하지 않는다 |
 | `.github/` | `main` PR flow용 CI workflow, PR/issue intake, CODEOWNERS, labeler, dependabot, main 보호 설정 기록, SECURITY 안내 (zizmor hook은 `.pre-commit-config.yaml`) |
-| `.agents/` | 공급자 중립 역할·스킬·평가 하니스와 registry. Codex/Claude projection의 공통 의미를 소유하며 native 실행을 증명하지 않는다. |
+| `.agents/` | 공급자 중립 역할·스킬·평가 하니스와 registry. Codex/Claude/Antigravity projection의 공통 의미를 소유하며 native 실행을 증명하지 않는다. |
 | `.claude/` | 추적되는 Claude project adapter. 실제 native discovery와 적용은 별도 runtime 증거가 필요하다. |
 | `.codex/` | 추적되는 Codex project adapter. 실제 native discovery와 적용은 별도 runtime 증거가 필요하다. |
 
@@ -229,7 +231,7 @@ hy-home.k8s/
 
 | Category       | Technology                                                                                      | Notes                                                                                           |
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Language       | Bash, Markdown, YAML                                                                            | 부트스트랩/문서/매니페스트 중심                                                                 |
+| Language       | Python 3.12, Bash, Markdown, YAML, Rego                                                         | 검증기/부트스트랩/문서/매니페스트/정책 중심                                                     |
 | Platform       | Linux server (Ubuntu 24.04 LTS), native Docker Engine                                           | 로컬 실행 환경 기준                                                                             |
 | Kubernetes     | k3d, k3s, kubectl, Helm                                                                         | 로컬 멀티노드 클러스터와 패키징                                                                 |
 | GitOps         | ArgoCD, ApplicationSet                                                                          | App-of-Apps 선언형 배포                                                                         |
@@ -237,7 +239,7 @@ hy-home.k8s/
 | Secrets        | External Secrets Operator, OpenBao(Vault API)                                                   | 외부 시크릿 동기화 계약                                                                         |
 | Data Services  | External PostgreSQL, External Valkey                                                            | 저장소 외부 런타임을 Service 계약으로 연결                                                      |
 | Cloud Examples | AWS EKS 1.35 target, AKS 1.35 target, Terraform AWS provider 6.x                                | provider README와 인접 실행 자산이 함께 소유하는 bounded 참조 구현                              |
-| CI / Quality   | GitHub Actions, pre-commit, markdownlint, shellcheck, kube-linter, actionlint, zizmor | 정적 검증 및 정책 게이트                                                                        |
+| CI / Quality   | GitHub Actions, pre-commit, Ruff, Commitizen, Conftest, Kustomize, markdownlint, shellcheck, kube-linter, actionlint, zizmor | 정적 검증 및 정책 게이트                                                                        |
 
 Cloud 예시의 정확한 버전 기준은 [`examples/`](./examples/) 아래 각 cloud 예시의 실행 소스가 소유한다. 2026-03-24 이후 Ingress NGINX는 upstream retired 상태이므로 로컬 k3d는 Traefik으로 전환했고(PROD-ADR-0018), AWS/Azure target은 ALB/Gateway API/AGC 계열로 분리한다.
 
