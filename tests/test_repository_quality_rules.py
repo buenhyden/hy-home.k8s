@@ -68,6 +68,15 @@ class RepositoryQualityRuleTests(unittest.TestCase):
                 for t in node.targets
             )
         )
+        allowed_push = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.Assign)
+            and any(
+                isinstance(t, ast.Name) and t.id == "allowed_push_branch"
+                for t in node.targets
+            )
+        )
         cls.rules = {
             "re": re,
             "pathlib": pathlib,
@@ -80,7 +89,8 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         exec(
             compile(
                 ast.Module(
-                    body=[residue, boundary, push_pattern, *nodes], type_ignores=[]
+                    body=[residue, boundary, push_pattern, allowed_push, *nodes],
+                    type_ignores=[],
                 ),
                 str(path),
                 "exec",
@@ -615,6 +625,27 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         self.assertTrue(
             push("git push origin main # do-not-run: `git push origin main`", True)
         )
+
+    def test_allowed_push_branch_matches_approved_prefixes(self):
+        pattern = self.rules["allowed_push_branch"]
+        for prefix in (
+            "feat",
+            "fix",
+            "docs",
+            "refactor",
+            "test",
+            "chore",
+            "ci",
+            "release",
+            "hotfix",
+            "codex",
+            "claude",
+            "dependabot",
+        ):
+            with self.subTest(prefix=prefix):
+                self.assertIsNotNone(pattern.search(f"git push origin {prefix}/sample"))
+        self.assertIsNone(pattern.search("git push origin main"))
+        self.assertIsNone(pattern.search("git push origin renovate/sample"))
 
 
 if __name__ == "__main__":

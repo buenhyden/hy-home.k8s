@@ -2771,6 +2771,39 @@ class PullRequestPlanTest(unittest.TestCase):
         self.assertEqual(result, 1)
         self.assertEqual(set(observed.values()), {"FAIL"})
 
+    def test_combined_documents_disables_when_either_leaf_is_reused(self):
+        observed = {}
+        with (
+            patch.object(
+                RUNNER,
+                "run_bounded_command",
+                return_value=bounded_result("ok"),
+            ) as run,
+            redirect_stdout(StringIO()),
+        ):
+            result = RUNNER.run_selected(
+                ROOT,
+                "affected",
+                ["docs/README.md"],
+                self.contract,
+                self.owner,
+                validator_ids=["links-and-owners", "markdown-profiles"],
+                reuse_candidates={
+                    "links-and-owners": {
+                        "identity": "a" * 64,
+                        "source": "local",
+                    }
+                },
+                combine_documents=True,
+                observed_results=observed,
+            )
+        self.assertEqual(result, 0)
+        self.assertEqual(
+            observed, {"links-and-owners": "REUSED", "markdown-profiles": "PASS"}
+        )
+        self.assertEqual(run.call_count, 1)
+        self.assertNotIn("--with-profiles", run.call_args.args[0])
+
     def test_content_and_code_select_consumers_without_repository_full(self):
         plan = self.plan(["docs/03.specs/README.md", "scripts/session_analysis.py"])
         self.assertIn("markdown-profiles", plan["validators"])

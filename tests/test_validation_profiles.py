@@ -185,30 +185,51 @@ class ValidationProfileTests(unittest.TestCase):
 
     def test_reuse_declaration_is_opt_in_and_invalid_forms_fail(self):
         reusable = [row for row in self.contract["validators"] if "reuse" in row]
-        # Each opt-in gate is pure Python over the repository bytes, Git and the
-        # date that the reuse identity binds; tools outside it never opt in.
+        # Each opt-in gate is pure Python (and bounded Git reads) over the
+        # repository bytes, Git and the date that the reuse identity binds;
+        # external-binary tools outside it never opt in.
         self.assertEqual(
             [row["id"] for row in reusable],
             [
+                "affected-surface-contract",
+                "agent-governance",
+                "ci-python-contract",
                 "document-contract-registry",
                 "document-contract-tests",
                 "document-lifecycle-tests",
                 "document-lifecycle",
                 "work-residue-ledger",
+                "github-actions-security",
+                "gitops-change-set",
+                "knowledge-surface",
                 "links-and-owners",
                 "markdown-profiles",
+                "repository-quality",
+                "vault-eso-contracts",
+                "workspace-boundary",
+                "external-service-contracts",
             ],
         )
         self.assertEqual(
             {row["id"]: row["reuse"]["mode"] for row in reusable},
             {
+                "affected-surface-contract": "change-scoped",
+                "agent-governance": "change-scoped",
+                "ci-python-contract": "change-scoped",
                 "document-contract-registry": "change-scoped",
                 "document-contract-tests": "same-lane",
                 "document-lifecycle-tests": "same-lane",
                 "document-lifecycle": "change-scoped",
                 "work-residue-ledger": "change-scoped",
+                "github-actions-security": "change-scoped",
+                "gitops-change-set": "change-scoped",
+                "knowledge-surface": "change-scoped",
                 "links-and-owners": "change-scoped",
                 "markdown-profiles": "change-scoped",
+                "repository-quality": "change-scoped",
+                "vault-eso-contracts": "change-scoped",
+                "workspace-boundary": "change-scoped",
+                "external-service-contracts": "change-scoped",
             },
         )
 

@@ -1,10 +1,10 @@
 ---
 title: "로컬 검증 환경 준비 가이드"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-19"
 artifact_id: "WS-ENV-0001"
 scope:
   subject: "hy-home.k8s"
@@ -34,7 +34,7 @@ hook 연결과 `hyhome.validationVenv`의 fail-closed 조건을,
 소유한다. [Codex provider note](../../../.codex/provider.md)와
 [Claude provider note](../../../.claude/provider.md)는 각자의 native
 sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cluster
-상태나 provider-native 실행 결과를 다루지 않는다. 지원 제공자는 Claude, Codex, Antigravity 세 가지다. Antigravity의 native 표면은 아직 구현되지 않았으므로 그 capability는 별도로 확인하며, 설정되었거나 관측된 것으로 쓰지 않는다. 필요하지 않은 별도 제품 sandbox는 만들지 않는다.
+상태나 provider-native 실행 결과를 다루지 않는다. 지원 제공자는 Claude, Codex, Antigravity 세 가지다. Antigravity의 native 훅·서브에이전트 프로젝션 계약과 관측 한계는 [Antigravity provider note](../../../.agents/providers/antigravity/provider.md)가 소유한다. 필요하지 않은 별도 제품 sandbox는 만들지 않는다.
 
 ### 책임과 적용 범위
 

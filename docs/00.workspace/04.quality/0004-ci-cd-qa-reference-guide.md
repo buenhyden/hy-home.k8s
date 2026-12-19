@@ -1,10 +1,10 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "3.0.0"
+version: "3.0.1"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-13"
+updated: "2026-12-19"
 artifact_id: "WS-QUA-0004"
 scope:
   subject: "hy-home.k8s"
@@ -108,7 +108,7 @@ source이며, job과 required check의 현재 구성은
 `main` 하나의 trunk와 짧은 feature branch 전략은
 [WS-ADR-0007](../02.architecture/02.decisions/0007-single-main-trunk-branch-strategy.md)가
 소유한다. 호스팅 workflow는 선택된 목적 검사를 별도 candidate 입력에서 실행하며 로컬 QA의 PASS로 대리하지 않는다.
-호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽고, `main`의 metadata-only 결과를 전체 목적 검사 PASS로 쓰지 않는다.
+호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. `style-pr`은 메타데이터 전용 `pull_request` `edited` 이벤트를 건너뛰고(PR title과 메타데이터 검증은 `ci-summary`가 계속 소유한다), 검토된 base의 해시 잠금·설정을 키로 pip·`pre-commit`·`kustomize`(`sha256sum --check` 검증 후 설치) 캐시를 재사용한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽고, `main`의 metadata-only 결과를 전체 목적 검사 PASS로 쓰지 않는다.
 이 문서는 job 목록을 복제하지 않는다. 로컬 성공은 호스팅 환경의
 권한·event·required-check 상태까지 증명하지 않는다.
 
@@ -140,7 +140,8 @@ contract가 소유한다. 이 문서는 그 항목을 줄여 옮기지 않는다
 
 | 규칙 | 실행 소유자 | 유지되는 경계 |
 | --- | --- | --- |
-| 파일 형식·lint | native 도구 설정과 최종 local index의 `python3 scripts/qa.py staged`(pre-commit 단계, `.pre-commit-config.yaml`의 `staged-qa`); 별도 PR `style-pr` job은 다른 merge 입력 | 로컬 커밋 직전에 확인하고 동일 local leaf는 한 번만 실행한다. formatter의 snapshot 변경은 실패로 기록한다. 외부 파일 hook은 manual 단계로만 둔다 |
+| 파일 형식·lint | native 도구 설정과 최종 local index의 `python3 scripts/qa.py staged`(pre-commit 단계, `.pre-commit-config.yaml`의 `staged-qa`); 별도 PR `style-pr` job은 다른 merge 입력 | 로컬 커밋 직전에 확인하고 동일 local leaf는 한 번만 실행한다(`qa.py`는 `links-and-owners`와 `markdown-profiles`가 함께 실행될 때 단일 패스로 결합하고, 선언된 순수 Python 정적 gate에는 `change-scoped` 재사용을 적용한다). formatter의 snapshot 변경은 실패로 기록한다. 외부 파일 hook은 manual 단계로만 둔다 |
+| 저장소 매니페스트 정책 | `policy/conftest/kubernetes.rego`와 `scripts/validate-policy-gates.sh` | 평문 Secret, 와일드카드 AppProject, `CreateNamespace=true`, 컨테이너(`containers`·`initContainers`·`ephemeralContainers`) 이미지 태그/digest 규칙은 Conftest Rego가 단일 소유하며 `repository-quality`에 중복 구현하지 않는다 |
 | GitHub Actions 보안 | zizmor와 repository Actions validator | 서로 다른 규칙을 유지한다. validator는 `unpinned-uses` 억제를 금지한다 |
 | secret 검사 | snapshot Gitleaks, native staged Gitleaks, detect-secrets와 domain/history validator | 입력과 위협 모델이 다르므로 이름만으로 합치지 않는다 |
 | 커밋 메시지 | `.cz.toml`, Commitizen commit-msg stage와 `scripts/commit-message-exceptions.py` | 선택된 파일 검사는 메시지 검증을 대신하지 않는다 |

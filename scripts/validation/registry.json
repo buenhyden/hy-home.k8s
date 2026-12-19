@@ -25,6 +25,9 @@
   "validators": [
     {
       "id": "affected-surface-contract",
+      "reuse": {
+        "mode": "change-scoped"
+      },
       "argv": [
         "python3",
         "scripts/validate-affected-surfaces.py",
@@ -44,6 +47,9 @@
     },
     {
       "id": "agent-governance",
+      "reuse": {
+        "mode": "change-scoped"
+      },
       "argv": [
         "python3",
         "scripts/validate-agent-governance.py",
@@ -211,6 +217,9 @@
     },
     {
       "id": "ci-python-contract",
+      "reuse": {
+        "mode": "change-scoped"
+      },
       "argv": [
         "python3",
         "scripts/validate-ci-python-contract.py",
@@ -508,6 +517,9 @@
     },
     {
       "id": "github-actions-security",
+      "reuse": {
+        "mode": "change-scoped"
+      },
       "argv": [
         "python3",
         "scripts/validate-github-actions-security.py",
@@ -527,6 +539,9 @@
     },
     {
       "id": "gitops-change-set",
+      "reuse": {
+        "mode": "change-scoped"
+      },
       "argv": [
         "python3",
         "scripts/validate-gitops-change-set.py",
@@ -620,6 +635,9 @@
     },
     {
       "id": "knowledge-surface",
+      "reuse": {
+        "mode": "change-scoped"
+      },
       "argv": [
         "python3",
         "scripts/validate-knowledge-surface.py",
@@ -707,6 +725,9 @@
     },
     {
       "id": "repository-quality",
+      "reuse": {
+        "mode": "change-scoped"
+      },
       "argv": [
         "python3",
         "scripts/validation/repository/quality.py",
@@ -794,6 +815,9 @@
     },
     {
       "id": "vault-eso-contracts",
+      "reuse": {
+        "mode": "change-scoped"
+      },
       "argv": [
         "python3",
         "scripts/validate-vault-eso-contracts.py",
@@ -813,6 +837,9 @@
     },
     {
       "id": "workspace-boundary",
+      "reuse": {
+        "mode": "change-scoped"
+      },
       "argv": [
         "python3",
         "scripts/validate-workspace-boundary.py",
@@ -832,6 +859,9 @@
     },
     {
       "id": "external-service-contracts",
+      "reuse": {
+        "mode": "change-scoped"
+      },
       "argv": [
         "python3",
         ".agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py",

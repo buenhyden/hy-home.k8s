@@ -63,17 +63,27 @@ echo "=== validate-k8s-manifests ==="
 echo "Target : $TARGET"
 echo "Files  : ${#YAML_FILES[@]}"
 
-# YAML syntax check via python
+# YAML syntax check in a single Python process to avoid O(N) interpreter startups.
 echo ""
 echo "--- YAML syntax check ---"
-for f in "${YAML_FILES[@]}"; do
-  if "$VALIDATION_PYTHON" -c 'import sys, yaml; list(yaml.safe_load_all(open(sys.argv[1])))' "$f" 2>&1; then
-    echo "  OK  $f"
-  else
-    echo "  ERR $f"
-    EXIT_CODE=1
-  fi
-done
+if ! "$VALIDATION_PYTHON" - "${YAML_FILES[@]}" <<'PY'; then
+import sys
+import yaml
+
+failed = False
+for path in sys.argv[1:]:
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            list(yaml.safe_load_all(handle))
+        print(f"  OK  {path}")
+    except Exception as exc:
+        print(exc)
+        print(f"  ERR {path}")
+        failed = True
+sys.exit(1 if failed else 0)
+PY
+  EXIT_CODE=1
+fi
 
 echo ""
 echo "=== done (exit: $EXIT_CODE) ==="

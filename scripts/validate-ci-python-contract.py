@@ -29,7 +29,7 @@ BRANCH_TEMPLATE_PATTERN = re.compile(
     r"(?m)^- \[[ x]\] The source branch uses an approved prefix:([^\n]*)$"
 )
 BRANCH_POLICY_PATTERN = re.compile(r"head branch starts with one of ([^.]*)\.")
-ACTION_REF_PATTERN = re.compile(r"^actions/(checkout|setup-python)@[0-9a-f]{40}$")
+ACTION_REF_PATTERN = re.compile(r"^actions/(checkout|setup-python|cache)@[0-9a-f]{40}$")
 PIN_PATTERN = re.compile(
     r"^(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)"
     r"==(?P<version>[A-Za-z0-9][A-Za-z0-9.+_-]*)$"
@@ -1305,8 +1305,10 @@ def _run_text(step: dict[str, Any]) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
-def _workflow_action_refs(workflow: dict[str, Any]) -> tuple[str | None, str | None]:
-    """Return the workflow's own checkout and setup-python refs.
+def _workflow_action_refs(
+    workflow: dict[str, Any],
+) -> tuple[str | None, str | None, str | None]:
+    """Return the workflow's own checkout, setup-python and cache refs.
 
     Each ref must be a full commit and identical across its uses. Other action
     refs are owned by validate-github-actions-security.py.
@@ -1315,7 +1317,7 @@ def _workflow_action_refs(workflow: dict[str, Any]) -> tuple[str | None, str | N
     jobs = workflow.get("jobs")
     if not isinstance(jobs, dict):
         fail("CI-PYTHON-WORKFLOW", "workflow jobs must be a mapping")
-    found: dict[str, list[str]] = {"checkout": [], "setup-python": []}
+    found: dict[str, list[str]] = {"checkout": [], "setup-python": [], "cache": []}
     for job in jobs.values():
         steps = job.get("steps") if isinstance(job, dict) else None
         for step in steps if isinstance(steps, list) else ():
@@ -1327,23 +1329,24 @@ def _workflow_action_refs(workflow: dict[str, Any]) -> tuple[str | None, str | N
         if len(set(refs)) > 1 or any(not ACTION_REF_PATTERN.fullmatch(r) for r in refs):
             fail(
                 "CI-PYTHON-WORKFLOW",
-                "checkout and setup-python must use one identical full-commit ref",
+                "checkout, setup-python and cache must use one identical full-commit ref",
             )
     return (
         found["checkout"][0] if found["checkout"] else None,
         found["setup-python"][0] if found["setup-python"] else None,
+        found["cache"][0] if found["cache"] else None,
     )
 
 
 def _validate_style_pr_job(
-    job: dict[str, Any], actions: tuple[str | None, str | None]
+    job: dict[str, Any], actions: tuple[str | None, str | None, str | None]
 ) -> None:
     """Bind the stable PR check to read-only candidate bytes and reviewed base tooling."""
 
-    checkout_action, setup_python_action = actions
+    checkout_action, setup_python_action, cache_action = actions
 
     required = {
-        "if": "github.event_name == 'pull_request'",
+        "if": "github.event_name == 'pull_request' && github.event.action != 'edited'",
         "runs-on": "ubuntu-latest",
         "timeout-minutes": 30,
         "permissions": {"contents": "read"},
@@ -1372,7 +1375,14 @@ def _validate_style_pr_job(
                 "persist-credentials": False,
             },
         },
-        {"uses": setup_python_action, "with": {"python-version": "3.12"}},
+        {
+            "uses": setup_python_action,
+            "with": {
+                "python-version": "3.12",
+                "cache": "pip",
+                "cache-dependency-path": "trusted-base/.github/requirements/ci-validation.txt",
+            },
+        },
         {
             "run": "python -I -m pip install --disable-pip-version-check --only-binary=:all: "
             "--require-hashes -r trusted-base/.github/requirements/ci-validation.txt"
@@ -1429,10 +1439,21 @@ def _validate_style_pr_job(
             "PY",
         },
         {
+            "if": "steps.plan.outputs.style == 'true'",
+            "uses": cache_action,
+            "with": {
+                "path": "${{ runner.temp }}/pre-commit-cache",
+                "key": "pre-commit-${{ runner.os }}-${{ hashFiles('trusted-base/.pre-commit-config.yaml', 'trusted-base/.github/requirements/ci-validation.txt') }}",
+            },
+        },
+        {
             "id": "style",
             "if": "steps.plan.outputs.style == 'true'",
             "working-directory": "candidate",
-            "env": {"BASE_SHA": "${{ github.event.pull_request.base.sha }}"},
+            "env": {
+                "BASE_SHA": "${{ github.event.pull_request.base.sha }}",
+                "PRE_COMMIT_HOME": "${{ runner.temp }}/pre-commit-cache",
+            },
             "run": "python -I ../trusted-base/scripts/validate-selected-style.py --root . "
             "--config ../trusted-base/.pre-commit-config.yaml --markdown-config "
             "../trusted-base/.markdownlint-cli2.yaml --ruff-config "
@@ -1441,20 +1462,38 @@ def _validate_style_pr_job(
         },
         {
             "if": "steps.plan.outputs.kustomize == 'true'",
+            "uses": cache_action,
+            "with": {
+                "path": "${{ runner.temp }}/kustomize-cache",
+                "key": "kustomize-${{ runner.os }}-v5.8.1-f7b1605aa5143e0dcbd754a4d43c47ad7a560c540b1356b064d69fe236164494",
+            },
+        },
+        {
+            "if": "steps.plan.outputs.kustomize == 'true'",
             "run": "set -euo pipefail\n"
-            'tool_dir=$(mktemp -d "$RUNNER_TEMP/kustomize.XXXXXX")\n'
-            'trap \'rm -f "$tool_dir/kustomize.tar.gz" "$tool_dir/kustomize"; rmdir '
+            'cache_dir="$RUNNER_TEMP/kustomize-cache"\n'
+            'mkdir -p "$cache_dir"\n'
+            "if ! printf '%s  %s\\n' "
+            "'f7b1605aa5143e0dcbd754a4d43c47ad7a560c540b1356b064d69fe236164494' "
+            '"$cache_dir/kustomize" | sha256sum --check --status 2>/dev/null; then\n'
+            '  tool_dir=$(mktemp -d "$RUNNER_TEMP/kustomize.XXXXXX")\n'
+            '  trap \'rm -f "$tool_dir/kustomize.tar.gz" "$tool_dir/kustomize"; rmdir '
             '"$tool_dir"\' EXIT\n'
-            "curl --fail --location --show-error --silent --max-time 90 \\\n"
-            "  "
+            "  curl --fail --location --show-error --silent --max-time 90 \\\n"
+            "    "
             "'https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.1/kustomize_v5.8.1_linux_amd64.tar.gz' "
             "\\\n"
-            '  --output "$tool_dir/kustomize.tar.gz"\n'
-            'tar -xzf "$tool_dir/kustomize.tar.gz" -C "$tool_dir" kustomize\n'
-            "printf '%s  %s\\n' "
+            '    --output "$tool_dir/kustomize.tar.gz"\n'
+            '  tar -xzf "$tool_dir/kustomize.tar.gz" -C "$tool_dir" kustomize\n'
+            "  printf '%s  %s\\n' "
             "'f7b1605aa5143e0dcbd754a4d43c47ad7a560c540b1356b064d69fe236164494' "
             '"$tool_dir/kustomize" | sha256sum --check --status\n'
-            'sudo install -m 0755 "$tool_dir/kustomize" /usr/local/bin/kustomize',
+            '  install -m 0755 "$tool_dir/kustomize" "$cache_dir/kustomize"\n'
+            "fi\n"
+            "printf '%s  %s\\n' "
+            "'f7b1605aa5143e0dcbd754a4d43c47ad7a560c540b1356b064d69fe236164494' "
+            '"$cache_dir/kustomize" | sha256sum --check --status\n'
+            'sudo install -m 0755 "$cache_dir/kustomize" /usr/local/bin/kustomize',
         },
         {
             "if": "steps.plan.outputs.conftest == 'true'",
@@ -1717,7 +1756,7 @@ def validate_workflow(workflow: dict[str, Any], root: Path | None = None) -> Non
     if not isinstance(jobs, dict) or set(jobs) != {"ci-summary", "style-pr"}:
         fail("CI-TOPOLOGY", "CI requires metadata and PR style jobs")
     actions = _workflow_action_refs(workflow)
-    checkout_action, setup_python_action = actions
+    checkout_action, setup_python_action, _ = actions
     style = jobs["style-pr"]
     if not isinstance(style, dict):
         fail("CI-STYLE-TOPOLOGY", "PR style job must be a mapping")
