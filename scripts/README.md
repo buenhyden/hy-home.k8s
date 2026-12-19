@@ -1,10 +1,10 @@
 ---
 title: "scripts"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-19"
 ---
 # scripts
 
@@ -65,10 +65,10 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `githooks/chained-hook.sh`와 그 `pre-commit`, `commit-msg`, `pre-push` 링크 | 사용자의 전역 Git hook을 먼저 실행한 뒤 이 workspace의 hook을 실행하고, 처음 나온 0이 아닌 상태를 반환 |
 | `commit-message-exceptions.py` | `.pre-commit-config.yaml`의 commit-msg stage에서 pinned Commitizen 뒤에 실행한다. `.cz.toml`의 생성 메시지 pattern으로 Git Merge/Revert 생성 형식의 구문만 예외로 인정하며 prefix 위조를 거부한다. 같은 형식의 수동 메시지도 통과하므로 실제 생성·merge/revert·provenance를 증명하지 않는다. 일반 메시지 문법은 Commitizen, PR title은 trusted-base authored schema가 소유하고 이 guard를 쓰지 않는다. hook 등록만으로 실제 로딩·실행을 주장하지 않는다. |
 | `validate-affected-surfaces.py` | registry와 추적 경로 coverage 검증 |
-| `run-validation-lane.py` | 현재 v4 소스의 affected·staged 선택 입력을 제한해 실행하고 결과를 정규화한다. PR은 `pull-request` profile의 cumulative base-to-merge 계획을 `--plan-output`으로 한 번 만들고 `--plan-file`로 소비한다. `--combine-documents`는 links/profile의 invocation parse를 공유하며 manifest는 변경 의존 root를 받는다. 선택된 변경 경로를 문서 reader에 전달하며, 인자 수나 크기 한계를 넘으면 reader의 전체 검사를 사용한다. 구형 all-files 집계 경로는 현재 소스에 없다. |
+| `run-validation-lane.py` | 현재 v4 소스의 affected·staged 선택 입력을 제한해 실행하고 결과를 정규화한다. PR은 `pull-request` profile의 cumulative base-to-merge 계획을 `--plan-output`으로 한 번 만들고 `--plan-file`로 소비한다. `--combine-documents`는 PR 및 직접 CLI·`qa.py` 실행에서 `links-and-owners`/`markdown-profiles`가 모두 비재사용 실행될 때 invocation parse를 공유하며 manifest는 변경 의존 root를 받는다. 선택된 변경 경로를 문서 reader에 전달하며, 인자 수나 크기 한계를 넘으면 reader의 전체 검사를 사용한다. 구형 all-files 집계 경로는 현재 소스에 없다. |
 | `validate-selected-style.py` | 변경 경로에 검토된 style hook을 일회용 저장소에서 실행해 검사한다. |
 | `validate-selected-nonstyle.py` | 검토된 non-style hook을 격리된 QA 스냅샷의 선택 경로에 실행한다. |
-| `qa.py` | 지원되는 QA 진입점. profile의 gate ID를 registry에서 해석해, 격리된 작업 트리나 정확한 index 스냅샷에서 실행한다. 한 실행에서 캡처한 스냅샷 트리를 gate 입력 identity에도 재사용한다. validator argv나 규칙 구현은 담지 않는다. |
+| `qa.py` | 지원되는 QA 진입점. profile의 gate ID를 registry에서 해석해, 격리된 작업 트리나 정확한 index 스냅샷에서 실행한다. 한 실행에서 캡처한 스냅샷 트리를 gate 입력 identity에도 재사용하며, `links-and-owners`와 `markdown-profiles`가 모두 비재사용 대상이면 단일 결합 파싱으로 실행하고, Registry가 `reuse: change-scoped`로 선언한 순수 Python 정적 게이트의 동일 입력 통과 결과를 재사용한다. validator argv나 규칙 구현은 담지 않는다. |
 | `validation/` 규칙 module | 전용 validator가 아직 소유하지 않은 저장소 전체 규칙(repository/quality.py)과, 현재 실행 대상과 Git 우선 역사 복구의 구분(current_executable_references.py) platform 검사(`platform/assurance.py`)는 GitOps 영향 root의 렌더·schema·정책·제품 의미를 결과별로 나누는 platform 검사. Kustomize 역의존과 Argo CD Application의 source path로 영향 root를 고르고, Helm 외부 chart 렌더는 운영자 도구 몫이므로 `DEFER`로 남긴다. 고정 schema가 없는 알려진 CRD는 `SKIPPED`, 그 밖의 kind는 실패하는 `UNSUPPORTED`이며 둘 다 PASS가 아니다. |
 
 ###### Document owners
@@ -115,7 +115,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | 경로 | 책임 |
 | --- | --- |
 | `validate-gitops-change-set.py`, `validate-gitops-structure.sh` | GitOps identity와 구조 검증 |
-| `validate-k8s-manifests.sh`, `validate-policy-gates.sh` | manifest 문법과 저장소 정책 검사 |
+| `validate-k8s-manifests.sh`, `validate-policy-gates.sh` | 단일 프로세스 일괄 YAML 문법·manifest 구조 검사와 Conftest Rego 저장소 정책 검사 |
 | `validate-infrastructure-contracts.sh` | 저장소 정적 infrastructure 계약 검사. live cluster 검사는 `infrastructure/verify/`에 있다. |
 | `validate-vault-eso-contracts.py`, `check-secret-handling.sh` | Vault·ESO 참조 계약과, 값을 가린 secret 패턴 검사 |
 | `validate-github-actions-security.py`, `validate-ci-python-contract.py`, `validate-pr-metadata.py` | workflow 공급망과 Python 의존성 계약. `validate-pr-metadata.py`는 `ci-summary`의 PR metadata 검사 원본으로, 신뢰된 base의 `.cz.toml` 문법에 따라 PR title과 새 commit 범위를 확인한다. hosted 결과는 로컬 QA를 대체하지 않는다. |

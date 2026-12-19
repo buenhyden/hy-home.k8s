@@ -1,10 +1,10 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.1"
+version: "1.1.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-19"
 ---
 # GitHub Configuration Hub
 
@@ -98,9 +98,10 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
   확인하고, 최대 256개 commit과 각 64 KiB commit object에서 실패 폐쇄한다.
   후보 branch의 코드·설정은 실행하지
   않는다. main push/manual에는 PR title 검사를 수행하지 않는다. 별도
-  `style-pr`은 main 대상 PR의 merge SHA와 두 부모를 대조한 뒤 NUL 구분
-  누적 변경 경로에서 style, CI lock, GitOps 검사를 선택한다. 검증기의
-  코드와 설정은 신뢰된 base에서 읽고 후보는 데이터로 사용한다.
+  `style-pr`은 main 대상 PR(제목·본문만 바꾸는 `edited` 이벤트 제외)의 merge SHA와 두 부모를 대조한 뒤 NUL 구분
+  누적 변경 경로에서 style과 `pull-request` 프로파일의 목적·문서·정적 검사를 선택한다.
+  style 설정과 해시 락은 신뢰된 base에서 읽고, 목적 검증기와 영향 회귀는
+  읽기 전용 토큰과 시크릿 없는 경계에서 후보 코드로 실행한다.
   마지막 단계는 선택된 검사의 성공과 비적용 검사의 skip을 대조한다.
   GitOps 검사는 선언된 리소스와 식별자 그래프를 확인한다. `style-pr`의
   정적 등록은 GitHub 실행이나 성공 증거가 아니다. 로컬 title·commit 경계 회귀는
@@ -121,19 +122,19 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 
 | Workflow | Role | Trigger / scope | Required evidence | Boundary |
 | --- | --- | --- | --- | --- |
-| `ci.yml` | PR metadata, selected style and affected purpose checks. | `ci-summary` runs on main-centered `push`, `pull_request` and `workflow_dispatch`; `style-pr` runs only on PRs targeting main. | `ci-summary` checks the inline PR base/source prefix policy and binds the actual merge SHA/parents; trusted-base `.cz.toml` supplies one-line title and complete new-commit message grammar. Generated Merge/Revert shapes apply only to commits; PR targets are `NOT_APPLICABLE` on main push/manual; `style-pr` binds one cumulative PR plan and records selected style and purpose leaves at its exact merge SHA/run. | No blanket full QA; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
+| `ci.yml` | PR metadata, selected style and affected purpose checks. | `ci-summary` runs on main-centered `push`, `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) and `workflow_dispatch`; `style-pr` runs only on PRs targeting `main` excluding metadata-only `edited` events. | `ci-summary` checks the inline PR base/source prefix policy and binds the actual merge SHA/parents; trusted-base `.cz.toml` supplies one-line title and complete new-commit message grammar. Generated Merge/Revert shapes apply only to commits; PR targets are `NOT_APPLICABLE` on main push/manual; `style-pr` binds one cumulative PR plan, caches pip/`pre-commit` environments and `sha256sum`-verified `kustomize` with reviewed-base keys, and records selected style and purpose leaves at its exact merge SHA/run. | No blanket full QA; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
 | `greetings.yml` | Repository maintenance greeting automation. | Runs on issue or PR intake events. | Posts onboarding guidance only. | Not a QA gate, not a reviewer approval, and not deployment automation. |
 | `labeler.yml` | Repository maintenance labeling automation. | Runs on every opened or synchronized pull request; the action matches paths itself. | Applies labels from `.github/labeler.yml`. | Not a QA gate and must not replace CODEOWNERS or human review. |
 
 ###### Bot Actors
 
 규칙은 [GIT-R017](../docs/00.workspace/03.process/0004-git.md#requirements)이
-소유하고, 이 표는 2026-12-02에 읽은 실제 설정을 기록한다. actor 이름만으로
+소유하고, 이 표는 2026-12-02에 읽은 실제 설정과 현재 저장소 구성을 기록한다. actor 이름만으로
 승인, secret, 검사 생략이나 병합을 얻지 않는다.
 
 | Actor | State | Scope | Event and token | May do | Checks and merge |
 | --- | --- | --- | --- | --- | --- |
-| `dependabot[bot]` | Active | Version updates for the `github-actions` ecosystem, weekly and grouped with a 7-day cooldown (`dependabot.yml`); security updates for the hashed CI lock and the SHA-pinned Actions (repository setting enabled; earlier lock fixes arrived this way) | Opens pull requests from `dependabot/` branches; workflows run with GitHub's read-only token for Dependabot-triggered events and no secrets (none are defined); whether the labeler and greeting jobs can write on a Dependabot pull request is not observed | Propose a pinned SHA or lock update | `ci-summary` and `style-pr` like any pull request; the owner merges with a merge commit; auto-merge is off |
+| `dependabot[bot]` | Active | Version updates for the `github-actions` ecosystem, weekly and grouped with a 7-day default / 14-day semver-major cooldown (`dependabot.yml`); security updates for the hashed CI lock and the SHA-pinned Actions (repository setting enabled; earlier lock fixes arrived this way) | Opens pull requests from `dependabot/` branches; workflows run with GitHub's read-only token for Dependabot-triggered events and no secrets (none are defined); whether the labeler and greeting jobs can write on a Dependabot pull request is not observed | Propose a pinned SHA or lock update | `ci-summary` and `style-pr` like any pull request; the owner merges with a merge commit; auto-merge is off |
 | `github-actions[bot]` | Active | `greetings.yml` and `labeler.yml` only | Pull request and issue events; read-only default token plus the job's own `pull-requests` or `issues` write; workflows cannot approve reviews | Post a greeting, apply path labels | Opens no pull request, because workflows cannot create or approve pull requests; its comments and labels are not QA or review evidence |
 | Renovate | Inactive | Not applicable: its configuration was removed and Dependabot owns the GitHub Actions ecosystem | No branch prefix is admitted, so `ci-summary` fails a `renovate/` pull request | Nothing | The Renovate app is not installed; the owner checked the installed GitHub Apps on 2026-12-02 |
 
@@ -148,7 +149,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 이 디렉터리는 PR branch·title·새 commit metadata, 선택된 PR style 검사와 저장소 유지보수
 자동화를 제공한다.
 로컬 QA와 release 준비는 별도의 현재 소유자가 수행한다. GitHub Actions는
-full·unit·문서 내용 QA, 배포 CD, live 클러스터·외부 Vault 변경 또는 release
+blanket full QA, 배포 CD, live 클러스터·외부 Vault 변경 또는 release
 게시자가 아니다.
 
 ##### Selected Start

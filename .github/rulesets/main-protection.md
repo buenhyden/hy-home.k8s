@@ -53,7 +53,7 @@ Keep Actions enabled, default workflow token permissions at `read`, and PR
 creation/approval by Actions disabled. Run only registered Actions:
 `allowed_actions: selected`, with GitHub-owned and verified creators not
 allowed by default and these patterns registered: `actions/checkout@*`,
-`actions/setup-python@*`, `actions/labeler@*` and
+`actions/setup-python@*`, `actions/cache@*`, `actions/labeler@*` and
 `actions/first-interaction@*`. A change that adds an Action registers its
 pattern in the remote setting and in this list in the same change. Require
 `sha_pinning_required: true` at the repository setting while every external
@@ -78,6 +78,9 @@ The PR-editable workflow body is recorded as the same MEDIUM risk.
 Read back 2026-11-04 after the operator's change: merge commits only
 (`allow_squash_merge` and `allow_rebase_merge` false), `allowed_actions:
 selected` with the four patterns above, `sha_pinning_required: true`.
+Read back 2026-12-19 (`gh api repos/buenhyden/hy-home.k8s/actions/permissions/selected-actions`):
+`github_owned_allowed: false`, `verified_allowed: false`, and `patterns_allowed`
+contains the five patterns including `actions/cache@*`.
 
 On 2026-11-04 the operator accepted that HIGH risk for this single-owner
 repository. A forged check needs a workflow of the author's own to run here.
@@ -117,7 +120,10 @@ PR-only job. A read-back on 2026-11-16 observed both required contexts and
 GitHub treats a whole workflow skipped by a path or branch filter as an
 expected check that may remain pending. No CI workflow here declares a `paths`
 filter. `ci-summary` runs on each configured event; `style-pr` is conditional
-on a main-targeting pull request. See the
+on a main-targeting pull request excluding metadata-only `edited` events
+(`github.event_name == 'pull_request' && github.event.action != 'edited'`),
+where `ci-summary` re-validates the edited PR title without replaying unchanged
+code checks. See the
 [official required-check troubleshooting guide](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
 
 A past merge blockage cannot be attributed to a skipped job without the actual

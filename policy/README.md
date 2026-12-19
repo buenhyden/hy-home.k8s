@@ -1,10 +1,10 @@
 ---
 title: "policy"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-19"
 ---
 # policy
 
@@ -53,7 +53,9 @@ platform은 policy의 진입 경로를 유지한다. 이 경로의 파일과 경
 | `ApplicationSet` | 템플릿 `syncOptions`에 `CreateNamespace=true` |
 | `AppProject` | `clusterResourceWhitelist`의 group 또는 kind 와일드카드 |
 | `AppProject` | `namespaceResourceWhitelist`의 group 또는 kind 와일드카드 |
-| 컨테이너 이미지 | `latest` 태그 사용 (init container 포함) |
+| 컨테이너 이미지 | `containers`, `initContainers`, `ephemeralContainers`의 빈/비문자열 `image`, `latest` 태그, 또는 명시적 태그·`@sha256:` digest 미지정 |
+| `NetworkPolicy` | 은퇴한 PG HA 포트(`15432`, `15433`) 직접·범위 허용 또는 클러스터 외부 전 포트/프로토콜 전체 개방 |
+| `AnalysisTemplate` | 메트릭 `count` 누락 또는 `successCondition`/`failureCondition`의 문자열 리터럴 비교 |
 
 - [GitOps](../gitops/README.md)
 - [Infrastructure](../infrastructure/README.md)
@@ -95,7 +97,7 @@ platform은 policy의 진입 경로를 유지한다. 이 경로의 파일과 경
 **In Scope**
 
 - 추적된 Kubernetes/ArgoCD 매니페스트에 대한 deny 규칙
-- 평문 Secret, 와일드카드 AppProject 권한, `CreateNamespace=true`, `latest` 이미지 태그 금지
+- 평문 Secret, 와일드카드 AppProject 권한, `CreateNamespace=true`, 컨테이너(`containers`·`initContainers`·`ephemeralContainers`)의 빈 이미지·명시적 태그/digest 누락·`latest` 이미지 태그 금지
 
 <a id="out-of-scope"></a>
 **Out of Scope**
@@ -128,7 +130,7 @@ platform은 policy의 진입 경로를 유지한다. 이 경로의 파일과 경
 
 ```bash
 bash scripts/validate-policy-gates.sh .
-python3 scripts/qa.py full
+python3 scripts/qa.py quick
 ```
 
 PASS는 저장소 정적 증적이다. 클러스터에 실제로 admission 정책이 적용되어 있는지는
