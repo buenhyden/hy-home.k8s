@@ -93,7 +93,17 @@ A base-branch `pull_request_target` check was rejected: every Actions job
 reports as App `15368`, so a pull request can still post a job under the same
 name. Required code-owner review was rejected because a sole owner cannot
 approve their own pull requests. Revisit this decision when a second
-maintainer or untrusted writer joins, or if the fork approval policy changes.
+maintainer or untrusted writer joins, or if the fork approval policy changes:
+when transitioning to multi-maintainer collaboration, enable
+`required_approving_review_count: 1`, `require_code_owner_reviews: true`, and
+`dismiss_stale_reviews: true` in GitHub branch protection.
+
+Read back 2026-12-19 (`gh api repos/buenhyden/hy-home.k8s/branches/main/protection`):
+`enforce_admins: true`, `allow_force_pushes: false`, `allow_deletions: false`,
+`required_status_checks.strict: true` with `ci-summary` and `style-pr`
+(App `15368`), and `required_pull_request_reviews` at
+`required_approving_review_count: 0`, `require_code_owner_reviews: false`,
+`dismiss_stale_reviews: false`.
 
 ## Required Status Checks
 
@@ -110,8 +120,8 @@ check; the owner deleted that review App on 2026-12-02.
 `ci-summary` checks pull-request base and source-prefix
 metadata directly, and reports branch policy as `NOT_APPLICABLE` on main
 push/manual dispatch. Success establishes only this metadata policy; local QA
-has its own input and evidence. The P01 workflow extends `style-pr` to aggregate selected style and affected
-purpose checks from the cumulative PR merge candidate. Style configuration and
+has its own input and evidence. The P01 workflow extends `style-pr` to aggregate selected style, selected non-style security/syntax hooks (13 hooks from reviewed base), and affected
+purpose checks from the cumulative PR merge candidate. Style and non-style configurations and
 the hashed dependency lock use reviewed-base copies; purpose validators and
 their regressions execute candidate code with read-only permission and no
 secrets. Its job result remains separately required. A main push or manual dispatch skips the
@@ -152,8 +162,8 @@ action rules (SAFE-R004) otherwise stay in force. Nothing here applies it.
 
 1. Freeze first, in this order: pause Dependabot version and security update
    pull requests, close no candidate on the bot's behalf, stop the release
-   producer (`scripts/release.py`), disable the labeler and greeting
-   workflows, and stop every scheduled writer and local clone that could push
+   producer (`scripts/release.py`), disable the labeler
+   workflow, and stop every scheduled writer and local clone that could push
    or tag. Disable auto-merge on every open pull request and hold them, since
    one could merge an old-lineage branch onto the new `main`; list the old
    branches, forks and mirrors that can still push; pause Argo CD or any

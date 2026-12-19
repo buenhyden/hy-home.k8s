@@ -1,10 +1,10 @@
 ---
 title: "독립 검토 읽기 전용 환경 가이드"
-version: "2.0.0"
+version: "2.0.1"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-13"
+updated: "2026-12-19"
 artifact_id: "WS-ENV-0002"
 scope:
   subject: "hy-home.k8s"
@@ -31,7 +31,9 @@ created: "2026-12-12"
 독립성을 모두 확인한다. 별도 role 이름, 설정 파일, 합성 fixture, hook
 호출이나 OS preflight 하나만으로 실제 모델 검토를 주장하지 않는다.
 CLI 성공은 이전 Desktop→SSH workspace-write/null-profile 실패를 고치지
-않는다. 서비스 전체 기동, 운영 비밀 읽기와 P07 구현은 이 가이드 밖이다.
+않는다. 서비스 전체 기동과 운영 비밀 읽기는 이 가이드 밖이다.
+세 번째 등록 공급자인 Antigravity의 독립 읽기 전용 검토 실행면은 같은
+쓰기 거절·격리 관측을 직접 완료하기 전까지 `unobserved`로 분류한다.
 
 ### 책임과 적용 범위
 
@@ -161,8 +163,8 @@ Claude 결과와 비용은 해당 Task의 Results에
 시작이 실패하므로 정확한 실행 파일 읽기만 추가한다. Desktop reviewer의
 workspace-write/null-profile은 아직 읽기 전용 증거가 아니다.
 
-환경이 없으면 P06에서 정책·route·강제 경계를 구현하고 실제 쓰기
-거절 관측만 P07 준비 직후 재개한다. 관측한 실패는
+환경이 없으면 정책·route·강제 경계만 유지하고 실제 쓰기 거절 관측은
+사용 가능한 실행면이 준비된 뒤 별도로 재개한다. 관측한 실패는
 해당 Task에
 남기고 사용 가능한 별도 CLI route의 결과와 섞지 않는다. 추가 계정·비용·
 권한 변경이 현재 요청을 벗어날 때만 운영자에게 해당 차이를 제시한다.
