@@ -325,6 +325,18 @@ jobs:
           --ruff-config ../trusted-base/.ruff.toml
           --paths-file "$RUNNER_TEMP/pr-style-paths.z" --delimiter nul
           --expected-base-sha "$BASE_SHA"
+      - name: Validate selected non-style security and syntax hooks
+        id: nonstyle
+        if: steps.plan.outputs.style == 'true'
+        working-directory: candidate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PRE_COMMIT_HOME: ${{ runner.temp }}/pre-commit-cache
+        run: >-
+          python -I ../trusted-base/scripts/validate-selected-nonstyle.py --root .
+          --config ../trusted-base/.pre-commit-config.yaml
+          --paths-file "$RUNNER_TEMP/pr-style-paths.z" --delimiter nul
+          --expected-base-sha "$BASE_SHA"
       - name: Cache selected Kustomize binary
         if: steps.plan.outputs.kustomize == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -333,7 +345,7 @@ jobs:
           key: kustomize-${{ runner.os }}-v5.8.1-f7b1605aa5143e0dcbd754a4d43c47ad7a560c540b1356b064d69fe236164494
       - name: Prepare selected Kustomize renderer
         if: steps.plan.outputs.kustomize == 'true'
-        run: |
+        run: | # pragma: allowlist secret
           set -euo pipefail
           cache_dir="$RUNNER_TEMP/kustomize-cache"
           mkdir -p "$cache_dir"
@@ -363,6 +375,7 @@ jobs:
           PLAN_OUTCOME: ${{ steps.plan.outcome }}
           STYLE_REQUIRED: ${{ steps.plan.outputs.style }}
           STYLE_OUTCOME: ${{ steps.style.outcome }}
+          NONSTYLE_OUTCOME: ${{ steps.nonstyle.outcome }}
           PURPOSE_REQUIRED: ${{ steps.plan.outputs.purpose }}
           PURPOSE_OUTCOME: ${{ steps.purpose.outcome }}
         run: |
@@ -376,4 +389,5 @@ jobs:
             esac
           }
           check style "$STYLE_REQUIRED" "$STYLE_OUTCOME"
+          check nonstyle "$STYLE_REQUIRED" "$NONSTYLE_OUTCOME"
           check purpose "$PURPOSE_REQUIRED" "$PURPOSE_OUTCOME"
