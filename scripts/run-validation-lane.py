@@ -1972,10 +1972,13 @@ def run_selected(
 
     failed = False
     subprocess_environment = validation_environment(root)
-    document_pair = combine_documents and {
-        "links-and-owners",
-        "markdown-profiles",
-    } <= set(selected["validators"])
+    document_pair = (
+        combine_documents
+        and {"links-and-owners", "markdown-profiles"} <= set(selected["validators"])
+        and not (
+            {"links-and-owners", "markdown-profiles"} & set(reuse_candidates or ())
+        )
+    )
     for identifier in selected["validators"]:
         if document_pair and identifier == "markdown-profiles":
             continue
@@ -2313,7 +2316,13 @@ def main() -> int:
                 scope_platform=True,
             )
         return run_selected(
-            root, args.lane, paths, contract, contract_module, base_ref=args.base_ref
+            root,
+            args.lane,
+            paths,
+            contract,
+            contract_module,
+            base_ref=args.base_ref,
+            combine_documents=args.combine_documents,
         )
     except (contract_module.ContractError, ValueError, OSError) as exc:
         detail_metadata = bounded_metadata("detail", str(exc))

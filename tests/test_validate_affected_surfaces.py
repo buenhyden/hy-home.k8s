@@ -689,6 +689,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         validator = next(
             row for row in contract["validators"] if row["id"] == "ci-python-contract"
         )
+        validator.pop("reuse", None)
         validator["optional"] = True
         validator["fallback"] = {
             "status": "DEFER",

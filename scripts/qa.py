@@ -745,6 +745,9 @@ def main() -> int:
                 if store.matching_pass(identifier, identity):
                     candidates[identifier] = {"identity": identity, "source": "local"}
             observed_results = {}
+            combine_documents = {"links-and-owners", "markdown-profiles"} <= set(
+                ids
+            ) and not ({"links-and-owners", "markdown-profiles"} & set(candidates))
             result = runner.run_selected(
                 snapshot,
                 lane,
@@ -755,6 +758,7 @@ def main() -> int:
                 base_ref=baseline,
                 reuse_candidates=candidates,
                 observed_results=observed_results,
+                combine_documents=combine_documents,
                 scope_platform=True,
             )
             require_unchanged_private_snapshot(
