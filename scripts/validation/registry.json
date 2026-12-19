@@ -69,6 +69,9 @@
     },
     {
       "id": "workspace-memory-regressions",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "tests/test_workspace_memory.py"
@@ -85,6 +88,9 @@
     },
     {
       "id": "session-capture-regressions",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "tests/test_session_capture.py"
@@ -101,6 +107,9 @@
     },
     {
       "id": "session-analysis-regressions",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "tests/test_session_analysis.py"
@@ -137,6 +146,9 @@
     },
     {
       "id": "work-forecast-regressions",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "tests/test_work_forecast.py"
@@ -153,6 +165,9 @@
     },
     {
       "id": "work-observe-regressions",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "tests/test_work_observe.py"
@@ -169,6 +184,9 @@
     },
     {
       "id": "work-parallel-regressions",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "tests/test_work_parallel.py"
@@ -185,6 +203,9 @@
     },
     {
       "id": "review-delta-regressions",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "tests/test_review_delta.py"
@@ -201,6 +222,9 @@
     },
     {
       "id": "git-hook-chain-regressions",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "tests/test_chained_git_hooks.py"
@@ -279,10 +303,57 @@
         "affected"
       ],
       "optional": false,
-      "timeoutSeconds": 900,
       "fallback": {
         "status": "FAIL",
         "reason": "Document lifecycle contract regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "document-forms-tests",
+      "reuse": {
+        "mode": "same-lane"
+      },
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "document-forms"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "timeoutSeconds": 600,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Document form, envelope, schema, and generator contract regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "document-tasks-tests",
+      "reuse": {
+        "mode": "same-lane"
+      },
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "document-tasks"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "timeoutSeconds": 600,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Task execution, acceptance, lifecycle history, and residue contract regressions are required."
       },
       "evidenceLane": "repo-static"
     },
@@ -331,6 +402,9 @@
     },
     {
       "id": "tooling-ownership-tests",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "scripts/run-contract-tests.py",
@@ -371,6 +445,9 @@
     },
     {
       "id": "ci-metadata-tests",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "scripts/run-contract-tests.py",
@@ -391,6 +468,9 @@
     },
     {
       "id": "release-tests",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "scripts/run-contract-tests.py",
@@ -411,6 +491,9 @@
     },
     {
       "id": "agent-governance-tests",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "scripts/run-contract-tests.py",
@@ -431,6 +514,9 @@
     },
     {
       "id": "tooling-tests",
+      "reuse": {
+        "mode": "same-lane"
+      },
       "argv": [
         "python3",
         "scripts/run-contract-tests.py",
@@ -1175,10 +1261,6 @@
         {
           "kind": "exact",
           "value": "docs/00.workspace/03.process/0003-document-lifecycle.md"
-        },
-        {
-          "kind": "exact",
-          "value": ".agents/governance/agent-execution.md"
         }
       ],
       "validators": [
@@ -1195,6 +1277,32 @@
       "fallback": {
         "status": "FAIL",
         "reason": "The document contract regressions open the workspace AD and ADRs by folder and named workspace guides and policies by path, so a change there runs them with the governance document checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "governance-named-reads-forms",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": ".agents/governance/agent-execution.md"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-contract-tests",
+        "document-forms-tests",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The document routing and form-tree regressions open agent-execution.md by path, so a change there runs them with the governance document checks."
       },
       "evidenceLane": "repo-static"
     },
@@ -1239,8 +1347,10 @@
         "agent-governance",
         "document-contract-registry",
         "document-contract-tests",
+        "document-forms-tests",
         "document-lifecycle",
         "document-lifecycle-tests",
+        "document-tasks-tests",
         "links-and-owners",
         "markdown-profiles",
         "repository-quality",
@@ -1265,6 +1375,7 @@
         "agent-governance",
         "document-contract-registry",
         "document-contract-tests",
+        "document-forms-tests",
         "document-lifecycle",
         "links-and-owners",
         "markdown-profiles",
@@ -1619,6 +1730,7 @@
         "document-contract-tests",
         "document-lifecycle",
         "document-lifecycle-tests",
+        "document-tasks-tests",
         "links-and-owners",
         "markdown-profiles",
         "repository-quality",
@@ -1637,11 +1749,16 @@
         {
           "kind": "exact",
           "value": "tests/form_headings.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/common_form_tree_support.py"
         }
       ],
       "validators": [
         "affected-surface-contract",
         "document-contract-tests",
+        "document-forms-tests",
         "document-lifecycle-tests",
         "repository-quality",
         "tooling-ownership-tests",
@@ -1816,13 +1933,23 @@
         {
           "kind": "exact",
           "value": "tests/test_policy_rule_ids.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_common_form_tree_roles.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_common_form_tree_bindings.py"
         }
       ],
       "validators": [
         "affected-surface-contract",
         "document-contract-registry",
         "document-contract-tests",
+        "document-forms-tests",
         "document-lifecycle",
+        "document-tasks-tests",
         "links-and-owners",
         "markdown-profiles",
         "repository-quality",
@@ -1872,7 +1999,7 @@
       ],
       "validators": [
         "affected-surface-contract",
-        "document-contract-tests",
+        "document-tasks-tests",
         "repository-quality",
         "tooling-ownership-tests",
         "work-residue-ledger"
@@ -2850,7 +2977,9 @@
         "ci-metadata-tests",
         "cluster-gate-tests",
         "document-contract-tests",
+        "document-forms-tests",
         "document-lifecycle-tests",
+        "document-tasks-tests",
         "qa-runner-tests",
         "release-tests",
         "repository-quality",
@@ -2947,6 +3076,48 @@
       "fallback": {
         "status": "FAIL",
         "reason": "Changing the document suite registration reruns that suite and the registration checks."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-document-forms",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/document-forms.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-forms-tests",
+        "repository-quality",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changes to the document-forms suite registration require its suite and routing regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-document-tasks",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/document-tasks.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-tasks-tests",
+        "repository-quality",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changes to the document-tasks suite registration require its suite and routing regressions."
       },
       "evidenceLane": "repo-static"
     },
@@ -3146,7 +3317,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!tests/test_[^/]*\\.py$)(?!tests/(?:fixtures/(?:validation-surfaces|completion-package)\\.json|affected_surface_mutations\\.py)$)(?!tests/(?:fixtures/github-actions-security\\.json|(?:form_headings|git_fixture|gitops_change_set_cases|vault_eso_contract_cases)\\.py)$)tests/.*$"
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!tests/test_[^/]*\\.py$)(?!tests/(?:fixtures/(?:validation-surfaces|completion-package)\\.json|affected_surface_mutations\\.py)$)(?!tests/(?:fixtures/github-actions-security\\.json|(?:common_form_tree_support|form_headings|git_fixture|gitops_change_set_cases|vault_eso_contract_cases)\\.py)$)tests/.*$"
         }
       ],
       "validators": [
@@ -3235,6 +3406,8 @@
       "ci-python-contract",
       "document-contract-registry",
       "document-contract-tests",
+      "document-forms-tests",
+      "document-tasks-tests",
       "document-lifecycle-tests",
       "validation-routing-tests",
       "tooling-ownership-tests",
@@ -3302,6 +3475,8 @@
       "ci-python-contract",
       "document-contract-registry",
       "document-contract-tests",
+      "document-forms-tests",
+      "document-tasks-tests",
       "document-lifecycle-tests",
       "validation-routing-tests",
       "tooling-ownership-tests",

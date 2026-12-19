@@ -38,7 +38,11 @@ class SelectedNonstyleContractTests(unittest.TestCase):
     def test_detect_secrets_only_accepts_private_baseline_line_relocation(self):
         checker = load_checker()
         failure = b"- hook id: detect-secrets\n- exit code: 3\nThe baseline file was updated.\n"
-        entry = {"hashed_secret": "fixture", "is_secret": False, "line_number": 1}
+        entry = {
+            "hashed_secret": "fixture",  # pragma: allowlist secret
+            "is_secret": False,
+            "line_number": 1,
+        }
 
         def baseline(entries, filename=".secrets.baseline", **settings):
             return json.dumps(
@@ -64,7 +68,10 @@ class SelectedNonstyleContractTests(unittest.TestCase):
         self.assertTrue(checker._detect_secrets_relocated(failure, before, relocated))
         for changed in (
             baseline([], version="1.5.0"),
-            baseline([{**entry, "hashed_secret": "different"}], version="1.5.0"),
+            baseline(
+                [{**entry, "hashed_secret": "different"}],  # pragma: allowlist secret
+                version="1.5.0",
+            ),
             baseline([{**entry, "is_secret": True}], version="1.5.0"),
             baseline([entry], version="2.0.0"),
             baseline([entry], filename="unexpected.md", version="1.5.0"),
@@ -603,6 +610,148 @@ class SelectedNonstyleContractTests(unittest.TestCase):
         normal["stages"] = ["manual", "pre-commit"]
         with self.assertRaisesRegex(checker.NonstyleError, "commit file hook"):
             checker.project_nonstyle(yaml.safe_dump(config).encode())
+
+    def test_hosted_paths_file_base_sha_and_external_trusted_config(self) -> None:
+        checker = load_checker()
+        with tempfile.TemporaryDirectory(prefix="hy-nonstyle-hosted-") as tmp:
+            temp_root = Path(tmp)
+            repo = temp_root / "candidate"
+            repo.mkdir()
+            trusted_dir = temp_root / "trusted-base"
+            trusted_dir.mkdir()
+            for filename in (
+                ".pre-commit-config.yaml",
+                ".gitleaks.toml",
+                ".secrets.baseline",
+                ".kube-linter.yaml",
+            ):
+                (trusted_dir / filename).write_bytes((ROOT / filename).read_bytes())
+
+            def git(*args: str) -> str:
+                completed = subprocess.run(
+                    ["git", *args],
+                    cwd=repo,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                return completed.stdout.strip()
+
+            git("init")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.com")
+            (repo / "note.txt").write_text("base\n", encoding="utf-8")
+            git("add", "note.txt")
+            git("commit", "-m", "chore: base")
+            base_sha = git("rev-parse", "HEAD")
+
+            (repo / "note.txt").write_text("head\n", encoding="utf-8")
+            git("add", "note.txt")
+            git("commit", "-m", "chore: head")
+
+            # External trusted config reads directly from trusted_dir
+            self.assertEqual(
+                checker._trusted_config_bytes(
+                    repo.resolve(),
+                    trusted_dir / ".pre-commit-config.yaml",
+                    ".gitleaks.toml",
+                ),
+                (ROOT / ".gitleaks.toml").read_bytes(),
+            )
+            with self.assertRaisesRegex(checker.NonstyleError, "canonical config path"):
+                checker._trusted_config_bytes(
+                    repo.resolve(),
+                    trusted_dir / "other.yaml",
+                    ".gitleaks.toml",
+                )
+
+            paths_file = temp_root / "paths.z"
+            paths_file.write_bytes(b"note.txt\0")
+            # Rejects malformed base SHA and mismatched HEAD^1
+            self.assertEqual(
+                checker.main(
+                    [
+                        "--root",
+                        str(repo),
+                        "--config",
+                        str(trusted_dir / ".pre-commit-config.yaml"),
+                        "--paths-file",
+                        str(paths_file),
+                        "--expected-base-sha",
+                        "not-a-sha",
+                    ]
+                ),
+                2,
+            )
+            self.assertEqual(
+                checker.main(
+                    [
+                        "--root",
+                        str(repo),
+                        "--config",
+                        str(trusted_dir / ".pre-commit-config.yaml"),
+                        "--paths-file",
+                        str(paths_file),
+                        "--expected-base-sha",
+                        "0" * 40,
+                    ]
+                ),
+                2,
+            )
+            # Rejects combining --paths-file and --include-path
+            self.assertEqual(
+                checker.main(
+                    [
+                        "--root",
+                        str(repo),
+                        "--config",
+                        str(trusted_dir / ".pre-commit-config.yaml"),
+                        "--paths-file",
+                        str(paths_file),
+                        "--include-path",
+                        "note.txt",
+                        "--expected-base-sha",
+                        base_sha,
+                    ]
+                ),
+                2,
+            )
+            # Rejects unterminated NUL paths file
+            bad_paths = temp_root / "bad.z"
+            bad_paths.write_bytes(b"note.txt")
+            self.assertEqual(
+                checker.main(
+                    [
+                        "--root",
+                        str(repo),
+                        "--config",
+                        str(trusted_dir / ".pre-commit-config.yaml"),
+                        "--paths-file",
+                        str(bad_paths),
+                        "--expected-base-sha",
+                        base_sha,
+                    ]
+                ),
+                2,
+            )
+            # Empty paths file returns 0 (NONSTYLE-NOT_APPLICABLE) when base SHA matches
+            empty_paths = temp_root / "empty.z"
+            empty_paths.write_bytes(b"")
+            self.assertEqual(
+                checker.main(
+                    [
+                        "--root",
+                        str(repo),
+                        "--config",
+                        str(trusted_dir / ".pre-commit-config.yaml"),
+                        "--paths-file",
+                        str(empty_paths),
+                        "--expected-base-sha",
+                        base_sha,
+                    ]
+                ),
+                0,
+            )
 
 
 if __name__ == "__main__":

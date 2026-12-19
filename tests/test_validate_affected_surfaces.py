@@ -436,29 +436,37 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         # A governance document counts as read by name when a suite module
         # opens it: its path is named within three lines of a file read. A
         # path that only names a classification case is not a read.
-        named = set()
         guide = re.compile(
             r"(?:docs/00\.workspace/(?:[0-9a-z.]+/)*[a-z0-9-]+\.md"
             r"|\.agents/(?:governance|workflows|knowledge|prompts)/[a-z0-9-]+\.md)"
         )
-        for module in runner.SUITES["document"]:
-            lines = (
-                (ROOT / f"{module.replace('.', '/')}.py")
-                .read_text(encoding="utf-8")
-                .splitlines()
-            )
-            for index, line in enumerate(lines):
-                window = "\n".join(lines[index : index + 4])
-                if "read_text(" in window or "open(" in window:
-                    named.update(guide.findall(line))
-        self.assertTrue(named)
-        for path in sorted(named):
-            if (ROOT / path).is_file():
-                with self.subTest(path=path):
-                    selected = self.validator.select_paths(
-                        self.contract, [path], "affected", ROOT
-                    )["validators"]
-                    self.assertIn("document-contract-tests", selected)
+        suite_gates = (
+            ("document", "document-contract-tests"),
+            ("document-forms", "document-forms-tests"),
+            ("document-tasks", "document-tasks-tests"),
+        )
+        found_any = False
+        for suite_name, gate_id in suite_gates:
+            named = set()
+            for module in runner.SUITES[suite_name]:
+                lines = (
+                    (ROOT / f"{module.replace('.', '/')}.py")
+                    .read_text(encoding="utf-8")
+                    .splitlines()
+                )
+                for index, line in enumerate(lines):
+                    window = "\n".join(lines[index : index + 4])
+                    if "read_text(" in window or "open(" in window:
+                        named.update(guide.findall(line))
+            for path in sorted(named):
+                if (ROOT / path).is_file():
+                    found_any = True
+                    with self.subTest(suite=suite_name, path=path):
+                        selected = self.validator.select_paths(
+                            self.contract, [path], "affected", ROOT
+                        )["validators"]
+                        self.assertIn(gate_id, selected)
+        self.assertTrue(found_any)
 
     def test_root_changelog_uses_document_surface(self) -> None:
         self.assertEqual(

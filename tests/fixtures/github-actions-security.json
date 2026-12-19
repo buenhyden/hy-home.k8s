@@ -7,7 +7,7 @@
     {"name": "valid-docker-digest", "uses": "docker://alpine@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "comment": "3.22.1", "expected": []},
     {"name": "mutable-docker", "uses": "docker://alpine:3.22.1", "comment": "3.22.1", "expected": ["docker uses must use a sha256 digest"]},
     {"name": "broad-write", "permissions": {"contents": "write"}, "expected": ["workflow default permissions must be read-only"]},
-    {"name": "valid-allowlisted-job", "workflow": "greetings.yml", "job": "greeting", "permissions": {"issues": "write", "pull-requests": "write"}, "expected": []},
+    {"name": "valid-allowlisted-job", "workflow": "labeler.yml", "job": "label", "permissions": {"pull-requests": "write"}, "expected": []},
     {"name": "unlisted-write", "workflow": "ci.yml", "job": "build", "permissions": {"pages": "write"}, "expected": ["write permission is not allowlisted"]},
     {"name": "write-all", "permissions": "write-all", "expected": ["write-all is forbidden"]},
     {"name": "live-mutation-kubectl-apply", "run": "kubectl apply -f x.yaml", "expected": ["forbidden live mutation or publish command kubectl apply"]},
@@ -26,13 +26,6 @@
     {"name": "workflow-nonregular-file", "setup": "workflow-nonregular-file", "expected": ["workflow YAML must be a non-symlink regular file"]}
   ],
   "requiredWriteCases": [
-    {"name": "greetings-exact-writes", "workflow": "greetings.yml", "job": "greeting", "mutation": "exact-writes", "expected": []},
-    {"name": "greetings-extra-read", "workflow": "greetings.yml", "job": "greeting", "mutation": "extra-read", "expected": []},
-    {"name": "greetings-missing-job", "workflow": "greetings.yml", "job": "greeting", "mutation": "missing-job", "expected": ["required allowlisted job is missing"]},
-    {"name": "greetings-missing-permissions", "workflow": "greetings.yml", "job": "greeting", "mutation": "missing-permissions", "expected": ["required job permissions must be a mapping"]},
-    {"name": "greetings-all-read", "workflow": "greetings.yml", "job": "greeting", "mutation": "all-read", "expected": ["required job write permissions must match allowlist"]},
-    {"name": "greetings-missing-write", "workflow": "greetings.yml", "job": "greeting", "mutation": "missing-write", "expected": ["required job write permissions must match allowlist"]},
-    {"name": "greetings-extra-write", "workflow": "greetings.yml", "job": "greeting", "mutation": "extra-write", "expected": ["required job write permissions must match allowlist"]},
     {"name": "labeler-exact-writes", "workflow": "labeler.yml", "job": "label", "mutation": "exact-writes", "expected": []},
     {"name": "labeler-extra-read", "workflow": "labeler.yml", "job": "label", "mutation": "extra-read", "expected": []},
     {"name": "labeler-missing-job", "workflow": "labeler.yml", "job": "label", "mutation": "missing-job", "expected": ["required allowlisted job is missing"]},

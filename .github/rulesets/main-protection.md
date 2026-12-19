@@ -53,8 +53,9 @@ Keep Actions enabled, default workflow token permissions at `read`, and PR
 creation/approval by Actions disabled. Run only registered Actions:
 `allowed_actions: selected`, with GitHub-owned and verified creators not
 allowed by default and these patterns registered: `actions/checkout@*`,
-`actions/setup-python@*`, `actions/cache@*`, `actions/labeler@*` and
-`actions/first-interaction@*`. A change that adds an Action registers its
+`actions/setup-python@*`, `actions/cache@*`, and `actions/labeler@*`
+(`actions/first-interaction@*` was retired with `.github/workflows/greetings.yml`
+and may be pruned from the remote allowlist by the operator). A change that adds an Action registers its
 pattern in the remote setting and in this list in the same change. Require
 `sha_pinning_required: true` at the repository setting while every external
 `uses:` reference in tracked workflows remains a full commit SHA. Hosted

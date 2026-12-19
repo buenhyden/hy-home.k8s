@@ -802,12 +802,41 @@ def _remaining_seconds(deadline: float) -> float:
     return max(0.0, deadline - time.monotonic())
 
 
+def _task_children(pid: int) -> set[int] | None:
+    """Read kernel-maintained direct children when CONFIG_PROC_CHILDREN is enabled."""
+    if pid <= 0:
+        return None
+    task_dir = Path("/proc") / str(pid) / "task"
+    children: set[int] = set()
+    try:
+        entries = os.scandir(task_dir)
+    except OSError:
+        return None
+    found_any = False
+    with entries:
+        for entry in entries:
+            if not entry.name.isdecimal():
+                continue
+            try:
+                raw = (task_dir / entry.name / "children").read_bytes()
+            except OSError:
+                return None
+            found_any = True
+            for token in raw.split():
+                if token.isdigit():
+                    children.add(int(token))
+    return children if found_any else None
+
+
 def _status_ppid(pid: int) -> int | None:
     try:
-        with open(Path("/proc") / str(pid) / "status", encoding="utf-8") as handle:
-            for line in handle:
-                if line.startswith("PPid:"):
-                    return int(line.split()[1])
+        with open(f"/proc/{pid}/stat", "rb") as handle:
+            data = handle.read(256)
+        close_paren = data.rfind(b")")
+        if close_paren > 0:
+            fields = data[close_paren + 2 :].split(None, 2)
+            if len(fields) >= 2:
+                return int(fields[1])
     except (
         FileNotFoundError,
         ProcessLookupError,
@@ -821,6 +850,9 @@ def _status_ppid(pid: int) -> int | None:
 
 def _direct_child_pids() -> set[int]:
     parent_pid = os.getpid()
+    direct = _task_children(parent_pid)
+    if direct is not None:
+        return direct
     children: set[int] = set()
     try:
         entries = os.scandir("/proc")
@@ -858,16 +890,41 @@ def _discover_owned_pids(
 ) -> set[int]:
     """Find the leader, its descendants, and subreaper-adopted owned children."""
 
+    direct = _task_children(os.getpid())
+    if direct is not None:
+        roots = ({leader_pid} if leader_pid > 0 else set()) | (
+            direct - baseline_direct_children
+        )
+        owned: set[int] = set()
+        stack = list(roots)
+        fallback_needed = False
+        while stack:
+            pid = stack.pop()
+            if pid <= 0 or pid in owned:
+                continue
+            if not os.path.exists(f"/proc/{pid}"):
+                continue
+            owned.add(pid)
+            descendants = _task_children(pid)
+            if descendants is None:
+                if os.path.exists(f"/proc/{pid}"):
+                    fallback_needed = True
+                    break
+                continue
+            stack.extend(descendants)
+        if not fallback_needed:
+            return owned
+
     children = _process_children_map()
     roots = {leader_pid}
-    roots.update(_direct_child_pids() - baseline_direct_children)
-    owned: set[int] = set()
+    roots.update(children.get(os.getpid(), set()) - baseline_direct_children)
+    owned = set()
     stack = list(roots)
     while stack:
         pid = stack.pop()
         if pid <= 0 or pid in owned:
             continue
-        if not (Path("/proc") / str(pid)).exists():
+        if not os.path.exists(f"/proc/{pid}"):
             continue
         owned.add(pid)
         stack.extend(children.get(pid, ()))
