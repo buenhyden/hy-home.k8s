@@ -40,7 +40,6 @@ FORBIDDEN_COMMANDS = (
     "git push",
 )
 ALLOWED_JOB_WRITES = {
-    ("greetings.yml", "greeting"): {"issues", "pull-requests"},
     ("labeler.yml", "label"): {"pull-requests"},
 }
 

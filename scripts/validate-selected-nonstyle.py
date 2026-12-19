@@ -420,15 +420,54 @@ def _write_git_control(root: Path, name: str, content: bytes) -> Path:
     return target
 
 
+def _input_paths(args: argparse.Namespace) -> list[str]:
+    if args.paths_file is not None and args.include_path:
+        raise NonstyleError("NONSTYLE-PATH: select one path transport")
+    if args.paths_file is not None:
+        payload = read_bytes(args.paths_file, max_bytes=MAX_PATHS * MAX_PATH_BYTES)
+        if payload and not payload.endswith(b"\0"):
+            raise NonstyleError("NONSTYLE-PATH: NUL path list is unterminated")
+        try:
+            return [item.decode("utf-8") for item in payload.split(b"\0")[:-1]]
+        except UnicodeDecodeError as exc:
+            raise NonstyleError("NONSTYLE-PATH: selected path is not UTF-8") from exc
+    return list(args.include_path)
+
+
+def _trusted_config_bytes(root: Path, config_path: Path, filename: str) -> bytes:
+    if config_path.is_relative_to(root):
+        if config_path != root / ".pre-commit-config.yaml":
+            raise NonstyleError("NONSTYLE-CONFIG: canonical config path is required")
+        # The candidate index may change the config; a pre-commit check must
+        # use the reviewed HEAD definition until that change is accepted.
+        return _git(root, "show", f"HEAD:{filename}")
+    if config_path.name != ".pre-commit-config.yaml":
+        raise NonstyleError("NONSTYLE-CONFIG: canonical config path is required")
+    return read_bytes(config_path.parent / filename, max_bytes=MAX_CONFIG_BYTES)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--include-path", action="append", default=[])
+    parser.add_argument("--paths-file", type=Path)
+    parser.add_argument("--delimiter", choices=("nul",), default="nul")
+    parser.add_argument("--expected-base-sha")
     args = parser.parse_args(argv)
     try:
         root = args.root.resolve(strict=True)
-        paths = _selected_index_paths(root, args.include_path)
+        if args.expected_base_sha is not None:
+            if re.fullmatch(r"[0-9a-f]{40}", args.expected_base_sha) is None:
+                raise NonstyleError("NONSTYLE-BASE: base SHA is malformed")
+            if (
+                _git(root, "rev-parse", "HEAD^1").strip()
+                != args.expected_base_sha.encode()
+            ):
+                raise NonstyleError(
+                    "NONSTYLE-BASE: merge first parent differs from event base"
+                )
+        paths = _selected_index_paths(root, _input_paths(args))
         if not paths:
             print("NONSTYLE-NOT_APPLICABLE: no selected index files")
             return 0
@@ -436,16 +475,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         if _worktree_diff(root):
             raise NonstyleError("NONSTYLE-INDEX: working tree differs from exact index")
         config_path = Path(os.path.abspath(args.config))
-        if config_path != root / ".pre-commit-config.yaml":
-            raise NonstyleError("NONSTYLE-CONFIG: canonical config path is required")
-        # The candidate index may change the config; a pre-commit check must
-        # use the reviewed HEAD definition until that change is accepted.
-        config = project_nonstyle(_git(root, "show", "HEAD:.pre-commit-config.yaml"))
+        config = project_nonstyle(
+            _trusted_config_bytes(root, config_path, ".pre-commit-config.yaml")
+        )
         baseline_name = PurePosixPath(TRUSTED_SECRETS_BASELINE).name
         trusted = {
-            "qa-trusted-gitleaks.toml": _git(root, "show", "HEAD:.gitleaks.toml"),
-            baseline_name: _git(root, "show", "HEAD:.secrets.baseline"),
-            "qa-trusted-kube-linter.yaml": _git(root, "show", "HEAD:.kube-linter.yaml"),
+            "qa-trusted-gitleaks.toml": _trusted_config_bytes(
+                root, config_path, ".gitleaks.toml"
+            ),
+            baseline_name: _trusted_config_bytes(
+                root, config_path, ".secrets.baseline"
+            ),
+            "qa-trusted-kube-linter.yaml": _trusted_config_bytes(
+                root, config_path, ".kube-linter.yaml"
+            ),
             # No actionlint config is declared at this revision. An explicit
             # empty config prevents candidate .github/actionlint.yaml discovery.
             "qa-trusted-actionlint.yaml": b"{}\n",

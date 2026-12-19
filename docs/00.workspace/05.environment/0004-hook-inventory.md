@@ -1,6 +1,6 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
@@ -84,7 +84,6 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
    | Git | `pre-commit`, `commit-msg`, `pre-push` | `scripts/githooks/<name>` → `chained-hook.sh` | yes: nonzero exit | none | staged or pushed QA |
    | GitHub Actions | `push` (`main`), `pull_request` (`opened`, `synchronize`, `reopened`, `edited`; `style-pr` excludes `edited`), `workflow_dispatch` | `.github/workflows/ci.yml` | yes: required checks | job limits | hosted QA |
    | GitHub Actions | `pull_request` (`opened`, `synchronize`) | `.github/workflows/labeler.yml` | no | job limits | PR labels |
-   | GitHub Actions | `pull_request`, `issues` (`opened`) | `.github/workflows/greetings.yml` | no | job limits | first-contribution greeting |
 
    표에 없는 공통 값은 다음과 같다. 공급자 handler의 입력은 stdin의 JSON
    한 건이며 모두 동기로 실행되고 재시도하지 않는다. 실행 기록은 stdout이
