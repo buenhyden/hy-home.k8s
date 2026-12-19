@@ -187,6 +187,8 @@ class DocumentScopeSelectionTests(unittest.TestCase):
         # Reader code and its tests also select the whole-tree ownership checks.
         readers = DOCUMENT_GATES | {
             "document-contract-tests",
+            "document-forms-tests",
+            "document-tasks-tests",
             "tooling-ownership-tests",
         }
         self.assertEqual(set(affected["validators"]), readers)
@@ -230,6 +232,7 @@ class DocumentScopeSelectionTests(unittest.TestCase):
                     DOCUMENT_GATES
                     | {
                         "document-contract-tests",
+                        "document-tasks-tests",
                         "document-lifecycle-tests",
                         "tooling-ownership-tests",
                     },

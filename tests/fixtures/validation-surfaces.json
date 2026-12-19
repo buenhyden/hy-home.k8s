@@ -355,7 +355,9 @@
           "affected-surface-contract",
           "document-contract-registry",
           "document-contract-tests",
+          "document-forms-tests",
           "document-lifecycle",
+          "document-tasks-tests",
           "links-and-owners",
           "markdown-profiles",
           "qa-runner-tests",
@@ -561,7 +563,7 @@
       "expected": {
         "validators": [
           "affected-surface-contract",
-          "document-contract-tests",
+          "document-tasks-tests",
           "repository-quality",
           "tooling-ownership-tests",
           "work-residue-ledger"
