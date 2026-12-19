@@ -41,3 +41,11 @@ area/agent:
 area/github:
   - changed-files:
       - any-glob-to-any-file: ".github/**"
+
+area/policy:
+  - changed-files:
+      - any-glob-to-any-file: "policy/**"
+
+area/secrets:
+  - changed-files:
+      - any-glob-to-any-file: "secrets/**"

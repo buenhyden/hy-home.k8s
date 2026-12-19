@@ -509,7 +509,7 @@ class CiPythonContractTests(unittest.TestCase):
                     raised.exception.detail,
                 )
 
-    def real_action_refs(self) -> tuple[str, str]:
+    def real_action_refs(self) -> tuple[str, str, str]:
         workflow = VALIDATOR._load_yaml(
             (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"),
             "CI-PYTHON-WORKFLOW",
@@ -556,22 +556,27 @@ class CiPythonContractTests(unittest.TestCase):
         self.assert_rule_in_repository(root, "CI-STYLE-TOPOLOGY")
 
     def test_action_sha_bump_passes(self) -> None:
-        checkout, setup_python = self.real_action_refs()
+        checkout, setup_python, cache = self.real_action_refs()
         root = self.make_real_workflow_root(
             (checkout, "actions/checkout@" + "1" * 40),
             (setup_python, "actions/setup-python@" + "2" * 40),
+            (cache, "actions/cache@" + "3" * 40),
         )
         self.assertEqual(VALIDATOR.validate_repository(root), 1)
 
     def test_action_refs_must_be_full_commits(self) -> None:
-        checkout, _ = self.real_action_refs()
-        for bad in ("actions/checkout@v7", "actions/checkout@" + "A" * 40):
+        checkout, _, cache = self.real_action_refs()
+        for orig, bad in (
+            (checkout, "actions/checkout@v7"),
+            (checkout, "actions/checkout@" + "A" * 40),
+            (cache, "actions/cache@v6"),
+        ):
             with self.subTest(bad=bad):
-                root = self.make_real_workflow_root((checkout, bad))
+                root = self.make_real_workflow_root((orig, bad))
                 self.assert_rule_in_repository(root, "CI-PYTHON-WORKFLOW")
 
     def test_action_refs_must_be_identical_across_uses(self) -> None:
-        checkout, _ = self.real_action_refs()
+        checkout, _, _ = self.real_action_refs()
         root = self.make_real_workflow_root()
         workflow = root / ".github/workflows/ci.yml"
         workflow.write_text(
