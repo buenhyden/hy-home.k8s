@@ -22,14 +22,38 @@ sync_options contains option if {
 # Containers are located by walking the document rather than by assuming the
 # Deployment shape, so a CronJob, a Rollout template, or any other nesting is
 # covered by the same rule.
-container_images contains image if {
+container_specs contains item if {
 	walk(input, [path, value])
-	path[count(path) - 1] in {"containers", "initContainers"}
+	path[count(path) - 1] in {"containers", "initContainers", "ephemeralContainers"}
 	is_array(value)
 	some item in value
 	is_object(item)
+}
+
+container_images contains image if {
+	some item in container_specs
 	image := item.image
 	is_string(image)
+	image != ""
+}
+
+image_last_segment(image) := segments[count(segments) - 1] if {
+	segments := split(image, "/")
+}
+
+image_uses_latest(image) if {
+	tag_segment := split(image_last_segment(image), "@")[0]
+	endswith(tag_segment, ":latest")
+}
+
+image_has_explicit_version(image) if {
+	contains(image, "@sha256:")
+}
+
+image_has_explicit_version(image) if {
+	last := image_last_segment(image)
+	contains(last, ":")
+	not endswith(last, ":")
 }
 
 wildcard_surfaces contains surface if {
@@ -63,9 +87,28 @@ deny contains msg if {
 }
 
 deny contains msg if {
+	some item in container_specs
+	object.get(item, "image", "") == ""
+	msg := sprintf("container image must be a nonempty string: %s", [resource_name])
+}
+
+deny contains msg if {
+	some item in container_specs
+	"image" in object.keys(item)
+	not is_string(item.image)
+	msg := sprintf("container image must be a nonempty string: %s", [resource_name])
+}
+
+deny contains msg if {
 	some image in container_images
-	endswith(image, ":latest")
+	image_uses_latest(image)
 	msg := sprintf("container image must not use latest tag: %s uses %s", [resource_name, image])
+}
+
+deny contains msg if {
+	some image in container_images
+	not image_has_explicit_version(image)
+	msg := sprintf("container image must use an explicit tag or sha256 digest: %s uses %s", [resource_name, image])
 }
 
 # PROD-ADR-0017 retired the postgres-ha/pg-router write/read route on 15432/15433, so

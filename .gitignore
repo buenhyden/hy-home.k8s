@@ -75,8 +75,6 @@ AGENTS.override.md
 kube-linter-linux.tar.gz
 .gstack/
 
-.agent-work/
-
 # Graphify is optional generated intelligence for local exploration.
 graphify-out/.graphify*
 

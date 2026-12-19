@@ -95,6 +95,38 @@ test_latest_tag_is_denied_outside_the_deployment_shape if {
 	}
 }
 
+test_latest_ephemeral_container_tag_is_denied if {
+	count(deny) == 1 with input as {
+		"kind": "Pod",
+		"metadata": {"name": "debug"},
+		"spec": {"ephemeralContainers": [{"image": "busybox:latest"}]},
+	}
+}
+
+test_untagged_container_image_is_denied if {
+	count(deny) == 1 with input as {
+		"kind": "Deployment",
+		"metadata": {"name": "adminer"},
+		"spec": {"template": {"spec": {"containers": [{"image": "registry.local:5000/adminer"}]}}},
+	}
+}
+
+test_empty_container_image_is_denied if {
+	count(deny) == 1 with input as {
+		"kind": "Deployment",
+		"metadata": {"name": "adminer"},
+		"spec": {"template": {"spec": {"containers": [{"image": ""}]}}},
+	}
+}
+
+test_digest_pinned_container_image_is_allowed if {
+	count(deny) == 0 with input as {
+		"kind": "Deployment",
+		"metadata": {"name": "adminer"},
+		"spec": {"template": {"spec": {"containers": [{"image": "adminer@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}]}}},
+	}
+}
+
 test_pinned_container_tag_is_allowed if {
 	count(deny) == 0 with input as {
 		"kind": "Deployment",

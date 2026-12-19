@@ -290,10 +290,6 @@ def collect_strings(value) -> list[str]:
     return []
 
 
-def format_branch_prefixes(prefixes: list[str]) -> str:
-    return ", ".join(f"{prefix}/" for prefix in prefixes)
-
-
 def parse_env_keys(path: pathlib.Path) -> list[str]:
     keys: list[str] = []
     for raw_line in read_text(path).splitlines():
@@ -304,19 +300,6 @@ def parse_env_keys(path: pathlib.Path) -> list[str]:
         if key:
             keys.append(key)
     return keys
-
-
-def extract_ci_branch_policy_prefixes(branch_policy_text: str) -> list[str]:
-    match = re.search(
-        r"allowed_branch_regex=['\"]\^\(([^)]+)\)/['\"]", branch_policy_text
-    )
-    if not match:
-        return []
-    return match.group(1).split("|")
-
-
-def extract_pr_template_prefixes(text: str) -> list[str]:
-    return [prefix.rstrip("/") for prefix in re.findall(r"`([a-z0-9-]+/)`", text)]
 
 
 tracked = set()
@@ -853,7 +836,7 @@ def is_unmarked_command(
 
 
 allowed_push_branch = re.compile(
-    r"\bgit\s+push\s+origin\s+(?:feat|fix|docs|refactor|chore|ci|release|hotfix|codex|dependabot)/\S+"
+    r"\bgit\s+push\s+origin\s+(?:feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|dependabot)/\S+"
 )
 
 
@@ -1032,23 +1015,8 @@ for workflow in workflow_paths:
     except Exception as exc:
         fail(f"GitHub Actions YAML parse failed for {rel(workflow)}: {exc}")
 
-ci_path = root / ".github/workflows/ci.yml"
-try:
-    ci_data = load_yaml(ci_path)
-except Exception as exc:
-    fail(f"CI workflow parse failed for {rel(ci_path)}: {exc}")
-    ci_data = {}
-
-# The focused CI contract owns triggers, one-job topology and failure propagation.
-# This owner checks consistency between executable branch vocabulary and docs.
-ci_jobs = ci_data.get("jobs") or {}
-summary_job = ci_jobs.get("ci-summary") or {}
-branch_policy_text = "\n".join(
-    str(step.get("run") or "") for step in summary_job.get("steps") or []
-)
-branch_prefixes = extract_ci_branch_policy_prefixes(branch_policy_text)
-if not branch_prefixes:
-    fail(f"{rel(ci_path)} ci-summary must define supported branch prefixes")
+# Branch-prefix parity across ci.yml, PULL_REQUEST_TEMPLATE.md, and 0004-git.md
+# is owned once by scripts/validate-ci-python-contract.py (validate_branch_prefixes).
 pr_template_path = root / ".github/PULL_REQUEST_TEMPLATE.md"
 pr_template_text = read_text(pr_template_path)
 
@@ -1094,13 +1062,6 @@ for phrase in [
             "canonical Task form missing approval/safety contract field under "
             f"{_task_authority_heading}: {phrase}"
         )
-
-pr_branch_prefixes = extract_pr_template_prefixes(pr_template_text)
-if pr_branch_prefixes != branch_prefixes:
-    fail(
-        f"{rel(pr_template_path)} approved branch prefixes must match {rel(ci_path)} ci-summary "
-        f"SSoT: expected {format_branch_prefixes(branch_prefixes)} got {format_branch_prefixes(pr_branch_prefixes)}"
-    )
 
 labeler_path = root / ".github/labeler.yml"
 labeler_data = load_yaml(labeler_path)
@@ -1190,72 +1151,8 @@ def gitops_yaml_documents_under(scope: pathlib.Path) -> list[tuple[pathlib.Path,
     return documents
 
 
-def collect_container_images(value) -> list[str]:
-    images: list[str] = []
-    if isinstance(value, dict):
-        for key, item in value.items():
-            if key in {
-                "containers",
-                "initContainers",
-                "ephemeralContainers",
-            } and isinstance(item, list):
-                for container in item:
-                    if isinstance(container, dict) and "image" in container:
-                        image = container.get("image")
-                        images.append(image if isinstance(image, str) else "")
-            images.extend(collect_container_images(item))
-    elif isinstance(value, list):
-        for item in value:
-            images.extend(collect_container_images(item))
-    return images
-
-
-def image_has_explicit_version(image: str) -> bool:
-    if "@sha256:" in image:
-        return True
-    last_segment = image.rsplit("/", 1)[-1]
-    return ":" in last_segment and not last_segment.endswith(":")
-
-
-def image_uses_latest(image: str) -> bool:
-    last_segment = image.rsplit("/", 1)[-1]
-    tag_segment = last_segment.split("@", 1)[0]
-    return tag_segment.endswith(":latest")
-
-
-def collect_container_image_entries(
-    scope: pathlib.Path,
-) -> list[tuple[pathlib.Path, str]]:
-    entries: list[tuple[pathlib.Path, str]] = []
-    for path, document in gitops_yaml_documents_under(scope):
-        if path.name == "kustomization.yaml":
-            continue
-        for image in collect_container_images(document):
-            entries.append((path, image))
-    return entries
-
-
-workload_image_entries = collect_container_image_entries(gitops_dir / "workloads")
-platform_image_entries = collect_container_image_entries(gitops_dir / "platform")
-for scope_name, entries in [
-    ("gitops/workloads", workload_image_entries),
-    ("gitops/platform", platform_image_entries),
-]:
-    if scope_name == "gitops/workloads" and not entries:
-        fail("active gitops/workloads container image scan found no images")
-    for path, image in entries:
-        if not image:
-            fail(
-                f"{rel(path)} contains a container image field that is not a nonempty string"
-            )
-            continue
-        if image_uses_latest(image):
-            fail(f"{rel(path)} must not use latest container image tag: {image}")
-        if not image_has_explicit_version(image):
-            fail(
-                f"{rel(path)} container image must use an explicit tag or sha256 digest: {image}"
-            )
-
+# Container image tag/digest and CreateNamespace=true safety rules are owned
+# once by policy/conftest/kubernetes.rego (policy-gates).
 workload_manifest_kinds: set[str] = set()
 for path, document in gitops_yaml_documents_under(gitops_dir / "workloads"):
     if path.name == "kustomization.yaml":
@@ -1301,52 +1198,12 @@ if apps_namespace_kind_whitelist != expected_apps_namespace_kind_whitelist:
     )
 
 
-def has_sync_option(spec: dict, option: str) -> bool:
-    sync_options = ((spec.get("syncPolicy") or {}).get("syncOptions")) or []
-    return option in sync_options
-
-
-create_namespace_applications: list[tuple[pathlib.Path, str, str]] = []
-create_namespace_application_sets: list[tuple[pathlib.Path, str, str]] = []
-for path, document in gitops_yaml_documents_under(gitops_dir):
-    kind = document.get("kind")
-    metadata = document.get("metadata") or {}
-    name = metadata.get("name")
-    if not isinstance(name, str) or not name:
-        continue
-    if kind == "Application":
-        spec = document.get("spec") or {}
-        destination = spec.get("destination") or {}
-        namespace = destination.get("namespace")
-        if has_sync_option(spec, "CreateNamespace=true"):
-            create_namespace_applications.append(
-                (path, name, namespace if isinstance(namespace, str) else "")
-            )
-    elif kind == "ApplicationSet":
-        template_spec = (
-            ((document.get("spec") or {}).get("template") or {}).get("spec")
-        ) or {}
-        destination = template_spec.get("destination") or {}
-        namespace = destination.get("namespace")
-        if has_sync_option(template_spec, "CreateNamespace=true"):
-            create_namespace_application_sets.append(
-                (path, name, namespace if isinstance(namespace, str) else "")
-            )
-
 namespace_manifest_files: dict[str, str] = {}
 for path, document in gitops_yaml_documents_under(gitops_dir / "platform/namespaces"):
     if document.get("kind") == "Namespace":
         namespace_name = (document.get("metadata") or {}).get("name")
         if isinstance(namespace_name, str) and namespace_name:
             namespace_manifest_files[namespace_name] = rel(path)
-
-if create_namespace_applications or create_namespace_application_sets:
-    for _, name, namespace in (
-        create_namespace_applications + create_namespace_application_sets
-    ):
-        fail(
-            f"GitOps Application/ApplicationSet must not use CreateNamespace=true: {name} -> {namespace}"
-        )
 
 root_namespace_entries: list[tuple[str, str]] = []
 apps_namespace_entries: list[tuple[str, str]] = []
