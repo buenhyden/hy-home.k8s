@@ -2,26 +2,30 @@
 
 ## 1. Description
 
-A clear and concise description of the changes being proposed.
+A clear and concise description of what changed and why.
+
+- **Scope & PR size**: Keep one logical concern per PR (recommended ≤ 400 changed lines; if larger, explain the split/refactor reason).
 
 ## 2. Related Issue
 
-Fixes # (link to issue if applicable)
+Fixes # (link to issue or owning Spec/Task if applicable)
 
-## 3. Branch Target
+## 3. Branch Target & Risk Class
 
-- [ ] This PR targets `main`; any exception must update CI `ci-summary` and governance in the same change.
-- [ ] No PR targeting `main` bypasses the CI metadata check.
-- [ ] Draft/WIP status is intentional; this PR is not ready for review or merge until required checks pass and verification evidence is complete.
+> Automated enforcement: `ci-summary` validates `main` target, source branch prefix, PR title, and `base..head` Conventional Commit messages; `style-pr` enforces formatting, linting, 13 non-style security/syntax hooks, and affected purpose checks; `labeler` applies `area/*` and `review/high-risk` labels automatically. Do not duplicate style/lint checks in manual review.
+
 - [ ] The source branch uses an approved prefix: `feat/`, `fix/`, `docs/`, `refactor/`, `test/`, `chore/`, `ci/`, `release/`, `hotfix/`, `codex/`, `claude/`, or `dependabot/`.
-- [ ] CI `ci-summary` validates PR branch metadata, the title against the trusted base's `.cz.toml` authored schema, and every new PR commit against its authored or generated Merge/Revert message patterns; generated exceptions do not apply to the title. Check the dated main protection read-back for required checks and administrator bypass.
+- [ ] Draft/WIP status is intentional; this PR is not ready for merge until required checks pass and semantic review is complete.
+
+**Risk Class** ([QUAL-R016](../docs/00.workspace/04.quality/0001-quality.md#requirements)):
+
+- [ ] `low`: Non-normative prose or factual evidence only (author core-diff review)
+- [ ] `medium`: Bounded reversible behavior, parser, validator, template, or test change (fresh-context non-implementer review)
+- [ ] `high`: Security/secret/permission boundary, CI workflow, registry, policy, deletion/migration, or governance authority change (`review/high-risk` label; read-only independent review required)
 
 ## 4. Change Review Categories
 
-Select every category that applies to this PR. These categories route review;
-they do not define commit-message types. [`.cz.toml`](../.cz.toml) owns the
-supported commit types and message syntax, and
-[Git policy](../docs/00.workspace/03.process/0004-git.md) explains their validation.
+Select every category that applies to route semantic review ([`.cz.toml`](../.cz.toml) owns commit-message types; `infra` is a review category only, not a branch prefix or Commitizen type):
 
 - [ ] `feat`: New feature or enhancement
 - [ ] `fix`: Bug fix
@@ -32,51 +36,37 @@ supported commit types and message syntax, and
 - [ ] `infra`: Changes to Kubernetes manifests or GitOps assets
 - [ ] `ci`: Changes to GitHub Actions, hooks, or automation
 
-Note: `infra` is a PR review category, not an approved branch prefix or a
-Commitizen type. Use an approved source branch prefix above.
+## 5. Breaking Changes & Rollback
 
-## 5. Breaking Changes
+- [ ] Breaking Change: Yes (describe impact and migration path below)
+- [ ] Breaking Change: No
+- **Rollback path**: (e.g., revert merge commit on `main` via forward revert PR, or bounded recovery procedure)
 
-- [ ] Yes
-- [ ] No
+## 6. Verification & Review Evidence
 
-If yes, please describe the impact and migration path.
+Follow [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md#canonical-completion-sequence). Classify every applicable lane explicitly as `PASS`, `NOT_RUN`, `FAIL`, `DEFER`, or `NOT_APPLICABLE`:
 
-## 6. How Has This Been Tested?
+- **Local QA (`qa.py quick` / `staged` / contract suites)**: (commands, target snapshot, outcomes)
+- **Hosted CI (`ci-summary` & `style-pr` — style, 13 non-style security/syntax hooks, and affected purpose checks)**: (`NOT_RUN` until observed at exact PR SHA/run; static config or local PASS never proves hosted execution)
+- **Live cluster / external runtime**: (`NOT_APPLICABLE` or `DEFER` with next owner; never inferred from static PASS)
+- **Review & Delta (`QUAL-R015`, `QUAL-R054`)**:
+  - Reviewer role/surface & read-only enforcement (for `medium`/`high`):
+  - Findings disposition (`BLOCK` / `FIX` / `NOTE`):
+  - Follow-up delta check (`python3 scripts/review_delta.py --reviewed <sha>` if commits were appended after review):
 
-Describe the manual verification or automated tests conducted.
+Merges use a **merge commit only** (recorded in [`.github/rulesets/main-protection.md`](./rulesets/main-protection.md)). Link the owning Task for full execution evidence rather than duplicating its progress table here.
 
-Follow the [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md#canonical-completion-sequence)
-for the delivery route and evidence required for this PR. Link the owning Task's
-selected local purpose checks and exact-index staged result on their actual
-inputs. Link both hosted `ci-summary` and `style-pr` results with each PR SHA
-and run identity when observed. Static workflow configuration and local title/commit
-boundary tests do not establish a hosted result; unobserved hosted checks remain
-`NOT_RUN`. Merges use a merge commit only; the intended repository setting is
-recorded in `.github/rulesets/main-protection.md`. Title validation does not
-validate the merge commit message; use both local message checks under the Git
-policy for that message.
-The hosted workflow runs selected purpose and document-content checks on its
-PR candidate; it does not establish local QA results. Live evidence remains
-`DEFER` without direct observation and a named next owner.
-Link the owning Task for execution status, acceptance, and check evidence;
-do not copy its progress or outcomes into this PR description.
+## 7. Semantic Code Review Checklist (Core-Diff)
 
-- [ ] ArgoCD/GitOps impact reviewed (if applicable)
-- [ ] Workflow triggers and job ownership reviewed (if `.github` automation changed)
-- [ ] Documentation changes preserve current implementation contracts; obsolete or conflicting numbered stage docs leave their stage (deleted or moved to the unvalidated `docs/98.archive/`).
-- [ ] Cloud example changes under `examples/aws` or `examples/azure` preserve each provider README and adjacent executable assets as one boundary; they are not live provider-latest guidance unless an approved provider refresh spec exists.
-- [ ] Coverage policy reviewed: apply the approved target where testable application code exists; Bash/YAML/Markdown infrastructure changes use applicable purpose and contract checks instead of application coverage claims
-- [ ] Every validation lane is explicitly classified as `PASS`, `NOT_RUN`, `FAIL`, `DEFER`, or `NOT_APPLICABLE`.
-- [ ] No live cluster mutation or external Vault mutation was introduced
-- [ ] Tracked changelog updates were merged by PR before tagging (if release-facing)
+Focus human and independent review on design, correctness, security, and maintainability (formatting, linting, commit grammar, and secret patterns are enforced automatically):
 
-## 7. Checklist
-
-- [ ] My change follows the governance and workflow rules in `AGENTS.md` and `.agents/`.
-- [ ] I have updated the documentation accordingly.
-- [ ] My commit messages follow Conventional Commits.
-- [ ] I did not introduce plaintext secrets. Secret-related changes use GitOps-approved patterns only.
+- [ ] Acceptance criteria and downstream consumers/contracts match the actual diff
+- [ ] No existing validation check, security boundary, or policy rule was weakened or removed without justification
+- [ ] Error handling, edge cases, and failure modes fail closed where required
+- [ ] ArgoCD/GitOps, workflow triggers/permissions, or cloud example boundaries were reviewed (if applicable)
+- [ ] Documentation stays aligned with current implementation contracts (and no obsolete numbered stage docs remain active)
+- [ ] No live cluster mutation, external Vault mutation, or unintended side effect was introduced
+- [ ] Tracked `CHANGELOG.md` updates were prepared via PR before tagging (if release-facing)
 
 ## 8. Harness Impact
 
@@ -91,13 +81,8 @@ do not copy its progress or outcomes into this PR description.
 - [ ] Bootstrap-only behavior changed
 - [ ] Live runtime evidence is required
 
-For harness changes, record the applicable local checks and hosted result under
-[Quality Policy](../docs/00.workspace/04.quality/0001-quality.md). Live checks require explicit
-operator approval.
+Secret handling (redaction boundary):
 
-Secret handling:
-
-- [ ] No secret values, Vault tokens, private keys, or credential material are included
-- [ ] Secret-related changes record only path, key, property, mount, and redacted evidence
+- [ ] Only path, key, property, mount, and redacted evidence appear in PR prose and logs (no raw secret material)
 
 See [Approval Boundaries](../docs/00.workspace/04.quality/0002-approval-and-safety.md) and the [Local Harness Catalog](../.agents/roles/README.md).

@@ -49,3 +49,13 @@ area/policy:
 area/secrets:
   - changed-files:
       - any-glob-to-any-file: "secrets/**"
+
+review/high-risk:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+          - "policy/**"
+          - "secrets/**"
+          - "scripts/validation/registry.json"
+          - ".agents/governance/**"
+          - "docs/00.workspace/04.quality/0002-approval-and-safety.md"
