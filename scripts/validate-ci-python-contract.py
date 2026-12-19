@@ -1461,6 +1461,19 @@ def _validate_style_pr_job(
             '--delimiter nul --expected-base-sha "$BASE_SHA"',
         },
         {
+            "id": "nonstyle",
+            "if": "steps.plan.outputs.style == 'true'",
+            "working-directory": "candidate",
+            "env": {
+                "BASE_SHA": "${{ github.event.pull_request.base.sha }}",
+                "PRE_COMMIT_HOME": "${{ runner.temp }}/pre-commit-cache",
+            },
+            "run": "python -I ../trusted-base/scripts/validate-selected-nonstyle.py --root . "
+            "--config ../trusted-base/.pre-commit-config.yaml "
+            '--paths-file "$RUNNER_TEMP/pr-style-paths.z" '
+            '--delimiter nul --expected-base-sha "$BASE_SHA"',
+        },
+        {
             "if": "steps.plan.outputs.kustomize == 'true'",
             "uses": cache_action,
             "with": {
@@ -1513,6 +1526,7 @@ def _validate_style_pr_job(
                 "PLAN_OUTCOME": "${{ steps.plan.outcome }}",
                 "STYLE_REQUIRED": "${{ steps.plan.outputs.style }}",
                 "STYLE_OUTCOME": "${{ steps.style.outcome }}",
+                "NONSTYLE_OUTCOME": "${{ steps.nonstyle.outcome }}",
                 "PURPOSE_REQUIRED": "${{ steps.plan.outputs.purpose }}",
                 "PURPOSE_OUTCOME": "${{ steps.purpose.outcome }}",
             },
@@ -1526,6 +1540,7 @@ def _validate_style_pr_job(
             "  esac\n"
             "}\n"
             'check style "$STYLE_REQUIRED" "$STYLE_OUTCOME"\n'
+            'check nonstyle "$STYLE_REQUIRED" "$NONSTYLE_OUTCOME"\n'
             'check purpose "$PURPOSE_REQUIRED" "$PURPOSE_OUTCOME"',
         },
     )

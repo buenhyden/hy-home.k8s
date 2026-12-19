@@ -1719,6 +1719,7 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
             "PLAN_OUTCOME": "success",
             "STYLE_REQUIRED": "true",
             "STYLE_OUTCOME": "success",
+            "NONSTYLE_OUTCOME": "success",
             "PURPOSE_REQUIRED": "true",
             "PURPOSE_OUTCOME": "success",
         }
@@ -1729,6 +1730,7 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
                 {
                     "STYLE_REQUIRED": "false",
                     "STYLE_OUTCOME": "skipped",
+                    "NONSTYLE_OUTCOME": "skipped",
                     "PURPOSE_REQUIRED": "false",
                     "PURPOSE_OUTCOME": "skipped",
                 },
@@ -1738,6 +1740,10 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
             ({"PLAN_OUTCOME": "cancelled"}, 1),
             ({"PLAN_OUTCOME": "failure"}, 1),
             ({"PLAN_OUTCOME": ""}, 1),
+            ({"NONSTYLE_OUTCOME": "skipped"}, 1),
+            ({"NONSTYLE_OUTCOME": "failure"}, 1),
+            ({"NONSTYLE_OUTCOME": "cancelled"}, 1),
+            ({"NONSTYLE_OUTCOME": ""}, 1),
             ({"PURPOSE_OUTCOME": "skipped"}, 1),
             ({"PURPOSE_OUTCOME": "failure"}, 1),
             ({"PURPOSE_OUTCOME": "cancelled"}, 1),
@@ -1759,10 +1765,11 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
                 if expected == 0:
                     self.assertEqual(
                         result.stdout.splitlines(),
-                        ["style PASS", "purpose PASS"]
+                        ["style PASS", "nonstyle PASS", "purpose PASS"]
                         if not changed
                         else [
                             "style NOT_APPLICABLE",
+                            "nonstyle NOT_APPLICABLE",
                             "purpose NOT_APPLICABLE",
                         ],
                     )
