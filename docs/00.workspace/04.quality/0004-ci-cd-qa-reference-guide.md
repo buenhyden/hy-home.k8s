@@ -1,6 +1,6 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "3.0.2"
+version: "3.0.3"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -155,6 +155,13 @@ hook 연결과 커밋 메시지 검증 절차는
 - 로컬 PASS를 required check 또는 배포 성공으로 표현하지 않는다.
 - 문서에 CI job 수나 fixture 수를 고정해 currentness를 대체하지 않는다.
 - 실패한 aggregate gate를 더 작은 PASS 몇 개로 상쇄하지 않는다.
+
+**6. 코드 리뷰 경계와 Review-Delta를 분리한다**
+
+- 포맷팅·린트·커밋 문법·시크릿 패턴·정책 규칙은 로컬 `staged-qa`와 호스팅 `ci-summary`·`style-pr`이 자동 강제하므로 수동 리뷰 체크리스트에서 중복 검증하지 않는다.
+- 사람과 독립 검토자(`code-reviewer`, `security-auditor`, `gitops-reviewer`)는 설계·인수 기준 일치, 소비자/계약 영향, 약화·삭제된 검사 여부, 권한·보안 경계, 롤백 경로에 집중하고 발견 사항을 `BLOCK` / `FIX` / `NOTE`로 분류한다([QUAL-R015~R021, QUAL-R053](0001-quality.md#requirements)).
+- `.github/labeler.yml`은 고위험 경계(`.github/workflows/**`, `policy/**`, `secrets/**`, `scripts/validation/registry.json`, `.agents/governance/**`, `0002-approval-and-safety.md`) 변경 PR에 `review/high-risk` 라벨을 자동 부착해 고위험 독립 검토 대상을 표시한다.
+- 검토 완료 커밋 이후 후속 커밋이 추가되면 `python3 scripts/review_delta.py --reviewed <sha>`로 `EVIDENCE_ONLY`(재검토 면제)와 `REREVIEW`(변경분 재검토 필요)를 먼저 판정한다([QUAL-R054](0001-quality.md#requirements)).
 
 #### 실패 처리 및 예외 기준
 

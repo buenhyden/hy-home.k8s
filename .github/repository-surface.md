@@ -1,6 +1,6 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.4"
+version: "1.1.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -123,7 +123,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 | Workflow | Role | Trigger / scope | Required evidence | Boundary |
 | --- | --- | --- | --- | --- |
 | `ci.yml` | PR metadata, selected style and affected purpose checks. | `ci-summary` runs on main-centered `push`, `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) and `workflow_dispatch`; `style-pr` runs only on PRs targeting `main` excluding metadata-only `edited` events. | `ci-summary` checks the inline PR base/source prefix policy and binds the actual merge SHA/parents; trusted-base `.cz.toml` supplies one-line title and complete new-commit message grammar. Generated Merge/Revert shapes apply only to commits; PR targets are `NOT_APPLICABLE` on main push/manual; `style-pr` binds one cumulative PR plan, caches pip/`pre-commit` environments and `sha256sum`-verified `kustomize` with reviewed-base keys, and records selected style and purpose leaves at its exact merge SHA/run. | No blanket full QA; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
-| `labeler.yml` | Repository maintenance labeling automation. | Runs on every opened or synchronized pull request; the action matches paths itself. | Applies labels from `.github/labeler.yml`. | Not a QA gate and must not replace CODEOWNERS or human review. |
+| `labeler.yml` | Repository maintenance labeling automation. | Runs on every opened or synchronized pull request; the action matches paths itself. | Applies `area/*` and `review/high-risk` labels from `.github/labeler.yml`. | Not a QA gate and must not replace CODEOWNERS or human/independent review. |
 
 ###### Bot Actors
 

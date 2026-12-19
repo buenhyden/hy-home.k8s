@@ -1,6 +1,6 @@
 ---
 title: "hy-home.k8s"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -175,7 +175,10 @@ discovery는 현재 완료 조건이 아니다. GitHub Actions의 `ci-summary`�
 python3 scripts/qa.py --list
 python3 scripts/qa.py quick
 python3 scripts/qa.py staged
+python3 scripts/review_delta.py --reviewed <sha>
 ```
+
+PR 및 코드 리뷰에서는 스타일·린트·시크릿·커밋 문법을 `staged-qa`와 `ci-summary`·`style-pr` 자동화에 위임하고, 사람과 비구현 독립 검토자는 `.github/PULL_REQUEST_TEMPLATE.md`와 `.github/CODEOWNERS`(상세 구성은 [`.github/repository-surface.md`](./.github/repository-surface.md))에 따라 설계·보안·위험 등급(`review/high-risk` 자동 라벨)·롤백 경로에 집중한다. 검토 완료 커밋 이후 사실 증적만 추가한 경우에는 `scripts/review_delta.py --reviewed <sha>`로 `EVIDENCE_ONLY`를 확인해 불필요한 재리뷰를 피한다.
 
 로컬 커밋 직전 선택된 lint·format과 실제 메시지를 확인한다. 동일 입력의
 검사를 다른 단계라는 이유로 다시 실행하지 않는다. 필수 도구가 없으면

@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path, PurePosixPath
 
 from tests.form_headings import form_body
-from tests.test_task_execution_contract import MARKDOWN
+from tests.task_execution_contract_support import MARKDOWN
 
 
 ROOT = Path(__file__).resolve().parents[1]

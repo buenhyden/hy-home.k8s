@@ -1,15 +1,27 @@
-# Global owners
+# Default owner
 * @buenhyden
 
-# Infrastructure
-/infrastructure/ @buenhyden
+# GitOps & Kubernetes platform
 /gitops/ @buenhyden
-/scripts/ @buenhyden
+/infrastructure/ @buenhyden
+/examples/ @buenhyden
 
-# Agent Rules
+# Security, policy, and secret boundaries
+/policy/ @buenhyden
+/secrets/ @buenhyden
+
+# Automation, QA runners, and tests
+/scripts/ @buenhyden
+/tests/ @buenhyden
+
+# Governance & template SSoT
+/docs/00.workspace/ @buenhyden
+/docs/99.templates/ @buenhyden
+
+# AI agent governance & provider adapters
+/.agents/ @buenhyden
 /.claude/ @buenhyden
 /.codex/ @buenhyden
-/.agents/ @buenhyden
 
-# GitHub configuration
+# GitHub workflows, rulesets, and repository configuration
 /.github/ @buenhyden
