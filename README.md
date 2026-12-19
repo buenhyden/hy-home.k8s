@@ -1,6 +1,6 @@
 ---
 title: "hy-home.k8s"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -166,7 +166,7 @@ gate를 현재 Registry에서 선택하며, `scripts/run-contract-tests.py`는
 스위트 내 테스트 모듈을 기본 병렬 워커(`--workers auto`)로 실행한다. 긴 `full`/`ci` 일괄 검사와 blanket unit
 discovery는 현재 완료 조건이 아니다. GitHub Actions의 `ci-summary`는 PR branch metadata와 신뢰된 base의
 `.cz.toml`을 읽는 title 및 `base..head` 커밋 메시지 문법을 검사하고, `style-pr`은 메타데이터 전용 `edited` 이벤트를 제외한 PR에서
-선택된 style과 `pull-request` 프로필의 목적·문서·정적 검사를 reviewed-base 키 캐시(`pip`·`pre-commit`·`kustomize`)와 함께
+선택된 style·non-style 보안/구문 훅(13종)과 `pull-request` 프로필의 목적·문서·정적 검사를 reviewed-base 키 캐시(`pip`·`pre-commit`·`kustomize`)와 함께
 별도 입력에서 검사한다. title에는 생성 메시지 예외가 없다. 정적 설정과
 로컬 회귀는 hosted 성공을 증명하지 않으며 실제 SHA/run 결과가 없으면
 해당 hosted 검사는 `NOT_RUN`이다.

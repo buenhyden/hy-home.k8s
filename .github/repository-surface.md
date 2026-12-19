@@ -1,6 +1,6 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.3"
+version: "1.1.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -99,8 +99,8 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
   후보 branch의 코드·설정은 실행하지
   않는다. main push/manual에는 PR title 검사를 수행하지 않는다. 별도
   `style-pr`은 main 대상 PR(제목·본문만 바꾸는 `edited` 이벤트 제외)의 merge SHA와 두 부모를 대조한 뒤 NUL 구분
-  누적 변경 경로에서 style과 `pull-request` 프로파일의 목적·문서·정적 검사를 선택한다.
-  style 설정과 해시 락은 신뢰된 base에서 읽고, 목적 검증기와 영향 회귀는
+  누적 변경 경로에서 style·non-style 보안/구문 훅과 `pull-request` 프로파일의 목적·문서·정적 검사를 선택한다.
+  style·non-style 설정과 해시 락은 신뢰된 base에서 읽고, 목적 검증기와 영향 회귀는
   읽기 전용 토큰과 시크릿 없는 경계에서 후보 코드로 실행한다.
   마지막 단계는 선택된 검사의 성공과 비적용 검사의 skip을 대조한다.
   GitOps 검사는 선언된 리소스와 식별자 그래프를 확인한다. `style-pr`의

@@ -1,10 +1,10 @@
 ---
 title: "Formatting and Linting Policy"
-version: "3.0.0"
+version: "3.0.1"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-13"
+updated: "2026-12-19"
 artifact_id: "WS-QUA-0003"
 scope:
   subject: "hy-home.k8s"
@@ -62,8 +62,7 @@ reads is not a convention; it is drift that reads like one.
 `.pre-commit-config.yaml` owns hook integration, including pinned revisions,
 stages, arguments and exclusions. Its local staged and selected manual QA
 invocations share the same rule owner; the hosted `ci-summary` job is not a
-formatter. The separate PR-only `style-pr` job may invoke the same selected style
-rule against its own merge input. The job also reports separately selected
+formatter. The separate PR-only `style-pr` job invokes both the selected style rule (`validate-selected-style.py`) and the selected non-style security/syntax hooks (`validate-selected-nonstyle.py`) from the reviewed base against its own merge input. The job also reports separately selected
 hosted purpose and document-content checks under [QUAL-R006](0001-quality.md#requirements);
 none of these results certifies a local QA run. `.editorconfig` reaches editors only and proves nothing
 about committed bytes.
