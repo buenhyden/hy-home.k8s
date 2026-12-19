@@ -55,7 +55,7 @@ creation/approval by Actions disabled. Run only registered Actions:
 allowed by default and these patterns registered: `actions/checkout@*`,
 `actions/setup-python@*`, `actions/cache@*`, and `actions/labeler@*`
 (`actions/first-interaction@*` was retired with `.github/workflows/greetings.yml`
-and may be pruned from the remote allowlist by the operator). A change that adds an Action registers its
+and removed from the remote allowlist on 2026-12-19). A change that adds an Action registers its
 pattern in the remote setting and in this list in the same change. Require
 `sha_pinning_required: true` at the repository setting while every external
 `uses:` reference in tracked workflows remains a full commit SHA. Hosted
@@ -81,7 +81,8 @@ Read back 2026-11-04 after the operator's change: merge commits only
 selected` with the four patterns above, `sha_pinning_required: true`.
 Read back 2026-12-19 (`gh api repos/buenhyden/hy-home.k8s/actions/permissions/selected-actions`):
 `github_owned_allowed: false`, `verified_allowed: false`, and `patterns_allowed`
-contains the five patterns including `actions/cache@*`.
+contains the exact four patterns: `actions/checkout@*`, `actions/setup-python@*`,
+`actions/labeler@*`, and `actions/cache@*` (`actions/first-interaction@*` removed).
 
 On 2026-11-04 the operator accepted that HIGH risk for this single-owner
 repository. A forged check needs a workflow of the author's own to run here.
