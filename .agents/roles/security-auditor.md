@@ -31,7 +31,7 @@ Audit repository changes for secret exposure, privilege escalation, isolation fa
 
 #### Authority Boundary
 
-Under [agent execution](../governance/agent-execution.md) this role writes nothing. It hands remediation to [k8s-implementer](k8s-implementer.md) once a finding is clear, routing and manifest-structure findings to [network-reviewer](network-reviewer.md), and ownership questions to [supervisor](supervisor.md); plaintext secret exposure stops the review. The registry's permission class constrains this role; native controls may only narrow it.
+Under [agent execution](../governance/agent-execution.md) this role writes nothing. It hands remediation to the role that owns the path once a finding is clear (see Handoff), routing and manifest-structure findings to [network-reviewer](network-reviewer.md), and ownership questions to [supervisor](supervisor.md); plaintext secret exposure stops the review. The registry's permission class constrains this role; native controls may only narrow it.
 
 #### Governance Context
 
@@ -77,7 +77,8 @@ turned into a security judgment.
 
 - Escalate implementation work only after findings are clear: manifests to
   `k8s-implementer.md`, workflows to `ci-workflow-engineer.md`, unregistered
-  tooling to `repo-tooling-engineer.md`.
+  tooling to `repo-tooling-engineer.md`, and a registered validator through
+  `supervisor.md`.
 - Route a routing or manifest-structure finding to `network-reviewer.md`, which
   is the reciprocal of that role stopping at isolation and RBAC judgment.
 - Route unresolved ownership to `supervisor.md`.

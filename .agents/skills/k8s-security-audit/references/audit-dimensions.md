@@ -118,16 +118,20 @@ env:
 **Required security context for any workload Argo CD reconciles:**
 
 ```yaml
-securityContext:
-  runAsNonRoot: true
-  runAsUser: 1000 # the image's own non-zero UID
-  seccompProfile: # set at pod level so injected sidecars are covered
-    type: RuntimeDefault
-  readOnlyRootFilesystem: true # MEDIUM when missing; needs emptyDir for writable paths
-  allowPrivilegeEscalation: false
-  capabilities:
-    drop: ["ALL"]
-    add: [] # add only if strictly required
+spec:
+  securityContext: # pod level, so injected sidecars are covered
+    runAsNonRoot: true
+    runAsUser: 1000 # the image's own non-zero UID
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      securityContext:
+        readOnlyRootFilesystem: true # MEDIUM when missing; needs emptyDir for writable paths
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+          add: [] # add only if strictly required
 ```
 
 **Detection Targets:**
