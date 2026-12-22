@@ -108,7 +108,8 @@ team document, not a special automatic entry filename.
   command families the Claude deny list covers plus `gh release create` and
   `gh workflow run`, which the Claude settings allow, so Codex is stricter
   there; the validator pins its digest; option-first and reordered forms are
-  not expressible as prefixes, so without sandbox network a network command
+  not expressible as prefixes (a forced `git branch` form passes when its option
+  comes after a branch name, third or later, or in an unlisted cluster), so without sandbox network a network command
   still needs approval. It also forbids common readers (`cat`, `less`,
   `head`, `source` and the like) whose first argument is `.env` or
   `.env.local`. Codex has no file-read deny, so another argument

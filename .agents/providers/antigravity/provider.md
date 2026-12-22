@@ -114,10 +114,12 @@ folder `AGENTS.md` below the root by itself.
   `~/.gemini/antigravity-cli/settings.json` as `"model": "Gemini Neon (High)"`,
   the label that `/model` saves; the roles inherit it.
   [Antigravity bindings](bindings.json) record that label as `session_model`; it
-  is the repository's baseline and does not select a model by itself. An unknown label falls
-  back to another model without an error, so check the label in the CLI log
-  (observed on 1.6.1, 2026-12-22). That model is Gemini 4
-  Neon on paid plans, which `agy models` (1.6.1, 2026-12-22) listed for the
+  is the repository's baseline and does not select a model by itself. Observed on 1.6.1 (2026-12-22):
+  an unknown label given for one session (`--settings`) resolved to
+  `Gemini Neon (High)` without naming the bad label. The CLI log therefore shows
+  only the resolved model, not that the label was read. Whether the saved key
+  takes effect and the roles inherit it is not yet observed. The latest model
+  offered is Gemini 4 Neon on paid plans, which `agy models` (1.6.1, 2026-12-22) listed for the
   signed-in account, or Gemini Helium, which
   [every plan offers](https://antigravity.google/docs/models/). The validator classes
   `run_command` as a read tool for a binding's class ceiling; that is

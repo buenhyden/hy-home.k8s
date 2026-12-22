@@ -697,7 +697,7 @@ class NativeBoundaryTests(unittest.TestCase):
         binding = self.root / self.ANTIGRAVITY_BINDING
         data = json.loads(binding.read_text())
         self.assertIn("session_model", data)
-        for model in ("inherit", "flash", "Pro", " pro ", "", None):
+        for model in ("inherit", "flash", "Pro", " pro ", "", None, "Unnoted Model"):
             with self.subTest(model=model):
                 binding.write_text(json.dumps(data | {"session_model": model}))
                 self.assert_rejected("AGENT-NATIVE-BINDING")
@@ -2024,6 +2024,12 @@ class NativeDenyCoverageTests(unittest.TestCase):
                 "git branch -d --forc a",
                 "git branch -M a b",
                 "git branch -C a b",
+                "git branch -m -f a b",
+                "git branch --move --force a b",
+                "git branch -mf a b",
+                "git branch -cf a b",
+                "git branch -q -df a",
+                "git branch -r -df origin/a",
                 "git checkout -f",
                 "git checkout --force main",
                 "git switch --discard-changes main",

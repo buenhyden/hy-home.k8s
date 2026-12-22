@@ -37,7 +37,7 @@ CODEX_CONFIG_PATH = ".codex/config.toml"
 # it exact the way the config and Claude permission lists are exact; a
 # reviewed edit updates this value together with the file.
 CODEX_RULES_PATH = ".codex/rules/default.rules"
-CODEX_RULES_SHA256 = "ca9de970a5c8243dfac91a941ac88929a72ab88ac4ef7e13cb16fa9500b7a8a3"  # pragma: allowlist secret
+CODEX_RULES_SHA256 = "4920e5c64fc2c98ae201483287e7b6de9486061c5bde8e6c04dfda8289ddc5f3"  # pragma: allowlist secret
 CODEX_CONFIG = {
     "approval_policy": "on-request",
     "sandbox_mode": "workspace-write",
@@ -109,6 +109,7 @@ REGISTRY_PROJECTION_SUFFIXES = {
 # provider note because the registry's provider set stays Claude and Codex.
 ANTIGRAVITY_PROJECTION_ROOT = ".agents/agents"
 ANTIGRAVITY_BINDINGS_PATH = ".agents/providers/antigravity/bindings.json"
+ANTIGRAVITY_PROVIDER_NOTE = ".agents/providers/antigravity/provider.md"
 
 
 def role_projections(role_id: str) -> dict[str, str]:
@@ -393,6 +394,11 @@ CLAUDE_REQUIRED_DENY_PERMISSIONS = (
     "Bash(git branch * -M*)",
     "Bash(git branch -C*)",
     "Bash(git branch * -C*)",
+    "Bash(git branch * -df*)",
+    "Bash(git branch -mf*)",
+    "Bash(git branch * -mf*)",
+    "Bash(git branch -cf*)",
+    "Bash(git branch * -cf*)",
     "Bash(git checkout -f*)",
     "Bash(git checkout --force*)",
     "Bash(git switch --discard-changes*)",
@@ -1525,6 +1531,9 @@ def validate_antigravity_projections(root: Path, registry: dict[str, Any]) -> No
         or set(data["permission_scopes"]) != set(permissions)
     ):
         fail(code, "provider binding data differs from its contract")
+    note = _read_text(root, ANTIGRAVITY_PROVIDER_NOTE, code)
+    if f'"model": "{data["session_model"]}"' not in note:
+        fail(code, "the provider note names another session model")
     for permission_id, scope in data["permission_scopes"].items():
         if not isinstance(scope, dict) or not set(scope) <= {
             "tools",
