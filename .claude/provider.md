@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.6"
+version: "2.1.7"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -216,7 +216,12 @@ both.
 Projections also carry `effort`, which the provider binding table owns per
 tier, with a role override where effort or model genuinely differs.
 Models stay aliases (`fable`, `opus`, `sonnet`, `haiku`), so each one follows
-the newest generation of its family. Only supervisor and architect bind
+the newest generation of its family: Fable 5.2, Opus 5.6, Sonnet 5.6 and
+Haiku 5.5 on the Anthropic API ([model configuration](https://code.claude.com/docs/en/model-config),
+read 2026-12-22; Opus 5.6 and Sonnet 5.6 need Claude Code 2.1.354). Those models
+default to `medium`. Every role here binds `high`, the documented level for work
+where verification matters, except `doc-writer` and `wiki-curator` at `medium`;
+`xhigh` needs a measured gain. Only supervisor and architect bind
 `fable`. A running session keeps the definitions it loaded at start, so verify
 a changed projection from a new session. Native macOS and Linux builds from
 2.1.117 removed `Grep` and `Glob`, moved search into Bash, and drop the unknown

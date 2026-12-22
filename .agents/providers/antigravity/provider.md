@@ -1,10 +1,10 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.6.0"
+version: "0.6.1"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Antigravity Provider Notes
@@ -101,9 +101,14 @@ folder `AGENTS.md` below the root by itself.
   and its body lists the common role, the registry, the work lifecycle and
   the role's skill procedures as reads. `model`, `tools`,
   `commandExecutionPolicy`, `skills`, `mcpServers` and `plugins` are left
-  out: the research documents these field names, but no Antigravity model
-  name is observed here, the read tool names a `tools` list would need, the
-  policy values and the `skills` value format are undocumented. The
+  out: the read tool names a `tools` list would need, the policy values and
+  the `skills` value format are undocumented. An omitted `model` means
+  `inherit`, so a role runs on the model and thinking level of its parent
+  session. The [field](https://antigravity.google/docs/subagents/) takes only
+  `inherit`, `flash` or `pro` (read 2026-12-22), never a model name, and has no
+  thinking level; `pro` does not promise the newest model. To run the roles on
+  the latest model, select it in the session: Gemini 4 Neon on paid plans, or
+  Gemini Helium, which [every plan offers](https://antigravity.google/docs/models/). The
   documented tool names (`run_command`, `write_file`, `edit_file` and the
   subagent tools) alone could not keep reading. The validator classes
   `run_command` as a read tool for a binding's class ceiling; that is

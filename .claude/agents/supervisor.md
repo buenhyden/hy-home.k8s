@@ -2,7 +2,7 @@
 name: "supervisor"
 description: "Route bounded work, preserve approval and ownership boundaries, and reconcile final evidence."
 model: "fable"
-effort: "xhigh"
+effort: "high"
 tools: "Read, Grep, Glob, Bash, Task"
 ---
 

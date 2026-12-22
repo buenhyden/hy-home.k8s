@@ -6,7 +6,7 @@
     "worker": "sonnet"
   },
   "capability_reasoning": {
-    "top": "xhigh",
+    "top": "high",
     "worker": "high"
   },
   "permission_scopes": {
@@ -46,12 +46,6 @@
     },
     "doc-writer": {
       "reasoning_effort": "medium"
-    },
-    "incident-responder": {
-      "reasoning_effort": "high"
-    },
-    "security-auditor": {
-      "reasoning_effort": "high"
     },
     "wiki-curator": {
       "reasoning_effort": "medium"
