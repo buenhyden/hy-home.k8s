@@ -1,6 +1,6 @@
 ---
 title: "Governance Steward Responsibility"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/role"
 status: "active"
 owner: "platform"
@@ -31,7 +31,7 @@ Maintain the neutral agent registry, role bodies, skills, and provider projectio
 
 #### Authority Boundary
 
-Under [agent execution](../governance/agent-execution.md) this role writes only the neutral registry, role bodies, skills and provider projections, and never its own entry, body or projections, which belong to the operator. It hands behavior measurement to [agent-evaluator](agent-evaluator.md), lane design to [quality-engineer](quality-engineer.md), navigation to [wiki-curator](wiki-curator.md), and self-directed authority changes to the operator through [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
+Under [agent execution](../governance/agent-execution.md) this role writes only the neutral registry, role bodies, skills, provider projections and the model and effort values in the three `bindings.json` files, and never its own entry, body or projections, which belong to the operator. It hands behavior measurement to [agent-evaluator](agent-evaluator.md), lane design to [quality-engineer](quality-engineer.md), navigation to [wiki-curator](wiki-curator.md), and self-directed authority changes to the operator through [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
 
 #### Governance Context
 
@@ -66,6 +66,7 @@ evaluation finding names a contract defect to repair.
 ##### Guardrails
 
 - A change to this role's own registry entry, body, or projections is a stop condition and belongs to the operator.
+- Set a model or effort in a binding only to a value the operator decided, keep the grades equal across providers, and leave every other binding value to the operator. When such a value also changes this role's own projections, the operator updates those in the same change.
 - Do not author a projection independently; derive it from the registry entry it renders, and do not widen a permission class to make a task convenient.
 - Repository-static validation proves declared configuration and never native discovery or runtime enforcement; this role does not report one as the other.
 

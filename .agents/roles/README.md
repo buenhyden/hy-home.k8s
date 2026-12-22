@@ -1,6 +1,6 @@
 ---
 title: "Agent Responsibilities"
-version: "3.0.2"
+version: "3.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -43,6 +43,15 @@ updated: "2026-12-22"
 
 책임은 도메인 경계를 설명할 뿐이다. 실제로 허용되는 동작은 registry 권한과
 명시적인 Task 소유권이 정한다. 검토 관점은 쓰기 권한이 아니다.
+
+native 설정 파일은 권한과 등록을 담으므로 운영자가 소유하고, 에이전트는 운영자가
+그 변경을 요청했을 때만 고친다: `.claude/settings.json`, `.codex/config.toml`,
+`.codex/hooks.json`, `.codex/rules/`, `.agents/hooks.json`, `.agents/config/`,
+`.claude/commands/`의 `allowed-tools`, 그리고 세 `bindings.json`에서 모델과 effort를
+뺀 나머지 값. hook 스크립트는
+[repo-tooling-engineer](repo-tooling-engineer.md), `bindings.json`의 모델과 effort
+값은 [governance-steward](governance-steward.md)가 맡는다. 이 구분은 역할 규칙이며
+파일 단위 쓰기 차단이 아니다.
 
 아래 일곱 경계는 별도 문서가 아니라 이 라우터의 절이다. 구체 역할 본문은 자기
 guardrail·입력·출력·인계를 소유하고, 이 문서는 각 역할이 맥락으로 읽는 도메인
