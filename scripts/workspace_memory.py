@@ -1317,11 +1317,9 @@ class Store:
         if (self.path.parent / BACKUP_NAME).exists():
             try:
                 self.backup()
-            except MemoryError_ as exc:
-                raise MemoryError_(
-                    "MEMORY_ERASE_BACKUP_STALE: the store erased it; the previous backup still holds it"
-                ) from exc
-            backup = "refreshed"
+                backup = "refreshed"
+            except MemoryError_:
+                backup = "stale"
         # A copy a restore left behind is the operator's to remove: it may hold
         # other memories written after the backup.
         held = sorted(
@@ -1329,9 +1327,16 @@ class Store:
             for path in self.path.parent.glob(PRE_RESTORE_NAME + "*")
             if _copy_holds(path, memory_id)
         )
-        if held:
+        # A retry stops at MEMORY_ERASED, so this one error names every copy.
+        if backup == "stale":
             raise MemoryError_(
                 "MEMORY_ERASE_BACKUP_STALE: the store erased it; "
+                + ", ".join([BACKUP_NAME, *held])
+                + " still hold it"
+            )
+        if held:
+            raise MemoryError_(
+                f"MEMORY_ERASE_COPY_STALE: the store erased it and the backup is {backup}; "
                 + ", ".join(held)
                 + " still holds it"
             )

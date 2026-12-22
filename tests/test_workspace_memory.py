@@ -535,13 +535,24 @@ class WorkspaceMemoryTest(unittest.TestCase):
         # The copy predates this memory, so nothing of it is left behind.
         store.erase(later["memory_id"], owner="platform", approval_ref="user")
         with self.assertRaisesRegex(
-            MEMORY.MemoryError_, "MEMORY_ERASE_BACKUP_STALE.*pre-restore"
+            MEMORY.MemoryError_, "^MEMORY_ERASE_COPY_STALE.*pre-restore"
         ):
             store.erase(kept["memory_id"], owner="platform", approval_ref="user")
         # The store itself erased it and the copy is left for the operator.
         with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_ERASED"):
             store.erase(kept["memory_id"], owner="platform", approval_ref="user")
         self.assertTrue((store.path.parent / MEMORY.PRE_RESTORE_NAME).exists())
+
+    def test_erase_names_every_stale_copy_when_the_backup_refresh_fails(self) -> None:
+        erased = self.write()
+        self.store.backup()
+        MEMORY.restore(self.root, approval_ref="user 2026-12-02")
+        store = MEMORY.Store.open(self.root)
+        with mock.patch.object(MEMORY.os, "replace", side_effect=OSError("disk full")):
+            with self.assertRaisesRegex(
+                MEMORY.MemoryError_, "MEMORY_ERASE_BACKUP_STALE.*pre-restore"
+            ):
+                store.erase(erased["memory_id"], owner="platform", approval_ref="user")
 
     def test_restore_refuses_another_purpose_workspace_or_erased_memory(self) -> None:
         erased = self.write()
