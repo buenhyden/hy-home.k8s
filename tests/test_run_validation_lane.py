@@ -453,6 +453,22 @@ class StructuredPlatformResultTest(unittest.TestCase):
                 self.assertNotIn("SENTINEL_VALUE", shown)
                 self.assertNotIn("xxxx", shown)
 
+    def test_many_subtests_hide_no_other_test_and_a_token_name_is_redacted(self):
+        token = "ghp_" + "a" * 36
+        lines = [
+            *(
+                f"FAIL: test_a (tests.test_x.C.test_a) (n={n}{'x' * 300})"
+                for n in range(40)
+            ),
+            "FAIL: test_other (tests.test_x.C.test_other)",
+            f"ERROR: {token} (unittest.loader._FailedTest.{token})",
+            "FAILED (failures=41, errors=1)",
+        ]
+        shown = RUNNER.failure_snippet(bounded_result(stderr="\n".join(lines)))
+        self.assertEqual(shown.count("tests.test_x.C.test_a"), 1)
+        self.assertIn("tests.test_x.C.test_other", shown)
+        self.assertNotIn(token, shown)
+
     def test_every_ingress_code_matches_the_released_grammar(self):
         source = (ROOT / "scripts/validation/platform/ingress.py").read_text()
         codes = set(re.findall(r'f?"(INGRESS_[^ "]*) ', source))

@@ -672,6 +672,8 @@ def _unittest_failure_summary(payload: str) -> str | None:
         identifiers.append(identifier)
     if not identifiers:
         return None
+    # One name per test: its subtests would push the other tests out.
+    identifiers = list(dict.fromkeys(identifiers))
     if not terminal:
         terminal = "terminal-counts-unavailable"
     module_rows = [f"{name}:{count}" for name, count in groups.items()]
@@ -717,6 +719,11 @@ def platform_findings(stderr: StreamObservation) -> str:
     return summary + (f";omitted_findings={omitted}" if omitted > 0 else "")
 
 
+_TOKEN_SHAPE = re.compile(
+    r"\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|sk-[A-Za-z0-9_-]+)\b"
+)
+
+
 def failure_snippet(completed: BoundedCommandResult) -> str:
     """Escape bounded diagnostics and redact common secret-bearing fields."""
     payload = "\n".join(
@@ -728,7 +735,7 @@ def failure_snippet(completed: BoundedCommandResult) -> str:
     # "secret". The summary holds only test identities and counts.
     unittest_summary = _unittest_failure_summary(payload)
     if unittest_summary is not None:
-        return encoded(unittest_summary)
+        return encoded(_TOKEN_SHAPE.sub("[REDACTED]", unittest_summary))
     payload = re.sub(
         r"(?is)-----BEGIN [^-]*PRIVATE KEY-----.*?(?:-----END [^-]*PRIVATE KEY-----|$)",
         "[REDACTED KEY]",
@@ -739,11 +746,7 @@ def failure_snippet(completed: BoundedCommandResult) -> str:
         r"\1=[REDACTED]",
         payload,
     )
-    payload = re.sub(
-        r"\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|sk-[A-Za-z0-9_-]+)\b",
-        "[REDACTED]",
-        payload,
-    )
+    payload = _TOKEN_SHAPE.sub("[REDACTED]", payload)
     hook_ids: list[str] = []
     exit_codes: list[str] = []
     rules: list[str] = []

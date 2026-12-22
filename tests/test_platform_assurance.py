@@ -584,6 +584,21 @@ class PlatformAssuranceTests(unittest.TestCase):
                 self.assertNotIn("gitops/platform/monitoring", targets)
                 contract.assert_called_once()
 
+    def test_a_partial_root_set_never_judges_the_ingress_contract(self):
+        with (
+            mock.patch.object(
+                ASSURANCE,
+                "affected_roots",
+                return_value=[Path("gitops/platform/network-policies")],
+            ),
+            mock.patch.object(ASSURANCE, "validate_ingress") as contract,
+            mock.patch.object(ASSURANCE, "_tool_is_pinned", return_value=True),
+            mock.patch.object(ASSURANCE, "_render", return_value=[]),
+            mock.patch.object(ASSURANCE, "validate_project_scope", return_value=set()),
+        ):
+            ASSURANCE.run(ROOT, Path("/unused"), ["gitops/any.yaml"])
+        contract.assert_not_called()
+
     def test_ingress_findings_fail_a_run_without_the_routes_root(self):
         routes = Path("gitops/platform/ingress-routes")
         roots = [path for path in ASSURANCE.discover_roots(ROOT) if path != routes]

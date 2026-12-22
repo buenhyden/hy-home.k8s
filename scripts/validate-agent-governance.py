@@ -1548,11 +1548,13 @@ def validate_antigravity_projections(
         fail(code, "provider binding data differs from its contract")
     note = _read_text(root, ANTIGRAVITY_PROVIDER_NOTE, code)
     sessions: dict[str, str] = {}
-    for cell, session in re.findall(
-        r"^ *\|(.+?)\| *`agy --model ([^`]+)` *\| *$", note, re.M
-    ):
+    rows = re.findall(r"^ *\|([^|\n]+)\| *`agy --model ([^`]+)` *\| *$", note, re.M)
+    if len(rows) != len(re.findall(r"^ *\|.*`agy --model ", note, re.M)):
+        fail(code, "a session row does not hold exactly its roles and its session")
+    known = {*data["role_overrides"], "#top", "#worker"}
+    known |= {role["id"] for role in registry["roles"]}
+    for cell, session in rows:
         keys = re.findall(r"`([^`]+)`", cell)
-        known = {*data["role_overrides"], "#top", "#worker"}
         if not keys or not set(keys) <= known or set(keys) & set(sessions):
             fail(code, "a session row names an unknown role or one a row already names")
         sessions.update(dict.fromkeys(keys, session))

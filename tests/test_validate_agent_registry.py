@@ -370,9 +370,18 @@ class AntigravitySessionTableTests(unittest.TestCase):
     def test_a_padded_row_is_still_read(self) -> None:
         self.check(lambda text: text.replace(self.WORKER, self.WORKER[:-1] + "   |"))
 
+    def test_a_correct_row_of_any_registry_role_is_accepted(self) -> None:
+        row = "| `security-auditor` | `agy --model gemini-4-neon-high` |"
+        self.check(lambda text: text.replace(self.WORKER, f"{self.WORKER}\n  {row}"))
+
     def test_a_wrong_duplicate_or_unknown_row_is_refused(self) -> None:
         worker, writer = self.WORKER, self.WRITER
         for name, old, new in (
+            (
+                "third column",
+                writer,
+                f"{writer}\n  | `architect` | `agy --model m-low` | old |",
+            ),
             ("own row", writer, writer.replace("medium", "high")),
             ("second tier row", worker, f"{worker}\n  {worker.replace('high', 'low')}"),
             (
