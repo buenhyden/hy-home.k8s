@@ -21,15 +21,9 @@ adoption and survey residue as pointers; the Task owns execution state.
 | Run checks and report their results | [quality-engineer](../../.agents/roles/quality-engineer.md) | `k8s-validate`, `workspace-harness-audit` | `.claude/agents/quality-engineer.md` | `.codex/agents/quality-engineer.toml` |
 | Independent or requested change review | [code-reviewer](../../.agents/roles/code-reviewer.md) | `risk-report` | `.claude/agents/code-reviewer.md` | `.codex/agents/code-reviewer.toml` |
 
-#### Non-goals
-
-This folder adds no non-goal beyond the parent `AGENTS.md` and the governance policies; if work here must be excluded, state it here.
-
 ### Instruction Precedence
 
-#### Canonical Sources
-
-Canonical sources are the documents linked or named in the opening paragraph and in the rules under Local Obligations.
+A deeper `AGENTS.md` adds to the rules above it and never widens them.
 
 ## Workflow
 

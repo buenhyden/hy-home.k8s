@@ -23,15 +23,9 @@ permission limits are in [`.claude/provider.md`](../.claude/provider.md) and
 [`.codex/provider.md`](../.codex/provider.md); approval boundaries are in
 [approval and safety](../docs/00.workspace/04.quality/0002-approval-and-safety.md).
 
-#### Non-goals
-
-This folder adds no non-goal beyond the parent `AGENTS.md` and the governance policies; if work here must be excluded, state it here.
-
 ### Instruction Precedence
 
-#### Canonical Sources
-
-Canonical sources are the documents linked or named in the opening paragraph and in the rules under Local Obligations.
+A deeper `AGENTS.md` adds to the rules above it and never widens them.
 
 ## Workflow
 
@@ -82,7 +76,3 @@ directly:
 #### Evidence and Limits
 
 Evidence limits are stated in rule 5 under Local Obligations.
-
-#### Handoff
-
-This folder hands off through the work lifecycle's Completion steps with no extra field; if it needs one, state it here.

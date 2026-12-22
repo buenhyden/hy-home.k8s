@@ -3,11 +3,11 @@ name: "knowledge-map"
 description: "Use when auditing governance navigation, role/skill references, stage indexes, or current cross-links."
 metadata:
   title: "Knowledge Map"
-  version: "1.3.0"
+  version: "1.3.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-11-20"
+  updated: "2026-12-22"
 disable-model-invocation: true
 ---
 
@@ -23,10 +23,6 @@ using this procedure. Skill invocation grants no authority
 
 Find stale navigation and duplicate authority without turning an index into a
 second policy or role roster.
-
-#### Inputs
-
-This skill takes no input beyond the user's request and the files its Steps name; if a step comes to need another input, list it here.
 
 ### When Not to Use
 
@@ -67,7 +63,7 @@ This skill takes no input beyond the user's request and the files its Steps name
 
 ### Failure Handling
 
-This skill has no failure branch of its own beyond recording tool limitations (Step 5); a failing step is reported and the work lifecycle's bounded-attempt stop rule applies. If a step needs its own recovery, add it here.
+This skill has no failure branch of its own beyond recording tool limitations (Step 5); a failing step is reported and the work lifecycle's bounded-attempt stop rule applies.
 
 ## Outputs
 
@@ -88,7 +84,7 @@ follows [context and memory](../../governance/context-and-memory.md#objective). 
 
 ### Checks
 
-This skill defines no verification step separate from its Steps; the checks the invoking task selects under the quality policy apply. If it needs a separate one, list it here.
+The checks the invoking task selects under the quality policy apply.
 
 ### Limits
 

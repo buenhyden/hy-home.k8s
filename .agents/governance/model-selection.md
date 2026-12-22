@@ -1,6 +1,6 @@
 ---
 title: "Model Selection Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -39,10 +39,6 @@ or static configuration into claims of observed fitness.
 Capability, permissions, and responsibility are independent. Escalating a
 bounded task to a stronger permitted model does not grant new tools, writes,
 delegation, or approval, and does not change the role's registry membership.
-
-###### Exclusions
-
-This policy excludes no subject within its scope; if one is excluded, name it and its owner here.
 
 #### Rules
 
@@ -120,10 +116,6 @@ unverified, not an invented task-wide stop or a claim of native enforcement.
 
 Exception and escalation conditions are stated under Requirements.
 
-###### Approval and Review
-
-This policy defines no exception approval or review step of its own; the approval and safety policy's operator approval route applies. If it needs its own, state it here.
-
 #### Enforcement
 
 ##### Mechanisms
@@ -155,10 +147,6 @@ proves availability, entitlement, resolution or execution.
 - [Claude Provider](../../.claude/provider.md)
 - [Antigravity Provider](../providers/antigravity/provider.md)
 - [Quality Policy](../../docs/00.workspace/04.quality/0001-quality.md)
-
-###### Responsibilities
-
-Responsibilities are stated under Owner and Requirements.
 
 ##### Review Triggers
 

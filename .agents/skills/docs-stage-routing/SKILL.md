@@ -3,7 +3,7 @@ name: "docs-stage-routing"
 description: "Use when selecting the canonical owner and template for an authored document or rejecting parallel document trees."
 metadata:
   title: "Docs Stage Routing"
-  version: "1.3.1"
+  version: "1.3.2"
   type: "governance/skill"
   status: "active"
   owner: "platform"
@@ -22,10 +22,6 @@ using this procedure. Skill invocation grants no authority
 ### When to Use
 
 Use this skill as its frontmatter description states.
-
-#### Inputs
-
-This skill takes no input beyond the user's request and the files its Steps name; if a step comes to need another input, list it here.
 
 ### When Not to Use
 
@@ -76,7 +72,7 @@ beyond the active task.
 
 ### Failure Handling
 
-This skill's stop condition is stated in Step 3: no matching profile, or more than one, stops the work rather than being a judgment call; any other failing step is reported and the work lifecycle's bounded-attempt stop rule applies. If a step needs its own recovery, add it here.
+This skill's stop condition is stated in Step 3: no matching profile, or more than one, stops the work rather than being a judgment call; any other failing step is reported and the work lifecycle's bounded-attempt stop rule applies.
 
 ## Outputs
 
@@ -88,13 +84,13 @@ boundary left unresolved.
 
 ### Handoff
 
-This skill completes and hands off through the work lifecycle's Completion steps and adds no field beyond what its Steps state; if it needs one, list it here.
+Complete and hand off through the work lifecycle's Completion steps.
 
 ## Verification
 
 ### Checks
 
-This skill defines no verification step separate from its Steps; the checks the invoking task selects under the quality policy apply. If it needs a separate one, list it here.
+The checks the invoking task selects under the quality policy apply.
 
 ### Limits
 

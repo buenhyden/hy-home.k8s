@@ -1,6 +1,6 @@
 ---
 title: "Work Lifecycle"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/skill"
 status: "active"
 owner: "platform"
@@ -47,7 +47,7 @@ state on resume; historical progress and provider-local memory are auxiliary.
 
 ##### When Not to Use
 
-This procedure names no repository work it must not be used for; if such a case is found, state it here.
+A question or a read-only lookup that changes no file does not need it.
 
 ##### Authority Boundary
 
@@ -171,7 +171,7 @@ The stop rule is stated under Implementation in Steps ("Bound the attempt").
 
 ##### Artifacts
 
-This procedure defines no output format of its own beyond the results its Steps describe; if it needs one, define it here.
+Return the results the Steps describe.
 
 ##### Handoff
 

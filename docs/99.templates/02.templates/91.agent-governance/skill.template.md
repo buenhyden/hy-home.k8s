@@ -34,7 +34,7 @@ updated: "{{UPDATED}}"
 <!-- 작성 규칙: state the input, the purpose and the trigger that make this procedure apply, and link the owners it relies on. -->
 
 ###### Inputs
-<!-- 작성 규칙: list the documents, data and approvals the procedure reads, and link their owners. -->
+<!-- 작성 규칙: list the documents, data and approvals the procedure reads, and link their owners; omit this heading when it takes only the request and the files its steps name. -->
 
 ##### When Not to Use
 <!-- 작성 규칙: state the cases and standing rules that exclude this procedure and name the procedure or owner to use instead. -->
@@ -53,7 +53,7 @@ updated: "{{UPDATED}}"
 | Name one stable step number or name. | State what the step reads or needs. | State what the step produces or records. |
 
 ##### Failure Handling
-<!-- 작성 규칙: state how to stop, recover or escalate when a step fails, or state that the procedure names none. -->
+<!-- 작성 규칙: state how to stop, recover or escalate when a step fails; when it has no recovery of its own, name the work lifecycle's stop rule in one sentence. -->
 
 #### Outputs
 ##### Artifacts

@@ -53,7 +53,7 @@ disable-model-invocation: true
 
 #### Inputs
 
-<!-- Author prompt: list the documents, data and approvals the procedure reads, and link their owners. -->
+<!-- Author prompt: list the documents, data and approvals the procedure reads, and link their owners; omit this heading when it takes only the request and the files its steps name. -->
 
 ### When Not to Use
 
@@ -73,7 +73,7 @@ disable-model-invocation: true
 
 ### Failure Handling
 
-<!-- Author prompt: state how to stop, recover or escalate when a step fails, or state that the procedure names none. -->
+<!-- Author prompt: state how to stop, recover or escalate when a step fails; when it has no recovery of its own, name the work lifecycle's stop rule in one sentence. -->
 
 ## Outputs
 

@@ -20,15 +20,9 @@ document contract and JSON Schemas; `02.templates/` holds the forms that authors
 | Review a contract change | [code-reviewer](../../.agents/roles/code-reviewer.md) | `risk-report` | `.claude/agents/code-reviewer.md` | `.codex/agents/code-reviewer.toml` |
 | Form text, governance and provider forms included | [doc-writer](../../.agents/roles/doc-writer.md) | `docs-stage-conformance`, `docs-stage-routing`, `requirements-to-design` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
 
-#### Non-goals
-
-This folder adds no non-goal beyond the parent `AGENTS.md` and the governance policies; if work here must be excluded, state it here.
-
 ### Instruction Precedence
 
-#### Canonical Sources
-
-Canonical sources are the documents linked or named in the opening paragraph and in the rules under Local Obligations.
+A deeper `AGENTS.md` adds to the rules above it and never widens them.
 
 ## Workflow
 
@@ -59,15 +53,11 @@ Inspecting and changing files follows the rules under Local Obligations.
 
 ### Authority
 
-#### Stop and Escalate
-
-This folder adds no stop condition beyond the work lifecycle's stop rule and the approval and safety policy; if work here needs its own, state it here.
+The work lifecycle's stop rule and the approval and safety policy apply.
 
 ### Secrets and External Effects
 
-#### Protected Actions
-
-This folder adds no protected action beyond the approval and safety policy; if work here can start one, name it here.
+The approval and safety policy applies.
 
 ## Verification
 
@@ -79,10 +69,4 @@ and `"$HOME/.venvs/hyhome-validation/bin/python" scripts/run-contract-tests.py -
 
 ### Reporting
 
-#### Evidence and Limits
-
-This folder adds no evidence rule beyond the quality policy's handoff contract; if a check here has a limit to report, state it here.
-
-#### Handoff
-
-This folder hands off through the work lifecycle's Completion steps with no extra field; if it needs one, state it here.
+The quality policy's handoff contract and the work lifecycle's Completion steps apply.

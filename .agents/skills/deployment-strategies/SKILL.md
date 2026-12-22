@@ -3,11 +3,11 @@ name: "deployment-strategies"
 description: "Use when comparing or designing Kubernetes and ArgoCD deployment strategies, including Blue-Green, Canary, Rolling update, rollback, zero-downtime deployment, progressive delivery, probes, and DORA metrics. Monitoring tool setup and actual CI pipeline configuration are outside this skill's scope."
 metadata:
   title: "Deployment Strategies"
-  version: "1.1.0"
+  version: "1.1.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-11-17"
+  updated: "2026-12-22"
 disable-model-invocation: true
 ---
 
@@ -74,23 +74,23 @@ permission, and an emergency still needs the same authorization boundary.
 
 ### Failure Handling
 
-This skill has no failure branch of its own; a failing step is reported and the work lifecycle's bounded-attempt stop rule applies. If a step needs its own recovery, add it here.
+Report the failing step; the work lifecycle's bounded-attempt stop rule applies.
 
 ## Outputs
 
 ### Artifacts
 
-This procedure defines no output format of its own beyond the results its Steps describe; if it needs one, define it here.
+Return the results the Steps describe.
 
 ### Handoff
 
-This skill completes and hands off through the work lifecycle's Completion steps and adds no field beyond what its Steps state; if it needs one, list it here.
+Complete and hand off through the work lifecycle's Completion steps.
 
 ## Verification
 
 ### Checks
 
-This skill defines no verification step separate from its Steps; the checks the invoking task selects under the quality policy apply. If it needs a separate one, list it here.
+The checks the invoking task selects under the quality policy apply.
 
 ### Limits
 

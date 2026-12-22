@@ -1,10 +1,10 @@
 ---
 title: "Common Knowledge"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Common Knowledge
@@ -63,7 +63,7 @@ validator다.
 
 ##### Owners
 
-이 README는 분류 표를 따로 두지 않는다. 분류 표를 두게 되면 여기에 둔다.
+이 README는 분류 표를 따로 두지 않는다.
 
 #### Usage
 
@@ -95,7 +95,7 @@ validator다.
 
 ##### Checks
 
-이 README는 상태, 승격, 종료 규칙을 따로 두지 않는다. 그런 규칙을 두게 되면 여기에 적는다.
+이 README는 상태, 승격, 종료 규칙을 따로 두지 않는다.
 
 ## 적용과 확인
 

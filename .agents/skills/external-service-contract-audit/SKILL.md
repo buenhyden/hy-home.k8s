@@ -3,7 +3,7 @@ name: "external-service-contract-audit"
 description: "Use when auditing selectorless external Service/EndpointSlice mappings or repository consumers of external HTTP, database and OTLP endpoints."
 metadata:
   title: "External Service Contract Audit"
-  version: "1.2.1"
+  version: "1.2.2"
   type: "governance/skill"
   status: "active"
   owner: "platform"
@@ -23,10 +23,6 @@ using this procedure. Skill invocation grants no authority
 
 Check the repository contract between an external service and its Kubernetes
 consumers before changing a port, endpoint, protocol or secret reference.
-
-#### Inputs
-
-This skill takes no input beyond the user's request and the files its Steps name; if a step comes to need another input, list it here.
 
 ### When Not to Use
 
@@ -81,13 +77,13 @@ results for general Kubernetes validation and live connectivity.
 
 ### Handoff
 
-This skill completes and hands off through the work lifecycle's Completion steps and adds no field beyond what its Steps state; if it needs one, list it here.
+Complete and hand off through the work lifecycle's Completion steps.
 
 ## Verification
 
 ### Checks
 
-This skill defines no verification step separate from its Steps; the checks the invoking task selects under the quality policy apply. If it needs a separate one, list it here.
+The checks the invoking task selects under the quality policy apply.
 
 ### Limits
 

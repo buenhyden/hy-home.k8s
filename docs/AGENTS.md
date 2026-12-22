@@ -42,9 +42,7 @@ Non-goals are stated in the opening text of Allowed Scope: agents here do not ch
 
 ### Instruction Precedence
 
-#### Canonical Sources
-
-Canonical sources are the documents linked or named in the opening paragraph and in the rules under Local Obligations.
+A deeper `AGENTS.md` adds to the rules above it and never widens them.
 
 ## Workflow
 
@@ -84,9 +82,7 @@ Inspecting and changing files follows the rules under Local Obligations.
 
 ### Authority
 
-#### Stop and Escalate
-
-This folder adds no stop condition beyond the work lifecycle's stop rule and the approval and safety policy; if work here needs its own, state it here.
+The work lifecycle's stop rule and the approval and safety policy apply.
 
 ### Secrets and External Effects
 
@@ -102,10 +98,4 @@ Required checks are stated in rule 8 under Local Obligations.
 
 ### Reporting
 
-#### Evidence and Limits
-
-This folder adds no evidence rule beyond the quality policy's handoff contract; if a check here has a limit to report, state it here.
-
-#### Handoff
-
-This folder hands off through the work lifecycle's Completion steps with no extra field; if it needs one, state it here.
+The quality policy's handoff contract and the work lifecycle's Completion steps apply.

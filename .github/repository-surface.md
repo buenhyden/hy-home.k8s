@@ -1,6 +1,6 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.8"
+version: "1.1.9"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -137,10 +137,6 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 | `github-actions[bot]` | Active | `labeler.yml` only | Pull request events; read-only default token plus the job's own `pull-requests` write; workflows cannot approve reviews | Apply path labels | Opens no pull request, because workflows cannot create or approve pull requests; its labels are not QA or review evidence |
 | Renovate | Inactive | Not applicable: its configuration was removed and Dependabot owns the GitHub Actions ecosystem | No branch prefix is admitted, so `ci-summary` fails a `renovate/` pull request | Nothing | The Renovate app is not installed; the owner checked the installed GitHub Apps on 2026-12-02 |
 
-###### Security Boundary
-
-이 문서는 secret, credential, 권한 경계만을 다루는 내용을 따로 두지 않는다. 그런 내용을 두게 되면 여기에 적는다.
-
 #### Usage
 
 ##### Prerequisites
@@ -169,11 +165,7 @@ blanket full QA, 배포 CD, live 클러스터·외부 Vault 변경 또는 releas
 
 ##### Failure Handling
 
-이 문서는 운영 관측과 복구만을 다루는 내용을 따로 두지 않는다. 그런 내용을 두게 되면 여기에 적는다.
-
-###### Runbook Links
-
-이 문서는 runbook이나 운영 가이드 링크를 따로 두지 않는다. 연결할 운영 문서가 생기면 여기에 연결한다.
+이 문서는 운영 관측과 복구만을 다루는 내용을 따로 두지 않는다.
 
 ## 적용과 확인
 

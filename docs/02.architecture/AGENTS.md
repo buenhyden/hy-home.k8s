@@ -30,9 +30,7 @@ Non-goals are stated in rules 5 and 6 under Local Obligations.
 
 ### Instruction Precedence
 
-#### Canonical Sources
-
-Canonical sources are the documents linked or named in the opening paragraph and in the rules under Local Obligations.
+A deeper `AGENTS.md` adds to the rules above it and never widens them.
 
 ## Workflow
 
@@ -99,9 +97,7 @@ Select the document checks in the parent `AGENTS.md`.
 
 ### Reporting
 
-#### Evidence and Limits
-
-This folder adds no evidence rule beyond the quality policy's handoff contract; if a check here has a limit to report, state it here.
+The quality policy's handoff contract applies.
 
 #### Handoff
 

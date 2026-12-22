@@ -26,9 +26,7 @@ Non-goals are stated in rule 7 under Local Obligations.
 
 ### Instruction Precedence
 
-#### Canonical Sources
-
-Canonical sources are the documents linked or named in the opening paragraph and in the rules under Local Obligations.
+A deeper `AGENTS.md` adds to the rules above it and never widens them.
 
 ## Workflow
 
@@ -81,7 +79,3 @@ directly:
 #### Evidence and Limits
 
 Record the selected hosted guarantees and their exact run identity.
-
-#### Handoff
-
-This folder hands off through the work lifecycle's Completion steps with no extra field; if it needs one, state it here.

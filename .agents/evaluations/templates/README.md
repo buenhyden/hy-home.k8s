@@ -1,10 +1,10 @@
 ---
 title: "Agent Evaluation Form Router"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-22"
 ---
 
 # Agent Evaluation Form Router
@@ -65,7 +65,7 @@ Stage 99는 이 정규 파일을 `evaluation-task.template.md`,
 
 ##### Owners
 
-이 README는 분류 표를 따로 두지 않는다. 분류 표를 두게 되면 여기에 둔다.
+이 README는 분류 표를 따로 두지 않는다.
 
 #### Usage
 

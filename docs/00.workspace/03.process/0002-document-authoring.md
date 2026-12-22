@@ -1,6 +1,6 @@
 ---
 title: "Document Authoring Policy"
-version: "6.0.5"
+version: "6.0.6"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -37,10 +37,6 @@ express ownership, not a one-way waterfall.
 
 - Stage 99 Author Guide (`docs/99.templates/README.md`)
 - Archive Index (`docs/98.archive/README.md`)
-
-**Exclusions**
-
-This policy excludes no subject within its scope; if one is excluded, name it and its owner here.
 
 Stage 99 README (`docs/99.templates/README.md`) is the human authoring guide.
 Its registry (`docs/99.templates/registry.json`) alone owns exact paths,

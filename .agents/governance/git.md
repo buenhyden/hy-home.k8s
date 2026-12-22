@@ -1,10 +1,10 @@
 ---
 title: "Agent Delivery Policy"
-version: "3.2.1"
+version: "3.2.2"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Agent Delivery Policy
@@ -93,10 +93,6 @@ deadline.
 
 This policy states no exception condition of its own; the operator approval route applies.
 
-###### Approval and Review
-
-Approval and review conditions are stated under Requirements.
-
 #### Enforcement
 
 ##### Mechanisms
@@ -119,13 +115,9 @@ owner, this file or the workspace Git policy.
 - [Git Policy](../../docs/00.workspace/03.process/0004-git.md)
 - [Agent Safety Execution](approval-and-safety.md)
 
-###### Responsibilities
-
-Responsibilities are stated under Owner and Requirements.
-
 ##### Review Triggers
 
-This policy changes as a governed-document change under the work lifecycle and the document lifecycle policy, with no adoption step of its own; if it needs one, state it here.
+This policy changes under the work lifecycle and the document lifecycle policy.
 
 ## 적용과 확인
 
