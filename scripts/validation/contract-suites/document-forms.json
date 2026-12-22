@@ -1,5 +1,6 @@
 [
   "tests.test_common_form_tree",
+  "tests.test_a02b_forms",
   "tests.test_common_form_tree_roles",
   "tests.test_common_form_tree_bindings",
   "tests.test_common_document_contract",

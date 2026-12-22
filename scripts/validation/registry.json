@@ -1864,6 +1864,10 @@
         },
         {
           "kind": "exact",
+          "value": "tests/test_a02b_forms.py"
+        },
+        {
+          "kind": "exact",
           "value": "tests/test_common_document_contract.py"
         },
         {
