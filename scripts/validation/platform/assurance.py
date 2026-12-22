@@ -496,14 +496,18 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
     all_dependencies = {
         relative: _root_dependencies(root, relative) for relative in roots
     }
+    owned: set[Path] = set()
     for relative, dependencies in all_dependencies.items():
-        if any(
-            path.is_relative_to(relative)
+        matched = {
+            path
+            for path in paths
+            if path.is_relative_to(relative)
             or any(
                 (root / path).is_relative_to(dependency) for dependency in dependencies
             )
-            for path in paths
-        ):
+        }
+        if matched:
+            owned |= matched
             selected.append(relative)
     # Argo CD closure: a changed source root re-selects the root holding the
     # Application that deploys it, and a changed Application selects its source.
@@ -522,25 +526,29 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
                 grew = True
     selected = [relative for relative in roots if relative in chosen]
     ingress = ingress_roots(roots)
-    # A removed app is no root any more, but its route may still be registered.
-    app_removed = any(
-        path.is_relative_to(WORKLOADS) and not (root / path).exists() for path in paths
+    # A removed app or platform root may leave its registered route behind.
+    ingress_removed = any(
+        any(path.is_relative_to(base) for base in (WORKLOADS, *INGRESS_PLATFORM_ROOTS))
+        and not (root / path).exists()
+        for path in paths
     )
-    if app_removed or set(selected) & (ingress | {Path("gitops/apps/root")}):
+    # Judged before the ingress roots join, or they would hide an orphan manifest.
+    for path in paths:
+        if path.parts[0] != "gitops" or path in owned:
+            continue
+        if (selected or ingress_removed) and path.suffix not in (".yaml", ".yml"):
+            continue
+        try:
+            (root / path).lstat()
+        except FileNotFoundError:
+            continue  # A deleted root is checked against the base identity graph.
+        except OSError as exc:
+            raise AssuranceError("changed GitOps path unavailable") from exc
+        raise AssuranceError("changed GitOps path has no Kustomize owner")
+    if ingress_removed or set(selected) & (ingress | {Path("gitops/apps/root")}):
         selected = sorted(set(selected) | ingress)
     if selected and any(relative.parts[0] == "gitops" for relative in selected):
         selected = sorted(set(selected) | (PROJECT_CONTROL_ROOTS & set(roots)))
-    if not selected:
-        for path in paths:
-            if path.parts[0] != "gitops":
-                continue
-            try:
-                (root / path).lstat()
-            except FileNotFoundError:
-                continue  # A deleted root is checked against the base identity graph.
-            except OSError as exc:
-                raise AssuranceError("changed GitOps path unavailable") from exc
-            raise AssuranceError("changed GitOps path has no Kustomize owner")
     return selected
 
 
@@ -1137,6 +1145,9 @@ def run(
             # The report stays closed; the lane runner filters these lines.
             for finding in findings:
                 print(finding, file=sys.stderr)
+    ingress_target = "gitops/platform/ingress-routes"
+    if ingress_target not in rendered_by_root:
+        ingress_target = "gitops/apps/root"
     for relative in roots:
         target = relative.as_posix()
         if target not in rendered_by_root:
@@ -1144,7 +1155,7 @@ def run(
         if (
             target in conflicting_roots
             or target in project_failed
-            or (target == "gitops/platform/ingress-routes" and ingress_failed)
+            or (target == ingress_target and ingress_failed)
         ):
             rows.append(
                 _row(

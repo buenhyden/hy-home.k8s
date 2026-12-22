@@ -1547,16 +1547,21 @@ def validate_antigravity_projections(
     ):
         fail(code, "provider binding data differs from its contract")
     note = _read_text(root, ANTIGRAVITY_PROVIDER_NOTE, code)
-    sessions = re.findall(r"^ *\| (.+?) \| `agy --model ([^`]+)` \|$", note, re.M)
+    sessions: dict[str, str] = {}
+    rows = re.findall(r"^ *\|([^|\n]+)\| *`agy --model ([^`]+)` *\| *$", note, re.M)
+    if len(rows) != len(re.findall(r"^ *\|.*`agy --model ", note, re.M)):
+        fail(code, "a session row does not hold exactly its roles and its session")
+    known = {*data["role_overrides"], "#top", "#worker"}
+    known |= {role["id"] for role in registry["roles"]}
+    for cell, session in rows:
+        keys = re.findall(r"`([^`]+)`", cell)
+        if not keys or not set(keys) <= known or set(keys) & set(sessions):
+            fail(code, "a session row names an unknown role or one a row already names")
+        sessions.update(dict.fromkeys(keys, session))
     for role in registry["roles"]:
         # A row that names the role wins over the row of its tier.
         tier = role["capability_tier_ref"].rsplit("#", 1)[-1]
-        noted = [
-            session
-            for key in (f"`{role['id']}`", f"`#{tier}`")
-            for roles_cell, session in sessions
-            if key in roles_cell
-        ]
+        noted = sessions.get(role["id"], sessions.get(f"#{tier}"))
         # The native `model` field takes only tier aliases, so the binding names
         # the `agy --model` identifier a session must run on for the role.
         model = _bound_model({"antigravity": data}, role, "antigravity")
@@ -1564,7 +1569,7 @@ def validate_antigravity_projections(
         if (
             model in {"inherit", "flash", "pro"}
             or not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", model)
-            or noted[:1] != [f"{model}-{effort}"]
+            or noted != f"{model}-{effort}"
         ):
             fail(
                 code,
@@ -1644,6 +1649,13 @@ def _validate_provider_parity(
         models = binding["capability_models"]
         if models["top"] == models["worker"]:
             fail(code, f"{provider}: both tiers name one model")
+        leads = {
+            override["model"]
+            for override in binding["role_overrides"].values()
+            if "model" in override
+        }
+        if len(leads) > 1:
+            fail(code, f"{provider}: the lead roles name different models")
     for role in registry["roles"]:
         efforts = {_bound_reasoning(bindings, role, provider) for provider in bindings}
         lead = {

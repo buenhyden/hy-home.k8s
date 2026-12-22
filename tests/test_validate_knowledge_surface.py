@@ -233,6 +233,36 @@ class KnowledgeSurfaceValidatorTests(unittest.TestCase):
         )
         self.assertIn("KNOWLEDGE-DUPLICATED-SPAN", self.codes())
 
+    def test_text_copied_from_an_owner_envelope_fails_and_form_text_passes(self):
+        form = (
+            "Every document of this form repeats one sentence that names its "
+            "readers and the owner whose rules it follows."
+        )
+        own = (
+            "Only this owner states that a release window opens after the operator "
+            "confirms the backup and the rollback target."
+        )
+        for name, text in (("a", f"{form}\n\n{own}"), ("b", form)):
+            body = common_shell(["## Rules", "One rule."])
+            (self.root / "owner" / f"{name}.md").write_text(
+                "\n\n".join(["# Owner", *body]).replace(
+                    "Synthetic fixture reader.", text
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+        rows = "\n".join(
+            f"| {name} | `owner/{name}.md` | `owner/{name}.md` | It exists |"
+            for name in ("a", "b")
+        )
+        self.write_readme("map.md")
+        for prose, expected in ((form, []), (own, ["KNOWLEDGE-DUPLICATED-SPAN"])):
+            with self.subTest(prose=prose[:12]):
+                (self.surface / "map.md").write_text(
+                    document(rows, prose=prose), encoding="utf-8"
+                )
+                self.assertEqual(self.codes(), expected)
+
     def test_index_membership_belongs_to_the_navigation_contract(self) -> None:
         self.write_readme()
         (self.surface / "map.md").write_text(

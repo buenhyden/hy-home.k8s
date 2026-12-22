@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.3.7"
+version: "2.3.8"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -423,16 +423,32 @@ reconciliation이다.
    기본 `resource.exclusions`는 `discovery.k8s.io/EndpointSlice`를 제외하므로
    `infrastructure/argocd/values-local.yaml`이 그 제외를 없앤다. live
    `argocd-cm`에 반영된 것은 2026-12-22에 확인했다. slice 변경이 반영되지
-   않으면 먼저 아래 두 번째 명령으로 확인하고, 결과가 `1`이 아닐 때만
-   운영자가 values를 다시 적용한다.
+   않으면 먼저 읽기 전용으로 제외 목록을 확인한다. `CiliumEndpointSlice` 한
+   줄만 세어 `1`이어야 한다.
+
+   ```bash
+   kubectl -n argocd get configmap argocd-cm -o jsonpath='{.data.resource\.exclusions}' | rg -c EndpointSlice
+   ```
+
+   결과가 `1`이면 values는 정상이므로 다시 적용하지 않는다. Application의
+   sync 상태·오류·diff와 Argo CD가 추적하지 않는 slice가 있는지 확인하고, step
+   2의 reconciliation 뒤에도 다르면
+   [POL-0001](../02.policies/0001-k8s-gitops-operations-policy.md)의 예외 경로로
+   승인을 받는다. slice의 `ready` 상태는 diff에서 제외되므로
+   `infrastructure/verify/verify-external-services.sh`로 따로 확인한다.
+
+   ```bash
+   argocd app get platform-external-services
+   argocd app diff platform-external-services
+   kubectl -n platform get endpointslice -o yaml | rg 'name:|tracking-id|port:'
+   ```
+
+   결과가 `1`이 아닐 때만 운영자가 values를 다시 적용하고 위 확인을 반복한다.
 
    ```bash
    # bootstrap-only (operator-approved Argo CD values upgrade)
    helm upgrade --install argocd argo/argo-cd --version 10.4.0 -n argocd -f infrastructure/argocd/values-local.yaml
-   kubectl -n argocd get configmap argocd-cm -o jsonpath='{.data.resource\.exclusions}' | rg -c EndpointSlice
    ```
-
-   두 번째 명령은 `CiliumEndpointSlice` 한 줄만 세어 `1`이어야 한다.
 
 ## 적용과 확인
 

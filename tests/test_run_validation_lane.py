@@ -437,6 +437,39 @@ class StructuredPlatformResultTest(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertNotIn("INGRESS_", output)
 
+    def test_a_long_or_secret_named_test_is_still_named(self):
+        for method, tail in (
+            ("test_long_case", " (path='" + "x" * 400 + "')"),
+            ("test_a_value_is_not_a_plaintext_secret", ""),
+            ("test_a_retry_uses_a_new_token", " (value='SENTINEL_VALUE')"),
+        ):
+            line = f"FAIL: {method} (tests.test_x.CaseTests.{method}){tail}"
+            with self.subTest(method=method):
+                shown = RUNNER.failure_snippet(
+                    bounded_result(stderr=f"{line}\n\nFAILED (failures=1)\n")
+                )
+                self.assertIn(f"tests.test_x.CaseTests.{method}", shown)
+                self.assertIn("failures=1", shown)
+                self.assertNotIn("SENTINEL_VALUE", shown)
+                self.assertNotIn("xxxx", shown)
+
+    def test_many_subtests_hide_no_other_test_and_a_token_name_is_redacted(self):
+        token = "ghp_" + "a" * 36
+        lines = [
+            *(
+                f"FAIL: test_a (tests.test_x.C.test_a) (n={n}{'x' * 300})"
+                for n in range(40)
+            ),
+            "FAIL: test_other (tests.test_x.C.test_other)",
+            f"ERROR: {token} (unittest.loader._FailedTest.{token})",
+            f"ERROR: test_{token} (unittest.loader._FailedTest.test_{token})",
+            "FAILED (failures=41, errors=2)",
+        ]
+        shown = RUNNER.failure_snippet(bounded_result(stderr="\n".join(lines)))
+        self.assertEqual(shown.count("tests.test_x.C.test_a"), 1)
+        self.assertIn("tests.test_x.C.test_other", shown)
+        self.assertNotIn(token, shown)
+
     def test_every_ingress_code_matches_the_released_grammar(self):
         source = (ROOT / "scripts/validation/platform/ingress.py").read_text()
         codes = set(re.findall(r'f?"(INGRESS_[^ "]*) ', source))
@@ -1916,11 +1949,26 @@ class BoundedValidationCommandTest(unittest.TestCase):
 
         self.assertFalse(complete)
 
+    @staticmethod
+    def _clock_that_waits_for(path: Path):
+        """Stand still until the child wrote its file, however slowly it starts."""
+        real, started, ready_at = time.monotonic, time.monotonic(), None
+
+        def clock() -> float:
+            nonlocal ready_at
+            if ready_at is None and path.exists() and path.stat().st_size:
+                ready_at = real()
+            return started if ready_at is None else started + 1 + real() - ready_at
+
+        return clock
+
     def test_pre_effect_group_interrupt_reuses_deadline_and_finishes_tree(self):
         with tempfile.TemporaryDirectory(prefix="runner-group-interrupt-") as temporary:
             pid_path = Path(temporary) / "child.json"
             source = (
-                "import json, os, signal, subprocess, sys; "
+                "import json, os, signal, subprocess, sys, time; "
+                # A busy host starts Python this slowly.
+                "time.sleep(0.4); "
                 "child=subprocess.Popen([sys.executable, '-I', '-c', "
                 "'import signal; signal.pause()'], stdin=subprocess.DEVNULL, "
                 "stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); "
@@ -1959,6 +2007,11 @@ class BoundedValidationCommandTest(unittest.TestCase):
                     ),
                     patch.object(
                         RUNNER.os, "killpg", side_effect=interrupt_before_effect
+                    ),
+                    patch.object(
+                        RUNNER.time,
+                        "monotonic",
+                        side_effect=self._clock_that_waits_for(pid_path),
                     ),
                     self.assertRaises(KeyboardInterrupt),
                 ):

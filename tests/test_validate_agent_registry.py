@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -320,6 +321,7 @@ class ProviderParityTests(unittest.TestCase):
                 ("lead on worker model", {"supervisor": {"model": worker}}),
                 ("lead key dropped", {"supervisor": {}}),
                 ("extra lead", {"code-reviewer": {"model": top}}),
+                ("leads on two models", {"supervisor": {"model": "other-model"}}),
                 ("effort", {"code-reviewer": {"reasoning_effort": "low"}}),
             ):
                 bindings = copy.deepcopy(self.bindings)
@@ -334,6 +336,73 @@ class ProviderParityTests(unittest.TestCase):
             with self.subTest(provider=provider, case="one model for both tiers"):
                 with self.assertRaisesRegex(Exception, "AGENT-NATIVE-PARITY"):
                     self.validator._validate_provider_parity(self.registry, bindings)
+
+
+class AntigravitySessionTableTests(unittest.TestCase):
+    """Each session row of the provider note is claimed once and is right."""
+
+    WORKER = "| `#worker` roles | `agy --model gemini-helium-high` |"
+    WRITER = "| `doc-writer`, `wiki-curator` | `agy --model gemini-helium-medium` |"
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.validator = load_validator()
+        cls.registry = cls.validator.load_json(
+            REPOSITORY_ROOT, cls.validator.REGISTRY_PATH
+        )
+
+    def check(self, change) -> None:
+        real = self.validator._read_text
+
+        def read(root, path, code):
+            text = real(root, path, code)
+            if path != self.validator.ANTIGRAVITY_PROVIDER_NOTE:
+                return text
+            changed = change(text)
+            self.assertNotEqual(changed, text)
+            return changed
+
+        with patch.object(self.validator, "_read_text", side_effect=read):
+            self.validator.validate_antigravity_projections(
+                REPOSITORY_ROOT, self.registry
+            )
+
+    def test_a_padded_row_is_still_read(self) -> None:
+        self.check(lambda text: text.replace(self.WORKER, self.WORKER[:-1] + "   |"))
+
+    def test_a_correct_row_of_any_registry_role_is_accepted(self) -> None:
+        row = "| `security-auditor` | `agy --model gemini-4-neon-high` |"
+        self.check(lambda text: text.replace(self.WORKER, f"{self.WORKER}\n  {row}"))
+
+    def test_a_wrong_duplicate_or_unknown_row_is_refused(self) -> None:
+        worker, writer = self.WORKER, self.WRITER
+        for name, old, new in (
+            (
+                "third column",
+                writer,
+                f"{writer}\n  | `architect` | `agy --model m-low` | old |",
+            ),
+            ("own row", writer, writer.replace("medium", "high")),
+            ("second tier row", worker, f"{worker}\n  {worker.replace('high', 'low')}"),
+            (
+                "second role row",
+                writer,
+                f"{writer}\n  {writer.replace('medium', 'low')}",
+            ),
+            (
+                "unknown role",
+                writer,
+                f"{writer}\n  {writer.replace('doc-writer', 'x-y')}",
+            ),
+            (
+                "lone unknown role",
+                worker,
+                f"{worker}\n  | `x-y` | `agy --model m-high` |",
+            ),
+        ):
+            with self.subTest(case=name):
+                with self.assertRaisesRegex(Exception, "AGENT-NATIVE-BINDING"):
+                    self.check(lambda text, old=old, new=new: text.replace(old, new))
 
 
 class ProviderBindingLoaderTests(unittest.TestCase):

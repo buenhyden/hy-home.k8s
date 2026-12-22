@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.15"
+version: "2.1.16"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -211,8 +211,8 @@ team document, not a special automatic entry filename.
   configuration; the repository never edits that configuration. CLI 0.169.0
   (2026-11-18) clamped the `SessionEnd` timeout to 3 seconds. Capture recorded
   every registered event between 2026-11-20 and 2026-12-01, `PreCompact` only as
-  `auto`; when its entry was first
-  trusted is not recorded. Compaction through the current adapter is not yet
+  `auto`; when its entry was first trusted is not recorded, and a review
+  recorded on 2026-12-01 trusted the entries of that day. Compaction through the current adapter is not yet
   observed.
 - `hooks.json` also registers `.codex/hooks/request-intake.sh` on
   `UserPromptSubmit` and forwards the payload to
@@ -228,7 +228,7 @@ team document, not a special automatic entry filename.
   stops with `BRIEF-STORE`. Observed: intake
   delivered its context, and after a recorded brief the guard's
   `PreToolUse` context fired on an `apply_patch` and admitted it (0.172.0 and
-  0.173.0, 2026-12-02 and 2026-12-03); one before a brief was refused with
+  0.173.0, 2026-12-02 and 2026-12-03, operator-run); one before a brief was refused with
   `BRIEF-NOT-SHOWN` (0.173.0, 2026-12-12). These are single calls, not coverage
   of other tools, and the 2026-12-12 `codex exec` runs showed no
   admitted edit, because Codex's own patch matching and approval settings stopped
@@ -239,7 +239,7 @@ team document, not a special automatic entry filename.
   the interpreter that
   [local validation environment (WS-ENV-0001)](../docs/00.workspace/05.environment/0001-local-validation-environment.md)
   prepares, because the system `python3` lacks `pre_commit`. A run with it on
-  2026-12-03 (client version not recorded) passed the checks it reached; it did
+  2026-12-03 (operator-run, client version not recorded) passed the checks it reached; it did
   not run the full `staged` profile, skipped 17 custom-resource schemas, and
   deferred 9 external chart renders and live state.
 - Native memory stays off (`[memories]` above); reusable context lives in the

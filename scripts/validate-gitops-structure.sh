@@ -142,6 +142,14 @@ if directories != ["gitops/workloads/*"]:
         f"found {directories!r}"
     )
 
+# The generator deploys a directory even without a kustomization.yaml, but the
+# render, schema and ingress checks read only directories that have one.
+for workload in sorted((root / "gitops/workloads").iterdir()):
+    if workload.is_dir() and not (workload / "kustomization.yaml").is_file():
+        errors.append(
+            f"{workload.relative_to(root)}: kustomization.yaml is required"
+        )
+
 cluster_kustomization = load_one(clusters_local / "kustomization.yaml")
 cluster_resources = set(cluster_kustomization.get("resources") or [])
 required_cluster_resources = {
