@@ -220,6 +220,18 @@ class PlatformAssuranceTests(unittest.TestCase):
             unowned.write_text("kind: ConfigMap\n")
             with self.assertRaises(ASSURANCE.AssuranceError):
                 ASSURANCE.affected_roots(root, ["gitops/unowned.yaml"])
+            # A change that selects every root hides no unowned manifest.
+            (root / "gitops/README.md").write_text("# GitOps\n")
+            for wide in ("infrastructure/a.sh", "scripts/validation/registry.json"):
+                with self.subTest(wide=wide):
+                    self.assertEqual(
+                        ASSURANCE.affected_roots(root, [wide, "gitops/README.md"]),
+                        ASSURANCE.discover_roots(root),
+                    )
+                    with self.assertRaisesRegex(
+                        ASSURANCE.AssuranceError, "no Kustomize owner"
+                    ):
+                        ASSURANCE.affected_roots(root, [wide, "gitops/unowned.yaml"])
 
     def test_patch_path_selects_owner_but_unsupported_render_still_fails(self):
         with tempfile.TemporaryDirectory() as raw:
