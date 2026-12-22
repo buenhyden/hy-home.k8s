@@ -1,10 +1,10 @@
 ---
 title: "Quality Engineer Responsibility"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # quality-engineer Responsibility
@@ -33,7 +33,7 @@ Design and run bounded repository validation and report reproducible quality evi
 
 #### Authority Boundary
 
-Under [agent execution](../governance/agent-execution.md) this role writes only registered validators and their fixtures and tests under `scripts/` and `tests/`, or a registered skill-local checker, per `scripts/validation/registry.json` and [scripts instructions](../../scripts/AGENTS.md). It hands correctness findings to [code-reviewer](code-reviewer.md), security findings to [security-auditor](security-auditor.md), and unresolved gates to [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
+Under [agent execution](../governance/agent-execution.md) this role writes only registered validators and their fixtures and tests under `scripts/` and `tests/`, or a registered skill-local checker, per `scripts/validation/registry.json` and [scripts instructions](../../scripts/AGENTS.md), and the document contract those validators read: the Stage 99 registry and its `01.contracts/` ([Stage 99](../../docs/99.templates/README.md)). It hands correctness findings to [code-reviewer](code-reviewer.md), security findings to [security-auditor](security-auditor.md), and unresolved gates to [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
 
 #### Governance Context
 

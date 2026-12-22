@@ -1,10 +1,10 @@
 ---
 title: "Work Lifecycle"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/skill"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # Work Lifecycle
@@ -66,6 +66,9 @@ The procedure parts are Intake, Resume, Implementation and Completion.
 
 1. State the outcome, acceptance IDs, in/out scope, material assumptions, and
    protected actions. Resolve contradictions before editing.
+   Record the request brief in its own command, before any command that writes.
+   Let the guard see the first write on a non-policy file: changing a policy
+   file or the branch before it makes the brief stale (`BRIEF-STALE`).
 2. Inspect branch/worktree, status, relevant diffs, and canonical owners. Use
    `.agents/knowledge/` to find which tree and which entry document own the
    affected area, then read that owner; the map routes and never decides.

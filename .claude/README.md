@@ -1,6 +1,6 @@
 ---
 title: "Claude Native Adapter"
-version: "3.0.2"
+version: "3.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -41,11 +41,12 @@ platform은 .claude의 진입 경로를 유지한다. 이 경로의 파일과 �
 - `CLAUDE.md`: 명시적으로 읽는 provider baseline.
 - [provider.md](provider.md): provider별 적재·지원 계약.
 - `settings.json`: 현재 권한(allow, ask, deny), bypass 모드 비활성화, 등록된
-  사전 동작 hook과 세션 수집 hook, native 자동 memory 비활성화(`autoMemoryEnabled: false`).
+  사전 동작·요청 접수·재읽기 지시·세션 수집 hook, native 자동 memory 비활성화(`autoMemoryEnabled: false`).
   권한 범위와 남은 한계는 [provider.md](provider.md)가 소유한다.
 - `hooks/`: Claude hook adapter(`k8s-pre-edit.sh`, `session-start.sh`,
-  `session-capture.sh`, `request-intake.sh`). 각 adapter는 자기 provider
-  이름을 붙여 payload를 공유 스크립트에 넘길 뿐이고, 쓰기 경계는
+  `session-capture.sh`, `request-intake.sh`). `session-start.sh`는 읽기
+  지시만 출력하고, 나머지는 자기 provider 이름을 붙여 payload를 공유
+  스크립트에 넘길 뿐이다. 쓰기 경계는
   `scripts/provider_write_guard.py`가 소유한다. 등록 표는
   [hook inventory](../docs/00.workspace/05.environment/0004-hook-inventory.md)가
   소유한다.

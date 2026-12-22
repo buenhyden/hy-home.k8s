@@ -140,7 +140,7 @@ repos:
         stages: [manual]
         types: [python]
 
-  # --- 5. 인프라 및 도커 검사 (Infrastructure) ---
+  # --- 2. 워크플로와 매니페스트 검사 ---
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: a4727cbbcd26d7098e96b9cb738169b59711ae51 # frozen: v1.24.1
     hooks:

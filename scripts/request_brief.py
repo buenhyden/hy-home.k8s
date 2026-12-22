@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Bind a provider request to a shown brief before its first change (D08).
 
-`intake` runs on each provider's UserPromptSubmit hook. It keeps one receipt per
-provider session: a digest of the prompt (never its text), a generation, the
-Codex turn, the workspace root, its branch and a digest of the policy files.
+`intake` runs on the Claude and Codex UserPromptSubmit hook and the Antigravity
+PreInvocation hook. It keeps one receipt per provider session: a digest of the
+prompt (never its text), a generation, the Codex turn, the workspace root, its
+branch and a digest of the policy files.
 It tells the model to show the user a brief and record it.
 
 `record` is the model's call after it has shown the brief in its reply. It
@@ -65,6 +66,7 @@ POLICY_FILES = (
     ".claude/settings.json",
     ".codex/hooks.json",
     ".codex/config.toml",
+    ".agents/hooks.json",
     "scripts/request_brief.py",
     ".agents/config/interaction-policy.json",
 )
@@ -229,7 +231,6 @@ def intake(payload: dict, provider: str, root: str) -> dict:
             "task_id": previous.get("task_id") or previous.get("request_id"),
             "provider": provider,
             "session": session,
-            "surface": os.environ.get("CLAUDE_CODE_ENTRYPOINT", "cli"),
             "turn": payload.get("turn_id"),
             "generation": generation,
             "root": root,

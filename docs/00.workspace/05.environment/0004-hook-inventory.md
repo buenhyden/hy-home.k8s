@@ -1,6 +1,6 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
@@ -74,7 +74,7 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
    | Claude | `UserPromptSubmit` | `.claude/hooks/request-intake.sh` → `scripts/request_brief.py intake` | no | 10 s | request receipt |
    | Claude | `SessionStart` (`compact\|resume`) | `.claude/hooks/session-start.sh` | no | 10 s | reading instruction |
    | Claude | `SessionStart` (`startup\|resume\|clear\|compact`), `Stop`, `PreCompact`, `SubagentStart`, `SubagentStop`, `SessionEnd` | `.claude/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 10 s | session capture |
-   | Codex | `PreToolUse` (`Bash\|apply_patch`) | `.codex/hooks/pre-tool-use.sh` → `scripts/provider_write_guard.py` | yes: deny or exit 2 | 30 s | write guard, request brief |
+   | Codex | `PreToolUse` (`Bash\|apply_patch`) | `.codex/hooks/pre-tool-use.sh` → `scripts/provider_write_guard.py` | yes: exit 2 | 30 s | write guard, request brief |
    | Codex | `UserPromptSubmit` | `.codex/hooks/request-intake.sh` | no | 10 s | request receipt |
    | Codex | `SessionStart`, `Stop`, `PreCompact`, `SubagentStop` | `.codex/hooks/session-capture.sh` | no | 10 s | session capture |
    | Codex | `SessionEnd` | `.codex/hooks/session-capture.sh` | no | 3 s | session capture |

@@ -1,10 +1,10 @@
 ---
 title: "K8S Implementer Responsibility"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # k8s-implementer Responsibility
@@ -33,7 +33,7 @@ Implement explicitly scoped Kubernetes and GitOps changes and validate the affec
 
 #### Authority Boundary
 
-Under [agent execution](../governance/agent-execution.md) this role writes only the manifest paths the Task names under `gitops/` and `infrastructure/`, never plaintext secrets and never a live cluster. It hands release and structure review to [gitops-reviewer](gitops-reviewer.md), security posture to [security-auditor](security-auditor.md), and scope widening to [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
+Under [agent execution](../governance/agent-execution.md) this role writes only the manifest paths the Task names under `gitops/` and `infrastructure/` and the reference assets it names under `examples/`, never plaintext secrets and never a live cluster. It hands release and structure review to [gitops-reviewer](gitops-reviewer.md), security posture to [security-auditor](security-auditor.md), and scope widening to [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
 
 #### Governance Context
 

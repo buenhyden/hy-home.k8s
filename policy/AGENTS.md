@@ -12,7 +12,8 @@ Declarative Rego policy rules that Conftest evaluates against Kubernetes manifes
 
 | Work in `policy/` | Role (`.agents/roles/`) | Skills (`.agents/skills/<id>/SKILL.md`) | Claude | Codex |
 | --- | --- | --- | --- | --- |
-| Write or change a rule | [security-auditor](../.agents/roles/security-auditor.md) | `k8s-security-audit`, `vulnerability-patterns` | `.claude/agents/security-auditor.md` | `.codex/agents/security-auditor.toml` |
+| Write or change a rule | [repo-tooling-engineer](../.agents/roles/repo-tooling-engineer.md) | `workspace-harness-audit`, `docs-stage-conformance` | `.claude/agents/repo-tooling-engineer.md` | `.codex/agents/repo-tooling-engineer.toml` |
+| Review a rule | [security-auditor](../.agents/roles/security-auditor.md) | `k8s-security-audit`, `vulnerability-patterns` | `.claude/agents/security-auditor.md` | `.codex/agents/security-auditor.toml` |
 | Wire or test the gate | [quality-engineer](../.agents/roles/quality-engineer.md) | `k8s-validate` | `.claude/agents/quality-engineer.md` | `.codex/agents/quality-engineer.toml` |
 
 Claude reads each skill through `.claude/skills/<id>`. Native loading and

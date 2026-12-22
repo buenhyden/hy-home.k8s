@@ -37,7 +37,7 @@ CODEX_CONFIG_PATH = ".codex/config.toml"
 # it exact the way the config and Claude permission lists are exact; a
 # reviewed edit updates this value together with the file.
 CODEX_RULES_PATH = ".codex/rules/default.rules"
-CODEX_RULES_SHA256 = "37a8aa0e08671da89cecf87e165ccd2fa0c603dffe1458d65999f683f9e3661b"  # pragma: allowlist secret
+CODEX_RULES_SHA256 = "4920e5c64fc2c98ae201483287e7b6de9486061c5bde8e6c04dfda8289ddc5f3"  # pragma: allowlist secret
 CODEX_CONFIG = {
     "approval_policy": "on-request",
     "sandbox_mode": "workspace-write",
@@ -109,6 +109,7 @@ REGISTRY_PROJECTION_SUFFIXES = {
 # provider note because the registry's provider set stays Claude and Codex.
 ANTIGRAVITY_PROJECTION_ROOT = ".agents/agents"
 ANTIGRAVITY_BINDINGS_PATH = ".agents/providers/antigravity/bindings.json"
+ANTIGRAVITY_PROVIDER_NOTE = ".agents/providers/antigravity/provider.md"
 
 
 def role_projections(role_id: str) -> dict[str, str]:
@@ -377,6 +378,27 @@ CLAUDE_REQUIRED_DENY_PERMISSIONS = (
     "Bash(git branch * --force*)",
     "Bash(git branch -d -f*)",
     "Bash(git branch -df*)",
+    "Bash(git branch --force*)",
+    "Bash(git branch -f*)",
+    "Bash(git branch * -f*)",
+    "Bash(git branch * -D*)",
+    "Bash(git branch -D*)",
+    "Bash(git branch -rD*)",
+    "Bash(git branch * -rD*)",
+    "Bash(git branch -qD*)",
+    "Bash(git branch * -qD*)",
+    "Bash(git branch -rdf*)",
+    "Bash(git branch -qdf*)",
+    "Bash(git branch *--forc*)",
+    "Bash(git branch -M*)",
+    "Bash(git branch * -M*)",
+    "Bash(git branch -C*)",
+    "Bash(git branch * -C*)",
+    "Bash(git branch * -df*)",
+    "Bash(git branch -mf*)",
+    "Bash(git branch * -mf*)",
+    "Bash(git branch -cf*)",
+    "Bash(git branch * -cf*)",
     "Bash(git checkout -f*)",
     "Bash(git checkout --force*)",
     "Bash(git switch --discard-changes*)",
@@ -1490,9 +1512,18 @@ def validate_antigravity_projections(root: Path, registry: dict[str, Any]) -> No
     if (
         not isinstance(data, dict)
         or set(data)
-        != {"schema_version", "provider", "agent_fields", "permission_scopes"}
+        != {
+            "schema_version",
+            "provider",
+            "session_model",
+            "agent_fields",
+            "permission_scopes",
+        }
         or data["schema_version"] != 1
         or data["provider"] != "antigravity"
+        # A model label for the CLI setting; a tier alias names no model.
+        or not isinstance(data["session_model"], str)
+        or data["session_model"].strip().lower() in {"", "inherit", "flash", "pro"}
         or not isinstance(data["agent_fields"], dict)
         or set(data["agent_fields"]) != {"mainAgent"}
         or not all(isinstance(value, bool) for value in data["agent_fields"].values())
@@ -1500,6 +1531,9 @@ def validate_antigravity_projections(root: Path, registry: dict[str, Any]) -> No
         or set(data["permission_scopes"]) != set(permissions)
     ):
         fail(code, "provider binding data differs from its contract")
+    note = _read_text(root, ANTIGRAVITY_PROVIDER_NOTE, code)
+    if f'"model": "{data["session_model"]}"' not in note:
+        fail(code, "the provider note names another session model")
     for permission_id, scope in data["permission_scopes"].items():
         if not isinstance(scope, dict) or not set(scope) <= {
             "tools",

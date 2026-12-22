@@ -691,6 +691,20 @@ class NativeBoundaryTests(unittest.TestCase):
         path.write_text(original.replace("mainAgent: false", "mainAgent: true"))
         self.assert_rejected("AGENT-NATIVE-METADATA")
 
+    def test_antigravity_binding_names_a_session_model_not_a_tier(self):
+        import json
+
+        binding = self.root / self.ANTIGRAVITY_BINDING
+        data = json.loads(binding.read_text())
+        self.assertIn("session_model", data)
+        for model in ("inherit", "flash", "Pro", " pro ", "", None, "Unnoted Model"):
+            with self.subTest(model=model):
+                binding.write_text(json.dumps(data | {"session_model": model}))
+                self.assert_rejected("AGENT-NATIVE-BINDING")
+        del data["session_model"]
+        binding.write_text(json.dumps(data))
+        self.assert_rejected("AGENT-NATIVE-BINDING")
+
     def test_antigravity_binding_holds_a_read_only_class_to_its_ceiling(self):
         import json
 
@@ -1960,6 +1974,19 @@ class NativeDenyCoverageTests(unittest.TestCase):
         self.assertIsNone(decision('gh pr review 1 --request-changes -b "--approve"'))
         self.assertNotIn("Bash(*)", permissions["allow"])
 
+    def test_ordinary_branch_commands_are_not_denied(self):
+        bash = [rule for rule in self.deny if rule.startswith("Bash(")]
+        for command in (
+            "git branch",
+            "git branch new",
+            "git branch -d DEV-1",
+            "git branch -m old New",
+            "git branch -r --contains HEAD",
+            "git branch --list --format=%(refname)",
+        ):
+            with self.subTest(command=command):
+                self.assertFalse(any(_bash_rule_matches(r, command) for r in bash))
+
     def test_deletion_and_history_destruction_is_denied(self):
         self.assert_denied(
             (
@@ -1984,6 +2011,25 @@ class NativeDenyCoverageTests(unittest.TestCase):
                 "git branch -d -f a",
                 "git branch --delete --force a",
                 "git branch -df a",
+                "git branch --delete -f a",
+                "git branch --force -d a",
+                "git branch -f -d a",
+                "git branch -fd a",
+                "git branch -d a -f",
+                "git branch -r -D origin/a",
+                "git branch -rD origin/a",
+                "git branch -qD a",
+                "git branch -Dq a",
+                "git branch -qdf a",
+                "git branch -d --forc a",
+                "git branch -M a b",
+                "git branch -C a b",
+                "git branch -m -f a b",
+                "git branch --move --force a b",
+                "git branch -mf a b",
+                "git branch -cf a b",
+                "git branch -q -df a",
+                "git branch -r -df origin/a",
                 "git checkout -f",
                 "git checkout --force main",
                 "git switch --discard-changes main",

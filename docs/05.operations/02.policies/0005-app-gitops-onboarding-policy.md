@@ -1,6 +1,6 @@
 ---
 title: "앱 GitOps 온보딩 정책"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -72,7 +72,7 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 | ONBOARD-R010 | Always | 신규 앱 Ingress는 `ingressClassName: nginx`, `cert-manager.io/cluster-issuer: mkcert-ca-issuer`, `nginx.ingress.kubernetes.io/ssl-redirect: "true"`, `<appname>.hy-k8s.home.arpa` host 계약을 따라야 한다. `nginx` class는 Traefik의 Ingress-NGINX provider가 처리하는 호환 class이며, 은퇴한 ingress-nginx controller를 뜻하지 않는다. | RUN-0008 | none |
 | ONBOARD-R011 | Always | `*.hy-k8s.home.arpa` 도메인은 k8s 전용 router가 받으므로 외부 저장소 변경이 필요 없다. | RUN-0008 | none |
 | ONBOARD-R012 | Always | **공통 router 통제**: [POL-0001](./0001-k8s-gitops-operations-policy.md)의 ingress/TLS 통제 | RUN-0008 | none |
-| ONBOARD-R013 | `hy-k8s.home.arpa/<appname>` 진입이 필요하면 | **apex path(선택)**: `hy-k8s.home.arpa/<appname>` 진입이 필요하면 `gitops/platform/ingress-routes/apex-redirects.yaml`에 같은 형식의 redirect Ingress를 추가하고 `scripts/validate-infrastructure-contracts.sh`의 앱 목록을 함께 갱신한다. | RUN-0008 | none |
+| ONBOARD-R013 | `hy-k8s.home.arpa/<appname>` 진입이 필요하면 | **apex path(선택)**: `hy-k8s.home.arpa/<appname>` 진입이 필요하면 `gitops/platform/ingress-routes/apex-redirects.yaml`에 같은 형식의 redirect Ingress를 추가하고 `scripts/validation/platform/ingress.py`의 apex 앱 목록을 함께 갱신한다. | RUN-0008 | none |
 | ONBOARD-R014 | Always | `apps` namespace의 GitOps 목표 상태는 PeerAuthentication STRICT다. | RUN-0008 | none |
 | ONBOARD-R015 | Always | **신규 앱**: 별도 PeerAuthentication 불필요 (namespace 정책 자동 적용) | RUN-0008 | none |
 | ONBOARD-R016 | adminer를 제거하거나 이동하는 변경일 때 | **현재 소유 위치**: namespace 전체 STRICT `PeerAuthentication default`는 [adminer의 PeerAuthentication 매니페스트](../../../gitops/workloads/adminer/peer-authentication.yaml)가 선언한다. adminer를 제거하거나 이동하는 변경은 이 리소스를 먼저 platform 소유로 옮겨야 하며, 그렇지 않으면 `apps` 전체의 STRICT mTLS가 함께 사라진다. | RUN-0008 | none |
@@ -94,10 +94,10 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 | ONBOARD-R032 | Always | TLS Secret | RUN-0008 | none |
 | ONBOARD-R033 | Always | OpenBao 경로 | RUN-0008 | none |
 | ONBOARD-R034 | Always | ESO key | RUN-0008 | none |
-| ONBOARD-R035 | Always | `kubectl apply`로 직접 클러스터 변경 (operator-approved AppProject bootstrap/break-glass 제외) | 의미 검토 | none |
-| ONBOARD-R036 | Always | `latest` 태그 이미지 사용 | policy-gates | none |
-| ONBOARD-R037 | Always | Git 없이 ArgoCD UI에서만 변경 | 의미 검토 | none |
-| ONBOARD-R038 | Always | `namespace: default` 사용 (반드시 `apps` 또는 플랫폼 지정 namespace) | 의미 검토 | none |
+| ONBOARD-R035 | Always | **Disallowed**: `kubectl apply`로 직접 클러스터 변경 (operator-approved AppProject bootstrap/break-glass 제외) | 의미 검토 | none |
+| ONBOARD-R036 | Always | **Disallowed**: `latest` 태그 이미지 사용 | policy-gates | none |
+| ONBOARD-R037 | Always | **Disallowed**: Git 없이 ArgoCD UI에서만 변경 | 의미 검토 | none |
+| ONBOARD-R038 | Always | **Disallowed**: `namespace: default` 사용 (반드시 `apps` 또는 플랫폼 지정 namespace) | 의미 검토 | none |
 | ONBOARD-R039 | 새 앱을 온보딩할 때 | 새 앱 온보딩은 아래 정책 게이트를 만족해야 한다. 실행 순서와 체크리스트는 [GitHub 앱 GitOps 온보딩 런북](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md)이 소유한다. | RUN-0008 | none |
 | ONBOARD-R040 | Always | Repository/package | RUN-0008 | none |
 | ONBOARD-R041 | Always | GitOps manifests | RUN-0008 | none |
@@ -247,6 +247,11 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 
 ###### 4-3. 금지 사항
 
+- `ONBOARD-R035`
+- `ONBOARD-R036`
+- `ONBOARD-R037`
+- `ONBOARD-R038`
+
 ---
 
 ###### 5. 온보딩 통제 체크리스트
@@ -277,7 +282,7 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 
 ##### Mechanisms
 
-- ONBOARD-R013은 apex path가 필요한 경우에만 적용한다. `scripts/validation/platform/ingress.py`의 현재 고정 앱 경로 검사는 새 앱을 자동으로 등록하지 않는다. 변경 검토자가 새 redirect Ingress와 `scripts/validate-infrastructure-contracts.sh`의 앱 목록을 함께 대조하고, 선택된 정적 검증 및 RUN-0008의 실제 ingress/TLS 결과를 별도 증거로 남긴다. 둘 중 하나가 없으면 이 규칙을 충족했다고 판정하지 않는다.
+- ONBOARD-R013은 apex path가 필요한 경우에만 적용한다. `scripts/validation/platform/ingress.py`의 현재 고정 앱 경로 검사는 새 앱을 자동으로 등록하지 않는다. 변경 검토자가 새 redirect Ingress와 그 파일의 apex 앱 목록을 함께 대조하고, 선택된 정적 검증 및 RUN-0008의 실제 ingress/TLS 결과를 별도 증거로 남긴다. 둘 중 하나가 없으면 이 규칙을 충족했다고 판정하지 않는다.
 
 - 정적 검증 증적: GitOps 구조, k8s manifest, secret-handling 검증이 통과해야 한다.
 - 런타임 증적: 승인된 온보딩 후 명명된 ArgoCD Application의 `Synced/Healthy`, Rollout 상태, 실제 Pod ready/desired 컨테이너 수와 Ingress TLS 상태를 확인한다. 현재 sample의 `2/2`를 모든 새 앱의 고정 컨테이너 수로 취급하지 않는다.

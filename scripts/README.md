@@ -1,6 +1,6 @@
 ---
 title: "scripts"
-version: "1.0.6"
+version: "1.0.8"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -62,7 +62,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `validation/registry.json`과 그 schema | validator, surface, lane, 인자, fallback 계약 |
 | `AGENTS.md` | 이 폴더의 에이전트 지시. 실행 코드가 아니다. |
 | `select-affected-surfaces.py` | 경로를 surface로 고르는 순수 선택 projection |
-| `githooks/chained-hook.sh`와 그 `pre-commit`, `commit-msg`, `pre-push` 링크 | 사용자의 전역 Git hook을 먼저 실행한 뒤 이 workspace의 hook을 실행하고, 처음 나온 0이 아닌 상태를 반환 |
+| `githooks/chained-hook.sh`와 그 `pre-commit`, `commit-msg`, `pre-push` 진입 스크립트 | 사용자의 전역 Git hook을 먼저 실행한 뒤 이 workspace의 hook을 실행하고, 처음 나온 0이 아닌 상태를 반환 |
 | `commit-message-exceptions.py` | `.pre-commit-config.yaml`의 commit-msg stage에서 pinned Commitizen 뒤에 실행한다. `.cz.toml`의 생성 메시지 pattern으로 Git Merge/Revert 생성 형식의 구문만 예외로 인정하며 prefix 위조를 거부한다. 같은 형식의 수동 메시지도 통과하므로 실제 생성·merge/revert·provenance를 증명하지 않는다. 일반 메시지 문법은 Commitizen, PR title은 trusted-base authored schema가 소유하고 이 guard를 쓰지 않는다. hook 등록만으로 실제 로딩·실행을 주장하지 않는다. |
 | `validate-affected-surfaces.py` | registry와 추적 경로 coverage 검증 |
 | `run-validation-lane.py` | 현재 v4 소스의 affected·staged 선택 입력을 제한해 실행하고 결과를 정규화한다. PR은 `pull-request` profile의 cumulative base-to-merge 계획을 `--plan-output`으로 한 번 만들고 `--plan-file`로 소비한다. `--combine-documents`는 PR 및 직접 CLI·`qa.py` 실행에서 `links-and-owners`/`markdown-profiles`가 모두 비재사용 실행될 때 invocation parse를 공유하며 manifest는 변경 의존 root를 받는다. 선택된 변경 경로를 문서 reader에 전달하며, 인자 수나 크기 한계를 넘으면 reader의 전체 검사를 사용한다. 구형 all-files 집계 경로는 현재 소스에 없다. |
@@ -78,7 +78,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `document_contracts.py`, `validate-document-contract-registry.py`, `validate-markdown-profiles.py` | route·profile 분류와 작성된 Markdown의 의미 검증. affected·staged의 변경 경로가 본문 검사 대상을 정하며, 현재 문서의 metadata·identity 검사와 English-only 파일 검사는 유지한다. 생산자·reader helper 변경은 Registry의 문서 검사 owner로 연결한다. |
 | `document_authority.py`, `validate-links-and-owners.py` | 현재 owner와 문서 간 관계의 의미 검증. 링크 검사 한 실행의 context가 Registry와 문서 inventory를 보유해 같은 입력의 재조회에 쓰인다. |
 | `document_lifecycle.py`, `validate-document-lifecycle.py` | registry가 분류한 lifecycle과 staged index 전이 |
-| `request_brief.py` | provider `UserPromptSubmit` 요청 접수, 모델이 표시한 브리핑 기록, 쓰기 guard의 첫 변경 허용을 현재 요청·workspace·branch·정책 digest에 결합하는 로컬 상태 도구 |
+| `request_brief.py` | Claude·Codex `UserPromptSubmit`과 Antigravity `PreInvocation`의 요청 접수, 모델이 표시한 브리핑 기록, 쓰기 guard의 첫 변경 허용을 현재 요청·workspace·branch·정책 digest에 결합하는 로컬 상태 도구 |
 | `validate-execution-brief.py` | 작업자 인계·재개·상태 변경 직전 현재 요청과 브리핑의 대응 및 범위를 확인하는 명시적 읽기 전용 진입점 |
 | `common_document_contract.py` | 공통 문서 외피를 역할 본문이나 native payload로 투영하는 공유 모듈 |
 | `governance_ownership.py` | governance ownership register의 규칙별 단일 owner와 참조가 실제로 있는지 검사하는 모듈 |
@@ -90,7 +90,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `work-residue-ledger.py` | ledger를 종류·상태·소유자로 걸러 한 항목당 한 줄로 출력하는 탐색 도구(gate 아님, 파일을 쓰지 않는다) |
 | `json_schema_validation.py` | production validator가 함께 쓰는 오프라인 JSON Schema 로딩 |
 | `frontmatter_yaml.py` | 거버넌스 문서와 native 에이전트 frontmatter 다섯 loader가 함께 쓰는 YAML 1.2 loader(`ruamel.yaml`, 중복 key·directive·anchor·alias·explicit tag·merge key·복수 문서 거부, timestamp는 text로 유지) |
-| `run-contract-tests.py` | 이름 있는 suite 하나의 계약 회귀를 그 suite의 목적 gate로 실행한다. suite별 모듈 목록은 `validation/contract-suites/<suite>.json` 파일 하나가 소유하며(문서 회귀는 `document`, `document-forms`, `document-tasks`, `document-lifecycle`으로 분리), 그 파일의 변경은 해당 suite와 등록 검사만 선택한다. 이 실행기 자체의 변경은 모든 suite를 선택한다. 모듈이 2개 이상이면 `--workers`(기본 `auto`, 최대 4)로 병렬 실행한다. 각 gate는 Registry에서 `--suite`로 suite 하나를 지정한다. 긴 blanket unit discovery의 간접 `coveredBy`를 현재 완료 조건으로 삼지 않는다. |
+| `run-contract-tests.py` | 이름 있는 suite 하나의 계약 회귀를 그 suite의 목적 gate로 실행한다. suite별 모듈 목록은 `validation/contract-suites/<suite>.json` 파일 하나가 소유하며(문서 회귀는 `document`, `document-forms`, `document-tasks`, `document-lifecycle`으로 분리), 그 파일의 변경은 해당 suite와 등록 검사만 선택한다. 이 실행기 자체의 변경은 모든 suite를 선택한다. 모듈이 2개 이상이면 `--workers`(기본 `auto`는 최대 4, 숫자를 지정하면 모듈 수까지)로 병렬 실행한다. 각 gate는 Registry에서 `--suite`로 suite 하나를 지정한다. 긴 blanket unit discovery의 간접 `coveredBy`를 현재 완료 조건으로 삼지 않는다. |
 
 `docs/98.archive/`는 검증 대상이 아니다. 문서 검사는 그 경로를 inventory에서
 제외하고, 변경 시에는 secret 검사만 실행한다. 이 경로를 가리키는 링크도 검사하지 않는다.
@@ -103,14 +103,14 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `antigravity_hook.py` | Antigravity의 요청 접수와 쓰기 guard를 공유 스크립트에 연결하는 adapter |
 | `prompt-input.py` | 선언된 계약에서 모델 호출 없이 prompt 요청을 조립 |
 | `workspace_memory.py` | Claude와 Codex 세션이 공유하는 workspace memory 저장소. memory는 결정 맥락일 뿐 Task 상태나 증거가 아니다. `.workspace-memory`의 세 파일(`memory`·`sessions`·`analysis`)은 각자 목적(`store_purpose`)·schema·workspace를 meta에 두며, 기존 파일은 읽기 전용으로 확인한 뒤에만 쓰고 모르는 파일은 바꾸지 않고 거절한다. Wiki 지식 DB가 아니며 하나로 합치지 않는다. `restore`는 같은 목적·workspace의 백업만 되돌린다. |
-| `session_capture.py` | 이 workspace의 Claude·Codex 세션 수명주기 hook과 transcript cursor scan으로 위치·구조와 선택 본문을 기록하는 로컬 세션 수집기. 선택·redact·상한 적용된 본문만 30·90일 보존하며(CTX-R022), 실패하거나 시간 초과한 hook 실행은 본문 없는 기록으로 `spool/capture/`에 남겨 `status`와 `expire`가 보고한다. memory나 Task 증거가 아니다. |
+| `session_capture.py` | 이 workspace의 Claude·Codex·Antigravity 세션 수명주기 hook과 transcript cursor scan으로 위치·구조와 선택 본문을 기록하는 로컬 세션 수집기. 선택·redact·상한 적용된 본문만 30·90일 보존하며(CTX-R022), 실패하거나 시간 초과한 hook 실행은 본문 없는 기록으로 `spool/capture/`에 남겨 `status`와 `expire`가 보고한다. memory나 Task 증거가 아니다. |
 | `session_analysis.py` | 세션 수집 기록을 Asia/Seoul 날짜별로 결정론적으로 집계해 개선 후보를 만드는 예약 분석. lease·재시도·취소·따라잡기를 갖추며, 후보는 검토 뒤에만 memory 후보나 Task 참조가 된다. `status`는 이 clone timer의 마지막·다음 실행과 결과를 systemd에서 직접 읽고, 예약 실행과 수동 실행을 나누며, 검토 대기 후보와 대기 중 승격 수를 보여 준다. 읽지 못하면 성공이 아니라 미관측으로 표시한다. |
 | `test_cluster.py` | 선택한 GitOps 앱 closure를 이 workspace 소유의 일회성 k3d 시험 클러스터에 올리고, 소유가 입증된 자원만 지우는 CLI 진입점. 전체·와일드카드·root 선택과, 운영자 승인을 `--authority`로 이름 붙이지 않은 `up`은 거부한다. `up`은 생성 전에 공용 자원을 예약하며, host 경로로 격리된 소유 네트워크에서 실행하며 디스크 사용량은 감시자가 제한한다. |
 | `environment_admission.py` | 클러스터와 병렬 작업자가 함께 쓰는 계정 범위 CPU·메모리·디스크 예약 및 소유 확인 후 해제 저장소. 예약은 실제 프로세스나 컨테이너의 물리적 자원 격리를 입증하지 않는다. |
 | `test_cluster_environment.py` | 선택형 클러스터의 소유 네트워크·만료 타이머·노드 CPU 설정, 디스크 감시자와 선택한 namespace의 네트워크 probe를 담당하는 보조 모듈. 선택 workload는 server dry-run(`CLUSTER_ADMISSION`)을 apply(`CLUSTER_APPLY`)와 다른 단계로 기록하고, dry-run이 거절하면 apply하지 않는다. |
 | `work_forecast.py` | 작업 시작 전에 P30/P50/P80 예측을 도구 시계로 고정하고, 시작·결과를 한 번씩 기록한 뒤 유형·시간기준·단위별 coverage와 pinball 손실을 N과 함께 보고하는 로컬 저장소. 수정은 새 revision이며, 취소·실패는 censored로 따로 센다. 예측은 승인·기한·timeout이 아니다. |
 | `work_parallel.py` | 계획의 work unit을 입력·출력·의존성·공유 자원과 함께 받아, 겹치지 않는 unit만 각자의 clone에서 동시에 실행하고 통합 clone에서 통합 검사를 다시 실행하는 dispatcher. 잠금마다 fencing generation을 두어 만료·취소된 시도의 결과를 거부하고, 소유 경로 밖 변경을 거부하며, 동시 서비스 합집합을 `test_cluster.py` 한도로 묶는다. worker와 통합 실행은 clone 생성 전에 공용 자원을 예약하고, 소유 프로세스의 부재를 확인한 뒤 예약을 해제한다. 결과는 `candidate.patch`이며 원본 checkout은 쓰지 않는다. `sweep`은 죽은 dispatcher가 남긴 worker와 clone을 정리한다. 모델 작업은 worker 프로세스가 아니라 세션의 native 서브에이전트에 위임하므로, `provider`, `prompt`, `model`, `budget_usd`를 지정한 unit은 `PARALLEL_PLAN`으로 거부한다. command worker는 호출자 자신의 권한으로 sandbox 밖에서 실행되며, clone은 파일 분리일 뿐 sandbox가 아니다. |
-| `work_observe.py` | 이미 남아 있는 예측 기록, 병렬 실행 보고서, 해당 Task로 승격된 세션 분석 후보를 artifact key로 읽기 전용 연결하는 보고 도구. 새 저장소나 원문 사본을 만들지 않고, 기록이 없는 출처는 0이 아니라 null과 이유로 표시하며, hosted CI 시간은 run ID로 인용한다. `--session`을 주면 그 부모 세션의 native 하위 단위를 세션 수집 저장소에서 읽어 시작·종료·실행 시간을 보이고, native 위임이 제공하지 않는 queue·setup 시간은 null로 둔다. transcript는 읽지 않는다. |
+| `work_observe.py` | 이미 남아 있는 예측 기록, 병렬 실행 보고서, 해당 Task로 승격된 세션 분석 후보를 artifact key로 읽기 전용 연결하는 보고 도구. 새 저장소나 원문 사본을 만들지 않고, 기록이 없는 출처는 0이 아니라 null과 이유로 표시하며, hosted CI 시간은 run ID로 인용한다. `--session`을 주면 그 부모 세션의 native 하위 단위를 세션 수집 저장소에서 읽어 시작·종료·실행 시간을 보이고, queue 시간은 native 위임에 없어 null이고 setup 시간은 `SubagentStart` 기록이 있을 때만 잰다. transcript는 읽지 않는다. |
 | `review_delta.py` | 검토한 commit 이후의 변경을 판정한다. 기존 Task의 사실형 Evidence 행 추가와 필요한 `version`·`updated` 교체만 `EVIDENCE_ONLY`로 분류한다. 새 Task, 잔여 원장 변경, 승인·수용·요구 추가, 기존 행 수정, mode 변경·symlink·gitlink·이력 재작성은 `REREVIEW`다. 이 도구는 제한된 형식의 증거를 보수적으로 분류하며, 자연어의 모든 의미를 증명하지 않는다. 전이 영향과 불명확한 의미는 검토자가 판정한다(QUAL-R054). |
 
 ###### Platform and supply-chain owners
@@ -345,9 +345,10 @@ NUL로 구분된 명시적 변경 경로 집합에는 다음을 쓴다.
    저장소는 바뀌지 않는다.
 4. 저장소 파일 자체가 이 저장소로 확인되지 않으면 덮어쓰지 않는다. 그 파일을
    지우지 말고 옆으로 옮겨 보관한 뒤 같은 명령을 다시 실행하면 백업에서 새로
-   만든다. 결과의 `revisions`와 `pragma integrity_check`가 `ok`인지 확인한다.
+   만든다. 이때는 기존 저장소의 `erase` 기록과 비교하지 못하므로
+   `MEMORY_ERASE_BACKUP_STALE`이 보고된 백업은 쓰지 않는다. 결과의 `revisions`와 `pragma integrity_check`가 `ok`인지 확인한다.
 
-`erase`로 지운 기억은 백업을 갱신한 뒤에는 백업에도 없다. `MEMORY_ERASE_BACKUP_STALE`이 보고된 이전 백업으로 되돌리면 지운 기억이 다시 나타나므로, 그 백업은 복원에 쓰지 않는다. 다른 schema 판본의
+`erase`로 지운 기억은 백업을 갱신한 뒤에는 백업에도 없다. 복원 직전 사본 `memory.pre-restore.sqlite3`에 지운 기억이 남아 있으면 `erase`가 `MEMORY_ERASE_COPY_STALE`로 그 파일을 알리며, 운영자가 그 사본에만 있는 다른 기억을 먼저 옮긴 뒤 지운다. 이때 백업은 그대로 쓸 수 있다. 백업 갱신이 실패하고 그 백업에도 지운 기억이 남아 있으면 `MEMORY_ERASE_BACKUP_STALE` 하나로 남은 파일과 실패 원인을 모두 알린다. 두 경우 모두 메시지의 `backup` 값이 갱신 결과를 알린다. 갱신이 실패했어도 어느 사본에도 지운 기억이 없으면 `erase`는 성공으로 끝나고, 결과의 `backup` 값 `not refreshed: …`만 백업이 예전 그대로라는 것과 그 원인을 알린다. `MEMORY_ERASE_BACKUP_STALE`이 보고된 이전 백업으로 되돌리면 지운 기억이 다시 나타나므로, 그 백업은 복원에 쓰지 않는다. 다른 schema 판본의
 저장소는 열리지 않으며, 변환은 운영자가 명시적으로 수행한다.
 
 ###### Runbook Links

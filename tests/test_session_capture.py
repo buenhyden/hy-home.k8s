@@ -32,6 +32,10 @@ def _load(name: str, path: str):
 
 MEMORY = _load("workspace_memory", "scripts/workspace_memory.py")
 CAPTURE = _load("session_capture", "scripts/session_capture.py")
+# Selected content expires after 30 days, so default fixture records are recent.
+RECENT = (
+    CAPTURE.dt.datetime.now(CAPTURE.dt.timezone.utc) - CAPTURE.dt.timedelta(days=1)
+).strftime("%Y-%m-%d")
 PRIVATE_TEXT = "prompt text that must never be stored"
 
 
@@ -688,11 +692,11 @@ class SelectedContentTest(unittest.TestCase):
         return self.capture.contents("claude", "s-1")
 
     @staticmethod
-    def prompt(text, when="2026-11-18T09:00:00Z"):
+    def prompt(text, when=RECENT + "T09:00:00Z"):
         return {"type": "user", "timestamp": when, "message": {"content": text}}
 
     @staticmethod
-    def answer(text, when="2026-11-18T09:00:01Z"):
+    def answer(text, when=RECENT + "T09:00:01Z"):
         return {
             "type": "assistant",
             "timestamp": when,
@@ -700,7 +704,7 @@ class SelectedContentTest(unittest.TestCase):
         }
 
     @staticmethod
-    def result(text, call="toolu_1", error=False, when="2026-11-18T09:00:02Z"):
+    def result(text, call="toolu_1", error=False, when=RECENT + "T09:00:02Z"):
         return {
             "type": "user",
             "timestamp": when,

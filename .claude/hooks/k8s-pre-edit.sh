@@ -2,8 +2,8 @@
 # k8s-pre-edit.sh — Claude adapter for the shared pre-action write boundary.
 # Runs at PreToolUse for Bash|Write|Edit|MultiEdit|NotebookEdit. It names its
 # provider and forwards the payload; the boundary itself is owned by
-# scripts/provider_write_guard.py so no provider directory owns a control both
-# providers depend on.
+# scripts/provider_write_guard.py so no provider directory owns a control every
+# provider depends on.
 # Trust boundary: the guard program is resolved from this adapter's own
 # checkout, never from PROJECT_DIR, so a project directory pointed at another
 # tree can supply data but never the executable. PROJECT_DIR is forwarded as

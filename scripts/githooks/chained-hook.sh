@@ -16,7 +16,9 @@
 #
 # Trust boundary: the workspace hook is resolved from this repository's own
 # `.git/hooks`, and the global hook only from the user's global configuration.
-# Neither is selected by anything a commit under review can write. The
+# Neither is selected by anything a commit under review can write, except that
+# a relative global `core.hooksPath` resolves inside this worktree; use an
+# absolute path. The
 # workspace hook runs with the validation environment named by the Git option
 # `hyhome.validationVenv` first on PATH; Git configuration is not tracked, and
 # the environment must lie outside every worktree, belong to the invoking

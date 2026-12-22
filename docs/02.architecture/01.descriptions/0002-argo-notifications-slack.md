@@ -1,6 +1,6 @@
 ---
 title: "Argo Notifications Slack Architecture Description"
-version: "4.0.1"
+version: "4.0.2"
 type: "product/architecture-description"
 status: "active"
 owner: "platform"
@@ -46,7 +46,6 @@ Inputs and assumptions remain in the cited upstream requirements, boundaries, an
 - **Does Not Own**:
   - Creating the Slack workspace or channels
   - PagerDuty, Email, Alertmanager integration
-  - The Rollouts chart's own notification settings
 - **Non-goals**:
   - Automatic per-app notification channel routing (one shared channel is the default)
   - Plaintext credential bootstrap
