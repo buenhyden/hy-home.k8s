@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.9"
+version: "2.1.10"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -147,6 +147,10 @@ team document, not a special automatic entry filename.
   `xhigh` for a [measured benefit](https://developers.openai.com/api/docs/guides/reasoning).
   On that date (codex-cli 0.179.0) the signed-in ChatGPT account refused both
   models, so the roles need an account that offers them; `gpt-6-luna` ran there.
+  This is an operator-approved exception to the available-model rule in
+  [model selection](../.agents/governance/model-selection.md): Codex delegation
+  is `DEFER` on that sign-in, and an agent must not rebind or substitute a model
+  to clear it.
 - The intended boundary for a non-authoring role on this provider is the
   operating-system `sandbox_mode` mapped by its binding under the neutral class
   ceiling. A delivered hook does not establish sandbox enforcement. On this
