@@ -691,19 +691,50 @@ class NativeBoundaryTests(unittest.TestCase):
         path.write_text(original.replace("mainAgent: false", "mainAgent: true"))
         self.assert_rejected("AGENT-NATIVE-METADATA")
 
-    def test_antigravity_binding_names_a_session_model_not_a_tier(self):
+    def test_antigravity_binding_names_real_models_not_native_aliases(self):
         import json
 
         binding = self.root / self.ANTIGRAVITY_BINDING
         data = json.loads(binding.read_text())
-        self.assertIn("session_model", data)
-        for model in ("inherit", "flash", "Pro", " pro ", "", None, "Unnoted Model"):
+        for model in ("inherit", "flash", "pro", "Pro", " pro ", "", None, "x-1"):
+            models = dict.fromkeys(("top", "worker"), model)
             with self.subTest(model=model):
-                binding.write_text(json.dumps(data | {"session_model": model}))
+                binding.write_text(
+                    json.dumps(
+                        data | {"capability_models": models, "role_overrides": {}}
+                    )
+                )
                 self.assert_rejected("AGENT-NATIVE-BINDING")
-        del data["session_model"]
+        for key in ("capability_models", "capability_reasoning", "role_overrides"):
+            with self.subTest(missing=key):
+                binding.write_text(
+                    json.dumps({k: v for k, v in data.items() if k != key})
+                )
+                self.assert_rejected("AGENT-NATIVE-BINDING")
+
+    def test_every_provider_binds_a_role_to_the_same_grade_and_effort(self):
+        import json
+
+        role_id = self.registry["roles"][0]["id"]
+        binding = self.root / self.ANTIGRAVITY_BINDING
+        original = binding.read_text()
+        for change in (
+            {"reasoning_effort": "low"},
+            {"model": "gemini-helium"},
+        ):
+            with self.subTest(change=change):
+                data = json.loads(original)
+                named = data["role_overrides"].pop(role_id, {})
+                # Drop a lead model the role already has, else add one.
+                if "model" not in change or "model" not in named:
+                    data["role_overrides"][role_id] = named | change
+                binding.write_text(json.dumps(data))
+                self.assert_rejected("AGENT-NATIVE-PARITY")
+        # One model for both tiers leaves a provider without a worker grade.
+        data = json.loads(original)
+        data["capability_models"]["worker"] = data["capability_models"]["top"]
         binding.write_text(json.dumps(data))
-        self.assert_rejected("AGENT-NATIVE-BINDING")
+        self.assert_rejected("AGENT-NATIVE-PARITY")
 
     def test_antigravity_binding_holds_a_read_only_class_to_its_ceiling(self):
         import json

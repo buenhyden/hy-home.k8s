@@ -1,7 +1,14 @@
 {
   "schema_version": 1,
   "provider": "antigravity",
-  "session_model": "Gemini Neon (High)",
+  "capability_models": {
+    "top": "gemini-4-neon",
+    "worker": "gemini-helium"
+  },
+  "capability_reasoning": {
+    "top": "high",
+    "worker": "high"
+  },
   "agent_fields": {
     "mainAgent": false
   },
@@ -10,5 +17,19 @@
     "read-only-research": {},
     "scoped-authoring": {},
     "orchestration": {}
+  },
+  "role_overrides": {
+    "supervisor": {
+      "model": "gemini-4-neon"
+    },
+    "doc-writer": {
+      "reasoning_effort": "medium"
+    },
+    "wiki-curator": {
+      "reasoning_effort": "medium"
+    },
+    "architect": {
+      "model": "gemini-4-neon"
+    }
   }
 }

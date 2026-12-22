@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.6.2"
+version: "0.7.0"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -109,19 +109,28 @@ folder `AGENTS.md` below the root by itself.
   `inherit`, so a role runs on the model and thinking level of its parent
   session. The [field](https://antigravity.google/docs/subagents/) takes only
   `inherit`, `flash` or `pro` (read 2026-12-22), never a model name, and has no
-  thinking level; `pro` does not promise the newest model. To run the roles on
-  the latest model the subscription offers, name it in the user's
-  `~/.gemini/antigravity-cli/settings.json` as `"model": "Gemini Neon (High)"`,
-  the label that `/model` saves; the roles inherit it.
-  [Antigravity bindings](bindings.json) record that label as `session_model`; it
-  is the repository's baseline and does not select a model by itself. Observed on 1.6.1 (2026-12-22):
-  an unknown label given for one session (`--settings`) resolved to
-  `Gemini Neon (High)` without naming the bad label. The CLI log therefore shows
-  only the resolved model, not that the label was read. Whether the saved key
-  takes effect and the roles inherit it is not yet observed. The latest model
-  offered is Gemini 4 Neon on paid plans, which `agy models` (1.6.1, 2026-12-22) listed for the
-  signed-in account, or Gemini Helium, which
-  [every plan offers](https://antigravity.google/docs/models/). The validator classes
+  thinking level; `pro` does not promise the newest model.
+- [Antigravity bindings](bindings.json) therefore name the model and effort a
+  role's parent session must run on, in the same grades as the other providers
+  ([MODEL-R001 and MODEL-R002](../../governance/model-selection.md#requirements)):
+  Gemini 4 Neon for the lead and top grades, Gemini Helium for the worker grade.
+  Join them as `<model>-<effort>` for the CLI:
+
+  | Roles | Session |
+  | --- | --- |
+  | `supervisor`, `architect` and the `#top` roles | `agy --model gemini-4-neon-high` |
+  | `#worker` roles | `agy --model gemini-helium-high` |
+  | `doc-writer`, `wiki-curator` | `agy --model gemini-helium-medium` |
+
+  One session has one model, so roles of different grades need separate
+  sessions. The binding selects nothing by itself; a session started without
+  `--model` uses the label that `/model` saved in the user's settings.
+  Observed on 1.6.1 (2026-12-22, print mode): `gemini-helium-high` and
+  `gemini-helium-medium` answered; `gemini-4-neon-high` resolved to
+  `Gemini Neon (High)`, then stopped at the account quota (429). Role
+  inheritance of the session model is not yet observed. Neon needs a
+  [paid plan](https://antigravity.google/docs/models/); Helium is on every plan.
+- The validator classes
   `run_command` as a read tool for a binding's class ceiling; that is
   advisory, as for Claude's `Bash`, because a shell can write. Until a `tools` list is
   adopted and observed, Antigravity does not enforce the permission ceiling from these

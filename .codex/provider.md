@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.12"
+version: "2.1.13"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -149,12 +149,14 @@ team document, not a special automatic entry filename.
   model its plan does not offer; `codex debug models` lists what the signed-in
   account can run and never decides a binding.
   The binding follows the [vendor's current models](https://learn.chatgpt.com/docs/models)
-  by operator decision (2026-12-22), not the signed-in account's catalog: Astra
-  6.3 for `supervisor` and `architect`, Sol 6.2 for the other roles. Effort is
-  `high`, and `medium` for `doc-writer` and `wiki-curator`; the vendor reserves
-  `xhigh` for a [measured benefit](https://developers.openai.com/api/docs/guides/reasoning).
-  On that date (codex-cli 0.179.0) the signed-in ChatGPT account refused both
-  models, so the roles need an account that offers them; `gpt-6-luna` ran there.
+  by operator decision (2026-12-22), not the signed-in account's catalog, in
+  the same grades as the other providers: Astra 6.3 for `supervisor` and
+  `architect`, Sol 6.2 for the other `#top` roles and Terra 6.1 for the
+  `#worker` roles. Effort is `high`, and `medium` for `doc-writer` and
+  `wiki-curator`; the vendor reserves `xhigh` for a
+  [measured benefit](https://developers.openai.com/api/docs/guides/reasoning).
+  On that date (codex-cli 0.179.0) the signed-in ChatGPT account refused all
+  three models, so the roles need an account that offers them; `gpt-6-luna` ran there.
   [Model selection](../.agents/governance/model-selection.md) owns this rule:
   Codex delegation is `DEFER` on that sign-in, and an agent must not rebind or
   substitute a model to clear it.

@@ -1501,7 +1501,9 @@ def _validate_canonical_reads(root: Path, body: Any, expected_refs: set[str]) ->
         _read_regular_file(root, ref, code="AGENT-NATIVE-REFERENCE")
 
 
-def validate_antigravity_projections(root: Path, registry: dict[str, Any]) -> None:
+def validate_antigravity_projections(
+    root: Path, registry: dict[str, Any]
+) -> dict[str, Any]:
     """One projection per role whose native fields are exactly the binding's.
 
     The binding may set only fields whose values are documented, so a model
@@ -1515,25 +1517,49 @@ def validate_antigravity_projections(root: Path, registry: dict[str, Any]) -> No
         != {
             "schema_version",
             "provider",
-            "session_model",
+            "capability_models",
+            "capability_reasoning",
             "agent_fields",
             "permission_scopes",
+            "role_overrides",
         }
         or data["schema_version"] != 1
         or data["provider"] != "antigravity"
-        # A model label for the CLI setting; a tier alias names no model.
-        or not isinstance(data["session_model"], str)
-        or data["session_model"].strip().lower() in {"", "inherit", "flash", "pro"}
         or not isinstance(data["agent_fields"], dict)
         or set(data["agent_fields"]) != {"mainAgent"}
         or not all(isinstance(value, bool) for value in data["agent_fields"].values())
         or not isinstance(data["permission_scopes"], dict)
         or set(data["permission_scopes"]) != set(permissions)
+        or not all(
+            isinstance(data[key], dict)
+            and set(data[key]) == {"top", "worker"}
+            and all(isinstance(value, str) for value in data[key].values())
+            for key in ("capability_models", "capability_reasoning")
+        )
+        or not isinstance(data["role_overrides"], dict)
+        or not all(
+            isinstance(override, dict)
+            and override
+            and set(override) <= {"model", "reasoning_effort"}
+            and all(isinstance(value, str) for value in override.values())
+            for override in data["role_overrides"].values()
+        )
     ):
         fail(code, "provider binding data differs from its contract")
     note = _read_text(root, ANTIGRAVITY_PROVIDER_NOTE, code)
-    if f'"model": "{data["session_model"]}"' not in note:
-        fail(code, "the provider note names another session model")
+    for role in registry["roles"]:
+        # The native `model` field takes only tier aliases, so the binding names
+        # the `agy --model` identifier a session must run on for the role.
+        model = _bound_model({"antigravity": data}, role, "antigravity")
+        effort = _bound_reasoning({"antigravity": data}, role, "antigravity")
+        if (
+            model in {"inherit", "flash", "pro"}
+            or not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", model)
+            or f"`{model}-" not in note
+        ):
+            fail(code, "a bound model is an alias or is missing from the note")
+        if effort not in {"low", "medium", "high", "xhigh"}:
+            fail(code, "a bound effort is not a documented thinking level")
     for permission_id, scope in data["permission_scopes"].items():
         if not isinstance(scope, dict) or not set(scope) <= {
             "tools",
@@ -1591,6 +1617,29 @@ def validate_antigravity_projections(root: Path, registry: dict[str, Any]) -> No
         ):
             fail("AGENT-NATIVE-METADATA", "native identity or keys differ")
         _validate_canonical_reads(root, body, _canonical_reads(role, skills))
+    return data
+
+
+def _validate_provider_parity(
+    registry: dict[str, Any], bindings: dict[str, dict[str, Any]]
+) -> None:
+    """Hold every role to one grade and one effort on all providers.
+
+    A grade is a tier, or the lead grade of a role whose model is overridden.
+    Model names differ by provider, so only the grade structure is compared."""
+    code = "AGENT-NATIVE-PARITY"
+    for provider, binding in bindings.items():
+        models = binding["capability_models"]
+        if models["top"] == models["worker"]:
+            fail(code, f"{provider}: both tiers name one model")
+    for role in registry["roles"]:
+        efforts = {_bound_reasoning(bindings, role, provider) for provider in bindings}
+        lead = {
+            "model" in binding["role_overrides"].get(role["id"], {})
+            for binding in bindings.values()
+        }
+        if len(efforts) != 1 or len(lead) != 1:
+            fail(code, f"{role['id']}: grade or effort differs between providers")
 
 
 def _bound_reasoning(
@@ -1891,7 +1940,8 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
                 fail("AGENT-NATIVE-METADATA", "native identity or keys differ")
             _validate_canonical_reads(root, body, expected_refs)
     # After the role loop, which reads each neutral role under its own code.
-    validate_antigravity_projections(root, registry)
+    antigravity = validate_antigravity_projections(root, registry)
+    _validate_provider_parity(registry, {**bindings, "antigravity": antigravity})
     for provider in NATIVE_PROVIDER_IDS:
         path = f".{provider}/{provider.upper()}.md"
         baseline = _read_text(root, path, "AGENT-NATIVE-REFERENCE")

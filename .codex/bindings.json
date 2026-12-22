@@ -3,7 +3,7 @@
   "provider": "codex",
   "capability_models": {
     "top": "gpt-6.2-sol",
-    "worker": "gpt-6.2-sol"
+    "worker": "gpt-6.1-terra"
   },
   "capability_reasoning": {
     "top": "high",
