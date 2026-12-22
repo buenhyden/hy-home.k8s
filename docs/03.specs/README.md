@@ -1,6 +1,6 @@
 ---
 title: "03.specs"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -93,7 +93,6 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 
 ```text
 03.specs/
-├── 0001-agent-instruction-conflict-cleanup/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -104,7 +103,6 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 
 | Path | Purpose |
 | --- | --- |
-| [0001-agent-instruction-conflict-cleanup/](./0001-agent-instruction-conflict-cleanup/) | 서로 충돌하거나 현재와 다른 에이전트 지침을 정리하는 변경 package다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
