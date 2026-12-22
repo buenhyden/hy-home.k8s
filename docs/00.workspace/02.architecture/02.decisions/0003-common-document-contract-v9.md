@@ -134,7 +134,9 @@ string, date, version and identity scalars use double quotes.
 Since edition 1.2.0 (adopted 2026-12-22) a document leaves out a common section
 where its role form already holds the content. The contract's
 `omittable_sections` names each role, the omitted section and the required role
-section that holds it; every other role keeps all eight sections. Before that,
+section that holds it. A listed role also leaves out `관련 문서` and `외부 근거` when
+its body carries them or there are none; every other role keeps all eight
+sections. Before that,
 README, runbook, policy, prompt and other documents carried about 480 sections that only
 pointed at their role body.
 

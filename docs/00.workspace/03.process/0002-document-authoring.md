@@ -157,8 +157,9 @@ verification state. Research owns questions, methods, claims by source,
 limitations, and recommendations. Data owns scope and provenance, production
 method, field meanings and units, observed facts, and staleness bounds. The [common document contract](../../99.templates/01.contracts/common-document-contract.json)
 owns the shared heading envelope and kind meanings. Omit a common section only
-where its `omittable_sections` names the role section that holds the content,
-and never fill one with a sentence that only points at the role body. The Registry owns each
+where its `omittable_sections` names the role section that holds the content;
+a role listed there also omits Related Documents and External Evidence
+(`관련 문서`, `외부 근거`) when the body carries them or there are none. Never fill one with a sentence that only points at the role body. The Registry owns each
 role payload form, and templates provide a starting point;
 each document's actual evidence and owner determine its facts, decisions, and
 current authority.

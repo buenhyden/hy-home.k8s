@@ -175,5 +175,3 @@ Release 이력을 보존한다. 원격 결과가 불명확하면 재시도 전�
 | Promoted owner | Trigger or control | Evidence or recovery owner |
 | --- | --- | --- |
 | N/A — no promoted owner | Reviewed main release-preparation PR, one SemVer producer and external publication boundary | Release Task and observed GitHub Release/tag |
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
