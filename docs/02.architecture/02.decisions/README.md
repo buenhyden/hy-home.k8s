@@ -95,11 +95,11 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 | [`./0017-external-data-service-contract-alignment.md`](./0017-external-data-service-contract-alignment.md) | 외부 데이터 서비스의 management/development 및 현행 K8s 소비 경계 한정 개정 |
 | [`./0018-ingress-nginx-replacement-with-traefik.md`](./0018-ingress-nginx-replacement-with-traefik.md) | 은퇴한 ingress-nginx를 Traefik ingress-nginx provider로 교체 |
 | [`./0019-istio-supported-release-upgrade.md`](./0019-istio-supported-release-upgrade.md) | Istio 1.31.2 이상으로 재구축하는 결정. GitOps 선언은 1.31.4이며 재구축은 아직 관측되지 않았다. |
-| [`./0020-platform-decision-current-state-amendment.md`](./0020-platform-decision-current-state-amendment.md) | 플랫폼 ADR(0011, 0012, 0014, 0026, 0041, 0050)의 현행 불일치 조항을 운영자 승인으로 한정 개정 |
-| [`./0021-istio-decision-current-state-amendment.md`](./0021-istio-decision-current-state-amendment.md) | PROD-ADR-0003·ADR-0029의 현행 불일치 조항(chart 출처·버전·ingress 공존·WSL2 자원 근거·재구축 상태)을 대체하는 amendment (2026-12-01 운영자 수용) |
-| [`./0022-k3d-network-current-state-amendment.md`](./0022-k3d-network-current-state-amendment.md) | PROD-ADR-0013·PROD-ADR-0014·ADR-0028의 현행 불일치 문장(k3d network와 Traefik MetalLB 주소 `172.18.0.240`)을 `10.250.0.0/24`·`10.250.0.240`으로 대체하는 amendment (2026-12-01 운영자 수용) |
+| [`./0020-platform-decision-current-state-amendment.md`](./0020-platform-decision-current-state-amendment.md) | PROD-ADR-0005~0008, PROD-ADR-0012, PROD-ADR-0018의 현행 불일치 조항을 운영자 승인으로 한정 개정 |
+| [`./0021-istio-decision-current-state-amendment.md`](./0021-istio-decision-current-state-amendment.md) | PROD-ADR-0003·PROD-ADR-0019의 현행 불일치 조항(chart 출처·버전·ingress 공존·WSL2 자원 근거·재구축 상태)을 대체하는 amendment (2026-12-01 운영자 수용) |
+| [`./0022-k3d-network-current-state-amendment.md`](./0022-k3d-network-current-state-amendment.md) | PROD-ADR-0013·PROD-ADR-0014·PROD-ADR-0018의 현행 불일치 문장(k3d network와 Traefik MetalLB 주소 `172.18.0.240`)을 `10.250.0.0/24`·`10.250.0.240`으로 대체하는 amendment (2026-12-01 운영자 수용) |
 | [`./0023-authenticated-otlp-trace-and-log-export.md`](./0023-authenticated-otlp-trace-and-log-export.md) | k8s trace와 log를 in-cluster Alloy에서 HOME 인증 OTLP 수신기(`4322`, bearer token)로 보내고 metric은 remote write로 유지하는 결정. |
-| [`./0024-component-version-clause-amendment.md`](./0024-component-version-clause-amendment.md) | PROD-ADR-0002·ADR-0019의 버전 문구를 "실제 선언 파일이 버전을 정한다"로 대체하는 amendment (2026-12-03 운영자 수용) |
+| [`./0024-component-version-clause-amendment.md`](./0024-component-version-clause-amendment.md) | PROD-ADR-0002·PROD-ADR-0011의 버전 문구를 "실제 선언 파일이 버전을 정한다"로 대체하는 amendment (2026-12-03 운영자 수용) |
 
 ##### Owners
 
