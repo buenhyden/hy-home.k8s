@@ -1,6 +1,6 @@
 ---
 title: "Agent Instruction Conflict Cleanup Plan"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/plan"
 status: "draft"
 owner: "platform"
@@ -27,8 +27,9 @@ It owns order and verification placement. The change contract stays in the
 
 ### 입력과 전제
 
-Commit `46b8478` on `docs/use-validation-interpreter` already holds the
-instruction edits. The remaining work is the record, the review and delivery.
+The instruction edits and two independent reviews are on `main` through pull
+requests 570 and 571. What remains is the review of the last corrected text, the
+operator's decisions and the package exit.
 
 ### 본문과 규칙
 

@@ -1,6 +1,6 @@
 ---
 title: "Resolve Conflicting and Stale Agent Instructions"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "platform"
@@ -43,7 +43,7 @@ the [Spec](../spec.md).
 
 - **Allowed Paths**: the write scope of WORK-001 in the Plan
 - **Forbidden Paths**: `secrets/`, `docs/98.archive/`, accepted ADR bodies, settings, hooks, bindings, scripts and workflows
-- **Approval Required**: the operator decided the three rule conflicts in request `1a78637284f0f480` and requested this package, one review, push, pull request and merge in request `668bc143a58498a5`, both in the 2026-12-22 Claude Code session. Request `1a78637284f0f480` authorized the last of the instruction edits in `46b8478`, which preceded this package. Request `348fc58ee89a5a25` authorizes correcting the five review findings. The hashes in a `Scoped execution approval` row cover only the Spec and Plan that work after it follows, never an earlier edit; the operator did not separately review those draft bytes.
+- **Approval Required**: the operator decided the three rule conflicts in request `1a78637284f0f480` and requested this package, one review, push, pull request and merge in request `668bc143a58498a5`, both in the 2026-12-22 Claude Code session. The instruction edits in `46b8478` preceded this package and were authorized by requests `57c237cca8e26193`, `7a0d3507e158749e` and `1a78637284f0f480`, in that order. Request `348fc58ee89a5a25` authorizes correcting the five findings of the first review, and request `66c38835afe71f36` the two of the second. The hashes in a `Scoped execution approval` row cover only the Spec and Plan that work after it follows, never an earlier edit; the operator did not separately review those draft bytes.
 - **Static Validation**: `qa.py staged` through the commit hook, governance and policy tests
 - **Live Validation**: DEFER; no live target is involved
 - **Secret / Vault Handling**: no secret value is read; `secrets/` is not opened
@@ -66,10 +66,11 @@ The operator decided on 2026-12-22:
 2. GIT-R009 keeps the review QUAL-R015 requires; only a further review is optional.
 3. The architect role follows AUTHOR-R013 for a clause revision the operator accepts.
 
-The five `FIX` findings of EVD-005 are corrected on
-`docs/fix-instruction-review-findings`: the ADR condition (F1), the meaning of the
+The five `FIX` findings of EVD-005 were corrected and merged through pull
+request 571: the ADR condition (F1), the meaning of the
 approval hashes (F2), the Codex observations (F3), the Spec scope (F4) and the
-maintenance runbook command (F5). EVD-004 stays open until a review covers that text.
+maintenance runbook command (F5). The two of EVD-009 are corrected in the Spec (G1)
+and in Inputs and Authority (G2). EVD-004 stays open until a review covers that text.
 
 ##### Lifecycle Traceability
 
@@ -92,10 +93,12 @@ maintenance runbook command (F5). EVD-004 stays open until a review covers that 
 | EVD-007 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator request 348fc58ee89a5a25, Claude Code session of 2026-12-22", "scope": ["SPEC-0001", "SPEC-0001-PLAN-0001", "SPEC-0001-TSK-0001"], "reviewed_spec_sha256": "7153ee60fdabb8e8a80763083bb6cd12999097ad741db446906e5dbd7c8cd995", "reviewed_plan_sha256": "90e3b289dd3b41cc0cf47eaa56bbc354b3abdb466dba1be0fe70ed118263103e", "request_revision": "45dc6cc014e5c5c2094cca67fc8cf077abb7f0bb64e2454198547289ce335aef", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
 | EVD-008 | [AC-0001](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | F1 to F5 against AUTHOR-R013, the text of `.codex/provider.md` at `3cbbc525` and the diff of `46b8478` | none | Author comparison of the five corrected findings with their sources | none | PASS | Each finding was confirmed and corrected on `docs/fix-instruction-review-findings`; this is the author's check, not an independent review | true | none |
 | EVD-009 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | review | Diff `2ceee2a2..8603470a` with changed files, owners and the original Codex note, copied outside the checkout | Claude Code 2.1.354, `opus` at high effort, new restricted session with Read and Write only | Independent read-only review, WS-ENV-0002 Claude route | 0 | PASS | Session output, 2026-12-22, 78 s, reported cost 1.44 USD. Enforcement `enforced`, source write `denied`, outside read denied, for its file tools. 0 BLOCK, 2 FIX, 2 NOTE. F2 to F5 of EVD-005 were judged corrected and F1 corrected in the rule texts only, so AC-0001 stays partly met and EVD-004 stays open. FIX for a tracked follow-up, owner platform: G1 the Behavior Contract of the Spec still states the architect rule without the conflict condition; G2 Inputs and Authority names no request for the earlier edits in `46b8478`, which were requests `57c237cca8e26193` and `7a0d3507e158749e` | true | none |
+| EVD-010 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator request 66c38835afe71f36, Claude Code session of 2026-12-22", "scope": ["SPEC-0001", "SPEC-0001-PLAN-0001", "SPEC-0001-TSK-0001"], "reviewed_spec_sha256": "c9e27dbffd8cc72fb5c63eda244b2399c7550263eba26488b6a132b63291e3e3", "reviewed_plan_sha256": "0a258898fa34d0bd58dc0dbb77864eeb9cf6aec48c4376423de05a32d6ccd1a9", "request_revision": "974b0da3801e8ce3cbfdd0c92d7667ff286c1712b857b1941acf368629c0b8c5", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
 
 ##### Resolution Links
 
-EVD-004 is open until the review runs; its PASS row names it.
+EVD-004 is open until a review covers all four criteria over the corrected text; its
+PASS row names it.
 
 #### Acceptance Decision
 
@@ -117,8 +120,8 @@ package then leaves the tree under the document lifecycle policy.
 
 ##### Promotion Receipt
 
-The three durable owners in the Plan hold their text on `main` since `2ceee2a2`; the
-architect role is corrected again on the current branch and counts once that is on `main`.
+The three durable owners in the Plan hold their text on `main`: the session capture
+and review rules since `2ceee2a2`, the corrected architect role since `3291d1f5`.
 
 ##### Next Owner
 

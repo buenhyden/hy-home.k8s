@@ -1,6 +1,6 @@
 ---
 title: "Agent Instruction Conflict Cleanup"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/spec"
 status: "draft"
 owner: "platform"
@@ -95,8 +95,10 @@ Only Markdown instructions change. The rules after the change are:
   never an unredacted copy.
 - **GIT-R009**: the review QUAL-R015 requires for a risk class stays required;
   only a review beyond it is optional.
-- **Architect role**: a clause of an accepted ADR is edited in place only when
-  the operator accepts that revision and the owning Task records it.
+- **Architect role**: a clause of an accepted ADR is edited in place only when it
+  conflicts with the current requirement,
+  the operator accepts that revision and the owning Task records it; otherwise a
+  successor is written.
 
 ##### Failure Behavior
 
