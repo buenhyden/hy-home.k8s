@@ -1,6 +1,6 @@
 ---
 title: "Agent Instruction Conflict Cleanup"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/spec"
 status: "draft"
 owner: "platform"
@@ -64,8 +64,16 @@ document and governance validators that read these files.
   past request's authority, bare rule numbers and an Antigravity surface
   described as absent.
 - Retirement of DOCLIFE-R025, which only described the post-cutover state.
-- The interpreter named for repository checks, and superseded provider run
+- The interpreter named for repository checks in the instruction files this
+  change edits, and superseded provider run
   records.
+- Three severity cells of the security audit dimensions, which now defer to
+  `vulnerability-patterns` as that file already states; the assigned levels do
+  not change.
+- The recovery proof DOCLIFE-R015 requires, named in the workspace harness audit
+  skill, which had said no recovery was needed.
+- The `pre-push` row of the hook inventory and the technique count of the RCA
+  reference, corrected to what the repository contains.
 
 No open question changes a criterion.
 
@@ -73,6 +81,7 @@ No open question changes a criterion.
 
 - Permission settings, hooks, role permission classes, bindings, scripts and CI.
 - Accepted ADR bodies, requirement bodies and `docs/98.archive/`.
+- The bare `python3` commands in other READMEs for human readers.
 - The template sentences that fill a required heading with no local content.
 
 #### Behavior Contract

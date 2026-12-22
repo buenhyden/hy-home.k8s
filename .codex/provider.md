@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.7"
+version: "2.1.8"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -144,9 +144,11 @@ team document, not a special automatic entry filename.
 - The intended boundary for a non-authoring role on this provider is the
   operating-system `sandbox_mode` mapped by its binding under the neutral class
   ceiling. A delivered hook does not establish sandbox enforcement. On this
-  host `bwrap` could not start the sandbox (2026-09-27, `codex-cli 0.155.1`)
-  and commands ran outside it after approval, so isolation remains unverified
-  here. A role in a mutation-capable class uses the hook for scoped path decisions, not as an
+  host `bwrap` could not start the sandbox: on 2026-09-27 (`codex-cli 0.155.1`)
+  a probe write was then refused fail-closed, and in a separate observation,
+  whose date and client version are not recorded, commands ran outside the
+  sandbox after approval. Isolation therefore remains unverified here. A role
+  in a mutation-capable class uses the hook for scoped path decisions, not as an
   operating-system file or network boundary.
 - Response contract observed in the installed client on 2026-09-06:
   `PreToolUse` accepts `permissionDecision`, `permissionDecisionReason` and
@@ -243,8 +245,10 @@ team document, not a special automatic entry filename.
   `$k8s-validate` was discovered natively and ran. Repository checks run with
   the interpreter that
   [local validation environment (WS-ENV-0001)](../docs/00.workspace/05.environment/0001-local-validation-environment.md)
-  prepares, because the system `python3` lacks `pre_commit`; with it the skill
-  ran its selected checks in Codex on 2026-12-03 (operator-run).
+  prepares, because the system `python3` lacks `pre_commit`. A run with it on
+  2026-12-03 (operator-run, client version not recorded) passed the checks it
+  reached; it did not run the full `staged` profile, skipped 17 custom-resource
+  schemas, and deferred 9 external chart renders and live state.
 - Native memory stays off (`[memories]` above); reusable context lives in the
   shared workspace memory store of
   [context and memory](../.agents/governance/context-and-memory.md). Re-observe
