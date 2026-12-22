@@ -1,10 +1,10 @@
 ---
 title: "Ingress-NGINX Replacement with Traefik"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0018"
 scope:
   subject: "hy-home.k8s"
@@ -207,7 +207,7 @@ comparison with Istio Gateway API.
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0004, REQ-0004-FR-0010, REQ-0004-NFR-0001)
-- **AD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 
 The research behind this decision was read on 2026-10-16. Sources:
 

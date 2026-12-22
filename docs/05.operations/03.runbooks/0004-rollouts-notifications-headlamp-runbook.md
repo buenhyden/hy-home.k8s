@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts, Notifications & Headlamp Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "RUN-0004"
 ---
 
@@ -56,7 +56,7 @@ Argo Rollouts controller의 자체 notification engine이 같은 채널로 보�
 대상 클러스터를 확인한 운영자가 진단한다. ESO 재동기화, 컨트롤러 재시작,
 Rollout의 수동 진행과 복구는 Escalation의 승인 범위에서만 수행한다.
 
-관련 문서: **Operations**: [`../policies/0003-rollouts-notifications-headlamp-policy.md`](../02.policies/0003-rollouts-notifications-headlamp-policy.md)
+관련 문서: **Operations**: [`../02.policies/0003-rollouts-notifications-headlamp-policy.md`](../02.policies/0003-rollouts-notifications-headlamp-policy.md)
 
 ##### Environment
 

@@ -1,10 +1,10 @@
 ---
 title: "External Services Reached Through Host-Published Addresses"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0016"
 scope:
   subject: "hy-home.k8s"
@@ -206,9 +206,9 @@ Kiali and the Rollouts controller call those names directly:
 Every other clause of this decision is unchanged.
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0003, REQ-0004-FR-0010
-- **AD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
-- **Related ADR**: [`./0020-openbao-secret-backend.md`](./0012-openbao-secret-backend.md)
+- **Related ADR**: [`./0012-openbao-secret-backend.md`](./0012-openbao-secret-backend.md)
 
 ### 외부 근거
 

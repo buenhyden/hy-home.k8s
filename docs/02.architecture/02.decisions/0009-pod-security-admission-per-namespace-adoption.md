@@ -1,10 +1,10 @@
 ---
 title: "Pod Security Admission Per-namespace Adoption"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0009"
 scope:
   subject: "hy-home.k8s"
@@ -263,7 +263,7 @@ namespaces, which is the event those labels exist to surface.
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0014)
-- **AD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 
 **Related Documents**
 

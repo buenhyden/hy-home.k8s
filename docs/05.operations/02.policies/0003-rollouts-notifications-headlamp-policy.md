@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts, Notifications & Headlamp Operations Policy"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "POL-0003"
 ---
 
@@ -175,9 +175,9 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 
 | Control Area | Required Evidence | Runbook Owner |
 | --- | --- | --- |
-| Argo Rollouts | Controller/dashboard pods are running and Rollout CRDs/list output is available | [`../runbooks/0004-rollouts-notifications-headlamp-runbook.md`](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md) |
-| Argo Notifications | ArgoCD and Rollouts controllers are running, both ESO-backed secrets exist, and Slack send/error logs are reviewed without committing token values | [`../runbooks/0004-rollouts-notifications-headlamp-runbook.md`](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md) |
-| Headlamp and k8s router | Headlamp pods/ingress/TLS are healthy and `headlamp`/`rollouts` hostnames return expected HTTP status through the k8s router | [`../runbooks/0004-rollouts-notifications-headlamp-runbook.md`](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md) |
+| Argo Rollouts | Controller/dashboard pods are running and Rollout CRDs/list output is available | [`../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md`](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md) |
+| Argo Notifications | ArgoCD and Rollouts controllers are running, both ESO-backed secrets exist, and Slack send/error logs are reviewed without committing token values | [`../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md`](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md) |
+| Headlamp and k8s router | Headlamp pods/ingress/TLS are healthy and `headlamp`/`rollouts` hostnames return expected HTTP status through the k8s router | [`../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md`](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md) |
 
 - 운영 변경 시 즉시
 - 정기 분기 검토
@@ -187,7 +187,7 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
   결과는 명명된 환경의 운영자 증거가 필요하다. 이 정책은 제품 임계값의
   별도 작성 원본이 아니다.
 
-- **Runbook**: [`../runbooks/0004-rollouts-notifications-headlamp-runbook.md`](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md)
+- **Runbook**: [`../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md`](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md)
 
 ##### Limits
 

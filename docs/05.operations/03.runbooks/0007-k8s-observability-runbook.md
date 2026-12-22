@@ -1,10 +1,10 @@
 ---
 title: "k8s Observability 복구 Runbook"
-version: "3.2.1"
+version: "3.2.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "RUN-0007"
 ---
 
@@ -255,7 +255,7 @@ Alloy는 mount된 설정을 다시 읽지 않으므로 `config.alloy`를 바꾸�
 다르면 `bash scripts/validate-infrastructure-contracts.sh`가 실패한다.
 
 ```bash
-python3 -c "import hashlib,yaml; d=[x for x in yaml.safe_load_all(open('gitops/platform/monitoring/alloy-k8s-logs.yaml')) if x and x['kind']=='ConfigMap'][0]; print(hashlib.sha256(d['data']['config.alloy'].encode()).hexdigest())"
+"$HOME/.venvs/hyhome-validation/bin/python" -c "import hashlib,yaml; d=[x for x in yaml.safe_load_all(open('gitops/platform/monitoring/alloy-k8s-logs.yaml')) if x and x['kind']=='ConfigMap'][0]; print(hashlib.sha256(d['data']['config.alloy'].encode()).hexdigest())"
 ```
 
 ```bash

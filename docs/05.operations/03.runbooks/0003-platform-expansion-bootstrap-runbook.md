@@ -1,6 +1,6 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.1.11"
+version: "2.1.12"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -43,7 +43,7 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 Application manifest가 선언한 판본으로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 2026-12-02 `k3d-hyhome` 읽기 전용 관측에서 `istiod`와 `istio-cni`는 1.31.4로 실행 중이었고 세 Istio Application은 Synced/Healthy였다. 클러스터 재생성은 운영자 승인으로 실행하며, 이후 Istio 판본을 올릴 때도 Istio가 지원하는 minor 단계만 넘는다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali chart는 Application manifest가 선언한 판본이며 설치된 Istio가 요구하는 Kiali 최소 판본 이상이어야 한다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 1.31.4 재구축 점검"을 따른다.
 
-External Secrets Operator는 Application manifest가 선언한 chart와 `external-secrets.io/v1` 문서로 선언돼 있다. 1.x부터 ExternalSecret에 `externalsecrets.external-secrets.io/externalsecret-cleanup` finalizer가 붙는다. 0.17.0으로 되돌리면 이 finalizer를 처리할 controller가 없어, ExternalSecret을 삭제할 때 finalizer를 직접 지워야 한다. 아래 Steps의 "ESO chart 0.17.0 반영 점검"은 0.17.0으로 올릴 때의 절차이며, 반영 뒤 확인(각 ExternalSecret과 `vault-backend`의 Ready)은 이후 판본에도 그대로 쓴다.
+External Secrets Operator는 Application manifest가 선언한 chart와 `external-secrets.io/v1` 문서로 선언돼 있다. 1.x부터 ExternalSecret에 `externalsecrets.external-secrets.io/externalsecret-cleanup` finalizer가 붙는다. chart 판본을 바꾼 뒤에는 아래 Steps의 "ESO chart 반영 점검"을 따른다.
 
 기본 플랫폼 부트스트랩(`infrastructure/bootstrap-local.sh`, ArgoCD, ESO/OpenBao,
 외부 서비스 endpoint)은 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md),
@@ -60,7 +60,7 @@ Kiali와 외부 observability 연결 복구는
 플랫폼 운영자는 대상 클러스터와 승인 범위를 확인한다. CA Secret 재주입과
 컨트롤러 재시작은 아래 Escalation의 bootstrap 또는 승인된 복구 조건을 따른다.
 
-관련 문서: **Operations**: [`../policies/0002-service-mesh-cert-manager-policy.md`](../02.policies/0002-service-mesh-cert-manager-policy.md)
+관련 문서: **Operations**: [`../02.policies/0002-service-mesh-cert-manager-policy.md`](../02.policies/0002-service-mesh-cert-manager-policy.md)
 
 ##### Environment
 
@@ -128,39 +128,24 @@ Steps의 Checklist에서 CA 입력과 외부 의존성을 확인한다. CA 개�
 | 4 | Kiali 가용성 + Prometheus 연결 확인 | kiali deployment 가용 | Kiali Prometheus 연결 오류는 RUN-0005을 따른다; 그 밖에는 중단하고 Escalation의 Next Owner(서비스 메시·cert-manager 운영 정책을 담당하는 플랫폼 운영자)와 Recovery or Forward Repair를 따른다 |
 | 5 | 아래 Verification의 정적 계약과 런타임 검사를 실행한다 | 정적 계약, ClusterIssuer, istiod·kiali deployment, TLS 접근 검사를 수행한다(기대 HTTP 코드는 이 문서에 명시 없음) | 중단하고 Escalation의 Next Owner(서비스 메시·cert-manager 운영 정책을 담당하는 플랫폼 운영자)와 Recovery or Forward Repair를 따른다 |
 
-###### ESO chart 0.17.0 반영 점검
+###### ESO chart 반영 점검
 
-모든 항목은 운영자 관측이며, 실행하기 전에는 미관측이다. 점검·백업은 operator-approved 작업이고 Secret 값은 기록하지 않는다. 0.17.0은 `v1beta1`을 더 이상 제공(served)하지 않고(정의만 유지), `v1`이 저장 버전이다. 0.14.4에서 직접 올리면 되돌릴 수 없다: 0.16.2 이상이 반영되면 CRD `storedVersions`에 `v1`이 포함돼 API 서버가 0.14.4로의 downgrade를 거부하므로 복구는 앞으로 고치는 방식이다.
+모든 항목은 운영자 관측이며, 실행하기 전에는 미관측이다. Secret 값은 기록하지 않는다. chart 판본은 Application manifest의 `targetRevision`이 소유한다.
 
-반영(Argo CD reconcile) 전:
-
-1. ESO CRD의 `status.storedVersions`에 `v1alpha1`이 없는지 확인한다. 있으면 먼저 migration한다.
-
-   ```bash
-   kubectl get crd -o custom-columns=NAME:.metadata.name,STORED:.status.storedVersions | grep external-secrets.io
-   ```
-
-2. 아직 `v1beta1`로 저장된 ESO 객체를 파악한다. 스키마가 같아 conversion `None`에서도 읽힌다.
-3. 저장소 밖의 도구나 client 중 `external-secrets.io/v1beta1`을 호출하는 consumer가 없는지 확인한다. 있으면 0.17.0 반영 뒤 실패한다.
-4. ESO 객체와 CRD를 백업한다(`kubectl get ... -o yaml` 결과는 비밀 값을 포함할 수 있으므로 승인된 위치에만 저장하고 문서에 붙이지 않는다). 객체를 삭제하지 않는다: `creationPolicy: Owner`는 대상 Secret까지 지운다.
-
-반영 후:
-
-1. CRD에 0.14.4에서 남은 `Webhook` conversion 블록이 없는지 확인한다(chart 기본값은 `crds.conversion.enabled: false`).
-2. 각 ExternalSecret이 Ready인지 확인한다.
+1. 각 ExternalSecret과 `vault-backend`가 Ready인지 확인한다.
 
    ```bash
    kubectl get externalsecret -A
    kubectl get clustersecretstore vault-backend
    ```
 
-Ready가 아니면 중단하고 Escalation의 Next Owner를 따른다. 0.16.2에서 올린 경우의 되돌림(0.16.2 pin 복원)은 가능하다.
+Ready가 아니면 중단하고 Escalation의 Next Owner를 따른다.
 
-관측 상태(2026-12-02, 운영자 실행 live, `k3d-hyhome`, 약 12:40-13:30Z):
+0.17.0 반영 때의 관측 상태(2026-12-02, 운영자 실행 live, `k3d-hyhome`, 약 12:40-13:30Z):
 
-- 반영 전 3(저장소 밖 `v1beta1` client): 관측됨, 제한 있음. `kubectl get --raw /metrics`에서 `apiserver_request_total`을 `group="external-secrets.io"`, `version="v1beta1"`로 걸렀을 때 출력이 없었다. 계수기는 약 하루 전 API 서버 시작 이후만 담고, 제공하지 않는 version은 다른 label로 기록될 수 있어 소비자 부재의 증명은 아니다.
-- 반영 전 4(백업): 해당 없음. ESO 0.17.0이 이미 반영돼 있었다.
-- 반영 후 1(conversion): 관측됨. `externalsecrets`, `secretstores`, `clustersecretstores`, `clusterexternalsecrets`의 `external-secrets.io` CRD 네 개 모두 `spec.conversion.strategy`가 `None`이었다.
+- 저장소 밖 `v1beta1` client: 관측됨, 제한 있음. `kubectl get --raw /metrics`에서 `apiserver_request_total`을 `group="external-secrets.io"`, `version="v1beta1"`로 걸렀을 때 출력이 없었다. 계수기는 약 하루 전 API 서버 시작 이후만 담고, 제공하지 않는 version은 다른 label로 기록될 수 있어 소비자 부재의 증명은 아니다.
+- 반영 전 백업: 해당 없음. ESO 0.17.0이 이미 반영돼 있었다.
+- CRD conversion: 관측됨. `externalsecrets`, `secretstores`, `clustersecretstores`, `clusterexternalsecrets`의 `external-secrets.io` CRD 네 개 모두 `spec.conversion.strategy`가 `None`이었다.
 
 ###### Istio 1.31.4 재구축 점검
 

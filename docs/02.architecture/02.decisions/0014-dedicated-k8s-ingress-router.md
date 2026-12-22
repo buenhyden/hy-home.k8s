@@ -1,10 +1,10 @@
 ---
 title: "Dedicated Kubernetes Ingress Router on hy-k8s.home.arpa"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0014"
 scope:
   subject: "hy-home.k8s"
@@ -187,9 +187,9 @@ and Service `traefik/traefik` has the MetalLB address
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0004, REQ-0004-FR-0010)
-- **AD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
-- **Related ADR**: [`./0021-linux-server-single-host-baseline.md`](./0013-linux-server-single-host-baseline.md)
+- **Related ADR**: [`./0013-linux-server-single-host-baseline.md`](./0013-linux-server-single-host-baseline.md)
 
 ### 외부 근거
 

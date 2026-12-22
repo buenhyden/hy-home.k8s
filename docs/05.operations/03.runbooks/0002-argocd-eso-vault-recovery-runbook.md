@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD ESO OpenBao Recovery Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "RUN-0002"
 ---
 
@@ -66,7 +66,7 @@ ConfigMap(`openbao-ca`, `hy-home-root-ca`, `kiali-cabundle`)의 재적용은 이
 
 > **Agent execution boundary**: CoreDNS custom zone과 `openbao-ca` ConfigMap 재적용, OpenBao auth 설정 변경은 human-approved break-glass 전용이다. Agent는 기본적으로 사전 스냅샷, Git 파일 보정안, 검증 계획, 후속 증적 정리까지만 수행한다.
 
-관련 문서: **Operations Policy**: [`../policies/0001-k8s-gitops-operations-policy.md`](../02.policies/0001-k8s-gitops-operations-policy.md)
+관련 문서: **Operations Policy**: [`../02.policies/0001-k8s-gitops-operations-policy.md`](../02.policies/0001-k8s-gitops-operations-policy.md)
 
 ##### Environment
 
@@ -196,7 +196,7 @@ Steps의 Checklist를 확인하고, 변경할 각 ConfigMap의 적용 전 상태
 
    ```bash
    ./scripts/validate-infrastructure-contracts.sh
-   python3 scripts/validate-vault-eso-contracts.py --root .
+   "$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-vault-eso-contracts.py --root .
    for f in infrastructure/bootstrap-local.sh infrastructure/verify/*.sh; do bash -n "$f"; done
    ```
 
