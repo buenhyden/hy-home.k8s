@@ -337,15 +337,19 @@ def note_shell_target(shell_targets: list[str], value: str) -> None:
         shell_targets.append(value)
 
 
+# Text where a separator may be data, or where shlex and a shell split lines
+# differently: a substitution, a line continuation, a quoted or escaped separator.
+_AMBIGUOUS_SHELL = re.compile(
+    r"""\$[({]|`|[<>]\(|\\[;|&\n]|(['"])[;|&\n]+\1""",
+)
+
+
 def _shell_tokens(command: str) -> list[str]:
     """Split a command, with each `;`, `|` and newline as its own token."""
     lexer = shlex.shlex(command, posix=True, punctuation_chars=";|\n")
     lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
-    try:
-        return list(lexer)
-    except ValueError:
-        return []
+    return list(lexer)
 
 
 def _ends_command(token: str) -> bool:
@@ -364,32 +368,41 @@ def collect_shell_targets(command: object) -> list[str]:
     shell_targets: list[str] = []
     if not isinstance(command, str) or not command:
         return shell_targets
-    command = command.replace(">|", ">")
-    # shlex cannot nest quotes, so a separator inside a substitution may be data.
-    nested = any(mark in command for mark in ("$(", "`", "<(", ">("))
-    # A backslash joins lines except in a comment or after another backslash, so
-    # read both forms: a harmless extra target is safer than a missed write.
-    for form in dict.fromkeys((command, command.replace("\\\n", " "))):
-        tokens = _shell_tokens(form)
+    ambiguous = _AMBIGUOUS_SHELL.search(command) is not None
+    readings = [lambda: _shell_tokens(command.replace(">|", ">"))]
+    if ambiguous:
+        # A harmless extra target is safer than a missed write, so also read the
+        # words alone and with the lines joined, and let no separator end them.
+        readings += [
+            lambda: shlex.split(command, comments=True),
+            lambda: _shell_tokens(command.replace("\\\n", " ").replace(">|", ">")),
+        ]
+    for reading in readings:
+        try:
+            tokens = reading()
+        except ValueError:
+            continue
         for index, token in enumerate(tokens):
-            following = tokens[index + 1 :]
             if token in (">", ">>"):
-                if following:
-                    note_shell_target(shell_targets, following[0])
+                if index + 1 < len(tokens):
+                    note_shell_target(shell_targets, tokens[index + 1])
             elif token.startswith(">") and not token.startswith(">&"):
                 note_shell_target(shell_targets, token.lstrip(">"))
             # `(sed` and `true&&sed` start a command inside a word.
             program = token.replace("(", "&").rpartition("&")[2]
-            if program in ("tee", "/usr/bin/tee", "sed", "/usr/bin/sed", "perl"):
-                if not nested:
-                    following = list(
-                        itertools.takewhile(lambda t: not _ends_command(t), following)
-                    )
-                if program.endswith("tee") or any(
-                    argument.startswith(("-i", "--in-place")) for argument in following
-                ):
-                    for argument in following:
-                        note_shell_target(shell_targets, argument)
+            if program not in ("tee", "/usr/bin/tee", "sed", "/usr/bin/sed", "perl"):
+                continue
+            arguments = itertools.islice(tokens, index + 1, None)
+            if not ambiguous:
+                arguments = itertools.takewhile(
+                    lambda word: not _ends_command(word), arguments
+                )
+            arguments = list(arguments)
+            if program.endswith("tee") or any(
+                argument.startswith(("-i", "--in-place")) for argument in arguments
+            ):
+                for argument in arguments:
+                    note_shell_target(shell_targets, argument)
     return shell_targets
 
 
