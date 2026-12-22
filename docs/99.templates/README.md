@@ -1,10 +1,10 @@
 ---
 title: "99.templates"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 # 99.templates
 
@@ -323,7 +323,7 @@ profile을 유지한다.
 1. **Classify**: repository-relative target path를 registry로 분류하고 정확히 하나의
    profile이 선택되는지 확인한다.
 2. **Copy**: 선택된 profile의 canonical form을 복사한다.
-   `python3 scripts/document-generator.py`가 정규 TemplateDefinition을 확인하고
+   `"$HOME/.venvs/hyhome-validation/bin/python" scripts/document-generator.py`가 정규 TemplateDefinition을 확인하고
    양식의 절과 표 열을 검사한 뒤 공통 marker 다섯 개를 채운다(번호는 호출자가
    target path에 쓴다). 적용되는 절에서 작성 문서에 데이터 행을 요구하는
    표는 복제 원본에 등록된 열을 갖춰야 한다. 생성 시점에는 빈 데이터 행 없이

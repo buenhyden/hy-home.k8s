@@ -1,6 +1,6 @@
 ---
 title: "02.architecture/02.decisions (Product ADR)"
-version: "1.2.2"
+version: "1.2.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -95,11 +95,11 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 | [`./0017-external-data-service-contract-alignment.md`](./0017-external-data-service-contract-alignment.md) | 외부 데이터 서비스의 management/development 및 현행 K8s 소비 경계 한정 개정 |
 | [`./0018-ingress-nginx-replacement-with-traefik.md`](./0018-ingress-nginx-replacement-with-traefik.md) | 은퇴한 ingress-nginx를 Traefik ingress-nginx provider로 교체 |
 | [`./0019-istio-supported-release-upgrade.md`](./0019-istio-supported-release-upgrade.md) | Istio 1.31.2 이상으로 재구축하는 결정. GitOps 선언은 1.31.4이며 재구축은 아직 관측되지 않았다. |
-| [`./0020-platform-decision-current-state-amendment.md`](./0020-platform-decision-current-state-amendment.md) | 플랫폼 ADR(0011, 0012, 0014, 0026, 0041, 0050)의 현행 불일치 조항을 운영자 승인으로 한정 개정 |
-| [`./0021-istio-decision-current-state-amendment.md`](./0021-istio-decision-current-state-amendment.md) | PROD-ADR-0003·ADR-0029의 현행 불일치 조항(chart 출처·버전·ingress 공존·WSL2 자원 근거·재구축 상태)을 대체하는 amendment (2026-12-01 운영자 수용) |
-| [`./0022-k3d-network-current-state-amendment.md`](./0022-k3d-network-current-state-amendment.md) | PROD-ADR-0013·PROD-ADR-0014·ADR-0028의 현행 불일치 문장(k3d network와 Traefik MetalLB 주소 `172.18.0.240`)을 `10.250.0.0/24`·`10.250.0.240`으로 대체하는 amendment (2026-12-01 운영자 수용) |
+| [`./0020-platform-decision-current-state-amendment.md`](./0020-platform-decision-current-state-amendment.md) | PROD-ADR-0005~0008, PROD-ADR-0012, PROD-ADR-0018의 현행 불일치 조항을 운영자 승인으로 한정 개정 |
+| [`./0021-istio-decision-current-state-amendment.md`](./0021-istio-decision-current-state-amendment.md) | PROD-ADR-0003·PROD-ADR-0019의 현행 불일치 조항(chart 출처·버전·ingress 공존·WSL2 자원 근거·재구축 상태)을 대체하는 amendment (2026-12-01 운영자 수용) |
+| [`./0022-k3d-network-current-state-amendment.md`](./0022-k3d-network-current-state-amendment.md) | PROD-ADR-0013·PROD-ADR-0014·PROD-ADR-0018의 현행 불일치 문장(k3d network와 Traefik MetalLB 주소 `172.18.0.240`)을 `10.250.0.0/24`·`10.250.0.240`으로 대체하는 amendment (2026-12-01 운영자 수용) |
 | [`./0023-authenticated-otlp-trace-and-log-export.md`](./0023-authenticated-otlp-trace-and-log-export.md) | k8s trace와 log를 in-cluster Alloy에서 HOME 인증 OTLP 수신기(`4322`, bearer token)로 보내고 metric은 remote write로 유지하는 결정. |
-| [`./0024-component-version-clause-amendment.md`](./0024-component-version-clause-amendment.md) | PROD-ADR-0002·ADR-0019의 버전 문구를 "실제 선언 파일이 버전을 정한다"로 대체하는 amendment (2026-12-03 운영자 수용) |
+| [`./0024-component-version-clause-amendment.md`](./0024-component-version-clause-amendment.md) | PROD-ADR-0002·PROD-ADR-0011의 버전 문구를 "실제 선언 파일이 버전을 정한다"로 대체하는 amendment (2026-12-03 운영자 수용) |
 
 ##### Owners
 
@@ -113,7 +113,7 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 2. 새 ADR은 `../../99.templates/02.templates/02.architecture/product-architecture-decision.template.md`에서 시작하고, canonical target pattern은 `docs/02.architecture/02.decisions/####-<short-title>.md`다.
 3. `Accepted` ADR의 승인 목표, GitOps manifest의 현재 선언, 관측한 런타임 결과를 구분한다. 목표와 선언이 다르면 현재 구현과 미적용 범위를 표시하고, 런타임 판단은 관측 근거에 연결한다.
 4. ADR이 구현 또는 운영 계약을 바꾸면 같은 변경에서 `05.operations/02.policies/`의 지속 owner를 갱신하고, 의미를 Spec이나 ADR에 의존시키지 않는다.
-5. 현재 기준선에서는 삭제된 결정을 포함한 ADR 번호를 보존하고 재사용을 금지한다. 번호 체계의 초기화는 별도로 승인된 최종 기준선 전환에서 해당 범위의 조건이 충족된 때에만 적용한다.
+5. 새 ADR 번호는 비교 기준에 있는 같은 종류의 모든 번호보다 커야 하며, 기존 문서의 번호는 바꾸지 않는다([문서 수명주기 정책](../../00.workspace/03.process/0003-document-lifecycle.md)).
 
 ###### Relative Link Rules
 
@@ -139,7 +139,7 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 ##### Checks
 
 1. 이 log에는 superseded·retired·deprecated 상태의 ADR을 두지 않는다. 결정 전체를 대체할 때는 새 ADR의 `supersedes`와 Traceability에 이전 ID를 적는다. [문서 수명주기 정책](../../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인한 뒤 같은 변경에서 삭제한다. 일부 조항만 개정할 때는, 현재 요구와 충돌하는 조항이면 운영자가 승인한 개정을 기존 ADR에 직접 반영하거나([AUTHOR-R013](../../00.workspace/03.process/0002-document-authoring.md#requirements)), 기존 ADR을 보존하고 새 ADR에 개정 범위를 적는다.
-2. ADR-0034과 ADR-0035의 보존·복구 조건은 일상 문서 처분과 완료 패키지 종료에 적용한다. 별도로 승인된 Q07 최종 전환의 제거 범위와 조건은 문서 수명주기 정책에서 확인한다.
+2. ADR의 보존·복구와 처분 조건은 [문서 수명주기 정책](../../00.workspace/03.process/0003-document-lifecycle.md)의 DOCLIFE-R014와 DOCLIFE-R015를 따른다. 끝난 Stage 03 package의 종료 조건은 DOCLIFE-R008이 소유한다.
 
 ## 적용과 확인
 

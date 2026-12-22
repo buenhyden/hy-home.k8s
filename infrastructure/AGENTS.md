@@ -70,7 +70,7 @@ directly:
 
 - `bash scripts/validate-infrastructure-contracts.sh`
 - `bash scripts/validate-k8s-manifests.sh .`
-- `python3 scripts/run-contract-tests.py --root . --suite cluster-gate`
+- `"$HOME/.venvs/hyhome-validation/bin/python" scripts/run-contract-tests.py --root . --suite cluster-gate`
 
 ### Reporting
 

@@ -1,6 +1,6 @@
 ---
 title: "Azure Executable Examples"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -86,7 +86,7 @@ Kubernetes 파일이 직접 소유한다. 매개변수는 검토된 인터페이
 ```bash
 bash scripts/validate-k8s-manifests.sh .
 bash scripts/check-secret-handling.sh .
-python3 scripts/qa.py quick
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick
 ```
 
 이 예시에 `az bicep build`나 다른 Bicep 명령을 실행하는 저장소 gate는 없다.

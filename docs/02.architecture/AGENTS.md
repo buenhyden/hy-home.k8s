@@ -41,10 +41,10 @@ Canonical sources are the documents linked or named in the opening paragraph and
 #### Local Obligations
 
 1. The parent folder decides the type: `01.descriptions/####-<slug>.md` uses
-   `sdlc/architecture-description`, `02.decisions/####-<slug>.md` uses
-   `sdlc/architecture-decision`. Start from the matching form in
+   `product/architecture-description`, `02.decisions/####-<slug>.md` uses
+   `product/architecture-decision`. Start from the matching form in
    `docs/99.templates/02.templates/02.architecture/`; a new ADR starts from the
-   common ADR form, in every status.
+   product decision form, in every status.
 2. AD states are `draft`, `in-review` and `active`; ADR states are
    `proposed`, `accepted` and `rejected`. Moving an ADR to `accepted` needs
    the operator's recorded approval. `rejected` is the decision outcome that

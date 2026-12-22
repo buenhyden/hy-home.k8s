@@ -1,10 +1,10 @@
 ---
 title: "verify"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 # verify
 
@@ -64,7 +64,7 @@ secret 값을 출력하지 않는 경계는 아래 Usage > Prerequisites에 적�
 
 ##### Readiness
 
-`bash -n`과 shellcheck 정적 검사는 `python3 scripts/qa.py staged`가 선택한다.
+`bash -n`과 shellcheck 정적 검사는 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`가 선택한다.
 라이브 실행은 승인된 운영 절차에서만 한다.
 
 ###### Infrastructure Test Inventory

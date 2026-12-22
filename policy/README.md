@@ -1,10 +1,10 @@
 ---
 title: "policy"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-19"
+updated: "2026-12-22"
 ---
 # policy
 
@@ -130,7 +130,7 @@ platform은 policy의 진입 경로를 유지한다. 이 경로의 파일과 경
 
 ```bash
 bash scripts/validate-policy-gates.sh .
-python3 scripts/qa.py quick
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick
 ```
 
 PASS는 저장소 정적 증적이다. 클러스터에 실제로 admission 정책이 적용되어 있는지는

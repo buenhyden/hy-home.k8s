@@ -1,6 +1,6 @@
 ---
 title: "AWS Executable Examples"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -84,7 +84,7 @@ provider의 공식 지원 범위를 다시 확인한다.
 ```bash
 bash scripts/validate-k8s-manifests.sh .
 bash scripts/check-secret-handling.sh .
-python3 scripts/qa.py quick
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick
 ```
 
 이 예시에 `terraform fmt`나 다른 Terraform 명령을 실행하는 저장소 gate는 없다.
