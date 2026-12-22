@@ -257,10 +257,8 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         self.assertEqual(
             set(self.contract["profiles"]), {"quick", "staged", "pull-request"}
         )
-        self.assertNotIn(
-            "repository-quality", self.contract["profiles"]["pull-request"]
-        )
-        self.assertLessEqual(
+        # Local hooks can be bypassed, so the hosted run omits no affected gate.
+        self.assertEqual(
             set(self.contract["profiles"]["pull-request"]),
             set(self.contract["profiles"]["quick"]),
         )

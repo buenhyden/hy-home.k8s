@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import functools
 import importlib.util
 import json
 import re
@@ -32,6 +33,18 @@ REGISTRY_CHECK = _load_script(
 )
 MARKDOWN = _load_script("common_form_markdown", "validate-markdown-profiles.py")
 LINKS = _load_script("common_form_links", "validate-links-and-owners.py")
+
+
+@functools.cache
+def repository_registry() -> CONTRACTS.Registry:
+    """The unmodified repository registry, read once per test process.
+
+    The typed view is frozen, so tests share it. A test that mutates a registry
+    builds its own copy from the raw JSON and validates that copy.
+    """
+
+    return CONTRACTS.load_registry(ROOT)
+
 
 FORM_IDS = (
     "requirement",

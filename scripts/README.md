@@ -1,10 +1,10 @@
 ---
 title: "scripts"
-version: "1.0.11"
+version: "1.0.12"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 # scripts
 
@@ -107,7 +107,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `validate-k8s-manifests.sh`, `validate-policy-gates.sh` | 단일 프로세스 일괄 YAML 문법·manifest 구조 검사와 Conftest Rego 저장소 정책 검사 |
 | `validate-infrastructure-contracts.sh` | 저장소 정적 infrastructure 계약 검사. live cluster 검사는 `infrastructure/verify/`에 있다. |
 | `validate-vault-eso-contracts.py`, `check-secret-handling.sh` | Vault·ESO 참조 계약과, 값을 가린 secret 패턴 검사 |
-| `validate-github-actions-security.py`, `validate-ci-python-contract.py`, `validate-pr-metadata.py` | workflow 공급망과 Python 의존성 계약. `validate-pr-metadata.py`는 `ci-summary`의 PR metadata 검사 원본으로, 신뢰된 base의 `.cz.toml` 문법에 따라 PR title과 새 commit 범위를 확인한다. hosted 결과는 로컬 QA를 대체하지 않는다. |
+| `validate-github-actions-security.py`, `validate-ci-python-contract.py`, `validate-pr-metadata.py` | workflow 공급망과 Python 의존성 계약. `validate-pr-metadata.py`는 `ci-summary`가 신뢰된 base checkout에서 직접 실행하는 PR metadata 검사로, 신뢰된 base의 `.cz.toml` 문법에 따라 PR title과 새 commit 범위를 확인한다. hosted 결과는 로컬 QA를 대체하지 않는다. |
 | `validate-workspace-boundary.py` | staged workspace 경계와 ignore 경로 계약 |
 | `render-platform-chart-kinds.sh` | 운영자가 직접 실행하는 chart kind 리뷰 보조 도구 |
 | `release.py` | main changelog PR을 준비하고 SemVer GitHub Release 하나를 명시적으로 게시한다. 기본은 로컬 읽기 전용 미리보기이며 `publish --execute`는 운영자, 또는 version과 asset을 명시한 운영자의 현재 요청에 따른 agent가 실행하는 operator-approved 작업이다. |
@@ -224,8 +224,9 @@ Task의 Inputs and Authority에 요청 참조·판본·범위를 기록한다.
 
 가장 작은 owner부터 실행하고 현재 작업에 필요한 affected·staged lane을
 선택한다. 로컬 커밋마다 정확한 index 기준의 staged QA가 필요하다. 이 public
-저장소의 목적·단위 QA는 로컬에서 실행한다. GitHub Actions의 branch
-metadata와 PR style 결과는 로컬 QA의 대체 증거가 아니다. global QA 계약을
+저장소의 목적·단위 QA는 로컬에서 실행하고, PR에서는 `style-pr`이 영향받은
+검사를 병합 후보에 다시 확인한다. 두 결과는 입력과 신뢰 경계가 달라 서로를
+대체하지 않는다. global QA 계약을
 바꾸거나 한정 감사를 수행해도 해당 목적 gate와 명명된 단위 회귀만 선택한다.
 긴 full/ci 일괄 검사와 blanket unit discovery는 현재 완료 조건이 아니다.
 나머지 선택과 인계는

@@ -26,7 +26,7 @@ BRANCH_MESSAGE_PATTERN = re.compile(
     r"PR source branch must start with one of: ([^'\n]*)'"
 )
 BRANCH_TEMPLATE_PATTERN = re.compile(
-    r"(?m)^- \[[ x]\] The source branch uses an approved prefix:([^\n]*)$"
+    r"(?m)^- The source branch uses an approved prefix:([^\n]*)$"
 )
 BRANCH_POLICY_PATTERN = re.compile(r"head branch starts with one of ([^.]*)\.")
 ACTION_REF_PATTERN = re.compile(r"^actions/(checkout|setup-python|cache)@[0-9a-f]{40}$")
@@ -1346,7 +1346,9 @@ def _validate_style_pr_job(
     checkout_action, setup_python_action, cache_action = actions
 
     required = {
-        "if": "github.event_name == 'pull_request' && github.event.action != 'edited'",
+        # GitHub reports a job skipped by its condition as Success, so this
+        # required check must run on every pull_request event, edits included.
+        "if": "github.event_name == 'pull_request'",
         "runs-on": "ubuntu-latest",
         "timeout-minutes": 30,
         "permissions": {"contents": "read"},
@@ -1376,6 +1378,7 @@ def _validate_style_pr_job(
             },
         },
         {
+            "id": "python",
             "uses": setup_python_action,
             "with": {
                 "python-version": "3.12",
@@ -1443,7 +1446,7 @@ def _validate_style_pr_job(
             "uses": cache_action,
             "with": {
                 "path": "${{ runner.temp }}/pre-commit-cache",
-                "key": "pre-commit-${{ runner.os }}-${{ hashFiles('trusted-base/.pre-commit-config.yaml', 'trusted-base/.github/requirements/ci-validation.txt') }}",
+                "key": "pre-commit-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('trusted-base/.pre-commit-config.yaml', 'trusted-base/.github/requirements/ci-validation.txt') }}",
             },
         },
         {
@@ -1561,28 +1564,7 @@ def _validate_style_pr_job(
             fail("CI-STYLE-TOPOLOGY", f"PR affected step {index + 1} changed")
 
 
-def _reviewed_metadata_run(root: Path) -> str:
-    descriptor = _open_regular_file(root, PR_METADATA_SCRIPT_PATH, "CI-TOPOLOGY")
-    try:
-        if os.fstat(descriptor).st_size > 65536:
-            fail("CI-TOPOLOGY", "reviewed PR metadata script exceeds 65536 bytes")
-        source = os.read(descriptor, 65537)
-        if len(source) > 65536 or not source.endswith(b"\n"):
-            fail(
-                "CI-TOPOLOGY",
-                "reviewed PR metadata script must be bounded and newline terminated",
-            )
-        body = source.decode("utf-8")
-    except (OSError, UnicodeError):
-        fail("CI-TOPOLOGY", "reviewed PR metadata script cannot be read as UTF-8")
-    finally:
-        _close_descriptor(descriptor)
-    return "python3 -I - <<'PY'\n" + body + "PY"
-
-
-def _validate_no_outside_python_validation(
-    workflow: dict[str, Any], root: Path
-) -> None:
+def _validate_no_outside_python_validation(workflow: dict[str, Any]) -> None:
     actions = _workflow_action_refs(workflow)
     jobs = workflow.get("jobs")
     if not isinstance(jobs, dict):
@@ -1609,16 +1591,7 @@ def _validate_no_outside_python_validation(
                     "CI-PYTHON-WORKFLOW",
                     f"non-style job must not own setup-python: {job_id}",
                 )
-            command = _run_text(step)
-            if (
-                job_id == "ci-summary"
-                and command.startswith("python3 -I - <<'PY'\n")
-                and command == _reviewed_metadata_run(root)
-            ):
-                # The exact heredoc is admitted below as one reviewed metadata
-                # step. The generic shell grammar deliberately rejects heredocs.
-                continue
-            if _guarded_pip_install(command):
+            if _guarded_pip_install(_run_text(step)):
                 fail(
                     "CI-PYTHON-WORKFLOW",
                     f"non-style job must not own a pip install: {job_id}",
@@ -1739,7 +1712,7 @@ def validate_dependencies(root: Path) -> int:
     _validate_shell_boundaries(workflow)
     _validate_qa_execution(workflow)
     _validate_gitleaks_tool(workflow)
-    _validate_no_outside_python_validation(workflow, root)
+    _validate_no_outside_python_validation(workflow)
     return int("style-pr" in jobs)
 
 
@@ -1843,6 +1816,7 @@ def validate_workflow(workflow: dict[str, Any], root: Path | None = None) -> Non
         or not summary_text.endswith("exit 0")
     ):
         fail("CI-TOPOLOGY", "summary may terminate only after branch verdict")
+    _read_regular_text(root, PR_METADATA_SCRIPT_PATH, "CI-TOPOLOGY")
     pr_condition = "github.event_name == 'pull_request'"
     expected_pr_steps = (
         {
@@ -1851,7 +1825,7 @@ def validate_workflow(workflow: dict[str, Any], root: Path | None = None) -> Non
             "with": {
                 "ref": "${{ github.event.pull_request.base.sha }}",
                 "path": "trusted-base",
-                "sparse-checkout": "/.cz.toml",
+                "sparse-checkout": f"/.cz.toml\n/{PR_METADATA_SCRIPT_PATH}\n",
                 "sparse-checkout-cone-mode": False,
                 "persist-credentials": False,
             },
@@ -1882,7 +1856,7 @@ def validate_workflow(workflow: dict[str, Any], root: Path | None = None) -> Non
                 "HEAD_SHA": "${{ github.event.pull_request.head.sha }}",
                 "MERGE_SHA": "${{ github.sha }}",
             },
-            "run": _reviewed_metadata_run(root),
+            "run": f"python3 -I trusted-base/{PR_METADATA_SCRIPT_PATH}",
         },
     )
     for index, (actual, reviewed) in enumerate(

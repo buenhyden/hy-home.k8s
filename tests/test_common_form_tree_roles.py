@@ -74,6 +74,7 @@ from tests.common_form_tree_support import (
     rules_of,
     semantic_rules_of,
     typed_profiles,
+    repository_registry,
 )
 
 
@@ -106,7 +107,7 @@ class RunbookFormTests(unittest.TestCase):
         return RUNBOOK_BODY.replace(heading, block + "\n\n" + heading)
 
     def test_the_loaded_runbook_heading_lists_equal_the_form_h2_titles(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         titles = tuple(title for title, _ in RUNBOOK_TREE)
         loaded = next(f for f in registry.common_forms if f.form_id == "runbook")
         self.assertEqual(tuple(item.title for item in loaded.sections), titles)
@@ -120,7 +121,7 @@ class RunbookFormTests(unittest.TestCase):
                 self.assertFalse(headings.ordered)
 
     def test_the_loader_copies_the_runbook_tables_to_the_source_profile(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         by_id = {profile.profile_id: profile for profile in registry.profiles}
         twin, source = by_id[RUNBOOK[1]], by_id[RUNBOOK[0]]
         self.assertEqual(source.tables, twin.tables)
@@ -142,7 +143,7 @@ class RunbookFormTests(unittest.TestCase):
         self,
     ) -> None:
         self.assertEqual(rules_of(load_raw()), set())
-        REGISTRY_CHECK._assert_template_source_parity(CONTRACTS.load_registry(ROOT))
+        REGISTRY_CHECK._assert_template_source_parity(repository_registry())
 
     def test_a_complete_runbook_passes_the_tree(self) -> None:
         self.assertEqual(self.tree(RUNBOOK_BODY), [])
@@ -324,7 +325,7 @@ class RoleFormBody(unittest.TestCase):
         return self.BODY.replace(home, home + "\n\n" + table, 1)
 
     def test_the_loaded_heading_lists_equal_the_form_h2_titles(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         titles = tuple(title for title, _ in self.TREE)
         loaded = next(f for f in registry.common_forms if f.form_id == self.FORM_ID)
         self.assertEqual(tuple(item.title for item in loaded.sections), titles)
@@ -338,7 +339,7 @@ class RoleFormBody(unittest.TestCase):
                 self.assertFalse(headings.ordered)
 
     def test_the_loader_copies_the_tables_to_the_source_profile(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         by_id = {profile.profile_id: profile for profile in registry.profiles}
         twin, source = by_id[self.PROFILES[1]], by_id[self.PROFILES[0]]
         self.assertEqual(source.tables, twin.tables)
@@ -361,7 +362,7 @@ class RoleFormBody(unittest.TestCase):
 
     def test_the_repository_registry_is_valid_and_its_twin_matches(self) -> None:
         self.assertEqual(rules_of(load_raw()), set())
-        REGISTRY_CHECK._assert_template_source_parity(CONTRACTS.load_registry(ROOT))
+        REGISTRY_CHECK._assert_template_source_parity(repository_registry())
 
     def test_a_complete_document_passes_the_tree(self) -> None:
         self.assertEqual(self.tree(self.BODY), [])
@@ -759,7 +760,7 @@ class AgentsFormTests(RoleFormBody):
     def test_the_loaded_heading_lists_equal_the_form_h2_titles(self) -> None:
         # The AGENTS profiles stay native: they carry no H2 lists, so an empty
         # section is a review matter, not a BODY-SECTION-EMPTY diagnostic.
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         loaded = next(f for f in registry.common_forms if f.form_id == self.FORM_ID)
         self.assertEqual(
             tuple(item.title for item in loaded.sections),
@@ -809,7 +810,7 @@ class AgentsFormTests(RoleFormBody):
     def test_the_root_and_every_folder_file_resolve_to_the_agents_profile(
         self,
     ) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         for path in (
             "AGENTS.md",
             "scripts/AGENTS.md",
@@ -835,7 +836,7 @@ class AgentsFormTests(RoleFormBody):
         )
 
     def test_the_archive_has_no_agents_profile(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         try:
             profile = CONTRACTS.classify_path(
                 registry, PurePosixPath("docs/98.archive/AGENTS.md")
@@ -1073,7 +1074,7 @@ class GovernanceSkillFormTests(SkillFormBody):
     PROFILES = SKILL_GOVERNANCE
 
     def test_the_authored_profile_keeps_a_form_and_empty_h2_lists(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         by_id = {profile.profile_id: profile for profile in registry.profiles}
         self.assertEqual(by_id[self.PROFILES[0]].mode, "authored")
         self.assertNotIn("sections", profile_of(load_raw(), self.PROFILES[0]))
@@ -1085,7 +1086,7 @@ class GovernanceSkillFormTests(SkillFormBody):
         self.assertEqual(self.tree(empty), ["BODY-SECTION-EMPTY"])
 
     def test_both_workflows_resolve_to_the_skill_profile(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         for path in (
             ".agents/workflows/work-lifecycle.md",
             ".agents/workflows/delegated-development.md",
@@ -1104,7 +1105,7 @@ class NativeSkillFormTests(SkillFormBody):
 
     def test_the_loaded_heading_lists_equal_the_form_h2_titles(self) -> None:
         # The native Skill profiles carry no H2 lists, like the AGENTS ones.
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         loaded = next(f for f in registry.common_forms if f.form_id == self.FORM_ID)
         self.assertEqual(
             tuple(item.title for item in loaded.sections),
@@ -1155,7 +1156,7 @@ class NativeSkillFormTests(SkillFormBody):
         self.assertEqual(self.tables(body), [])
 
     def test_reference_files_and_assets_keep_no_role(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         by_id = {profile.profile_id: profile for profile in registry.profiles}
         for profile_id in (
             "common/native-skill-reference",
@@ -1270,7 +1271,7 @@ class LocalReadmeForm(unittest.TestCase):
         self.assertNotEqual(policy, stage["extension_policy"])
 
     def test_the_form_tree_has_the_registered_titles_and_no_body_section(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         loaded = next(f for f in registry.common_forms if f.form_id == self.FORM_ID)
         self.assertEqual(
             tuple(
@@ -1288,7 +1289,7 @@ class LocalReadmeForm(unittest.TestCase):
 
     def test_the_repository_registry_is_valid_and_its_twins_match(self) -> None:
         self.assertEqual(rules_of(load_raw()), set())
-        REGISTRY_CHECK._assert_template_source_parity(CONTRACTS.load_registry(ROOT))
+        REGISTRY_CHECK._assert_template_source_parity(repository_registry())
 
     def test_every_template_twin_has_a_definition_without_tables(self) -> None:
         for profile_id in self.PROFILES:
@@ -1370,7 +1371,7 @@ class ReferencePackFormTests(LocalReadmeForm):
             self.assertEqual(sections[title]["requiredness"], "conditional")
 
     def test_the_profiles_derive_the_required_headings_from_the_form(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         every = tuple(title for title, _ in PACK_FORM_TREE)
         by_id = {profile.profile_id: profile for profile in registry.profiles}
         for profile_id in PACK_FORM:
@@ -1484,7 +1485,7 @@ class ReferencePackFormTests(LocalReadmeForm):
                 )
 
     def test_the_pack_readmes_resolve_to_the_pack_profiles(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         for path, profile_id in (
             (
                 "docs/90.references/01.research/0001-example/README.md",
@@ -1645,7 +1646,7 @@ class SmallLocalFormTests(unittest.TestCase):
 
     def test_the_repository_registry_is_valid_and_its_twins_match(self) -> None:
         self.assertEqual(rules_of(load_raw()), set())
-        REGISTRY_CHECK._assert_template_source_parity(CONTRACTS.load_registry(ROOT))
+        REGISTRY_CHECK._assert_template_source_parity(repository_registry())
 
     def test_a_complete_document_passes_the_tree(self) -> None:
         for form_id, _, (source, twin), tree, _ in SMALL_FORMS:
@@ -1910,7 +1911,7 @@ class GovernanceRoleFormTests(unittest.TestCase):
 
     def test_the_repository_registry_is_valid_and_its_twins_match(self) -> None:
         self.assertEqual(rules_of(load_raw()), set())
-        REGISTRY_CHECK._assert_template_source_parity(CONTRACTS.load_registry(ROOT))
+        REGISTRY_CHECK._assert_template_source_parity(repository_registry())
 
     def test_a_complete_document_passes_the_tree(self) -> None:
         for form_id, _, (source, twin), tree, _ in GOVERNANCE_FORMS:
@@ -2355,7 +2356,7 @@ class RequirementFormTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.raw = load_raw()
-        cls.registry = CONTRACTS.load_registry(ROOT)
+        cls.registry = repository_registry()
         cls.profiles = {p.profile_id: p for p in cls.registry.profiles}
         cls.profile = cls.profiles[REQUIREMENT[0]]
 

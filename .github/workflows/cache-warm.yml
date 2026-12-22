@@ -1,0 +1,59 @@
+name: Cache Warm
+
+# A pull request restores only its own caches and those of main. This run saves
+# the style-pr hook environments on main, so a new pull request starts warm. It
+# is not a required check and its result certifies nothing.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cache-warm
+  cancel-in-progress: false
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: trusted-base
+          persist-credentials: false
+      # The key names the exact Python: pre-commit rebuilds an environment made by
+      # another patch version, and an exact hit would never save the rebuild.
+      - name: Set up Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: trusted-base/.github/requirements/ci-validation.txt
+      - name: Look up pre-commit hook environments
+        id: hooks
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/pre-commit-cache
+          key: pre-commit-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('trusted-base/.pre-commit-config.yaml', 'trusted-base/.github/requirements/ci-validation.txt') }}
+          lookup-only: true
+      - name: Install pinned validation runner
+        if: steps.hooks.outputs.cache-hit != 'true'
+        run: >-
+          python -I -m pip install --disable-pip-version-check --only-binary=:all:
+          --require-hashes -r trusted-base/.github/requirements/ci-validation.txt
+      # The style-pr scripts build the environments, because `install-hooks` sees
+      # another PATH and builds other Go ones. Each path stands for a file type.
+      - name: Build the hook environments style-pr uses
+        if: steps.hooks.outputs.cache-hit != 'true'
+        working-directory: trusted-base
+        env:
+          PRE_COMMIT_HOME: ${{ runner.temp }}/pre-commit-cache
+        run: |
+          set -euo pipefail
+          printf '%s\0' .github/workflows/ci.yml README.md scripts/githooks/chained-hook.sh scripts/qa.py > "$RUNNER_TEMP/warm-paths.z"
+          python -I scripts/validate-selected-style.py --root . --config .pre-commit-config.yaml --markdown-config .markdownlint-cli2.yaml --ruff-config .ruff.toml --paths-file "$RUNNER_TEMP/warm-paths.z" --delimiter nul
+          python -I scripts/validate-selected-nonstyle.py --root . --config .pre-commit-config.yaml --paths-file "$RUNNER_TEMP/warm-paths.z" --delimiter nul

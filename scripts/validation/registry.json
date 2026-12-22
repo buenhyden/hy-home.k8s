@@ -3346,7 +3346,7 @@
       "protectedLevel": "none",
       "fallback": {
         "status": "FAIL",
-        "reason": "Tracked tooling records select the routing contract in PRs and the repository aggregate locally; no hosted runtime claim is made."
+        "reason": "Tracked tooling records select the routing contract and the repository aggregate, locally and in PRs; no hosted runtime claim is made."
       },
       "evidenceLane": "repo-static"
     },
@@ -3499,6 +3499,7 @@
       "markdown-profiles",
       "platform-assurance",
       "policy-gates",
+      "repository-quality",
       "secret-handling",
       "vault-eso-contracts",
       "workspace-boundary",
