@@ -1,6 +1,6 @@
 ---
 title: "00.workspace/02.architecture/02.decisions"
-version: "1.1.3"
+version: "1.1.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -9,21 +9,7 @@ updated: "2026-12-22"
 
 # 00.workspace/02.architecture/02.decisions
 
-## 문서 개요
-
-### 목적과 독자
-
-이 README는 docs/00.workspace/02.architecture/02.decisions에서 현재 소유 문서를 찾는 작성자와 검토자를 안내한다. 이 컬렉션의 목적은 [Purpose](#purpose)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 유지한다. 소유 파일은 [Paths](#paths), 진입 방법은 [Usage](#usage)에 연결하며 개별 문서의 계약은 해당 정본이 소유한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -61,7 +47,7 @@ platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 �
 | --- | --- |
 | [`./0001-authority-first-sdlc-and-agent-governance-convergence.md`](./0001-authority-first-sdlc-and-agent-governance-convergence.md) | Authority-first SDLC document, agent governance, Archive, template, and script convergence decision |
 | [`./0002-current-corpus-retention-and-validation-ownership.md`](./0002-current-corpus-retention-and-validation-ownership.md) | Current corpus retention, package-local execution lineage, and validation routing ownership decision |
-| [`./0003-common-document-contract-v9.md`](./0003-common-document-contract-v9.md) | Adopted WORKSPACE-DOCUMENT-CORE 1.1.0 shared contract, local profile adapters and governed router envelope decision |
+| [`./0003-common-document-contract-v9.md`](./0003-common-document-contract-v9.md) | Adopted WORKSPACE-DOCUMENT-CORE 1.2.0 shared contract, local profile adapters and governed router envelope decision |
 | [`./0004-common-knowledge-and-prompt-surfaces.md`](./0004-common-knowledge-and-prompt-surfaces.md) | Common knowledge and prompt surface adoption |
 | [`./0005-agent-contract-and-resource-ownership.md`](./0005-agent-contract-and-resource-ownership.md) | Agent 계약과 resource 소유 경계의 한정 개정 |
 | [`./0006-local-qa-and-semver-release-ownership.md`](./0006-local-qa-and-semver-release-ownership.md) | 로컬 QA 단계별 책임과 단일 SemVer 릴리스 생산자 결정. 호스팅 검사 조항은 WS-ADR-0017이 개정한다. |
@@ -107,23 +93,3 @@ platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 �
 ##### Checks
 
 ADR 처분은 문서 수명주기 정책의 조건을 따른다. 2026-11-19 경로 전환으로 이 collection에 옮겨진 ADR은 당시 ID와 본문을 유지했고, A02B 번호 재부여(P17, 2026-12-12)로 `WS-ADR-` 번호를 받았다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

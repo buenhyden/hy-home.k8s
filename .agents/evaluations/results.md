@@ -1,6 +1,6 @@
 ---
 title: "Agent Evaluation Results"
-version: "1.0.4"
+version: "1.0.5"
 type: "evaluation/results"
 status: "active"
 owner: "platform"
@@ -26,10 +26,6 @@ repository QA result.
 platform은 이 집계를 유지한다. 개별 쌍의 포함 상태는 [Pair Coverage](#pair-coverage), 총합은 [Aggregate](#aggregate)에서 확인한다.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -59,16 +55,6 @@ paired outputs. The two user-provided Skill definitions are absent from this
 workspace. No paired session, skill loading, command execution, permission
 enforcement, score truth or human calibration has been observed yet.
 
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
 ## 관계와 출처
 
 ### 관련 문서
@@ -77,7 +63,3 @@ enforcement, score truth or human calibration has been observed yet.
 - [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md#agent-evaluation-evidence)
 - [Stage 99 template navigation](../../docs/99.templates/02.templates/README.md)
 - [Agent evaluator responsibility](../roles/agent-evaluator.md)
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

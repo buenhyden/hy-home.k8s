@@ -1,6 +1,6 @@
 ---
 title: "Service Mesh & cert-manager Operations Policy"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -10,21 +10,7 @@ artifact_id: "POL-0002"
 
 # Service Mesh & cert-manager Operations Policy
 
-## 문서 개요
-
-### 목적과 독자
-
-이 정책은 Service Mesh & cert-manager Operations Policy의 운영 조건을 적용할 플랫폼 운영자와 변경 검토자를 위한 규칙이다. 정책 목표는 [Objective](#objective)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#applies-to), 규칙과 집행 조건은 [Rules](#rules) 및 [Enforcement](#enforcement)가 소유한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -221,23 +207,3 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 | Promoted owner | Control owner | Enforcement surface |
 | --- | --- | --- |
 | N/A — cert-manager, Istio, and Kiali controls derive from accepted architecture and current operations evidence, but no eligible upstream document is available to link as the promoting owner | Platform Owner for component and namespace controls | ClusterIssuer and CA-secret contract, namespace injection rules, Istio sync waves, and Kiali egress limits |
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

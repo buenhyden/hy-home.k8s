@@ -273,6 +273,37 @@ class CommonEnvelopeConsumerTests(unittest.TestCase):
         self.assertNotIn("BODY-HEADING-REQUIRED", codes(shell))
         self.assertNotIn("FM-COMMON-METADATA", codes(shell))
         self.assertIn("FM-COMMON-METADATA", codes(shell, title=""))
+        # No role section stands for this one, so a requirement cannot omit it.
+        self.assertIn(
+            "BODY-COMMON-ENVELOPE",
+            codes(shell.replace("### 확인 기준\nExample.\n", "")),
+        )
+
+    def test_a_runbook_omits_only_what_its_role_sections_hold(self) -> None:
+        profile = _profile("operation/runbook")
+        path = PurePosixPath("docs/05.operations/03.runbooks/0099-example-runbook.md")
+        payload = "\n".join(
+            "##" + line if line.startswith("## ") or line.startswith("### ") else line
+            for line in form_body("runbook")
+        )
+        text = (
+            '---\ntitle: "Example"\nversion: "1.0.0"\ntype: "operation/runbook"\n'
+            'status: "draft"\nowner: "platform"\nupdated: "2026-12-22"\n'
+            'artifact_id: "RUN-0099"\n---\n\n# Example\n\n'
+            "## 내용 계약\n### 본문과 규칙\n" + payload + "\n"
+        )
+
+        def codes(candidate) -> set[str]:
+            return {
+                item.rule_id
+                for item in markdown.validate_document_text(
+                    text, path, candidate, "strict"
+                )
+            }
+
+        self.assertNotIn("BODY-COMMON-ENVELOPE", codes(profile))
+        with mock.patch.object(markdown, "section_owners", return_value={}):
+            self.assertIn("BODY-COMMON-ENVELOPE", codes(profile))
 
 
 if __name__ == "__main__":

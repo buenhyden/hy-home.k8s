@@ -129,7 +129,7 @@ profile별 경로·상태·역할별 payload는 [registry](../registry.json)와
 
 ### 관련 문서
 
-아래 역할별 본문에 연결된 Registry와 작성 정책이 현재 소유자다.
+양식의 현재 소유자는 [Registry](../registry.json)와 작성 정책이다.
 
 ### 외부 근거
 

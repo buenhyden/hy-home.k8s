@@ -1,6 +1,6 @@
 ---
 title: "Change Review Prompt Contract"
-version: "1.1.4"
+version: "1.1.5"
 type: "governance/prompt"
 status: "active"
 owner: "platform"
@@ -9,21 +9,7 @@ updated: "2026-12-22"
 
 # Change Review Prompt Contract
 
-## 문서 개요
-
-### 목적과 독자
-
-이 prompt 계약은 Change Review Prompt Contract 요청을 구성하는 작성자와 그 결과를 검토하는 역할에게 입력·출력 경계를 제공한다. 요청 목적은 [Overview](#overview)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 이 prompt 계약을 유지한다. 허용 권한은 [Authority Boundary](#authority-boundary), 필수 입력은 [Inputs](#inputs)에 기록하며 실행 권한을 추가하지 않는다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -116,16 +102,6 @@ the requesting agent enforces the remaining conditions below.
 - The request asks to review content the approval boundary excludes from
   reading, such as credentials or environment dumps.
 
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
 ## 관계와 출처
 
 ### 관련 문서
@@ -133,7 +109,3 @@ the requesting agent enforces the remaining conditions below.
 - [Common Prompt Contracts](README.md)
 - [Agent Responsibilities](../roles/README.md)
 - [Quality and Evidence Policy](../../docs/00.workspace/04.quality/0001-quality.md)
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

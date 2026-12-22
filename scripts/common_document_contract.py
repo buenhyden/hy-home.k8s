@@ -17,6 +17,7 @@ CONTRACT_PATH = (
 )
 NATIVE_OPEN = "~~~~~~~native-payload"
 NATIVE_CLOSE = "~~~~~~~"
+PAYLOAD_SECTION = "본문과 규칙"
 _HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$")
 _FENCE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})([^\r\n]*)$")
 _RAW_TAG = re.compile(r"^ {0,3}<(pre|script|style|textarea)(?:\s|>)", re.IGNORECASE)
@@ -130,6 +131,22 @@ def section_rules() -> dict[str, str]:
     return dict(rules)
 
 
+def section_owners() -> dict[str, dict[str, str]]:
+    """Return, per document role, each common H3 it may omit and its holder.
+
+    The holder is the role section that carries the content; it is empty for a
+    section that a document of that role leaves out when it has none.
+    """
+    try:
+        record = _core_contract()["omittable_sections"]
+        return {
+            role: {**dict.fromkeys(record["without_content"], ""), **owners}
+            for role, owners in record["owners"].items()
+        }
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise CommonDocumentError(f"omittable sections unavailable: {exc}") from exc
+
+
 def _semantic_headings(text: str) -> list[tuple[int, str, int, int]]:
     """Return ATX headings outside fenced code, with character offsets."""
 
@@ -184,33 +201,53 @@ def has_common_envelope(text: str) -> bool:
         return any(f"## {name}" in text for name in names)
 
 
+def omitted_sections(text: str) -> tuple[str, ...]:
+    """Return the common H3 sections a well-formed shell leaves out, in order."""
+    _payload_bounds(text)
+    present = {name for depth, name, _, _ in _semantic_headings(text) if depth == 3}
+    return tuple(
+        name for _, group in _headings() for name in group if name not in present
+    )
+
+
 def _payload_bounds(text: str) -> tuple[int, int, int]:
+    """Bound the role payload of a shell whose other sections may be omitted.
+
+    Whether a document's role may omit a section is `section_owners`' answer,
+    which the Markdown profile check applies.
+    """
     headings = _semantic_headings(text)
-    expected = _headings()
-    top = [(name, start) for depth, name, start, _ in headings if depth == 2]
-    if [name for name, _ in top] != [name for name, _ in expected]:
-        raise CommonDocumentError(
-            "common H2 sections are missing, duplicated, or reordered"
-        )
-    children = [
-        (name, start, end) for depth, name, start, end in headings if depth == 3
+    parents = {child: name for name, group in _headings() for child in group}
+    sections = [
+        (depth, name, start, end)
+        for depth, name, start, end in headings
+        if depth in (2, 3)
     ]
-    if [name for name, _, _ in children] != [
-        name for _, group in expected for name in group
-    ]:
+    top = [(name, start) for depth, name, start, _ in sections if depth == 2]
+    children = [
+        (name, start, end) for depth, name, start, end in sections if depth == 3
+    ]
+    present = [name for name, _, _ in children]
+    if present != [name for name in parents if name in present]:
         raise CommonDocumentError(
-            "common H3 sections are missing, duplicated, or reordered"
+            "common H3 sections are unknown, duplicated or reordered"
         )
-    for index, (_, expected_children) in enumerate(expected):
-        first = top[index][1]
-        next_h2 = top[index + 1][1] if index + 1 < len(top) else len(text)
-        actual_children = [
-            name for name, start, _ in children if first < start < next_h2
-        ]
-        if actual_children != list(expected_children):
-            raise CommonDocumentError("common H3 section is under the wrong H2 parent")
-    payload_start = next(end for name, _, end in children if name == "본문과 규칙")
-    payload_end = next(start for name, start in top if name == "적용과 확인")
+    if PAYLOAD_SECTION not in present:
+        raise CommonDocumentError(f"common H3 section {PAYLOAD_SECTION} is missing")
+    # Each H2 appears once, directly before the sections it holds.
+    expected = []
+    for name in present:
+        if (2, parents[name]) not in expected:
+            expected.append((2, parents[name]))
+        expected.append((3, name))
+    if [(depth, name) for depth, name, _, _ in sections] != expected:
+        raise CommonDocumentError(
+            "common H2 sections are missing, empty, duplicated or misplaced"
+        )
+    payload_start = next(end for name, _, end in children if name == PAYLOAD_SECTION)
+    payload_end = next(
+        (start for _, _, start, _ in sections if start >= payload_start), len(text)
+    )
     prefix_end = top[0][1]
     if not prefix_end or payload_start >= payload_end:
         raise CommonDocumentError("common document has no distinct role payload")
@@ -275,15 +312,19 @@ def relation_rows(text: str) -> tuple[tuple[str, str], ...]:
         raise CommonDocumentError("relation source must be Markdown text")
     _payload_bounds(text)
     headings = _semantic_headings(text)
-    related_start = next(
-        end for depth, name, _, end in headings if depth == 3 and name == "관련 문서"
+    related = [
+        index
+        for index, (depth, name, _, _) in enumerate(headings)
+        if depth == 3 and name == "관련 문서"
+    ]
+    if not related:
+        return ()
+    related_start = headings[related[0]][3]
+    related_end = next(
+        (start for depth, _, start, _ in headings[related[0] + 1 :] if depth <= 3),
+        len(text),
     )
-    sources_start = next(
-        start
-        for depth, name, start, _ in headings
-        if depth == 3 and name == "외부 근거"
-    )
-    lines = _visible_lines(text[related_start:sources_start])
+    lines = _visible_lines(text[related_start:related_end])
     header = "| Relation | Target |"
     locations = [i for i, line in enumerate(lines) if line.strip() == header]
     if not locations:

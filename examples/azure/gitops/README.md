@@ -1,6 +1,6 @@
 ---
 title: "Azure GitOps (Platform Manifests)"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -8,21 +8,7 @@ updated: "2026-12-22"
 ---
 # Azure GitOps (Platform Manifests)
 
-## 문서 개요
-
-### 목적과 독자
-
-이 README는 examples/azure/gitops의 사용·연결·검사 위치를 찾는 운영자와 기여자를 안내한다. 현재 역할은 [Service](#service)와 [Usage](#usage)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 examples/azure/gitops의 진입 경로를 유지한다. 이 경로의 파일과 경계는 [Purpose](#purpose), 사용 조건은 [Usage](#usage), 검사는 [Checks](#checks)가 설명한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -118,23 +104,3 @@ secret 값은 이 manifest에 들어오지 않는다. Workload Identity(사용�
 ###### Runbook Links
 
 runbook 링크는 Selected Start의 Reference Links에 있다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD ESO OpenBao Recovery Runbook"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -10,21 +10,7 @@ artifact_id: "RUN-0002"
 
 # ArgoCD ESO OpenBao Recovery Runbook
 
-## 문서 개요
-
-### 목적과 독자
-
-이 런북은 ArgoCD ESO OpenBao Recovery Runbook 작업이나 장애를 수행·복구할 운영자와 검토자에게 실제 절차를 제공한다. 시작 조건은 [Trigger](#trigger)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#targets), 사전 조건과 권한은 [Preflight](#preflight), 실행·복구는 [Procedure](#procedure)에서 확인한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -294,23 +280,3 @@ openssl x509 -in secrets/certs/cert.pem -noout -ext subjectAltName | \
 
 SAN이 없으면 인증서를 재발급한 뒤
 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md)의 bootstrap 절차를 다시 실행한다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

@@ -1,10 +1,10 @@
 ---
 title: "K8s Workspace Vocabulary"
-version: "4.0.0"
+version: "4.0.1"
 type: "workspace/glossary"
 status: "active"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "WS-PRJ-0001"
 scope:
   subject: "hy-home.k8s"
@@ -27,10 +27,6 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 이 절 아�
 이 문서는 이 저장소의 로컬 k3d 클러스터, kubeconfig context, Kubernetes namespace, Argo CD Application을 가리키는 말만 정의한다. 같은 단어가 다른 시스템에서 쓰일 때 아래의 범위가 그 뜻을 제한한다. 공통 TERM ID, 승인·실행 규칙, live 상태 주장은 범위 밖이다.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -57,26 +53,18 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 이 절 아�
 
 ### 적용 방법
 
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-로컬 의미 변경은 연결된 구조·운영 소유자의 실제 선언을 확인하고 이 행의 ID와 계약 판본을 관리한다. Stage 99 profile과 링크·소유자·knowledge 검사는 문서 구조와 경로를 확인하며 live 클러스터 상태나 사용자 인수를 대신하지 않는다.
+로컬 의미 변경은 연결된 구조·운영 소유자의 실제 선언을 확인하고 이 행의 ID와 계약 판본을 관리한다.
 
 ### 확인 기준
 
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
+Stage 99 profile과 링크·소유자·knowledge 검사는 문서 구조와 경로를 확인하며 live 클러스터 상태나 사용자 인수를 대신하지 않는다.
 
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
 
 - [공통 용어집](../../../.agents/knowledge/glossary.md)
 - [용어집 profile과 양식 안내](../../99.templates/README.md)
 - [Local GitOps platform requirements](../../01.requirements/0004-current-local-gitops-platform.md)
 - [`gitops/` desired state](../../../gitops/README.md)
 - [Bootstrap runbook](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md)
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

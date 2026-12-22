@@ -1,6 +1,6 @@
 ---
 title: "99.templates"
-version: "1.0.7"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -14,15 +14,7 @@ updated: "2026-12-22"
 
 이 README는 문서 양식을 고르는 작성자와 profile·validator를 유지하는 담당자에게 Stage 99의 정본 경로와 소비 순서를 안내한다. 양식 단계의 목적은 [Purpose](#purpose)에 기록한다.
 
-### 책임과 적용 범위
-
-platform은 Stage 99 양식 안내를 유지한다. Registry, schema, form의 소유 경계는 [Paths](#paths)와 [Owners](#owners), 작성·검증 소비 경로는 [Usage](#usage)와 [Checks](#checks)에 연결한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -156,9 +148,14 @@ form 경로의 대응은 Registry만 소유한다.
   각자의 Stage 99 지역 form을 쓴다. W03-D34에 따라
   `governance-role`(`.agents/roles/*.md`, Current Contract 아래 여덟 역할 절)과
   `governance-document`(provider 노트 세 개)도 각자의 지역 form을 쓴다.
-  현행 작성 문서는 공통 외피의 네 H2와 여덟 H3를 물리적으로 사용하고,
+  현행 작성 문서는 아래 생략 규칙 밖에서 공통 외피의 네 H2와 여덟 H3를 물리적으로 사용하고,
   이전 역할별 제목과 표는 `본문과 규칙` 아래의 하위 절에 둔다.
-  목적·독자와 관련 문서는 외피의 해당 절에만 적고, 지역 양식의 본문에
+  README, runbook, policy, prompt, 지식 지도 양식처럼 역할 절이 같은 내용을 이미 담으면 그
+  공통 H3를 생략한다. 이 양식들의 `관련 문서`와 `외부 근거`는 본문에 이미 있거나 적을
+  내용이 없을 때도 생략하고, 하위 절이 모두 빠진 H2도 생략한다. 양식마다 생략할 수 있는
+  절과 그 내용을 담는 역할 절은 공통 계약의 `omittable_sections`가 정하며, 거기
+  없는 양식이 절을 빠뜨리면 `BODY-COMMON-ENVELOPE`로 실패한다.
+  지역 양식이 생략하지 않은 목적·독자와 관련 문서는 외피의 해당 절에만 적고, 본문에
   같은 뜻의 절을 다시 두지 않는다. 예외는 둘이다. `prompt`의 `Overview`는
   요청 빌더가 본문만 전달하므로 남기고, 평가 `task`·`score`의 `Overview`는
   선언·관측 필드 표를 담으므로 남긴다.
@@ -205,7 +202,7 @@ form 경로의 대응은 Registry만 소유한다.
   `Lifecycle Traceability`)를 쓰며 H2 목록을 두지 않는다.
   추적 표에 이 패키지의 NFR ID를 기록하면 같은 ID의 요구 행을
   `Quality Requirements`에 둔다. 기능 요구사항 표에는 FR과 IF 행을 둔다.
-  현행 문서의 물리 외피는 공통 네 H2와 여덟 H3다. 아래 역할 payload의
+  현행 문서의 물리 외피는 공통 네 H2와 여덟 H3이며 생략은 위 규칙을 따른다. 아래 역할 payload의
   최상위 절과 하위 절은 `본문과 규칙` 아래 H4와 H5로 작성하며, 검증기는
   이를 논리 H2와 H3로 정규화한다. Requirement는 downstream 링크 열을 두지 않고,
   아키텍처 문서가 요구 member를 인용하면 파생 역조회와 `REQUIREMENT-COVERAGE`
@@ -415,12 +412,12 @@ Registry의 `frontmatter_keys`가, YAML과 JSON Schema dialect는 `frontmatter_d
 작성 안내는 `<!-- 작성 규칙: ... -->` 주석을 사용한다. 이 주석은 빈 form의
 작성 단계에서만 사용하며 완료된 작성 문서에는 남기지 않는다. 공통 외피와
 역할별 본문·표의 규칙은 [common document contract](./01.contracts/common-document-contract.json),
-Registry의 profile·form·TemplateDefinition이 나누어 소유한다. 공통 계약
-1.1.0의 `section_rules`는 공통 H3 여덟 절 각각의 목적과 금지 내용을 한 번만
+Registry의 profile·form·TemplateDefinition이 나누어 소유한다. 공통 계약의
+`section_rules`는 공통 H3 여덟 절 각각의 목적과 금지 내용을 한 번만
 정의한다. 문서 생성기는 새 문서의 각 공통 H3 아래에 그 규칙을
 `<!-- 공통 규칙: ... -->` 주석으로 넣고, Registry 검사는 규칙이 공통 H3를 순서대로
 빠짐없이 덮는지 확인한다. 이 주석도 작성 안내이므로 완료된 문서에는 남기지 않는다.
-계약의 `state`와 binding의 `stage`는 이 저장소의 실제 채택 상태(후보)를 나타낸다.
+계약의 `state`는 공유 상태이고, 이 저장소의 실제 채택 상태와 승인 기록은 binding이 나타낸다.
 `관련 문서`의
 선택적인 `Relation | Target` 표는 실제 의미 관계에 한해 사용하며 relation은
 `requires`, `designs`, `implements`, `verifies`, `operates`, `defines`, `cites` 중
@@ -455,23 +452,3 @@ Task 최초 기록이 허용하는 상태와 Spec·Plan의 direct approval·firs
 approval 예외는 Document Lifecycle Policy가 정본이다. 이 README는 그 규칙을
 다시 적지 않는다. 지역 확장의 정확한 이름은 Registry
 `shared_contract.extensions`에 있다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.
