@@ -1,6 +1,6 @@
 ---
 title: "Kiali Observability 연결 복구 Runbook"
-version: "3.0.5"
+version: "3.0.6"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -223,6 +223,8 @@ kubectl -n istio-system logs deploy/kiali --since=5m | rg -i 'grafana|401'
 2. Ready가 아니면 외부 workspace에 KV 값이나 policy 경로를 확인하도록 요청한다.
 3. 401이 계속되면 token이 폐기되었거나 role이 Viewer 미만이다. 외부 workspace가
    token을 재발급하고 KV를 갱신한다. ESO는 `refreshInterval: 1h` 안에 따라간다.
+   Kiali는 시작할 때 token을 읽으므로 [RUN-0011](./0011-openbao-cluster-integration-runbook.md#kiali-grafana-token)의
+   동기화와 pod 재생성까지 수행한다.
 
 **검증:**
 

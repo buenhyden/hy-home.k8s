@@ -1,6 +1,6 @@
 ---
 title: "Current Local GitOps Platform Architecture Description"
-version: "4.0.2"
+version: "4.0.3"
 type: "product/architecture-description"
 status: "active"
 owner: "platform"
@@ -201,7 +201,7 @@ flowchart LR
 | Host and browser entry | [k3d config](../../../infrastructure/k3d/k3d-cluster.yaml) binds the API to `192.168.0.13:6550` and serverlb to `192.168.0.14:80/443`, forwarding to Traefik NodePorts `30080/30443` (Service `traefik/traefik`, MetalLB `10.250.0.240`; [PROD-ADR-0018](../02.decisions/0018-ingress-nginx-replacement-with-traefik.md)). k8s hosts use `<name>.hy-k8s.home.arpa` (`argo` for ArgoCD); [apex redirects](../../../gitops/platform/ingress-routes/) send `hy-k8s.home.arpa/<name>` to the HTTPS subdomain with 301. The external Traefik carries no k8s route (PROD-ADR-0013, PROD-ADR-0014, PROD-ADR-0016). | [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md); operator owns host addresses and name resolution |
 | External secrets | [ESO configuration](../../../gitops/platform/eso/) uses the `vault-backend` store and Vault API provider to reach external OpenBao at `https://openbao.hy.home.arpa` with a pinned CA. Bootstrap owns the CoreDNS host mapping and CA distribution; secret values stay outside Git (PROD-ADR-0012, PROD-ADR-0016). | [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md), [RUN-0002](../../05.operations/03.runbooks/0002-argocd-eso-vault-recovery-runbook.md) |
 | External data services | [Service and EndpointSlice manifests](../../../gitops/platform/external-services/) declare only the management Valkey interface `valkey-external:6379` → host `192.168.0.13:26379` for ArgoCD. PostgreSQL and development Valkey have no K8s interface, and the retired `postgres-ha`/`pg-router` routes stay retired. A future K8s-to-PostgreSQL path needs a separately reviewed connection, policy and secret design. [PROD-ADR-0017](../02.decisions/0017-external-data-service-contract-alignment.md) owns the port and loopback detail; its acceptance does not establish live reconciliation or database reachability. | [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md), [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md); external workspace owns data runtime and backups |
-| Telemetry and service UIs | [Alloy](../../../gitops/platform/monitoring/), [Kiali](../../../gitops/apps/root/platform-kiali-app.yaml) and [Rollouts](../../../gitops/apps/root/platform-rollouts-app.yaml) use the external observability backend. Prometheus and Grafana use HTTPS gateway names, authentication and CA verification; Tempo and the authenticated Alloy OTLP receiver (`4322`, traces and logs) retain Service/EndpointSlice interfaces, and no k8s client pushes to Loki directly. Collection stays in-cluster; storage stays external (PROD-ADR-0011, PROD-ADR-0016, PROD-ADR-0023). | [RUN-0007](../../05.operations/03.runbooks/0007-k8s-observability-runbook.md), [POL-0002](../../05.operations/02.policies/0002-service-mesh-cert-manager-policy.md) |
+| Telemetry and service UIs | [Alloy](../../../gitops/platform/monitoring/), [Kiali](../../../gitops/apps/root/platform-kiali-app.yaml) and [Rollouts](../../../gitops/apps/root/platform-rollouts-app.yaml) use the external observability backend. Prometheus and Grafana use HTTPS gateway names, authentication and CA verification; Tempo and the authenticated Alloy OTLP receiver (`4322`, traces and logs) retain Service/EndpointSlice interfaces, and no k8s client pushes to Loki directly. Collection stays in-cluster; storage stays external (PROD-ADR-0011, PROD-ADR-0016, PROD-ADR-0023). | [RUN-0007](../../05.operations/03.runbooks/0007-k8s-observability-runbook.md), [POL-0004](../../05.operations/02.policies/0004-observability-platform-operations-policy.md), [POL-0002](../../05.operations/02.policies/0002-service-mesh-cert-manager-policy.md) |
 
 The executable sources own exact values and versions. These boundaries and the
 accepted decisions explain their purpose; neither a document nor a static PASS
@@ -261,9 +261,9 @@ renderer and installed schema engine; a local renderer implementation or a
 second schema CLI would duplicate their responsibilities. Remote bases,
 generators and plugin flexibility are outside the reviewed loading contract.
 Retired full/CI sweeps are not completion gates. The current workflow declares
-hosted metadata, selected style, changed CI lock and affected GitOps identity
-validation, as [WS-AD-0001](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) describes. Affected hosted product
-validation remains a delivery target under [REQ-0003](../../01.requirements/0003-workspace-agent-governance-platform.md).
+hosted metadata, selected style and the affected purpose checks of the
+`pull-request` profile, including static manifest, render, schema and policy
+checks, as [WS-AD-0001](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) describes.
 Each hosted result requires its own observed input and run. Live cluster
 health requires a separate operating observation.
 

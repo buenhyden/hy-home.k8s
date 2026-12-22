@@ -1,10 +1,10 @@
 ---
 title: "로컬 GitOps 플랫폼 구조 가이드"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/guide"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "GDE-0005"
 ---
 
@@ -144,7 +144,7 @@ flowchart LR
 
 ##### Expected Results
 
-독자는 변경하려는 대상의 소스, 정책, 런북을 한 행에서 찾는다. 정확한 버전은 Application manifest의 `targetRevision`에서만 읽고 이 문서에서 읽지 않는다.
+독자는 변경하려는 대상의 소스, 정책, 런북을 한 행에서 찾는다. 정확한 버전은 Application manifest의 `targetRevision`, `infrastructure/`의 bootstrap·설정 파일, workload manifest의 image에서 읽고 이 문서에서 읽지 않는다.
 
 #### Troubleshooting
 

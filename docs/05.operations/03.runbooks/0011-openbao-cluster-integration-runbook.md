@@ -1,10 +1,10 @@
 ---
 title: "OpenBao Cluster Integration Runbook"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "RUN-0011"
 ---
 
@@ -254,9 +254,13 @@ Argo CD와 Argo Rollouts가 같은 값을 쓴다. 확인한 뒤 `$K8S_WORK/slack
 tr -d '\r\n' < /s/k8s-otlp > /tmp/c/value && test -s /tmp/c/value && bao kv put secret/platform/k8s-otlp token=@/tmp/c/value
 ```
 
+Alloy는 시작할 때 token을 읽으므로, ExternalSecret 동기화를 확인한 뒤 다시 시작한다.
+
 ```bash
 # operator-approved
 kubectl --context k3d-hyhome -n monitoring annotate externalsecret k8s-otlp-token force-sync="$(date +%s)" --overwrite
+kubectl --context k3d-hyhome -n monitoring get externalsecret k8s-otlp-token
+kubectl --context k3d-hyhome -n monitoring rollout restart deployment/alloy-k8s-logs
 ```
 
 ##### Stop Conditions

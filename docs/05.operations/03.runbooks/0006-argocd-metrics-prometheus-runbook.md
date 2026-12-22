@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD 메트릭 Prometheus 수집 복구 Runbook"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "RUN-0006"
 ---
 
@@ -162,7 +162,7 @@ argocd app sync platform-monitoring
 ##### Recovery or Forward Repair
 
 - Incorrect relabel rule changes should be reverted through GitOps.
-- ArgoCD chart changes that renamed components are reverted in `infrastructure/argocd/values-local.yaml` or the relabel rule is updated to match.
+- ArgoCD chart changes that renamed components are reverted through the chart pin in `infrastructure/bootstrap-local.sh`, or the relabel rule is updated to match.
 - Do not reintroduce metrics NodePort Services; the static check rejects them.
 
 ## 적용과 확인
