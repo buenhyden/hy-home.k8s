@@ -737,11 +737,10 @@ class NativeBoundaryTests(unittest.TestCase):
 
         binding = self.root / self.ANTIGRAVITY_BINDING
         data = json.loads(binding.read_text())
-        role_id = self.registry["roles"][0]["id"]
-        if data["role_overrides"].pop(role_id, None) is None:
-            data["role_overrides"][role_id] = {
-                "model": data["capability_models"]["top"]
-            }
+        role = self.registry["roles"][0]
+        tier = role["capability_tier_ref"].rsplit("#", 1)[-1]
+        # Same model, but only this provider now declares a lead grade.
+        data["role_overrides"][role["id"]] = {"model": data["capability_models"][tier]}
         binding.write_text(json.dumps(data))
         self.assert_rejected("AGENT-NATIVE-PARITY")
 
