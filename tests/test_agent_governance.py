@@ -714,8 +714,16 @@ class NativeBoundaryTests(unittest.TestCase):
         binding.write_text(json.dumps(data))
         note = self.root / self.validator.ANTIGRAVITY_PROVIDER_NOTE
         text = note.read_text()
-        note.write_text(text.replace("`agy --model ", "`agy "))
-        self.assert_rejected("AGENT-NATIVE-BINDING")
+        swapped = (
+            text.replace("| `agy --model gemini-4-neon-high` |", "| TOP |")
+            .replace("| `agy --model gemini-helium-high` |", "| WORKER |")
+            .replace("| TOP |", "| `agy --model gemini-helium-high` |")
+            .replace("| WORKER |", "| `agy --model gemini-4-neon-high` |")
+        )
+        self.assertNotEqual(swapped, text)
+        for changed in (text.replace("`agy --model ", "`agy "), swapped):
+            note.write_text(changed)
+            self.assert_rejected("AGENT-NATIVE-BINDING")
         note.write_text(text)
         for key in ("capability_models", "capability_reasoning", "role_overrides"):
             with self.subTest(missing=key):

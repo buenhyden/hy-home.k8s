@@ -1547,7 +1547,16 @@ def validate_antigravity_projections(
     ):
         fail(code, "provider binding data differs from its contract")
     note = _read_text(root, ANTIGRAVITY_PROVIDER_NOTE, code)
+    sessions = re.findall(r"^ *\| (.+?) \| `agy --model ([^`]+)` \|$", note, re.M)
     for role in registry["roles"]:
+        # A row that names the role wins over the row of its tier.
+        tier = role["capability_tier_ref"].rsplit("#", 1)[-1]
+        noted = [
+            session
+            for key in (f"`{role['id']}`", f"`#{tier}`")
+            for roles_cell, session in sessions
+            if key in roles_cell
+        ]
         # The native `model` field takes only tier aliases, so the binding names
         # the `agy --model` identifier a session must run on for the role.
         model = _bound_model({"antigravity": data}, role, "antigravity")
@@ -1555,11 +1564,11 @@ def validate_antigravity_projections(
         if (
             model in {"inherit", "flash", "pro"}
             or not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", model)
-            or f"`agy --model {model}-{effort}`" not in note
+            or noted[:1] != [f"{model}-{effort}"]
         ):
             fail(
                 code,
-                "a bound model is an alias or its session is missing from the note",
+                "a bound model is an alias or the note names another session for the role",
             )
         if effort not in {"low", "medium", "high", "xhigh"}:
             fail(code, "a bound effort is not a documented thinking level")
