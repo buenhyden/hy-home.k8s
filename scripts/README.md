@@ -1,10 +1,10 @@
 ---
 title: "scripts"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-19"
+updated: "2026-12-22"
 ---
 # scripts
 
@@ -209,7 +209,7 @@ Task의 Inputs and Authority에 요청 참조·판본·범위를 기록한다.
 검사에 함께 넘긴다. 메모리나 브리핑을 복사해 현재 요청 입력을 만들지 않는다.
 
 ```bash
-python3 scripts/validate-execution-brief.py --root . \
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-execution-brief.py --root . \
   --brief "$brief_file" --current-request "$current_request_file" \
   --operation dispatch --action "$action_id" --path "$target_file"
 ```
@@ -312,7 +312,7 @@ commit-msg는 별도이며 실제 후보 UTF-8 메시지에는 pinned Commitizen
 NUL로 구분된 명시적 변경 경로 집합에는 다음을 쓴다.
 
 ```bash
-python3 scripts/run-validation-lane.py \
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/run-validation-lane.py \
   --root . \
   --lane affected \
   --paths-file /tmp/hy-home-k8s-paths.nul \
@@ -330,7 +330,7 @@ python3 scripts/run-validation-lane.py \
 되돌릴 때는 다음 순서를 따른다.
 
 1. 저장소에 쓰는 모든 세션과 분석 timer를 멈춘다.
-2. `python3 scripts/workspace_memory.py restore --approval-ref <승인 근거>`를
+2. `"$HOME/.venvs/hyhome-validation/bin/python" scripts/workspace_memory.py restore --approval-ref <승인 근거>`를
    실행한다. 백업은 읽기 전용으로 목적(`workspace-memory`)·schema·workspace를
    확인한 뒤에만 쓰이고, SQLite가 저장소 자신의 잠금 아래에서 백업 내용을
    옮긴다. journal을 지우거나 파일을 살아 있는 저장소 위에 복사하지 않는다.

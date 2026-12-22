@@ -109,7 +109,7 @@ Operator이며, 저장소에는 그 참조만 존재한다.
 
 ```bash
 bash scripts/check-secret-handling.sh .
-python3 scripts/qa.py quick
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick
 ```
 
 PASS는 추적된 바이트에 대한 증적이다. 로컬 워크트리에 놓인 추적되지 않는 키
