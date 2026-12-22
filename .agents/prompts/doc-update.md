@@ -1,10 +1,10 @@
 ---
 title: "Documentation Update Prompt Contract"
-version: "1.0.4"
+version: "1.0.5"
 type: "governance/prompt"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Documentation Update Prompt Contract
@@ -74,12 +74,6 @@ the requesting agent enforces the remaining conditions below.
   unvalidated `docs/98.archive/`, or Git history, none of which is rewritten.
 - The proposal would create a second document stating the same contract.
 
-#### Related Documents
-
-- [Common Prompt Contracts](README.md)
-- [Document Authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
-- Document profiles and templates (`docs/99.templates/README.md`)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -94,7 +88,9 @@ the requesting agent enforces the remaining conditions below.
 
 ### 관련 문서
 
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
+- [Common Prompt Contracts](README.md)
+- [Document Authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
+- Document profiles and templates (`docs/99.templates/README.md`)
 
 ### 외부 근거
 

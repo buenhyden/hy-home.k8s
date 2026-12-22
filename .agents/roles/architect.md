@@ -1,6 +1,6 @@
 ---
 title: "Architect Responsibility"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/role"
 status: "active"
 owner: "platform"
@@ -15,6 +15,8 @@ updated: "2026-12-22"
 
 이 역할 계약은 `architect` 책임을 배정하거나 검토하는 에이전트가 읽는다.
 
+Own structural decisions and architecture descriptions, and trace them to requirements and the owning Spec.
+
 ### 책임과 적용 범위
 
 이 역할의 허용 범위는 [권한 경계](#authority-boundary)와 [중립 역할 등록부](registry.json)가 정한다.
@@ -26,10 +28,6 @@ updated: "2026-12-22"
 이 역할을 수행하기 전에 현재 Task, 등록부 항목, 제공자 안내를 읽는다.
 
 ### 본문과 규칙
-
-#### Overview
-
-Own structural decisions and architecture descriptions, and trace them to requirements and the owning Spec.
 
 #### Authority Boundary
 
@@ -95,17 +93,6 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 Per [work lifecycle](../workflows/work-lifecycle.md), run `scripts/validate-markdown-profiles.py --mode strict`, `scripts/validate-links-and-owners.py --mode strict` and `scripts/validate-document-lifecycle.py --mode strict` on the touched product or workspace architecture documents; report each as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Run the Python commands with the validation environment interpreter ([local validation environment](../../docs/00.workspace/05.environment/0001-local-validation-environment.md)). Review this role when its responsibility changes; update machine references only in the registry.
 
-#### Related Documents
-
-- [Architecture responsibility](README.md#architecture)
-- [Agent registry](registry.json)
-- [doc-writer](doc-writer.md)
-- [k8s-implementer](k8s-implementer.md)
-- [security-auditor](security-auditor.md)
-- [supervisor](supervisor.md)
-- Stage 02 architecture (`docs/02.architecture/`)
-- [Document authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -120,7 +107,14 @@ Per [work lifecycle](../workflows/work-lifecycle.md), run `scripts/validate-mark
 
 ### 관련 문서
 
-본문의 관련 문서가 책임 소유자와 정책 소유자를 안내한다.
+- [Architecture responsibility](README.md#architecture)
+- [Agent registry](registry.json)
+- [doc-writer](doc-writer.md)
+- [k8s-implementer](k8s-implementer.md)
+- [security-auditor](security-auditor.md)
+- [supervisor](supervisor.md)
+- Stage 02 architecture (`docs/02.architecture/`)
+- [Document authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
 
 ### 외부 근거
 

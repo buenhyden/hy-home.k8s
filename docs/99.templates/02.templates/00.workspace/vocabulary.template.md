@@ -15,9 +15,13 @@ updated: "{{UPDATED}}"
 
 <!-- 작성 규칙: Give authors one form for the repository vocabulary: shared term meanings, each with its policy owner and contract version. -->
 
+<!-- 작성 규칙: state whether this is the common glossary or the local glossary. Each owns only its own term meanings; policy owners keep operating rules. -->
+
 ### 책임과 적용 범위
 
 <!-- 작성 규칙: The vocabulary owns the meaning of shared terms; each policy keeps its operating rules and the vocabulary restates none. -->
+
+<!-- 작성 규칙: the common glossary defines cross-workspace terms; the local glossary defines this workspace's terms and links to the common glossary. Name what stays with policy, registry and procedure owners. -->
 
 ## 내용 계약
 
@@ -28,12 +32,6 @@ updated: "{{UPDATED}}"
 ### 본문과 규칙
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
-
-#### Purpose
-<!-- 작성 규칙: state whether this is the common glossary or the local glossary. Each owns only its own term meanings; policy owners keep operating rules. -->
-
-#### Scope
-<!-- 작성 규칙: the common glossary defines cross-workspace terms; the local glossary defines this workspace's terms and links to the common glossary. Name what stays with policy, registry and procedure owners. -->
 
 #### Normative Language
 <!-- 작성 규칙: declare the RFC 2119 and RFC 8174 reading of capitalized MUST, MUST NOT, SHOULD and MAY, and say the words grant no authority. -->
@@ -51,9 +49,6 @@ updated: "{{UPDATED}}"
 #### Maintenance
 <!-- 작성 규칙: name who changes a term, how a contract edition is adopted, and the check that judges both physical glossaries and duplicate TERM IDs across them. -->
 
-#### References
-<!-- 작성 규칙: link the adopted contract source, the ADR that admits this document and the owners the terms name. -->
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -69,6 +64,8 @@ updated: "{{UPDATED}}"
 ### 관련 문서
 
 <!-- 작성 규칙: 현재 정본의 관계와 탐색 링크만 연결한다. 실제 의미 관계가 있으면 Relation에 requires/designs/implements/verifies/operates/defines/cites 중 하나를, Target에 현재 문서의 상대 Markdown 링크 하나를 적는다. 단순 탐색 링크는 표 밖에 둔다. -->
+
+<!-- 작성 규칙: link the adopted contract source, the ADR that admits this document and the owners the terms name. -->
 
 | Relation | Target |
 | --- | --- |

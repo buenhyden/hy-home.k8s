@@ -1,10 +1,10 @@
 ---
 title: "Governance Steward Responsibility"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # governance-steward Responsibility
@@ -14,6 +14,8 @@ updated: "2026-12-15"
 ### 목적과 독자
 
 이 역할 계약은 `governance-steward` 책임을 배정하거나 검토하는 에이전트가 읽는다.
+
+Maintain the neutral agent registry, role bodies, skills, and provider projections without widening its own authority.
 
 ### 책임과 적용 범위
 
@@ -26,10 +28,6 @@ updated: "2026-12-15"
 현재 Task, registry 항목, provider 설명을 읽고 역할을 적용한다.
 
 ### 본문과 규칙
-
-#### Overview
-
-Maintain the neutral agent registry, role bodies, skills, and provider projections without widening its own authority.
 
 #### Authority Boundary
 
@@ -87,17 +85,6 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 Per [work lifecycle](../workflows/work-lifecycle.md), run `python3 scripts/validate-agent-governance.py --root .` and `python3 -m unittest tests.test_agent_governance tests.test_validate_agent_registry` plus the strict document checks on touched role bodies; report them as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Native discovery and runtime enforcement are provider-runtime evidence and stay unobserved unless directly evidenced. Run the Python commands with the validation environment interpreter ([local validation environment](../../docs/00.workspace/05.environment/0001-local-validation-environment.md)). Review this role when its responsibility changes; update machine references only in the registry.
 
-#### Related Documents
-
-- [Supervision responsibility](README.md#supervision)
-- [Agent registry](registry.json)
-- [agent-evaluator](agent-evaluator.md)
-- [quality-engineer](quality-engineer.md)
-- [supervisor](supervisor.md)
-- [wiki-curator](wiki-curator.md)
-- [Agent execution](../governance/agent-execution.md)
-- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -112,7 +99,14 @@ Per [work lifecycle](../workflows/work-lifecycle.md), run `python3 scripts/valid
 
 ### 관련 문서
 
-본문의 관련 문서는 책임과 정책의 정본 소유자로 연결한다.
+- [Supervision responsibility](README.md#supervision)
+- [Agent registry](registry.json)
+- [agent-evaluator](agent-evaluator.md)
+- [quality-engineer](quality-engineer.md)
+- [supervisor](supervisor.md)
+- [wiki-curator](wiki-curator.md)
+- [Agent execution](../governance/agent-execution.md)
+- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ### 외부 근거
 

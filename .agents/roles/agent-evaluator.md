@@ -1,10 +1,10 @@
 ---
 title: "Agent Evaluator Responsibility"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # agent-evaluator Responsibility
@@ -14,6 +14,8 @@ updated: "2026-11-20"
 ### 목적과 독자
 
 이 역할 계약은 `agent-evaluator` 책임을 배정하거나 검토하는 에이전트가 읽는다.
+
+Design and run agent evaluation cases and report scored evidence and improvement findings without editing role or skill definitions.
 
 ### 책임과 적용 범위
 
@@ -26,10 +28,6 @@ updated: "2026-11-20"
 이 역할을 수행하기 전에 현재 Task, 등록부 항목, 제공자 안내를 읽는다.
 
 ### 본문과 규칙
-
-#### Overview
-
-Design and run agent evaluation cases and report scored evidence and improvement findings without editing role or skill definitions.
 
 #### Authority Boundary
 
@@ -115,16 +113,6 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 Per [work lifecycle](../workflows/work-lifecycle.md), run only bounded paired trials and record their scores from actual paired sessions under `.agents/evaluations/`; the result is session evidence, any provider-runtime claim needs direct session evidence, and a synthetic rubric result is repository-static and never agent quality. Incomplete trials are reported as incomplete. Review this role when its responsibility changes; update machine references only in the registry.
 
-#### Related Documents
-
-- [Quality responsibility](README.md#quality)
-- [Evaluation evidence router](../evaluations/README.md)
-- [Agent registry](registry.json)
-- [governance-steward](governance-steward.md)
-- [quality-engineer](quality-engineer.md)
-- [supervisor](supervisor.md)
-- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -139,7 +127,13 @@ Per [work lifecycle](../workflows/work-lifecycle.md), run only bounded paired tr
 
 ### 관련 문서
 
-본문의 관련 문서가 책임 소유자와 정책 소유자를 안내한다.
+- [Quality responsibility](README.md#quality)
+- [Evaluation evidence router](../evaluations/README.md)
+- [Agent registry](registry.json)
+- [governance-steward](governance-steward.md)
+- [quality-engineer](quality-engineer.md)
+- [supervisor](supervisor.md)
+- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ### 외부 근거
 

@@ -1,10 +1,10 @@
 ---
 title: "Supervisor Responsibility"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # supervisor Responsibility
@@ -14,6 +14,8 @@ updated: "2026-11-20"
 ### 목적과 독자
 
 이 역할 계약은 `supervisor` 책임을 배정하거나 검토하는 에이전트가 읽는다.
+
+Route bounded work, preserve approval and ownership boundaries, and reconcile final evidence.
 
 ### 책임과 적용 범위
 
@@ -26,10 +28,6 @@ updated: "2026-11-20"
 이 역할을 수행하기 전에 현재 Task, 등록부 항목, 제공자 안내를 읽는다.
 
 ### 본문과 규칙
-
-#### Overview
-
-Route bounded work, preserve approval and ownership boundaries, and reconcile final evidence.
 
 #### Authority Boundary
 
@@ -94,7 +92,19 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 Per [work lifecycle](../workflows/work-lifecycle.md), this role runs no check itself. It records each delegate's check under the lane that delegate reported (repository-static, hosted, provider-runtime or live), never re-labels one lane's result as another's, and re-observes state rather than reusing a prior PASS. Review it when routing changes. Review this role when its responsibility changes; update machine references only in the registry.
 
-#### Related Documents
+## 적용과 확인
+
+### 적용 방법
+
+현재 역할 계약, 제약, 산출물, 인계 조건을 함께 적용한다.
+
+### 확인 기준
+
+변경한 역할 본문에 지정된 검사를 실행한다. 네이티브 강제 여부는 직접 근거가 필요하다.
+
+## 관계와 출처
+
+### 관련 문서
 
 - [Supervision responsibility](README.md#supervision)
 - [Agent registry](registry.json)
@@ -116,22 +126,6 @@ Per [work lifecycle](../workflows/work-lifecycle.md), this role runs no check it
 - [wiki-curator](wiki-curator.md)
 - [Context and memory policy](../governance/context-and-memory.md)
 - [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-현재 역할 계약, 제약, 산출물, 인계 조건을 함께 적용한다.
-
-### 확인 기준
-
-변경한 역할 본문에 지정된 검사를 실행한다. 네이티브 강제 여부는 직접 근거가 필요하다.
-
-## 관계와 출처
-
-### 관련 문서
-
-본문의 관련 문서가 책임 소유자와 정책 소유자를 안내한다.
 
 ### 외부 근거
 

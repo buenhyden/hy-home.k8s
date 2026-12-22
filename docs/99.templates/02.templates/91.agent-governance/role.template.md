@@ -13,7 +13,9 @@ updated: "{{UPDATED}}"
 
 ### 목적과 독자
 
-<!-- 작성 규칙: Give authors one form for a role responsibility: its overview, authority boundary, governance context, current contract and validation. -->
+<!-- 작성 규칙: Give authors one form for a role responsibility: its authority boundary, governance context, current contract and validation. -->
+
+<!-- 작성 규칙: name the bounded outcome this responsibility owns and the reader who selects it. -->
 
 ### 책임과 적용 범위
 
@@ -28,9 +30,6 @@ updated: "{{UPDATED}}"
 ### 본문과 규칙
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
-
-#### Overview
-<!-- 작성 규칙: name the bounded outcome this responsibility owns and the reader who selects it. -->
 
 #### Authority Boundary
 <!-- 작성 규칙: state the surfaces this responsibility may write and the actions it must hand back. -->
@@ -66,9 +65,6 @@ updated: "{{UPDATED}}"
 #### Validation and Refresh
 <!-- 작성 규칙: name the checks this responsibility runs and the lane each result is reported under. -->
 
-#### Related Documents
-<!-- 작성 규칙: link canonical upstream, downstream, and validation owners. -->
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -84,6 +80,8 @@ updated: "{{UPDATED}}"
 ### 관련 문서
 
 <!-- 작성 규칙: 현재 정본의 관계와 탐색 링크만 연결한다. 실제 의미 관계가 있으면 Relation에 requires/designs/implements/verifies/operates/defines/cites 중 하나를, Target에 현재 문서의 상대 Markdown 링크 하나를 적는다. 단순 탐색 링크는 표 밖에 둔다. -->
+
+<!-- 작성 규칙: link canonical upstream, downstream, and validation owners. -->
 
 | Relation | Target |
 | --- | --- |

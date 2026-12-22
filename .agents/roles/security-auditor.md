@@ -1,10 +1,10 @@
 ---
 title: "Security Auditor Responsibility"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # security-auditor Responsibility
@@ -14,6 +14,8 @@ updated: "2026-12-15"
 ### 목적과 독자
 
 이 역할 계약은 `security-auditor` 책임을 배정하거나 검토하는 에이전트가 읽는다.
+
+Audit repository changes for secret exposure, privilege escalation, isolation failure, and policy violations.
 
 ### 책임과 적용 범위
 
@@ -26,10 +28,6 @@ updated: "2026-12-15"
 이 역할을 수행하기 전에 현재 Task, 등록부 항목, 제공자 안내를 읽는다.
 
 ### 본문과 규칙
-
-#### Overview
-
-Audit repository changes for secret exposure, privilege escalation, isolation failure, and policy violations.
 
 #### Authority Boundary
 
@@ -90,16 +88,6 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 Per [work lifecycle](../workflows/work-lifecycle.md), cite repository-static evidence such as `python3 scripts/validate-github-actions-security.py --root .` and `python3 scripts/validate-agent-governance.py --root .` results with `file:line`, severity and control impact. Report findings, not a lane PASS; hosted and live security state stays unobserved unless directly evidenced. Run the Python commands with the validation environment interpreter ([local validation environment](../../docs/00.workspace/05.environment/0001-local-validation-environment.md)). Review this role when its responsibility changes; update machine references only in the registry.
 
-#### Related Documents
-
-- [Security responsibility](README.md#security)
-- [Agent registry](registry.json)
-- [k8s-implementer](k8s-implementer.md)
-- [network-reviewer](network-reviewer.md)
-- [supervisor](supervisor.md)
-- [Approval and safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
-- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -114,7 +102,13 @@ Per [work lifecycle](../workflows/work-lifecycle.md), cite repository-static evi
 
 ### 관련 문서
 
-본문의 관련 문서가 책임 소유자와 정책 소유자를 안내한다.
+- [Security responsibility](README.md#security)
+- [Agent registry](registry.json)
+- [k8s-implementer](k8s-implementer.md)
+- [network-reviewer](network-reviewer.md)
+- [supervisor](supervisor.md)
+- [Approval and safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
+- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ### 외부 근거
 

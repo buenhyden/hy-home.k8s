@@ -392,8 +392,6 @@ PACK_FORM = (
     "common/template-readme-data-pack",
 )
 PACK_FORM_TREE = (
-    ("Overview", ()),
-    ("Scope", ()),
     ("Pack Contract", ()),
     ("Method", ()),
     ("Structure", ()),
@@ -403,7 +401,6 @@ PACK_FORM_TREE = (
     ("Review and Closure", ()),
     ("Refresh and Retention", ()),
     ("Evidence Boundary", ()),
-    ("Related Documents", ()),
 )
 PACK_NOT_REQUIRED = (
     "Method",
@@ -551,24 +548,19 @@ KNOWLEDGE_FORM = (
     "common/template-governance-knowledge",
 )
 KNOWLEDGE_FORM_TREE = (
-    ("Overview", ()),
     ("Authority Boundary", ()),
     ("Pointer Index", ()),
     ("Validation and Refresh", ()),
-    ("Related Documents", ()),
 )
 VOCABULARY_FORM = (
     "governance/vocabulary",
     "common/template-governance-vocabulary",
 )
 VOCABULARY_FORM_TREE = (
-    ("Purpose", ()),
-    ("Scope", ()),
     ("Normative Language", ()),
     ("Repository Vocabulary", ()),
     ("Local Extensions", ()),
     ("Maintenance", ()),
-    ("References", ()),
 )
 VOCABULARY_TABLES = [
     (
@@ -595,7 +587,6 @@ PROMPT_FORM_TREE = (
     ("Output", ()),
     ("Validation", ()),
     ("Refusal Conditions", ()),
-    ("Related Documents", ()),
 )
 TASK_FORM = ("evaluation/task", "common/template-evaluation-task")
 TASK_FORM_TREE = (
@@ -603,7 +594,6 @@ TASK_FORM_TREE = (
     ("Declared Trials", ()),
     ("Signals and Criteria", ()),
     ("Human Calibration", ()),
-    ("Related Documents", ()),
 )
 TASK_TABLES = [
     (
@@ -640,7 +630,6 @@ SCORE_FORM_TREE = (
     ("Trial Evidence", ()),
     ("Criterion Scores", ()),
     ("Human Calibration", ()),
-    ("Related Documents", ()),
 )
 SCORE_TABLES = [
     (
@@ -680,11 +669,9 @@ SCORE_TABLES = [
 ]
 RESULTS_FORM = ("evaluation/results", "common/template-evaluation-results")
 RESULTS_FORM_TREE = (
-    ("Overview", ()),
     ("Pair Coverage", ()),
     ("Aggregate", ()),
     ("Limitations", ()),
-    ("Related Documents", ()),
 )
 RESULTS_TABLES = [
     (
@@ -717,7 +704,7 @@ RESULTS_TABLES = [
         "Criterion ID",
     ),
 ]
-# (form id, title, (source, twin), tree, tables, link-only section title)
+# (form id, title, (source, twin), tree, tables)
 SMALL_FORMS = (
     (
         "knowledge-map",
@@ -725,7 +712,6 @@ SMALL_FORMS = (
         KNOWLEDGE_FORM,
         KNOWLEDGE_FORM_TREE,
         [],
-        "Related Documents",
     ),
     (
         "vocabulary",
@@ -733,16 +719,14 @@ SMALL_FORMS = (
         VOCABULARY_FORM,
         VOCABULARY_FORM_TREE,
         VOCABULARY_TABLES,
-        "References",
     ),
-    ("prompt", "Prompt", PROMPT_FORM, PROMPT_FORM_TREE, [], "Related Documents"),
+    ("prompt", "Prompt", PROMPT_FORM, PROMPT_FORM_TREE, []),
     (
         "evaluation-task",
         "Evaluation Task",
         TASK_FORM,
         TASK_FORM_TREE,
         TASK_TABLES,
-        "Related Documents",
     ),
     (
         "evaluation-score",
@@ -750,7 +734,6 @@ SMALL_FORMS = (
         SCORE_FORM,
         SCORE_FORM_TREE,
         SCORE_TABLES,
-        "Related Documents",
     ),
     (
         "evaluation-results",
@@ -758,7 +741,6 @@ SMALL_FORMS = (
         RESULTS_FORM,
         RESULTS_FORM_TREE,
         RESULTS_TABLES,
-        "Related Documents",
     ),
 )
 # The governance document (provider note) and governance role forms.
@@ -779,20 +761,16 @@ GOVERNANCE_DOCUMENT_FORM = (
 )
 GOVERNANCE_ROLE_FORM = ("governance/role", "common/template-governance-role")
 GOVERNANCE_DOCUMENT_TREE = (
-    ("Overview", ()),
     ("Authority Boundary", ()),
     ("Governance Context", ()),
     ("Current Contract", ()),
     ("Validation and Refresh", ()),
-    ("Related Documents", ()),
 )
 GOVERNANCE_ROLE_TREE = (
-    ("Overview", ()),
     ("Authority Boundary", ()),
     ("Governance Context", ()),
     ("Current Contract", GOVERNANCE_ROLE_H3),
     ("Validation and Refresh", ()),
-    ("Related Documents", ()),
 )
 GOVERNANCE_FORMS = (
     (
@@ -801,7 +779,6 @@ GOVERNANCE_FORMS = (
         GOVERNANCE_DOCUMENT_FORM,
         GOVERNANCE_DOCUMENT_TREE,
         [],
-        "Related Documents",
     ),
     (
         "governance-role",
@@ -809,7 +786,6 @@ GOVERNANCE_FORMS = (
         GOVERNANCE_ROLE_FORM,
         GOVERNANCE_ROLE_TREE,
         [],
-        "Related Documents",
     ),
 )
 # The research and audit reports bind their core roles; the eight H2 of the
@@ -977,16 +953,9 @@ def slug(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
-LOCAL_LINK_ONLY = {
-    "reference-pack-readme": {"reference-pack-readme-related-documents"},
-    **{
-        form_id: {f"{form_id}-{slug(link)}"}
-        for form_id, _, _, _, _, link in LOCAL_FORMS
-    },
-}
-# The research form keeps Primary Sources link-only, as the former reference
-# report kept its Sources section (W03-D36).
-LOCAL_LINK_ONLY["research"] = {"research.sources.1"}
+# Only the research form keeps a link-only section, Primary Sources, as the
+# former reference report kept its Sources section (W03-D36).
+LOCAL_LINK_ONLY = {"research": {"research.sources.1"}}
 # The Spec and Plan forms, the
 # Spec's local H3 extension and the four tables; the profiles carry no H2 list.
 SPEC_FORM = ("sdlc/spec", "common/template-sdlc-spec")
@@ -1648,6 +1617,10 @@ RECORD_SCHEMA = ROOT / "docs/99.templates/01.contracts/template-definition.schem
 
 # The research, audit and data-reference core-role forms outside the
 # first sixteen also take the common contract.
+# Local roles whose sections that repeated the common envelope were merged into it.
+ENVELOPE_MERGED_ROLES = frozenset(form[0] for form in LOCAL_FORMS) | {
+    "reference-pack-readme"
+}
 COMMON_RECORD_ROLES = frozenset(FORM_IDS[:16]) | {"research", "audit", "data-reference"}
 
 HEADINGS_EXTENSION = {
@@ -1814,6 +1787,7 @@ __all__ = [
     "FORM_TEMPLATES",
     "GOVERNANCE_DOCUMENT_FORM",
     "GOVERNANCE_DOCUMENT_TREE",
+    "ENVELOPE_MERGED_ROLES",
     "GOVERNANCE_FORMS",
     "GOVERNANCE_ROLE_FORM",
     "GOVERNANCE_ROLE_H3",

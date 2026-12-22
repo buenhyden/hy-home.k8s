@@ -15,9 +15,13 @@ artifact_id: "{{ARTIFACT_ID}}"
 
 <!-- 작성 규칙: Give authors one form for a Reference Pack README, here for an audit pack: a router that states the pack contract, its structure, its Pack Index of members, how it is used, its Review and Closure rule and its evidence boundary. -->
 
+<!-- 작성 규칙: 감사 대상, 독자, 범위가 정해진 저장소 영역을 밝힌다. -->
+
 ### 책임과 적용 범위
 
 <!-- 작성 규칙: An audit pack README owns the router of one Stage 90 pack and lists exactly its members in the Pack Index; the member reports and the adopting Stage 01, 02 or 05 owners keep their own authority. -->
+
+<!-- 작성 규칙: 포함하는 질문과 자료, 제외 대상, 관찰 및 권한의 한계를 정한다. -->
 
 ## 내용 계약
 
@@ -28,12 +32,6 @@ artifact_id: "{{ARTIFACT_ID}}"
 ### 본문과 규칙
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
-
-#### Overview
-<!-- 작성 규칙: 감사 대상, 독자, 범위가 정해진 저장소 영역을 밝힌다. -->
-
-#### Scope
-<!-- 작성 규칙: 포함하는 질문과 자료, 제외 대상, 관찰 및 권한의 한계를 정한다. -->
 
 #### Pack Contract
 <!-- 작성 규칙: 관측 날짜, 기준선, 방법, 권한의 한계, 해결되지 않은 증거를 기록한다. -->
@@ -53,9 +51,6 @@ artifact_id: "{{ARTIFACT_ID}}"
 #### Evidence Boundary
 <!-- 작성 규칙: 저장소 관측을 hosted, 제공자, 자격 증명, live 증거와 구분한다. -->
 
-#### Related Documents
-<!-- 작성 규칙: Audit 컬렉션 라우터와 현재 의미 owner를 링크한다. Stage 98은 링크하지 않는다. -->
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -71,6 +66,8 @@ artifact_id: "{{ARTIFACT_ID}}"
 ### 관련 문서
 
 <!-- 작성 규칙: 현재 정본의 관계와 탐색 링크만 연결한다. 실제 의미 관계가 있으면 Relation에 requires/designs/implements/verifies/operates/defines/cites 중 하나를, Target에 현재 문서의 상대 Markdown 링크 하나를 적는다. 단순 탐색 링크는 표 밖에 둔다. -->
+
+<!-- 작성 규칙: Audit 컬렉션 라우터와 현재 의미 owner를 링크한다. Stage 98은 링크하지 않는다. -->
 
 | Relation | Target |
 | --- | --- |

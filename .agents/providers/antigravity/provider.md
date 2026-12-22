@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.7.0"
+version: "0.7.1"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -16,6 +16,9 @@ updated: "2026-12-22"
 Workers and maintainers use these notes for the `antigravity` execution
 surface.
 
+Describe Antigravity-native loading and hooks without duplicating shared
+execution policy or the agent roster.
+
 ### 책임과 적용 범위
 
 Native loading, the hook adapter and the observation state are scoped by
@@ -29,11 +32,6 @@ Read the actual client identity, the root `AGENTS.md` and the common
 execution policy before applying provider claims.
 
 ### 본문과 규칙
-
-#### Overview
-
-Describe Antigravity-native loading and hooks without duplicating shared
-execution policy or the agent roster.
 
 #### Authority Boundary
 
@@ -176,11 +174,6 @@ answer a `deny` outside a checkout or without `python3`; a native kill or the
 hook's own timeout leaves the write unguarded. Hooks run through `sh` on Linux,
 and the hook process working directory stays `UNKNOWN`. Interactive IDE sessions are not separately observed.
 
-#### Related Documents
-
-- [Agent Execution](../../governance/agent-execution.md)
-- [Quality Policy](../../../docs/00.workspace/04.quality/0001-quality.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -195,7 +188,8 @@ Configuration checks and runtime observations are separate evidence.
 
 ### 관련 문서
 
-The related documents in the payload link common policy and provider owners.
+- [Agent Execution](../../governance/agent-execution.md)
+- [Quality Policy](../../../docs/00.workspace/04.quality/0001-quality.md)
 
 ### 외부 근거
 

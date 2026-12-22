@@ -1,10 +1,10 @@
 ---
 title: "Commit Message Prompt Contract"
-version: "1.0.3"
+version: "1.0.4"
 type: "governance/prompt"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Commit Message Prompt Contract
@@ -91,12 +91,6 @@ the requesting agent enforces the remaining conditions below.
 - The request would require reading unstaged or untracked content to describe
   the change.
 
-#### Related Documents
-
-- [Common Prompt Contracts](README.md)
-- [Git Policy](../../docs/00.workspace/03.process/0004-git.md)
-- [Prompt input builder](../../scripts/prompt-input.py)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -111,7 +105,9 @@ the requesting agent enforces the remaining conditions below.
 
 ### 관련 문서
 
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
+- [Common Prompt Contracts](README.md)
+- [Git Policy](../../docs/00.workspace/03.process/0004-git.md)
+- [Prompt input builder](../../scripts/prompt-input.py)
 
 ### 외부 근거
 

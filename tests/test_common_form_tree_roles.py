@@ -1205,9 +1205,7 @@ def pack_body(
     later.update(extra)
     blocks = ["# Research pack"]
     for title, _ in PACK_FORM_TREE:
-        if title == "Related Documents":
-            blocks.append("## Related Documents\n\n- [Stage](../README.md)")
-        elif title in PACK_NOT_REQUIRED:
+        if title in PACK_NOT_REQUIRED:
             if title in later:
                 blocks.append(f"## {title}\n\n{later[title]}")
         else:
@@ -1330,7 +1328,7 @@ class LocalReadmeForm(unittest.TestCase):
 
     def test_an_unregistered_h3_is_refused(self) -> None:
         self.assertEqual(
-            self.tree(self.under("## Related Documents", "### Stray\n\nText.")),
+            self.tree(self.under("", "### Stray\n\nText.")),
             ["BODY-H3-UNSUPPORTED"],
         )
 
@@ -1354,12 +1352,9 @@ class ReferencePackFormTests(LocalReadmeForm):
             self.tree(pack_body(research, audit)), ["BODY-HEADING-INAPPLICABLE"]
         )
 
-    def test_related_documents_may_be_a_link_list_and_no_other_section(self) -> None:
-        self.assertEqual(self.tree(self.BODY), [])
+    def test_no_section_may_be_a_link_list_alone(self) -> None:
         plain = re.sub(r"(## Structure\n\n)[^\n]*", r"\1- [a](a.md)", self.BODY)
         self.assertEqual(self.tree(plain), ["BODY-SECTION-EMPTY"])
-        bare = re.sub(r"(## Related Documents\n\n)[^\n]*", r"\1", self.BODY)
-        self.assertEqual(self.tree(bare), ["BODY-SECTION-EMPTY"])
 
     def test_the_form_has_the_two_registered_local_h3s(self) -> None:
         self.assertEqual(self.raw_form()["extensions"], PACK_EXTENSIONS)
@@ -1457,7 +1452,7 @@ class ReferencePackFormTests(LocalReadmeForm):
             block = f"### {title}\n\nThe pack keeps it."
             with self.subTest(h3=title):
                 self.assertEqual(self.tree(self.under("## Structure", block)), [])
-                for heading in ("## Pack Contract", "## Usage", "## Related Documents"):
+                for heading in ("## Usage", "## Evidence Boundary"):
                     self.assertEqual(
                         self.tree(self.under(heading, block)), ["BODY-H3-PARENT"]
                     )
@@ -1529,14 +1524,13 @@ class SmallLocalFormTests(unittest.TestCase):
         cls.profiles = typed_profiles(cls.raw)
 
     @staticmethod
-    def body(tree: tuple, link: str, *, skip: str = "", swap: bool = False) -> str:
+    def body(tree: tuple, *, skip: str = "", swap: bool = False) -> str:
         titles = [title for title, _ in tree if title != skip]
         if swap:
             titles[0], titles[1] = titles[1], titles[0]
         blocks = ["# Document title"]
         for title in titles:
-            text = "- [Owner](owner.md)" if title == link else f"The {title} text."
-            blocks.append(f"## {title}\n\n{text}")
+            blocks.append(f"## {title}\n\nThe {title} text.")
         return md(*blocks)
 
     def tree_rules(self, form_id: str, source: str, text: str) -> list[str]:
@@ -1552,7 +1546,7 @@ class SmallLocalFormTests(unittest.TestCase):
     ) -> None:
         forms = {f["form_id"]: f for f in self.raw["common_forms"]["forms"]}
         stage = forms["stage-readme"]
-        for form_id, title, _, tree, _, link in SMALL_FORMS:
+        for form_id, title, _, tree, _ in SMALL_FORMS:
             with self.subTest(form=form_id):
                 form = forms[form_id]
                 self.assertEqual(form["title"], title)
@@ -1585,19 +1579,19 @@ class SmallLocalFormTests(unittest.TestCase):
                         s["validation_ids"], ["FORM-STRUCTURE", "FORM-CONTENT-REVIEW"]
                     )
                     self.assertTrue(s["required_content"] and s["prohibited_content"])
-                    self.assertIs(s["link_only"], s["title"] == link)
+                    self.assertIs(s["link_only"], False)
         self.assertEqual(
             sum(
                 len(f["sections"])
                 for f in forms.values()
                 if f["form_id"] in {x[0] for x in SMALL_FORMS}
             ),
-            34,
+            24,
         )
 
     def test_the_twelve_profiles_use_the_form_and_hold_no_h2_list(self) -> None:
         self.assertEqual(sum(len(x[2]) for x in SMALL_FORMS), 12)
-        for form_id, _, profiles, _, _, _ in SMALL_FORMS:
+        for form_id, _, profiles, _, _ in SMALL_FORMS:
             for profile_id in profiles:
                 with self.subTest(profile=profile_id):
                     raw = profile_of(self.raw, profile_id)
@@ -1610,7 +1604,7 @@ class SmallLocalFormTests(unittest.TestCase):
     def test_the_twin_definitions_name_the_form_and_record_section_id_tables(
         self,
     ) -> None:
-        for form_id, _, (_, twin), _, tables, _ in SMALL_FORMS:
+        for form_id, _, (_, twin), _, tables in SMALL_FORMS:
             with self.subTest(form=form_id):
                 definition_ = profile_of(self.raw, twin)["template_definition"]
                 self.assertEqual(
@@ -1654,32 +1648,32 @@ class SmallLocalFormTests(unittest.TestCase):
         REGISTRY_CHECK._assert_template_source_parity(CONTRACTS.load_registry(ROOT))
 
     def test_a_complete_document_passes_the_tree(self) -> None:
-        for form_id, _, (source, twin), tree, _, link in SMALL_FORMS:
+        for form_id, _, (source, twin), tree, _ in SMALL_FORMS:
             with self.subTest(form=form_id):
-                text = self.body(tree, link)
+                text = self.body(tree)
                 self.assertEqual(self.tree_rules(form_id, source, text), [])
                 self.assertEqual(self.tree_rules(form_id, twin, text), [])
 
     def test_a_missing_h2_fails_the_tree(self) -> None:
-        for form_id, _, (source, _), tree, _, link in SMALL_FORMS:
+        for form_id, _, (source, _), tree, _ in SMALL_FORMS:
             with self.subTest(form=form_id):
-                text = self.body(tree, link, skip=tree[1][0])
+                text = self.body(tree, skip=tree[1][0])
                 self.assertEqual(
                     self.tree_rules(form_id, source, text), ["BODY-HEADING-REQUIRED"]
                 )
 
     def test_a_reordered_required_h2_fails_the_tree(self) -> None:
-        for form_id, _, (source, _), tree, _, link in SMALL_FORMS:
+        for form_id, _, (source, _), tree, _ in SMALL_FORMS:
             with self.subTest(form=form_id):
-                text = self.body(tree, link, swap=True)
+                text = self.body(tree, swap=True)
                 self.assertEqual(
                     self.tree_rules(form_id, source, text), ["BODY-H2-ORDER"]
                 )
 
     def test_a_stray_h3_is_refused(self) -> None:
-        for form_id, _, (source, _), tree, _, link in SMALL_FORMS:
+        for form_id, _, (source, _), tree, _ in SMALL_FORMS:
             with self.subTest(form=form_id):
-                text = self.body(tree, link).replace(
+                text = self.body(tree).replace(
                     f"## {tree[0][0]}\n\n",
                     f"## {tree[0][0]}\n\n### Stray\n\nText.\n\n",
                     1,
@@ -1689,36 +1683,39 @@ class SmallLocalFormTests(unittest.TestCase):
                 )
 
     def test_a_bare_section_fails_and_a_template_is_not_checked(self) -> None:
-        for form_id, _, (source, twin), tree, _, link in SMALL_FORMS:
+        for form_id, _, (source, twin), tree, _ in SMALL_FORMS:
             with self.subTest(form=form_id):
                 name = tree[0][0]
-                text = self.body(tree, link).replace(f"The {name} text.", self.NONE)
+                text = self.body(tree).replace(f"The {name} text.", self.NONE)
                 self.assertEqual(
                     self.tree_rules(form_id, source, text), ["BODY-SECTION-BARE"]
                 )
                 self.assertEqual(self.tree_rules(form_id, twin, text), [])
 
-    def test_only_the_link_section_may_hold_links_alone(self) -> None:
-        for form_id, _, (source, _), tree, _, link in SMALL_FORMS:
+    def test_no_section_may_hold_links_alone(self) -> None:
+        for form_id, _, (source, _), tree, _ in SMALL_FORMS:
             with self.subTest(form=form_id):
-                self.assertIn(
-                    f"## {link}\n\n- [Owner](owner.md)", self.body(tree, link)
-                )
-                other = tree[0][0]
-                text = self.body(tree, link).replace(
-                    f"The {other} text.", "- [Owner](owner.md)"
+                text = self.body(tree).replace(
+                    f"The {tree[0][0]} text.", "- [Owner](owner.md)"
                 )
                 self.assertEqual(
                     self.tree_rules(form_id, source, text), ["BODY-SECTION-EMPTY"]
                 )
-                self.assertEqual(
-                    self.tree_rules(form_id, source, self.body(tree, link)), []
-                )
+
+    def test_a_section_the_common_envelope_already_holds_is_refused(self) -> None:
+        for form_id, _, (source, _), tree, _ in SMALL_FORMS:
+            for title in ("Related Documents", "References"):
+                with self.subTest(form=form_id, title=title):
+                    text = self.body(tree) + f"\n## {title}\n\nThe {title} text.\n"
+                    self.assertEqual(
+                        self.tree_rules(form_id, source, text),
+                        ["BODY-HEADING-UNSUPPORTED"],
+                    )
 
     def test_the_h2_titles_two_scripts_read_by_name_stay_literal(self) -> None:
         titles = {
             form_id: {name for name, _ in tree}
-            for form_id, _, _, tree, _, _ in SMALL_FORMS
+            for form_id, _, _, tree, _ in SMALL_FORMS
         }
         self.assertIn("Pointer Index", titles["knowledge-map"])
         self.assertLessEqual(
@@ -1727,7 +1724,7 @@ class SmallLocalFormTests(unittest.TestCase):
         self.assertIn("Inputs", titles["prompt"])
 
     def test_a_table_is_read_by_its_section_id_and_checked_by_column(self) -> None:
-        for form_id, _, (source, _), tree, tables, link in SMALL_FORMS:
+        for form_id, _, (source, _), tree, tables in SMALL_FORMS:
             for name, section_id, keys, _, _ in tables:
                 with self.subTest(form=form_id, section=section_id):
                     title = next(
@@ -1748,7 +1745,7 @@ class SmallLocalFormTests(unittest.TestCase):
                                 "| " + " | ".join("x" for _ in header) + " |",
                             )
                         )
-                        text = self.body(tree, link).replace(
+                        text = self.body(tree).replace(
                             f"## {title}\n\n", f"## {title}\n\n{table}\n\n", 1
                         )
                         found = sorted(
@@ -1760,7 +1757,7 @@ class SmallLocalFormTests(unittest.TestCase):
                         self.assertEqual(found, expected)
 
     def test_an_unknown_table_section_id_is_refused(self) -> None:
-        for form_id, _, (_, twin), _, tables, _ in SMALL_FORMS:
+        for form_id, _, (_, twin), _, tables in SMALL_FORMS:
             if not tables:
                 continue
             with self.subTest(form=form_id):
@@ -1776,7 +1773,7 @@ class SmallLocalFormTests(unittest.TestCase):
                 self.assertIn("REGISTRY_TABLE_SECTION", rules_of(raw))
 
     def test_a_profile_of_these_roles_with_an_h2_list_is_refused(self) -> None:
-        for form_id, _, (source, twin), _, _, _ in SMALL_FORMS:
+        for form_id, _, (source, twin), _, _ in SMALL_FORMS:
             for profile_id in (source, twin):
                 with self.subTest(profile=profile_id):
                     raw = load_raw()
@@ -1804,12 +1801,7 @@ class GovernanceRoleFormTests(unittest.TestCase):
     def body(tree: tuple, *, mutate=None) -> str:
         blocks = ["# Document title"]
         for title, children in tree:
-            text = (
-                "- [Owner](owner.md)"
-                if title == "Related Documents"
-                else f"The {title} text."
-            )
-            blocks.append(f"## {title}\n\n{text}")
+            blocks.append(f"## {title}\n\nThe {title} text.")
             for child in children:
                 blocks.append(f"### {child}\n\nThe {child} text.")
         text = md(*blocks)
@@ -1826,11 +1818,11 @@ class GovernanceRoleFormTests(unittest.TestCase):
             )
         )
 
-    def test_the_forms_hold_twenty_sections_and_no_extension(self) -> None:
+    def test_the_forms_hold_sixteen_sections_and_no_extension(self) -> None:
         forms = {f["form_id"]: f for f in self.raw["common_forms"]["forms"]}
         stage = forms["stage-readme"]
         counts = {}
-        for form_id, title, _, tree, _, link in GOVERNANCE_FORMS:
+        for form_id, title, _, tree, _ in GOVERNANCE_FORMS:
             with self.subTest(form=form_id):
                 form = forms[form_id]
                 self.assertEqual(form["title"], title)
@@ -1855,9 +1847,9 @@ class GovernanceRoleFormTests(unittest.TestCase):
                     self.assertTrue(
                         node["required_content"] and node["prohibited_content"]
                     )
-                    self.assertIs(node["link_only"], node["title"] == link)
-        self.assertEqual(counts, {"governance-document": 6, "governance-role": 14})
-        role = forms["governance-role"]["sections"][3]
+                    self.assertIs(node["link_only"], False)
+        self.assertEqual(counts, {"governance-document": 4, "governance-role": 12})
+        role = forms["governance-role"]["sections"][2]
         self.assertEqual(
             [c["section_id"] for c in role["children"]][4:7],
             [
@@ -1866,14 +1858,14 @@ class GovernanceRoleFormTests(unittest.TestCase):
                 "governance-role-current-contract-handoff-escalation",
             ],
         )
-        document = forms["governance-document"]["sections"][3]
+        document = forms["governance-document"]["sections"][2]
         self.assertEqual(document["children"], [])
         self.assertIn("여덟 H3", " ".join(document["prohibited_content"]))
 
     def test_the_four_profiles_hold_no_h2_list_and_the_role_pair_is_rebound(
         self,
     ) -> None:
-        for form_id, _, profiles, _, _, _ in GOVERNANCE_FORMS:
+        for form_id, _, profiles, _, _ in GOVERNANCE_FORMS:
             for profile_id in profiles:
                 with self.subTest(profile=profile_id):
                     raw = profile_of(self.raw, profile_id)
@@ -1890,7 +1882,7 @@ class GovernanceRoleFormTests(unittest.TestCase):
         )
 
     def test_the_twin_definitions_name_the_forms_and_the_new_consumers(self) -> None:
-        for form_id, _, (_, twin), _, _, _ in GOVERNANCE_FORMS:
+        for form_id, _, (_, twin), _, _ in GOVERNANCE_FORMS:
             with self.subTest(form=form_id):
                 definition_ = profile_of(self.raw, twin)["template_definition"]
                 self.assertEqual(definition_["tables"], [])
@@ -1921,7 +1913,7 @@ class GovernanceRoleFormTests(unittest.TestCase):
         REGISTRY_CHECK._assert_template_source_parity(CONTRACTS.load_registry(ROOT))
 
     def test_a_complete_document_passes_the_tree(self) -> None:
-        for form_id, _, (source, twin), tree, _, _ in GOVERNANCE_FORMS:
+        for form_id, _, (source, twin), tree, _ in GOVERNANCE_FORMS:
             with self.subTest(form=form_id):
                 self.assertEqual(self.tree_rules(form_id, self.body(tree)), [])
 
@@ -1967,20 +1959,22 @@ class GovernanceRoleFormTests(unittest.TestCase):
             self.tree_rules("governance-document", text), ["BODY-H3-UNSUPPORTED"]
         )
 
-    def test_a_bare_section_fails_and_only_related_documents_may_be_links(
+    def test_a_bare_or_link_only_section_fails(
         self,
     ) -> None:
-        for form_id, _, _, tree, _, _ in GOVERNANCE_FORMS:
+        for form_id, _, _, tree, _ in GOVERNANCE_FORMS:
             with self.subTest(form=form_id):
-                text = self.body(tree).replace("The Overview text.", self.NONE)
+                text = self.body(tree).replace(
+                    "The Authority Boundary text.", self.NONE
+                )
                 self.assertEqual(self.tree_rules(form_id, text), ["BODY-SECTION-BARE"])
                 text = self.body(tree).replace(
-                    "The Overview text.", "- [Owner](owner.md)"
+                    "The Authority Boundary text.", "- [Owner](owner.md)"
                 )
                 self.assertEqual(self.tree_rules(form_id, text), ["BODY-SECTION-EMPTY"])
 
     def test_a_profile_of_these_roles_with_an_h2_list_is_refused(self) -> None:
-        for _, _, (source, twin), _, _, _ in GOVERNANCE_FORMS:
+        for _, _, (source, twin), _, _ in GOVERNANCE_FORMS:
             for profile_id in (source, twin):
                 with self.subTest(profile=profile_id):
                     raw = load_raw()

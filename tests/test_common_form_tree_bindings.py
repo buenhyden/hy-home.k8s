@@ -22,6 +22,7 @@ from tests.common_form_tree_support import (
     CORE_WORK_UNIT_COLUMNS,
     DATA_REFERENCE,
     DATA_REFERENCE_SCHEMA,
+    ENVELOPE_MERGED_ROLES,
     GUIDE,
     GUIDE_PATH,
     HEADINGS_EXTENSION,
@@ -228,7 +229,7 @@ class TemplateRecordTests(unittest.TestCase):
                 if role in COMMON_RECORD_ROLES
                 else (
                     "STAGE99-LOCAL-FORM-1",
-                    "2.0.0",
+                    "3.0.0" if role in ENVELOPE_MERGED_ROLES else "2.0.0",
                 )
             )
             definition = profile["template_definition"]

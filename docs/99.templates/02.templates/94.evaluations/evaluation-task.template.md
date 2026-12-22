@@ -64,9 +64,6 @@ updated: "{{UPDATED}}"
 #### Human Calibration
 <!-- 작성 규칙: Name the reviewer, calibration input and decision boundary before scoring. -->
 
-#### Related Documents
-<!-- 작성 규칙: Link the evaluation router and the owner of the evaluated skill. -->
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -82,6 +79,8 @@ updated: "{{UPDATED}}"
 ### 관련 문서
 
 <!-- 작성 규칙: 현재 정본의 관계와 탐색 링크만 연결한다. 실제 의미 관계가 있으면 Relation에 requires/designs/implements/verifies/operates/defines/cites 중 하나를, Target에 현재 문서의 상대 Markdown 링크 하나를 적는다. 단순 탐색 링크는 표 밖에 둔다. -->
+
+<!-- 작성 규칙: Link the evaluation router and the owner of the evaluated skill. -->
 
 | Relation | Target |
 | --- | --- |

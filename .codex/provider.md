@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.13"
+version: "2.1.14"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -15,6 +15,9 @@ updated: "2026-12-22"
 
 Workers and maintainers use these notes for the `codex` execution surface.
 
+Describe Codex-native loading and configuration without duplicating shared
+execution policy or the agent roster.
+
 ### 책임과 적용 범위
 
 Native loading and configuration are scoped by [Authority Boundary](#authority-boundary) and [Current Contract](#current-contract); common policy owns shared rules.
@@ -26,11 +29,6 @@ Native loading and configuration are scoped by [Authority Boundary](#authority-b
 Read the actual client identity, registry and common execution policy before applying provider claims.
 
 ### 본문과 규칙
-
-#### Overview
-
-Describe Codex-native loading and configuration without duplicating shared
-execution policy or the agent roster.
 
 #### Authority Boundary
 
@@ -287,13 +285,6 @@ observed against. An undated capability denial is not a current contract. Separa
 execution, model resolution, sandbox/approval behavior, and event delivery;
 repository-static PASS establishes none of them.
 
-#### Related Documents
-
-- [Codex Baseline](CODEX.md)
-- [Agent Registry](../.agents/roles/registry.json)
-- [Model Selection](../.agents/governance/model-selection.md)
-- [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -308,7 +299,10 @@ Configuration checks and runtime observations are separate evidence.
 
 ### 관련 문서
 
-The related documents in the payload link common policy and provider owners.
+- [Codex Baseline](CODEX.md)
+- [Agent Registry](../.agents/roles/registry.json)
+- [Model Selection](../.agents/governance/model-selection.md)
+- [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md)
 
 ### 외부 근거
 

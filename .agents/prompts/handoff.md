@@ -1,10 +1,10 @@
 ---
 title: "Handoff Prompt Contract"
-version: "1.0.3"
+version: "1.0.4"
 type: "governance/prompt"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Handoff Prompt Contract
@@ -84,12 +84,6 @@ the requesting agent enforces the remaining conditions below.
 - The request asks to include credentials, environment dumps or raw provider
   transcripts.
 
-#### Related Documents
-
-- [Common Prompt Contracts](README.md)
-- [Quality and Evidence Policy](../../docs/00.workspace/04.quality/0001-quality.md)
-- [Work Lifecycle](../workflows/work-lifecycle.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -104,7 +98,9 @@ the requesting agent enforces the remaining conditions below.
 
 ### 관련 문서
 
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
+- [Common Prompt Contracts](README.md)
+- [Quality and Evidence Policy](../../docs/00.workspace/04.quality/0001-quality.md)
+- [Work Lifecycle](../workflows/work-lifecycle.md)
 
 ### 외부 근거
 

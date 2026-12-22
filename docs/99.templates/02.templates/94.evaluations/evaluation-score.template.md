@@ -63,9 +63,6 @@ updated: "{{UPDATED}}"
 #### Human Calibration
 <!-- 작성 규칙: Record the observed calibration decision and any unresolved disagreement. -->
 
-#### Related Documents
-<!-- 작성 규칙: Link task.md and the evaluation router. -->
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -81,6 +78,8 @@ updated: "{{UPDATED}}"
 ### 관련 문서
 
 <!-- 작성 규칙: 현재 정본의 관계와 탐색 링크만 연결한다. 실제 의미 관계가 있으면 Relation에 requires/designs/implements/verifies/operates/defines/cites 중 하나를, Target에 현재 문서의 상대 Markdown 링크 하나를 적는다. 단순 탐색 링크는 표 밖에 둔다. -->
+
+<!-- 작성 규칙: Link task.md and the evaluation router. -->
 
 | Relation | Target |
 | --- | --- |
