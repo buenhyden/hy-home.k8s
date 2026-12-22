@@ -203,6 +203,7 @@
       "handoff_to": [
         "security-auditor",
         "k8s-implementer",
+        "doc-writer",
         "supervisor"
       ]
     },
@@ -220,6 +221,7 @@
       "handoff_to": [
         "gitops-reviewer",
         "security-auditor",
+        "doc-writer",
         "supervisor"
       ]
     },
@@ -263,6 +265,8 @@
       "handoff_to": [
         "k8s-implementer",
         "network-reviewer",
+        "ci-workflow-engineer",
+        "repo-tooling-engineer",
         "supervisor"
       ]
     },
@@ -306,6 +310,7 @@
       "handoff_to": [
         "code-reviewer",
         "security-auditor",
+        "repo-tooling-engineer",
         "supervisor"
       ]
     },

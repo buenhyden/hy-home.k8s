@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.16"
+version: "2.1.17"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -33,7 +33,9 @@ Read the actual client identity, registry and common execution policy before app
 #### Authority Boundary
 
 `AGENTS.md` is the thin Codex gateway; `.codex/CODEX.md` is the local
-baseline. Codex also loads a folder `AGENTS.md` natively for work below it;
+baseline. Codex natively loads each `AGENTS.md` from the project root down to
+the session's working directory, not one below it
+([AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md));
 those files carry folder agent rules and never widen the gateway. Native sandbox, approval, and configuration surfaces govern the
 running client. The neutral registry owns shared role and permission meaning.
 

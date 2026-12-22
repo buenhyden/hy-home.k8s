@@ -58,9 +58,10 @@ The approval and safety policy applies.
 
 ### Checks
 
-Run the selected checks with
-`"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, or these
-directly:
+Before the commit, run
+`"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`, which selects
+the regression suites from uncommitted changes. The commit hook runs `staged`,
+which runs none of them. Focused checks:
 
 - `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-affected-surfaces.py --root .`
 - `ruff check scripts tests`

@@ -1,6 +1,6 @@
 ---
 title: "Domain Index"
-version: "1.0.5"
+version: "1.0.6"
 type: "governance/knowledge"
 status: "active"
 owner: "platform"
@@ -52,6 +52,9 @@ and the row is stale.
 | Documents, profiles and templates | `docs/99.templates/` | `docs/99.templates/README.md` | One profile owns each physical document form |
 | Validation routing and gates | `scripts/validation/` | `scripts/README.md` | Validator routing stays declarative and registry-owned |
 | Local validation environment | `docs/00.workspace/05.environment/` | `docs/00.workspace/05.environment/README.md` | The hashed validation lock and external-checkout tool environment remain the preparation inputs |
+| Git delivery and release | `docs/00.workspace/03.process/` | `docs/00.workspace/03.process/README.md` | Delivery stays on pull requests and merge commits into `main` |
+| Provider hooks | `docs/00.workspace/05.environment/` | `docs/00.workspace/05.environment/0004-hook-inventory.md` | The hook inventory stays the single list of registered hooks |
+| Shared memory and session capture | `.agents/governance/` | `.agents/governance/context-and-memory.md` | Reusable context stays in the shared workspace store |
 | Agent responsibilities and permissions | `.agents/roles/` | `.agents/roles/README.md` | The registry stays the single source for roles and permission classes |
 
 #### Validation and Refresh

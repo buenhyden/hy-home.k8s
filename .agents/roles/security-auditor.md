@@ -1,6 +1,6 @@
 ---
 title: "Security Auditor Responsibility"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/role"
 status: "active"
 owner: "platform"
@@ -49,7 +49,7 @@ exposure, privilege escalation, isolation failure, or supply-chain trust.
 Kubernetes RBAC, NetworkPolicy, and secret handling are where that question
 lands most often rather than the limit of it. Structural correctness of routing
 and manifest wiring is not this question and goes to `network-reviewer.md`;
-remediation goes to `k8s-implementer.md` once the finding is clear.
+remediation goes to the role that owns the path once the finding is clear.
 
 ##### When to Use
 
@@ -75,7 +75,9 @@ turned into a security judgment.
 
 ##### Handoff / Escalation
 
-- Escalate implementation work to `k8s-implementer.md` only after findings are clear.
+- Escalate implementation work only after findings are clear: manifests to
+  `k8s-implementer.md`, workflows to `ci-workflow-engineer.md`, unregistered
+  tooling to `repo-tooling-engineer.md`.
 - Route a routing or manifest-structure finding to `network-reviewer.md`, which
   is the reciprocal of that role stopping at isolation and RBAC judgment.
 - Route unresolved ownership to `supervisor.md`.

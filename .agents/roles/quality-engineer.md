@@ -1,6 +1,6 @@
 ---
 title: "Quality Engineer Responsibility"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/role"
 status: "active"
 owner: "platform"
@@ -78,7 +78,7 @@ limits, and repeatability need settling.
 
 ##### Handoff / Escalation
 
-- Hand off correctness findings to `code-reviewer.md`, security findings to `security-auditor.md`, and unresolved gates to `supervisor.md`.
+- Hand off correctness findings to `code-reviewer.md`, security findings to `security-auditor.md`, tooling that is not a registered gate to `repo-tooling-engineer.md`, and unresolved gates to `supervisor.md`.
 
 ##### Postflight
 

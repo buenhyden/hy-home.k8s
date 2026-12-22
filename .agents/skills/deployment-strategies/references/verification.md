@@ -1,8 +1,7 @@
-# Probe, Rollback, and Delivery Measurement Reference
+# Probe and Rollback Reference
 
 How a chosen strategy proves it is working: the three probe types and their
-configuration, the conditions that abort or reverse a rollout, and the DORA
-measures that describe delivery over time. Read this while designing the
+configuration, and the conditions that abort or reverse a rollout. Read this while designing the
 verification half of a change; `../SKILL.md` owns when to reach for it.
 
 ## Health Check Design
@@ -88,27 +87,3 @@ After rollback:
 1. Draft an alert for an authorized operator; send via Slack/PagerDuty only with explicit authorization.
 2. Conduct RCA (see `rca-methodology` skill).
 3. Fix root cause, re-deploy via normal GitOps path.
-
----
-
-## DORA Metrics
-
-### Four Key Metrics
-
-| Metric                   | Description                        | Elite                    | High         | Medium       | Low       |
-| ------------------------ | ---------------------------------- | ------------------------ | ------------ | ------------ | --------- |
-| **Deployment Frequency** | How often to production            | On-demand (multiple/day) | Daily–weekly | Monthly      | < Monthly |
-| **Lead Time**            | Commit → production                | < 1 h                    | 1 day–1 week | 1–4 weeks    | > 1 month |
-| **Change Failure Rate**  | % of deployments causing incidents | < 5%                     | 6–15%        | 16–30%       | > 30%     |
-| **Recovery Time (MTTR)** | Detection → resolution             | < 1 h                    | < 1 day      | 1 day–1 week | > 1 week  |
-
-### Measurement Formulas
-
-```
-Deployment Frequency  = production deploy count / time period
-Lead Time             = production_deploy_time − first_commit_time
-Change Failure Rate   = rollback_deploys / total_deploys × 100
-Recovery Time (MTTR)  = incident_resolution_time − incident_detection_time
-```
-
----

@@ -120,8 +120,10 @@ env:
 ```yaml
 securityContext:
   runAsNonRoot: true
-  runAsUser: 1000 # non-zero UID
-  readOnlyRootFilesystem: true
+  runAsUser: 1000 # the image's own non-zero UID
+  seccompProfile: # set at pod level so injected sidecars are covered
+    type: RuntimeDefault
+  readOnlyRootFilesystem: true # MEDIUM when missing; needs emptyDir for writable paths
   allowPrivilegeEscalation: false
   capabilities:
     drop: ["ALL"]
