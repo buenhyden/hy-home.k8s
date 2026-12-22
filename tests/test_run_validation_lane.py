@@ -437,6 +437,17 @@ class StructuredPlatformResultTest(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertNotIn("INGRESS_", output)
 
+    def test_every_ingress_code_matches_the_released_grammar(self):
+        source = (ROOT / "scripts/validation/platform/ingress.py").read_text()
+        codes = set(re.findall(r'f?"(INGRESS_[^ "]*) ', source))
+        self.assertGreater(len(codes), 15)
+        for code in sorted(codes):
+            for name in ("apps/my-api", "malformed"):
+                with self.subTest(code=code, name=name):
+                    self.assertTrue(
+                        RUNNER._PLATFORM_FINDING.fullmatch(f"{code} {name}")
+                    )
+
     def test_missing_malformed_and_unsafe_reports_fail_without_raw_stdout(self):
         valid = self.complete_report()
         cases = (

@@ -539,6 +539,37 @@ class PlatformAssuranceTests(unittest.TestCase):
                 ASSURANCE.affected_roots(root, ["gitops/platform/monitoring/map.yaml"]),
                 [Path("gitops/platform/monitoring")],
             )
+            # A removed app can leave its route behind, so it is judged as well.
+            self.assertEqual(
+                ASSURANCE.affected_roots(root, ["gitops/workloads/gone/ingress.yaml"]),
+                expected,
+            )
+
+    def test_a_scoped_app_change_runs_the_ingress_contract(self):
+        for changed, calls in (
+            ("gitops/workloads/adminer/ingress.yaml", 1),
+            ("gitops/workloads/gone/ingress.yaml", 1),
+            ("gitops/platform/network-policies/kustomization.yaml", 0),
+        ):
+            selected = ASSURANCE.ingress_roots(ASSURANCE.discover_roots(ROOT))
+            if not calls:
+                selected = {Path(changed).parent}
+            with (
+                self.subTest(changed=changed),
+                mock.patch.object(
+                    ASSURANCE, "affected_roots", return_value=sorted(selected)
+                ),
+                mock.patch.object(
+                    ASSURANCE, "validate_ingress", return_value=[]
+                ) as contract,
+                mock.patch.object(ASSURANCE, "_tool_is_pinned", return_value=True),
+                mock.patch.object(ASSURANCE, "_render", return_value=[]),
+                mock.patch.object(
+                    ASSURANCE, "validate_project_scope", return_value=set()
+                ),
+            ):
+                ASSURANCE.run(ROOT, Path("/unused"), [changed])
+                self.assertEqual(contract.call_count, calls)
 
     def test_ingress_findings_reach_stderr_and_not_the_report(self):
         finding = "INGRESS_MESH apps/my-api"

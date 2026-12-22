@@ -522,7 +522,11 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
                 grew = True
     selected = [relative for relative in roots if relative in chosen]
     ingress = ingress_roots(roots)
-    if set(selected) & (ingress | {Path("gitops/apps/root")}):
+    # A removed app is no root any more, but its route may still be registered.
+    app_removed = any(
+        path.is_relative_to(WORKLOADS) and not (root / path).exists() for path in paths
+    )
+    if app_removed or set(selected) & (ingress | {Path("gitops/apps/root")}):
         selected = sorted(set(selected) | ingress)
     if selected and any(relative.parts[0] == "gitops" for relative in selected):
         selected = sorted(set(selected) | (PROJECT_CONTROL_ROOTS & set(roots)))
