@@ -1,10 +1,10 @@
 ---
 title: "Agent Responsibilities"
-version: "3.0.1"
+version: "3.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Agent Responsibilities
@@ -89,7 +89,7 @@ Architecture Description과 ADR은 구조 관점과 지속 선택을, Spec은 �
 소유한다. 이 경계는 인프라 매니페스트도, 공통 거버넌스 정책도 소유하지 않는다.
 
 - 구조 변경은 완결된 Requirement Package ID와 영향받는 Spec까지 추적한다.
-- 승인된 결정을 바꿀 때는 후속 ADR을 쓴다. 대체된 ADR은 [문서 수명주기 정책](../../docs/00.workspace/03.process/0003-document-lifecycle.md)의
+- 승인된 결정을 바꿀 때는 후속 ADR을 쓴다. 충돌하는 조항은 운영자가 승인한 개정에 한해 기존 ADR에 직접 반영할 수 있다([AUTHOR-R013](../../docs/00.workspace/03.process/0002-document-authoring.md#requirements)). 대체된 ADR은 [문서 수명주기 정책](../../docs/00.workspace/03.process/0003-document-lifecycle.md)의
   처분 전 조건을 확인한 뒤 같은 변경에서 삭제한다. 일부 조항만 개정한 경우에는
   기존 ADR을 보존한다.
 - 구현·운영·보안 영향은 각 책임 소유자에게 넘긴다. 모든 문서의 소유권을

@@ -8,7 +8,7 @@ rules are for AI agents. The repository root gateway (`AGENTS.md` or
 
 ### Allowed Scope
 
-GitHub automation: the `ci.yml` branch metadata, PR title, commit and selected PR checks, greetings and labeler workflows, pinned CI requirements, rulesets and repository templates. Report local QA and hosted evidence against their respective inputs.
+GitHub automation: the `ci.yml` branch metadata, PR title, commit and selected PR checks, the labeler workflow, pinned CI requirements, rulesets and repository templates. Report local QA and hosted evidence against their respective inputs.
 
 | Work in `.github/` | Role (`.agents/roles/`) | Skills (`.agents/skills/<id>/SKILL.md`) | Claude | Codex |
 | --- | --- | --- | --- | --- |

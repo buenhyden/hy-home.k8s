@@ -1,10 +1,10 @@
 ---
 title: "Approval and Safety Policy"
-version: "3.0.1"
+version: "3.0.2"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "WS-QUA-0002"
 scope:
   subject: "hy-home.k8s"
@@ -87,7 +87,7 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 | SAFE-R009 | Before a protected operation | Bind the approving actor and responsible executor, exact operation, subject or target, current request revision, reviewed revision/snapshot, and applicable validity conditions. | Semantic review | none |
 | SAFE-R010 | Before a protected operation | Verify the original approval and current revocation state through that trusted interaction. Record its non-secret reference and the operator's verification result in the owning Task or incident; do not copy credentials or transcripts. A writer may record supplied facts but cannot invent an actor, approval, authentication result or revocation check. | Semantic review | none |
 | SAFE-R013 | Always | `kubectl apply/patch/delete`, Helm installation or upgrade, forced Argo CD reconciliation, and external secret writes are not default agent actions; each runs only as an operator-approved action under SAFE-R005 and SAFE-R008. | Semantic review | none |
-| SAFE-R014 | Always | Never read or record tokens, authentication files, private keys, plaintext Kubernetes secrets, shell history, raw transcripts, or environment dumps. The one exception is the session capture route of CTX-R022 in the context and memory policy, which reads this workspace's own transcripts to record pointers and structure and never their text. Secret-bearing scratch needs human-directed handling; do not destroy local evidence under a generic cleanup request. | `secret-handling` | none |
+| SAFE-R014 | Always | Never read or record tokens, authentication files, private keys, plaintext Kubernetes secrets, shell history, raw transcripts, or environment dumps. The one exception is the session capture route of CTX-R022 in the context and memory policy, which reads this workspace's own transcripts to record pointers, structure and only the redacted, bounded and expiring selected content that rule defines, and never an unredacted copy. Secret-bearing scratch needs human-directed handling; do not destroy local evidence under a generic cleanup request. | `secret-handling` | none |
 | SAFE-R015 | When reviewing an ExternalSecret | ExternalSecret reviews use only secret references, mount, and property names, never their values. Follow existing isolation and AppProject controls. | `vault-eso-contracts` | none |
 | SAFE-R016 | Always | GitHub Actions is repository QA/CI, not live deployment CD. | Semantic review | none |
 | SAFE-R020 | When authority is missing | Missing authority stops the protected operation at its local draft, not independent approved authoring. | Semantic review | none |

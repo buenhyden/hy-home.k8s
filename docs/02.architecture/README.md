@@ -1,10 +1,10 @@
 ---
 title: "02.architecture"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 ---
 # 02.architecture
 
@@ -139,7 +139,7 @@ Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decision
 
 ##### Checks
 
-1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지한다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다.
+1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지한다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 운영자가 승인한 개정을 기존 ADR에 직접 반영하거나([AUTHOR-R013](../00.workspace/03.process/0002-document-authoring.md#requirements)), 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다.
 
 ## 적용과 확인
 

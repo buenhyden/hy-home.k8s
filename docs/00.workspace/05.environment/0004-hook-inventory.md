@@ -1,10 +1,10 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-ENV-0004"
 scope:
   subject: "hy-home.k8s"
@@ -81,7 +81,7 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
    | Antigravity | `PreToolUse` (`write_file\|edit_file\|run_command`) | `scripts/antigravity_hook.py pre-tool` → `scripts/provider_write_guard.py` | yes: `decision: deny` when the launcher starts | 25 s | write guard, request brief |
    | Antigravity | `PreInvocation` | `scripts/antigravity_hook.py intake` | no | 10 s | request receipt |
    | Antigravity | `SessionStart`, `PostInvocation`, `Stop` | `scripts/session_capture.py hook --provider antigravity` | no | 5 s | session capture |
-   | Git | `pre-commit`, `commit-msg`, `pre-push` | `scripts/githooks/<name>` → `chained-hook.sh` | yes: nonzero exit | none | staged or pushed QA |
+   | Git | `pre-commit`, `commit-msg`, `pre-push` | `scripts/githooks/<name>` → `chained-hook.sh` | yes: nonzero exit | none | staged QA, commit-message checks; no repository check on `pre-push` |
    | GitHub Actions | `push` (`main`), `pull_request` (`opened`, `synchronize`, `reopened`, `edited`; `style-pr` excludes `edited`), `workflow_dispatch` | `.github/workflows/ci.yml` | yes: required checks | job limits | hosted QA |
    | GitHub Actions | `pull_request` (`opened`, `synchronize`) | `.github/workflows/labeler.yml` | no | job limits | PR labels |
 

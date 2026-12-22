@@ -1,10 +1,10 @@
 ---
 title: "01.requirements"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-22"
 ---
 # 01.requirements
 
@@ -128,7 +128,7 @@ Requirement Package의 안정 ID는 `REQ-####`이고 경로 번호와 반드시
 - Requirement Package는 관련 AD, ADR, Spec 링크를 가진다. Requirement는 downstream 링크 열을 쓰지 않는다. 각 요구 member는 소유한 AD 또는 Spec이 자신의 요구 열에서 인용하며, 인용하지 않는 member는 `Traceability` 아래 `Verification Links`에 `N/A —`와 사유를 적은 한 줄로만 허용된다.
 - AD와 Spec은 `REQ-####-(FR|NFR|IF)-####` 전체 요구 ID를 추적한다.
 - Agent 기능인 경우 사용 시나리오, 허용/금지 행동, human-in-the-loop 요구를 포함하고, 에이전트 실행 요구사항은 영어로 유지한다.
-- 후속 AD/ADR/Spec이 아직 없으면 없는 링크를 만들지 않고, 문서 인덱스와 Requirement Package의 `Traceability` 아래 `Verification Links`에 후속 갭으로 표시한다. 기존 `Archived Lineage`는 선택 이력이며 어떤 검사도 읽지 않고 P17에서 제거한다.
+- 후속 AD/ADR/Spec이 아직 없으면 없는 링크를 만들지 않고, 문서 인덱스와 Requirement Package의 `Traceability` 아래 `Verification Links`에 후속 갭으로 표시한다.
 - 현재 구현과 맞지 않는 변경 한정 실행 계약을 Stage 01에 보존하지 않는다. 대체·완료된 문서는 지속 의무를 현재 소유 문서에 둔 뒤 처분 조건을 확인하고 삭제하며, Archived Lineage 항목은 요구하지 않는다. 원본은 Git 이력에 남는다.
 
 ###### 예시

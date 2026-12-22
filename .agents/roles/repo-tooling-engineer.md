@@ -1,10 +1,10 @@
 ---
 title: "Repository Tooling Engineer Responsibility"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # repo-tooling-engineer Responsibility
@@ -52,9 +52,8 @@ helpers, and the policy rules under `policy/conftest/`. The split is decided by
 registry membership rather than by reading a filename — a script that
 `scripts/validation/registry.json` registers is `quality-engineer.md`'s
 assigned scope and reaches this role only by explicit delegation in the active
-Task. A fixed synthetic agent-grading corpus is no longer a registered
-validation-lane member; scoped observed behavior review remains
-`agent-evaluator.md`'s responsibility. What a lane result means is
+Task. Scoped observed behavior review is `agent-evaluator.md`'s
+responsibility. What a lane result means is
 `quality-engineer.md`'s; any hosted metadata job is
 `ci-workflow-engineer.md`'s and does not prove local QA.
 

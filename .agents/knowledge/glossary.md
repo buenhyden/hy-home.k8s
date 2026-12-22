@@ -1,10 +1,10 @@
 ---
 title: "Common Repository Vocabulary"
-version: "1.0.3"
+version: "1.0.4"
 type: "governance/vocabulary"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Repository Vocabulary
@@ -126,7 +126,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 [Scope](#scop
 
 #### Maintenance
 
-의미 변경은 해당 용어의 정책 소유자와 현재 변경 Task에서 검토한다. 기존 ID는 재사용하고 계약 판본은 변경 범위에 맞춰 갱신한다. Stage 99 문서 profile, 링크·소유자 검사, knowledge 검사로 형식과 경로를 확인한다. 이 초안의 작성과 정적 검사 결과는 별도의 사용자 인수나 공통 계약 채택을 의미하지 않는다.
+의미 변경은 해당 용어의 정책 소유자와 현재 변경 Task에서 검토한다. 기존 ID는 재사용하고 계약 판본은 변경 범위에 맞춰 갱신한다. Stage 99 문서 profile, 링크·소유자 검사, knowledge 검사로 형식과 경로를 확인한다. 이 문서의 작성과 정적 검사 결과는 별도의 사용자 인수나 공통 계약 채택을 의미하지 않는다.
 
 #### References
 

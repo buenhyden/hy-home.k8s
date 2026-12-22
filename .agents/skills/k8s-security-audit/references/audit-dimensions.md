@@ -18,7 +18,7 @@ report.
 | ---------------------------------------------- | ---------------------------------- | --------------------------------------------- |
 | `ClusterRole` with `*` verbs                   | Level per `vulnerability-patterns` | `verbs: ["*"]` on `secrets` resource          |
 | `ClusterRoleBinding` to service accounts       | Level per `vulnerability-patterns` | SA with cluster-wide list/get on secrets      |
-| `automountServiceAccountToken: true` (default) | Medium                             | Pods that do not need API access              |
+| `automountServiceAccountToken: true` (default) | Level per `vulnerability-patterns` | Pods that do not need API access              |
 | Overly broad namespace-scoped roles            | Medium                             | `Role` with `get/list/watch` on all resources |
 | `system:masters` group membership              | Critical                           | Any non-bootstrap entity in this group        |
 
@@ -58,7 +58,7 @@ spec:
 | ------------------------------------ | ---------------------------------- |
 | Namespace with no NetworkPolicy      | Level per `vulnerability-patterns` |
 | Pods reachable from `0.0.0.0/0`      | Critical                           |
-| Unrestricted egress to internet      | High                               |
+| Unrestricted egress to internet      | Level per `vulnerability-patterns` |
 | DNS-only egress not enforced         | Medium                             |
 | Cross-namespace unrestricted ingress | High                               |
 
@@ -137,7 +137,7 @@ securityContext:
 | `allowPrivilegeEscalation: true`             | High                               |
 | `hostPID: true` or `hostNetwork: true`       | Level per `vulnerability-patterns` |
 | `hostPath` volume mounts                     | Level per `vulnerability-patterns` |
-| Missing `readOnlyRootFilesystem`             | `k8s-security-audit` tier (MEDIUM) |
+| Missing `readOnlyRootFilesystem`             | Level per `vulnerability-patterns` |
 | `capabilities.add: ["NET_ADMIN"]` or similar | High                               |
 
 ### 5. Image Supply Chain

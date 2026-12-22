@@ -1,10 +1,10 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.5"
+version: "1.1.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-19"
+updated: "2026-12-22"
 ---
 # GitHub Configuration Hub
 
@@ -108,7 +108,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
   정적 구현 증거이며 현재 후보의 hosted 결과는 실제 SHA/run이 관측되기
   전까지 `NOT_RUN`이다. 배포 workflow는 없다.
 - `labeler.yml`은 저장소 유지보수 자동화다.
-  QA 통과나 사람의 리뷰 승인을 대체하지 않는다. (`greetings.yml`은 1인 운영 저장소 정리로 제거되었다.)
+  QA 통과나 사람의 리뷰 승인을 대체하지 않는다.
 - 과거 hosted verifier, SHA main tag publisher, 임시 changelog artifact와
   stale 자동 종료는 현재 workflow에서 은퇴했다. 당시 인증된 활성화·태그
   기록은 Git history에서 복구한다.

@@ -1,10 +1,10 @@
 ---
 title: "Claude Native Adapter"
-version: "3.0.1"
+version: "3.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Claude Native Adapter
@@ -88,7 +88,7 @@ Claude 세션은 [provider baseline](CLAUDE.md)에서 시작해 선택된 공통
 
 ##### Readiness
 
-`python3 scripts/validate-agent-governance.py --root .`는 registry,
+`"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-agent-governance.py --root .`는 registry,
 binding 표 문법, 정확한 역할·skill 참조, 링크 경계, 중립 상한 권한 일치를
 검사한다. 검사 선택과 완료 조건은
 [Quality](../docs/00.workspace/04.quality/0001-quality.md)가 정한다. 실제 native

@@ -1,10 +1,10 @@
 ---
 title: "Agent and Document Governance Architecture Description (AD)"
-version: "5.0.1"
+version: "5.0.2"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "WS-AD-0001"
 scope:
   subject: "hy-home.k8s"
@@ -93,7 +93,7 @@ historical evidence rather than parallel operating instructions.
 | [REQ-0003-FR-0015](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Consumer succession and accepted manual pre-disposition review; completed package evidence is held by Git history; no current Spec package | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) |
 | [REQ-0003-FR-0016](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Local Registry dispatch, proportional selection and independent failure meanings | [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
 | [REQ-0003-FR-0017](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Local QA, hosted metadata and the hosted PR aggregate of selected style and affected purpose checks use separate evidence; the aggregate binds the exact PR merge and both parents, retains reviewed-base style configuration and runs candidate purpose regressions with a read-only token. | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0017](../02.decisions/0017-affected-pr-gitops-validation.md) |
-| [REQ-0003-FR-0018](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Exact-index delivery, no repeated identical leaf, and W10 risk-based review routing | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0007](../02.decisions/0007-single-main-trunk-branch-strategy.md) |
+| [REQ-0003-FR-0018](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Exact-index delivery, no repeated identical leaf, and risk-based review routing | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0007](../02.decisions/0007-single-main-trunk-branch-strategy.md) |
 | [REQ-0003-FR-0019](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Package-local sequencing with unchanged historical program lineage | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) |
 | [REQ-0003-FR-0020](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Ordinary manual hold, authority and exact-source recovery checks. The final removal scope was executed at P17 on 2026-12-12. | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0008](../02.decisions/0008-unvalidated-archive.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md), [WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md) |
 | [REQ-0003-FR-0021](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Reference provenance separated from current execution authority | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
@@ -207,16 +207,16 @@ No constraint is recorded separately in this description; the boundaries and non
 | Workspace environment | [Environment preparation](../../05.environment/README.md) | Reproducible tool and validation preparation, linking actual lock, sandbox and resource owners without claiming runtime evidence |
 | Role metadata | `.agents/roles/registry.json` and adjacent schema | Stable IDs, neutral permission classes, handoffs, skills and provider binding paths |
 | Role bodies and procedures | `.agents/roles/` and `.agents/skills/` | Neutral responsibilities and reusable work steps |
-| Provider contract | `.claude/provider.md` and `.codex/provider.md`; the Antigravity counterpart is added by its implementing change | Supported native syntax, loading route, and evidence limits for the three supported providers (Claude, Codex, Antigravity) |
-| Native adapters | `.claude/bindings.json`, `.codex/bindings.json` and their projections; Antigravity's native surface does not exist yet and is not claimed as configured | Provider-specific values and explicit common references; projections are checked consumers, not generators |
+| Provider contract | `.claude/provider.md`, `.codex/provider.md` and `.agents/providers/antigravity/provider.md` | Supported native syntax, loading route, and evidence limits for the three supported providers (Claude, Codex, Antigravity) |
+| Native adapters | `.claude/bindings.json`, `.codex/bindings.json`, `.agents/providers/antigravity/bindings.json` and their projections | Provider-specific values and explicit common references; projections are checked consumers, not generators |
 | QA execution | `scripts/qa.py`, validation registry and bounded runner | Profile selection, one execution per gate/input, fail-closed results |
 | Release production | `scripts/release.py`, `.cz.toml`, `cliff.toml` and main `CHANGELOG.md` | Local preparation and one SemVer tag/Release producer; publication remains an authorized external operation |
 | Change evidence | Stage 03 Task and Git | Actual commands, scope, failures, limitations and handoff |
 | Skill comparison evidence | `.agents/evaluations/` | Actual task, paired raw outputs, scoped score and one aggregate results owner; no recurring grader or runtime authority |
 
 The tracked Claude configuration routes common `SKILL.md` packages through one
-relative link per skill. The tracked Codex configuration uses `.agents/skills/`.
-Both require explicit invocation. Runtime discovery and enforcement need an
+relative link per skill. The tracked Codex configuration uses `.agents/skills/`, as Antigravity does.
+Claude and Codex configure explicit invocation natively; for Antigravity it is repository policy. Runtime discovery and enforcement need an
 authenticated provider observation. Root instructions also require reading the selected role
 and its common procedures. No provider generator or compatibility skill copy
 is needed. A native hook is registered only for an actual supported event;
@@ -235,7 +235,7 @@ implementation and verification separately from the decision acceptance.
 | Plane | Canonical owner | Consumers and limits |
 | --- | --- | --- |
 | Agent role/skill machine truth | [Common governance role registry](../../../../.agents/roles/registry.json) and adjacent schema | Neutral IDs, classes, handoffs, skills and provider binding paths; no concrete native value authored here |
-| Provider-native binding | [Claude bindings](../../../../.claude/bindings.json) and [Codex bindings](../../../../.codex/bindings.json) | One concrete model/effort/scope/skill table per provider; checked role projections consume it under independent neutral permission ceilings, while discovery and runtime enforcement remain separate evidence |
+| Provider-native binding | [Claude bindings](../../../../.claude/bindings.json), [Codex bindings](../../../../.codex/bindings.json) and [Antigravity bindings](../../../../.agents/providers/antigravity/bindings.json) | One concrete model/effort/scope/skill table per provider; checked role projections consume it under independent neutral permission ceilings, while discovery and runtime enforcement remain separate evidence |
 | Workspace policy | [Workspace stage](../../README.md) | SDLC, document authoring and lifecycle, Git, quality, formatting, approval and safety (W layer, SDLC-R036); each rule ID has one owner, and a split code lists its rule IDs per policy in the Stage 99 `policy_rule_ids` records |
 | Agent execution policy | [Common governance](../../../../.agents/README.md) | Root/provider gateways, role responsibilities, agent execution, context, model selection and the agent halves of approval and Git; copying the machine schema is forbidden |
 | Document machine contract and forms | [Stage 99 Registry](../../../99.templates/registry.json) and [forms](../../../99.templates/README.md) | Profile, route, metadata, identity, lifecycle, and template consumers |
@@ -245,7 +245,7 @@ implementation and verification separately from the decision acceptance.
 | Operations and reference | [Stage 05](../../../05.operations/README.md), [Stage 90](../../../90.references/README.md) | Operating procedures kept apart from observed evidence; a Reference does not substitute for approval or current policy |
 | Historical recovery | Reachable Git, the owning Task and profile-specific lineage owners | The [accepted manual-review decision](../02.decisions/0010-manual-document-disposition-review.md) keeps evidence in every owning Task and existing profile relationships; [WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md) retired Archived Lineage, which P17 removed on 2026-12-12, for other types; [Stage 98](../../../98.archive/README.md) remains unvalidated history under WS-ADR-0008 and is not current authority or a reactivation path |
 
-The number of roles and surfaces is derived from the common governance registry. Claude, Codex and Antigravity are the three supported providers, with the runtime provider ID `antigravity`; a Gemini model name is separate metadata and does not make the provider `gemini`. Gemini CLI is a different product and is not a target, and local adapters are not supported. Antigravity's native surface is not implemented in this repository yet and is added by its implementing change, so no Antigravity configuration or observation is claimed here. `.agents/roles/` owns the current machine truth of common roles and skills,
+The number of roles and surfaces is derived from the common governance registry. Claude, Codex and Antigravity are the three supported providers, with the runtime provider ID `antigravity`; a Gemini model name is separate metadata and does not make the provider `gemini`. Gemini CLI is a different product and is not a target, and local adapters are not supported. Antigravity's tracked native surface is `.agents/hooks.json`, `.agents/agents/` and its [provider note](../../../../.agents/providers/antigravity/provider.md), which also records what was observed. `.agents/roles/` owns the current machine truth of common roles and skills,
 `docs/00.workspace/` owns the workspace policy and `.agents/governance/` the agent execution policy. The current provider projection files are repository-static configuration,
 not evidence of an observed authenticated discovery or run.
 
@@ -402,7 +402,7 @@ native configuration parsing and operator-relayed hook delivery are separate
 observations. The recorded host `bwrap` startup failure does not establish operating-system
 sandbox isolation; a command subsequently approved outside that sandbox
 supplies no workspace-isolation evidence. Native syntax and loading remain
-with the [provider notes](../../../../.codex/provider.md), while current r10
+with the [provider notes](../../../../.codex/provider.md), while current
 findings and follow-up verification belong to the provider owner's evidence.
 
 The implementation validation owners are [document contracts](../../../../scripts/document_contracts.py),
@@ -447,7 +447,7 @@ PASS. The final aggregate requires successful selected leaves and explicit
 nonselection for N/A. [WS-ADR-0017](../02.decisions/0017-affected-pr-gitops-validation.md)
 records the affected-scope clarification;
 QUAL-R006 owns the current evidence boundary. Actual remote
-protections, settings and execution require separate observation. W10 owns the
+protections, settings and execution require separate observation. [QUAL-R015](../../04.quality/0001-quality.md#requirements) owns the
 review routing target for high-risk independent review and low-risk author
 review.
 
@@ -501,8 +501,8 @@ session capture (`scripts/session_capture.py`) and analysis
 (CTX-R009, CTX-R022) owns what each keeps. The context
 policy and provider notes direct use of this store. Project configuration
 disables native memory.
-Actual read/write use requires an observed session. W08 owns the separately
-scoped session-capture target. The store is never Task status, evidence, approval or acceptance, and
+Actual read/write use requires an observed session. CTX-R022 owns
+session capture. The store is never Task status, evidence, approval or acceptance, and
 it is not the retired shared progress ledger. The work residue ledger of [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) is the separate repository file `docs/03.specs/work-residue-ledger.json`, holding residue only. The shared store belongs to the
 representative worktree; source references are checked against the caller
 worktree without following symlinks. Request-bound retries, a capacity bound

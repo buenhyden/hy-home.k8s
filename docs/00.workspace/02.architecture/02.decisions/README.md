@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/02.architecture/02.decisions"
-version: "1.1.1"
+version: "1.1.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # 00.workspace/02.architecture/02.decisions
@@ -92,7 +92,7 @@ platform은 docs/00.workspace/02.architecture/02.decisions의 탐색 경로를 �
 ##### Entry Points
 
 1. 새 ADR은 `docs/99.templates/02.templates/00.workspace/ws-architecture-decision.template.md`에서 시작하고 target은 `docs/00.workspace/02.architecture/02.decisions/####-<short-title>.md`다.
-2. 수락된 ADR 본문은 다시 쓰지 않고 후속 ADR로 개정한다.
+2. 수락된 ADR 본문은 운영자가 승인한 개정만 직접 반영하고([AUTHOR-R013](../../03.process/0002-document-authoring.md#requirements)), 그 밖에는 후속 ADR로 개정한다.
 
 ###### Upstream and Downstream
 

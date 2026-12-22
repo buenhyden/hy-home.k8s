@@ -1,10 +1,10 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.6"
+version: "2.1.7"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Codex Provider Notes
@@ -128,50 +128,25 @@ team document, not a special automatic entry filename.
   hook definition. The interactive `/hooks` command inspects sources and their
   review state. The user owns that trust decision; do not change global trust
   or bypass hook review to manufacture runtime acceptance.
-- The earlier 0.153.4 smoke session did not establish hook delivery. It ran in
-  a disposable clone with `--ephemeral --ignore-user-config --sandbox read-only`.
-  It completed, but emitted no hook-delivery event and reported a skill-context
-  budget failure. `--ignore-user-config` did not isolate every user role/skill
-  discovery surface. Explicit role/skill file reads, agent-reported denial and
-  an absent probe file do not establish native discovery, resolved role model
-  or hook enforcement.
-  At that point the next owner was the user/operator for a reviewed project/hook
-  trust state and an explicitly authorized observable session.
-- On `codex-cli 0.155.1` (2026-09-27) an authorized `--sandbox read-only`
-  session in this worktree again reported the skill-context budget message.
-  It listed none of the project skills, which matches implicit invocation being
-  off. It discovered none of the `.codex/agents/*.toml` roles and did not expose
-  an exact model identifier. It refused a probe write fail-closed, because
-  `bwrap` could not start the sandbox. Hook delivery was `DEFER` for that
-  attempt: the user declined a trust bypass. At that point the user and operator
-  owned the project and hook trust state.
-- Root cause and repair (2026-09-27, `codex-cli 0.155.1`). The roles were
-  undiscovered because this checkout was not a trusted project: user config
-  trusted only `/home/hyunyoun`, and an untrusted project ignores every project
-  `.codex/` layer, including `agents/` and `hooks.json`. A one-invocation `-c`
-  trust override did not load the layer. After the user added a persisted
+- Project trust is a prerequisite for the project layer (observed 2026-09-27,
+  `codex-cli 0.155.1`): an untrusted project ignores every project `.codex/`
+  layer, including `agents/` and `hooks.json`, and a one-invocation `-c` trust
+  override does not load it. After the user added a persisted
   `trust_level = "trusted"` entry for this checkout, all 17 projections became
-  spawnable. The first spawn then failed with HTTP 400, because
-  `gpt-5.3-codex-spark` "is not supported when using Codex with a ChatGPT
-  account" and is absent from `codex debug models`. At that observation the
-  registry `worker` tier bound `gpt-6-sol`, which the catalog described as the
-  "Workhorse model for coding and everyday work". A spawned `code-reviewer` then reported `gpt-6-sol`,
-  `high`, and `read-only`. A probe `apply_patch` was rejected by the read-only
-  sandbox, and no hook event was observed in that session. The later
-  observation below supersedes only that delivery gap.
-- On 2026-09-27 the Codex tiers were rebound: `gpt-5.5`, a legacy model
-  that retires from Codex on 2026-10-14, and `gpt-5.3-codex-spark` gave way to
-  `gpt-6-sol` for both tiers. At that revision supervisor and architect used
-  `native_model_override.codex = gpt-6-astra`; the current override is in
-  [Codex bindings](bindings.json), not the neutral registry. Rollout records
-  of spawned threads show that the client
-  applied each bound model and `model_reasoning_effort`.
+  spawnable, and a spawned `code-reviewer` reported its bound model, `high` and
+  `read-only`; the read-only sandbox rejected a probe `apply_patch`. The user
+  owns that trust entry.
+- [Codex bindings](bindings.json) own the current model of each tier and role.
+  Rollout records of spawned threads (2026-09-27) show that the client applied
+  each bound model and `model_reasoning_effort`. A ChatGPT account refuses a
+  model its catalog does not offer with HTTP 400, so check `codex debug models`
+  before binding one.
 - The intended boundary for a non-authoring role on this provider is the
   operating-system `sandbox_mode` mapped by its binding under the neutral class
-  ceiling. A delivered hook does not establish sandbox enforcement. On this host,
-  `bwrap` failed and commands ran outside the sandbox after approval in the
-  observation recorded below, so isolation remains unverified here. A role in a
-  mutation-capable class uses the hook for scoped path decisions, not as an
+  ceiling. A delivered hook does not establish sandbox enforcement. On this
+  host `bwrap` could not start the sandbox (2026-09-27, `codex-cli 0.155.1`)
+  and commands ran outside it after approval, so isolation remains unverified
+  here. A role in a mutation-capable class uses the hook for scoped path decisions, not as an
   operating-system file or network boundary.
 - Response contract observed in the installed client on 2026-09-06:
   `PreToolUse` accepts `permissionDecision`, `permissionDecisionReason` and
@@ -264,28 +239,19 @@ team document, not a special automatic entry filename.
   no admitted edit followed in that run (Codex's own patch matching and
   approval settings stopped it). The user-level model `gpt-6.1-sol` is not
   available to a ChatGPT account, so these runs used `-m gpt-6-luna`.
-- Observed on codex-cli 0.172.0 (2026-12-02, operator-run, 11:30-11:35Z):
-  `$k8s-validate` was discovered and ran. Its `selected-nonstyle` lane FAILED
-  because the skill told Codex to run `python3 scripts/qa.py`, and the system
-  `python3` lacks `pre_commit`; the skill now names the validation environment
-  interpreter that
+- Observed on codex-cli 0.172.0 (2026-12-02, operator-run): an explicit
+  `$k8s-validate` was discovered natively and ran. Repository checks run with
+  the interpreter that
   [local validation environment (WS-ENV-0001)](../docs/00.workspace/05.environment/0001-local-validation-environment.md)
-  prepares. On 2026-12-03 (operator-run, client version not recorded, on the
-  `main` of that day) the corrected skill ran in Codex: kube-linter passed through
-  its pinned v0.8.3 hook, and YAML, GitOps structure, external-service,
-  secret and policy checks, 14 Kustomize renders and 20 built-in schema
-  targets passed. The changed-path `quick` profile selected nothing, the full
-  `staged` profile was not run, 17 custom-resource schemas were skipped, and
-  9 external chart renders and live state were deferred.
+  prepares, because the system `python3` lacks `pre_commit`; with it the skill
+  ran its selected checks in Codex on 2026-12-03 (operator-run).
 - Native memory stays off (`[memories]` above); reusable context lives in the
   shared workspace memory store of
   [context and memory](../.agents/governance/context-and-memory.md). Re-observe
   repository/task state on resume.
-- Reviewed and not adopted on 2026-10-27: no project MCP server
-  is registered in `.codex/config.toml`, no IDE shortcut or code-action
-  configuration is tracked, and no model-generated test cases are used.
-  Adding any of them is a separate scoped change. Session capture (CTX-R022,
-  above) was adopted after that review; native auto memory stays off.
+- Not adopted: no project MCP server is registered in `.codex/config.toml`, no
+  IDE shortcut or code-action configuration is tracked, and no model-generated
+  test cases are used. Adding any of them is a separate scoped change.
 - Follow `RTK.md` for shell tooling. Record an unavailable tool or runtime
   instead of inspecting private configuration to manufacture readiness.
 

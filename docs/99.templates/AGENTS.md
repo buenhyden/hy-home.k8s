@@ -73,9 +73,9 @@ This folder adds no protected action beyond the approval and safety policy; if w
 
 ### Checks
 
-`python3 scripts/validate-document-contract-registry.py --root . --mode strict`,
+`"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-document-contract-registry.py --root . --mode strict`,
 the strict Markdown-profile and lifecycle checks from the parent `AGENTS.md`,
-and `python3 scripts/run-contract-tests.py --root . --suite document`.
+and `"$HOME/.venvs/hyhome-validation/bin/python" scripts/run-contract-tests.py --root . --suite document`.
 
 ### Reporting
 

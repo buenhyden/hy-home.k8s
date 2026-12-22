@@ -1,10 +1,10 @@
 ---
 title: "독립 검토 읽기 전용 환경 가이드"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-ENV-0002"
 scope:
   subject: "hy-home.k8s"
@@ -53,7 +53,7 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
 
 `command -v codex`, `codex --version`, `codex sandbox --help`,
 `command -v claude`, `claude --version`, `claude --help`로 사용될 binary와
-기능을 확인한다. P06 조사 시 PATH Codex CLI는 0.169.0, Desktop daemon은
+기능을 확인한다. 마지막 조사 시 PATH Codex CLI는 0.169.0, Desktop daemon은
 0.171.0, Claude는 2.1.328이었다. 다음 실행은 그때의 실제 판본을 다시
 기록한다. Codex ChatGPT login과 Claude claude.ai firstParty Max는
 인증 메타데이터이며 무료 호출이나 정확한 청구액의 증거가 아니다.
@@ -64,8 +64,8 @@ packet과 결과 경로를 따로 정하고 관측 후 임시물을 삭제한다
 
 #### AI Agent 샌드박스 및 권한 경계
 
-현재 P06 요청은 기존 계정·모델·기능 한도에서 한정한 실제 검증을
-허용한다. 전역 trust·credential·구독 변경, source 수정·배포·merge는
+실제 검증은 현재 요청이 허용한 범위와 기존 계정·모델·기능 한도 안에서만
+실행한다. 전역 trust·credential·구독 변경, source 수정·배포·merge는
 검토 권한이 아니다. 공급자 모델 통신과 검토 작업 도구의 외부 통신은
 구분한다. 비용을 관측하지 못하면 `null`과 이유를 기록한다.
 
@@ -193,7 +193,7 @@ workspace-write/null-profile은 아직 읽기 전용 증거가 아니다.
 
 | Promoted owner | Audience outcome | Operating surface |
 | --- | --- | --- |
-| N/A — no promoted owner | 실행자와 운영자가 선택한 경로의 실제 권한·검토 결과·한계를 따로 확인한다. | 이 checkout의 Codex·Claude 검토 경로와 P07 환경 인계 |
+| N/A — no promoted owner | 실행자와 운영자가 선택한 경로의 실제 권한·검토 결과·한계를 따로 확인한다. | 이 checkout의 Codex·Claude 검토 경로 |
 
 ### 외부 근거
 

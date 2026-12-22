@@ -3,11 +3,11 @@ name: "external-service-contract-audit"
 description: "Use when auditing selectorless external Service/EndpointSlice mappings or repository consumers of external HTTP, database and OTLP endpoints."
 metadata:
   title: "External Service Contract Audit"
-  version: "1.2.0"
+  version: "1.2.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-12-12"
+  updated: "2026-12-22"
 disable-model-invocation: true
 ---
 
@@ -55,7 +55,7 @@ external-endpoint contract and fails explicitly.
    read [protocol contracts](references/external-service-contracts.md) for the
    affected protocol. Do not read secret values.
 2. From the repository root run
-   `python3 .agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py --root .`.
+   `"$HOME/.venvs/hyhome-validation/bin/python" .agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py --root .`.
    The dedicated [checker](scripts/validate-service-endpoints.py) joins numeric
    backend ports across all slices. Identical repeated endpoints are valid;
    split named ports aggregate. Selector-managed Services are excluded.

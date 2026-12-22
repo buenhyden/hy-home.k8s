@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.5"
+version: "2.1.6"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -59,11 +59,9 @@ invocation. The common procedure retains the selected role and user scope.
   authorized delegation through the available runtime mechanism.
 - Read shared skills through `.claude/skills`, a view of the neutral owner.
   File presence alone does not prove native discovery or use.
-  Observed on Claude Code (2026-12-02, operator-run, 11:31-11:32Z):
-  `/k8s-validate` was discovered natively through the `.claude/skills` link and
-  ran: YAML 104 OK, assurance render 14 PASS and 9 DEFER, schema 20 PASS and
-  17 SKIPPED, kube-linter v0.8.3 PASS, structure, external-service and secrets
-  PASS. The client version was not recorded for that run.
+  Observed on Claude Code (2026-12-02, operator-run, client version not
+  recorded): `/k8s-validate` was discovered natively through the
+  `.claude/skills` link and ran.
 - Tracked permissions are the allow, ask and deny rules in
   `.claude/settings.json`.
   Deny is checked first and no allow can
@@ -196,12 +194,10 @@ invocation. The common procedure retains the selected role and user scope.
   [context and memory](../.agents/governance/context-and-memory.md). Existing
   native memory files are neither deleted nor imported. A setting proves
   intent only; whether a session honors it is separate runtime evidence.
-- Reviewed and not adopted on 2026-10-27: no project MCP server
-  is registered (no `.mcp.json` and no MCP key in tracked settings), no IDE
-  shortcut, code-action or inline-edit configuration is tracked, and no
-  model-generated test cases are used. Adding any of them is a separate
-  scoped change. Session capture (CTX-R022, above) was adopted after that
-  review; native auto memory stays off.
+- Not adopted: no project MCP server is registered (no `.mcp.json` and no MCP
+  key in tracked settings), no IDE shortcut, code-action or inline-edit
+  configuration is tracked, and no model-generated test cases are used. Adding
+  any of them is a separate scoped change.
 - Treat ignored local warning files as auxiliary context, not shared policy or
   a substitute for repository validators.
 - Do not add native metadata fields from assumptions about another client
