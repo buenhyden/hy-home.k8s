@@ -1,6 +1,6 @@
 ---
 title: "Main Release Preparation"
-version: "3.0.2"
+version: "3.0.4"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"

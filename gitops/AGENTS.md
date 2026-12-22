@@ -74,8 +74,8 @@ directly:
 - `bash scripts/validate-gitops-structure.sh`
 - `bash scripts/validate-k8s-manifests.sh .`
 - `bash scripts/validate-policy-gates.sh .`
-- `python3 scripts/validate-gitops-change-set.py --root . --base-ref HEAD`
-- `python3 scripts/validate-vault-eso-contracts.py --root .`
+- `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-gitops-change-set.py --root . --base-ref HEAD`
+- `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-vault-eso-contracts.py --root .`
 
 ### Reporting
 

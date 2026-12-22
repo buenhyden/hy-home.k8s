@@ -67,7 +67,7 @@ Run the selected checks with
 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, or these
 directly:
 
-- `python3 scripts/run-contract-tests.py --root . --suite <suite>`
+- `"$HOME/.venvs/hyhome-validation/bin/python" scripts/run-contract-tests.py --root . --suite <suite>`
 - `ruff check tests`
 
 ### Reporting

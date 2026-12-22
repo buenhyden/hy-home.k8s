@@ -72,9 +72,9 @@ Run the selected checks with
 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, or these
 directly:
 
-- `python3 scripts/validate-github-actions-security.py --root .`
-- `python3 scripts/validate-ci-python-contract.py --root .`
-- `python3 scripts/run-contract-tests.py --root . --suite ci-metadata`
+- `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-github-actions-security.py --root .`
+- `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-ci-python-contract.py --root .`
+- `"$HOME/.venvs/hyhome-validation/bin/python" scripts/run-contract-tests.py --root . --suite ci-metadata`
 
 ### Reporting
 
