@@ -1,8 +1,8 @@
 ---
 title: "Agent Instruction Conflict Cleanup"
-version: "0.1.2"
+version: "1.0.0"
 type: "sdlc/spec"
-status: "draft"
+status: "approved"
 owner: "platform"
 updated: "2026-12-22"
 artifact_id: "SPEC-0001"

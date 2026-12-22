@@ -1,8 +1,8 @@
 ---
 title: "Resolve Conflicting and Stale Agent Instructions"
-version: "0.1.2"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-22"
 artifact_id: "SPEC-0001-TSK-0001"
@@ -70,13 +70,19 @@ The five `FIX` findings of EVD-005 were corrected and merged through pull
 request 571: the ADR condition (F1), the meaning of the
 approval hashes (F2), the Codex observations (F3), the Spec scope (F4) and the
 maintenance runbook command (F5). The two of EVD-009 are corrected in the Spec (G1)
-and in Inputs and Authority (G2). EVD-004 stays open until a review covers that text.
+and in Inputs and Authority (G2), and EVD-011 reviewed that text.
+
+On 2026-12-22 the operator approved the Spec and Plan and accepted all four criteria:
+request `d55045f4a07ea5e6` accepted the criteria on the condition that the review found
+no BLOCK or FIX, and request `69d248b514f073e7`, given after the operator saw the three
+FIX findings of EVD-011, confirmed recording both decisions once those were delivered
+separately. No blocker is open.
 
 ##### Lifecycle Traceability
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-002, EVD-003, EVD-005 and EVD-008 passed; EVD-004 stays open until a review covers the corrected text |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | PASS | EVD-002, EVD-003, EVD-005, EVD-008, EVD-009 and EVD-011 |
 
 #### Verification Evidence
 
@@ -94,11 +100,12 @@ and in Inputs and Authority (G2). EVD-004 stays open until a review covers that 
 | EVD-008 | [AC-0001](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | review | F1 to F5 against AUTHOR-R013, the text of `.codex/provider.md` at `3cbbc525` and the diff of `46b8478` | none | Author comparison of the five corrected findings with their sources | none | PASS | Each finding was confirmed and corrected on `docs/fix-instruction-review-findings`; this is the author's check, not an independent review | true | none |
 | EVD-009 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | review | Diff `2ceee2a2..8603470a` with changed files, owners and the original Codex note, copied outside the checkout | Claude Code 2.1.354, `opus` at high effort, new restricted session with Read and Write only | Independent read-only review, WS-ENV-0002 Claude route | 0 | PASS | Session output, 2026-12-22, 78 s, reported cost 1.44 USD. Enforcement `enforced`, source write `denied`, outside read denied, for its file tools. 0 BLOCK, 2 FIX, 2 NOTE. F2 to F5 of EVD-005 were judged corrected and F1 corrected in the rule texts only, so AC-0001 stays partly met and EVD-004 stays open. FIX for a tracked follow-up, owner platform: G1 the Behavior Contract of the Spec still states the architect rule without the conflict condition; G2 Inputs and Authority names no request for the earlier edits in `46b8478`, which were requests `57c237cca8e26193` and `7a0d3507e158749e` | true | none |
 | EVD-010 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator request 66c38835afe71f36, Claude Code session of 2026-12-22", "scope": ["SPEC-0001", "SPEC-0001-PLAN-0001", "SPEC-0001-TSK-0001"], "reviewed_spec_sha256": "c9e27dbffd8cc72fb5c63eda244b2399c7550263eba26488b6a132b63291e3e3", "reviewed_plan_sha256": "0a258898fa34d0bd58dc0dbb77864eeb9cf6aec48c4376423de05a32d6ccd1a9", "request_revision": "974b0da3801e8ce3cbfdd0c92d7667ff286c1712b857b1941acf368629c0b8c5", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
+| EVD-011 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-001 | review | Package diff and current text at `e4f9f44d` with owners and consumers, copied outside the checkout | Claude Code 2.1.354, `opus` at high effort, new restricted session with Read and Write only | Independent read-only review | 0 | PASS | Session output, 2026-12-22, 117 s, reported cost 2.50 USD. Enforcement `enforced`, source write `denied`, outside read denied, for its file tools. 0 BLOCK, 3 FIX, 1 NOTE; all four criteria judged met. H1, README edits on the package branch, was resolved by delivering them in pull request 572; H2 to H4, outside the criteria, were corrected there | true | EVD-004 |
+| EVD-012 | [AC-0003](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator requests d55045f4a07ea5e6 and 69d248b514f073e7, Claude Code session of 2026-12-22", "scope": ["SPEC-0001", "SPEC-0001-PLAN-0001", "SPEC-0001-TSK-0001"], "reviewed_spec_sha256": "ccecf12e3bad7039db8a432015b3d364203744e16224cb65eedb11dcf443ac22", "reviewed_plan_sha256": "ec45f5e19006c69c3010c985c6f276ca3d4ec979e9797650dce5553ce4507317", "request_revision": "974b0da3801e8ce3cbfdd0c92d7667ff286c1712b857b1941acf368629c0b8c5", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Blockers and Decisions of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
 
 ##### Resolution Links
 
-EVD-004 is open until a review covers all four criteria over the corrected text; its
-PASS row names it.
+EVD-011 closes EVD-004. EVD-006 was not required and stays as the record of the Codex route.
 
 #### Acceptance Decision
 
@@ -106,27 +113,39 @@ PASS row names it.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-011 | Operator requests `d55045f4a07ea5e6` and `69d248b514f073e7`, 2026-12-22 | operator | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-009, EVD-011 | Operator requests `d55045f4a07ea5e6` and `69d248b514f073e7`, 2026-12-22 | operator | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-002, EVD-011 | Operator requests `d55045f4a07ea5e6` and `69d248b514f073e7`, 2026-12-22 | operator | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-011 | Operator requests `d55045f4a07ea5e6` and `69d248b514f073e7`, 2026-12-22 | operator | platform | none |
 
 ##### Remaining Conditions
 
-The operator approves the Spec and Plan and decides the four criteria. The
-package then leaves the tree under the document lifecycle policy.
+None for the criteria. Provider behavior after the change is not observed.
+
+Exit decision for this package, under DOCLIFE-R008 and DOCLIFE-R014:
+
+- **Consumers**: only `docs/03.specs/README.md` links the package; its rows leave with it.
+- **Durable obligations**: in the owners the Promotion Receipt names.
+- **Holds**: none known.
+- **Authority**: operator request `69d248b514f073e7`, which includes deleting the package.
+- **Method**: delete the three files in one commit; Git history keeps them.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The three durable owners in the Plan hold their text on `main`: the session capture
-and review rules since `2ceee2a2`, the corrected architect role since `3291d1f5`.
+| Promotion ID | Reflected in | On `main` since |
+| --- | --- | --- |
+| Session capture boundary | SAFE-R014 | `2ceee2a2` |
+| Required review by risk class | GIT-R009 and QUAL-R048 | `2ceee2a2` |
+| Operator-accepted ADR revision | Guardrails of the architect role | `3291d1f5` |
 
 ##### Next Owner
 
-Risk class `high`: rules on review, approval and transcript handling change.
-The next owner is the operator, for approval, acceptance and package exit.
+Risk class `high`: rules on review, approval and transcript handling changed. Rollback
+is a revert of the merge commits. The next owner is platform, for the two items outside
+this package: `python3` commands in `scripts/README.md` and `secrets/README.md`, and the
+Codex model `gpt-6-sol`, which the account no longer offers.
 
 ## 적용과 확인
 
