@@ -1,10 +1,10 @@
 ---
 title: "examples"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 # examples
 
@@ -73,9 +73,9 @@ examples/
 
 | Example path | Role | Active source of truth | Validation |
 | --- | --- | --- | --- |
-| `sample-app/` | Minimal local k3d GitOps onboarding template with placeholders. | Compare with `../gitops/workloads/adminer/` before copying patterns beyond Rollout, Service, Ingress, AnalysisTemplate, and ExternalSecret; it becomes active desired state only after copy to `../gitops/workloads/<appname>/`, placeholder replacement, and validation. | `python3 scripts/qa.py full`; `bash scripts/validate-k8s-manifests.sh .`; `bash scripts/check-secret-handling.sh .` |
-| `aws/` | Cloud migration reference implementation for AWS. | [`aws/README.md`](aws/README.md) and adjacent executable assets; not live provider-latest guidance. | `python3 scripts/qa.py full`; `bash scripts/validate-k8s-manifests.sh .`; `bash scripts/check-secret-handling.sh .` |
-| `azure/` | Cloud migration reference implementation for Azure. | [`azure/README.md`](azure/README.md) and adjacent executable assets; not live provider-latest guidance. | `python3 scripts/qa.py full`; `bash scripts/validate-k8s-manifests.sh .`; `bash scripts/check-secret-handling.sh .` |
+| `sample-app/` | Minimal local k3d GitOps onboarding template with placeholders. | Compare with `../gitops/workloads/adminer/` before copying patterns beyond Rollout, Service, Ingress, AnalysisTemplate, and ExternalSecret; it becomes active desired state only after copy to `../gitops/workloads/<appname>/`, placeholder replacement, and validation. | `python3 scripts/qa.py quick`; `bash scripts/validate-k8s-manifests.sh .`; `bash scripts/check-secret-handling.sh .` |
+| `aws/` | Cloud migration reference implementation for AWS. | [`aws/README.md`](aws/README.md) and adjacent executable assets; not live provider-latest guidance. | `python3 scripts/qa.py quick`; `bash scripts/validate-k8s-manifests.sh .`; `bash scripts/check-secret-handling.sh .` |
+| `azure/` | Cloud migration reference implementation for Azure. | [`azure/README.md`](azure/README.md) and adjacent executable assets; not live provider-latest guidance. | `python3 scripts/qa.py quick`; `bash scripts/validate-k8s-manifests.sh .`; `bash scripts/check-secret-handling.sh .` |
 
 ##### Interfaces
 
@@ -118,7 +118,7 @@ provider credential, secret material, live 계정이나 클러스터 변경은 �
 1. 로컬 앱 온보딩은 [sample-app](sample-app/README.md)을 복사해 시작한다.
 2. AWS/Azure 예시는 각 provider README와 현재 공식 자료를 함께 검토한다.
 3. provider module, Kubernetes version, ingress/gateway 선택이 바뀌면 관련 README와 실행 자산을 같은 변경에서 갱신한다.
-4. 변경 후 `python3 scripts/qa.py full`와 outdated marker scan을 실행한다.
+4. 변경 후 `python3 scripts/qa.py quick`과 outdated marker scan을 실행한다.
 
 ###### Link Basis
 
@@ -152,7 +152,7 @@ cp -r examples/sample-app gitops/workloads/<appname>
 
 ##### Readiness
 
-복사한 예시에 맞춰 `python3 scripts/qa.py full`,
+복사한 예시에 맞춰 `python3 scripts/qa.py quick`,
 `bash scripts/validate-k8s-manifests.sh .`,
 `bash scripts/check-secret-handling.sh .`를 실행한다. 이 저장소 정적 검사는
 provider나 live cluster의 준비 상태를 증명하지 않는다.
