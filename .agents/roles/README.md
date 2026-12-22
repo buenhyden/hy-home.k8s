@@ -46,8 +46,9 @@ updated: "2026-12-22"
 
 native 설정 파일은 권한과 등록을 담으므로 운영자가 소유하고, 에이전트는 운영자가
 그 변경을 요청했을 때만 고친다: `.claude/settings.json`, `.codex/config.toml`,
-`.codex/hooks.json`, `.codex/rules/`, `.agents/hooks.json`, `.agents/config/`와 세
-`bindings.json`의 도구·권한 범위. hook 스크립트는
+`.codex/hooks.json`, `.codex/rules/`, `.agents/hooks.json`, `.agents/config/`,
+`.claude/commands/`의 `allowed-tools`, 그리고 세 `bindings.json`에서 모델과 effort를
+뺀 나머지 값. hook 스크립트는
 [repo-tooling-engineer](repo-tooling-engineer.md), `bindings.json`의 모델과 effort
 값은 [governance-steward](governance-steward.md)가 맡는다. 이 구분은 역할 규칙이며
 파일 단위 쓰기 차단이 아니다.

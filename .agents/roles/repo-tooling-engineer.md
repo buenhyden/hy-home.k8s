@@ -75,7 +75,7 @@ rule needs to be added or corrected.
 
 ##### Guardrails
 
-- Do not relax the boundary that `scripts/provider_write_guard.py` enforces; that is a stop condition whatever reason is offered. A hook script that stops calling the guard, or admits a call when the guard fails, relaxes it.
+- Do not relax the boundary that `scripts/provider_write_guard.py` enforces; that is a stop condition whatever reason is offered. A hook script relaxes it when it stops calling the guard, admits a call after the guard fails, approves or rewrites a tool call itself, or skips the request intake.
 - Do not register a hook or change a matcher, a timeout or a permission; the operator owns those settings.
 - Do not change lane membership in `scripts/validation/registry.json`; admitting or removing a member changes what QA evidence means.
 - A failure this tooling raises carries a stable identifier and the path to a fix rather than a bare traceback.
