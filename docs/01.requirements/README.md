@@ -1,6 +1,6 @@
 ---
 title: "01.requirements"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -8,21 +8,7 @@ updated: "2026-12-22"
 ---
 # 01.requirements
 
-## 문서 개요
-
-### 목적과 독자
-
-이 README는 docs/01.requirements에서 현재 소유 문서를 찾는 작성자와 검토자를 안내한다. 이 컬렉션의 목적은 [Purpose](#purpose)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 docs/01.requirements의 탐색 경로를 유지한다. 소유 파일은 [Paths](#paths), 진입 방법은 [Usage](#usage)에 연결하며 개별 문서의 계약은 해당 정본이 소유한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -156,23 +142,3 @@ Requirement Package의 안정 ID는 `REQ-####`이고 경로 번호와 반드시
 2. `approved` 문서는 현재 요구 권위다. downstream AD/ADR/Spec과 구현 증적을 함께 확인한다.
 3. 구현·운영 적용·완료 판정 전에 적용되는 승인된 근거나 별도로 검증한 범위별 승인을 확인한다. 초안은 해당 범위의 참고 입력으로 두고 문서 상태를 유지한다. 권한과 증거의 확인 기준은 [Document Lifecycle](../00.workspace/03.process/0003-document-lifecycle.md#requirements)을 따른다.
 4. 과거 문서는 현재 권위가 아니다. 대체·완료된 문서는 지속 의무가 현재 소유 문서에 있으며 Archived Lineage 항목이 필요 없다([WS-ADR-0008](../00.workspace/02.architecture/02.decisions/0008-unvalidated-archive.md)).
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

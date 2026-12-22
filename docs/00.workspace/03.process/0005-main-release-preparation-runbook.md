@@ -1,6 +1,6 @@
 ---
 title: "Main Release Preparation"
-version: "3.0.7"
+version: "3.0.8"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -41,10 +41,6 @@ main에 통합된 공개 계약 변경을 릴리스하려는 경우 사용한다
 관련 문서: [`CHANGELOG.md`](../../../CHANGELOG.md), [`scripts/release.py`](../../../scripts/release.py)
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -172,16 +168,6 @@ operator가 새 버전의 범위와 승인·회복 경로를 결정하고, 원�
 Release 이력을 보존한다. 원격 결과가 불명확하면 재시도 전에 동일 대상
 존재 여부부터 조회한다.
 
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
 ## 관계와 출처
 
 ### 관련 문서
@@ -191,7 +177,3 @@ Release 이력을 보존한다. 원격 결과가 불명확하면 재시도 전�
 | N/A — no promoted owner | Reviewed main release-preparation PR, one SemVer producer and external publication boundary | Release Task and observed GitHub Release/tag |
 
 관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

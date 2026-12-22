@@ -1,30 +1,16 @@
 ---
 title: "K8s GitOps Platform Operations Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "POL-0001"
 ---
 
 # K8s GitOps Platform Operations Policy
 
-## 문서 개요
-
-### 목적과 독자
-
-이 정책은 K8s GitOps Platform Operations Policy의 운영 조건을 적용할 플랫폼 운영자와 변경 검토자를 위한 규칙이다. 정책 목표는 [Objective](#objective)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#applies-to), 규칙과 집행 조건은 [Rules](#rules) 및 [Enforcement](#enforcement)가 소유한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -226,23 +212,3 @@ NetworkPolicy, CI workflow 계약이 바뀔 때 즉시 검토한다. 고정된 j
 | Promoted owner | Control owner | Enforcement surface |
 | --- | --- | --- |
 | N/A — 이 정책이 현재 통제의 지속 owner이며 승격 대상 상위 문서가 없다 | Platform Owner; Security Reviewer for secrets and exceptions | k3d topology, GitOps desired state, OpenBao/ESO, ingress, AppProject, NetworkPolicy, static and approved runtime evidence |
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

@@ -1,6 +1,6 @@
 {
   "contract_id": "WORKSPACE-DOCUMENT-CORE",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "state": "designed-for-local-adoption",
   "authority": "이 파일은 공통 문서 구조와 의미 계약의 정본이다. 적용·변경 권한은 각 워크스페이스의 지속 문서 거버넌스가 소유하며 실제 채택 상태와 경로는 로컬 등록부에서 확인한다.",
   "required_metadata_meanings": ["title", "version", "kind", "owner", "lifecycle", "scope"],
@@ -10,6 +10,88 @@
     "내용 계약": ["입력과 전제", "본문과 규칙"],
     "적용과 확인": ["적용 방법", "확인 기준"],
     "관계와 출처": ["관련 문서", "외부 근거"]
+  },
+  "omittable_sections": {
+    "rule": "역할 절이 같은 내용을 이미 담으면 그 공통 H3를 생략하고 안내 문구로 채우지 않는다. owners는 역할마다 공통 H3와 그 내용을 담는 필수 역할 절을 적는다. without_content의 절은 본문이 링크와 출처를 담거나 적을 내용이 없을 때 생략한다. 하위 절이 모두 빠진 H2도 생략한다. owners에 없는 역할은 여덟 H3를 모두 둔다.",
+    "without_content": [
+      "관련 문서",
+      "외부 근거"
+    ],
+    "owners": {
+      "root-readme": {
+        "목적과 독자": "Audience",
+        "책임과 적용 범위": "Purpose",
+        "입력과 전제": "Prerequisites",
+        "적용 방법": "Getting Started",
+        "확인 기준": "First Use"
+      },
+      "stage-readme": {
+        "목적과 독자": "Purpose",
+        "책임과 적용 범위": "Excluded Responsibilities",
+        "입력과 전제": "Paths",
+        "적용 방법": "Usage",
+        "확인 기준": "Checks"
+      },
+      "service-readme": {
+        "목적과 독자": "Purpose",
+        "책임과 적용 범위": "Interfaces",
+        "입력과 전제": "Prerequisites",
+        "적용 방법": "Usage",
+        "확인 기준": "Checks"
+      },
+      "runbook": {
+        "목적과 독자": "Trigger",
+        "책임과 적용 범위": "Targets",
+        "입력과 전제": "Preflight",
+        "적용 방법": "Procedure",
+        "확인 기준": "Verification"
+      },
+      "policy": {
+        "목적과 독자": "Objective",
+        "책임과 적용 범위": "Applies To",
+        "입력과 전제": "Applies To",
+        "적용 방법": "Rules",
+        "확인 기준": "Enforcement"
+      },
+      "prompt": {
+        "목적과 독자": "Overview",
+        "책임과 적용 범위": "Authority Boundary",
+        "입력과 전제": "Inputs",
+        "적용 방법": "Output",
+        "확인 기준": "Validation"
+      },
+      "knowledge-map": {
+        "입력과 전제": "Authority Boundary",
+        "적용 방법": "Pointer Index",
+        "확인 기준": "Validation and Refresh"
+      },
+      "vocabulary": {
+        "입력과 전제": "Normative Language",
+        "적용 방법": "Normative Language",
+        "확인 기준": "Maintenance"
+      },
+      "evaluation-results": {
+        "입력과 전제": "Pair Coverage",
+        "적용 방법": "Aggregate",
+        "확인 기준": "Limitations"
+      },
+      "workspace-glossary": {
+        "입력과 전제": "용어 정의 규칙",
+        "적용 방법": "용어 정의 규칙",
+        "확인 기준": "공통 용어집과의 경계"
+      },
+      "workspace-process-policy": {
+        "입력과 전제": "규범 규칙 표",
+        "적용 방법": "상태 전이 및 승인 절차",
+        "확인 기준": "상태 전이 및 승인 절차"
+      },
+      "workspace-quality-standard": {
+        "입력과 전제": "품질 속성과 위험 등급",
+        "적용 방법": "단계별 검증 매트릭스",
+        "확인 기준": "단계별 검증 매트릭스"
+      },
+      "workspace-environment-spec": {}
+    }
   },
   "relation_kinds": [
     "requires",

@@ -27,7 +27,9 @@ from common_document_contract import (
     CommonDocumentError,
     has_common_envelope,
     metadata_projection,
+    omitted_sections,
     payload_markdown,
+    section_owners,
 )
 
 # This module is the markdown-profile facade over the document contract.
@@ -2744,6 +2746,11 @@ def validate_document_text(
     ):
         try:
             projected = payload_markdown(text, profile_id=profile.profile_id)
+            held = section_owners().get(profile.document_role or "", {})
+            if missing := [n for n in omitted_sections(text) if n not in held]:
+                raise CommonDocumentError(
+                    "this role may not omit common section " + ", ".join(missing)
+                )
             body = (
                 extract_frontmatter(projected)[2]
                 if projected.startswith("---\n")

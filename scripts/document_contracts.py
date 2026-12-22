@@ -30,6 +30,7 @@ from typing import (
 import yaml
 
 from common_document_contract import (
+    PAYLOAD_SECTION,
     CommonDocumentError,
     has_common_envelope,
     payload_markdown,
@@ -2350,6 +2351,39 @@ def _registry_section_diagnostics(
     ]
 
 
+def _section_owner_faults(
+    raw_registry: Mapping[str, Any], contract: Mapping[str, Any]
+) -> list[str]:
+    """Check that each omittable common H3 has a required role section to hold it."""
+    record = contract.get("omittable_sections")
+    headings = {
+        child for children in contract["headings"].values() for child in children
+    } - {PAYLOAD_SECTION}
+    if not isinstance(record, Mapping) or not isinstance(record.get("owners"), Mapping):
+        return ["omittable sections need an owner per role"]
+    faults = []
+    if not set(record.get("without_content", ())) <= headings:
+        faults.append("a section left out without content is no common H3")
+    required: dict[str, set[str]] = {}
+    for form in raw_registry["common_forms"]["forms"]:
+        titles = required.setdefault(form["form_id"], set())
+        for section in form["sections"]:
+            if section["requiredness"] == "required":
+                titles.add(section["title"])
+                titles |= {
+                    child["title"]
+                    for child in section.get("children", [])
+                    if child["requiredness"] == "required"
+                }
+    for role, owners in record["owners"].items():
+        # A role without a form here admits no document, so it allows nothing.
+        if role in required and (
+            not set(owners) <= headings or not set(owners.values()) <= required[role]
+        ):
+            faults.append(f"{role}: an omitted section has no required role section")
+    return faults
+
+
 def _common_document_binding_diagnostics(
     root: Path, raw_registry: Mapping[str, Any]
 ) -> tuple[Diagnostic, ...]:
@@ -2454,6 +2488,7 @@ def _common_document_binding_diagnostics(
         or not all(isinstance(rule, str) and rule.strip() for rule in rules.values())
     ):
         faults.append("section rules must cover each common H3 once, in order")
+    faults.extend(_section_owner_faults(raw_registry, contract))
     return tuple(
         _diagnostic(
             "REGISTRY_COMMON_DOCUMENT",

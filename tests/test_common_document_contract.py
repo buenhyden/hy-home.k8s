@@ -164,6 +164,52 @@ class CommonDocumentProjectionTests(unittest.TestCase):
                 FRONTMATTER + SHELL + "## 문서 개요\n", profile_id="sdlc/spec"
             )
 
+    def test_a_shell_may_omit_sections_but_never_the_payload(self) -> None:
+        short = "# E\n\n## 내용 계약\n### 본문과 규칙\n#### Role section\nBody.\n"
+        text = FRONTMATTER + short
+        self.assertTrue(has_common_envelope(text))
+        self.assertIn(
+            "## Role section\nBody.", payload_markdown(text, profile_id="sdlc/spec")
+        )
+        self.assertEqual(relation_rows(text), ())
+        self.assertEqual(
+            COMMON.omitted_sections(text),
+            tuple(name for name in COMMON.section_rules() if name != "본문과 규칙"),
+        )
+        self.assertEqual(COMMON.omitted_sections(FRONTMATTER + SHELL), ())
+        for name, broken in (
+            ("payload", SHELL.replace("### 본문과 규칙\n", "")),
+            ("empty H2", short + "## 관계와 출처\n"),
+            ("order", short + "## 문서 개요\n### 목적과 독자\nX.\n"),
+            ("unknown", short + "## 관계와 출처\n### 기타\nX.\n"),
+            ("duplicate", SHELL.replace("### 확인 기준", "### 적용 방법")),
+        ):
+            with self.subTest(name), self.assertRaises(CommonDocumentError):
+                payload_markdown(FRONTMATTER + broken, profile_id="sdlc/spec")
+
+    def test_an_omitted_section_names_a_required_role_section(self) -> None:
+        registry = load_registry(ROOT)
+        forms = {
+            p.document_role: p.form for p in registry.profiles if p.form is not None
+        }
+        owners = COMMON.section_owners()
+        self.assertIn("runbook", owners)
+        self.assertNotIn("spec", owners)
+        original = json.loads((ROOT / "docs/99.templates/registry.json").read_text())
+        self.assertLessEqual(set(owners), set(forms))
+        for role, change in (
+            ("runbook", {"적용 방법": "No Such Heading"}),
+            ("runbook", {"본문과 규칙": "Procedure"}),
+            ("runbook", {"없는 절": "Procedure"}),
+        ):
+            with self.subTest(role=role, change=change):
+                found = document_contracts._section_owner_faults(
+                    original,
+                    COMMON._core_contract()
+                    | {"omittable_sections": {"owners": {role: change}}},
+                )
+                self.assertTrue(found)
+
     def test_native_fence_must_close(self) -> None:
         malformed = FRONTMATTER + SHELL.replace(
             "#### Role section\nBody.\n##### Detail\nDetail.",
@@ -253,19 +299,19 @@ class CommonDocumentProjectionTests(unittest.TestCase):
                     with self.assertRaises(CommonDocumentError):
                         COMMON.section_rules()
 
-    def test_local_contract_pins_edition_1_1_1_as_adopted(self) -> None:
-        # The user adopted 1.1.1 on 2026-12-11; the adoption lives in the
+    def test_local_contract_pins_edition_1_2_0_as_adopted(self) -> None:
+        # The user adopted 1.2.0 on 2026-12-22; the adoption lives in the
         # binding, while the shared core keeps its own state.
         contract = COMMON._core_contract()
         self.assertEqual(
             (contract["version"], contract["state"]),
-            ("1.1.1", "designed-for-local-adoption"),
+            ("1.2.0", "designed-for-local-adoption"),
         )
         binding = json.loads((ROOT / "docs/99.templates/registry.json").read_text())[
             "common_document_contract"
         ]
-        self.assertEqual((binding["version"], binding["stage"]), ("1.1.1", "adopted"))
-        self.assertEqual(binding["approved_at"], "2026-12-11")
+        self.assertEqual((binding["version"], binding["stage"]), ("1.2.0", "adopted"))
+        self.assertEqual(binding["approved_at"], "2026-12-22")
 
     def test_core_state_is_shared_and_adoption_is_read_from_the_binding(self):
         original = json.loads((ROOT / "docs/99.templates/registry.json").read_text())

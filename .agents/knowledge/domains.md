@@ -1,6 +1,6 @@
 ---
 title: "Domain Index"
-version: "1.0.6"
+version: "1.0.7"
 type: "governance/knowledge"
 status: "active"
 owner: "platform"
@@ -24,10 +24,6 @@ carries no content of its own.
 platform은 이 지식 지도를 유지한다. 권한 경계는 [Authority Boundary](#authority-boundary), 실제 포인터는 [Pointer Index](#pointer-index)에 기록한다.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -89,16 +85,6 @@ knowledge validator. A row is refreshed when its domain changes owner, and
 retired when the domain stops existing. A new operating policy or runbook does
 not by itself require a row; only a change of canonical owner does.
 
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
 ## 관계와 출처
 
 ### 관련 문서
@@ -106,7 +92,3 @@ not by itself require a row; only a change of canonical owner does.
 - [Common Knowledge](README.md)
 - [Project Map](project-map.md)
 - Operations policies (`docs/05.operations/02.policies/README.md`)
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

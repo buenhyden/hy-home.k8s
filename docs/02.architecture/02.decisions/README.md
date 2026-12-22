@@ -1,6 +1,6 @@
 ---
 title: "02.architecture/02.decisions (Product ADR)"
-version: "1.2.5"
+version: "1.2.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -9,21 +9,7 @@ updated: "2026-12-22"
 
 # 02.architecture/02.decisions (Product ADR)
 
-## 문서 개요
-
-### 목적과 독자
-
-이 README는 docs/02.architecture/02.decisions에서 현재 소유 문서를 찾는 작성자와 검토자를 안내한다. 이 컬렉션의 목적은 [Purpose](#purpose)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 소유 파일은 [Paths](#paths), 진입 방법은 [Usage](#usage)에 연결하며 개별 문서의 계약은 해당 정본이 소유한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -140,23 +126,3 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 
 1. 이 log에는 superseded·retired·deprecated 상태의 ADR을 두지 않는다. 결정 전체를 대체할 때는 새 ADR의 `supersedes`와 Traceability에 이전 ID를 적는다. [문서 수명주기 정책](../../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인한 뒤 같은 변경에서 삭제한다. 일부 조항만 개정할 때는, 현재 요구와 충돌하는 조항이면 운영자가 승인한 개정을 기존 ADR에 직접 반영하거나([AUTHOR-R013](../../00.workspace/03.process/0002-document-authoring.md#requirements)), 기존 ADR을 보존하고 새 ADR에 개정 범위를 적는다.
 2. ADR의 보존·복구와 처분 조건은 [문서 수명주기 정책](../../00.workspace/03.process/0003-document-lifecycle.md)의 DOCLIFE-R014와 DOCLIFE-R015를 따른다. 끝난 Stage 03 package의 종료 조건은 DOCLIFE-R008이 소유한다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

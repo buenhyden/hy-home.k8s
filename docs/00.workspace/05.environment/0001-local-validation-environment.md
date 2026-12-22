@@ -1,6 +1,6 @@
 ---
 title: "로컬 검증 환경 준비 가이드"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
@@ -147,7 +147,3 @@ checkout 밖의 계정 소유 환경에서 lock 설치가 성공하고, 기록�
 | Promoted owner | Audience outcome | Operating surface |
 | --- | --- | --- |
 | N/A — no promoted owner | 개발자와 검증 담당자가 동일 lock과 실제 interpreter identity로 로컬 검증 환경을 준비한다. 원래 Spec·Plan의 승인 범위와 이번 요청의 실행 권한은 Task에서 구분한다. | 이 checkout의 로컬 Python 검증 환경과 Git hook 연결 전 준비 |
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

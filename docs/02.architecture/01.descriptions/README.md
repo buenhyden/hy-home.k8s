@@ -1,6 +1,6 @@
 ---
 title: "02.architecture/descriptions (AD)"
-version: "1.2.2"
+version: "1.2.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -9,21 +9,7 @@ updated: "2026-12-22"
 
 # 02.architecture/descriptions (AD)
 
-## 문서 개요
-
-### 목적과 독자
-
-이 README는 docs/02.architecture/01.descriptions에서 현재 소유 문서를 찾는 작성자와 검토자를 안내한다. 이 컬렉션의 목적은 [Purpose](#purpose)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 docs/02.architecture/01.descriptions의 탐색 경로를 유지한다. 소유 파일은 [Paths](#paths), 진입 방법은 [Usage](#usage)에 연결하며 개별 문서의 계약은 해당 정본이 소유한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -120,23 +106,3 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 ##### Checks
 
 1. ADR 전체를 대체할 때는 후속 ADR의 `supersedes`와 Traceability가 이전 ID를 유지한다. 삭제 전에는 [문서 수명주기 정책](../../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인한다. 일부 조항만 개정할 때는 기존 ADR을 보존하고 후속 ADR의 Traceability에 개정 범위를 적는다([WS-ADR-0009](../../00.workspace/02.architecture/02.decisions/0009-governance-decision-current-state-amendment.md)).
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

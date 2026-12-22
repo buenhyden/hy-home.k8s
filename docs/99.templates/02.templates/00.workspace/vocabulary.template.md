@@ -25,10 +25,6 @@ updated: "{{UPDATED}}"
 
 ## 내용 계약
 
-### 입력과 전제
-
-<!-- 작성 규칙: 이 문서를 작성할 때 필요한 실제 입력, 권한과 전제를 밝힌다. -->
-
 ### 본문과 규칙
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
@@ -48,16 +44,6 @@ updated: "{{UPDATED}}"
 
 #### Maintenance
 <!-- 작성 규칙: name who changes a term, how a contract edition is adopted, and the check that judges both physical glossaries and duplicate TERM IDs across them. -->
-
-## 적용과 확인
-
-### 적용 방법
-
-<!-- 작성 규칙: 실제 사용 방법과 적용 대상을 설명한다. -->
-
-### 확인 기준
-
-<!-- 작성 규칙: 이 문서 유형에 해당하는 확인 방법과 한계를 적는다. -->
 
 ## 관계와 출처
 

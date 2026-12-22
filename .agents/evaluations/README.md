@@ -1,6 +1,6 @@
 ---
 title: "Agent Evaluation Evidence"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -9,21 +9,7 @@ updated: "2026-12-22"
 
 # Agent Evaluation Evidence
 
-## 문서 개요
-
-### 목적과 독자
-
-이 README는 .agents/evaluations의 사용·연결·검사 위치를 찾는 운영자와 기여자를 안내한다. 현재 역할은 [Service](#service)와 [Usage](#usage)에 기록한다.
-
-### 책임과 적용 범위
-
-platform은 .agents/evaluations의 진입 경로를 유지한다. 이 경로의 파일과 경계는 [Purpose](#purpose), 사용 조건은 [Usage](#usage), 검사는 [Checks](#checks)가 설명한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -97,23 +83,3 @@ provider·native·runtime 주장은 원래 근거 소유자가 가진다.
 기록한 뒤 `results.md`에서 한 번만 집계한다. provider·세션을 쓸 수 없거나
 skill 또는 응답이 없으면 원래 Task 소유자에게 보고한다. 행을 채우려고 출력을
 합성하지 않는다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

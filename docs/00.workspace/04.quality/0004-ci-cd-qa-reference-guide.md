@@ -1,6 +1,6 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "3.0.5"
+version: "3.0.6"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -51,10 +51,6 @@ style·목적 검사를 각자의 입력에서 확인하며, 현재 범위는
 적용 범위는 [품질 속성과 위험 등급](#품질-속성과-위험-등급)에, 규칙과 단계별 검증은 [단계별 검증 매트릭스](#단계별-검증-매트릭스)에, 예외와 한계는 [실패 처리 및 예외 기준](#실패-처리-및-예외-기준)에 둔다.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
 
@@ -174,16 +170,6 @@ hook 연결과 커밋 메시지 검증 절차는
   `NOT_APPLICABLE`는 검사 대상이 없을 때만 사용한다.
 - live cluster, OpenBao, 외부 API 검증은 정적 QA의 기본 범위로 확장하지 않는다.
 
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할별 본문에 기록된 사용 조건과 절차를 적용한다.
-
-### 확인 기준
-
-아래 역할별 본문의 검증·확인 조건과 그 한계에 따른다.
-
 ## 관계와 출처
 
 ### 관련 문서
@@ -191,7 +177,3 @@ hook 연결과 커밋 메시지 검증 절차는
 | Promoted owner | Audience outcome | Operating surface |
 | --- | --- | --- |
 | N/A — no promoted owner | 검증 결과의 범위와 한계를 구분해 handoff한다. | local validators, GitHub Actions, approved runtime evidence |
-
-### 외부 근거
-
-외부 근거가 사용된 경우 아래 역할별 본문의 출처와 적용 범위에서 확인한다.

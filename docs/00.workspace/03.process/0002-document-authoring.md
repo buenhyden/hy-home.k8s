@@ -1,6 +1,6 @@
 ---
 title: "Document Authoring Policy"
-version: "6.0.6"
+version: "6.1.0"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -156,7 +156,9 @@ observations, evidenced findings with severity, corrective owners, and
 verification state. Research owns questions, methods, claims by source,
 limitations, and recommendations. Data owns scope and provenance, production
 method, field meanings and units, observed facts, and staleness bounds. The [common document contract](../../99.templates/01.contracts/common-document-contract.json)
-owns the shared heading envelope and kind meanings. The Registry owns each
+owns the shared heading envelope and kind meanings. Omit a common section only
+where its `omittable_sections` names the role section that holds the content,
+and never fill one with a sentence that only points at the role body. The Registry owns each
 role payload form, and templates provide a starting point;
 each document's actual evidence and owner determine its facts, decisions, and
 current authority.

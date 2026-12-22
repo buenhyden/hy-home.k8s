@@ -1,10 +1,10 @@
 ---
 title: "Common Document Contract v9 and Governed Router Envelopes"
-version: "2.0.2"
+version: "2.1.0"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "WS-ADR-0003"
 scope:
   subject: "hy-home.k8s"
@@ -21,7 +21,7 @@ created: "2026-12-14"
 이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 One public Stage 99 document contract governs every governed Markdown
-document. The adopted shared contract is `WORKSPACE-DOCUMENT-CORE` 1.1.0, kept at
+document. The adopted shared contract is `WORKSPACE-DOCUMENT-CORE` 1.2.0, kept at
 `docs/99.templates/01.contracts/common-document-contract.json` and bound by the
 Registry's `common_document_contract` section. The Registry's profiles are the
 local adapters: each maps one repository profile to a common document kind and
@@ -107,7 +107,7 @@ lifecycle binding, relationships and template binding. JSON Schema validates
 Registry structure and frontmatter value grammar; templates project the
 Registry contract and do not define it.
 
-The adopted `WORKSPACE-DOCUMENT-CORE` 1.1.0 owns the shared document kinds
+The adopted `WORKSPACE-DOCUMENT-CORE` 1.2.0 owns the shared document kinds
 (`profile_kinds`), relation kinds and the profile exclusion list. Each Registry
 profile is the adapter that binds a local profile to one of those kinds. A
 profile with no common kind is declared as excluded or native rather than
@@ -130,6 +130,13 @@ the profile's lowercase kebab-case `family/kind` ID.
 Governed Markdown, including governed README routers, starts with the ordered
 common prefix `title`, `version`, `type`, `status`, `owner` and `updated`. All
 string, date, version and identity scalars use double quotes.
+
+Since edition 1.2.0 (adopted 2026-12-22) a document leaves out a common section
+where its role form already holds the content. The contract's
+`omittable_sections` names each role, the omitted section and the required role
+section that holds it; every other role keeps all eight sections. Before that,
+README, runbook, policy, prompt and other documents carried about 480 sections that only
+pointed at their role body.
 
 A numbered stage document declares its Registry-fixed `layer`. A profile with
 stable identity declares `artifact_id`. Router READMEs declare neither
