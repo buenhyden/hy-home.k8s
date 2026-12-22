@@ -1,6 +1,6 @@
 ---
 title: "AWS Executable Examples"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -43,10 +43,10 @@ platform은 examples/aws의 진입 경로를 유지한다. 이 경로의 파일�
 ###### Current authority transfer
 
 원래의 이전 요구사항·아키텍처 설명 program 계보는 역사적 맥락으로만 남는다.
-현재 플랫폼 요구사항과 아키텍처는 REQ-0004(`docs/01.requirements/README.md`)와
-PROD-AD-0003(`docs/02.architecture/01.descriptions/README.md`)이 소유하고 공통 routing, 승인, QA는 REQ-0003(`docs/01.requirements/README.md`)과
-WS-AD-0001(`docs/00.workspace/02.architecture/01.descriptions/README.md`)이 소유한다. package 안의 실행 상태와 끝나지 않은
-0047..0051 의무는 그대로다. 이 이관은 acceptance나 종료를 뜻하지 않는다.
+현재 플랫폼 요구사항은 REQ-0004(`docs/01.requirements/README.md`)가, 원하는 상태는
+`gitops/`가, 운영 사실은 Stage 05 정책(`docs/05.operations/02.policies/README.md`)이 소유하고 공통 routing, 승인, QA는 REQ-0003(`docs/01.requirements/README.md`)과
+WS-AD-0001(`docs/00.workspace/02.architecture/01.descriptions/README.md`)이 소유한다. 이전 Spec
+0047..0051은 후속 없이 종료되어 tree를 떠났고 Git 이력에만 남는다.
 
 이 진입점은 실행 가능한 AWS 예시 자산의 경계를 정한다. Terraform과
 Kubernetes 파일은 참조 구현이다. 활성 로컬 desired state가 아니며 현재의 AWS

@@ -41,7 +41,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
 
 1. Change the platform only through this tree, a reviewed pull request and Argo CD reconciliation. Never run `kubectl apply`, `delete`, `patch` or `argocd app sync` against the live cluster; those are bootstrap-only or break-glass and need explicit approval.
 2. Never commit a secret value. Reference secrets through ExternalSecret and the Vault/OpenBao store; Vault and ESO own the values.
-3. Keep AppProject boundaries, sync waves and namespace ownership consistent with PROD-AD-0003 and the accepted ADRs.
+3. Keep AppProject boundaries, sync waves and namespace ownership consistent with the GitOps and service mesh policies (`docs/05.operations/02.policies/README.md`).
 4. Change external endpoints only in `platform/external-services/` and keep them consistent with REQ-0004.
 5. Static checks are repository evidence; live sync and health need a separate read-only observation.
 

@@ -1,6 +1,6 @@
 ---
 title: "infrastructure"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -46,7 +46,7 @@ infrastructure/
 ├── verify/                  # 라이브 클러스터 검증 스크립트와 그 유지 계약
 ├── vault/                   # Vault 정책 샘플
 ├── bootstrap-local.sh       # 로컬 플랫폼 bootstrap 진입점
-├── coredns-custom.yaml      # OpenBao 이름을 host 주소로 푸는 CoreDNS zone
+├── coredns-custom.yaml      # OpenBao·Prometheus·Grafana 이름을 host 주소로 푸는 CoreDNS zone
 ├── ipaddresspool.yaml       # MetalLB 로컬 LoadBalancer 주소 풀
 ├── l2advertisement.yaml     # MetalLB L2 advertisement
 └── README.md                # This file
@@ -123,7 +123,7 @@ secret과 credential을 저장소에 커밋하지 않는 경계는 아래 Usage 
 
 - k3d 클러스터 설정과 bootstrap 스크립트
 - ArgoCD Helm values와 초기 GitOps 연결 자산
-- MetalLB/EndpointSlice 같은 로컬 외부 서비스 연결 manifest
+- MetalLB 주소 풀과 CoreDNS zone manifest
 - bootstrap 뒤 상태를 확인하는 라이브 검증 스크립트(`verify/`)
 
 <a id="out-of-scope"></a>
@@ -157,7 +157,7 @@ boundary를 확인하지만, kubeconfig repair나 live cluster mutation을 자�
 2. `bootstrap-local.sh` 변경 시 bootstrap-only 예외 범위와 GitOps 소유권 전환 지점을 함께 점검한다.
 3. Helm values, k3d config, static test 변경은 관련 Spec/Operations/Runbook 링크를 함께 갱신한다.
 4. 변경 후 `bash scripts/validate-infrastructure-contracts.sh`와 shell syntax check를 실행한다.
-5. `infrastructure/verify/*.sh`를 추가, 삭제, 리네임, 통합할 때는 이 README의
+5. `infrastructure/verify/*.sh`를 추가, 삭제, 리네임, 통합할 때는 [verify/](./verify/)의
    Infrastructure Test Inventory와 `run-all.sh` 호출 목록을 함께 갱신한다.
 
 ###### Link Basis

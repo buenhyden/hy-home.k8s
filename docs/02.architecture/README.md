@@ -1,6 +1,6 @@
 ---
 title: "02.architecture"
-version: "1.1.3"
+version: "1.1.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -105,7 +105,7 @@ Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decision
 
 1. 요구사항을 시스템 경계와 품질 속성으로 확장할 때는 `01.descriptions/`를 갱신한다.
 2. 기술 선택이나 운영 모델 결정은 `02.decisions/`에 ADR로 기록한다.
-3. AD target은 `docs/02.architecture/01.descriptions/####-<system-or-domain>.md`, ADR target은 `docs/02.architecture/02.decisions/####-<short-title>.md`를 따른다. 유형은 부모 폴더가 결정하고 안정 ID는 frontmatter의 `AD-####`/`ADR-####`로 유지한다.
+3. AD target은 `docs/02.architecture/01.descriptions/####-<system-or-domain>.md`, ADR target은 `docs/02.architecture/02.decisions/####-<short-title>.md`를 따른다. 유형은 부모 폴더가 결정하고 안정 ID는 frontmatter의 `PROD-AD-####`/`PROD-ADR-####`로 유지한다.
 4. 구현자가 따라야 할 상세 계약은 `../03.specs/`로 넘긴다.
 5. 운영 정책이나 복구 절차는 `../05.operations/`로 넘긴다.
 6. Architecture Description에는 arc42의 목적별 구조를 비례적으로 적용하고,

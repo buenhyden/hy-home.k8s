@@ -1,10 +1,10 @@
 ---
 title: "Azure Kubernetes (App Manifests)"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 # Azure Kubernetes (App Manifests)
 
@@ -33,7 +33,7 @@ platform은 examples/azure/kubernetes의 진입 경로를 유지한다. 이 경�
 
 > 이 경로는 AKS 클러스터에서 구동되는 개별 애플리케이션의 Kubernetes 매니페스트를 관리한다.
 
-본 디렉토리는 Azure 배포 환경(AKS 1.35 target)에 최적화된 애플리케이션 매니페스트를 포함한다. 특히 Azure Workload Identity 연동용 Service Account, Secret Store CSI 볼륨 마운트, 리소스 제한 설정(Resource Limit) 및 헬스 체크 설정을 관리한다.
+본 디렉토리는 Azure 배포 환경(AKS 1.35 target)에 최적화된 애플리케이션 매니페스트를 포함한다. 특히 Azure Workload Identity 연동용 Service Account와 Secret Store CSI 볼륨 마운트를 관리한다.
 
 ```text
 kubernetes/

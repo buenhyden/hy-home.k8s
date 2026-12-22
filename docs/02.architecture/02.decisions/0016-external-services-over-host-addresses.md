@@ -1,6 +1,6 @@
 ---
 title: "External Services Reached Through Host-Published Addresses"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -179,6 +179,10 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
 ### 관련 문서
 
 관련 정책과 결정은 본문의 링크가 연결한다.
+
+**Current-state clarification (2026-12-22).** [PROD-ADR-0023](./0023-authenticated-otlp-trace-and-log-export.md) retired Loki
+`3100` and Alloy OTLP `4317/4318`. Tempo `3200` stays and Alloy OTLP uses the
+authenticated `4322`.
 
 **Current-state clarification (2026-11-05).** The PostgreSQL route
 (`pg-router`, `15432/15433`) and the PostgreSQL bootstrap warning above are

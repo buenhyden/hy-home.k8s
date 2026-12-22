@@ -1,6 +1,6 @@
 ---
 title: "Istio Supported Release Upgrade"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -146,6 +146,9 @@ This document records no approval separate from the operator's method choice sta
 The research for this decision was read on 2026-10-16 from the Istio supported
 releases, upgrade and security pages. The operator chose the rebuild method on
 2026-10-20.
+
+**Current-state clarification (2026-12-22).** The rebuild was observed on
+2026-12-01, and the Istio 1.31.4 checks passed (`inc-2026-0001`).
 
 **Current-state clarification (2026-11-05).** The rebuild has not run: base, cni
 and istiod all still pin 1.25.2.

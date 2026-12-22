@@ -1,10 +1,10 @@
 ---
 title: "Kiali Operator Installation"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0011"
 scope:
   subject: "hy-home.k8s"
@@ -89,6 +89,9 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
   verify the gateway CA supplied by bootstrap; ESO supplies credentials from
   OpenBao references. The Grafana browser link uses the same HTTPS name.
   Tempo remains `http://tempo-external.platform.svc.cluster.local:3200`.
+
+**Current-state clarification (2026-12-22).** [PROD-ADR-0024](./0024-component-version-clause-amendment.md)
+replaces the chart version named above; the Application owns it.
 
 ##### Authority and Effect
 

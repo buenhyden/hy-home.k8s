@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.3.5"
+version: "2.3.6"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -295,7 +295,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 | 4 | 부트스트랩 스크립트를 실행한다 | 4개 노드 Ready, argocd pod 정상, Traefik pod·svc 정상(NodePort 30080/30443, MetalLB 10.250.0.240) | bootstrap [2/11] 단계가 jq 오류로 중단되면 OpenBao 운영자가 경로·키·정책을 확인한 뒤 bootstrap을 재실행한다; 그 밖에는 중단하고 Escalation의 Next Owner(플랫폼 운영 정책 예외 경로)와 Recovery or Forward Repair를 따른다 |
 | 5 | Bootstrap 결과로 생성되는 ingress TLS secret을 확인한다 | `argocd-local-tls`의 type이 `kubernetes.io/tls`다. Secret 내용은 출력하지 않는다 | 중단하고 Escalation의 Next Owner(플랫폼 운영 정책 예외 경로)와 Recovery or Forward Repair를 따른다 |
 | 6 | ArgoCD 루트 앱 및 GitOps 경로 계약을 확인한다 | root-platform의 source.path가 gitops/apps/root이고 targetRevision이 main이다 | app path does not exist이면 gitops/apps/root 경로를 확인하고 앱을 재동기화한다; 그 밖에는 중단하고 Escalation의 Next Owner(플랫폼 운영 정책 예외 경로)와 Recovery or Forward Repair를 따른다 |
-| 7 | ESO 및 OpenBao 기반 비밀 동기화를 확인한다 | ExternalSecret·SecretStore·ClusterSecretStore 상태가 확인된다(정상 기준은 이 문서에 명시 없음) | WRONGPASS이면 ExternalSecret 재조정을 기다리고 지속되면 RUN-0002를 따른다; 그 밖에는 중단하고 Escalation의 Next Owner(플랫폼 운영 정책 예외 경로)와 Recovery or Forward Repair를 따른다 |
+| 7 | ESO 및 OpenBao 기반 비밀 동기화를 확인한다 | 모든 namespace의 ExternalSecret과 ClusterSecretStore `vault-backend`가 Ready=True다 | WRONGPASS이면 ExternalSecret 재조정을 기다리고 지속되면 RUN-0002를 따른다; 그 밖에는 중단하고 Escalation의 Next Owner(플랫폼 운영 정책 예외 경로)와 Recovery or Forward Repair를 따른다 |
 | 8 | 외부 서비스 Kubernetes 인터페이스를 확인한다 | management Valkey(valkey-external)만 현행 데이터 서비스 interface이며 PostgreSQL 항목은 없다 | 중단하고 Escalation의 Next Owner(플랫폼 운영 정책 예외 경로)와 Recovery or Forward Repair를 따른다; 외부 endpoint 복구는 External Endpoint Recovery를 따른다 |
 | 9 | 필수 management Valkey 경로를 클러스터 내부에서 확인한다 | svc-probe에서 필수 management valkey-external:6379 연결 성공 | 중단하고 Escalation의 Next Owner(플랫폼 운영 정책 예외 경로)와 Recovery or Forward Repair를 따른다 |
 | 10 | ArgoCD 접속 후 프로젝트 경계와 앱 상태를 확인한다 | argocd app list 및 sync 상태 확인 | 중단하고 Escalation의 Next Owner(플랫폼 운영 정책 예외 경로)와 Recovery or Forward Repair를 따른다 |
@@ -313,7 +313,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 - [ ] `kubectl -n traefik get pods,svc` 정상(Traefik NodePort 30080/30443, MetalLB `10.250.0.240`); ingress controller는 Traefik이다
 - [ ] `kubectl get svc,endpointslice -A | rg 'valkey-external'`에서 management
       Valkey만 현행 데이터 서비스 interface로 확인
-- [ ] `kubectl -n external-secrets get externalsecret,secretstore,clustersecretstore`
+- [ ] `kubectl get externalsecret -A`와 `kubectl get clustersecretstore vault-backend`가 모두 Ready=True
 - [ ] `argocd app list` 및 sync 상태 확인
 - [ ] `svc-probe`에서 필수 management `valkey-external:6379` 연결 성공.
       선택적 localhost PostgreSQL 점검 결과는 별도 host 증거로 기록

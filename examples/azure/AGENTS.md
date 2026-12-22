@@ -50,7 +50,8 @@ Canonical sources are the documents linked or named in the opening paragraph and
 3. Keep version constraints in each file and inject parameters through the
    reviewed interface. Recheck the official Azure support range before an
    approved use.
-4. The platform contract is owned by REQ-0004 and PROD-AD-0003; do not treat an
+4. The platform contract is owned by `gitops/`, REQ-0004 and the Stage 05
+   policies (`docs/05.operations/02.policies/README.md`); do not treat an
    example as current authority.
 5. After a change, run `bash scripts/validate-k8s-manifests.sh .` and
    `bash scripts/validate-policy-gates.sh .` for manifests, and record what
