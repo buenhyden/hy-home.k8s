@@ -1,10 +1,10 @@
 ---
 title: "Agent Execution Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Agent Execution Policy
@@ -43,10 +43,6 @@ generated navigation, external examples, or tool suggestions.
 
 - [Roles](../roles/README.md)
 
-###### Exclusions
-
-This policy excludes no subject within its scope; if one is excluded, name it and its owner here.
-
 #### Rules
 
 ##### Requirements
@@ -84,10 +80,6 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 
 Exception and escalation conditions are stated under Requirements.
 
-###### Approval and Review
-
-Approval and review conditions are stated under Requirements.
-
 #### Enforcement
 
 ##### Mechanisms
@@ -114,10 +106,6 @@ boundaries, never expand them.
 - [Approval and Safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
 - [Document Authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
 - [Context and Memory](context-and-memory.md)
-
-###### Responsibilities
-
-Responsibilities are stated under Owner and Requirements.
 
 ##### Review Triggers
 

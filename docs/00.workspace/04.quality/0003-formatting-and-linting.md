@@ -1,6 +1,6 @@
 ---
 title: "Formatting and Linting Policy"
-version: "3.0.2"
+version: "3.0.3"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -128,7 +128,7 @@ when a hook revision moves, and record the result in the owning Task.
 
 Check named enforcement on actual input and report its evidence level accurately.
 
-This policy changes as a governed-document change under the work lifecycle and the document lifecycle policy, with no adoption step of its own; if it needs one, state it here.
+This policy changes under the work lifecycle and the document lifecycle policy.
 
 ## 관계와 출처
 

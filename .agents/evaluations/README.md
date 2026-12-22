@@ -1,10 +1,10 @@
 ---
 title: "Agent Evaluation Evidence"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Agent Evaluation Evidence
@@ -59,10 +59,6 @@ native skill 적재, 명령 실행, 권한 강제, 저장소 QA 관문 통과를
 provider·세션 식별, 한 쌍 실행 선언, 채점자와 기준 ID를 cycle과 함께 보관한다.
 작업이나 rubric이 바뀌면 새 비교 입력이 되며, 이전 점수를 조용히 고치지 않는다.
 
-###### Security Boundary
-
-이 문서는 secret, credential, 권한 경계만을 다루는 내용을 따로 두지 않는다. 그런 내용을 두게 되면 여기에 적는다.
-
 #### Usage
 
 ##### Prerequisites
@@ -101,10 +97,6 @@ provider·native·runtime 주장은 원래 근거 소유자가 가진다.
 기록한 뒤 `results.md`에서 한 번만 집계한다. provider·세션을 쓸 수 없거나
 skill 또는 응답이 없으면 원래 Task 소유자에게 보고한다. 행을 채우려고 출력을
 합성하지 않는다.
-
-###### Runbook Links
-
-이 문서는 runbook이나 운영 가이드 링크를 따로 두지 않는다. 연결할 운영 문서가 생기면 여기에 연결한다.
 
 ## 적용과 확인
 

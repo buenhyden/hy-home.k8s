@@ -1,10 +1,10 @@
 ---
 title: "90.references/data"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 # 90.references/data
 
@@ -93,7 +93,7 @@ provider 계약을 정의하지 않는다. 이것들은 계속 `.agents/`,
 
 ##### Owners
 
-이 README는 분류 표를 따로 두지 않는다. 분류 표를 두게 되면 여기에 둔다.
+이 README는 분류 표를 따로 두지 않는다.
 
 #### Usage
 

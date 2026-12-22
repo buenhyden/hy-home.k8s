@@ -1,6 +1,6 @@
 ---
 title: "Delegated Development"
-version: "2.2.2"
+version: "2.2.3"
 type: "governance/skill"
 status: "active"
 owner: "platform"
@@ -48,7 +48,7 @@ applicable instruction authorization and an available runtime mechanism.
 
 ##### When Not to Use
 
-This procedure names no repository work it must not be used for; if such a case is found, state it here.
+This procedure names no excluded repository work; the condition under When to Use decides.
 
 ##### Authority Boundary
 
@@ -153,7 +153,7 @@ Failure handling is stated in steps 4 and 6 of Steps.
 
 ##### Artifacts
 
-This procedure defines no output format of its own beyond the results its Steps describe; if it needs one, define it here.
+Return the results the Steps describe.
 
 ##### Handoff
 

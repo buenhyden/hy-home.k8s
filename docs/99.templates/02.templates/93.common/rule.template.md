@@ -37,7 +37,7 @@ updated: "{{UPDATED}}"
 <!-- 작성 규칙: state the decisions, constraints, targets, environments and consumers that shape this rule, and link the downstream owners and navigation entries. -->
 
 ###### Exclusions
-<!-- 작성 규칙: state what this rule does not cover and which other owner governs it, or state that none exists and why. -->
+<!-- 작성 규칙: state what this rule does not cover and which other owner governs it; omit this heading when nothing is excluded. -->
 
 #### Rules
 ##### Requirements
@@ -57,7 +57,7 @@ updated: "{{UPDATED}}"
 <!-- 작성 규칙: state the reason, scope, risk and expiry under which an exception is allowed, or state that none exists and why. -->
 
 ###### Approval and Review
-<!-- 작성 규칙: state who may approve, verify, re-review or revoke an exception, or state that none exists and why. -->
+<!-- 작성 규칙: state who may approve, verify, re-review or revoke an exception; when the approval and safety policy covers it, say so in one sentence under Exceptions and omit this heading. -->
 
 #### Enforcement
 ##### Mechanisms
@@ -71,7 +71,7 @@ updated: "{{UPDATED}}"
 <!-- 작성 규칙: name the owner and the basis for amending this rule, distinguish this authority from adjacent contracts and runtime state, and link the normative documents. -->
 
 ###### Responsibilities
-<!-- 작성 규칙: state who writes, reviews, approves and executes this rule. -->
+<!-- 작성 규칙: state who writes, reviews, approves and executes this rule; omit this heading when Owner already says it. -->
 
 ##### Review Triggers
 <!-- 작성 규칙: state the canonical version, migration, adoption and drift verification path, or state that none exists and why. -->

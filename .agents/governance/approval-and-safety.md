@@ -1,10 +1,10 @@
 ---
 title: "Agent Safety Execution Policy"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Agent Safety Execution Policy
@@ -78,10 +78,6 @@ the workspace approval and safety policy owns them.
 
 This policy states no exception condition of its own; the workspace operator approval route applies.
 
-###### Approval and Review
-
-Approval and review conditions are stated under Requirements.
-
 #### Enforcement
 
 ##### Mechanisms
@@ -103,13 +99,9 @@ SAFE rule ID has exactly one owner, this file or the workspace policy.
 - [Approval and Safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
 - [Agent Execution](agent-execution.md)
 
-###### Responsibilities
-
-Responsibilities are stated under Owner and Requirements.
-
 ##### Review Triggers
 
-This policy changes as a governed-document change under the work lifecycle and the document lifecycle policy, with no adoption step of its own; if it needs one, state it here.
+This policy changes under the work lifecycle and the document lifecycle policy.
 
 ## 적용과 확인
 

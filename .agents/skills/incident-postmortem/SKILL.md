@@ -3,7 +3,7 @@ name: "incident-postmortem"
 description: "Use when writing a cluster incident postmortem or routing post-incident analysis through timeline reconstruction, root cause analysis, impact assessment, and remediation planning. Real-time on-call response, monitoring setup, and alert configuration are outside this skill's scope."
 metadata:
   title: "Incident Postmortem"
-  version: "1.1.1"
+  version: "1.1.2"
   type: "governance/skill"
   status: "active"
   owner: "platform"
@@ -146,7 +146,7 @@ Keep the language blameless and system-focused.
 
 ### Artifacts
 
-This procedure defines no output format of its own beyond the results its Steps describe; if it needs one, define it here.
+Return the results the Steps describe.
 
 ### Handoff
 
@@ -158,7 +158,7 @@ This procedure defines no output format of its own beyond the results its Steps 
 
 ### Checks
 
-This skill defines no verification step separate from its Steps; the checks the invoking task selects under the quality policy apply.
+The checks the invoking task selects under the quality policy apply.
 
 ### Limits
 

@@ -40,7 +40,7 @@ updated: "2026-11-20"
 
 #### Non-goals
 
-<!-- Author prompt: state the work outside this directory and the parent boundaries that still apply, or state that the file names none. -->
+<!-- Author prompt: state the work outside this directory and the parent boundaries that still apply; omit this heading when there is nothing to add. -->
 
 ### Instruction Precedence
 
@@ -88,7 +88,7 @@ updated: "2026-11-20"
 
 #### Handoff
 
-<!-- Author prompt: state how work is handed to the active Task, the next writer or an interface owner, or state that the file names none. -->
+<!-- Author prompt: state how work is handed to the active Task, the next writer or an interface owner; omit this heading when the work lifecycle covers it. -->
 ~~~~~~~
 
 ## 적용과 확인

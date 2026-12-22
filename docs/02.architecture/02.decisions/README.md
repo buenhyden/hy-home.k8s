@@ -1,6 +1,6 @@
 ---
 title: "02.architecture/02.decisions (Product ADR)"
-version: "1.2.4"
+version: "1.2.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -103,7 +103,7 @@ platform은 docs/02.architecture/02.decisions의 탐색 경로를 유지한다. 
 
 ##### Owners
 
-이 README는 분류 표를 따로 두지 않는다. 분류 표를 두게 되면 여기에 둔다.
+이 README는 분류 표를 따로 두지 않는다.
 
 #### Usage
 

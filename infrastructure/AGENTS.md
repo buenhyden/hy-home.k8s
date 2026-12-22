@@ -27,9 +27,8 @@ Non-goals are stated in rule 2 under Local Obligations.
 
 ### Instruction Precedence
 
-#### Canonical Sources
-
-Canonical sources are the documents linked or named in the opening paragraph and in the rules under Local Obligations.
+The canonical sources are the documents linked or named in the opening paragraph
+and in the rules under Local Obligations.
 
 ## Workflow
 
@@ -74,10 +73,4 @@ directly:
 
 ### Reporting
 
-#### Evidence and Limits
-
-This folder adds no evidence rule beyond the quality policy's handoff contract; if a check here has a limit to report, state it here.
-
-#### Handoff
-
-This folder hands off through the work lifecycle's Completion steps with no extra field; if it needs one, state it here.
+The quality policy's handoff contract and the work lifecycle's Completion steps apply.

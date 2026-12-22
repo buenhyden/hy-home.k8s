@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle Policy"
-version: "5.0.4"
+version: "5.0.5"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -43,10 +43,6 @@ evidence is not rewritten to satisfy a later profile.
 
 - [Common Agent Governance](../../../.agents/README.md)
 - Archive Stage (`docs/98.archive/README.md`)
-
-**Exclusions**
-
-This policy excludes no subject within its scope; if one is excluded, name it and its owner here.
 
 The Stage 99 registry (`docs/99.templates/registry.json`) is the sole machine
 owner for lifecycle states, directed transitions, and the internal `mutable`,

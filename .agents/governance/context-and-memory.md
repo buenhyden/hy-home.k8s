@@ -1,6 +1,6 @@
 ---
 title: "Context and Memory Policy"
-version: "2.6.3"
+version: "2.6.4"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -40,10 +40,6 @@ Compaction and handoff can preserve useful summaries while also carrying stale
 assumptions. Resume only through the [resume decision](#resume-decision).
 
 - Archive Index (`docs/98.archive/README.md`)
-
-###### Exclusions
-
-This policy excludes no subject within its scope; if one is excluded, name it and its owner here.
 
 #### Rules
 
@@ -136,11 +132,7 @@ runtime enforcement.
 
 ##### Exceptions
 
-This policy defines no exception condition of its own; exceptions follow the approval and safety policy's operator approval route. If this policy needs its own, state it here.
-
-###### Approval and Review
-
-Approval and review conditions are stated under Requirements.
+Exceptions follow the approval and safety policy's operator approval route.
 
 #### Enforcement
 
@@ -184,13 +176,9 @@ ADRs, Specs, Runbooks, and incident records own durable domain knowledge.
 - [Approval and Safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
 - [Quality Policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
-###### Responsibilities
-
-Responsibilities are stated under Owner and Requirements.
-
 ##### Review Triggers
 
-This policy changes as a governed-document change under the work lifecycle and the document lifecycle policy, with no adoption step of its own; if it needs one, state it here.
+This policy changes under the work lifecycle and the document lifecycle policy.
 
 ## 적용과 확인
 

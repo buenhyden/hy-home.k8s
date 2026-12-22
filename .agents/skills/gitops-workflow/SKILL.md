@@ -3,11 +3,11 @@ name: "gitops-workflow"
 description: "Use when onboarding, updating, or diagnosing workloads through the repository-backed GitOps and ArgoCD path."
 metadata:
   title: "GitOps Workflow"
-  version: "1.1.0"
+  version: "1.1.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-11-17"
+  updated: "2026-12-22"
 disable-model-invocation: true
 ---
 
@@ -22,10 +22,6 @@ using this procedure. Skill invocation grants no authority
 ### When to Use
 
 Define the approved GitOps path for workload onboarding, change review, and sync diagnosis in `hy-home.k8s`.
-
-#### Inputs
-
-This skill takes no input beyond the user's request and the files its Steps name; if a step comes to need another input, list it here.
 
 ### When Not to Use
 
@@ -74,13 +70,13 @@ This skill takes no input beyond the user's request and the files its Steps name
 
 ### Handoff
 
-This skill completes and hands off through the work lifecycle's Completion steps and adds no field beyond what its Steps state; if it needs one, list it here.
+Complete and hand off through the work lifecycle's Completion steps.
 
 ## Verification
 
 ### Checks
 
-This skill defines no verification step separate from its Steps; the checks the invoking task selects under the quality policy apply. If it needs a separate one, list it here.
+The checks the invoking task selects under the quality policy apply.
 
 ### Limits
 

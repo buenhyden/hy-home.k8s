@@ -3,7 +3,7 @@ name: "rca-methodology"
 description: "Use when performing root cause analysis with 5 Whys, Fishbone diagrams, Fault Tree Analysis, change analysis, incident cause analysis, or cognitive-bias checks. Timeline reconstruction and remediation planning are outside this skill's scope."
 metadata:
   title: "RCA Methodology"
-  version: "1.1.1"
+  version: "1.1.2"
   type: "governance/skill"
   status: "active"
   owner: "platform"
@@ -55,7 +55,7 @@ the technique in use rather than in full, since an analysis applies one or two.
 
 ### Failure Handling
 
-This skill has no failure branch of its own; a failing step is reported and the work lifecycle's bounded-attempt stop rule applies. If a step needs its own recovery, add it here.
+Report the failing step; the work lifecycle's bounded-attempt stop rule applies.
 
 ## Outputs
 
@@ -98,13 +98,13 @@ tree, or change table), each step citing its evidence, ending in the root cause]
 
 ### Handoff
 
-This skill completes and hands off through the work lifecycle's Completion steps and adds no field beyond what its Steps state; if it needs one, list it here.
+Complete and hand off through the work lifecycle's Completion steps.
 
 ## Verification
 
 ### Checks
 
-This skill defines no verification step separate from its Steps; the checks the invoking task selects under the quality policy apply. If it needs a separate one, list it here.
+The checks the invoking task selects under the quality policy apply.
 
 ### Limits
 

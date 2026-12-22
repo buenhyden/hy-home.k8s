@@ -1,6 +1,6 @@
 ---
 title: "Claude Native Adapter"
-version: "3.0.3"
+version: "3.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -97,11 +97,7 @@ binding 표 문법, 정확한 역할·skill 참조, 링크 경계, 중립 상한
 
 ##### Failure Handling
 
-이 문서는 운영 관측과 복구만을 다루는 내용을 따로 두지 않는다. 그런 내용을 두게 되면 여기에 적는다.
-
-###### Runbook Links
-
-이 문서는 runbook이나 운영 가이드 링크를 따로 두지 않는다. 연결할 운영 문서가 생기면 여기에 연결한다.
+이 문서는 운영 관측과 복구만을 다루는 내용을 따로 두지 않는다.
 
 ## 적용과 확인
 

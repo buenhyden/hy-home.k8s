@@ -1,6 +1,6 @@
 ---
 title: "앱 GitOps 온보딩 정책"
-version: "2.1.4"
+version: "2.1.5"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -50,9 +50,7 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 - **Agents**: 문서/운영 자동화 에이전트
 - **Environments**: Linux server local cluster
 
-###### Exclusions
-
-이 정책은 Applies To에 적은 범위에서 제외하는 항목을 따로 두지 않으며, bootstrap과 break-glass 예외는 제외가 아니라 Exceptions가 가리키는 POL-0001의 공통 예외를 따른다. 제외할 항목이 생기면 그 항목과 담당 문서를 여기에 적는다.
+bootstrap과 break-glass는 제외 대상이 아니며, Exceptions가 가리키는 POL-0001의 공통 예외를 따른다.
 
 #### Rules
 

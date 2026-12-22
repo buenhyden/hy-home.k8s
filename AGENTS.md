@@ -9,10 +9,6 @@ Read `RTK.md` before acting.
 
 This file states no separate allowed-surface rule; it is a provider gateway.
 
-#### Non-goals
-
-This gateway adds no non-goal beyond the governance policies it loads; if work through it must be excluded, state it here.
-
 ### Instruction Precedence
 
 #### Canonical Sources
@@ -42,7 +38,7 @@ to a file's folder before reading or changing that file.
 
 #### Local Obligations
 
-This gateway is a thin provider gateway and adds no obligation beyond the reads above and below; if it needs one, state it here.
+This gateway adds no obligation beyond the reads above and below.
 
 ### Execution
 
@@ -54,21 +50,17 @@ procedures explicitly before acting; explicit reads complement native discovery;
 
 ### Authority
 
-#### Stop and Escalate
-
-This gateway adds no stop condition beyond the work lifecycle's stop rule and the approval and safety policy; if work through it needs its own, state it here.
+The work lifecycle's stop rule and the approval and safety policy apply.
 
 ### Secrets and External Effects
 
-#### Protected Actions
-
-This gateway adds no protected action beyond the approval and safety policy; if work through it can start one, name it here.
+The approval and safety policy applies.
 
 ## Verification
 
 ### Checks
 
-This gateway runs no check of its own; the checks the invoking task selects under the quality policy apply. If it needs a required check, state it here.
+The checks the invoking task selects under the quality policy apply.
 
 ### Reporting
 
@@ -77,6 +69,4 @@ This gateway runs no check of its own; the checks the invoking task selects unde
 Tracked projections are repository-static configuration, not native discovery
 or runtime enforcement evidence.
 
-#### Handoff
-
-This gateway hands off through the work lifecycle's Completion steps with no extra field; if it needs one, state it here.
+Hand off through the work lifecycle's Completion steps.

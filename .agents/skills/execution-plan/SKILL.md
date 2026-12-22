@@ -3,11 +3,11 @@ name: "execution-plan"
 description: "Use when turning an approved Spec and architecture constraints into ordered, testable implementation work."
 metadata:
   title: "Execution Plan"
-  version: "1.2.0"
+  version: "1.2.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-12-12"
+  updated: "2026-12-22"
 disable-model-invocation: true
 ---
 
@@ -22,10 +22,6 @@ using this procedure. Skill invocation grants no authority
 ### When to Use
 
 Use this skill as its frontmatter description states.
-
-#### Inputs
-
-This skill takes no input beyond the user's request and the files its Steps name; if a step comes to need another input, list it here.
 
 ### When Not to Use
 
@@ -62,7 +58,7 @@ order, verification, risk, and rollback. Use `task-breakdown` for executable uni
 
 ### Failure Handling
 
-This skill has no failure branch of its own; a failing step is reported and the work lifecycle's bounded-attempt stop rule applies. If a step needs its own recovery, add it here.
+Report the failing step; the work lifecycle's bounded-attempt stop rule applies.
 
 ## Outputs
 
@@ -73,13 +69,13 @@ and links to the current Spec and Tasks.
 
 ### Handoff
 
-This skill completes and hands off through the work lifecycle's Completion steps and adds no field beyond what its Steps state; if it needs one, list it here.
+Complete and hand off through the work lifecycle's Completion steps.
 
 ## Verification
 
 ### Checks
 
-This skill defines no verification step separate from its Steps; the checks the invoking task selects under the quality policy apply. If it needs a separate one, list it here.
+The checks the invoking task selects under the quality policy apply.
 
 ### Limits
 

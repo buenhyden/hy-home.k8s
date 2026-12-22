@@ -1,6 +1,6 @@
 ---
 title: "scripts"
-version: "1.0.9"
+version: "1.0.10"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -132,10 +132,6 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 - [Agent execution policy](../.agents/governance/agent-execution.md)
 - [Quality policy](../docs/00.workspace/04.quality/0001-quality.md)
 - [Document authoring policy](../docs/00.workspace/03.process/0002-document-authoring.md)
-
-###### Security Boundary
-
-이 문서는 secret, credential, 권한 경계만을 다루는 내용을 따로 두지 않는다. 그런 내용을 두게 되면 여기에 적는다.
 
 #### Usage
 
@@ -350,10 +346,6 @@ NUL로 구분된 명시적 변경 경로 집합에는 다음을 쓴다.
 
 `erase`로 지운 기억은 백업을 갱신한 뒤에는 백업에도 없다. 복원 직전 사본 `memory.pre-restore.sqlite3`에 지운 기억이 남아 있으면 `erase`가 `MEMORY_ERASE_COPY_STALE`로 그 파일을 알리며, 운영자가 그 사본에만 있는 다른 기억을 먼저 옮긴 뒤 지운다. 이때 백업은 그대로 쓸 수 있다. 백업 갱신이 실패하고 그 백업에도 지운 기억이 남아 있으면 `MEMORY_ERASE_BACKUP_STALE` 하나로 남은 파일과 실패 원인을 모두 알린다. 두 경우 모두 메시지의 `backup` 값이 갱신 결과를 알린다. 갱신이 실패했어도 어느 사본에도 지운 기억이 없으면 `erase`는 성공으로 끝나고, 결과의 `backup` 값 `not refreshed: …`만 백업이 예전 그대로라는 것과 그 원인을 알린다. `MEMORY_ERASE_BACKUP_STALE`이 보고된 이전 백업으로 되돌리면 지운 기억이 다시 나타나므로, 그 백업은 복원에 쓰지 않는다. 다른 schema 판본의
 저장소는 열리지 않으며, 변환은 운영자가 명시적으로 수행한다.
-
-###### Runbook Links
-
-이 문서는 runbook이나 운영 가이드 링크를 따로 두지 않는다. 연결할 운영 문서가 생기면 여기에 연결한다.
 
 ## 적용과 확인
 

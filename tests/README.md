@@ -1,6 +1,6 @@
 ---
 title: "tests"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -75,10 +75,6 @@ Task는 2026-12-12 이력 초기화 전에 삭제되어 남아 있지 않으며,
   것이므로, 여기가 아니라 gate에 속한다. 실제 corpus를 읽는 테스트가 맞는 경우는
   gate가 하지 않는 일을 할 때다. 의존성을 patch해 실패 경로에 도달하거나, 정확한
   진단 문자열을 고정하거나, validator가 routing되는지 자체를 증명하는 경우다.
-
-###### Security Boundary
-
-이 문서는 secret, credential, 권한 경계만을 다루는 내용을 따로 두지 않는다. 그런 내용을 두게 되면 여기에 적는다.
 
 #### Usage
 
@@ -191,13 +187,8 @@ git diff --check
 
 ##### Failure Handling
 
-이 문서에는 운영 관측과 복구만을 다루는 별도 내용이 없으며, 아래 Operations 항목은 제목만 남는다.
-
-###### Operations
-
-###### Runbook Links
-
-이 문서는 runbook이나 운영 가이드 링크를 따로 두지 않는다. 연결할 운영 문서가 생기면 여기에 연결한다.
+테스트가 실패하면 그 suite만 `run-contract-tests.py --root . --suite <suite>`로 다시 실행해
+원인을 확인한다. 통과시키려고 검사를 약하게 바꾸지 않는다.
 
 ## 적용과 확인
 

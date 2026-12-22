@@ -1,6 +1,6 @@
 ---
 title: "Quality and Evidence Policy"
-version: "5.0.4"
+version: "5.0.5"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -59,10 +59,6 @@ such target is defined today.
 Reviewers assess acceptance and regression coverage, not merely test counts.
 Provider projections preserve role and permission semantics while using native
 metadata; static parity never proves discovery, model resolution, or execution.
-
-**Exclusions**
-
-This policy excludes no subject within its scope; if one is excluded, name it and its owner here.
 
 #### 단계별 검증 매트릭스
 
@@ -354,7 +350,7 @@ one. Neither field grants authority, and a stale record never widens it.
 
 #### 실패 처리 및 예외 기준
 
-This policy defines no exception condition of its own; exceptions follow the approval and safety policy's operator approval route. If this policy needs its own, state it here.
+Exceptions follow the approval and safety policy's operator approval route.
 
 **Approval and Review**
 

@@ -26,9 +26,8 @@ Non-goals are stated in the opening text of Allowed Scope: operating documents a
 
 ### Instruction Precedence
 
-#### Canonical Sources
-
-Canonical sources are the documents linked or named in the opening paragraph and in the rules under Local Obligations.
+The canonical sources are the documents linked or named in the opening paragraph
+and in the rules under Local Obligations.
 
 ## Workflow
 
@@ -91,6 +90,4 @@ with `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validation/repository/
 
 Evidence rules are stated in rules 4 and 5 under Local Obligations.
 
-#### Handoff
-
-This folder hands off through the work lifecycle's Completion steps with no extra field; if it needs one, state it here.
+Hand off through the work lifecycle's Completion steps.
