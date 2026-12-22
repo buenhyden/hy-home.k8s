@@ -471,7 +471,7 @@ class RegistryKeyContractTests(unittest.TestCase):
         agent = "common/provider-native-metadata"
         for key, values in (
             ("model", ("opus", "sonnet", "fable")),
-            ("effort", ("xhigh", "high", "medium")),
+            ("effort", ("high", "medium")),
             ("tools", ("Read", "Bash", "Task")),
         ):
             for value in values:

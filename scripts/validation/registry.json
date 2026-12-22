@@ -1713,14 +1713,6 @@
         },
         {
           "kind": "exact",
-          "value": "tests/test_cutover_candidate.py"
-        },
-        {
-          "kind": "exact",
-          "value": "tests/test_cutover_renumber.py"
-        },
-        {
-          "kind": "exact",
           "value": "tests/test_policy_rule_history.py"
         },
         {
@@ -1816,10 +1808,6 @@
         },
         {
           "kind": "exact",
-          "value": "tests/test_operations_section_contract.py"
-        },
-        {
-          "kind": "exact",
           "value": "tests/test_operations_lineage_contract.py"
         },
         {
@@ -1873,6 +1861,10 @@
         {
           "kind": "exact",
           "value": "tests/test_common_form_tree.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_a02b_forms.py"
         },
         {
           "kind": "exact",

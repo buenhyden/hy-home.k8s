@@ -1,10 +1,10 @@
 ---
 title: "Kiali Observability 연결 복구 Runbook"
-version: "3.0.4"
+version: "3.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "RUN-0005"
 ---
 
@@ -58,7 +58,7 @@ Tempo로 이어지는 경로를 점검한다. 외부 서비스 설정 변경은 
 플랫폼 운영자는 대상 kube context와 Kiali 접근 권한을 확인한다. 재조정,
 일회성 DNS 진단 Pod 생성·삭제, Kiali 재시작은 해당 작업의 별도 승인 범위에서 수행한다.
 
-관련 문서: **Operations Policy**: [`../policies/0004-observability-platform-operations-policy.md`](../02.policies/0004-observability-platform-operations-policy.md)
+관련 문서: **Operations Policy**: [`../02.policies/0004-observability-platform-operations-policy.md`](../02.policies/0004-observability-platform-operations-policy.md)
 
 ##### Environment
 

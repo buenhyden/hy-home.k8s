@@ -1,10 +1,10 @@
 ---
 title: "docs: 프로젝트 문서 허브"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 # docs: 프로젝트 문서 허브
 
@@ -39,8 +39,8 @@ README는 탐색을 돕고 별도의 정책·상태 목록을 만들지 않는�
 - 공통 Agent 거버넌스는 문서 stage 밖의 `.agents/`가 소유한다.
   정책·역할·스킬·SDLC를 관리하며 제공자 차이는 네이티브 영역에 둔다.
 - Stage 01: 구현 독립적인 Requirement Package.
-- Stage 02: 현재 구조를 설명하는 Architecture Description과 중요한 선택을
-  기록하는 ADR.
+- Stage 02: 제품 구조와 선택을 다루는 임시 설계(Architecture Description과
+  ADR). 확정된 제품 사실은 Stage 05가 소유한다.
 - Stage 03: 변경별 Spec, Plan, 개별 Task와 실행 가능한 interface 계약.
 - Stage 05: Guide, Operations Policy, Runbook, Incident와 Postmortem.
 - Stage 90: 워크스페이스 Audit, 외부 Research, Data와 기타 참고 자료. 다른
@@ -69,7 +69,7 @@ Stage 04는 사용하지 않는다. 모든 변경이 모든 stage의 새 문서�
 | [03.specs](03.specs/README.md) | spec.md, plan.md, 01.tasks/tsk-####-slug.md |
 | [05.operations](05.operations/README.md) | 운영 설명·통제·절차·사고 기록 |
 | [90.references](90.references/README.md) | 출처와 시점이 명확한 Audit·Research·Data 참고 근거 |
-| [98.archive](98.archive/README.md) | 검증하지 않는 historical archive. README와 구조만 유지 |
+| [98.archive](98.archive/README.md) | 검증하지 않는 historical archive. README와 공식 폐기 기록만 보관 |
 | [99.templates](99.templates/README.md) | 유일한 문서 registry와 복사 가능한 template |
 | [AGENTS.md](AGENTS.md) | `docs/` 전체에 적용되는 AI 에이전트용 지시. 사람은 각 README를 읽는다 |
 | [CLAUDE.md](CLAUDE.md) | Claude가 이 폴더의 `AGENTS.md`를 불러오게 하는 한 줄 `@AGENTS.md` import |
@@ -131,7 +131,7 @@ skill과 provider projection을 소유한다.
    문서는 문서 수명주기 정책(`00.workspace/03.process/0003-document-lifecycle.md`)의
    처분 전 확인을 거쳐 해당 stage를 떠난다. Git 이력만 남기는 처분은 확인된
    원본 `commit:path`에서 복구한다. Stage 98은 검증하지 않는 기록 보관소로,
-   README와 disposition 디렉터리 구조만 유지한다. 현재 문서는 Archive 대신
+   README와 공식 폐기 기록만 둔다. 현재 문서는 Archive 대신
    현재 owner를 링크한다.
 
 ## 적용과 확인

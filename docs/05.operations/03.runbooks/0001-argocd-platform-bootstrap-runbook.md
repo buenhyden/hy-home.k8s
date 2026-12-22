@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.3.4"
+version: "2.3.5"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "RUN-0001"
 ---
 
@@ -46,7 +46,7 @@ k3d 클러스터(`hyhome`, server 1 / agent 3, context `k3d-hyhome`) 구성, Arg
 development PostgreSQL은 별도의 host-loopback 선택 점검 대상이며 현재
 K8s DB endpoint가 아니다.
 
-관련 문서: **Incident and Postmortem Index**: [`../incidents/README.md`](../04.incidents/README.md); [로컬 GitOps 플랫폼 가이드](../01.guides/0005-local-gitops-platform.md)
+관련 문서: **Incident and Postmortem Index**: [`../04.incidents/README.md`](../04.incidents/README.md); [로컬 GitOps 플랫폼 가이드](../01.guides/0005-local-gitops-platform.md)
 
 #### Preflight
 
@@ -101,7 +101,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 2. 저장소의 OpenBao/ESO 계약을 값 조회 없이 정적으로 검증한다.
 
    ```bash
-   python3 scripts/validate-vault-eso-contracts.py --root .
+   "$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-vault-eso-contracts.py --root .
    ```
 
 3. ArgoCD TLS 인증서 입력을 확인한다.
@@ -207,33 +207,17 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 
    **재구축 뒤 OpenBao Kubernetes auth CA 재등록.** 새 cluster는 새 API server
    CA를 가지므로 ESO 인증 전에 [RUN-0011의 클러스터 재구축](./0011-openbao-cluster-integration-runbook.md#cluster-rebuild)을
-   따른다. 원본 절차는 hy-home.docker RUN-0096이 소유한다. 공개 CA는 host에서
-   `$K8S_WORK`로 내보내고, 등록은 client container 안에서 그 파일로 실행한다.
-
-   ```bash
-   # operator-approved: write the public cluster CA for hy-home.docker RUN-0096 5.5
-   kubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d > "$K8S_WORK/k3d-ca.crt"
-   ```
-
-   ```sh
-   # operator-approved, inside the hy-home.docker RUN-0096 OpenBao client container only
-   bao write auth/kubernetes/config kubernetes_host=https://192.168.0.13:6550 kubernetes_ca_cert=@/s/k8s/k3d-ca.crt disable_local_ca_jwt=true
-   bao read -field=kubernetes_host auth/kubernetes/config
-   ```
-
-   **bootstrap token 회수.** bootstrap이 11/11을 마치면 같은 client container
-   안에서 token 자신으로 회수하고 token 파일을 지운다. token 값은 채팅, 로그,
-   Task에 남기지 않는다. 원래 token을 쓸 수 없으면 OpenBao 관리자가 accessor로
-   회수한다.
-
-   ```sh
-   # operator-approved, inside the hy-home.docker RUN-0096 OpenBao client container only
-   BAO_TOKEN="$(cat /s/k8s/k8s-bootstrap.token)" bao token revoke -self
-   rm /s/k8s/k8s-bootstrap.token
-   ```
-
-   회수한 token으로 `bao token lookup`을 실행하면 서버가 403
-   (`permission denied` 또는 invalid token)으로 거부해야 한다.
+   따른다. cluster를 이미 다시 만들었고 위에서 token도 발급했다면 token을 발급할 때 쓴
+   `$K8S_WORK`와 client container를 그대로 쓴다. RUN-0011 Environment의 새 작업
+   디렉터리를 만들면 token 파일을 찾지 못해 token이 회수되지 않는다. bootstrap
+   전에는 그 절차의 3~5번(CA 내보내기, client 로그인, snapshot 뒤 등록)과
+   7번(token 확인)만 실행한다. 4번에서 이미 로그인한 container가 있으면 새로
+   시작하지 않는다. 7번에서 `lookup: ok`가 나와야 10번의 거절이 회수의 증거가
+   된다. bootstrap이 끝난 뒤 9번(동기화 확인)과 10번(token 회수)을 실행한다. 1~2번은
+   cluster를 지우고 다시 만들며, 6번은 token 파일을 덮어써서 먼저 발급한 token을
+   회수할 수 없게 하므로 이때는 실행하지 않는다. snapshot이 실패하면 등록하지
+   않는다. 원래 token을 쓸 수 없으면 OpenBao 관리자가 accessor로 회수한다. token
+   값은 채팅, 로그, Task에 남기지 않는다.
 
 5. Bootstrap 결과로 생성되는 ingress TLS secret을 확인한다.
 
@@ -271,13 +255,13 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    일회성 probe Pod). localhost에
    게시된 `mng-pg`/`dev-pg`나 Docker 내부 `dev-valkey`로 이 검사를 바꿔
    실행하지 않는다. 현재 PostgreSQL용 K8s Service가 없으므로 여기서
-   DB 접속 검사를 시도하지 않는다.
+   DB 접속 검사를 시도하지 않는다. `platform` namespace는 Pod Security
+   `restricted`를 강제하므로 probe Pod에 그 기준의 securityContext를 준다.
 
    ```bash
    # operator-approved temporary probe Pod only
    kubectl --context=k3d-hyhome -n platform run svc-probe --rm -it --restart=Never \
-     --image=busybox:1.36 -- sh -c \
-     "nc -zvw3 valkey-external 6379"
+     --image=busybox:1.36 --overrides='{"spec":{"securityContext":{"runAsNonRoot":true,"runAsUser":65534,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"svc-probe","image":"busybox:1.36","stdin":true,"tty":true,"command":["nc","-zvw3","valkey-external","6379"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}'
    ```
 
 10. ArgoCD 접속 후 프로젝트 경계와 앱 상태를 확인한다. 로컬 `argocd` CLI는

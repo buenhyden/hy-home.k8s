@@ -1,6 +1,6 @@
 ---
 title: "scripts"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -80,6 +80,8 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `document_lifecycle.py`, `validate-document-lifecycle.py` | registry가 분류한 lifecycle과 staged index 전이 |
 | `request_brief.py` | provider `UserPromptSubmit` 요청 접수, 모델이 표시한 브리핑 기록, 쓰기 guard의 첫 변경 허용을 현재 요청·workspace·branch·정책 digest에 결합하는 로컬 상태 도구 |
 | `validate-execution-brief.py` | 작업자 인계·재개·상태 변경 직전 현재 요청과 브리핑의 대응 및 범위를 확인하는 명시적 읽기 전용 진입점 |
+| `common_document_contract.py` | 공통 문서 외피를 역할 본문이나 native payload로 투영하는 공유 모듈 |
+| `governance_ownership.py` | governance ownership register의 규칙별 단일 owner와 참조가 실제로 있는지 검사하는 모듈 |
 | `document_language.py` | 문서의 언어를 판정하는 순수 규칙 |
 | `validate-knowledge-surface.py` | knowledge owner 포인터, Repository Vocabulary 용어 표와 제한된 관찰 출처 검증 |
 | `document-backlinks.py` | 정방향 링크에서 한 문서를 가리키는 추적 문서 목록을 파생하는 탐색 도구(gate 아님) |
@@ -98,6 +100,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | 경로 | 책임 |
 | --- | --- |
 | `validate-agent-governance.py` | role·schema, native metadata, 권한, skill |
+| `antigravity_hook.py` | Antigravity의 요청 접수와 쓰기 guard를 공유 스크립트에 연결하는 adapter |
 | `prompt-input.py` | 선언된 계약에서 모델 호출 없이 prompt 요청을 조립 |
 | `workspace_memory.py` | Claude와 Codex 세션이 공유하는 workspace memory 저장소. memory는 결정 맥락일 뿐 Task 상태나 증거가 아니다. `.workspace-memory`의 세 파일(`memory`·`sessions`·`analysis`)은 각자 목적(`store_purpose`)·schema·workspace를 meta에 두며, 기존 파일은 읽기 전용으로 확인한 뒤에만 쓰고 모르는 파일은 바꾸지 않고 거절한다. Wiki 지식 DB가 아니며 하나로 합치지 않는다. `restore`는 같은 목적·workspace의 백업만 되돌린다. |
 | `session_capture.py` | 이 workspace의 Claude·Codex 세션 수명주기 hook과 transcript cursor scan으로 위치·구조와 선택 본문을 기록하는 로컬 세션 수집기. 선택·redact·상한 적용된 본문만 30·90일 보존하며(CTX-R022), 실패하거나 시간 초과한 hook 실행은 본문 없는 기록으로 `spool/capture/`에 남겨 `status`와 `expire`가 보고한다. memory나 Task 증거가 아니다. |

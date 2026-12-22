@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.7"
+version: "2.1.8"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -143,7 +143,9 @@ invocation. The common procedure retains the selected role and user scope.
   CTX-R022 owns what it keeps. On `SubagentStart` (Claude Code 2.1.334) that
   row belongs to the parent session and carries only the child's agent ID, no
   content; it creates no child session, which `SubagentStop` still does, and a
-  start without a valid agent ID records nothing. Codex has no such event.
+  start without a valid agent ID records nothing. Codex documents the same
+  event ([hooks](https://learn.chatgpt.com/docs/hooks), read 2026-12-22), but
+  this repository does not register it there.
   Observed on Claude Code 2.1.327 (2026-11-18): a `claude -p` run and its `--resume` delivered
   `SessionStart` (`startup`, `resume`), `Stop` and `SessionEnd`, and a scan
   then read the whole transcript as `complete`. The running session also

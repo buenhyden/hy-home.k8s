@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts Progressive Delivery Architecture Description"
-version: "4.0.1"
+version: "4.0.2"
 type: "product/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0001"
 scope:
   subject: "hy-home.k8s"
@@ -166,8 +166,8 @@ One shared controller serves every app that adopts Rollouts, so an adopting app 
 
 **Decisions**
 
-- **ADR**: [`../decisions/0009-argo-rollouts-progressive-delivery.md`](../02.decisions/0005-argo-rollouts-progressive-delivery.md)
-- **ADR**: [`../decisions/0032-platform-decision-current-state-amendment.md`](../02.decisions/0020-platform-decision-current-state-amendment.md) — current promotion-mode clause
+- **ADR**: [`../02.decisions/0005-argo-rollouts-progressive-delivery.md`](../02.decisions/0005-argo-rollouts-progressive-delivery.md)
+- **ADR**: [`../02.decisions/0020-platform-decision-current-state-amendment.md`](../02.decisions/0020-platform-decision-current-state-amendment.md) — current promotion-mode clause
 
 **Requirement Mapping**
 
@@ -181,16 +181,16 @@ One shared controller serves every app that adopts Rollouts, so an adopting app 
 
 | Upstream requirement | Quality attribute or boundary | ADR / Spec |
 | --- | --- | --- |
-| [REQ-0001-FR-0001](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | The GitOps-owned install boundary of the shared controller and dashboard | [ADR 0011](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
-| [REQ-0001-FR-0002](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | The Dashboard TLS boundary through the Traefik ingress controller ([PROD-ADR-0018](../02.decisions/0018-ingress-nginx-replacement-with-traefik.md)) and cert-manager | [ADR 0011](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
-| [REQ-0001-FR-0003](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | The external Prometheus observability boundary of controller metrics | [ADR 0011](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
-| [REQ-0001-IF-0001](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | The AppProject allow-list and ArgoCD health tracking boundary | [ADR 0011](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
-| [REQ-0001-IF-0002](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | A default that imposes no promotion mode, and failure safety through an approved AnalysisTemplate | [ADR 0011](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
-| [REQ-0001-IF-0003](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | The route boundary between the k8s router and the cluster ingress | [ADR 0011](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
-| N/A — [Acceptance criterion 01](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | Operational evidence of controller Deployment availability | [ADR 0011](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
-| N/A — [Acceptance criterion 02](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | The live evidence boundary of the Dashboard HTTPS response and progress display | [ADR 0011](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
-| N/A — [Acceptance criterion 03](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | Reconciliation evidence of the ArgoCD Rollout health state | [ADR 0011](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
-| N/A — [Acceptance criterion 04](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | The validation boundary that separates repo-static gates from runtime checks | [ADR 0011](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
+| [REQ-0001-FR-0001](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | The GitOps-owned install boundary of the shared controller and dashboard | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
+| [REQ-0001-FR-0002](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | The Dashboard TLS boundary through the Traefik ingress controller ([PROD-ADR-0018](../02.decisions/0018-ingress-nginx-replacement-with-traefik.md)) and cert-manager | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
+| [REQ-0001-FR-0003](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | The external Prometheus observability boundary of controller metrics | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
+| [REQ-0001-IF-0001](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | The AppProject allow-list and ArgoCD health tracking boundary | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
+| [REQ-0001-IF-0002](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | A default that imposes no promotion mode, and failure safety through an approved AnalysisTemplate | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
+| [REQ-0001-IF-0003](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | The route boundary between the k8s router and the cluster ingress | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
+| N/A — [Acceptance criterion 01](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | Operational evidence of controller Deployment availability | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
+| N/A — [Acceptance criterion 02](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | The live evidence boundary of the Dashboard HTTPS response and progress display | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
+| N/A — [Acceptance criterion 03](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | Reconciliation evidence of the ArgoCD Rollout health state | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
+| N/A — [Acceptance criterion 04](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | The validation boundary that separates repo-static gates from runtime checks | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
 
 ## 적용과 확인
 

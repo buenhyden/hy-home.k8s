@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.10"
+version: "2.1.11"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -139,7 +139,8 @@ team document, not a special automatic entry filename.
 - [Codex bindings](bindings.json) own the current model of each tier and role.
   Rollout records of spawned threads (2026-09-27) show that the client applied
   each bound model and `model_reasoning_effort`. A ChatGPT account refuses a
-  model its plan does not offer, so check `codex debug models` before binding one.
+  model its plan does not offer; `codex debug models` lists what the signed-in
+  account can run and never decides a binding.
   The binding follows the [vendor's current models](https://learn.chatgpt.com/docs/models)
   by operator decision (2026-12-22), not the signed-in account's catalog: Astra
   6.3 for `supervisor` and `architect`, Sol 6.2 for the other roles. Effort is
@@ -147,10 +148,9 @@ team document, not a special automatic entry filename.
   `xhigh` for a [measured benefit](https://developers.openai.com/api/docs/guides/reasoning).
   On that date (codex-cli 0.179.0) the signed-in ChatGPT account refused both
   models, so the roles need an account that offers them; `gpt-6-luna` ran there.
-  This is an operator-approved exception to the available-model rule in
-  [model selection](../.agents/governance/model-selection.md): Codex delegation
-  is `DEFER` on that sign-in, and an agent must not rebind or substitute a model
-  to clear it.
+  [Model selection](../.agents/governance/model-selection.md) owns this rule:
+  Codex delegation is `DEFER` on that sign-in, and an agent must not rebind or
+  substitute a model to clear it.
 - The intended boundary for a non-authoring role on this provider is the
   operating-system `sandbox_mode` mapped by its binding under the neutral class
   ceiling. A delivered hook does not establish sandbox enforcement. On this

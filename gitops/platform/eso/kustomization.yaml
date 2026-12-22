@@ -6,4 +6,4 @@ resources:
   - prometheus-api-auth-secret.yaml
   - rollouts-notification-secret.yaml
 # postgres-app-secret was removed: no workload read it and OpenBao has no
-# platform/postgres-app entry. Restore it from Git history with its first consumer.
+# platform/postgres-app entry. Write a new ExternalSecret with its first consumer.

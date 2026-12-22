@@ -1,10 +1,10 @@
 ---
 title: "Istio Default Profile with Traefik Coexistence"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0003"
 scope:
   subject: "hy-home.k8s"
@@ -135,9 +135,9 @@ This record names no separate approver or approval date; its lineage is recorded
 관련 정책과 결정은 본문의 링크가 연결한다.
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0002, REQ-0004-NFR-0001
-- **ARD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **ARD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
-- **Related ADR**: [`./0008-kiali-external-observability.md`](./0004-kiali-external-observability.md)
+- **Related ADR**: [`./0004-kiali-external-observability.md`](./0004-kiali-external-observability.md)
 
 ### 외부 근거
 

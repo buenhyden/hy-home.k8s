@@ -1,6 +1,6 @@
 ---
 title: "Reference Maintenance Runbook"
-version: "3.0.3"
+version: "3.0.4"
 type: "workspace/maintenance-guide"
 status: "active"
 owner: "platform"
@@ -229,9 +229,6 @@ git diff --check
 - source metadata와 직접 저장소 소스
 - 선택된 gate ID, 입력 snapshot, 도구·종료 코드와 요약
 - 종료 전 consumer·보존·hold 판정, disposition 승인 범위, 복구 근거 또는 보류 사유
-
-정적 PASS는 외부 출처의 현재성, hosted CI, provider runtime, live cluster
-상태를 증명하지 않는다.
 
 정적 PASS는 외부 출처의 현재성, hosted CI, provider runtime, live cluster
 상태를 증명하지 않는다.

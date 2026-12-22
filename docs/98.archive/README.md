@@ -18,10 +18,11 @@
 
 ```text
 98.archive/
+├── 0016-accepted-decision-retained-form.md
 └── README.md
 ```
 
-현재 보관된 기록은 없다. 감사·보안·이력 근거가 필요한, 공식적으로 폐기된
+현재 보관된 기록은 폐기된 WS-ADR-0016 하나다. 감사·보안·이력 근거가 필요한, 공식적으로 폐기된
 지속 문서만 이 아래에 옮긴다. 기록마다 `status: "deprecated"`, `archived_at`,
 `archive_reason`, `superseded_by`를 갖추며, 저장소 품질 검사가 빠진 기록을
 거절한다(`ARCHIVE-METADATA`). 끝난 제품 설계(`docs/02.architecture/`), 끝난
@@ -33,7 +34,7 @@ Spec 패키지(`docs/03.specs/`), 일회성 `.workspace/` 산출물은 보관하
 1. 현재 문서는 이 디렉터리 대신 현재 owner를 링크한다. 이 디렉터리를 가리키는
    링크는 검사하지 않으며, 대상이 없어도 실패하지 않는다.
 2. 더 이상 현재가 아닌 문서는 [문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md)의
-   처분 전 확인을 거친 뒤 삭제하거나 해당 disposition으로 옮긴다. 판단과
+   처분 전 확인을 거친 뒤 삭제하거나 이 디렉터리 바로 아래로 옮긴다. 판단과
    복구 증거는 기존 Task에 남기고, 미해결 조건이 있으면 해당 처분을 보류한다.
 
 ## Related Documents

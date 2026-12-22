@@ -1,10 +1,10 @@
 ---
 title: "Argo Notifications Slack Architecture Description"
-version: "4.0.0"
+version: "4.0.1"
 type: "product/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0002"
 scope:
   subject: "hy-home.k8s"
@@ -169,8 +169,8 @@ The shared-channel `subscriptions` block sends the common failure signals of eve
 
 **Decisions**
 
-- **ADR**: [`../decisions/0010-argo-notifications-slack.md`](../02.decisions/0006-argo-notifications-slack.md)
-- **ADR**: [`../decisions/0032-platform-decision-current-state-amendment.md`](../02.decisions/0020-platform-decision-current-state-amendment.md) — current token, backend and subscription clauses
+- **ADR**: [`../02.decisions/0006-argo-notifications-slack.md`](../02.decisions/0006-argo-notifications-slack.md)
+- **ADR**: [`../02.decisions/0020-platform-decision-current-state-amendment.md`](../02.decisions/0020-platform-decision-current-state-amendment.md) — current token, backend and subscription clauses
 
 **Requirement Mapping**
 
@@ -184,17 +184,17 @@ The shared-channel `subscriptions` block sends the common failure signals of eve
 
 | Upstream requirement | Quality attribute or boundary | ADR / Spec |
 | --- | --- | --- |
-| [REQ-0002-FR-0001](../../01.requirements/0002-argo-notifications-slack.md) | The ownership boundary of the Notifications controller inside the ArgoCD release | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md) |
-| [REQ-0002-FR-0002](../../01.requirements/0002-argo-notifications-slack.md) | The one-way OpenBao → ESO → Kubernetes Secret credential boundary | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md) |
-| [REQ-0002-FR-0003](../../01.requirements/0002-argo-notifications-slack.md) | ArgoCD application triggers in the Notifications ConfigMap and Rollouts completion and abort triggers in the Rollouts chart values | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md), [PROD-ADR-0020](../02.decisions/0020-platform-decision-current-state-amendment.md) |
-| [REQ-0002-NFR-0001](../../01.requirements/0002-argo-notifications-slack.md) | The shared-channel default subscription boundary for common health/sync failures and deployments | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md) |
-| [REQ-0002-IF-0001](../../01.requirements/0002-argo-notifications-slack.md) | The optional annotation-based per-app opt-in boundary (the implemented default is the shared `subscriptions` block) | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md) |
-| [REQ-0002-IF-0002](../../01.requirements/0002-argo-notifications-slack.md) | The approval boundary that separates Slack/OpenBao bootstrap from repository changes | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md) |
-| N/A — [Acceptance criterion 01](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Notifications controller Pod readiness evidence | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md) |
-| N/A — [Acceptance criterion 02](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Credential sync evidence from the ExternalSecret Ready state | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md) |
-| N/A — [Acceptance criterion 03](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Human-approved live receipt evidence for sync failure notifications | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md) |
-| N/A — [Acceptance criterion 04](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Human-approved live receipt evidence for health degraded notifications | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md) |
-| N/A — [Acceptance criterion 05](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Human-approved live receipt evidence for Rollouts abort notifications sent by the Rollouts notification engine ([REQ-0002](../../01.requirements/0002-argo-notifications-slack.md)) | [ADR 0012](../02.decisions/0006-argo-notifications-slack.md) |
+| [REQ-0002-FR-0001](../../01.requirements/0002-argo-notifications-slack.md) | The ownership boundary of the Notifications controller inside the ArgoCD release | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
+| [REQ-0002-FR-0002](../../01.requirements/0002-argo-notifications-slack.md) | The one-way OpenBao → ESO → Kubernetes Secret credential boundary | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
+| [REQ-0002-FR-0003](../../01.requirements/0002-argo-notifications-slack.md) | ArgoCD application triggers in the Notifications ConfigMap and Rollouts completion and abort triggers in the Rollouts chart values | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md), [PROD-ADR-0020](../02.decisions/0020-platform-decision-current-state-amendment.md) |
+| [REQ-0002-NFR-0001](../../01.requirements/0002-argo-notifications-slack.md) | The shared-channel default subscription boundary for common health/sync failures and deployments | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
+| [REQ-0002-IF-0001](../../01.requirements/0002-argo-notifications-slack.md) | The optional annotation-based per-app opt-in boundary (the implemented default is the shared `subscriptions` block) | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
+| [REQ-0002-IF-0002](../../01.requirements/0002-argo-notifications-slack.md) | The approval boundary that separates Slack/OpenBao bootstrap from repository changes | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
+| N/A — [Acceptance criterion 01](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Notifications controller Pod readiness evidence | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
+| N/A — [Acceptance criterion 02](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Credential sync evidence from the ExternalSecret Ready state | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
+| N/A — [Acceptance criterion 03](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Human-approved live receipt evidence for sync failure notifications | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
+| N/A — [Acceptance criterion 04](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Human-approved live receipt evidence for health degraded notifications | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
+| N/A — [Acceptance criterion 05](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Human-approved live receipt evidence for Rollouts abort notifications sent by the Rollouts notification engine ([REQ-0002](../../01.requirements/0002-argo-notifications-slack.md)) | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
 
 ## 적용과 확인
 

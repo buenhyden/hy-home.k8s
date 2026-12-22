@@ -1,10 +1,10 @@
 ---
 title: "Azure GitOps (Platform Manifests)"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 # Azure GitOps (Platform Manifests)
 
@@ -73,7 +73,6 @@ secret 값은 이 manifest에 들어오지 않는다. Workload Identity(사용�
 
 - Workload Identity를 쓰는 Secret Store CSI 연동 설정 (platform/dir). Federated Credential은 [kubernetes 예시](../kubernetes/manifests/workload-identity.yaml)가 소유한다.
 - Azure Application Gateway for Containers (AGC)용 Gateway API 정의
-- 클러스터 공통 플랫폼 가동을 위한 컨트롤러 설정 및 헬름 차트 구성
 
 <a id="out-of-scope"></a>
 **Out of Scope**

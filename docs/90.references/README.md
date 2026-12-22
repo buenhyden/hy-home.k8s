@@ -1,10 +1,10 @@
 ---
 title: "90.references"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-22"
 ---
 # 90.references
 
@@ -34,8 +34,8 @@ platform은 docs/90.references의 탐색 경로를 유지한다. 소유 파일�
 
 `docs/90.references/`는 워크스페이스와 관련된 출처 기반 참고 자료를 둔다.
 이 Stage는 요구사항, 아키텍처, 구현 명세, 운영 절차, Agent 정책을 정의하거나
-대체하지 않는다. 현재 실행 동작과 버전 값은 Stage 01/02 문서 및 실제
-매니페스트·설정·잠금 파일이 소유한다.
+대체하지 않는다. 현재 실행 동작과 버전 값은 실제 매니페스트·설정·잠금
+파일이 소유한다.
 
 ###### Inputs and Outputs
 
@@ -59,7 +59,7 @@ Stage 98의 문서나 파일을 인용하거나 cross-link하지 않는다. 일�
 
 ##### Excluded Responsibilities
 
-이 stage는 요구사항, 아키텍처, 구현 명세, 운영 절차, Agent 정책을 정의하거나 대체하지 않으며, 현재 실행 동작과 버전 값은 Stage 01/02 문서 및 실제 매니페스트·설정·잠금 파일이 소유한다. AI Agent governance, 운영 Guide·Policy·Runbook·Incident, 배포 승인, live mutation, secret-bearing procedure도 이 stage 밖에 있다. Stage 98의 문서나 파일은 인용하거나 cross-link하지 않는다.
+이 stage는 요구사항, 아키텍처, 구현 명세, 운영 절차, Agent 정책을 정의하거나 대체하지 않으며, 현재 실행 동작과 버전 값은 실제 매니페스트·설정·잠금 파일이 소유한다. AI Agent governance, 운영 Guide·Policy·Runbook·Incident, 배포 승인, live mutation, secret-bearing procedure도 이 stage 밖에 있다. Stage 98의 문서나 파일은 인용하거나 cross-link하지 않는다.
 
 #### Current Contents
 

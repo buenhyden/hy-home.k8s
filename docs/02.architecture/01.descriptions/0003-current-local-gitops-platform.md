@@ -1,6 +1,6 @@
 ---
 title: "Current Local GitOps Platform Architecture Description"
-version: "4.0.1"
+version: "4.0.2"
 type: "product/architecture-description"
 status: "active"
 owner: "platform"
@@ -283,7 +283,7 @@ generated runtime output, the Argo CD renderer's version parity and live
 reconciliation require separately authorized observation.
 
 Exact chart, infrastructure, workflow, dependency, and example versions live in the executable
-source or a reviewed lock. The Stage 90 version mirror is not an execution precondition.
+source or a reviewed lock.
 The repository's own source uses `targetRevision: main`, as
 [PROD-ADR-0010](../02.decisions/0010-mutable-target-revision-retention.md) decided, kept distinct from the
 exact revisions of external charts; the branch policy is revisited when multiple operators,
@@ -399,7 +399,7 @@ Local platform components stay inside the single-host k3d resource budget of PRO
 
 **Decisions**
 
-- **ADR**: [../decisions/0011-current-local-gitops-platform-contract.md](../02.decisions/0007-current-local-gitops-platform-contract.md)
+- **ADR**: [../02.decisions/0007-current-local-gitops-platform-contract.md](../02.decisions/0007-current-local-gitops-platform-contract.md)
 - **Current-state amendment**: [PROD-ADR-0020](../02.decisions/0020-platform-decision-current-state-amendment.md) replaces the platform ADR clauses that no longer match the repository
 
 **Requirement Mapping**
@@ -451,10 +451,10 @@ ADR links identify durable decisions; a Spec that left the tree does not own the
 
 | Upstream requirement | Quality attribute or boundary | ADR / Spec |
 | --- | --- | --- |
-| [REQ-0004-FR-0001](../../01.requirements/0004-current-local-gitops-platform.md) | Desired-state root ownership of clusters, root apps, platform, and workloads | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
-| [REQ-0004-FR-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The App-of-Apps and ApplicationSet reconciliation boundary | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
-| [REQ-0004-FR-0003](../../01.requirements/0004-current-local-gitops-platform.md) | Separation of the external runtime from the Kubernetes Service/EndpointSlice interface | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
-| [REQ-0004-FR-0004](../../01.requirements/0004-current-local-gitops-platform.md) | Separation of the current Headlamp UI from archived UI history | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-FR-0001](../../01.requirements/0004-current-local-gitops-platform.md) | Desired-state root ownership of clusters, root apps, platform, and workloads | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-FR-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The App-of-Apps and ApplicationSet reconciliation boundary | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-FR-0003](../../01.requirements/0004-current-local-gitops-platform.md) | Separation of the external runtime from the Kubernetes Service/EndpointSlice interface | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-FR-0004](../../01.requirements/0004-current-local-gitops-platform.md) | Separation of the current Headlamp UI from archived UI history | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
 | [REQ-0004-FR-0005](../../01.requirements/0004-current-local-gitops-platform.md) | Source inventory and resumed-change semantic ownership | N/A — Spec 0047 left the tree; Git history recovers it |
 | [REQ-0004-FR-0006](../../01.requirements/0004-current-local-gitops-platform.md) | Source inventory and resumed-change semantic ownership | N/A — Spec 0047 left the tree; Git history recovers it |
 | [REQ-0004-FR-0007](../../01.requirements/0004-current-local-gitops-platform.md) | Single routing owner with GitHub-native projections | N/A — Spec 0048 left the tree; Git history recovers it |
@@ -462,19 +462,19 @@ ADR links identify durable decisions; a Spec that left the tree does not own the
 | [REQ-0004-FR-0009](../../01.requirements/0004-current-local-gitops-platform.md) | Example-adjacent native validation without cloud deployment | N/A — Spec 0050 left the tree; Git history recovers it |
 | [REQ-0004-FR-0010](../../01.requirements/0004-current-local-gitops-platform.md) | Fail-closed resource and ingress reference integrity with explicit chart/operator declaration boundaries and preserved policy/secret checks | [PROD-ADR-0014](../02.decisions/0014-dedicated-k8s-ingress-router.md) |
 | [REQ-0004-FR-0011](../../01.requirements/0004-current-local-gitops-platform.md) | Ordered review and rollback boundaries for local platform integration | N/A — Spec 0051 left the tree; Git history recovers it |
-| [REQ-0004-FR-0012](../../01.requirements/0004-current-local-gitops-platform.md) | Direct executable-source versions and self-source/external-source distinction | [ADR 0029](../02.decisions/0010-mutable-target-revision-retention.md) |
-| [REQ-0004-FR-0013](../../01.requirements/0004-current-local-gitops-platform.md) | Direct executable-source versions and self-source/external-source distinction | [ADR 0029](../02.decisions/0010-mutable-target-revision-retention.md) |
+| [REQ-0004-FR-0012](../../01.requirements/0004-current-local-gitops-platform.md) | Direct executable-source versions and self-source/external-source distinction | [PROD-ADR-0010](../02.decisions/0010-mutable-target-revision-retention.md) |
+| [REQ-0004-FR-0013](../../01.requirements/0004-current-local-gitops-platform.md) | Direct executable-source versions and self-source/external-source distinction | [PROD-ADR-0010](../02.decisions/0010-mutable-target-revision-retention.md) |
 | [REQ-0004-FR-0014](../../01.requirements/0004-current-local-gitops-platform.md) | Namespace and artifact assurance | N/A — existing validators retain their current coverage; the conditional digest/SBOM/provenance follow-on is outside the deleted delivery Spec |
-| [REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md) | The explicit scope of the current platform component graph | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
-| [REQ-0004-NFR-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The trust boundary between ESO/Vault references and secret values | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md) | The explicit scope of the current platform component graph | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-NFR-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The trust boundary between ESO/Vault references and secret values | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
 | [REQ-0004-NFR-0003](../../01.requirements/0004-current-local-gitops-platform.md) | Namespace and artifact assurance | N/A — existing validators retain their current coverage; the conditional digest/SBOM/provenance follow-on is outside the deleted delivery Spec |
 | [REQ-0004-NFR-0004](../../01.requirements/0004-current-local-gitops-platform.md) | Pinned platform components stay on upstream-supported versions | N/A — the executable source owns each version; [PROD-ADR-0019](../02.decisions/0019-istio-supported-release-upgrade.md) owns the Istio choice |
-| [REQ-0004-IF-0001](../../01.requirements/0004-current-local-gitops-platform.md) | The authority boundary between the active current contract and deleted or archived documents | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
-| [REQ-0004-IF-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The read-only knowledge-source interface for the Wiki collector | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
-| N/A — [Acceptance criterion 01](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Repo-backed evidence owned by static contract verification | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
-| N/A — [Acceptance criterion 02](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Structure validation evidence for root, platform, and workload | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
-| N/A — [Acceptance criterion 03](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | tracked Kubernetes manifest syntax evidence | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
-| N/A — [Acceptance criterion 04](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Currentness evidence from the repository quality gate | [ADR 0014](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-IF-0001](../../01.requirements/0004-current-local-gitops-platform.md) | The authority boundary between the active current contract and deleted or archived documents | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| [REQ-0004-IF-0002](../../01.requirements/0004-current-local-gitops-platform.md) | The read-only knowledge-source interface for the Wiki collector | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| N/A — [Acceptance criterion 01](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Repo-backed evidence owned by static contract verification | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| N/A — [Acceptance criterion 02](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Structure validation evidence for root, platform, and workload | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| N/A — [Acceptance criterion 03](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | tracked Kubernetes manifest syntax evidence | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
+| N/A — [Acceptance criterion 04](../../01.requirements/0004-current-local-gitops-platform.md) remains package-owned | Currentness evidence from the repository quality gate | [PROD-ADR-0007](../02.decisions/0007-current-local-gitops-platform-contract.md) |
 
 ## 적용과 확인
 

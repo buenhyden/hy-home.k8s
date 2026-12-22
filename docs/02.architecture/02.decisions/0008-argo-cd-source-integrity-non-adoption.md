@@ -1,10 +1,10 @@
 ---
 title: "Argo CD Source Integrity Non-adoption"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0008"
 scope:
   subject: "hy-home.k8s"
@@ -204,7 +204,7 @@ is additive and breaks nothing until configured.
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-NFR-0003, REQ-0004-FR-0013)
-- **AD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 
 Reversal condition: reopen this decision when Source Integrity covers Helm chart
 provenance or OCI image signatures, when a warn-only or audit mode is documented,

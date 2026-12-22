@@ -1,10 +1,10 @@
 ---
 title: "Workspace Agent and Document Governance Requirements"
-version: "7.1.2"
+version: "7.1.3"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "REQ-0003"
 ---
 
@@ -163,8 +163,8 @@ Withdrawn, completed and superseded packages are deleted; their retired designs 
 
 No downstream link is listed here: the architecture description or Spec that owns each member cites it in its own requirement column, `scripts/document-backlinks.py` derives the reverse view and the `REQUIREMENT-COVERAGE` check of `scripts/validate-links-and-owners.py` refuses a member that no document cites.
 
-- REQ-0003-FR-0032: the [common vocabulary](../../.agents/knowledge/glossary.md) owns meanings; WS-AD-0001 describes their owner boundary. [WS-ADR-0012](../00.workspace/02.architecture/02.decisions/0012-repository-vocabulary-in-knowledge-surface.md) admits the vocabulary; [WS-ADR-0018](../00.workspace/02.architecture/02.decisions/0018-shared-vocabulary-and-workspace-ownership.md) (proposed) records the common and local ownership split.
-- Acceptance criterion 13: the release decision is [WS-ADR-0006](../00.workspace/02.architecture/02.decisions/0006-local-qa-and-semver-release-ownership.md) and the release-preparation procedure is [RUN-0010](../00.workspace/03.process/0005-main-release-preparation-runbook.md).
+- REQ-0003-FR-0032: the [common vocabulary](../../.agents/knowledge/glossary.md) owns meanings; WS-AD-0001 describes their owner boundary. [WS-ADR-0012](../00.workspace/02.architecture/02.decisions/0012-repository-vocabulary-in-knowledge-surface.md) admits the vocabulary; [WS-ADR-0018](../00.workspace/02.architecture/02.decisions/0018-shared-vocabulary-and-workspace-ownership.md) records the common and local ownership split.
+- Acceptance criterion 13: the release decision is [WS-ADR-0006](../00.workspace/02.architecture/02.decisions/0006-local-qa-and-semver-release-ownership.md) and the release-preparation procedure is [WS-PRC-0005](../00.workspace/03.process/0005-main-release-preparation-runbook.md).
 
 ###### Acceptance Conditions
 

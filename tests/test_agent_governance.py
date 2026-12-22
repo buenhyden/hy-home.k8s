@@ -1399,7 +1399,7 @@ class NativeBoundaryTests(unittest.TestCase):
         self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
 
     def test_subagent_start_is_a_claude_only_capture_event(self):
-        """Claude delivers SubagentStart; Codex has no such event."""
+        """Only the Claude settings register SubagentStart capture."""
         import copy
         import json
 

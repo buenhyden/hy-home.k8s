@@ -1,10 +1,10 @@
 ---
 title: "Linux Server Single-Host Baseline"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0013"
 scope:
   subject: "hy-home.k8s"
@@ -175,9 +175,9 @@ only for the external services workspace's host names. The rest of the host
 clause is unchanged.
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0001, REQ-0004-NFR-0001
-- **AD**: [`../descriptions/0006-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
-- **Related ADR**: [`./0011-current-local-gitops-platform-contract.md`](./0007-current-local-gitops-platform-contract.md)
+- **Related ADR**: [`./0007-current-local-gitops-platform-contract.md`](./0007-current-local-gitops-platform-contract.md)
 - **Infrastructure**: [`../../../infrastructure/README.md`](../../../infrastructure/README.md)
 
 ### 외부 근거

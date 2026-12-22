@@ -58,7 +58,8 @@ PROVIDER_HOOK_PATHS = {
 LIFECYCLE_HOOK_EVENTS = frozenset(
     {"SessionStart", "Stop", "PreCompact", "SubagentStop", "SessionEnd"}
 )
-# Claude also delivers SubagentStart; Codex has no such event.
+# SubagentStart capture is registered for Claude only, although Codex also
+# documents the event.
 PROVIDER_LIFECYCLE_HOOK_EVENTS = {
     "claude": LIFECYCLE_HOOK_EVENTS | {"SubagentStart"},
     "codex": LIFECYCLE_HOOK_EVENTS,

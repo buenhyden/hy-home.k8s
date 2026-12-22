@@ -1,10 +1,10 @@
 ---
 title: "Service Mesh & cert-manager Operations Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "POL-0002"
 ---
 
@@ -193,7 +193,7 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
   [외부 인터페이스](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-external-interface)에
   둔다. 이 정책의 현재 설정 확인은 복구 시간이나 실제 연결 성공을 증명하지 않는다.
 
-- **Runbook**: [`../runbooks/0003-platform-expansion-bootstrap-runbook.md`](../03.runbooks/0003-platform-expansion-bootstrap-runbook.md)
+- **Runbook**: [`../03.runbooks/0003-platform-expansion-bootstrap-runbook.md`](../03.runbooks/0003-platform-expansion-bootstrap-runbook.md)
 
 ##### Limits
 

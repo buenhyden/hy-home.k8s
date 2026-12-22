@@ -1,10 +1,10 @@
 ---
 title: "Argo CD Lost API Access After the K3d Rebuild"
-version: "1.0.1"
+version: "1.0.2"
 type: "operation/incident"
 status: "resolved"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-22"
 artifact_id: "inc-2026-0001"
 resolved_at: "2026-12-01T18:09:14+09:00"
 ---
@@ -66,7 +66,7 @@ platform Application이 동기화되지 않았고, 20개 중 10개만 생성되�
 11/11을 마쳤고, OpenBao Kubernetes auth CA를 재등록한 뒤 ESO가 인증했으며,
 2026-12-01T17:15+09:00 기준 22개 Application이 모두 Synced/Healthy다.
 Istio 1.31.4와 ESO 0.17.0 live 점검도 통과했다. 채팅에 노출된 operator
-token의 회수가 확인되지 않아 `resolved`로 닫지 않는다.
+token은 2026-12-01T18:00:06+09:00에 최대 수명으로 만료됐다.
 
 #### Response
 
@@ -114,7 +114,7 @@ token의 회수가 확인되지 않아 `resolved`로 닫지 않는다.
 | bootstrap token과 채팅에 노출된 operator token을 회수한다 | operator | 각 token의 `bao token lookup`이 실패하거나 최대 수명이 지남 | bootstrap token은 2026-12-01 운영자가 `revoke -self`(Success). 채팅에 노출된 operator token은 14:00:06 KST 발급, 문서상 최대 수명 4시간(hy-home.docker GDE-0085, hy-home.docker RUN-0085)이므로 18:00:06 KST에 만료. 18:09 KST 기준 만료 확인. live role 값은 읽기 권한이 없어 관측하지 못함 |
 | `.env`와 `.env.example`에서 `VAULT_TOKEN`과 `VAULT_SKIP_VERIFY`를 지우고 `.env.example`은 `VAULT_ADDR` 예시만 남긴다. bootstrap은 이 두 값을 쓰지 않는다 | operator | `grep -nE '^(VAULT_TOKEN\|VAULT_SKIP_VERIFY)=' .env .env.example` 결과 없음 | `.env.example`은 PR #389에서 정리됨. 운영자 `.env`는 확인되지 않음 |
 | `.env.example`의 `172.18` 주소를 현행 계약으로 고친다 | operator | `grep -n '172\.18\.' .env.example` 결과 없음 | PR #389에서 정리됨 |
-| PROD-ADR-0013, PROD-ADR-0014, ADR-0028의 현재 상태 `172.18.0.240` 문장을 고치는 보완 ADR을 쓴다 | platform | 보완 ADR 승인과 병합 | PROD-ADR-0022, 운영자가 2026-12-01 수용(PR #388) |
+| PROD-ADR-0013, PROD-ADR-0014, PROD-ADR-0018의 현재 상태 `172.18.0.240` 문장을 고치는 보완 ADR을 쓴다 | platform | 보완 ADR 승인과 병합 | PROD-ADR-0022, 운영자가 2026-12-01 수용(PR #388) |
 
 #### Resolution
 
@@ -129,7 +129,7 @@ owner는 operator다. 남은 위험: token 만료는 hy-home.docker 문서의 OI
 
 ##### Remaining Work
 
-Actions 표에서 Evidence가 none인 행이 남은 일이다. 각 행의 owner가 조건을
+남은 일은 Actions 표의 운영자 `.env` 확인 하나다. operator가 조건을
 충족하고 근거를 이 표에 남긴다. 재발 방지 분석이 필요하면 postmortem을 따로
 쓴다.
 
@@ -144,18 +144,18 @@ Actions 표에서 Evidence가 none인 행이 남은 일이다. 각 행의 owner�
 | Timeline or action | Evidence | Follow-up Task |
 | --- | --- | --- |
 | subnet 고정과 의존 주소 이동 | PR #385 | N/A — closed; current contract: `k3d-hyhome` pinned to `10.250.0.0/24` (PROD-ADR-0022, K3d Network Current-State Amendment) |
-| 재구축, CA 재등록, token 회수, `.env.example`, 보완 ADR | Actions 표 | N/A — operator actions and a future ADR are tracked in the Actions table until each has evidence |
+| 재구축, CA 재등록, token 회수, `.env.example`, 보완 ADR | Actions 표 | N/A — only the operator `.env` check stays open in the Actions table |
 
 ## 적용과 확인
 
 ### 적용 방법
 
-남은 조치를 Actions 표 순서대로 진행하고, 재구축은 RUN-0001 4단계를 따른다.
+남은 운영자 `.env` 확인을 Actions 표에 기록하고, 재구축은 RUN-0001 4단계를 따른다.
 
 ### 확인 기준
 
 근거는 운영자 출력, host의 Docker 상태와 저장소 기록이다. 새 network에서의
-Argo CD와 ESO 동작은 아직 관측되지 않았다.
+Argo CD와 ESO 동작은 Verified State에 기록했다.
 
 ## 관계와 출처
 

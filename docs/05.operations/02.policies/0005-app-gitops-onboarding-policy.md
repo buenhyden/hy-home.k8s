@@ -1,10 +1,10 @@
 ---
 title: "앱 GitOps 온보딩 정책"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "POL-0005"
 ---
 
@@ -255,12 +255,12 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 
 | Rule ID | Required Evidence | Runbook Owner |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| ONBOARD-R040 | GitHub CI가 ghcr.io 이미지를 발행하고 패키지 가시성이 홈랩 계약에 맞음 | [`../runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
-| ONBOARD-R041 | `rollout.yaml`, `service.yaml`, `ingress.yaml`, `analysis-template.yaml`, `kustomization.yaml`이 필수 계약을 만족함 | [`../runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
-| ONBOARD-R042 | `http-` port naming, `ingressClassName=nginx`, `mkcert-ca-issuer`, hy-k8s.home.arpa hostname이 적용됨 | [`../runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
-| ONBOARD-R043 | 앱 host가 k8s router로 해석되고, apex path가 필요하면 redirect Ingress가 추가됨 | [`../runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
-| ONBOARD-R044 | 필요한 경우 OpenBao/ESO를 사용하고 plaintext Kubernetes Secret manifest가 없음 | [`../runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
-| ONBOARD-R045 | 명명된 앱의 ArgoCD Application, Rollout, 실제 Pod ready/desired 수, Ingress/TLS 접근 증적이 남음 | [`../runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
+| ONBOARD-R040 | GitHub CI가 ghcr.io 이미지를 발행하고 패키지 가시성이 홈랩 계약에 맞음 | [`../03.runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
+| ONBOARD-R041 | `rollout.yaml`, `service.yaml`, `ingress.yaml`, `analysis-template.yaml`, `kustomization.yaml`이 필수 계약을 만족함 | [`../03.runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
+| ONBOARD-R042 | `http-` port naming, `ingressClassName=nginx`, `mkcert-ca-issuer`, hy-k8s.home.arpa hostname이 적용됨 | [`../03.runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
+| ONBOARD-R043 | 앱 host가 k8s router로 해석되고, apex path가 필요하면 redirect Ingress가 추가됨 | [`../03.runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
+| ONBOARD-R044 | 필요한 경우 OpenBao/ESO를 사용하고 plaintext Kubernetes Secret manifest가 없음 | [`../03.runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
+| ONBOARD-R045 | 명명된 앱의 ArgoCD Application, Rollout, 실제 Pod ready/desired 수, Ingress/TLS 접근 증적이 남음 | [`../03.runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md) |
 
 ---
 
@@ -290,7 +290,7 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
   이 정책의 adminer 분석 주기와 canary 설정은 현재 구성 예시이며 새 앱의
   보편적인 가용성 목표가 아니다.
 
-- **Runbook**: [`../runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md)
+- **Runbook**: [`../03.runbooks/0008-github-app-gitops-onboarding-runbook.md`](../03.runbooks/0008-github-app-gitops-onboarding-runbook.md)
 - **예시 템플릿**: [`../../../examples/sample-app`](../../../examples/sample-app)
 - **참조 구현**: [`../../../gitops/workloads/adminer`](../../../gitops/workloads/adminer)
 - **AppProject**: [`../../../gitops/clusters/local/appproject-apps.yaml`](../../../gitops/clusters/local/appproject-apps.yaml)

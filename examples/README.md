@@ -1,6 +1,6 @@
 ---
 title: "examples"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -118,7 +118,7 @@ provider credential, secret material, live 계정이나 클러스터 변경은 �
 1. 로컬 앱 온보딩은 [sample-app](sample-app/README.md)을 복사해 시작한다.
 2. AWS/Azure 예시는 각 provider README와 현재 공식 자료를 함께 검토한다.
 3. provider module, Kubernetes version, ingress/gateway 선택이 바뀌면 관련 README와 실행 자산을 같은 변경에서 갱신한다.
-4. 변경 후 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`과 outdated marker scan을 실행한다.
+4. 변경 후 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`을 실행한다.
 
 ###### Link Basis
 

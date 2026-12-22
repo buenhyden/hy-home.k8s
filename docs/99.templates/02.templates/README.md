@@ -1,10 +1,10 @@
 ---
 title: "99.templates/02.templates"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # 99.templates/02.templates
@@ -35,7 +35,7 @@ platform은 이 카탈로그의 경로 안내를 유지하며, 정확한 profile
 이 디렉터리는 저장소가 인정하는 모든 authored 문서의 physical form을 담는다.
 Form directory는 navigation을 위해 physical responsibility surface별로 묶고,
 파일 이름은 그 form이 만드는 문서 kind를 말한다. Directory 이름은 Registry profile
-family를 정의하지 않는다. 예를 들어 `specs/plan.template.md`는 `sdlc/plan`
+family를 정의하지 않는다. 예를 들어 `03.specs/plan.template.md`는 `sdlc/plan`
 profile의 form이다. Form은 계약을 정의하지 않는다. 공통 외피와 역할별 종류는
 [common document contract](../01.contracts/common-document-contract.json)가,
 profile별 경로·상태·역할별 payload는 [registry](../registry.json)와
@@ -67,7 +67,7 @@ profile별 경로·상태·역할별 payload는 [registry](../registry.json)와
 
 | Path | Purpose |
 | --- | --- |
-| [00.workspace/](./00.workspace/) | vocabulary (workspace 공통 어휘) |
+| [00.workspace/](./00.workspace/) | vocabulary, glossary, project-doc, architecture-description, architecture-decision, process-policy, quality-standard, environment-spec, maintenance-guide |
 | [01.requirements/](./01.requirements/) | requirement-package |
 | [02.architecture/](./02.architecture/) | decision, description |
 | [03.specs/](./03.specs/) | spec, plan, task |
@@ -75,7 +75,7 @@ profile별 경로·상태·역할별 payload는 [registry](../registry.json)와
 | [90.references/](./90.references/) | audit·data·research 의 pack form과 reference form |
 | [91.agent-governance/](./91.agent-governance/) | knowledge, prompt, role, skill |
 | [92.runtime/](./92.runtime/) | provider, claude-agent (Markdown), claude-command (Markdown), codex-agent (TOML) |
-| [93.common/](./93.common/) | rule (W·A 정책 공통), repository, stage-index, collection-index, implementation, runtime-governance entrypoint README form |
+| [93.common/](./93.common/) | rule (W·A 정책 공통), repository, stage-index, collection-index, implementation, runtime-governance entrypoint README form, agents, native-skill |
 | [94.evaluations/](./94.evaluations/) | evaluation-task.template.md, evaluation-score.template.md, evaluation-results.template.md |
 
 ##### Owners
