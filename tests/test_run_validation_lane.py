@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import itertools
 import hashlib
@@ -480,6 +481,43 @@ class StructuredPlatformResultTest(unittest.TestCase):
                     self.assertTrue(
                         RUNNER._PLATFORM_FINDING.fullmatch(f"{code} {name}")
                     )
+
+    def test_every_platform_refusal_matches_the_released_grammar(self):
+        source = (ROOT / "scripts/validation/platform/assurance.py").read_text()
+        causes = {
+            node.args[0]
+            for node in ast.walk(ast.parse(source))
+            if isinstance(node, ast.Call)
+            and getattr(node.func, "id", "") == "AssuranceError"
+        }
+        texts = {
+            "".join(
+                part.value if isinstance(part, ast.Constant) else "gitops/a/b-1.yaml"
+                for part in getattr(cause, "values", [cause])
+            )
+            for cause in causes
+        }
+        self.assertGreater(len(texts), 50)
+        for text in sorted(texts):
+            with self.subTest(text=text):
+                self.assertTrue(
+                    RUNNER._PLATFORM_FINDING.fullmatch(f"PLATFORM_REFUSED {text}")
+                )
+
+    def test_a_refused_change_shows_its_cause_and_nothing_else(self):
+        cause = (
+            "PLATFORM_REFUSED changed GitOps path has no Kustomize owner: "
+            "gitops/workloads/my-api/kustomisation.yaml"
+        )
+        unsafe = (
+            "PLATFORM_REFUSED password=SENTINEL_VALUE",
+            "PLATFORM_REFUSED bad input: secrets/SENTINEL_VALUE",
+            "Traceback SENTINEL_VALUE",
+        )
+        status, output = self.run_report("", stderr="\n".join([*unsafe, cause]))
+        self.assertEqual(status, 1)
+        self.assertIn("structured_report=invalid;findings=" + cause, output)
+        self.assertNotIn("SENTINEL_VALUE", output)
 
     def test_missing_malformed_and_unsafe_reports_fail_without_raw_stdout(self):
         valid = self.complete_report()
@@ -1633,6 +1671,13 @@ class BoundedValidationCommandTest(unittest.TestCase):
                     except ProcessLookupError:
                         pass
                     process.wait(timeout=2)
+
+    def test_a_helper_that_closes_the_pipes_late_does_not_fail_the_command(self):
+        outcome = self._run_python(
+            "import subprocess; subprocess.Popen(['sleep', '0.3']); print('done')"
+        )
+        self.assertEqual(outcome.status, "completed")
+        self.assertEqual(outcome.stdout.retained, b"done\n")
 
     def test_descendant_held_pipes_fail_closed_and_process_group_is_killed(self):
         with tempfile.TemporaryDirectory(prefix="runner-descendant-") as temporary:

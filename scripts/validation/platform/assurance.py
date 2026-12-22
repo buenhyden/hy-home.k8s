@@ -478,7 +478,7 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
     """Select local Kustomize roots whose inputs or directory changed."""
     paths = [_changed_path(path) for path in changed_paths]
     roots = discover_roots(root)
-    if any(
+    every_root = any(
         path.as_posix().startswith(
             ("infrastructure/", "charts/", "crds/", "scripts/validation/platform/")
         )
@@ -490,8 +490,7 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
             ".kube-linter.yaml",
         }
         for path in paths
-    ):
-        return roots
+    )
     selected = []
     all_dependencies = {
         relative: _root_dependencies(root, relative) for relative in roots
@@ -532,11 +531,14 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
         and not (root / path).exists()
         for path in paths
     )
-    # Judged before the ingress roots join, or they would hide an orphan manifest.
+    # Judged before more roots join, or they would hide an orphan manifest.
     for path in paths:
         if path.parts[0] != "gitops" or path in owned:
             continue
-        if (selected or ingress_removed) and path.suffix not in (".yaml", ".yml"):
+        if (every_root or selected or ingress_removed) and path.suffix not in (
+            ".yaml",
+            ".yml",
+        ):
             continue
         try:
             (root / path).lstat()
@@ -544,7 +546,11 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
             continue  # A deleted root is checked against the base identity graph.
         except OSError as exc:
             raise AssuranceError("changed GitOps path unavailable") from exc
-        raise AssuranceError("changed GitOps path has no Kustomize owner")
+        raise AssuranceError(
+            f"changed GitOps path has no Kustomize owner: {path.as_posix()}"
+        )
+    if every_root:
+        return roots
     if ingress_removed or set(selected) & (ingress | {Path("gitops/apps/root")}):
         selected = sorted(set(selected) | ingress)
     if selected and any(relative.parts[0] == "gitops" for relative in selected):
@@ -1238,8 +1244,9 @@ def main() -> int:
             Path(binary_name) if binary_name else Path("/nonexistent/kustomize"),
             args.changed_path,
         )
-    except (AssuranceError, OSError):
-        print("platform assurance internal failure", file=sys.stderr)
+    except (AssuranceError, OSError) as exc:
+        cause = exc if isinstance(exc, AssuranceError) else "filesystem error"
+        print(f"PLATFORM_REFUSED {cause}", file=sys.stderr)
         return 1
     sys.stdout.write(
         json.dumps({"version": 2, "results": rows}, separators=(",", ":")) + "\n"

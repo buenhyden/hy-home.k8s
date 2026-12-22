@@ -63,6 +63,9 @@ VALIDATOR_STDERR_LIMIT_BYTES = 1 * 1024 * 1024
 VALIDATOR_CLEANUP_SECONDS = 2.0
 VALIDATOR_ESCAPE_REPORT_LIMIT = 8
 VALIDATOR_PIPE_POLL_SECONDS = 0.05
+# A helper such as the multiprocessing resource tracker leaves just after its
+# parent. Only a process that still holds a pipe after this time is a failure.
+VALIDATOR_PIPE_SETTLE_SECONDS = 1.0
 VALIDATOR_READ_CHUNK_BYTES = 64 * 1024
 CHANGED_DOCUMENT_ARG_MAX_COUNT = 512
 CHANGED_DOCUMENT_ARG_MAX_BYTES = 64 * 1024
@@ -701,12 +704,14 @@ def _unittest_failure_summary(payload: str) -> str | None:
 
 PLATFORM_FINDING_LIMIT = 8
 _PLATFORM_FINDING = re.compile(
-    r"INGRESS(?:_[A-Z]{2,16}){1,3} (?:[a-z0-9-]{1,63}/)?[a-z0-9-]{1,63}", re.ASCII
+    r"INGRESS(?:_[A-Z]{2,16}){1,3} (?:[a-z0-9-]{1,63}/)?[a-z0-9-]{1,63}"
+    r"|PLATFORM_REFUSED [A-Za-z][A-Za-z ,/-]{2,80}(?:: gitops/[A-Za-z0-9._/-]{1,200})?",
+    re.ASCII,
 )
 
 
 def platform_findings(stderr: StreamObservation) -> str:
-    """Release only lines that are exactly a finding code and a resource name."""
+    """Release only lines that are exactly a finding or a refusal cause."""
     found = dict.fromkeys(
         line
         for line in stderr.retained.decode("utf-8", errors="replace").splitlines()
@@ -1543,6 +1548,7 @@ def _run_bounded_command_locked(
         # The ownership bracket is already active before this first
         # interruptible post-spawn operation.
         execution_deadline = time.monotonic() + timeout_seconds
+        settle_deadline: float | None = None
         status = "collecting"
         for name, pipe in (("stdout", process.stdout), ("stderr", process.stderr)):
             if pipe is None:
@@ -1586,8 +1592,12 @@ def _run_bounded_command_locked(
                     status = "pipe_failure"
                     break
                 if leader_exited:
-                    status = "descendant_pipe_hold"
-                    break
+                    now = time.monotonic()
+                    if settle_deadline is None:
+                        settle_deadline = now + VALIDATOR_PIPE_SETTLE_SECONDS
+                    elif now >= settle_deadline:
+                        status = "descendant_pipe_hold"
+                        break
                 continue
 
             for key, _mask in events:
@@ -2278,6 +2288,7 @@ def run_selected(
         if structured:
             if report_error:
                 limitation += ";structured_report=invalid"
+                limitation += platform_findings(completed.stderr)
             elif any(
                 row["result"] in PLATFORM_BLOCKING_RESULTS for row in platform_rows
             ):

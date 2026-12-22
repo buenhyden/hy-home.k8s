@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.7.1"
+version: "0.7.2"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -124,8 +124,8 @@ folder `AGENTS.md` below the root by itself.
   sessions. The binding selects nothing by itself; a session started without
   `--model` uses the label that `/model` saved in the user's settings.
   Observed on 1.6.1 (2026-12-22, print mode): `gemini-helium-high` and
-  `gemini-helium-medium` answered; `gemini-4-neon-high` resolved to
-  `Gemini Neon (High)`, then stopped at the account quota (429). Role
+  `gemini-helium-medium` answered, and `gemini-4-neon-high` first stopped at
+  the account quota (429); on 1.6.2 later that day it answered too. Role
   inheritance of the session model is not yet observed. Neon needs a
   [paid plan](https://antigravity.google/docs/models/); Helium is on every plan.
 - The validator classes
