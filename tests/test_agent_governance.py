@@ -705,6 +705,18 @@ class NativeBoundaryTests(unittest.TestCase):
                     )
                 )
                 self.assert_rejected("AGENT-NATIVE-BINDING")
+        # A prefix of a noted name is not a model, and the table must name each one.
+        truncated = {"top": "gemini-4", "worker": "gemini"}
+        binding.write_text(
+            json.dumps(data | {"capability_models": truncated, "role_overrides": {}})
+        )
+        self.assert_rejected("AGENT-NATIVE-BINDING")
+        binding.write_text(json.dumps(data))
+        note = self.root / self.validator.ANTIGRAVITY_PROVIDER_NOTE
+        text = note.read_text()
+        note.write_text(text.replace("`agy --model ", "`agy "))
+        self.assert_rejected("AGENT-NATIVE-BINDING")
+        note.write_text(text)
         for key in ("capability_models", "capability_reasoning", "role_overrides"):
             with self.subTest(missing=key):
                 binding.write_text(
@@ -730,6 +742,11 @@ class NativeBoundaryTests(unittest.TestCase):
                     data["role_overrides"][role_id] = named | change
                 binding.write_text(json.dumps(data))
                 self.assert_rejected("AGENT-NATIVE-PARITY")
+        # A lead role on the worker model keeps the key but not the grade.
+        data = json.loads(original)
+        data["role_overrides"][role_id] = {"model": data["capability_models"]["worker"]}
+        binding.write_text(json.dumps(data))
+        self.assert_rejected("AGENT-NATIVE-PARITY")
         # One model for both tiers leaves a provider without a worker grade.
         data = json.loads(original)
         data["capability_models"]["worker"] = data["capability_models"]["top"]

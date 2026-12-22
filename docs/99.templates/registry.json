@@ -6724,7 +6724,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it. Version 3.0.0 removes Overview, Related Documents from the role payload; their content moves unchanged into the common sections 목적과 독자, 관련 문서, which asked for the same facts.",
+          "meaning_map": "At version 2.0.0 no heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it. Version 3.0.0 removes Overview, Related Documents from the role payload; their content moves unchanged into the common sections 목적과 독자, 관련 문서, which asked for the same facts.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }
@@ -6880,7 +6880,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids. Version 3.0.0 removes Purpose, Scope, References from the role payload; their content moves unchanged into the common sections 목적과 독자, 책임과 적용 범위, 관련 문서, which asked for the same facts.",
+          "meaning_map": "At version 2.0.0 no heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids. Version 3.0.0 removes Purpose, Scope, References from the role payload; their content moves unchanged into the common sections 목적과 독자, 책임과 적용 범위, 관련 문서, which asked for the same facts.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }
@@ -6982,7 +6982,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it. Version 3.0.0 removes Related Documents from the role payload; their content moves unchanged into the common sections 관련 문서, which asked for the same facts.",
+          "meaning_map": "At version 2.0.0 no heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it. Version 3.0.0 removes Related Documents from the role payload; their content moves unchanged into the common sections 관련 문서, which asked for the same facts.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }
@@ -7083,7 +7083,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it. Version 3.0.0 removes Overview, Related Documents from the role payload; their content moves unchanged into the common sections 목적과 독자, 관련 문서, which asked for the same facts.",
+          "meaning_map": "At version 2.0.0 no heading, column or sentence of the template changes; the form records the template's H2 headings and binds the profiles to it. Version 3.0.0 removes Overview, Related Documents from the role payload; their content moves unchanged into the common sections 목적과 독자, 관련 문서, which asked for the same facts.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }
@@ -7185,7 +7185,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the role documents changes; the form records the six H2 headings and the eight H3 of the Current Contract and binds the profiles to it, and the role template gains its eight H3 with author prompts. Version 3.0.0 removes Overview, Related Documents from the role payload; their content moves unchanged into the common sections 목적과 독자, 관련 문서, which asked for the same facts.",
+          "meaning_map": "At version 2.0.0 no heading, column or sentence of the role documents changes; the form records the six H2 headings and the eight H3 of the Current Contract and binds the profiles to it, and the role template gains its eight H3 with author prompts. Version 3.0.0 removes Overview, Related Documents from the role payload; their content moves unchanged into the common sections 목적과 독자, 관련 문서, which asked for the same facts.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }
@@ -8136,7 +8136,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids. Version 3.0.0 removes Related Documents from the role payload; their content moves unchanged into the common sections 관련 문서, which asked for the same facts.",
+          "meaning_map": "At version 2.0.0 no heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids. Version 3.0.0 removes Related Documents from the role payload; their content moves unchanged into the common sections 관련 문서, which asked for the same facts.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }
@@ -8342,7 +8342,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids. Version 3.0.0 removes Related Documents from the role payload; their content moves unchanged into the common sections 관련 문서, which asked for the same facts.",
+          "meaning_map": "At version 2.0.0 no heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids. Version 3.0.0 removes Related Documents from the role payload; their content moves unchanged into the common sections 관련 문서, which asked for the same facts.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }
@@ -8539,7 +8539,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids. Version 3.0.0 removes Overview, Related Documents from the role payload; their content moves unchanged into the common sections 목적과 독자, 관련 문서, which asked for the same facts.",
+          "meaning_map": "At version 2.0.0 no heading, column or sentence of the template changes; the form records the template's H2 headings and the table sections move from heading lines to form section ids. Version 3.0.0 removes Overview, Related Documents from the role payload; their content moves unchanged into the common sections 목적과 독자, 관련 문서, which asked for the same facts.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }

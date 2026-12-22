@@ -1555,9 +1555,12 @@ def validate_antigravity_projections(
         if (
             model in {"inherit", "flash", "pro"}
             or not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", model)
-            or f"`{model}-" not in note
+            or f"`agy --model {model}-{effort}`" not in note
         ):
-            fail(code, "a bound model is an alias or is missing from the note")
+            fail(
+                code,
+                "a bound model is an alias or its session is missing from the note",
+            )
         if effort not in {"low", "medium", "high", "xhigh"}:
             fail(code, "a bound effort is not a documented thinking level")
     for permission_id, scope in data["permission_scopes"].items():
@@ -1640,6 +1643,15 @@ def _validate_provider_parity(
         }
         if len(efforts) != 1 or len(lead) != 1:
             fail(code, f"{role['id']}: grade or effort differs between providers")
+        for provider, binding in bindings.items():
+            if True in lead and (
+                _bound_model(bindings, role, provider)
+                == binding["capability_models"]["worker"]
+            ):
+                fail(
+                    code,
+                    f"{role['id']}: {provider} binds a lead role to the worker model",
+                )
 
 
 def _bound_reasoning(
