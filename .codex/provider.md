@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.8"
+version: "2.1.9"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -139,8 +139,11 @@ team document, not a special automatic entry filename.
 - [Codex bindings](bindings.json) own the current model of each tier and role.
   Rollout records of spawned threads (2026-09-27) show that the client applied
   each bound model and `model_reasoning_effort`. A ChatGPT account refuses a
-  model its catalog does not offer with HTTP 400, so check `codex debug models`
-  before binding one.
+  model its plan does not offer, so check `codex debug models` before binding one.
+  On 2026-12-22 (codex-cli 0.179.0) this account ran `gpt-6-luna` and refused
+  `gpt-6-sol`, `gpt-6.2-sol`, `gpt-6-astra` and `gpt-6.3-astra`, so every tier
+  and role binds Luna, a model described for easier tasks. Rebind the tiers
+  when the plan offers a stronger model.
 - The intended boundary for a non-authoring role on this provider is the
   operating-system `sandbox_mode` mapped by its binding under the neutral class
   ceiling. A delivered hook does not establish sandbox enforcement. On this

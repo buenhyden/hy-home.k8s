@@ -2,8 +2,8 @@
   "schema_version": 1,
   "provider": "codex",
   "capability_models": {
-    "top": "gpt-6-sol",
-    "worker": "gpt-6-sol"
+    "top": "gpt-6-luna",
+    "worker": "gpt-6-luna"
   },
   "capability_reasoning": {
     "top": "xhigh",
@@ -16,9 +16,6 @@
     "scoped-authoring": "workspace-write"
   },
   "role_overrides": {
-    "supervisor": {
-      "model": "gpt-6-astra"
-    },
     "doc-writer": {
       "reasoning_effort": "medium"
     },
@@ -30,9 +27,6 @@
     },
     "wiki-curator": {
       "reasoning_effort": "medium"
-    },
-    "architect": {
-      "model": "gpt-6-astra"
     }
   },
   "skill_policy": {
