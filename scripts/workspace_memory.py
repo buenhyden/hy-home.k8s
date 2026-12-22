@@ -1255,7 +1255,8 @@ class Store:
         """Remove one memory with every revision, conflict and review.
 
         Freed pages are overwritten (secure_delete) and an existing backup is
-        refreshed; physical remnants on the device are not claimed erased.
+        refreshed; a pre-restore copy that still holds it is reported, not
+        changed; physical remnants on the device are not claimed erased.
         """
 
         if not isinstance(approval_ref, str) or not approval_ref.strip():
@@ -1321,6 +1322,19 @@ class Store:
                     "MEMORY_ERASE_BACKUP_STALE: the store erased it; the previous backup still holds it"
                 ) from exc
             backup = "refreshed"
+        # A copy a restore left behind is the operator's to remove: it may hold
+        # other memories written after the backup.
+        held = sorted(
+            path.name
+            for path in self.path.parent.glob(PRE_RESTORE_NAME + "*")
+            if _copy_holds(path, memory_id)
+        )
+        if held:
+            raise MemoryError_(
+                "MEMORY_ERASE_BACKUP_STALE: the store erased it; "
+                + ", ".join(held)
+                + " still holds it"
+            )
         return {
             "memory_id": memory_id,
             "revisions": counts["revision"],
@@ -1666,6 +1680,25 @@ class Store:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
         return {"path": str(target), "revisions": revisions}
+
+
+def _copy_holds(path: Path, memory_id: str) -> bool:
+    """Whether a store copy still carries this memory; unreadable counts as yes."""
+
+    if path.is_symlink() or not path.is_file():
+        return True
+    try:
+        with contextlib.closing(
+            sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
+        ) as copy:
+            return (
+                copy.execute(
+                    "select 1 from memory_records where id = ?", (memory_id,)
+                ).fetchone()
+                is not None
+            )
+    except sqlite3.Error:
+        return True
 
 
 def _pre_restore_copy(

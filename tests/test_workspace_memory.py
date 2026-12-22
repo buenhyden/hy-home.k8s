@@ -526,6 +526,23 @@ class WorkspaceMemoryTest(unittest.TestCase):
             MEMORY.restore(self.root, approval_ref="user 2026-12-02")
         self.assertEqual(snapshot.read_bytes(), before)
 
+    def test_erase_reports_a_pre_restore_copy_that_still_holds_the_memory(self) -> None:
+        kept = self.write()
+        self.store.backup()
+        MEMORY.restore(self.root, approval_ref="user 2026-12-02")
+        later = self.write()
+        store = MEMORY.Store.open(self.root)
+        # The copy predates this memory, so nothing of it is left behind.
+        store.erase(later["memory_id"], owner="platform", approval_ref="user")
+        with self.assertRaisesRegex(
+            MEMORY.MemoryError_, "MEMORY_ERASE_BACKUP_STALE.*pre-restore"
+        ):
+            store.erase(kept["memory_id"], owner="platform", approval_ref="user")
+        # The store itself erased it and the copy is left for the operator.
+        with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_ERASED"):
+            store.erase(kept["memory_id"], owner="platform", approval_ref="user")
+        self.assertTrue((store.path.parent / MEMORY.PRE_RESTORE_NAME).exists())
+
     def test_restore_refuses_another_purpose_workspace_or_erased_memory(self) -> None:
         erased = self.write()
         backup = Path(self.store.backup()["path"])

@@ -9,7 +9,7 @@ its task reference equals the key or continues it after a space. A source with
 nothing for the key is null with its reason, never zero. Hosted CI timing stays
 in its run log, cited by run ID. With `--session <parent id>` the children the
 session capture store lists for that parent join as `native_units`: only the
-`session` and `record` metadata tables are read, through a read-only
+`sessions` and `events` metadata tables are read, through a read-only
 connection; no transcript file and no `content` row is ever opened.
 """
 
