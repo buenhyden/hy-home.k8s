@@ -1,6 +1,6 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "3.0.4"
+version: "3.0.5"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -90,7 +90,7 @@ style·목적 검사를 각자의 입력에서 확인하며, 현재 범위는
 | 구현·validator·QA 계약 변경 | 바뀐 규칙의 focused 회귀와, 작업 트리 입력에 별도 증거가 필요할 때 `python3 scripts/qa.py quick` | 새 동작의 실패·경계 사례를 해당 입력에서 확인 |
 | staged 변경 | `git diff --cached --check`, 실제 메시지 검사 및 선택된 `python3 scripts/qa.py staged` | 정확한 Git index snapshot과 commit 문법을 서로 다른 입력으로 확인 |
 | global QA 계약 변경 또는 명시적 한정 감사 | 변경 목적에 해당하는 named 동작·보안 회귀와 선택된 affected/staged gate | 사전 도구·예산 확인 후 필요한 보호만 확인; full/ci sweep·blanket unit discovery는 선택하지 않음 |
-| hosted CI | GitHub Actions의 PR branch·title result·`ci-summary`와 별도 PR `style-pr` | 해당 PR merge candidate의 SHA/run에서 branch·trusted-base authored title 문법과 선택된 style·affected purpose 검사 결과를 확인; 로컬 QA 실행 증거를 대리하지 않음 |
+| hosted CI | GitHub Actions의 PR branch·title result·`ci-summary`와 별도 PR `style-pr` | 해당 PR merge candidate의 SHA/run에서 branch·trusted-base authored title 문법, `base..head` commit 메시지와 선택된 style·affected purpose 검사 결과를 확인; 로컬 QA 실행 증거를 대리하지 않음 |
 
 Python 명령은 [로컬 검증 환경](../05.environment/0001-local-validation-environment.md)의 interpreter로 실행한다.
 명령과 옵션의 현재 정의는 [`scripts/README.md`](../../../scripts/README.md)를
@@ -116,7 +116,7 @@ source이며, job과 required check의 현재 구성은
 **4. 증적 등급을 구분해 handoff한다**
 
 - 로컬 정적 검증: checkout에 있는 파일과 도구의 계약을 확인한다.
-- 호스팅 CI: event와 PR branch·trusted-base title metadata, 선택된 PR style·목적 검사의
+- 호스팅 CI: event와 PR branch·trusted-base title metadata와 `base..head` commit 메시지, 선택된 PR style·목적 검사의
   적용 가능한 결과를 각자의 SHA/run에서만 확인한다. title에는 생성 메시지
   예외가 없고, merge는 merge commit만 쓰며(의도한 저장소 설정은
   `.github/rulesets/main-protection.md`가 기록한다) 그 메시지는 별도 로컬
@@ -145,7 +145,7 @@ contract가 소유한다. 이 문서는 그 항목을 줄여 옮기지 않는다
 | 저장소 매니페스트 정책 | `policy/conftest/kubernetes.rego`와 `scripts/validate-policy-gates.sh` | 평문 Secret, 와일드카드 AppProject, `CreateNamespace=true`, 컨테이너(`containers`·`initContainers`·`ephemeralContainers`) 이미지 태그/digest 규칙은 Conftest Rego가 단일 소유하며 `repository-quality`에 중복 구현하지 않는다 |
 | GitHub Actions 보안 | zizmor와 repository Actions validator | 서로 다른 규칙을 유지한다. validator는 `unpinned-uses` 억제를 금지한다 |
 | secret 검사 | snapshot Gitleaks, native staged Gitleaks, detect-secrets와 domain/history validator | 입력과 위협 모델이 다르므로 이름만으로 합치지 않는다 |
-| 커밋 메시지 | `.cz.toml`, Commitizen commit-msg stage와 `scripts/commit-message-exceptions.py` | 선택된 파일 검사는 메시지 검증을 대신하지 않는다 |
+| 커밋 메시지 | `.cz.toml`, Commitizen commit-msg stage와 `scripts/commit-message-exceptions.py`, PR은 `ci-summary`의 commit 범위 검사 | 선택된 파일 검사는 메시지 검증을 대신하지 않는다 |
 | Git hook 연결 | `scripts/githooks/`의 `pre-commit`·`commit-msg`·`pre-push` 진입점이 `chained-hook.sh`로 전역 hook과 워크스페이스 hook을 순서대로 실행 | 첫 비정상 종료가 체인을 끝내고 그대로 반환된다. 저장소의 `core.hooksPath` 설정 여부는 로컬 환경 증적이다 |
 
 도구별 규칙 소유와 suppression 기준은
