@@ -11,8 +11,9 @@ and answers `{"decision": "allow"}` only when the guard admits it. Before that
 it compares the user input with the session's request: a different input
 takes a new request, which the guard then refuses until its brief is shown
 and recorded. Any refusal or failure inside this adapter answers
-`{"decision": "deny"}`. How Antigravity itself treats a crashed, timed-out or
-malformed hook, and the hook process working directory, are undocumented.
+`{"decision": "deny"}` with exit status 0: Antigravity documents that a
+workspace hook fails open on a nonzero exit, a timeout or invalid output. The
+hook process working directory is undocumented.
 
 `intake` takes a new request when the user input differs from the session's
 current one and otherwise does nothing; it always answers `{}`.

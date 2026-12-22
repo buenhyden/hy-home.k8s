@@ -1,6 +1,6 @@
 ---
 title: "scripts"
-version: "1.0.6"
+version: "1.0.7"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -62,7 +62,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `validation/registry.json`과 그 schema | validator, surface, lane, 인자, fallback 계약 |
 | `AGENTS.md` | 이 폴더의 에이전트 지시. 실행 코드가 아니다. |
 | `select-affected-surfaces.py` | 경로를 surface로 고르는 순수 선택 projection |
-| `githooks/chained-hook.sh`와 그 `pre-commit`, `commit-msg`, `pre-push` 링크 | 사용자의 전역 Git hook을 먼저 실행한 뒤 이 workspace의 hook을 실행하고, 처음 나온 0이 아닌 상태를 반환 |
+| `githooks/chained-hook.sh`와 그 `pre-commit`, `commit-msg`, `pre-push` 진입 스크립트 | 사용자의 전역 Git hook을 먼저 실행한 뒤 이 workspace의 hook을 실행하고, 처음 나온 0이 아닌 상태를 반환 |
 | `commit-message-exceptions.py` | `.pre-commit-config.yaml`의 commit-msg stage에서 pinned Commitizen 뒤에 실행한다. `.cz.toml`의 생성 메시지 pattern으로 Git Merge/Revert 생성 형식의 구문만 예외로 인정하며 prefix 위조를 거부한다. 같은 형식의 수동 메시지도 통과하므로 실제 생성·merge/revert·provenance를 증명하지 않는다. 일반 메시지 문법은 Commitizen, PR title은 trusted-base authored schema가 소유하고 이 guard를 쓰지 않는다. hook 등록만으로 실제 로딩·실행을 주장하지 않는다. |
 | `validate-affected-surfaces.py` | registry와 추적 경로 coverage 검증 |
 | `run-validation-lane.py` | 현재 v4 소스의 affected·staged 선택 입력을 제한해 실행하고 결과를 정규화한다. PR은 `pull-request` profile의 cumulative base-to-merge 계획을 `--plan-output`으로 한 번 만들고 `--plan-file`로 소비한다. `--combine-documents`는 PR 및 직접 CLI·`qa.py` 실행에서 `links-and-owners`/`markdown-profiles`가 모두 비재사용 실행될 때 invocation parse를 공유하며 manifest는 변경 의존 root를 받는다. 선택된 변경 경로를 문서 reader에 전달하며, 인자 수나 크기 한계를 넘으면 reader의 전체 검사를 사용한다. 구형 all-files 집계 경로는 현재 소스에 없다. |
@@ -78,7 +78,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `document_contracts.py`, `validate-document-contract-registry.py`, `validate-markdown-profiles.py` | route·profile 분류와 작성된 Markdown의 의미 검증. affected·staged의 변경 경로가 본문 검사 대상을 정하며, 현재 문서의 metadata·identity 검사와 English-only 파일 검사는 유지한다. 생산자·reader helper 변경은 Registry의 문서 검사 owner로 연결한다. |
 | `document_authority.py`, `validate-links-and-owners.py` | 현재 owner와 문서 간 관계의 의미 검증. 링크 검사 한 실행의 context가 Registry와 문서 inventory를 보유해 같은 입력의 재조회에 쓰인다. |
 | `document_lifecycle.py`, `validate-document-lifecycle.py` | registry가 분류한 lifecycle과 staged index 전이 |
-| `request_brief.py` | provider `UserPromptSubmit` 요청 접수, 모델이 표시한 브리핑 기록, 쓰기 guard의 첫 변경 허용을 현재 요청·workspace·branch·정책 digest에 결합하는 로컬 상태 도구 |
+| `request_brief.py` | Claude·Codex `UserPromptSubmit`과 Antigravity `PreInvocation`의 요청 접수, 모델이 표시한 브리핑 기록, 쓰기 guard의 첫 변경 허용을 현재 요청·workspace·branch·정책 digest에 결합하는 로컬 상태 도구 |
 | `validate-execution-brief.py` | 작업자 인계·재개·상태 변경 직전 현재 요청과 브리핑의 대응 및 범위를 확인하는 명시적 읽기 전용 진입점 |
 | `common_document_contract.py` | 공통 문서 외피를 역할 본문이나 native payload로 투영하는 공유 모듈 |
 | `governance_ownership.py` | governance ownership register의 규칙별 단일 owner와 참조가 실제로 있는지 검사하는 모듈 |
@@ -103,7 +103,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `antigravity_hook.py` | Antigravity의 요청 접수와 쓰기 guard를 공유 스크립트에 연결하는 adapter |
 | `prompt-input.py` | 선언된 계약에서 모델 호출 없이 prompt 요청을 조립 |
 | `workspace_memory.py` | Claude와 Codex 세션이 공유하는 workspace memory 저장소. memory는 결정 맥락일 뿐 Task 상태나 증거가 아니다. `.workspace-memory`의 세 파일(`memory`·`sessions`·`analysis`)은 각자 목적(`store_purpose`)·schema·workspace를 meta에 두며, 기존 파일은 읽기 전용으로 확인한 뒤에만 쓰고 모르는 파일은 바꾸지 않고 거절한다. Wiki 지식 DB가 아니며 하나로 합치지 않는다. `restore`는 같은 목적·workspace의 백업만 되돌린다. |
-| `session_capture.py` | 이 workspace의 Claude·Codex 세션 수명주기 hook과 transcript cursor scan으로 위치·구조와 선택 본문을 기록하는 로컬 세션 수집기. 선택·redact·상한 적용된 본문만 30·90일 보존하며(CTX-R022), 실패하거나 시간 초과한 hook 실행은 본문 없는 기록으로 `spool/capture/`에 남겨 `status`와 `expire`가 보고한다. memory나 Task 증거가 아니다. |
+| `session_capture.py` | 이 workspace의 Claude·Codex·Antigravity 세션 수명주기 hook과 transcript cursor scan으로 위치·구조와 선택 본문을 기록하는 로컬 세션 수집기. 선택·redact·상한 적용된 본문만 30·90일 보존하며(CTX-R022), 실패하거나 시간 초과한 hook 실행은 본문 없는 기록으로 `spool/capture/`에 남겨 `status`와 `expire`가 보고한다. memory나 Task 증거가 아니다. |
 | `session_analysis.py` | 세션 수집 기록을 Asia/Seoul 날짜별로 결정론적으로 집계해 개선 후보를 만드는 예약 분석. lease·재시도·취소·따라잡기를 갖추며, 후보는 검토 뒤에만 memory 후보나 Task 참조가 된다. `status`는 이 clone timer의 마지막·다음 실행과 결과를 systemd에서 직접 읽고, 예약 실행과 수동 실행을 나누며, 검토 대기 후보와 대기 중 승격 수를 보여 준다. 읽지 못하면 성공이 아니라 미관측으로 표시한다. |
 | `test_cluster.py` | 선택한 GitOps 앱 closure를 이 workspace 소유의 일회성 k3d 시험 클러스터에 올리고, 소유가 입증된 자원만 지우는 CLI 진입점. 전체·와일드카드·root 선택과, 운영자 승인을 `--authority`로 이름 붙이지 않은 `up`은 거부한다. `up`은 생성 전에 공용 자원을 예약하며, host 경로로 격리된 소유 네트워크에서 실행하며 디스크 사용량은 감시자가 제한한다. |
 | `environment_admission.py` | 클러스터와 병렬 작업자가 함께 쓰는 계정 범위 CPU·메모리·디스크 예약 및 소유 확인 후 해제 저장소. 예약은 실제 프로세스나 컨테이너의 물리적 자원 격리를 입증하지 않는다. |
