@@ -943,6 +943,19 @@ class ShellWriteObservationTests(unittest.TestCase):
             "printf x |tee out.md",
             "printf x > out.md; true",
             "printf x >out.md;true",
+            "printf x | tee '' out.md",
+            "sed -i '' s/a/b/ out.md",
+            "sed -i -e '' -e s/a/b/ out.md",
+            "# note \\\nprintf x > out.md",
+            "echo a\\\\\nsed -i s/a/b/ out.md",
+            "printf x >|out.md",
+            "sed -n 1p a.md;(sed -i s/a/b/ out.md )",
+            "ls 2>&1&&sed -i s/a/b/ out.md",
+            "ls >/dev/null&&sed -i s/a/b/ out.md",
+            "printf x >| out.md",
+            'sed -i "s/x/$(echo "a;b")/" out.md',
+            "sed -i -f <(echo s/a/b/;echo s/c/d/) out.md",
+            'sed -i "s/x/`echo "a;b"`/" out.md',
         ):
             with self.subTest(command=command):
                 self.assertIn("out.md", self.targets(command))

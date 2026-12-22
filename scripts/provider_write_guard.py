@@ -337,6 +337,21 @@ def note_shell_target(shell_targets: list[str], value: str) -> None:
         shell_targets.append(value)
 
 
+def _shell_tokens(command: str) -> list[str]:
+    """Split a command, with each `;`, `|` and newline as its own token."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=";|\n")
+    lexer.whitespace = " \t\r"
+    lexer.whitespace_split = True
+    try:
+        return list(lexer)
+    except ValueError:
+        return []
+
+
+def _ends_command(token: str) -> bool:
+    return token == "&&" or (token != "" and not set(token) - set(";|\n"))
+
+
 def collect_shell_targets(command: object) -> list[str]:
     """Read a shell command's obvious write targets.
 
@@ -349,40 +364,32 @@ def collect_shell_targets(command: object) -> list[str]:
     shell_targets: list[str] = []
     if not isinstance(command, str) or not command:
         return shell_targets
-    try:
-        # A newline ends a command, so it is a separator and not blank space.
-        lexer = shlex.shlex(
-            command.replace("\\\n", " "), posix=True, punctuation_chars=";|\n"
-        )
-        lexer.whitespace = " \t\r"
-        lexer.whitespace_split = True
-        tokens = list(lexer)
-    except ValueError:
-        tokens = []
-    index = 0
-    while index < len(tokens):
-        token = tokens[index]
-        if token in (">", ">>") and index + 1 < len(tokens):
-            note_shell_target(shell_targets, tokens[index + 1])
-            index += 2
-            continue
-        if token.startswith(">") and len(token) > 1 and not token.startswith(">&"):
-            note_shell_target(shell_targets, token.lstrip(">"))
-        elif token in ("tee", "/usr/bin/tee", "sed", "/usr/bin/sed", "perl"):
-            arguments = list(
-                itertools.takewhile(
-                    lambda following: (
-                        following != "&&" and set(following) - set(";|\n")
-                    ),
-                    tokens[index + 1 :],
-                )
-            )
-            if token.endswith("tee") or any(
-                following.startswith(("-i", "--in-place")) for following in arguments
-            ):
-                for following in arguments:
-                    note_shell_target(shell_targets, following)
-        index += 1
+    command = command.replace(">|", ">")
+    # shlex cannot nest quotes, so a separator inside a substitution may be data.
+    nested = any(mark in command for mark in ("$(", "`", "<(", ">("))
+    # A backslash joins lines except in a comment or after another backslash, so
+    # read both forms: a harmless extra target is safer than a missed write.
+    for form in dict.fromkeys((command, command.replace("\\\n", " "))):
+        tokens = _shell_tokens(form)
+        for index, token in enumerate(tokens):
+            following = tokens[index + 1 :]
+            if token in (">", ">>"):
+                if following:
+                    note_shell_target(shell_targets, following[0])
+            elif token.startswith(">") and not token.startswith(">&"):
+                note_shell_target(shell_targets, token.lstrip(">"))
+            # `(sed` and `true&&sed` start a command inside a word.
+            program = token.replace("(", "&").rpartition("&")[2]
+            if program in ("tee", "/usr/bin/tee", "sed", "/usr/bin/sed", "perl"):
+                if not nested:
+                    following = list(
+                        itertools.takewhile(lambda t: not _ends_command(t), following)
+                    )
+                if program.endswith("tee") or any(
+                    argument.startswith(("-i", "--in-place")) for argument in following
+                ):
+                    for argument in following:
+                        note_shell_target(shell_targets, argument)
     return shell_targets
 
 
