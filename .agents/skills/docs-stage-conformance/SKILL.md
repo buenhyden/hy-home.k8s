@@ -3,11 +3,11 @@ name: "docs-stage-conformance"
 description: "Use when repairing scoped document-profile, README, heading, or cross-link drift without changing historical meaning."
 metadata:
   title: "Docs Stage Conformance"
-  version: "1.1.0"
+  version: "1.1.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-11-17"
+  updated: "2026-12-22"
 disable-model-invocation: true
 ---
 
@@ -48,8 +48,8 @@ unclear ownership or required semantic change before expanding the task.
    `workspace-harness-audit` instead.
 3. Apply the smallest authorized fix. Preserve current facts; a historical
    disposition is decided and reported by its owner, not by this repair;
-   a new ID exceeds its family in the comparison base and no renumbering path
-   remains ([workspace rule 3](../../../docs/00.workspace/AGENTS.md) and WS-ADR-0019), and trial-and-error history is
+   a new ID exceeds its family in the comparison base, an existing document is
+   never renumbered ([workspace rule 3](../../../docs/00.workspace/AGENTS.md) and WS-ADR-0019), and trial-and-error history is
    not written into the current canon to satisfy a profile.
 4. Update affected navigation and exact current consumers together.
 5. Run the applicable strict document validators, link/owner and knowledge-surface checks,

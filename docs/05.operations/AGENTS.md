@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Agent instructions for `docs/05.operations/` and its `guides/`, `policies/`,
-`runbooks/` and `incidents/` collections. The parent
+Agent instructions for `docs/05.operations/` and its `01.guides/`, `02.policies/`,
+`03.runbooks/` and `04.incidents/` collections. The parent
 [`docs/AGENTS.md`](../AGENTS.md) still applies.
 
 ## Scope

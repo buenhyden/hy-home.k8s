@@ -3,11 +3,11 @@ name: "incident-postmortem"
 description: "Use when writing a cluster incident postmortem or routing post-incident analysis through timeline reconstruction, root cause analysis, impact assessment, and remediation planning. Real-time on-call response, monitoring setup, and alert configuration are outside this skill's scope."
 metadata:
   title: "Incident Postmortem"
-  version: "1.1.0"
+  version: "1.1.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-11-17"
+  updated: "2026-12-22"
 disable-model-invocation: true
 ---
 
@@ -158,22 +158,7 @@ This procedure defines no output format of its own beyond the results its Steps 
 
 ### Checks
 
-The test scenarios are stated below.
-
-#### Normal Flow
-
-**Prompt**: "Yesterday at 14:00 UTC the payment namespace was unavailable for 30 minutes. It happened right after an ArgoCD sync and was recovered by rollback. Write a postmortem."
-**Expected**: Full pipeline → timeline with sync event → RCA separating observed evidence from unconfirmed causes → impact with explicitly bounded estimates → remediation justified by the established cause → formatted postmortem.
-
-#### Existing File Flow
-
-**Prompt**: "Review this postmortem" + report provided
-**Expected**: Validate structure against template, check blameless language, verify SMART action items, return improvement suggestions.
-
-#### Minimal Input Flow
-
-**Prompt**: "The API gateway was slow this morning. Analyze the cause."
-**Expected**: Collect missing details via questions within the [interaction policy](../../config/interaction-policy.json) budget, execute RCA mode, mark uncertain parts clearly.
+This skill defines no verification step separate from its Steps; the checks the invoking task selects under the quality policy apply.
 
 ### Limits
 

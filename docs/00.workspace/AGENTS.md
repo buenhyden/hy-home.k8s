@@ -52,9 +52,8 @@ Canonical sources are the documents linked or named in the opening paragraph and
    architecture folder numbers its own family (A02B): workspace descriptions
    and decisions are `WS-AD` and `WS-ADR`, product ones keep their own
    prefixes; a new number exceeds every number of its family in the
-   comparison base. The one-time renumbering of existing documents (A02B,
-   WS-ADR-0019) finished with the final cutover on 2026-12-12 and leaves no
-   reusable exception.
+   comparison base. Never renumber an existing document (A02B,
+   WS-ADR-0019).
 4. Create a numbered category folder only when it holds a real document;
    update this stage's README in the same change.
 5. A move keeps document IDs, rule IDs and historical bodies (DOCLIFE-R023).

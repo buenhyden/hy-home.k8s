@@ -3,11 +3,11 @@ name: "task-breakdown"
 description: "Use when decomposing an approved implementation Plan into bounded executable Task records."
 metadata:
   title: "Task Breakdown"
-  version: "1.2.0"
+  version: "1.2.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-12-12"
+  updated: "2026-12-22"
 disable-model-invocation: true
 ---
 
@@ -49,8 +49,8 @@ reviewability determine the unit. Delegation still requires authorization.
    [delegated development](../../workflows/delegated-development.md).
 3. Allocate an unused package-qualified Task ID using the Stage 99 registry.
    Never duplicate an ID inside the current namespace. A new ID exceeds every
-   number of its family in the comparison base, and no renumbering path
-   remains ([workspace rule 3](../../../docs/00.workspace/AGENTS.md) and WS-ADR-0019).
+   number of its family in the comparison base; never renumber an existing
+   Task ([workspace rule 3](../../../docs/00.workspace/AGENTS.md) and WS-ADR-0019).
 4. Read the registry-selected `sdlc/task` template and create its Task record
    under the Spec package. Use its initial status and legal lifecycle rather
    than a generic draft/completed convention. A role without write permission returns the draft and routes the write to `doc-writer`.

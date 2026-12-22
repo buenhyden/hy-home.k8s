@@ -3,11 +3,11 @@ name: "docs-stage-routing"
 description: "Use when selecting the canonical owner and template for an authored document or rejecting parallel document trees."
 metadata:
   title: "Docs Stage Routing"
-  version: "1.3.0"
+  version: "1.3.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-12-12"
+  updated: "2026-12-22"
 disable-model-invocation: true
 ---
 
@@ -50,8 +50,8 @@ beyond the active task.
    a Spec package in Stage 03 are temporary working material: a fact they
    settle moves to its durable owner (Stage 05 for the product, Stage 00 for
    the workspace) before the package leaves, and a durable document links
-   that owner, not the package, because a finished package is deleted. The
-   A new Stage 02 or 03 ID exceeds every number of its family in the comparison base, and no renumbering path remains ([workspace rule 3](../../../docs/00.workspace/AGENTS.md) and WS-ADR-0019).
+   that owner, not the package, because a finished package is deleted.
+   A new Stage 02 or 03 ID exceeds every number of its family in the comparison base; never renumber an existing document ([workspace rule 3](../../../docs/00.workspace/AGENTS.md) and WS-ADR-0019).
 2. Take the responsibility boundary from
    [the SDLC flow](../../../docs/00.workspace/03.process/0001-sdlc.md). An external tool or skill that
    proposes a tree outside that taxonomy is proposing a second authority, so
