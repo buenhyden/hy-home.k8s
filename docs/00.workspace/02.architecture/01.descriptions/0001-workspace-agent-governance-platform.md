@@ -160,7 +160,7 @@ cutover evidence does not establish completion of other changes.
 
 This document owns ownership boundaries, flows, evidence classes, and quality attributes. Machine routes, schemas, state enums,
 the role roster, validator argv, and task state are referenced at their canonical owners below and not copied.
-PROD-AD-0003 (Current Local GitOps Platform) owns the GitOps desired state and the platform interfaces.
+The manifests under `gitops/` own the desired state and the platform interfaces, and Stage 05 owns the durable product facts; PROD-AD-0003 (Current Local GitOps Platform) is temporary design.
 The existence of a file does not prove the installed runtime's discovery or permission enforcement, nor hosted CI success;
 actual validation state is confirmed in the relevant Task.
 

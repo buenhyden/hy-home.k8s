@@ -39,8 +39,8 @@ README는 탐색을 돕고 별도의 정책·상태 목록을 만들지 않는�
 - 공통 Agent 거버넌스는 문서 stage 밖의 `.agents/`가 소유한다.
   정책·역할·스킬·SDLC를 관리하며 제공자 차이는 네이티브 영역에 둔다.
 - Stage 01: 구현 독립적인 Requirement Package.
-- Stage 02: 현재 구조를 설명하는 Architecture Description과 중요한 선택을
-  기록하는 ADR.
+- Stage 02: 제품 구조와 선택을 다루는 임시 설계(Architecture Description과
+  ADR). 확정된 제품 사실은 Stage 05가 소유한다.
 - Stage 03: 변경별 Spec, Plan, 개별 Task와 실행 가능한 interface 계약.
 - Stage 05: Guide, Operations Policy, Runbook, Incident와 Postmortem.
 - Stage 90: 워크스페이스 Audit, 외부 Research, Data와 기타 참고 자료. 다른

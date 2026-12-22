@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle Policy"
-version: "5.0.2"
+version: "5.0.3"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -96,7 +96,7 @@ Read the current request, owner and rule conditions before applying this policy.
 | DOCLIFE-R016 | Always | Navigation READMEs carry an "active" routing constant without artifact identity or lifecycle binding. Stable reference pack anchors named README retain their IDs and publication lifecycle. | `markdown-profiles` | none |
 | DOCLIFE-R017 | Always | Templates project their source profile, start no lifecycle of their own, and do not own a destination path. | `document-contract-registry` | none |
 | DOCLIFE-R018 | Always | Material Stage 99 index/worktree drift fails staged validation; the staged registry is the commit claim. | `document-lifecycle` | none |
-| DOCLIFE-R019 | Always | A governed document that is no longer current leaves its stage. A stage other than 01, 02 or 03 may delete it or move it under a `docs/98.archive/` disposition directory. In ordinary disposition Git history is an optional record, never a required input. Stage 99 forms leave through Git history only, and a stage or collection index is retained in place. | `document-lifecycle` | none |
+| DOCLIFE-R019 | Always | A governed document that is no longer current leaves its stage. A stage other than 01, 02 or 03 may delete it or move it into `docs/98.archive/`, directly under that directory. In ordinary disposition Git history is an optional record, never a required input. Stage 99 forms leave through Git history only, and a stage or collection index is retained in place. | `document-lifecycle` | none |
 | DOCLIFE-R020 | Always | `docs/98.archive/` is a read-only record of formally deprecated durable documents that audit, security or history still needs (ISO 15489-1). It is outside the document inventory: no profile, lifecycle, link, catalog, retention, citation or migration check reads its bodies, and a body change reruns only secret scanning; its README keeps the existing formatting and Markdown-lint selection. Each archived Markdown record except a README, AGENTS or CLAUDE router carries `status: "deprecated"`, `archived_at` (YYYY-MM-DD), a concrete `archive_reason` and `superseded_by` (the successor artifact ID or `none`); the repository quality check refuses a record that lacks one (`ARCHIVE-METADATA`). A durable owner under `docs/00.workspace/`, `docs/05.operations/` or `.agents/` never links an archived record as a current rule (`LINK-DURABLE-EPHEMERAL`); the archive README stays linkable navigation. | `scripts/validation/archive_metadata.py`, `scripts/validate-links-and-owners.py` | `tests/test_archive_metadata.py`, `tests/test_documentation_link_boundary.py` |
 | DOCLIFE-R021 | Always | A document that moves between active stages keeps no migration record. | Semantic review | none |
 | DOCLIFE-R022 | When a policy document leaves its profile path | A policy document that leaves its profile path moves its registered code to `reserved_codes` in the same change, and only then may its rule IDs leave their Rules tables. The reserved list never shrinks within one baseline, so the code and its IDs are never issued again; only a user-approved change that raises the registry `policy_rule_ids.baseline` under the Q-07 contract may reset codes and rule IDs. | `document-lifecycle` | none |

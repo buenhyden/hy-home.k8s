@@ -105,7 +105,7 @@ HTTP 응답과 Rollout readiness만으로 DB 로그인·쿼리 성공을 주장�
 Management/development PostgreSQL의 host-loopback publish와 Docker 내부
 development Valkey는 이 표의 K8s EndpointSlice 대상이 아니다. 현재
 서비스별 경계는
-PROD-AD-0003이 소유하며 Stage 02 architecture router(`docs/02.architecture/`)에서 찾는다.
+`gitops/platform/external-services/` 매니페스트가 소유한다.
 host, port, secret key, TLS/CA, rotation, namespace naming을 바꾸는 작업은
 별도 승인된 외부 서비스 또는 secret-management pass에서 다룬다.
 

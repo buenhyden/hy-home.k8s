@@ -104,8 +104,8 @@ Prometheus의 NodePort static scrape는 폐지되었다.
 
 ##### Environment
 
-Loki 조회는 해당 endpoint에 접근할 수 있는 승인된 진단 환경에서 수행한다.
-조회 예시에는 Bash, `curl`, `jq`가 필요하다.
+Prometheus와 Loki 조회는 외부 observability 운영자가 승인된 인증 경로에서
+수행한다. 클러스터 쪽 명령에는 Bash, `kubectl`, `rg`, `jq`가 필요하다.
 
 #### Procedure
 
@@ -131,22 +131,23 @@ remote write 복구, target 누락 복구 순서로 수행한다.
 
 <a id="외부-prometheus-조회"></a>
 
-**외부 Prometheus 조회**
+**외부 Prometheus와 Loki 조회**
 
-외부 observability 운영자가 승인된 인증 조회 경로에서 아래 PromQL을 실행한다.
+외부 observability 운영자가 승인된 인증 조회 경로에서 아래 PromQL과 LogQL을
+실행한다. 서버 A의 익명 `3100` 직접 경로는 쓰지 않는다(OBSERV-R003).
 이 저장소의 Runbook은 비밀번호 파일을 읽거나 인증 helper를 만들지 않는다.
 운영자는 쿼리, 조회 시각·범위, 성공/실패와 비밀값을 제외한 집계 결과만
 Task 또는 사건 기록에 인계한다. 인증된 조회 경로가 준비되지 않았으면
-Prometheus 결과는 `DEFER`하고 Kubernetes 쪽 진단을 계속한다.
+Prometheus와 Loki 결과는 `DEFER`하고 Kubernetes 쪽 진단을 계속한다.
 
-| 진단 대상 | PromQL |
+| 진단 대상 | 쿼리 |
 | --- | --- |
 | job별 target | `count by (job) (up{cluster="k3d-hyhome"})` |
 | ArgoCD Application 메트릭 | `count(argocd_app_info{cluster="k3d-hyhome"})` |
+| k8s 로그 스트림 (LogQL) | `{cluster="hy-k8s"}` |
+| k8s event (LogQL) | `{cluster="hy-k8s", job="kubernetes-events"}` |
 
 ```bash
-LOKI=http://192.168.0.13:3100
-
 echo "=== alloy-k8s-logs 파드 ==="
 kubectl get pods -n monitoring -l app.kubernetes.io/name=alloy-k8s-logs
 
@@ -157,21 +158,7 @@ kubectl logs -n monitoring -l app.kubernetes.io/name=alloy-k8s-logs --since=10m 
 echo "=== OTLP 전송 오류 (trace와 로그) ==="
 kubectl logs -n monitoring -l app.kubernetes.io/name=alloy-k8s-logs --since=10m \
   | rg -i 'otlphttp|401|Unauthorized' | tail -5
-
-echo "=== Loki k8s 로그 ==="
-(
-  set -o pipefail
-  curl --fail --silent --show-error -G "$LOKI/loki/api/v1/query_range" \
-    --data-urlencode 'query={cluster="hy-k8s"}' \
-    --data-urlencode "since=15m" --data-urlencode "limit=1" \
-    | jq -er 'if .status == "success" and (.data.result | type == "array")
-              then .data.result | length
-              else error("Loki query did not return a successful result") end'
-)
 ```
-
-출력은 제한된 조회에서 반환된 스트림 수다. 0은 이 조회에 스트림이 없음을 뜻한다.
-명령이 실패하면 빈 결과와 구분해 조회 오류를 기록한다.
 
 승인된 조회 경로가 401, `x509` 오류를 내거나 응답하지 않으면 Procedure 4로
 이동하고, 실제 인증·TLS 복구는 외부 observability owner에게 넘긴다.
@@ -366,7 +353,7 @@ kubectl get pods -n istio-system -l app=istiod \
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 전체 상태 진단: 외부 Prometheus, alloy-k8s-logs 파드, remote write와 OTLP 전송 오류, Loki 로그를 조회한다. | 정상 상태 기준값 표와 일치한다(파드 `1/1 Running`, job 세 개 존재, `{cluster="hy-k8s"}` Loki 스트림 수 > 0). | 승인된 조회 경로가 401, `x509` 오류를 내거나 응답하지 않으면 Procedure 4로 이동하고 인증·TLS 복구는 외부 observability owner에게 넘긴다. 인증된 조회 경로가 없으면 Prometheus 결과는 `DEFER`하고 Kubernetes 진단을 계속한다. 명령이 실패하면 빈 결과와 구분해 조회 오류를 기록한다. |
+| 1 | 전체 상태 진단: 외부 Prometheus, alloy-k8s-logs 파드, remote write와 OTLP 전송 오류, Loki 로그를 조회한다. | 정상 상태 기준값 표와 일치한다(파드 `1/1 Running`, job 세 개 존재, `{cluster="hy-k8s"}` Loki 스트림 수 > 0). | 승인된 조회 경로가 401, `x509` 오류를 내거나 응답하지 않으면 Procedure 4로 이동하고 인증·TLS 복구는 외부 observability owner에게 넘긴다. 인증된 조회 경로가 없으면 Prometheus와 Loki 결과는 `DEFER`하고 Kubernetes 진단을 계속한다. 명령이 실패하면 빈 결과와 구분해 조회 오류를 기록한다. |
 | 2 | platform-monitoring ArgoCD App 배포 복구: AppProject가 `monitoring` namespace를 허용하는지 확인한다. | destination 조회가 `true`이고 `monitoring` 리소스가 배포된다. | 조회가 실패하거나 `false`면 먼저 AppProject 반영 상태를 해결한다. destination이 없으면 `platform-cluster-config`가 검토된 변경을 반영할 때까지 기다린다. |
 | 3 | alloy-k8s-logs CrashLoop 복구: 로그와 describe로 원인을 파악하고 오류 시그니처별로 조치한 뒤 재배포한다. | alloy-k8s-logs 파드가 `1/1 Running`이다. | 오류 시그니처별 조치 표를 따르고, `alloy-external` `connection refused`, OTLP `401`, token 파일 누락은 Procedure 4로 이동한다. `checksum/config` 값이 다르면 `validate-infrastructure-contracts.sh`가 실패한다. |
 | 4 | remote write와 OTLP 전송 경로 복구: 외부 route, `4322` 응답, 이름 해석, CA, 자격 증명과 token Secret, `alloy-external` EndpointSlice, egress를 확인한다. | 해당 원인을 수정한 뒤 승인된 Prometheus 조회에서 대상 job이 확인되고 `{cluster="hy-k8s"}` Loki 제한 조회가 오류 없이 스트림을 반환한다. 외부 조회가 없으면 각각 `DEFER`다. | 판정 기준을 따른다. route 무응답, remote write `401`, `404`, `4322` 무응답은 외부 workspace가 소유하고, OTLP `401`은 4-1 token 복구로, `no such host`, `x509`는 RUN-0002 Steps 4단계로, EndpointSlice 불일치는 RUN-0001 External Endpoint Recovery로, NetworkPolicy 오류는 Git에서 고쳐 reconciliation으로 반영한다. |

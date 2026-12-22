@@ -59,7 +59,9 @@ Stage 00에 해당하는 지역 소유자는 `docs/00.workspace/`와 `.agents/`�
 heading과 native key, 명령·인용·원시 증거는 원문을 유지한다. `.agents/`의
 JSON·YAML 등 비 Markdown 파일과 `.codex/`·`.claude/`의 native 문서는
 영어 전용이다. README는 해당 navigation profile을 따른다.
-`docs/01.requirements`~`docs/03.specs`의 non-README 본문은 계속 영어다.
+`docs/01.requirements`와 `docs/03.specs`의 non-README 본문은 계속 영어다.
+`docs/00.workspace`와 `docs/02.architecture`의 새 설명은 한국어로 작성하며 기존
+영어 본문도 유효하다.
 공통 Governance form의 기계 field·heading과 영어 author prompt는 유지하고,
 복사해 작성한 `.agents/` 본문의 새 설명에 위 지역 규칙을 적용한다. 이 언어
 확장과 아래의 Task 최초 기록·Spec/Plan 직접 전이·조건부 최초 승인 확장은 각각 하나만으로 승인된
