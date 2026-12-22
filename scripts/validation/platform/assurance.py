@@ -55,15 +55,15 @@ GVK_PATTERN = re.compile(
     r"^[a-z0-9.-]+(?:/v[0-9]+(?:alpha|beta)?[0-9]*)?:[A-Z][A-Za-z0-9]*$"
 )
 MAX_MANIFEST_WALK_ENTRIES = 100_000
-INGRESS_CONSUMER_ROOTS = frozenset(
+INGRESS_PLATFORM_ROOTS = frozenset(
     {
         Path("gitops/platform/ingress-routes"),
         Path("gitops/platform/cert-manager"),
         Path("gitops/platform/headlamp"),
         Path("gitops/platform/kiali"),
-        Path("gitops/workloads/adminer"),
     }
 )
+WORKLOADS = Path("gitops/workloads")
 PROJECT_CONTROL_ROOTS = frozenset(
     {Path("gitops/apps/root"), Path("gitops/clusters/local")}
 )
@@ -462,6 +462,18 @@ def _application_files(
     return found
 
 
+def ingress_roots(roots: list[Path]) -> set[Path]:
+    """Every root the ingress contract reads.
+
+    `apps-generator` deploys each directory under gitops/workloads, and the
+    contract judges all routes together, so a partial set reports a false miss."""
+    return {
+        relative
+        for relative in roots
+        if relative in INGRESS_PLATFORM_ROOTS or relative.is_relative_to(WORKLOADS)
+    }
+
+
 def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
     """Select local Kustomize roots whose inputs or directory changed."""
     paths = [_changed_path(path) for path in changed_paths]
@@ -509,8 +521,13 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
                 chosen |= added
                 grew = True
     selected = [relative for relative in roots if relative in chosen]
-    if set(selected) & (INGRESS_CONSUMER_ROOTS | {Path("gitops/apps/root")}):
-        selected = sorted(set(selected) | (INGRESS_CONSUMER_ROOTS & set(roots)))
+    ingress = ingress_roots(roots)
+    # A removed app is no root any more, but its route may still be registered.
+    app_removed = any(
+        path.is_relative_to(WORKLOADS) and not (root / path).exists() for path in paths
+    )
+    if app_removed or set(selected) & (ingress | {Path("gitops/apps/root")}):
+        selected = sorted(set(selected) | ingress)
     if selected and any(relative.parts[0] == "gitops" for relative in selected):
         selected = sorted(set(selected) | (PROJECT_CONTROL_ROOTS & set(roots)))
     if not selected:
@@ -1114,8 +1131,12 @@ def run(
             },
             {relative.as_posix() for relative in all_roots},
         )
-        if not scoped or set(roots) >= (INGRESS_CONSUMER_ROOTS & set(all_roots)):
-            ingress_failed = bool(validate_ingress(root, list(all_documents.values())))
+        if not scoped or set(roots) >= ingress_roots(all_roots):
+            findings = validate_ingress(root, list(all_documents.values()))
+            ingress_failed = bool(findings)
+            # The report stays closed; the lane runner filters these lines.
+            for finding in findings:
+                print(finding, file=sys.stderr)
     for relative in roots:
         target = relative.as_posix()
         if target not in rendered_by_root:

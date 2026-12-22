@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -509,6 +511,80 @@ class PlatformAssuranceTests(unittest.TestCase):
                 ASSURANCE.affected_roots(root, ["gitops/workloads/app/map.yaml"]),
                 [Path("gitops/platform/holder"), Path("gitops/workloads/app")],
             )
+
+    def test_an_app_change_selects_every_ingress_root(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            names = (
+                "gitops/platform/ingress-routes",
+                "gitops/platform/monitoring",
+                "gitops/workloads/adminer",
+                "gitops/workloads/my-api",
+            )
+            for name in names:
+                (root / name).mkdir(parents=True)
+                (root / name / "kustomization.yaml").write_text(
+                    "apiVersion: kustomize.config.k8s.io/v1beta1\n"
+                    "kind: Kustomization\nresources: [map.yaml]\n"
+                )
+                (root / name / "map.yaml").write_text("kind: ConfigMap\n")
+            expected = [Path(n) for n in names if not n.endswith("monitoring")]
+            for changed in expected:
+                with self.subTest(changed=changed):
+                    self.assertEqual(
+                        ASSURANCE.affected_roots(root, [f"{changed}/map.yaml"]),
+                        expected,
+                    )
+            self.assertEqual(
+                ASSURANCE.affected_roots(root, ["gitops/platform/monitoring/map.yaml"]),
+                [Path("gitops/platform/monitoring")],
+            )
+            # A removed app can leave its route behind, so it is judged as well.
+            self.assertEqual(
+                ASSURANCE.affected_roots(root, ["gitops/workloads/gone/ingress.yaml"]),
+                expected,
+            )
+
+    def test_a_scoped_app_change_runs_the_ingress_contract(self):
+        for changed, calls in (
+            ("gitops/workloads/adminer/ingress.yaml", 1),
+            ("gitops/workloads/gone/ingress.yaml", 1),
+            ("gitops/platform/network-policies/kustomization.yaml", 0),
+        ):
+            selected = ASSURANCE.ingress_roots(ASSURANCE.discover_roots(ROOT))
+            if not calls:
+                selected = {Path(changed).parent}
+            with (
+                self.subTest(changed=changed),
+                mock.patch.object(
+                    ASSURANCE, "affected_roots", return_value=sorted(selected)
+                ),
+                mock.patch.object(
+                    ASSURANCE, "validate_ingress", return_value=[]
+                ) as contract,
+                mock.patch.object(ASSURANCE, "_tool_is_pinned", return_value=True),
+                mock.patch.object(ASSURANCE, "_render", return_value=[]),
+                mock.patch.object(
+                    ASSURANCE, "validate_project_scope", return_value=set()
+                ),
+            ):
+                ASSURANCE.run(ROOT, Path("/unused"), [changed])
+                self.assertEqual(contract.call_count, calls)
+
+    def test_ingress_findings_reach_stderr_and_not_the_report(self):
+        finding = "INGRESS_MESH apps/my-api"
+        with (
+            mock.patch.object(ASSURANCE, "validate_ingress", return_value=[finding]),
+            mock.patch.object(ASSURANCE, "_tool_is_pinned", return_value=True),
+            mock.patch.object(ASSURANCE, "_render", return_value=[]),
+            mock.patch.object(ASSURANCE, "validate_project_scope", return_value=set()),
+            contextlib.redirect_stderr(io.StringIO()) as errors,
+        ):
+            rows = ASSURANCE.run(ROOT, Path("/unused"))
+        self.assertEqual(errors.getvalue(), finding + "\n")
+        self.assertNotIn("INGRESS_", json.dumps(rows))
+        failed = [r["target"] for r in rows if r["result"] == "FAIL"]
+        self.assertIn("gitops/platform/ingress-routes", failed)
 
     def test_applicationset_closure_fails_closed_on_unsupported_shapes(self):
         def document(generators, path="{{path}}"):

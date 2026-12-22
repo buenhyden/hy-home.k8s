@@ -170,8 +170,15 @@ class StructuredPlatformResultTest(unittest.TestCase):
             )
         return {"version": 2, "results": rows}
 
-    def run_report(self, payload: str, *, returncode: int = 0, complete: bool = True):
-        completed = bounded_result(payload, returncode=returncode)
+    def run_report(
+        self,
+        payload: str,
+        *,
+        returncode: int = 0,
+        complete: bool = True,
+        stderr: str = "",
+    ):
+        completed = bounded_result(payload, stderr, returncode=returncode)
         if not complete:
             completed = replace(
                 completed,
@@ -397,6 +404,49 @@ class StructuredPlatformResultTest(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("[FAIL] platform-assurance-depth ", output)
         self.assertIn("[FAIL] platform-assurance ", output)
+
+    def test_a_failed_depth_shows_only_well_formed_ingress_findings(self):
+        report = self.complete_report()
+        report["results"] = [
+            row
+            | {"tool": "python3", "toolVersion": "3.12", "fallback": "none"}
+            | {"result": "FAIL"}
+            if row["target"] == "gitops/apps/root"
+            and row["depth"] == "product-semantic"
+            else row
+            for row in report["results"]
+        ]
+        shown = [f"INGRESS_MESH apps/app-{n}" for n in range(10)]
+        unsafe = (
+            "INGRESS_MESH apps/SENTINEL_VALUE",
+            "INGRESS_MESH apps/app password=SENTINEL_VALUE",
+            "INGRESS_mesh apps/app",
+            "prefix INGRESS_MESH apps/sentinel",
+            "Traceback SENTINEL_VALUE",
+        )
+        stderr = "\n".join([*unsafe, shown[0], *shown])
+        status, output = self.run_report(json.dumps(report), stderr=stderr)
+        self.assertEqual(status, 1)
+        self.assertIn("structured_report=failed-depth", output)
+        self.assertIn("findings=" + ",".join(shown[:8]) + ";omitted_findings=2", output)
+        self.assertNotIn("SENTINEL_VALUE", output)
+        self.assertNotIn("sentinel", output)
+        status, output = self.run_report(
+            json.dumps(self.complete_report()), stderr=stderr
+        )
+        self.assertEqual(status, 0)
+        self.assertNotIn("INGRESS_", output)
+
+    def test_every_ingress_code_matches_the_released_grammar(self):
+        source = (ROOT / "scripts/validation/platform/ingress.py").read_text()
+        codes = set(re.findall(r'f?"(INGRESS_[^ "]*) ', source))
+        self.assertGreater(len(codes), 15)
+        for code in sorted(codes):
+            for name in ("apps/my-api", "malformed"):
+                with self.subTest(code=code, name=name):
+                    self.assertTrue(
+                        RUNNER._PLATFORM_FINDING.fullmatch(f"{code} {name}")
+                    )
 
     def test_missing_malformed_and_unsafe_reports_fail_without_raw_stdout(self):
         valid = self.complete_report()
