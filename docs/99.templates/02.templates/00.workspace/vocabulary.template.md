@@ -49,7 +49,7 @@ updated: "{{UPDATED}}"
 
 ### 관련 문서
 
-<!-- 작성 규칙: 현재 정본의 관계와 탐색 링크만 연결한다. 실제 의미 관계가 있으면 Relation에 requires/designs/implements/verifies/operates/defines/cites 중 하나를, Target에 현재 문서의 상대 Markdown 링크 하나를 적는다. 단순 탐색 링크는 표 밖에 둔다. -->
+<!-- 작성 규칙: 본문이 링크를 이미 담고 의미 관계도 없으면 이 절을 지운다. 현재 정본의 관계와 탐색 링크만 연결한다. 실제 의미 관계가 있으면 Relation에 requires/designs/implements/verifies/operates/defines/cites 중 하나를, Target에 현재 문서의 상대 Markdown 링크 하나를 적는다. 단순 탐색 링크는 표 밖에 둔다. -->
 
 <!-- 작성 규칙: link the adopted contract source, the ADR that admits this document and the owners the terms name. -->
 
