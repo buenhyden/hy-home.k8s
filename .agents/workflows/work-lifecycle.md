@@ -1,6 +1,6 @@
 ---
 title: "Work Lifecycle"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/skill"
 status: "active"
 owner: "platform"
@@ -69,6 +69,9 @@ The procedure parts are Intake, Resume, Implementation and Completion.
    Record the request brief in its own command, before any command that writes.
    Let the guard see the first write on a non-policy file: changing a policy
    file or the branch before it makes the brief stale (`BRIEF-STALE`).
+   Every key but `goal` takes a JSON list. On Claude a finished background task
+   arrives as a new request with a new ID, so finish background work first or
+   show and record the same brief again before the next write.
 2. Inspect branch/worktree, status, relevant diffs, and canonical owners. Use
    `.agents/knowledge/` to find which tree and which entry document own the
    affected area, then read that owner; the map routes and never decides.
