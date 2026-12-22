@@ -1,10 +1,10 @@
 ---
 title: "Model Selection Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Model Selection Policy
@@ -86,9 +86,11 @@ them; an authorized provider response may establish an observed limit or
 `Retry-After` for that actual request. When a real limit interrupts dependent
 work, record the response, remaining scope and next owner in the Task.
 
-Use only an available, permitted model. An unsupported or rejected model is
-DEFER for that dependent selection until an authorized supported choice is
-established. Deadlines, timeboxes, allocations and reserves are governed by
+A Codex binding names the vendor's latest released model for its tier, not the
+models the signed-in account offers (operator decision, 2026-12-22); the Claude
+aliases already follow the newest generation. A run uses only an available,
+permitted model: when the account refuses the bound model, the dependent run is
+DEFER until an account that offers it is used, and no agent rebinds to clear it. Deadlines, timeboxes, allocations and reserves are governed by
 [quality](../../docs/00.workspace/04.quality/0001-quality.md#validation-runner-envelope). Respect actual cancellation,
 observed account/request limits and technical process bounds; honor an actual
 `Retry-After` when the authorized request can resume, otherwise defer that

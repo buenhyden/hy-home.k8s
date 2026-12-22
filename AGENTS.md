@@ -17,7 +17,7 @@ This gateway adds no non-goal beyond the governance policies it loads; if work t
 
 #### Canonical Sources
 
-Thin GPT/Codex provider gateway for `hy-home.k8s`. The common core comes
+Thin Codex and Antigravity provider gateway for `hy-home.k8s`. The common core comes
 first; the Codex-only reads follow in their own block.
 
 - Shared execution policy: `.agents/governance/agent-execution.md`

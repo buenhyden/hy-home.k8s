@@ -1218,7 +1218,7 @@ class FolderAgentRulesTests(unittest.TestCase):
         "Agent instructions for `docs/` and every stage below it",
         "Agent instructions for `docs/03.specs/` and every Spec package",
     )
-    ROOT_GATEWAY_MARKER = "Thin GPT/Codex provider gateway"
+    ROOT_GATEWAY_MARKER = "Thin Codex and Antigravity provider gateway"
 
     def setUp(self):
         self.state = tempfile.TemporaryDirectory(prefix="agents-md-state-")
