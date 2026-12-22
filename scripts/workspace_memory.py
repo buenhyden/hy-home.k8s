@@ -1314,12 +1314,15 @@ class Store:
                 raise
             connection.execute("commit")
         backup = "absent"
-        if (self.path.parent / BACKUP_NAME).exists():
+        backup_path = self.path.parent / BACKUP_NAME
+        stale = False
+        if backup_path.exists():
             try:
                 self.backup()
                 backup = "refreshed"
-            except MemoryError_:
-                backup = "stale"
+            except MemoryError_ as exc:
+                backup = f"not refreshed: {exc}: {exc.__cause__}"
+                stale = _copy_holds(backup_path, memory_id)
         # A copy a restore left behind is the operator's to remove: it may hold
         # other memories written after the backup.
         held = sorted(
@@ -1328,17 +1331,17 @@ class Store:
             if _copy_holds(path, memory_id)
         )
         # A retry stops at MEMORY_ERASED, so this one error names every copy.
-        if backup == "stale":
+        if stale:
             raise MemoryError_(
-                "MEMORY_ERASE_BACKUP_STALE: the store erased it; "
+                "MEMORY_ERASE_BACKUP_STALE: the store erased it; still held by "
                 + ", ".join([BACKUP_NAME, *held])
-                + " still hold it"
+                + f"; backup {backup}"
             )
         if held:
             raise MemoryError_(
-                f"MEMORY_ERASE_COPY_STALE: the store erased it and the backup is {backup}; "
+                "MEMORY_ERASE_COPY_STALE: the store erased it; still held by "
                 + ", ".join(held)
-                + " still holds it"
+                + f"; backup {backup}"
             )
         return {
             "memory_id": memory_id,

@@ -414,13 +414,23 @@ class WorkspaceMemoryTest(unittest.TestCase):
         self.store.backup()
         with mock.patch.object(MEMORY.os, "replace", side_effect=OSError("disk full")):
             with self.assertRaisesRegex(
-                MEMORY.MemoryError_, "MEMORY_ERASE_BACKUP_STALE"
+                MEMORY.MemoryError_, "MEMORY_ERASE_BACKUP_STALE.*disk full"
             ):
                 self.store.erase(
                     erased["memory_id"], owner="platform", approval_ref="user"
                 )
         with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_ERASED"):
             self.store.get(erased["memory_id"])
+
+    def test_erase_does_not_blame_a_backup_that_never_held_the_memory(self) -> None:
+        self.write()
+        self.store.backup()
+        later = self.write(idempotency_key="later")
+        with mock.patch.object(MEMORY.os, "replace", side_effect=OSError("disk full")):
+            result = self.store.erase(
+                later["memory_id"], owner="platform", approval_ref="user"
+            )
+        self.assertRegex(result["backup"], "^not refreshed: .*disk full")
 
     def test_concurrent_reviews_of_one_state_never_both_win(self) -> None:
         first = self.write()
