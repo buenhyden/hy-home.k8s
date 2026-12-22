@@ -1,6 +1,6 @@
 ---
 title: "K8S Implementer Responsibility"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/role"
 status: "active"
 owner: "platform"
@@ -75,6 +75,7 @@ change should be is the earlier question and belongs elsewhere.
 ##### Handoff / Escalation
 
 - Hand off to `gitops-reviewer.md` for release and structure review.
+- Hand a needed runbook or guide change to `doc-writer.md`.
 
 ##### Postflight
 

@@ -9,6 +9,7 @@ it, and never run an executable selected by tool input. Codex supplies no
 
 from __future__ import annotations
 
+import importlib.util
 import io
 import json
 import os
@@ -493,8 +494,6 @@ class PreEditPayloadAndRouteBoundTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def load_guard_module(self):
-        import importlib.util
-
         spec = importlib.util.spec_from_file_location("guard_bound", GUARD_PATH)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -876,6 +875,13 @@ def shell_payload(command: str) -> str:
 class ShellWriteObservationTests(unittest.TestCase):
     """Shell writes are reported, and an unreadable one never blocks the tool."""
 
+    @staticmethod
+    def targets(command: str) -> list[str]:
+        spec = importlib.util.spec_from_file_location("guard_shell", GUARD_PATH)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.collect_shell_targets(command)
+
     def assert_silent_success(self, command: str) -> None:
         result = run_hook(shell_payload(command), ROOT)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -914,6 +920,49 @@ class ShellWriteObservationTests(unittest.TestCase):
         elsewhere = run_hook(shell_payload(command), main_checkout())
         self.assertEqual(elsewhere.returncode, 2)
         self.assertIn("BRIEF-WORKSPACE", elsewhere.stderr)
+
+    def test_a_later_command_never_turns_a_read_into_a_write(self):
+        for command in (
+            "sed -n 1,5p README.md | grep -i foo",
+            "sed -n 1,5p README.md; grep -in foo scripts/qa.py",
+            "sed -n 1,5p README.md\ngrep -i foo scripts/qa.py",
+            "sed -n 1,5p README.md && grep -i foo scripts/qa.py",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.targets(command), [])
+
+    def test_a_write_beside_any_separator_is_still_seen(self):
+        for command in (
+            "sed -i s/a/b/ out.md",
+            "sed --in-place s/a/b/ out.md",
+            "true;sed -i s/a/b/ out.md",
+            "true | sed -i s/a/b/ out.md",
+            "true\nsed -i s/a/b/ out.md",
+            "sed -i \\\n s/a/b/ out.md",
+            "sed -n 1p a.md; perl -i -pe s/a/b/ out.md",
+            "printf x |tee out.md",
+            "printf x > out.md; true",
+            "printf x >out.md;true",
+            "printf x | tee '' out.md",
+            "sed -i '' s/a/b/ out.md",
+            "sed -i -e '' -e s/a/b/ out.md",
+            "# note \\\nprintf x > out.md",
+            "echo a\\\\\nsed -i s/a/b/ out.md",
+            "printf x >|out.md",
+            "# note \\\nsed -i \\\n s/a/b/ out.md",
+            "sed s/x/${v:-a;b}/ -i out.md",
+            "sed -e p -e ';' -i out.md",
+            "sed -e p -e \\; -i out.md",
+            "sed -n 1p a.md;(sed -i s/a/b/ out.md )",
+            "ls 2>&1&&sed -i s/a/b/ out.md",
+            "ls >/dev/null&&sed -i s/a/b/ out.md",
+            "printf x >| out.md",
+            'sed -i "s/x/$(echo "a;b")/" out.md',
+            "sed -i -f <(echo s/a/b/;echo s/c/d/) out.md",
+            'sed -i "s/x/`echo "a;b"`/" out.md',
+        ):
+            with self.subTest(command=command):
+                self.assertIn("out.md", self.targets(command))
 
     def test_shell_tee_target_is_reported(self):
         result = run_hook(shell_payload("printf x | tee gitops/example.yaml"), ROOT)

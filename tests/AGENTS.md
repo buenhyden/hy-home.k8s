@@ -56,9 +56,10 @@ Protected actions are stated in rule 4 under Local Obligations.
 
 ### Checks
 
-Run the selected checks with
-`"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, or these
-directly:
+Before the commit, run
+`"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`, which selects
+the regression suites from uncommitted changes. The commit hook runs `staged`,
+which runs none of them. Focused checks:
 
 - `"$HOME/.venvs/hyhome-validation/bin/python" scripts/run-contract-tests.py --root . --suite <suite>`
 - `ruff check tests`

@@ -1,6 +1,6 @@
 ---
 title: "Work Lifecycle"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/skill"
 status: "active"
 owner: "platform"
@@ -93,7 +93,9 @@ The procedure parts are Intake, Resume, Implementation and Completion.
    Define focused checks, expected lanes, rollback, unavailable tools and next
    owner before implementation; protected authority remains separate.
    Quality preflight creates no business deadline, session timebox or
-   final-validation reserve approval.
+   final-validation reserve approval. Run Python checks with
+   `"$HOME/.venvs/hyhome-validation/bin/python"`; the system `python3` lacks the
+   locked modules.
 
 ###### Resume
 
@@ -144,7 +146,9 @@ end the loop.
    to high-risk changes.
 2. Follow the delivery route and ordered sequence in
    [quality policy](../../docs/00.workspace/04.quality/0001-quality.md#delivery-ownership). Record local
-   selected QA and pre-commit lint/format over their actual snapshots. PR branch
+   selected QA and pre-commit lint/format over their actual snapshots. Run
+   `qa.py quick` before the commit: it selects only from uncommitted changes, and
+   `gates=0` is not a PASS. PR branch
    metadata and the selected hosted `style-pr` leaves have distinct SHA/run
    evidence. Push and merge do not replay an identical leaf.
 3. Review final diff scope and remove task-owned scratch/debug residue as

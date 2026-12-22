@@ -1,9 +1,9 @@
 ---
 name: "deployment-strategies"
-description: "Use when comparing or designing Kubernetes and ArgoCD deployment strategies, including Blue-Green, Canary, Rolling update, rollback, zero-downtime deployment, progressive delivery, probes, and DORA metrics. Monitoring tool setup and actual CI pipeline configuration are outside this skill's scope."
+description: "Use when comparing or designing Kubernetes and ArgoCD deployment strategies, including Blue-Green, Canary, Rolling update, rollback, zero-downtime deployment, progressive delivery, and probes. Monitoring tool setup and actual CI pipeline configuration are outside this skill's scope."
 metadata:
   title: "Deployment Strategies"
-  version: "1.1.1"
+  version: "1.1.2"
   type: "governance/skill"
   status: "active"
   owner: "platform"
@@ -27,7 +27,7 @@ design the verification and reversal that make the choice safe to review.
 #### Inputs
 
 `references/strategies.md` holds the catalog and `references/verification.md`
-holds probe, abort, and measurement detail. Both are read when a decision needs
+holds probe and abort detail. Both are read when a decision needs
 them rather than carried through every use of this skill, because a rollout
 question is usually about one strategy and not about all six.
 
@@ -49,7 +49,13 @@ question is usually about one strategy and not about all six.
    the strategy's popularity.
 2. Read `references/strategies.md` and choose one. The comparison table
    separates them by downtime, risk, cost, and rollback speed, which map onto
-   the properties step 1 established.
+   the properties step 1 established. In the `apps` namespace the choice is
+   already made: a `Rollout` with a canary step that references an
+   AnalysisTemplate (app GitOps onboarding policy, reached through
+   `docs/05.operations/02.policies/README.md`). The other strategies apply only
+   to platform components. Exact weights need the Istio `trafficRouting` that
+   `gitops/workloads/adminer/rollout.yaml` shows; without it they follow pod
+   counts.
 3. Read `references/verification.md` and design the verification half: which
    probes prove readiness, which conditions abort the rollout, and what reverses
    it. A strategy without a stated abort condition is a strategy that cannot

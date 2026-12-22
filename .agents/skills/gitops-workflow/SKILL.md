@@ -3,7 +3,7 @@ name: "gitops-workflow"
 description: "Use when onboarding, updating, or diagnosing workloads through the repository-backed GitOps and ArgoCD path."
 metadata:
   title: "GitOps Workflow"
-  version: "1.1.1"
+  version: "1.1.2"
   type: "governance/skill"
   status: "active"
   owner: "platform"
@@ -44,6 +44,14 @@ Define the approved GitOps path for workload onboarding, change review, and sync
 ### Steps
 
 1. Define the target workload or GitOps object and confirm the repository path.
+   For a new workload, follow the app GitOps onboarding policy and runbook,
+   reached through `docs/05.operations/02.policies/README.md` and
+   `docs/05.operations/03.runbooks/README.md`, and start from
+   `examples/sample-app/`. They own the required files, the Ingress mTLS
+   annotations and the `_routes()` entry in
+   `scripts/validation/platform/ingress.py`. That script is outside the
+   implementer's write scope, so request its edit through `supervisor` for the
+   same change.
 2. For an external endpoint change, use `external-service-contract-audit` to
    compare the current declarations and consumer before a scoped edit. Apply
    repository-backed changes only; live reconciliation remains operator-owned.

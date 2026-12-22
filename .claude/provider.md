@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.12"
+version: "2.1.14"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -86,7 +86,9 @@ invocation. The common procedure retains the selected role and user scope.
   or a refspec map; the common forms of a forced branch
   deletion, move, rename or copy; the amend and
   hook-bypass options; Release deletion and run cancellation. Push a feature
-  branch by name: `git push origin <branch>`.
+  branch by name: `git push origin <branch>`, as its own command, because deny
+  rules also match later text such as `--body`. `gh pr edit` fails on this
+  repository (observed 2026-12-22); use `gh pr comment`.
   Executable-carrying Git options (`--upload-pack`, `--receive-pack`,
   `--exec`, `--output`) are denied, together with the unique abbreviations
   that an allowed command accepts (`--upl`, `--rece`, push `--e`, and
@@ -110,7 +112,7 @@ invocation. The common procedure retains the selected role and user scope.
   matched; they stay residual risk, not coverage.
 - Tracked settings register `.claude/hooks/k8s-pre-edit.sh` for pre-action
   safety, on the shell, structured file and notebook tools, and
-  `.claude/hooks/session-start.sh` on `SessionStart` for `compact|resume`, which
+  `.claude/hooks/session-start.sh` on `SessionStart` for `compact|resume|fork`, which
   only prints the reading instruction and runs no QA. The pre-tool adapter
   exits 2 with a reason on stderr when it refuses a call. Its command also
   sets `onFailure: "block"` on Claude Code 2.1.295 and later so startup
@@ -180,7 +182,7 @@ invocation. The common procedure retains the selected role and user scope.
   The repository quality check refuses a missing or altered import. The root
   `AGENTS.md` is the Codex and Antigravity gateway and is not imported. The pre-action guard
   also names the target's folder `AGENTS.md` paths on every write, and a
-  `SessionStart` hook on `compact|resume` re-injects the instruction to read
+  `SessionStart` hook on `compact|resume|fork` re-injects the instruction to read
   them again; `systemMessage` reaches only the user.
 - Keep managed, project, and user instruction precedence intact. Use imports
   for shared context rather than copying policy into provider files.
@@ -219,8 +221,10 @@ where verification matters, except `doc-writer` and `wiki-curator` at `medium`;
 ([subagent files](https://code.claude.com/docs/en/sub-agents), read 2026-12-22),
 but a subagent that already started keeps its definition. Native macOS and Linux builds from
 2.1.117 removed `Grep` and `Glob`, moved search into Bash, and drop the unknown
-names silently. The repository therefore gives every role's Claude scope `Bash`, and
-`Grep` and `Glob` stay for the builds that still ship them. How the two read-only
+names silently while a subagent also lists `Bash`; one that leaves `Bash` out
+gets them back ([tool behavior](https://code.claude.com/docs/en/tools-reference#glob-tool-behavior),
+read 2026-12-22, not observed here). The repository gives every role's Claude scope
+`Bash`, and `Grep` and `Glob` stay for the builds that still ship them. How the two read-only
 roles that held no shell confine it is owned by
 [SAFE-R018](../.agents/governance/approval-and-safety.md#execution-controls).
 These are configuration intent; availability and resolution remain separate

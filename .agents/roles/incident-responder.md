@@ -1,6 +1,6 @@
 ---
 title: "Incident Responder Responsibility"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/role"
 status: "active"
 owner: "platform"
@@ -81,6 +81,7 @@ Live response, monitoring changes, and alert configuration are not this role.
 
 ##### Handoff / Escalation
 
+- Hand the report draft to `doc-writer.md`, which writes the record.
 - Escalate security-breach indicators to `security-auditor.md`; unresolved ownership to `supervisor.md`.
 
 ##### Postflight

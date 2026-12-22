@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -336,6 +337,25 @@ def note_shell_target(shell_targets: list[str], value: str) -> None:
         shell_targets.append(value)
 
 
+# Text where a separator may be data, or where shlex and a shell split lines
+# differently: a substitution, a line continuation, a quoted or escaped separator.
+_AMBIGUOUS_SHELL = re.compile(
+    r"""\$[({]|`|[<>]\(|\\[;|&\n]|(['"])[;|&\n]+\1""",
+)
+
+
+def _shell_tokens(command: str) -> list[str]:
+    """Split a command, with each `;`, `|` and newline as its own token."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=";|\n")
+    lexer.whitespace = " \t\r"
+    lexer.whitespace_split = True
+    return list(lexer)
+
+
+def _ends_command(token: str) -> bool:
+    return token == "&&" or (token != "" and not set(token) - set(";|\n"))
+
+
 def collect_shell_targets(command: object) -> list[str]:
     """Read a shell command's obvious write targets.
 
@@ -348,33 +368,41 @@ def collect_shell_targets(command: object) -> list[str]:
     shell_targets: list[str] = []
     if not isinstance(command, str) or not command:
         return shell_targets
-    try:
-        tokens = shlex.split(command, comments=True)
-    except ValueError:
-        tokens = []
-    index = 0
-    while index < len(tokens):
-        token = tokens[index]
-        if token in (">", ">>") and index + 1 < len(tokens):
-            note_shell_target(shell_targets, tokens[index + 1])
-            index += 2
+    ambiguous = _AMBIGUOUS_SHELL.search(command) is not None
+    readings = [lambda: _shell_tokens(command.replace(">|", ">"))]
+    if ambiguous:
+        # A harmless extra target is safer than a missed write, so also read the
+        # words alone and with the lines joined, and let no separator end them.
+        readings += [
+            lambda: shlex.split(command, comments=True),
+            lambda: _shell_tokens(command.replace("\\\n", " ").replace(">|", ">")),
+        ]
+    for reading in readings:
+        try:
+            tokens = reading()
+        except ValueError:
             continue
-        if token.startswith(">") and len(token) > 1 and not token.startswith(">&"):
-            note_shell_target(shell_targets, token.lstrip(">"))
-        elif token in ("tee", "/usr/bin/tee"):
-            for following in tokens[index + 1 :]:
-                if following in ("|", "&&", ";", "||"):
-                    break
-                note_shell_target(shell_targets, following)
-        elif token in ("sed", "/usr/bin/sed") and any(
-            following == "-i" or following.startswith("-i")
-            for following in tokens[index + 1 :]
-        ):
-            for following in tokens[index + 1 :]:
-                if following in ("|", "&&", ";", "||"):
-                    break
-                note_shell_target(shell_targets, following)
-        index += 1
+        for index, token in enumerate(tokens):
+            if token in (">", ">>"):
+                if index + 1 < len(tokens):
+                    note_shell_target(shell_targets, tokens[index + 1])
+            elif token.startswith(">") and not token.startswith(">&"):
+                note_shell_target(shell_targets, token.lstrip(">"))
+            # `(sed` and `true&&sed` start a command inside a word.
+            program = token.replace("(", "&").rpartition("&")[2]
+            if program not in ("tee", "/usr/bin/tee", "sed", "/usr/bin/sed", "perl"):
+                continue
+            arguments = itertools.islice(tokens, index + 1, None)
+            if not ambiguous:
+                arguments = itertools.takewhile(
+                    lambda word: not _ends_command(word), arguments
+                )
+            arguments = list(arguments)
+            if program.endswith("tee") or any(
+                argument.startswith(("-i", "--in-place")) for argument in arguments
+            ):
+                for argument in arguments:
+                    note_shell_target(shell_targets, argument)
     return shell_targets
 
 

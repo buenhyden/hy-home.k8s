@@ -6,6 +6,8 @@
 # CLAUDE.md
 
 Thin Claude provider gateway for `hy-home.k8s`.
+The repository holds the GitOps desired state of a local k3d platform that Argo CD
+reconciles. To find the owner of an area, read `.agents/knowledge/domains.md`.
 
 - Shared execution policy: `.agents/governance/agent-execution.md`
 - Role and skill authority: `.agents/roles/registry.json`
