@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "provider": "antigravity",
+  "session_model": "Gemini Neon (High)",
   "agent_fields": {
     "mainAgent": false
   },

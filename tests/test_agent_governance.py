@@ -691,6 +691,20 @@ class NativeBoundaryTests(unittest.TestCase):
         path.write_text(original.replace("mainAgent: false", "mainAgent: true"))
         self.assert_rejected("AGENT-NATIVE-METADATA")
 
+    def test_antigravity_binding_names_a_session_model_not_a_tier(self):
+        import json
+
+        binding = self.root / self.ANTIGRAVITY_BINDING
+        data = json.loads(binding.read_text())
+        self.assertIn("session_model", data)
+        for model in ("inherit", "flash", "Pro", " pro ", "", None):
+            with self.subTest(model=model):
+                binding.write_text(json.dumps(data | {"session_model": model}))
+                self.assert_rejected("AGENT-NATIVE-BINDING")
+        del data["session_model"]
+        binding.write_text(json.dumps(data))
+        self.assert_rejected("AGENT-NATIVE-BINDING")
+
     def test_antigravity_binding_holds_a_read_only_class_to_its_ceiling(self):
         import json
 

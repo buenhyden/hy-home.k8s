@@ -1494,9 +1494,18 @@ def validate_antigravity_projections(root: Path, registry: dict[str, Any]) -> No
     if (
         not isinstance(data, dict)
         or set(data)
-        != {"schema_version", "provider", "agent_fields", "permission_scopes"}
+        != {
+            "schema_version",
+            "provider",
+            "session_model",
+            "agent_fields",
+            "permission_scopes",
+        }
         or data["schema_version"] != 1
         or data["provider"] != "antigravity"
+        # A model label for the CLI setting; a tier alias names no model.
+        or not isinstance(data["session_model"], str)
+        or data["session_model"].strip().lower() in {"", "inherit", "flash", "pro"}
         or not isinstance(data["agent_fields"], dict)
         or set(data["agent_fields"]) != {"mainAgent"}
         or not all(isinstance(value, bool) for value in data["agent_fields"].values())

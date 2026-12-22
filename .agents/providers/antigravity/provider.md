@@ -112,7 +112,9 @@ folder `AGENTS.md` below the root by itself.
   thinking level; `pro` does not promise the newest model. To run the roles on
   the latest model the subscription offers, name it in the user's
   `~/.gemini/antigravity-cli/settings.json` as `"model": "Gemini Neon (High)"`,
-  the label that `/model` saves; the roles inherit it. An unknown label falls
+  the label that `/model` saves; the roles inherit it.
+  [Antigravity bindings](bindings.json) record that label as `session_model`; it
+  is the repository's baseline and does not select a model by itself. An unknown label falls
   back to another model without an error, so check the label in the CLI log
   (observed on 1.6.1, 2026-12-22). That model is Gemini 4
   Neon on paid plans, which `agy models` (1.6.1, 2026-12-22) listed for the
