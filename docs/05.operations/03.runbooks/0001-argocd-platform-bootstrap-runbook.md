@@ -207,9 +207,13 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 
    **재구축 뒤 OpenBao Kubernetes auth CA 재등록.** 새 cluster는 새 API server
    CA를 가지므로 ESO 인증 전에 [RUN-0011의 클러스터 재구축](./0011-openbao-cluster-integration-runbook.md#cluster-rebuild)을
-   따른다. CA 내보내기, snapshot 뒤 등록, bootstrap token 회수와 회수 확인 명령은
-   모두 그 절차가 소유하며, snapshot이 실패하면 등록하지 않는다. 원래 token을 쓸
-   수 없으면 OpenBao 관리자가 accessor로 회수한다.
+   따른다. cluster를 이미 다시 만들었고 위에서 token도 발급했다면 그 절차의 3~5번
+   (CA 내보내기, client 로그인, snapshot 뒤 등록)만 bootstrap 전에 실행하고,
+   bootstrap이 끝난 뒤 9번(동기화 확인)과 10번(token 회수)을 실행한다. 1~2번은
+   cluster를 지우고 다시 만들며, 6번은 token 파일을 덮어써서 먼저 발급한 token을
+   회수할 수 없게 하므로 이때는 실행하지 않는다. snapshot이 실패하면 등록하지
+   않는다. 원래 token을 쓸 수 없으면 OpenBao 관리자가 accessor로 회수한다. token
+   값은 채팅, 로그, Task에 남기지 않는다.
 
 5. Bootstrap 결과로 생성되는 ingress TLS secret을 확인한다.
 

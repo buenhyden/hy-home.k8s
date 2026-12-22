@@ -134,7 +134,7 @@ remote write 복구, target 누락 복구 순서로 수행한다.
 **외부 Prometheus와 Loki 조회**
 
 외부 observability 운영자가 승인된 인증 조회 경로에서 아래 PromQL과 LogQL을
-실행한다. 서버 A의 익명 `3100` 직접 경로는 쓰지 않는다(OBSERV-R003).
+실행한다. LogQL은 최근 15분 범위로 조회해 오래된 스트림을 세지 않는다. 서버 A의 익명 `3100` 직접 경로는 쓰지 않는다(OBSERV-R003).
 이 저장소의 Runbook은 비밀번호 파일을 읽거나 인증 helper를 만들지 않는다.
 운영자는 쿼리, 조회 시각·범위, 성공/실패와 비밀값을 제외한 집계 결과만
 Task 또는 사건 기록에 인계한다. 인증된 조회 경로가 준비되지 않았으면
@@ -144,8 +144,8 @@ Prometheus와 Loki 결과는 `DEFER`하고 Kubernetes 쪽 진단을 계속한다
 | --- | --- |
 | job별 target | `count by (job) (up{cluster="k3d-hyhome"})` |
 | ArgoCD Application 메트릭 | `count(argocd_app_info{cluster="k3d-hyhome"})` |
-| k8s 로그 스트림 (LogQL) | `{cluster="hy-k8s"}` |
-| k8s event (LogQL) | `{cluster="hy-k8s", job="kubernetes-events"}` |
+| k8s 로그 스트림 (LogQL, 최근 15분) | `{cluster="hy-k8s"}` |
+| k8s event (LogQL, 최근 15분) | `{cluster="hy-k8s", job="kubernetes-events"}` |
 
 ```bash
 echo "=== alloy-k8s-logs 파드 ==="
