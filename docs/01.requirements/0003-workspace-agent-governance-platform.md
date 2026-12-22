@@ -1,6 +1,6 @@
 ---
 title: "Workspace Agent and Document Governance Requirements"
-version: "7.1.3"
+version: "7.1.4"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
@@ -66,7 +66,7 @@ In scope: current owner boundaries, approval, document lifecycle, validation res
 Out of scope: new provider admission, vendoring an external role catalog, collecting secrets, live changes, or creating a Release family.
 The removed shared progress ledger and the past proposal's `agentSystems`/`evidenceOwnerPolicies` are not
 claimed as current implementation or restored as a new parallel registry; the work residue ledger is neither claimed as the removed ledger nor a parallel registry. FR-0025's ongoing obligations are validated at their current owners.
-External execution packages and comparisons are inputs only, never authority. The review clause, generated reverse traceability and residue pointer are current rules of this document and their owners. Open obligations and resume conditions are identified by the work residue ledger, whose entry names the Task that owns each obligation; their entry count is not a completion gate for unrelated work. Final numbering, necessary successor promotion and disposition of completed packages belong to the separately scoped final cutover after the current obligations are resolved; that cutover cannot require its own Task to remain permanently open.
+External execution packages and comparisons are inputs only, never authority. The review clause, generated reverse traceability and residue pointer are current rules of this document and their owners. Open obligations and resume conditions are identified by the work residue ledger, whose entry names the Task that owns each obligation; their entry count is not a completion gate for unrelated work. Final numbering, necessary successor promotion and disposition of the packages completed by then belonged to the separately scoped final cutover, which finished on 2026-12-12 and leaves no open Task.
 
 ##### Constraints and Exclusions
 
@@ -149,7 +149,7 @@ Acceptance criteria are abbreviated `AC##` in the `Acceptance` column.
 
 ##### Sources
 
-Current rules are stated in the requirements above. [WS-ADR-0017](../00.workspace/02.architecture/02.decisions/0017-affected-pr-gitops-validation.md) owns the binding mechanism of the affected pull request checks required by REQ-0003-FR-0017. A hosted run in which a CI lock or GitOps check is selected and executes is still unobserved and belongs to the first pull request that changes those inputs; observed hosted purpose and document results are kept separate from user acceptance in the Task that owns the residue entry. Earlier packages stay in Git history and are not current authority.
+Current rules are stated in the requirements above. [WS-ADR-0017](../00.workspace/02.architecture/02.decisions/0017-affected-pr-gitops-validation.md) owns the binding mechanism of the affected pull request checks required by REQ-0003-FR-0017. Hosted runs that selected and executed these checks are observed for their own inputs only: the CI lock check in pull request 558 (2026-12-15) and the static GitOps checks in pull requests 542 (2026-12-14) and 577 (2026-12-22). A hosted result is never user acceptance, and no residue entry is open for these checks. Earlier packages stay in Git history and are not current authority.
 
 ###### Unfinished execution and original lineage
 
