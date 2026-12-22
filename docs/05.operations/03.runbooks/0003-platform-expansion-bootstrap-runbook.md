@@ -43,7 +43,7 @@ platform은 이 절차의 운영 범위를 유지한다. 대상은 [Targets](#ta
 
 Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 Application manifest가 선언한 판본으로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 2026-12-02 `k3d-hyhome` 읽기 전용 관측에서 `istiod`와 `istio-cni`는 1.31.4로 실행 중이었고 세 Istio Application은 Synced/Healthy였다. 클러스터 재생성은 운영자 승인으로 실행하며, 이후 Istio 판본을 올릴 때도 Istio가 지원하는 minor 단계만 넘는다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali chart는 Application manifest가 선언한 판본이며 설치된 Istio가 요구하는 Kiali 최소 판본 이상이어야 한다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 1.31.4 재구축 점검"을 따른다.
 
-External Secrets Operator는 Application manifest가 선언한 chart와 `external-secrets.io/v1` 문서로 선언돼 있다. 1.x부터 ExternalSecret에 `externalsecrets.external-secrets.io/externalsecret-cleanup` finalizer가 붙는다. 0.17.0 이하로 되돌리면 이 finalizer를 처리할 controller가 없어, ExternalSecret을 삭제할 때 finalizer를 직접 지워야 한다. chart 판본을 바꾸기 전후에는 아래 Steps의 "ESO chart 반영 점검"을 따른다.
+External Secrets Operator는 Application manifest가 선언한 chart와 `external-secrets.io/v1` 문서로 선언돼 있다. 1.x부터 ExternalSecret에 `externalsecrets.external-secrets.io/externalsecret-cleanup` finalizer가 붙는다. 1.0 미만으로 되돌리면 이 finalizer를 처리할 controller가 없어, ExternalSecret을 삭제할 때 finalizer를 직접 지워야 한다. chart 판본을 바꾸기 전후에는 아래 Steps의 "ESO chart 반영 점검"을 따른다.
 
 기본 플랫폼 부트스트랩(`infrastructure/bootstrap-local.sh`, ArgoCD, ESO/OpenBao,
 외부 서비스 endpoint)은 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md),
@@ -134,13 +134,13 @@ Steps의 Checklist에서 CA 입력과 외부 의존성을 확인한다. CA 개�
 
 반영(Argo CD reconcile) 전:
 
-1. ESO CRD의 `status.storedVersions`를 확인한다. 새 chart가 더 이상 정의하지 않는 버전이 있으면 먼저 migration한다. 저장 버전이 바뀐 뒤에는 이전 chart로 되돌리지 못할 수 있다.
+1. ESO 객체와 CRD를 백업한다(operator-approved). `kubectl get ... -o yaml` 결과는 비밀 값을 포함할 수 있으므로 승인된 위치에만 저장하고 문서에 붙이지 않는다.
+2. ESO CRD의 `status.storedVersions`를 확인한다. 새 chart가 더 이상 정의하지 않는 버전이 있으면 반영 전에 migration한다. 저장 버전이 바뀐 뒤에는 이전 chart로 되돌리지 못할 수 있다.
 
    ```bash
    kubectl get crd -o custom-columns=NAME:.metadata.name,STORED:.status.storedVersions | grep external-secrets.io
    ```
 
-2. ESO 객체와 CRD를 백업한다(operator-approved). `kubectl get ... -o yaml` 결과는 비밀 값을 포함할 수 있으므로 승인된 위치에만 저장하고 문서에 붙이지 않는다.
 3. ExternalSecret 객체를 삭제하지 않는다. `creationPolicy: Owner`는 대상 Secret까지 지운다.
 
 반영 후:
