@@ -1,6 +1,6 @@
 ---
 title: "k8s Observability 복구 Runbook"
-version: "3.2.3"
+version: "3.2.4"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -264,7 +264,7 @@ kubectl apply -f gitops/platform/monitoring/alloy-k8s-logs.yaml
 다르다. `platform-external-services`가 slice를 관리하므로 port를 대조한 뒤 Git
 desired state를 reconciliation한다. `Synced`인데도 port가 다르면
 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md) External Endpoint
-Recovery step 5로 live `resource.exclusions`를 확인한다.
+Recovery step 5의 확인과 그 뒤 분기를 따른다.
 
 ```bash
 kubectl -n platform get endpointslice alloy-external-1 -o 'custom-columns=PORTS:.ports[*].port,PNAMES:.ports[*].name'

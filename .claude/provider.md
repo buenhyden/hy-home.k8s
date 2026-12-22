@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.11"
+version: "2.1.12"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -127,9 +127,10 @@ invocation. The common procedure retains the selected role and user scope.
   A program that opens files itself stays outside it; see
   [approval and safety](../docs/00.workspace/04.quality/0002-approval-and-safety.md).
   Run QA explicitly; edit, Stop, and compaction events do not run whole QA.
-  Observed on Claude Code 2.1.327: in the main session and a nested sub-agent,
+  Observed on Claude Code 2.1.327 (2026-11-18): in the main session and a nested sub-agent,
   the adapter refused a structured `Write` outside the checkout
-  (`HOOK-PATH-ROOT`) and the `secrets/` deny rules refused a read. Separately, a
+  (`HOOK-PATH-ROOT`) and the `secrets/` deny rules refused a read of a tracked
+  non-secret file, while an approved read passed. Separately, a
   compacted and a resumed session each received the `SessionStart` context.
 - Tracked settings also register `.claude/hooks/session-capture.sh` on
   `SessionStart`, `Stop`, `PreCompact`, `SubagentStart`, `SubagentStop` and
@@ -142,9 +143,11 @@ invocation. The common procedure retains the selected role and user scope.
   start without a valid agent ID records nothing. Codex documents the same
   event ([hooks](https://learn.chatgpt.com/docs/hooks), read 2026-12-22), but
   this repository does not register it there.
-  Observed on 2.1.327: `SessionStart` (`startup`, `resume`), `Stop`,
-  `SessionEnd` and `SubagentStop`, the last with the sub-agent's own transcript
-  path. Observed on 2.1.334: one `SubagentStart` row. `PreCompact` was observed
+  Observed on 2.1.327 (2026-11-18): a headless `claude -p` run and its
+  `--resume` delivered `SessionStart` (`startup`, `resume`), `Stop` and
+  `SessionEnd`, and a scan read that transcript as `complete`; the running
+  session delivered `SubagentStop` with the sub-agent's own transcript path.
+  Observed on 2.1.334 (2026-12-02): one `SubagentStart` row. `PreCompact` was observed
   only as `auto`. On both versions a running session picked up changed settings.
 - Tracked settings also register `.claude/hooks/request-intake.sh` on
   `UserPromptSubmit`, which forwards the payload to

@@ -1,6 +1,6 @@
 ---
 title: "gitops"
-version: "1.1.6"
+version: "1.1.7"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -86,9 +86,10 @@ OpenBao·Prometheus·Grafana는 외부 HTTPS 이름으로 접근하며 이 디�
 Service/EndpointSlice를 선언하지 않는다.
 ArgoCD는 `infrastructure/argocd/values-local.yaml`의 `resource.exclusions`
 override로 EndpointSlice를 관리하므로 Git 변경은 reconciliation으로 반영된다.
-runtime drift 때문에 직접 EndpointSlice patch/apply가 필요한 경우에도 이는
-human-approved break-glass 예외이고, 실행 후 실제 endpoint 값을 Git과 운영
-증적에 되돌려 맞춰야 한다.
+runtime drift도 Git 수정과 reconciliation으로 고친다. Application이 `selfHeal`을
+쓰므로 Git과 다른 직접 변경은 되돌려질 수 있다. 직접 EndpointSlice
+patch/apply는 Argo CD가 기동하지 않을 때의 human-approved break-glass
+예외이고, 실행 후 실제 endpoint 값을 Git과 운영 증적에 맞춰야 한다.
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
