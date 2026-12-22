@@ -218,7 +218,9 @@ class PlatformAssuranceTests(unittest.TestCase):
             )
             unowned = root / "gitops/unowned.yaml"
             unowned.write_text("kind: ConfigMap\n")
-            with self.assertRaises(ASSURANCE.AssuranceError):
+            with self.assertRaisesRegex(
+                ASSURANCE.AssuranceError, "no Kustomize owner: gitops/unowned.yaml"
+            ):
                 ASSURANCE.affected_roots(root, ["gitops/unowned.yaml"])
             # A change that selects every root hides no unowned manifest.
             (root / "gitops/README.md").write_text("# GitOps\n")
@@ -629,6 +631,20 @@ class PlatformAssuranceTests(unittest.TestCase):
             [row["target"] for row in rows if row["result"] == "FAIL"],
             ["gitops/apps/root"],
         )
+
+    def test_a_refusal_names_its_cause_and_a_system_error_does_not(self):
+        for error, shown in (
+            (ASSURANCE.AssuranceError("unsafe changed path"), "unsafe changed path"),
+            (OSError("SENTINEL_VALUE"), "filesystem error"),
+        ):
+            with (
+                self.subTest(shown=shown),
+                mock.patch.object(sys, "argv", ["assurance.py"]),
+                mock.patch.object(ASSURANCE, "run", side_effect=error),
+                contextlib.redirect_stderr(io.StringIO()) as errors,
+            ):
+                self.assertEqual(ASSURANCE.main(), 1)
+                self.assertEqual(errors.getvalue(), f"PLATFORM_REFUSED {shown}\n")
 
     def test_ingress_findings_reach_stderr_and_not_the_report(self):
         finding = "INGRESS_MESH apps/my-api"
