@@ -208,10 +208,12 @@ team document, not a special automatic entry filename.
   [context and memory](../.agents/governance/context-and-memory.md). The
   client runs a project hook only after the user trusts that entry in the
   `/hooks` review, which stores a `trusted_hash` per entry in the user
-  configuration; the repository never edits that configuration. It clamps the
-  `SessionEnd` timeout to 3 seconds. After the review, capture recorded every
-  registered event (2026-11-20 to 2026-12-01); compaction through the current adapter is not
-  yet observed.
+  configuration; the repository never edits that configuration. CLI 0.169.0
+  (2026-11-18) clamped the `SessionEnd` timeout to 3 seconds. Capture recorded
+  every registered event between 2026-11-20 and 2026-12-01, `PreCompact` only as
+  `auto`; when its entry was first
+  trusted is not recorded. Compaction through the current adapter is not yet
+  observed.
 - `hooks.json` also registers `.codex/hooks/request-intake.sh` on
   `UserPromptSubmit` and forwards the payload to
   `scripts/request_brief.py intake`; the brief mechanics are owned by
@@ -223,16 +225,23 @@ team document, not a special automatic entry filename.
   The receipt store sits under the Git common directory, which the
   `workspace-write` sandbox leaves read-only, so `record` succeeds only when the
   session adds that directory (`--add-dir .git/request-briefs`); otherwise it
-  stops with `BRIEF-STORE`. Observed on codex-cli 0.172.0 and 0.173.0
-  (2026-12-01 to 2026-12-12): intake delivered its context, an `apply_patch`
-  before a brief was refused (`BRIEF-NOT-SHOWN`), and one after a recorded brief
-  was admitted. Each is one call, not coverage of other tools. A ChatGPT account
-  does not offer `gpt-6.1-sol`; such runs need `-m gpt-6-luna`.
+  stops with `BRIEF-STORE`. Observed: intake
+  delivered its context, and after a recorded brief the guard's
+  `PreToolUse` context fired on an `apply_patch` and admitted it (0.172.0 and
+  0.173.0, 2026-12-02 and 2026-12-03); one before a brief was refused with
+  `BRIEF-NOT-SHOWN` (0.173.0, 2026-12-12). These are single calls, not coverage
+  of other tools, and the 2026-12-12 `codex exec` runs showed no
+  admitted edit, because Codex's own patch matching and approval settings stopped
+  it. The user-level model `gpt-6.1-sol` was not available to the ChatGPT account,
+  so those runs used `-m gpt-6-luna`.
 - Observed on codex-cli 0.172.0 (2026-12-02, operator-run): an explicit
   `$k8s-validate` was discovered natively and ran. Repository checks run with
   the interpreter that
   [local validation environment (WS-ENV-0001)](../docs/00.workspace/05.environment/0001-local-validation-environment.md)
-  prepares, because the system `python3` lacks `pre_commit`.
+  prepares, because the system `python3` lacks `pre_commit`. A run with it on
+  2026-12-03 (client version not recorded) passed the checks it reached; it did
+  not run the full `staged` profile, skipped 17 custom-resource schemas, and
+  deferred 9 external chart renders and live state.
 - Native memory stays off (`[memories]` above); reusable context lives in the
   shared workspace memory store of
   [context and memory](../.agents/governance/context-and-memory.md). Re-observe

@@ -42,7 +42,8 @@ Non-goals are stated in the opening text of Allowed Scope: agents here do not ch
 
 ### Instruction Precedence
 
-A deeper `AGENTS.md` adds to the rules above it and never widens them.
+The canonical sources are the documents linked or named in the opening paragraph
+and in the rules under Local Obligations.
 
 ## Workflow
 

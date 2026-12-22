@@ -38,7 +38,7 @@ to a file's folder before reading or changing that file.
 
 #### Local Obligations
 
-Complete the reads above and below before acting.
+This gateway adds no obligation beyond the reads above and below.
 
 ### Execution
 
@@ -68,3 +68,5 @@ The checks the invoking task selects under the quality policy apply.
 
 Tracked projections are repository-static configuration, not native discovery
 or runtime enforcement evidence.
+
+Hand off through the work lifecycle's Completion steps.

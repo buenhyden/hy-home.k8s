@@ -187,9 +187,8 @@ git diff --check
 
 ##### Failure Handling
 
-이 문서에는 운영 관측과 복구만을 다루는 별도 내용이 없으며, 아래 Operations 항목은 제목만 남는다.
-
-###### Operations
+테스트가 실패하면 그 suite만 `run-contract-tests.py --root . --suite <suite>`로 다시 실행해
+원인을 확인한다. 통과시키려고 검사를 약하게 바꾸지 않는다.
 
 ## 적용과 확인
 

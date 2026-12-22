@@ -33,7 +33,8 @@ Non-goals are stated in the opening text of Allowed Scope: these files are not t
 
 ### Instruction Precedence
 
-A deeper `AGENTS.md` adds to the rules above it and never widens them.
+The canonical sources are the documents linked or named in the opening paragraph
+and in the rules under Local Obligations.
 
 ## Workflow
 
@@ -124,3 +125,5 @@ Required checks are stated in rule 5 under Local Obligations.
 #### Evidence and Limits
 
 Evidence limits are stated in rule 5 under Local Obligations.
+
+Hand off through the work lifecycle's Completion steps.

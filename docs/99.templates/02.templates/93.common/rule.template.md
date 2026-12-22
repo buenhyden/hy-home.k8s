@@ -57,7 +57,7 @@ updated: "{{UPDATED}}"
 <!-- 작성 규칙: state the reason, scope, risk and expiry under which an exception is allowed, or state that none exists and why. -->
 
 ###### Approval and Review
-<!-- 작성 규칙: state who may approve, verify, re-review or revoke an exception; omit this heading when the approval and safety policy covers it. -->
+<!-- 작성 규칙: state who may approve, verify, re-review or revoke an exception; when the approval and safety policy covers it, say so in one sentence under Exceptions and omit this heading. -->
 
 #### Enforcement
 ##### Mechanisms

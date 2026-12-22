@@ -26,7 +26,8 @@ Non-goals are stated in the opening text of Allowed Scope: operating documents a
 
 ### Instruction Precedence
 
-A deeper `AGENTS.md` adds to the rules above it and never widens them.
+The canonical sources are the documents linked or named in the opening paragraph
+and in the rules under Local Obligations.
 
 ## Workflow
 
@@ -88,3 +89,5 @@ with `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validation/repository/
 #### Evidence and Limits
 
 Evidence rules are stated in rules 4 and 5 under Local Obligations.
+
+Hand off through the work lifecycle's Completion steps.

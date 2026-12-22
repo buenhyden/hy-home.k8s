@@ -26,7 +26,8 @@ Non-goals are stated in rule 7 under Local Obligations.
 
 ### Instruction Precedence
 
-A deeper `AGENTS.md` adds to the rules above it and never widens them.
+The canonical sources are the documents linked or named in the opening paragraph
+and in the rules under Local Obligations.
 
 ## Workflow
 
@@ -79,3 +80,5 @@ directly:
 #### Evidence and Limits
 
 Record the selected hosted guarantees and their exact run identity.
+
+Hand off through the work lifecycle's Completion steps.

@@ -47,7 +47,7 @@ state on resume; historical progress and provider-local memory are auxiliary.
 
 ##### When Not to Use
 
-A question or a read-only lookup that changes no file does not need it.
+This procedure names no excluded repository work; the condition under When to Use decides.
 
 ##### Authority Boundary
 

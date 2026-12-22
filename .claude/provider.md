@@ -127,10 +127,10 @@ invocation. The common procedure retains the selected role and user scope.
   A program that opens files itself stays outside it; see
   [approval and safety](../docs/00.workspace/04.quality/0002-approval-and-safety.md).
   Run QA explicitly; edit, Stop, and compaction events do not run whole QA.
-  Observed on Claude Code 2.1.327, in the main session and a nested sub-agent:
+  Observed on Claude Code 2.1.327: in the main session and a nested sub-agent,
   the adapter refused a structured `Write` outside the checkout
-  (`HOOK-PATH-ROOT`), the `secrets/` deny rules refused a read, and `compact`
-  and `resume` received the `SessionStart` context.
+  (`HOOK-PATH-ROOT`) and the `secrets/` deny rules refused a read. Separately, a
+  compacted and a resumed session each received the `SessionStart` context.
 - Tracked settings also register `.claude/hooks/session-capture.sh` on
   `SessionStart`, `Stop`, `PreCompact`, `SubagentStart`, `SubagentStop` and
   `SessionEnd`. It
@@ -142,9 +142,10 @@ invocation. The common procedure retains the selected role and user scope.
   start without a valid agent ID records nothing. Codex documents the same
   event ([hooks](https://learn.chatgpt.com/docs/hooks), read 2026-12-22), but
   this repository does not register it there.
-  Observed (2.1.327 to 2.1.334): every registered event was delivered,
-  `SubagentStop` with the sub-agent's own transcript path, and a scan read the
-  whole transcript as `complete`. A running session picks up changed settings.
+  Observed on 2.1.327: `SessionStart` (`startup`, `resume`), `Stop`,
+  `SessionEnd` and `SubagentStop`, the last with the sub-agent's own transcript
+  path. Observed on 2.1.334: one `SubagentStart` row. `PreCompact` was observed
+  only as `auto`. On both versions a running session picked up changed settings.
 - Tracked settings also register `.claude/hooks/request-intake.sh` on
   `UserPromptSubmit`, which forwards the payload to
   `scripts/request_brief.py intake`. Its `additionalContext` reaches the
@@ -200,8 +201,8 @@ generation identifier, and [Claude bindings](bindings.json) own which alias
 each capability tier binds. An alias keeps the selection stable
 when a generation changes, and the validator rejects a projection whose model
 does not resolve from the binding. An authorized session on 2.1.283 observed
-discovery of every role projection, alias resolution, withheld structured write
-tools for `read-only-evidence`, and delivery of the pre-edit hook.
+discovery of every role projection, resolution of the `sonnet` alias, withheld
+structured write tools for `read-only-evidence`, and delivery of the pre-edit hook.
 Projections also carry `effort`, which the provider binding table owns per
 tier, with a role override where effort or model genuinely differs.
 Models stay aliases (`fable`, `opus`, `sonnet`, `haiku`), so each one follows

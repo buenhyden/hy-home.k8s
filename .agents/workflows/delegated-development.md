@@ -48,7 +48,7 @@ applicable instruction authorization and an available runtime mechanism.
 
 ##### When Not to Use
 
-Work without separable units stays with one writer; use the work lifecycle alone.
+This procedure names no excluded repository work; the condition under When to Use decides.
 
 ##### Authority Boundary
 

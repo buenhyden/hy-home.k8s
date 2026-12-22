@@ -50,6 +50,8 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 - **Agents**: 문서/운영 자동화 에이전트
 - **Environments**: Linux server local cluster
 
+bootstrap과 break-glass는 제외 대상이 아니며, Exceptions가 가리키는 POL-0001의 공통 예외를 따른다.
+
 #### Rules
 
 ##### Requirements

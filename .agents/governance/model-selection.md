@@ -114,7 +114,8 @@ unverified, not an invented task-wide stop or a claim of native enforcement.
 
 ##### Exceptions
 
-Exception and escalation conditions are stated under Requirements.
+Exception and escalation conditions are stated under Requirements. An exception
+follows the approval and safety policy's operator approval route.
 
 #### Enforcement
 
