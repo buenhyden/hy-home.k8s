@@ -85,8 +85,9 @@ invocation. The common procedure retains the selected role and user scope.
   push force, delete, mirror and prune options and the tag force and delete
   options, with their unique prefixes and two-letter clusters; a fetch into a
   `refs/tags/` or `tags/` destination, tag pruning, and a fetch with `--stdin`
-  or a refspec map; the amend and hook-bypass options; Release deletion and
-  run cancellation.
+  or a refspec map; forced branch deletion or movement; the amend and
+  hook-bypass options; Release deletion and run cancellation. Push a feature
+  branch by name: `git push origin <branch>`.
   Executable-carrying Git options (`--upload-pack`, `--receive-pack`,
   `--exec`, `--output`) are denied, together with the unique abbreviations
   that an allowed command accepts (`--upl`, `--rece`, push `--e`, and

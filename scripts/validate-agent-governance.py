@@ -37,7 +37,7 @@ CODEX_CONFIG_PATH = ".codex/config.toml"
 # it exact the way the config and Claude permission lists are exact; a
 # reviewed edit updates this value together with the file.
 CODEX_RULES_PATH = ".codex/rules/default.rules"
-CODEX_RULES_SHA256 = "37a8aa0e08671da89cecf87e165ccd2fa0c603dffe1458d65999f683f9e3661b"  # pragma: allowlist secret
+CODEX_RULES_SHA256 = "7c7ac3901cf22932eb0da3e23c23cd3b183cb1c65365dbf0c3fefb18ebec9a52"  # pragma: allowlist secret
 CODEX_CONFIG = {
     "approval_policy": "on-request",
     "sandbox_mode": "workspace-write",
@@ -377,6 +377,10 @@ CLAUDE_REQUIRED_DENY_PERMISSIONS = (
     "Bash(git branch * --force*)",
     "Bash(git branch -d -f*)",
     "Bash(git branch -df*)",
+    "Bash(git branch --force*)",
+    "Bash(git branch -f*)",
+    "Bash(git branch * -f*)",
+    "Bash(git branch * -D*)",
     "Bash(git checkout -f*)",
     "Bash(git checkout --force*)",
     "Bash(git switch --discard-changes*)",
