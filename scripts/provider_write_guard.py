@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -349,7 +350,13 @@ def collect_shell_targets(command: object) -> list[str]:
     if not isinstance(command, str) or not command:
         return shell_targets
     try:
-        tokens = shlex.split(command, comments=True)
+        # A newline ends a command, so it is a separator and not blank space.
+        lexer = shlex.shlex(
+            command.replace("\\\n", " "), posix=True, punctuation_chars=";|\n"
+        )
+        lexer.whitespace = " \t\r"
+        lexer.whitespace_split = True
+        tokens = list(lexer)
     except ValueError:
         tokens = []
     index = 0
@@ -361,19 +368,20 @@ def collect_shell_targets(command: object) -> list[str]:
             continue
         if token.startswith(">") and len(token) > 1 and not token.startswith(">&"):
             note_shell_target(shell_targets, token.lstrip(">"))
-        elif token in ("tee", "/usr/bin/tee"):
-            for following in tokens[index + 1 :]:
-                if following in ("|", "&&", ";", "||"):
-                    break
-                note_shell_target(shell_targets, following)
-        elif token in ("sed", "/usr/bin/sed") and any(
-            following == "-i" or following.startswith("-i")
-            for following in tokens[index + 1 :]
-        ):
-            for following in tokens[index + 1 :]:
-                if following in ("|", "&&", ";", "||"):
-                    break
-                note_shell_target(shell_targets, following)
+        elif token in ("tee", "/usr/bin/tee", "sed", "/usr/bin/sed", "perl"):
+            arguments = list(
+                itertools.takewhile(
+                    lambda following: (
+                        following != "&&" and set(following) - set(";|\n")
+                    ),
+                    tokens[index + 1 :],
+                )
+            )
+            if token.endswith("tee") or any(
+                following.startswith(("-i", "--in-place")) for following in arguments
+            ):
+                for following in arguments:
+                    note_shell_target(shell_targets, following)
         index += 1
     return shell_targets
 

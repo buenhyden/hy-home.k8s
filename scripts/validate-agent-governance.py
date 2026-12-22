@@ -53,7 +53,7 @@ PROVIDER_HOOK_PATHS = {
 # session event that ran whole QA or called another agent would re-enter this
 # repository's own validation, so every lifecycle event runs only the
 # provider's capture adapter, which records one row and returns (W08-CAPTURE).
-# Claude's SessionStart on compact|resume may also print the folder AGENTS.md
+# Claude's SessionStart on compact|resume|fork may also print the folder AGENTS.md
 # reading instruction.
 LIFECYCLE_HOOK_EVENTS = frozenset(
     {"SessionStart", "Stop", "PreCompact", "SubagentStop", "SessionEnd"}
@@ -89,7 +89,7 @@ CAPTURE_HOOK_COMMANDS = {
         ' exec bash "$hook"'
     ),
 }
-SESSION_START_MATCHER = "compact|resume"
+SESSION_START_MATCHER = "compact|resume|fork"
 # The guidance handler; it prints the reading instruction and runs no QA or agent.
 SESSION_START_SCRIPT = ".claude/hooks/session-start.sh"
 SESSION_START_COMMAND = 'bash "$CLAUDE_PROJECT_DIR/' + SESSION_START_SCRIPT + '"'

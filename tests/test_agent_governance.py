@@ -1367,7 +1367,7 @@ class NativeBoundaryTests(unittest.TestCase):
         path = self.root / ".claude/settings.json"
         original = json.loads(path.read_text())
         self.assertEqual(
-            original["hooks"]["SessionStart"][0]["matcher"], "compact|resume"
+            original["hooks"]["SessionStart"][0]["matcher"], "compact|resume|fork"
         )
         self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
         changed = copy.deepcopy(original)
