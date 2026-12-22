@@ -361,7 +361,9 @@ def _check_document(
                 )
             )
 
-    document_spans = _spans(_words(body), DUPLICATE_SPAN_WORDS)
+    # The envelope holds the map's purpose and scope, so read more than the payload.
+    prose = FRONTMATTER.sub("", text, count=1)
+    document_spans = _spans(_words(prose), DUPLICATE_SPAN_WORDS)
     for candidate in existing:
         target = root / candidate
         if not target.is_file() or target.suffix != ".md":

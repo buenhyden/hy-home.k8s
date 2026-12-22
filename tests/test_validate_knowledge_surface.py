@@ -64,14 +64,12 @@ def document(
     common_envelope: bool = False,
 ) -> str:
     sections = {
-        "Overview": [prose],
-        "Authority Boundary": ["Every row points; none decides."],
+        "Authority Boundary": [prose],
         "Pointer Index": [
             "| Area | Owner path | Entry path | Stays valid while |\n"
             "| --- | --- | --- | --- |\n" + rows
         ],
         "Validation and Refresh": ["The validator judges this file."],
-        "Related Documents": ["- none"],
     }
     body = form_body("knowledge-map", sections)
     return (
@@ -221,6 +219,17 @@ class KnowledgeSurfaceValidatorTests(unittest.TestCase):
                 prose=borrowed,
             ),
             encoding="utf-8",
+        )
+        self.assertIn("KNOWLEDGE-DUPLICATED-SPAN", self.codes())
+        # The common envelope holds the map's purpose, so it is read as well.
+        clean = document(
+            "| Owner | `owner/` | `owner/README.md` | The owner keeps its scope |",
+            common_envelope=True,
+        )
+        (self.surface / "map.md").write_text(clean, encoding="utf-8")
+        self.assertEqual(self.codes(), [])
+        (self.surface / "map.md").write_text(
+            clean.replace("Synthetic fixture reader.", borrowed), encoding="utf-8"
         )
         self.assertIn("KNOWLEDGE-DUPLICATED-SPAN", self.codes())
 
