@@ -338,9 +338,10 @@ def note_shell_target(shell_targets: list[str], value: str) -> None:
 
 
 # Text where a separator may be data, or where shlex and a shell split lines
-# differently: a substitution, a line continuation, a quoted or escaped separator.
+# differently: a substitution, a line continuation, a quoted separator, or an
+# escaped one that starts a word. `a\|b` inside a pattern stays one plain word.
 _AMBIGUOUS_SHELL = re.compile(
-    r"""\$[({]|`|[<>]\(|\\[;|&\n]|(['"])[;|&\n]+\1""",
+    r"""\$[({]|`|[<>=]\(|\\\n|(?:^|[\s'"])\\[;|&]|(['"])[;|&\n]+\1""",
 )
 
 
@@ -382,6 +383,12 @@ def collect_shell_targets(command: object) -> list[str]:
             tokens = reading()
         except ValueError:
             continue
+        edits = [
+            index
+            for index, token in enumerate(tokens)
+            if token.startswith(("-i", "--in-place"))
+        ]
+        noted_rest = False
         for index, token in enumerate(tokens):
             if token in (">", ">>"):
                 if index + 1 < len(tokens):
@@ -392,17 +399,27 @@ def collect_shell_targets(command: object) -> list[str]:
             program = token.replace("(", "&").rpartition("&")[2]
             if program not in ("tee", "/usr/bin/tee", "sed", "/usr/bin/sed", "perl"):
                 continue
-            arguments = itertools.islice(tokens, index + 1, None)
-            if not ambiguous:
-                arguments = itertools.takewhile(
-                    lambda word: not _ends_command(word), arguments
+            if ambiguous:
+                # The first writer notes every later word, so the rest add none.
+                if noted_rest or not (
+                    program.endswith("tee") or (edits and edits[-1] > index)
+                ):
+                    continue
+                noted_rest = True
+                arguments = tokens[index + 1 :]
+            else:
+                arguments = list(
+                    itertools.takewhile(
+                        lambda word: not _ends_command(word),
+                        itertools.islice(tokens, index + 1, None),
+                    )
                 )
-            arguments = list(arguments)
-            if program.endswith("tee") or any(
-                argument.startswith(("-i", "--in-place")) for argument in arguments
-            ):
-                for argument in arguments:
-                    note_shell_target(shell_targets, argument)
+                if not program.endswith("tee") and not any(
+                    word.startswith(("-i", "--in-place")) for word in arguments
+                ):
+                    continue
+            for argument in arguments:
+                note_shell_target(shell_targets, argument)
     return shell_targets
 
 
