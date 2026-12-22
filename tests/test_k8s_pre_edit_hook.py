@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -927,6 +928,8 @@ class ShellWriteObservationTests(unittest.TestCase):
             "sed -n 1,5p README.md; grep -in foo scripts/qa.py",
             "sed -n 1,5p README.md\ngrep -i foo scripts/qa.py",
             "sed -n 1,5p README.md && grep -i foo scripts/qa.py",
+            "sed -n 1,5p README.md | grep -i 'foo\\|bar'",
+            'sed -n 1,5p README.md | grep -iE "foo\\|bar"',
         ):
             with self.subTest(command=command):
                 self.assertEqual(self.targets(command), [])
@@ -949,6 +952,7 @@ class ShellWriteObservationTests(unittest.TestCase):
             "# note \\\nprintf x > out.md",
             "echo a\\\\\nsed -i s/a/b/ out.md",
             "printf x >|out.md",
+            "sed -i -f =(echo p; echo p) out.md",
             "# note \\\nsed -i \\\n s/a/b/ out.md",
             "sed s/x/${v:-a;b}/ -i out.md",
             "sed -e p -e ';' -i out.md",
@@ -963,6 +967,14 @@ class ShellWriteObservationTests(unittest.TestCase):
         ):
             with self.subTest(command=command):
                 self.assertIn("out.md", self.targets(command))
+
+    def test_a_long_ambiguous_command_is_read_in_time(self):
+        command = "echo $(date) | tee out.md\n" * 1000 + "echo x > last.md\n"
+        started = time.monotonic()
+        targets = self.targets(command)
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertIn("out.md", targets)
+        self.assertIn("last.md", targets)
 
     def test_shell_tee_target_is_reported(self):
         result = run_hook(shell_payload("printf x | tee gitops/example.yaml"), ROOT)
