@@ -399,11 +399,12 @@ def validate(
         expected_issuer = ISSUER if not apex or identity[1] == "apex-argo" else None
         if _get(annotations, "cert-manager.io/cluster-issuer") != expected_issuer:
             errors.append(f"INGRESS_ISSUER {label}")
-        if identity == ("apps", "adminer"):
+        if identity[0] == "apps":
+            # STRICT mTLS in apps breaks (503) unless Traefik targets the mesh host.
             if (
                 _get(annotations, _annotation(controller, "serviceUpstream")) != "true"
                 or _get(annotations, _annotation(controller, "upstreamVhost"))
-                != "adminer.apps.svc.cluster.local"
+                != f"{service}.apps.svc.cluster.local"
             ):
                 errors.append(f"INGRESS_MESH {label}")
         elif (
