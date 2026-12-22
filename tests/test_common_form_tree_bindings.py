@@ -72,6 +72,7 @@ from tests.common_form_tree_support import (
     semantic_rules_of,
     typed_profiles,
     unbind_guide,
+    repository_registry,
 )
 
 
@@ -112,7 +113,7 @@ class TemplateRecordTests(unittest.TestCase):
         )
 
     def test_current_registry_exposes_the_normalized_template_record(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         profile_id = "common/template-readme-research-pack"
         profile = next(p for p in registry.profiles if p.profile_id == profile_id)
         self.assertEqual(profile.template_definition, self.records[profile_id])
@@ -584,7 +585,7 @@ class SpecPlanFormTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.raw = load_raw()
-        cls.registry = CONTRACTS.load_registry(ROOT)
+        cls.registry = repository_registry()
         cls.profiles = {p.profile_id: p for p in cls.registry.profiles}
 
     def tree(self, path: PurePosixPath, profile_id: str, text: str) -> list[str]:
@@ -866,7 +867,7 @@ class TaskFormTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.raw = load_raw()
-        cls.registry = CONTRACTS.load_registry(ROOT)
+        cls.registry = repository_registry()
         cls.profiles = {p.profile_id: p for p in cls.registry.profiles}
 
     def test_the_form_has_the_common_sections_and_two_registered_extensions(
@@ -997,7 +998,7 @@ class HeadingListRemovalTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.raw = load_raw()
-        cls.registry = CONTRACTS.load_registry(ROOT)
+        cls.registry = repository_registry()
         cls.schema = json.loads(
             (
                 ROOT / "docs/99.templates/01.contracts/document-profile.schema.json"
@@ -2395,7 +2396,7 @@ class CoreTableDocumentTests(unittest.TestCase):
         self.assertIn("REGISTRY_SCHEMA", rules_of(raw))
 
     def test_every_current_document_of_a_core_role_passes(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         checked = []
         found = []
         for path in CONTRACTS.enumerate_target_markdown(ROOT).current_paths:

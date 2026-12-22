@@ -122,6 +122,7 @@ from tests.common_form_tree_support import (
     typed_profiles,
     unbind_guide,
     with_form,
+    repository_registry,
 )
 
 
@@ -429,7 +430,7 @@ class RepositoryRegistryTests(unittest.TestCase):
         )
 
     def test_repository_registry_loads_role_forms_and_tables(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         forms = {item.form_id: item for item in registry.common_forms}
         tables = {
             "guide": ["Steps", "Lifecycle Traceability"],
@@ -553,7 +554,7 @@ class RepositoryRegistryTests(unittest.TestCase):
     def test_registered_forms_are_bound_to_profiles_and_admitted_by_schema(
         self,
     ) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         forms = [form.form_id for form in registry.common_forms]
         self.assertCountEqual(
             forms,
@@ -859,7 +860,7 @@ class FormRegistryTests(unittest.TestCase):
         self.assertEqual(rules_of(raw), {"REGISTRY_FORM_REQUIRED"})
 
     def test_template_twin_must_share_its_sources_role(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         REGISTRY_CHECK._assert_template_source_parity(registry)
         raw = self.candidate()
         profile_of(raw, GUIDE[1])["document_role"] = "runbook"
@@ -955,7 +956,7 @@ class GuideFormRegistryTests(unittest.TestCase):
         self.assertEqual(rules_of(load_raw()), set())
 
     def test_loaded_guide_heading_lists_equal_the_form_h2_titles(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         titles = tuple(title for title, _ in GUIDE_TREE)
         self.assertEqual(
             tuple(item.title for item in registry.common_forms[0].sections), titles
@@ -986,7 +987,7 @@ class GuideFormRegistryTests(unittest.TestCase):
         )
 
     def test_the_loader_types_the_tables_and_copies_them_to_the_source(self) -> None:
-        registry = CONTRACTS.load_registry(ROOT)
+        registry = repository_registry()
         by_id = {profile.profile_id: profile for profile in registry.profiles}
         twin, source = by_id[GUIDE[1]], by_id[GUIDE[0]]
         self.assertEqual(source.tables, twin.tables)
@@ -1572,7 +1573,7 @@ class RootReadmeFormTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.registry = CONTRACTS.load_registry(ROOT)
+        cls.registry = repository_registry()
         cls.profile = {p.profile_id: p for p in cls.registry.profiles}[ROOT_FORM[0]]
 
     def tree(self, text: str) -> list[str]:
@@ -1646,7 +1647,7 @@ class StageReadmeFormTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.registry = CONTRACTS.load_registry(ROOT)
+        cls.registry = repository_registry()
         cls.by_id = {p.profile_id: p for p in cls.registry.profiles}
 
     def tree(self, profile_id: str, text: str) -> list[str]:
@@ -1765,7 +1766,7 @@ class ServiceReadmeFormTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.registry = CONTRACTS.load_registry(ROOT)
+        cls.registry = repository_registry()
         cls.by_id = {p.profile_id: p for p in cls.registry.profiles}
 
     def tree(self, profile_id: str, text: str) -> list[str]:
