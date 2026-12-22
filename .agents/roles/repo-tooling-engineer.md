@@ -1,6 +1,6 @@
 ---
 title: "Repository Tooling Engineer Responsibility"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/role"
 status: "active"
 owner: "platform"
@@ -31,7 +31,7 @@ Implement repository tooling that is not a registered validation-lane member, an
 
 #### Authority Boundary
 
-Under [agent execution](../governance/agent-execution.md) this role writes only tooling not registered in `scripts/validation/registry.json`: the write guard, shared helpers, the document-lifecycle module and `policy/conftest/`; it never relaxes `scripts/provider_write_guard.py` or changes lane membership. It hands lane meaning to [quality-engineer](quality-engineer.md), guard-boundary questions to [security-auditor](security-auditor.md), and ownership questions to [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
+Under [agent execution](../governance/agent-execution.md) this role writes only tooling not registered in `scripts/validation/registry.json`: the write guard, shared helpers, the document-lifecycle module, `policy/conftest/` and the hook scripts under `.claude/hooks/` and `.codex/hooks/`; it never relaxes `scripts/provider_write_guard.py`, changes lane membership or edits the [operator-owned settings](README.md#inputs-and-outputs). It hands lane meaning to [quality-engineer](quality-engineer.md), guard-boundary questions to [security-auditor](security-auditor.md), and ownership questions to [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
 
 #### Governance Context
 
@@ -46,7 +46,8 @@ for the broader responsibility context.
 
 Change the repository tooling that is not a registered validation-lane member:
 the write guard, the document-lifecycle module, the shared
-helpers, and the policy rules under `policy/conftest/`. The split is decided by
+helpers, the hook scripts under `.claude/hooks/` and `.codex/hooks/`, and the
+policy rules under `policy/conftest/`. The split is decided by
 registry membership rather than by reading a filename — a script that
 `scripts/validation/registry.json` registers is `quality-engineer.md`'s
 assigned scope and reaches this role only by explicit delegation in the active
@@ -74,7 +75,8 @@ rule needs to be added or corrected.
 
 ##### Guardrails
 
-- Do not relax the boundary that `scripts/provider_write_guard.py` enforces; that is a stop condition whatever reason is offered.
+- Do not relax the boundary that `scripts/provider_write_guard.py` enforces; that is a stop condition whatever reason is offered. A hook script that stops calling the guard, or admits a call when the guard fails, relaxes it.
+- Do not register a hook or change a matcher, a timeout or a permission; the operator owns those settings.
 - Do not change lane membership in `scripts/validation/registry.json`; admitting or removing a member changes what QA evidence means.
 - A failure this tooling raises carries a stable identifier and the path to a fix rather than a bare traceback.
 
