@@ -1,10 +1,10 @@
 ---
 title: "Commit Message Prompt Contract"
-version: "1.0.5"
+version: "1.0.6"
 type: "governance/prompt"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Commit Message Prompt Contract
@@ -15,67 +15,54 @@ updated: "2026-12-22"
 
 #### Overview
 
-Identifier `commit-message`. Assemble the request that produces a Conventional
-Commit draft for work already staged. The draft is a proposal the user accepts,
-edits or discards; nothing in this contract commits, amends or stages.
+Identifier `commit-message`. Assemble the request for a Conventional Commit
+draft of work already staged. The user accepts, edits or discards the draft.
 
 #### Authority Boundary
 
-This contract shapes a request. It grants no permission to commit, and it does
-not restate the Git policy that owns commit scope and history rules. The
-builder that reads it runs only the commands named below.
+This contract shapes a request and grants no permission to stage, commit or
+amend. The [Git policy](../../docs/00.workspace/03.process/0004-git.md) owns
+commit scope and history rules.
 
 #### Inputs
 
 | Input | Command | Why it is needed |
 | --- | --- | --- |
-| Staged difference | `git diff --cached` | The subject of the message; the working tree is deliberately excluded |
-| Staged path set | `git diff --cached --name-only` | Lets the draft name the owner boundary the change sits in |
-| Current branch | `git rev-parse --abbrev-ref HEAD` | Supplies the active work context |
-
-No other command is declared, and the builder runs no command outside this
-list.
+| Staged difference | `git diff --cached` | The only subject; the working tree is deliberately excluded |
+| Staged path set | `git diff --cached --name-only` | Lets the draft name the owner boundary |
+| Current branch | `git rev-parse --abbrev-ref HEAD` | The active work context |
 
 The subject input is `Staged difference`. When it is empty the contract
-refuses and no draft is produced.
+refuses.
 
 #### Output
 
-One Conventional Commit message: a `type(scope): summary` subject in the
-imperative, with optional scope. The type is one of the `.cz.toml`
-`schema_pattern` types: `feat`, `fix`, `refactor`, `style`, `docs`, `test`,
-`build`, `ci`, `perf`, `revert`, `chore`, `release`, `deps`. Use `type!:` or `type(scope)!:` only when the
-staged change actually breaks the public contract; a
-`BREAKING CHANGE:` or `BREAKING-CHANGE:` footer can describe that impact.
-Unicode subject text, type capitalization and final punctuation are allowed
-by the `.cz.toml` authored grammar. The subject must contain nonblank text
-without embedded header line breaks; subject length and capitalization are
-guidance rather than extra gates. Include a body for a
-reason not obvious from the subject. Invent no trailing metadata or evidence
-the staged difference does not show.
+One message: `type(scope): summary`, scope optional, imperative and specific,
+preferably under 72 characters.
+
+- **Type**: `feat`, `fix`, `refactor`, `style`, `docs`, `test`, `build`, `ci`,
+  `perf`, `revert`, `chore`, `release` or `deps`.
+- **Breaking change**: add `!` before the colon, or a `BREAKING CHANGE:` footer,
+  only when the staged change breaks a public contract.
+- **Body**: after one blank line, and only for a reason the subject does not
+  make obvious.
+
+State only what the staged difference shows; invent no evidence, issue number
+or trailer. When it holds unrelated changes, say so and propose a split.
 
 #### Validation
 
-The draft is judged by Commitizen using [`.cz.toml`](../../.cz.toml).
-Generation is not validation. Selected staged file QA checks the exact index;
-the separate paired commit-msg checks validate the actual candidate message. A PR
-title or hosted `style-pr` result is no substitute for that check, including
-for a merge commit message. Follow
-the [Git policy](../../docs/00.workspace/03.process/0004-git.md)
-for validating the actual candidate message and observing active hooks;
-workstation configuration is Task evidence, never a shared policy assumption.
+A draft is not a validated message. The commit-msg hooks judge the actual
+message against [`.cz.toml`](../../.cz.toml), which owns the full grammar; the
+Git policy states how to check a message no hook covers.
 
 #### Refusal Conditions
 
-The builder's enforcement scope is stated in the [prompts README](README.md#inputs-and-outputs);
-the requesting agent enforces the remaining conditions below.
+The builder already refuses an empty subject and an input that fails, times
+out, exceeds its limit or is not UTF-8. Refuse these yourself:
 
-- The staged difference is empty. No draft is produced, because a message
-  describing nothing is worse than no message.
-- A commit message the user has already written is present. The contract never
-  rewrites an authored message.
-- The request would require reading unstaged or untracked content to describe
-  the change.
+- The user has already written a message. Never rewrite an authored message.
+- Describing the change would need unstaged or untracked content.
 
 ## 관계와 출처
 

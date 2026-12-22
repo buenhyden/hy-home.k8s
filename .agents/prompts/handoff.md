@@ -1,10 +1,10 @@
 ---
 title: "Handoff Prompt Contract"
-version: "1.0.5"
+version: "1.0.6"
 type: "governance/prompt"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Handoff Prompt Contract
@@ -15,16 +15,15 @@ updated: "2026-12-22"
 
 #### Overview
 
-Identifier `handoff`. Assemble the request that produces a work handoff for the
-owning Task, so the next owner receives the same fields every time rather than
-whatever the session happened to remember.
+Identifier `handoff`. Assemble the request for a work handoff to the owning
+Task, so the next owner always receives the same fields.
 
 #### Authority Boundary
 
-The handoff fields belong to the
-[quality policy](../../docs/00.workspace/04.quality/0001-quality.md#handoff-evidence-contract); this
-contract reuses them and redefines none. A handoff records authority; it never
-grants it, and a recorded boundary is not a standing authorization.
+The [quality policy](../../docs/00.workspace/04.quality/0001-quality.md#handoff-evidence-contract)
+owns the handoff fields; this contract redefines none. A handoff records
+authority and never grants it, and a recorded boundary is no standing
+authorization.
 
 #### Inputs
 
@@ -32,41 +31,35 @@ grants it, and a recorded boundary is not a standing authorization.
 | --- | --- | --- |
 | Branch | `git rev-parse --abbrev-ref HEAD` | Part of the snapshot the evidence describes |
 | Head commit | `git rev-parse HEAD` | Part of the snapshot the evidence describes |
-| Changed path set | `git status --porcelain` | The scope the handoff covers |
-| Committed scope | `git log --oneline -20` | The most recent logical units, bounded rather than diffed against a base |
+| Changed path set | `git status --porcelain` | Uncommitted scope of the handoff |
+| Committed scope | `git log --oneline -20` | Recent logical units; bounded, because a checkout may carry no base branch |
 
-The subject input is `Branch`. When it is empty the contract refuses, because
-a handoff without a snapshot describes no state.
+The subject input is `Branch`. When it is empty the contract refuses.
 
 #### Output
 
-The handoff fields the quality policy lists, in its order, each either filled or
-explicitly marked `none` or `DEFER` with a reason. No field is omitted.
+Every field of rules QUAL-R043 to QUAL-R050, in that order; read only those
+rows of the policy. Fill each field or mark it `none` or `DEFER` with a reason.
+Omit none.
 
-The operator supplies facts not available to these read-only commands, such as
-the resume checks the [resume decision](../governance/context-and-memory.md#resume-decision)
-lists; the assembler must not invent them or authenticate approval. Failed, timed-out, over-limit or invalid-encoding
-input produces no draft; no partial stdout or raw stderr is retained.
-
-The committed scope is bounded rather than diffed against a base branch. A base
-ref is a property of the checkout, not of the contract: a clone that carries
-only the working branch has no `main`, and a contract that assumes one fails
-there instead of producing a handoff.
+Take from the committed scope only the commits this work made. Ask the operator
+for facts these commands cannot show, such as the base commit, check results,
+approvals and the [resume decision](../governance/context-and-memory.md#resume-decision)
+checks. Never invent them or claim to have authenticated an approval.
 
 #### Validation
 
-A produced handoff is reviewed against the quality policy's field list before it
-is written into the owning Task. A field that silently disappeared fails review.
+Compare the handoff with that field list before it enters the owning Task. A
+field that disappeared silently fails review.
 
 #### Refusal Conditions
 
-The builder's enforcement scope is stated in the [prompts README](README.md#inputs-and-outputs);
-the requesting agent enforces the remaining conditions below.
+The builder already refuses an empty subject and an input that fails, times
+out, exceeds its limit or is not UTF-8. Refuse these yourself:
 
-- No acceptance identifier or owning Task is supplied, so the handoff would have
-  no destination.
-- The request asks for a lane result that was not observed, which would report
-  an unobserved result as evidence.
+- No acceptance ID or owning Task is supplied, so the handoff has no
+  destination.
+- The request asks for a lane result nobody observed.
 - The request asks to include credentials, environment dumps or raw provider
   transcripts.
 

@@ -1,10 +1,10 @@
 ---
 title: "Change Review Prompt Contract"
-version: "1.1.5"
+version: "1.2.0"
 type: "governance/prompt"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Change Review Prompt Contract
@@ -16,91 +16,87 @@ updated: "2026-12-22"
 #### Overview
 
 Identifier `change-review`. Assemble a review request for the actual candidate
-before commit or handoff. The local builder collects unstaged and staged diffs;
-the requesting author supplies the base-to-candidate diff when reviewing a
-commit or PR candidate. The review lens follows the current requirement and
-affected consumers, rather than the author's expected conclusion.
+before commit or handoff. Judge the change against the current requirement and
+its consumers, not the author's expected conclusion.
+
+The builder collects only uncommitted differences. For a commit or pull request
+candidate, the requesting author supplies the base-to-candidate diff.
 
 #### Authority Boundary
 
-A review lens is not write access. This contract selects what a reviewer reads;
-the agent registry keeps permission classes and the approval policy keeps
-protected actions. The contract names no reviewer role and grants none.
+This lens grants no write access and names no reviewer role. The agent registry
+keeps permission classes; the approval policy keeps protected actions.
 
 #### Inputs
 
 | Input | Command | Why it is needed |
 | --- | --- | --- |
-| Local difference | `git diff` | The subject of the review |
-| Staged difference | `git diff --cached` | Separates what is already staged from what is not |
-| Changed path set | `git status --porcelain` | Establishes the owner boundaries the change touches |
-| Whitespace check | `git diff --check` | A defect class a reviewer should not have to find by eye |
-| Staged paths | `git diff --cached --name-only` | The exact path set that the staged checks ran on |
+| Local difference | `git diff` | The unstaged subject of the review |
+| Staged difference | `git diff --cached` | The staged subject of the review |
+| Changed path set | `git status --porcelain` | The owner boundaries touched, staged and unstaged |
+| Whitespace check | `git diff --check` | Defects a reviewer should not find by eye |
 
 The subject inputs are `Local difference` and `Staged difference`. When both
-are empty the contract refuses, because there is no difference to review.
+are empty the contract refuses.
 
-The requesting author also supplies, once, the review packet that Git cannot,
-so the reviewer does not reconstruct it ([QUAL-R055](../../docs/00.workspace/04.quality/0001-quality.md#requirements)):
+The requesting author supplies once what Git cannot
+([QUAL-R055](../../docs/00.workspace/04.quality/0001-quality.md#requirements)):
 
-- the current user request, applicable Spec and design, acceptance IDs, and
-  the concrete behavior expected of affected consumers;
-- the actual candidate and base: branch, commit when one exists, changed paths
-  and the full local or base-to-candidate diff being reviewed;
-- the risk class, impact and authority reason (QUAL-R016), affected permissions
-  and approved cost limits;
-- for a change to a governance, role, skill or provider file, its Kubernetes
-  impact: the GitOps or infrastructure consumers whose behavior it changes, or
-  `none`. Such a change may select only document checks (for example
-  `.agents/governance/`), so the reviewer checks this statement against
-  `gitops/` and `infrastructure/`;
-- check results already observed on the candidate, with their snapshot, and
-  known failures, unsupported conditions and unobserved scope; the reviewer
-  does not rerun a check to repeat a PASS;
+- the current user request, applicable Spec and design, acceptance IDs, and the
+  behavior expected of affected consumers;
+- the candidate and its base: branch, commit when one exists, changed paths and
+  the full diff;
+- the risk class with its reason (QUAL-R016), affected permissions and approved
+  cost limits;
+- for a governance, role, skill or provider change, the GitOps or
+  infrastructure consumers it affects, or `none`; the reviewer checks that
+  statement against `gitops/` and `infrastructure/`;
+- checks observed on the candidate with their snapshot, known failures and
+  unobserved scope; the reviewer does not rerun a check to repeat a PASS;
 - for a re-review, the reviewed commit, the earlier findings and the
   `scripts/review_delta.py` result (QUAL-R054);
-- the review surface and actual source-write boundary evidence when required.
+- the review surface and its source-write evidence when required.
 
-Start a fresh review context with these inputs, without the implementer's
-proposed verdict or self-evaluation. The reviewer tests reachable failure
-conditions, affected consumers, complexity and rule conflicts. A medium-risk
-review uses a focused non-implementer; a high-risk review also needs the
-verified read-only boundary and relevant domain expertise of QUAL-R015. Do not
-send the same unchanged candidate to two paid providers by default.
+Start a fresh context without the author's verdict or self-evaluation. A
+medium-risk review needs a non-implementer. A high-risk review also needs
+domain expertise and the verified read-only boundary of QUAL-R015, run through
+the [independent review environment](../../docs/00.workspace/05.environment/0002-independent-review-environment.md).
+Do not send one unchanged candidate to two paid providers by default.
 
 #### Output
 
-An ordered finding list, one finding per root cause. Each finding names the
-file and line, states the defect in one sentence, gives the concrete condition
-under which it goes wrong, and carries its grade under
-[QUAL-R053](../../docs/00.workspace/04.quality/0001-quality.md#requirements). A finding without a failure
-condition is a preference and is reported as `NOTE`. State the exact reviewed
-candidate and scope, the review surface, enforcement status (`enforced`,
-`failed`, `unobserved`, `unsupported`), observed source-write result
-(`denied`, `allowed`, `unobserved`), and any excluded runtime or consumer scope.
-A review verdict is neither an execution grant nor user acceptance.
+One finding per root cause, most severe first. Each gives:
+
+- the file and line, and the defect in one sentence;
+- the concrete condition under which it goes wrong;
+- a grade under QUAL-R019 and QUAL-R053: `BLOCK`, `FIX`, or `NOTE` when no
+  failure condition exists. Record an unproven suspicion with its uncertainty,
+  never as `BLOCK`.
+
+State plainly when there is no `BLOCK`. Close with the exact candidate and scope
+reviewed, the review surface, enforcement (`enforced`, `failed`, `unobserved`,
+`unsupported`), the source-write result (`denied`, `allowed`, `unobserved`) and
+what was not verified. A verdict is neither an execution grant nor user
+acceptance.
 
 #### Validation
 
-Findings are checked against the candidate and affected consumers before they
-are acted on. A finding on an unchanged consumer names the changed cause and
-the reachable failure it introduces. A finding unsupported by either the
-diff or its affected consumer is discarded rather than reported. Recheck only
-the semantic delta and its affected findings after repair; factual evidence
-alone does not cause a new whole review under QUAL-R054.
+Check each finding against the candidate and its consumers before acting on it;
+discard one that neither supports. A finding on an unchanged consumer names the
+change that causes it. After a repair, recheck only the semantic delta and the
+findings it touches (QUAL-R054).
 
 #### Refusal Conditions
 
-The builder's enforcement scope is stated in the [prompts README](README.md#inputs-and-outputs);
-the requesting agent enforces the remaining conditions below.
+The builder already refuses an empty subject and an input that fails, times
+out, exceeds its limit or is not UTF-8. Refuse these yourself:
 
-- Both builder differences are empty, so that local builder has nothing to
-  review. An untracked-only path set does not establish a reviewable diff;
-  supply the actual content or a commit candidate for review.
-- The request asks for a verdict on live cluster, hosted, or provider-runtime
+- The change is only untracked files, which no difference shows. Ask for their
+  content or a commit candidate.
+- The request wants a verdict on live cluster, hosted or provider-runtime
   behavior, which a local difference cannot establish.
-- The request asks to review content the approval boundary excludes from
-  reading, such as credentials or environment dumps.
+- The review would read content the approval boundary excludes, such as
+  credentials or environment dumps.
 
 ## 관계와 출처
 

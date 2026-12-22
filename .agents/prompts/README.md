@@ -1,10 +1,10 @@
 ---
 title: "Common Prompt Contracts"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Common Prompt Contracts
@@ -28,9 +28,12 @@ updated: "2026-12-22"
 명령(`scripts/prompt-input.py`의 닫힌 `ALLOWED_COMMANDS` 목록에 있는 것), 출력 형태, 만들어진 초안에 적용하는 검증, 거절 조건을 적는다.
 
 소비자는 [`scripts/prompt-input.py`](../../scripts/prompt-input.py)다. 이
-script는 선언된 입력을 모아 요청을 표준 출력으로 쓴다. 이 builder가 직접
-집행하는 거절은 빈 subject 거절뿐이며, 각 계약의 나머지 거절 조건은 요청하는
-agent가 집행한다.
+script는 선언된 입력을 모아 요청을 표준 출력으로 쓴다. builder는 빈 subject,
+선언되지 않은 명령, 그리고 실패·시간 초과·크기 초과·UTF-8이 아닌 입력을 직접
+거절한다. 각 계약에 적힌 나머지 거절 조건은 요청하는 agent가 집행한다.
+
+조립된 요청에는 계약 본문 전체가 들어가므로 계약의 길이가 매 호출의 비용이다.
+정책이 소유한 설명은 옮겨 적지 않고 규칙 ID나 링크로 가리킨다.
 
 ##### Excluded Responsibilities
 
@@ -45,7 +48,7 @@ agent가 집행한다.
 | Path | Purpose |
 | --- | --- |
 | [handoff](handoff.md) | quality 정책이 이미 소유한 필드로 작업 인계를 조립한다. |
-| [change-review](change-review.md) | 로컬 차이에 대한 검토 요청을 조립한다. |
+| [change-review](change-review.md) | 로컬 차이나 작성자가 제공한 commit·PR 후보 diff에 대한 검토 요청을 조립한다. |
 | [commit-message](commit-message.md) | staged 차이만으로 커밋 메시지 초안 요청을 조립한다. |
 | [doc-update](doc-update.md) | 변경의 정규 소유자를 찾아 그 문서에 대한 수정안 요청을 만든다. |
 
@@ -65,9 +68,8 @@ agent가 집행한다.
 3. 입력 명령은 `scripts/prompt-input.py`의 닫힌 `ALLOWED_COMMANDS` 목록에 있는
    것만 선언한다. 목록에 없는 명령을 선언한 계약은 거부되며, 명령을 목록에
    더하는 것은 검토를 거치는 script 변경이다.
-4. 거절 조건을 명시한다. builder는 주제 입력이 비어 있는 경우만 거부하고 나머지
-   조건은 요청하는 agent가 지킨다. 거절 조건이 없는 계약은 입력이 비어 있을 때 아무것도
-   설명하지 않는 초안을 만든다.
+4. 거절 조건을 명시한다. builder가 이미 거절하는 조건은 되풀이하지 않고, 요청하는
+   agent가 판단해야 하는 조건만 적는다.
 5. 새 계약은 위 Item Index 표에 모두 색인하고, 같은 식별자로
    `.claude/commands/<id>.md` 진입점을 하나 둔다([Claude adapter](../../.claude/README.md)).
    진입점은 자체 계약을 갖지 않는다.
