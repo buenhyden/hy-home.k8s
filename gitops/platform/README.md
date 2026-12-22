@@ -1,10 +1,10 @@
 ---
 title: "platform"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-03"
+updated: "2026-12-22"
 ---
 # platform
 
@@ -51,7 +51,7 @@ platform은 gitops/platform의 진입 경로를 유지한다. 이 경로의 파�
 | ---------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `argocd` | ArgoCD runtime config and external Valkey integration owned by platform maintainers.            | Kustomize config for metrics, notifications, and external Valkey secret wiring.                                        | Depends on Vault-backed ExternalSecret and external Valkey endpoint; routes are handled by the ArgoCD ingress behind the k8s router.        | Validate static contracts and secret handling; live sync requires ArgoCD runtime checks.                                                                                              |
 | `cert-manager` | Local certificate issuer config owned by platform maintainers.                                  | Kustomize config for mkcert ClusterIssuer.                                                                             | Depends on cert-manager controller and local CA material; do not commit private keys.                                          | Validate manifests statically; live readiness requires cert-manager checks.                                                                                                           |
-| `eso` | External Secrets Operator platform config owned by platform maintainers.                        | Kustomize config for Vault ClusterSecretStore and app ExternalSecret examples.                                         | Depends on external Vault, exact `vault` audience, and approved Vault policy; secret values stay outside Git.                  | Validate with `python3 scripts/validate-vault-eso-contracts.py --root .` plus static secret checks; live readiness requires ESO/Vault checks.                                         |
+| `eso` | External Secrets Operator platform config owned by platform maintainers.                        | Kustomize config for Vault ClusterSecretStore and app ExternalSecret examples.                                         | Depends on external Vault, exact `vault` audience, and approved Vault policy; secret values stay outside Git.                  | Validate with `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-vault-eso-contracts.py --root .` plus static secret checks; live readiness requires ESO/Vault checks.                                         |
 | `external-services` | In-cluster Service/EndpointSlice contracts for external services owned by platform maintainers. | Kustomize config for PostgreSQL, Valkey, Tempo, and the authenticated Alloy OTLP endpoint (4322). | Depends on external runtimes and stable local network addresses; OpenBao, Prometheus, and Grafana use external HTTPS names instead. | Validate static contracts; live reachability requires `infrastructure/verify/verify-external-services.sh`. |
 | `headlamp` | Headlamp ingress config owned by platform maintainers.                                          | Kustomize config for Headlamp ingress.                                                                                 | Depends on Headlamp controller and local ingress/TLS route.                                                                    | Validate manifests statically; live route requires ingress/TLS checks.                                                                                                                |
 | `ingress-routes` | k8s router apex redirects owned by platform maintainers (PROD-ADR-0014).                             | Kustomize config for `hy-k8s.home.arpa/<name>` 301 redirects to `<name>.hy-k8s.home.arpa`.                             | Depends on Traefik, the `mkcert-ca-issuer` ClusterIssuer, and the k8s router on `192.168.0.14`.                          | Validate with `validate-infrastructure-contracts.sh`; live redirect requires `CHECK_K8S_ROUTER=true`.                                                                                 |
@@ -85,7 +85,7 @@ cluster 변경은 이 폴더의 범위가 아니며 [gitops](../README.md)의 �
 ##### Readiness
 
 각 행의 Validation and operations 열이 해당 디렉터리의 정적 검증 명령을
-명시한다. 저장소 전체 검증은 `python3 scripts/qa.py staged`로 실행한다.
+명시한다. 저장소 전체 검증은 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`로 실행한다.
 
 ##### Failure Handling
 

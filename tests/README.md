@@ -1,10 +1,10 @@
 ---
 title: "tests"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-19"
+updated: "2026-12-22"
 ---
 
 # tests
@@ -174,8 +174,8 @@ fixture는 범위가 제한된 예시이며 production registry가 아니다. fi
 긴 full/ci 일괄 검사와 blanket discovery는 현재 완료 조건이 아니다.
 
 ```bash
-python3 -m unittest tests.test_validate_affected_surfaces tests.test_run_validation_lane
-python3 scripts/qa.py quick
+"$HOME/.venvs/hyhome-validation/bin/python" -m unittest tests.test_validate_affected_surfaces tests.test_run_validation_lane
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick
 git diff --check
 ```
 
