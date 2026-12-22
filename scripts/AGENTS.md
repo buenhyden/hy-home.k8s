@@ -69,9 +69,9 @@ Run the selected checks with
 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, or these
 directly:
 
-- `python3 scripts/validate-affected-surfaces.py --root .`
+- `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-affected-surfaces.py --root .`
 - `ruff check scripts tests`
-- `python3 scripts/run-contract-tests.py --root . --suite <suite>`
+- `"$HOME/.venvs/hyhome-validation/bin/python" scripts/run-contract-tests.py --root . --suite <suite>`
 
 ### Reporting
 

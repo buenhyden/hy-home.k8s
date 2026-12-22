@@ -1,6 +1,6 @@
 ---
 title: "02.architecture"
-version: "1.1.2"
+version: "1.1.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -39,7 +39,7 @@ GitOps, 네트워크, 보안, 시크릿, 관측 같은 제품 구조와 결정�
 `02.architecture/`는 요구사항을 시스템 구조와 의사결정으로 연결하는 아키텍처 허브다.
 Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decisions/`에 둔다.
 
-이 stage의 제품 AD/ADR은 임시 설계 문서이며 영구 운영 정본이 아니다. 아직 현재인 제품 의미는 [`../05.operations/`](../05.operations/)의 정책, 런북, 가이드가 지속 owner로 가지며, 임시 설계 문서는 최종 전환(P17)에서 이 stage를 떠난다.
+이 stage의 제품 AD/ADR은 임시 설계 문서이며 영구 운영 정본이 아니다. 아직 현재인 제품 의미는 [`../05.operations/`](../05.operations/)의 정책, 런북, 가이드가 지속 owner로 가지며, 지속 사실이 그 owner로 옮겨지고 처분 조건을 충족한 임시 설계 문서는 이 stage를 떠난다.
 [`gitops/`](../../gitops/)와 [`정적 계약 검사`](../../scripts/validate-infrastructure-contracts.sh)는
 선언된 구현과 검사 범위의 근거다. 요구와 구현이 다르면
 [SDLC의 충돌 해결 순서](../00.workspace/03.process/0001-sdlc.md#requirements)에 따라

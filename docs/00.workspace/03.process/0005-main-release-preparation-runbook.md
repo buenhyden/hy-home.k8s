@@ -1,6 +1,6 @@
 ---
 title: "Main Release Preparation"
-version: "3.0.2"
+version: "3.0.3"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -98,9 +98,9 @@ GitHub는 125,000자를 넘는 Release 본문을 거부한다. 절이 그 이하
 `body=section|summary`로 이를 미리 보여 준다.
 
 ```bash
-python3 scripts/release.py --root . prepare --version vX.Y.Z
-python3 scripts/release.py --root . prepare --version vX.Y.Z --write
-python3 scripts/release.py --root . publish --version vX.Y.Z --asset relative/path
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/release.py --root . prepare --version vX.Y.Z
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/release.py --root . prepare --version vX.Y.Z --write
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/release.py --root . publish --version vX.Y.Z --asset relative/path
 ```
 
 `prepare --write`는 `release/vX.Y.Z` 브랜치에서만 정규 CHANGELOG를
@@ -115,9 +115,9 @@ identity, 그 SHA가 가리키는 main `CHANGELOG.md` blob의 section, tag 충�
 최초 릴리스의 preview와 쓰기/게시 형식은 다음과 같다.
 
 ```bash
-python3 scripts/release.py --root . prepare --version vX.Y.Z --initial-version
-python3 scripts/release.py --root . prepare --version vX.Y.Z --initial-version --write
-python3 scripts/release.py --root . publish --version vX.Y.Z --initial-version --asset relative/path
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/release.py --root . prepare --version vX.Y.Z --initial-version
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/release.py --root . prepare --version vX.Y.Z --initial-version --write
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/release.py --root . publish --version vX.Y.Z --initial-version --asset relative/path
 ```
 
 다음 `--execute` 명령은 operator-approved 단계다. **별도 승인과 원격 검증
@@ -126,7 +126,7 @@ python3 scripts/release.py --root . publish --version vX.Y.Z --initial-version -
 검증은 바뀌지 않는다.
 
 ```bash
-python3 scripts/release.py --root . publish --version vX.Y.Z --asset relative/path --execute
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/release.py --root . publish --version vX.Y.Z --asset relative/path --execute
 ```
 
 최초 릴리스를 실제 게시할 때만 위 `--execute` 명령에도
