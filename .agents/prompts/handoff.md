@@ -39,7 +39,7 @@ The subject input is `Branch`. When it is empty the contract refuses.
 #### Output
 
 Every field of rules QUAL-R043 to QUAL-R050, in that order; read only those
-rows of the policy. Fill each field or mark it `none` or `DEFER` with a reason.
+rows and the handoff evidence section of the policy. Fill each field or mark it `none` or `DEFER` with a reason.
 Omit none.
 
 Take from the committed scope only the commits this work made. Ask the operator
@@ -54,14 +54,13 @@ field that disappeared silently fails review.
 
 #### Refusal Conditions
 
-The builder already refuses an empty subject and an input that fails, times
-out, exceeds its limit or is not UTF-8. Refuse these yourself:
+Refuse in these cases, which the builder cannot detect:
 
 - No acceptance ID or owning Task is supplied, so the handoff has no
   destination.
 - The request asks for a lane result nobody observed.
-- The request asks to include credentials, environment dumps or raw provider
-  transcripts.
+- The request asks to include credentials, environment dumps, raw child
+  payloads, sensitive diagnostics or raw provider transcripts.
 
 ## 관계와 출처
 

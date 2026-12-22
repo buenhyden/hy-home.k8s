@@ -1178,7 +1178,8 @@ class NativeBoundaryTests(unittest.TestCase):
             variants.append("".join(lines[:index] + lines[index + 1 :]))
         for old, new in (
             ("before a protected action", "after a protected action"),
-            ("before the first change", "when convenient"),
+            ("before acting", "when convenient"),
+            (", or when work nears credentials, secrets", ""),
         ):
             self.assertIn(old, original)
             variants.append(original.replace(old, new))

@@ -1,10 +1,10 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.14"
+version: "2.1.15"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Claude Provider Notes

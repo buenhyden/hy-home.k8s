@@ -35,9 +35,11 @@ own profiles, sections and lifecycle states.
 | Owner candidates | `git ls-files docs/README.md 'docs/**/README.md' '.agents/*.md' '.agents/**/*.md'` | The routers that name canonical owners |
 
 The subject input is `Changed path set`. When it is empty the contract
-refuses. An untracked path (`??`) appears in no difference; read that file.
+refuses. An untracked path (`??`) appears in no difference; read that file
+unless the approval boundary excludes it.
 
-Find the owner through the [domain index](../knowledge/domains.md), then open
+Find the owner through the [domain index](../knowledge/domains.md), or the
+[project map](../knowledge/project-map.md) for a repository folder. Then open
 only the router and the owner it names, not every candidate.
 
 #### Output
@@ -54,12 +56,12 @@ target path; the link and owner validator also judges a changed route.
 
 #### Refusal Conditions
 
-The builder already refuses an empty subject and an input that fails, times
-out, exceeds its limit or is not UTF-8. Refuse these yourself:
+Refuse in these cases, which the builder cannot detect:
 
 - No owner can be resolved. Decide the owner before writing text.
 - The target is a retired subject, a file under unvalidated `docs/98.archive/`,
   or Git history, none of which is rewritten.
+- The change would need reading credentials, secrets or environment dumps.
 - The proposal would create a second document stating the same contract.
 
 ## 관계와 출처

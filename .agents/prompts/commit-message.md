@@ -58,8 +58,7 @@ Git policy states how to check a message no hook covers.
 
 #### Refusal Conditions
 
-The builder already refuses an empty subject and an input that fails, times
-out, exceeds its limit or is not UTF-8. Refuse these yourself:
+Refuse in these cases, which the builder cannot detect:
 
 - The user has already written a message. Never rewrite an authored message.
 - Describing the change would need unstaged or untracked content.

@@ -82,17 +82,17 @@ acceptance.
 #### Validation
 
 Check each finding against the candidate and its consumers before acting on it;
-discard one that neither supports. A finding on an unchanged consumer names the
+discard one that neither supports, but escalate a security suspicion to its
+owner (QUAL-R053). A finding on an unchanged consumer names the
 change that causes it. After a repair, recheck only the semantic delta and the
 findings it touches (QUAL-R054).
 
 #### Refusal Conditions
 
-The builder already refuses an empty subject and an input that fails, times
-out, exceeds its limit or is not UTF-8. Refuse these yourself:
+Refuse in these cases, which the builder cannot detect:
 
-- The change is only untracked files, which no difference shows. Ask for their
-  content or a commit candidate.
+- The candidate includes an untracked file (`??`) whose content was not
+  supplied; no difference shows it. Ask for the content or a commit candidate.
 - The request wants a verdict on live cluster, hosted or provider-runtime
   behavior, which a local difference cannot establish.
 - The review would read content the approval boundary excludes, such as
