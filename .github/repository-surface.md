@@ -1,6 +1,6 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.6"
+version: "1.1.7"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -110,8 +110,8 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 - `labeler.yml`은 저장소 유지보수 자동화다.
   QA 통과나 사람의 리뷰 승인을 대체하지 않는다.
 - 과거 hosted verifier, SHA main tag publisher, 임시 changelog artifact와
-  stale 자동 종료는 현재 workflow에서 은퇴했다. 당시 인증된 활성화·태그
-  기록은 Git history에서 복구한다.
+  stale 자동 종료는 현재 workflow에서 은퇴했다. 당시 활성화·태그 기록은
+  2026-12-12 이력 초기화로 남아 있지 않다.
   현재 원격 App·ruleset·보호 설정은 위 날짜의 read-back 범위에서만
   관찰했다. 환경과 이후 변경은 여기서 확인하지 않았다.
 - release 준비 PR은 main의 `CHANGELOG.md`를 갱신하고, SemVer tag와
@@ -163,7 +163,7 @@ blanket full QA, 배포 CD, live 클러스터·외부 Vault 변경 또는 releas
 
 - 현재 workflow 계약은 `.github/workflows/*.yml`과 공통
   [Quality policy](../docs/00.workspace/04.quality/0001-quality.md)가 소유한다.
-- 과거 완료 증거는 Git history에 남는다. 완료 Spec을 현재 실행 권위나 읽기 원천으로 사용하지 않는다.
+- 2026-12-12 이후의 완료 증거는 Git history에 남는다. 완료 Spec을 현재 실행 권위나 읽기 원천으로 사용하지 않는다.
 - 외부 도구 계약이 바뀌면 공식 출처를 확인하고 현재 소유자와 소비자를
   함께 갱신한다.
 

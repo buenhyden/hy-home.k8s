@@ -1,6 +1,6 @@
 ---
 title: "Agent and Document Governance Architecture Description (AD)"
-version: "5.0.2"
+version: "5.0.3"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
@@ -39,12 +39,12 @@ Inputs and assumptions remain in the cited upstream requirements, boundaries, an
 - **Current decision**: [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md)
 - **Local QA and release decision**: [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md)
 - **Current-state amendment**: [WS-ADR-0009](../02.decisions/0009-governance-decision-current-state-amendment.md) replaces the governance ADR clauses that no longer match the repository
-- **Accepted manual disposition amendment**: [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) qualifies the no-proof disposition and unconditional Git-recovery clauses and records the bounded local first-record approval exception; the user's acceptance and completed implementation are held by Git history; there is no current Spec package
+- **Accepted manual disposition amendment**: [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) qualifies the no-proof disposition and unconditional Git-recovery clauses and records the bounded local first-record approval exception; the acceptance record predates the 2026-12-12 history reset, which kept no recovery copy; there is no current Spec package
 - **Accepted package exit shape amendment**: [WS-ADR-0011](../02.decisions/0011-package-exit-shape-check.md) narrows only WS-ADR-0010 Decision 6: in `staged` mode the lifecycle validator refuses a Stage 03 package exit in the wrong shape (`LIFECYCLE-PACKAGE-EXIT`), while recovery proof, holds, consumers and authority stay manual
 - **Work residue ledger amendment**: [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) narrows the no-ledger clauses of WS-ADR-0002, WS-ADR-0004, WS-ADR-0005 and WS-ADR-0006 to no competing progress ledger of execution state; the work residue ledger holds residue only
 - **Accepted affected PR validation amendment**: [WS-ADR-0017](../02.decisions/0017-affected-pr-gitops-validation.md) amends only WS-ADR-0006's hosted validation clause: the required `style-pr` job reports the selected style, CI lock and static GitOps identity checks of the cumulative PR change as one fail-closed aggregate; the operator accepted it on 2026-11-18
 - **Accepted package exit and identity amendment**: [WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md) amends only the lineage clauses it names in WS-ADR-0010 and WS-ADR-0011, and the same lineage-summary wording in WS-ADR-0001, WS-ADR-0002 and WS-ADR-0009: a finished Stage 03 package exits without an Archived Lineage entry or recovery proof, a new identifier is checked against the current namespace, and the Archived Lineage tables were removed at P17, which finished on 2026-12-12
-- **Historical decisions**: [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md); earlier ADRs are held by Git history
+- **Historical decisions**: [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md); ADRs removed before the 2026-12-12 history reset have no recovery copy
 
 **Requirement Mapping**
 
@@ -64,7 +64,7 @@ separate agent CI topology of earlier descriptions are not current contracts.
 | --- | --- | --- |
 | A former description of the document machine owner | This AD: document machine owner, form parity, purpose-specific README, affected routing, CI/security and review boundaries | REQ-0003 member-ID map; terminal ADRs retain original decision citations |
 | A former description of lifecycle and profile evidence | This AD: lifecycle/profile evidence, legal recovery, package-local lineage, Reference/scratch and non-promotable evidence | REQ-0003 member-ID map; original follow-up and supersession chronology unchanged |
-| A former description of authority planes and identity | This AD: authority planes, stable identity, current taxonomy, validator ownership, consumer-zero and lifecycle/body separation | REQ-0003; earlier Spec history is held by Git history |
+| A former description of authority planes and identity | This AD: authority planes, stable identity, current taxonomy, validator ownership, consumer-zero and lifecycle/body separation | REQ-0003; Spec history from before the 2026-12-12 history reset has no recovery copy |
 | A former description of the shared assurance boundary | This AD: validation routing, CI/QA, approval and direct negative tests; PROD-AD-0003 retains platform-specific design | REQ-0003/0004 explicit member transfer |
 
 The replacement record and this responsibility table express semantic succession, not a new claim that historical
@@ -90,7 +90,7 @@ historical evidence rather than parallel operating instructions.
 | [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Stage 99 machine contract versus common governance authoring policy, including the bounded local first-record approval extension | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) |
 | [REQ-0003-FR-0013](../../../01.requirements/0003-workspace-agent-governance-platform.md) | One form route per document profile with schema/template parity | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md) |
 | [REQ-0003-FR-0014](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Stage-specific purpose boundaries and no parallel Release family | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
-| [REQ-0003-FR-0015](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Consumer succession and accepted manual pre-disposition review; completed package evidence is held by Git history; no current Spec package | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) |
+| [REQ-0003-FR-0015](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Consumer succession and accepted manual pre-disposition review; evidence of packages completed after the 2026-12-12 history reset is held by Git history; no current Spec package | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) |
 | [REQ-0003-FR-0016](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Local Registry dispatch, proportional selection and independent failure meanings | [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
 | [REQ-0003-FR-0017](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Local QA, hosted metadata and the hosted PR aggregate of selected style and affected purpose checks use separate evidence; the aggregate binds the exact PR merge and both parents, retains reviewed-base style configuration and runs candidate purpose regressions with a read-only token. | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0017](../02.decisions/0017-affected-pr-gitops-validation.md) |
 | [REQ-0003-FR-0018](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Exact-index delivery, no repeated identical leaf, and risk-based review routing | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0007](../02.decisions/0007-single-main-trunk-branch-strategy.md) |
@@ -458,8 +458,7 @@ One local release producer prepares the committed main release history in
 GitHub Release to an exact reviewed main commit. Development pushes do not
 generate release notes or publish versions. Required assets are attached to a
 draft before publication; repository configuration cannot prove GitHub's
-immutable-release setting. Existing `main-<full SHA>` tags remain historical
-refs and are neither moved nor republished.
+immutable-release setting.
 
 Version compatibility covers supported CLI commands and options, machine JSON
 schemas, governed document profiles and frontmatter, GitOps desired state and

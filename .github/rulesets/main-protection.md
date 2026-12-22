@@ -74,7 +74,6 @@ pull request that edits a `pull_request` workflow can still produce passing
 results under those names. The 2026-11-03 removal of the `independent-review`
 check reopened that required-check forgery risk; the CI and security operator
 owns it as HIGH, together with the PR-editable workflow body as MEDIUM.
-The PR-editable workflow body is recorded as the same MEDIUM risk.
 
 Read back 2026-11-04 after the operator's change: merge commits only
 (`allow_squash_merge` and `allow_rebase_merge` false), `allowed_actions:
@@ -121,7 +120,7 @@ check; the owner deleted that review App on 2026-12-02.
 `ci-summary` checks pull-request base and source-prefix
 metadata directly, and reports branch policy as `NOT_APPLICABLE` on main
 push/manual dispatch. Success establishes only this metadata policy; local QA
-has its own input and evidence. The P01 workflow extends `style-pr` to aggregate selected style, selected non-style security/syntax hooks (13 hooks from reviewed base), and affected
+has its own input and evidence. The workflow extends `style-pr` to aggregate selected style, selected non-style security/syntax hooks (13 hooks from reviewed base), and affected
 purpose checks from the cumulative PR merge candidate. Style and non-style configurations and
 the hashed dependency lock use reviewed-base copies; purpose validators and
 their regressions execute candidate code with read-only permission and no
@@ -152,43 +151,6 @@ Capture a fresh reading before changing any field, and record it in the active
 Task when a package is open. Do not import a before-state from another
 repository. Local Git recovery restores tracked definitions only; it never
 restores remote settings.
-
-## P17 Cutover Exception
-
-The P17 history reset is the only planned departure from this contract. It
-runs only after its own operator approval, and each remote write in it, the
-force push, each tag deletion and each rule change, needs that approval by
-name; the force-push and history-rewrite ban (GIT-R005) and the protected
-action rules (SAFE-R004) otherwise stay in force. Nothing here applies it.
-
-1. Freeze first, in this order: pause Dependabot version and security update
-   pull requests, close no candidate on the bot's behalf, stop the release
-   producer (`scripts/release.py`), disable the labeler
-   workflow, and stop every scheduled writer and local clone that could push
-   or tag. Disable auto-merge on every open pull request and hold them, since
-   one could merge an old-lineage branch onto the new `main`; list the old
-   branches, forks and mirrors that can still push; pause Argo CD or any
-   other consumer that tracks `main`; and list the tokens, apps and
-   administrators on a bypass list. Record each stop with its time and owner
-   in the active Task.
-2. Read back the before-state with the two commands under Application
-   Boundary and keep it in the Task: the four tag rulesets with their IDs,
-   includes, bypass actors and rules, and the `main` protection fields.
-3. Apply only the narrow exception the approved plan names: allow one force
-   push of the new root to `main`, and delete only the listed `main-*` and
-   `v*` tags by exact ref. Do not widen a bypass list, disable a ruleset
-   wholesale, or lift `enforce_admins` beyond the exception's window.
-4. Confirm the result by re-reading the full ref set
-   (`git ls-remote --refs origin`), not by counting delete events, and compare
-   it with the planned new set.
-5. Restore every field to its read-back value, then read back again and
-   record both readings; a mismatch stops resumption.
-6. Resume the frozen actors on the new lineage only: a bot, runner or clone
-   still holding an old branch, tag or SHA must not push it again, so each
-   clone is re-cloned or reset to the new root before it writes.
-
-The required checks of the first pull request on the new root bind the new
-SHA; old artifacts, runs and tags are not reused as its evidence.
 
 ## Application Boundary
 
