@@ -1,6 +1,6 @@
 ---
 title: "Agent Instruction Conflict Cleanup Plan"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/plan"
 status: "draft"
 owner: "platform"
@@ -48,7 +48,8 @@ bounds the owners. No interface, data or migration is touched.
 ###### Global Constraints
 
 The [Spec scope](spec.md#scope) applies to the work unit. In addition, only
-text a `BLOCK` finding names may change after the review starts.
+text that answers a review finding may change after a review, and the changed
+text is reviewed again before its pull request.
 
 ###### Risks and Mitigations
 
@@ -79,11 +80,11 @@ None is shared; one writer owns the branch.
 
 | Work Unit | Criteria | Work | Dependencies | Task | Verification |
 | --- | --- | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](spec.md#criteria), [AC-0002](spec.md#criteria), [AC-0003](spec.md#criteria), [AC-0004](spec.md#criteria) | Correct the instructions, review them independently and deliver them | None | [Task](01.tasks/tsk-0001-resolve-instruction-conflicts.md) | Staged checks, diff inspection and one independent review |
+| WORK-001 | [AC-0001](spec.md#criteria), [AC-0002](spec.md#criteria), [AC-0003](spec.md#criteria), [AC-0004](spec.md#criteria) | Correct the instructions, review them independently and deliver them | None | [Task](01.tasks/tsk-0001-resolve-instruction-conflicts.md) | Staged checks, diff inspection and independent review |
 
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
-| WORK-001 | One merged pull request with its evidence recorded | none | platform | `.agents/`, `.claude/`, `.codex/` and `.github/` Markdown; `docs/00.workspace/`; README and AGENTS files under `docs/`; this package | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-STAGED, CHK-SCOPE, CHK-REVIEW |
+| WORK-001 | The change merged with its evidence recorded | none | platform | `.agents/`, `.claude/`, `.codex/` and `.github/` Markdown; `docs/00.workspace/`; README and AGENTS files under `docs/`; this package | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-STAGED, CHK-SCOPE, CHK-REVIEW |
 
 ###### Change and Rollback
 
@@ -103,11 +104,12 @@ review result precedes the pull request, and passing hosted checks precede the m
 | --- | --- | --- | --- | --- | --- |
 | CHK-STAGED | The exact index passes the selected gates | Staged snapshot | Local only | Each commit | Commit hook result |
 | CHK-SCOPE | Changed paths stay in the write scope | Diff against `main` | Names and text only | Before review | Path list |
-| CHK-REVIEW | Meaning is tested by a separate reviewer | Diff packet copied outside the checkout | Source writes denied and observed | Once, before the pull request | Findings and write result |
+| CHK-REVIEW | Meaning is tested by a separate reviewer | Diff packet copied outside the checkout | Source writes denied and observed | Before each pull request that changes rule text | Findings and write result |
 
 ##### Evidence Plan
 
-`CHK-STAGED` runs in the hook of each commit. `CHK-REVIEW` runs once. After it,
+`CHK-STAGED` runs in the hook of each commit. `CHK-REVIEW` runs before each pull
+request that changes rule text. After it,
 only evidence rows are added, which `scripts/review_delta.py` classifies.
 
 #### Promotion Map
@@ -123,7 +125,8 @@ only evidence rows are added, which `scripts/review_delta.py` classifies.
 ##### Consumer Updates
 
 The ADR index READMEs, the role index and the quality handoff field QUAL-R048
-carry the same meaning. No other consumer copies these rules.
+carry the same meaning. QUAL-R031 repeats the completion sentence of GIT-R009;
+QUAL-R015 binds it and it needs no change.
 
 ## 적용과 확인
 

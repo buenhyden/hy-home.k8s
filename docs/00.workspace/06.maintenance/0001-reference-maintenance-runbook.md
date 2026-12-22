@@ -1,6 +1,6 @@
 ---
 title: "Reference Maintenance Runbook"
-version: "3.0.2"
+version: "3.0.3"
 type: "workspace/maintenance-guide"
 status: "active"
 owner: "platform"
@@ -207,7 +207,7 @@ pack member나 router의 추가·이동·삭제에는 pack, category, Stage rout
 함께 검사한다.
 
 ```bash
-python3 scripts/qa.py quick
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick
 git diff --check
 ```
 
