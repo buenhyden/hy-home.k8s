@@ -2957,7 +2957,9 @@ class PullRequestPlanTest(unittest.TestCase):
         self.assertIn("markdown-profiles", plan["validators"])
         self.assertIn("session-analysis-regressions", plan["validators"])
         self.assertNotIn("work-parallel-regressions", plan["validators"])
-        self.assertNotIn("repository-quality", plan["validators"])
+        self.assertIn("repository-quality", plan["validators"])
+        documents = self.plan(["docs/03.specs/README.md"])
+        self.assertNotIn("repository-quality", documents["validators"])
 
     def test_manifest_lock_and_deleted_or_renamed_documents_keep_old_consumers(self):
         paths = [

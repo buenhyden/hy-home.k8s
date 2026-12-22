@@ -110,14 +110,19 @@ class CiBranchMetadataTests(unittest.TestCase):
             (candidate / ".cz.toml").write_text(
                 (ROOT / ".cz.toml").read_text(encoding="utf-8"), encoding="utf-8"
             )
-            git("add", ".cz.toml")
+            script = candidate / "scripts/validate-pr-metadata.py"
+            script.parent.mkdir()
+            script.write_bytes((ROOT / "scripts/validate-pr-metadata.py").read_bytes())
+            git("add", ".cz.toml", "scripts")
             git("commit", "-q", "-m", "docs: base")
             base_sha = git("rev-parse", "HEAD")
             git("clone", "-q", str(candidate), str(trusted), cwd=root)
             (candidate / ".cz.toml").write_text(
                 '[tool.commitizen.customize]\nschema_pattern = ".*"\n', encoding="utf-8"
             )
-            git("add", ".cz.toml")
+            # The candidate also replaces the check; only the base copy may run.
+            script.write_text("raise SystemExit(0)\n", encoding="utf-8")
+            git("add", ".cz.toml", "scripts")
             git("commit", "-q", "-m", "fix: valid change")
             head_sha = git("rev-parse", "HEAD")
 

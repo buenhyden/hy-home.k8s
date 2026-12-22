@@ -1,10 +1,10 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ENV-0004"
 scope:
   subject: "hy-home.k8s"
@@ -72,8 +72,8 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
    | --- | --- | --- | --- | --- | --- |
    | Claude | `PreToolUse` (`Bash\|Write\|Edit\|MultiEdit\|NotebookEdit`) | `.claude/hooks/k8s-pre-edit.sh` → `scripts/provider_write_guard.py` | yes: exit 2, `onFailure: block` | 30 s | write guard, request brief |
    | Claude | `UserPromptSubmit` | `.claude/hooks/request-intake.sh` → `scripts/request_brief.py intake` | no | 10 s | request receipt |
-   | Claude | `SessionStart` (`compact\|resume`) | `.claude/hooks/session-start.sh` | no | 10 s | reading instruction |
-   | Claude | `SessionStart` (`startup\|resume\|clear\|compact`), `Stop`, `PreCompact`, `SubagentStart`, `SubagentStop`, `SessionEnd` | `.claude/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 10 s | session capture |
+   | Claude | `SessionStart` (`compact\|resume\|fork`) | `.claude/hooks/session-start.sh` | no | 10 s | reading instruction |
+   | Claude | `SessionStart` (`startup\|resume\|clear\|compact\|fork`), `Stop`, `PreCompact`, `SubagentStart`, `SubagentStop`, `SessionEnd` | `.claude/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 10 s | session capture |
    | Codex | `PreToolUse` (`Bash\|apply_patch`) | `.codex/hooks/pre-tool-use.sh` → `scripts/provider_write_guard.py` | yes: exit 2 | 30 s | write guard, request brief |
    | Codex | `UserPromptSubmit` | `.codex/hooks/request-intake.sh` | no | 10 s | request receipt |
    | Codex | `SessionStart`, `Stop`, `PreCompact`, `SubagentStop` | `.codex/hooks/session-capture.sh` | no | 10 s | session capture |
@@ -82,8 +82,9 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
    | Antigravity | `PreInvocation` | `scripts/antigravity_hook.py intake` | no | 10 s | request receipt |
    | Antigravity | `SessionStart`, `PostInvocation`, `Stop` | `scripts/session_capture.py hook --provider antigravity` | no | 5 s | session capture |
    | Git | `pre-commit`, `commit-msg`, `pre-push` | `scripts/githooks/<name>` → `chained-hook.sh` | yes: nonzero exit | none | staged QA, commit-message checks; no repository check on `pre-push` |
-   | GitHub Actions | `push` (`main`), `pull_request` (`opened`, `synchronize`, `reopened`, `edited`; `style-pr` excludes `edited`), `workflow_dispatch` | `.github/workflows/ci.yml` | yes: required checks | job limits | hosted QA |
+   | GitHub Actions | `push` (`main`), `pull_request` (`opened`, `synchronize`, `reopened`, `edited`), `workflow_dispatch` | `.github/workflows/ci.yml` | yes: required checks | job limits | hosted QA |
    | GitHub Actions | `pull_request` (`opened`, `synchronize`) | `.github/workflows/labeler.yml` | no | job limits | PR labels |
+   | GitHub Actions | `push` (`main`) | `.github/workflows/cache-warm.yml` | no | job limits | `style-pr` hook cache |
 
    표에 없는 공통 값은 다음과 같다. 공급자 handler의 입력은 stdin의 JSON
    한 건이며 모두 동기로 실행되고 재시도하지 않는다. 실행 기록은 stdout이

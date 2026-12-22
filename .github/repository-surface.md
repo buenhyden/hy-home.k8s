@@ -1,10 +1,10 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.10"
+version: "1.1.11"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 # GitHub Configuration Hub
 
@@ -84,7 +84,7 @@ updated: "2026-12-22"
   확인하고, 최대 256개 commit과 각 64 KiB commit object에서 실패 폐쇄한다.
   후보 branch의 코드·설정은 실행하지
   않는다. main push/manual에는 PR title 검사를 수행하지 않는다. 별도
-  `style-pr`은 main 대상 PR(제목·본문만 바꾸는 `edited` 이벤트 제외)의 merge SHA와 두 부모를 대조한 뒤 NUL 구분
+  `style-pr`은 main 대상 PR(`edited` 포함)의 merge SHA와 두 부모를 대조한 뒤 NUL 구분
   누적 변경 경로에서 style·non-style 보안/구문 훅과 `pull-request` 프로파일의 목적·문서·정적 검사를 선택한다.
   style·non-style 설정과 해시 락은 신뢰된 base에서 읽고, 목적 검증기와 영향 회귀는
   읽기 전용 토큰과 시크릿 없는 경계에서 후보 코드로 실행한다.
@@ -93,6 +93,7 @@ updated: "2026-12-22"
   정적 등록은 GitHub 실행이나 성공 증거가 아니다. 로컬 title·commit 경계 회귀는
   정적 구현 증거이며 현재 후보의 hosted 결과는 실제 SHA/run이 관측되기
   전까지 `NOT_RUN`이다. 배포 workflow는 없다.
+- `cache-warm.yml`은 `style-pr`의 두 훅 스크립트로 환경 캐시만 준비하며, 그 결과는 검사 증거가 아니다.
 - `labeler.yml`은 저장소 유지보수 자동화다.
   QA 통과나 사람의 리뷰 승인을 대체하지 않는다.
 - 과거 hosted verifier, SHA main tag publisher, 임시 changelog artifact와
@@ -108,7 +109,8 @@ updated: "2026-12-22"
 
 | Workflow | Role | Trigger / scope | Required evidence | Boundary |
 | --- | --- | --- | --- | --- |
-| `ci.yml` | PR metadata, selected style and affected purpose checks. | `ci-summary` runs on main-centered `push`, `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) and `workflow_dispatch`; `style-pr` runs only on PRs targeting `main` excluding metadata-only `edited` events. | `ci-summary` checks the inline PR base/source prefix policy and binds the actual merge SHA/parents; trusted-base `.cz.toml` supplies one-line title and complete new-commit message grammar. Generated Merge/Revert shapes apply only to commits; PR targets are `NOT_APPLICABLE` on main push/manual; `style-pr` binds one cumulative PR plan, caches pip/`pre-commit` environments and `sha256sum`-verified `kustomize` with reviewed-base keys, and records selected style and purpose leaves at its exact merge SHA/run. | No blanket full QA; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
+| `ci.yml` | PR metadata, selected style and affected purpose checks. | `ci-summary` runs on main-centered `push`, `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) and `workflow_dispatch`; `style-pr` runs on the same `pull_request` events and never on `push` or manual dispatch. | `ci-summary` checks the inline PR base/source prefix policy and binds the actual merge SHA/parents; trusted-base `.cz.toml` supplies one-line title and complete new-commit message grammar. Generated Merge/Revert shapes apply only to commits; PR targets are `NOT_APPLICABLE` on main push/manual; `style-pr` binds one cumulative PR plan, caches pip/`pre-commit` environments and `sha256sum`-verified `kustomize` with reviewed-base keys, and records selected style and purpose leaves at its exact merge SHA/run. | No blanket full QA; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
+| `cache-warm.yml` | Saves the `style-pr` hook environments. | `push` to `main`; installs only when the reviewed key has no cache. | Uses the same key and path as `style-pr`, because a pull request restores only its own caches and those of `main`. | Not a required check and no evidence; read-only token. |
 | `labeler.yml` | Repository maintenance labeling automation. | Runs on every opened or synchronized pull request; the action matches paths itself. | Applies `area/*` and `review/high-risk` labels from `.github/labeler.yml`. | Not a QA gate and must not replace CODEOWNERS or human/independent review. |
 
 ###### Bot Actors

@@ -4,8 +4,6 @@
 
 A clear and concise description of what changed and why.
 
-- **Scope & PR size**: Keep one logical concern per PR (recommended ≤ 400 changed lines; if larger, explain the split/refactor reason).
-
 ## 2. Related Issue
 
 Fixes # (link to issue or owning Spec/Task if applicable)
@@ -14,7 +12,7 @@ Fixes # (link to issue or owning Spec/Task if applicable)
 
 > Automated enforcement: `ci-summary` validates `main` target, source branch prefix, PR title, and `base..head` Conventional Commit messages; `style-pr` enforces formatting, linting, 13 non-style security/syntax hooks, and affected purpose checks; `labeler` applies `area/*` and `review/high-risk` labels automatically. Do not duplicate style/lint checks in manual review.
 
-- [ ] The source branch uses an approved prefix: `feat/`, `fix/`, `docs/`, `refactor/`, `test/`, `chore/`, `ci/`, `release/`, `hotfix/`, `codex/`, `claude/`, or `dependabot/`.
+- The source branch uses an approved prefix: `feat/`, `fix/`, `docs/`, `refactor/`, `test/`, `chore/`, `ci/`, `release/`, `hotfix/`, `codex/`, `claude/`, or `dependabot/`.
 - [ ] Draft/WIP status is intentional; this PR is not ready for merge until required checks pass and semantic review is complete.
 
 **Risk Class** ([QUAL-R016](../docs/00.workspace/04.quality/0001-quality.md#requirements)):
@@ -23,18 +21,9 @@ Fixes # (link to issue or owning Spec/Task if applicable)
 - [ ] `medium`: Bounded reversible behavior, parser, validator, template, or test change (fresh-context non-implementer review)
 - [ ] `high`: Security/secret/permission boundary, CI workflow, registry, policy, deletion/migration, or governance authority change (`review/high-risk` label; read-only independent review required)
 
-## 4. Change Review Categories
+## 4. Scope & Size
 
-Select every category that applies to route semantic review ([`.cz.toml`](../.cz.toml) owns commit-message types; `infra` is a review category only, not a branch prefix or Commitizen type):
-
-- [ ] `feat`: New feature or enhancement
-- [ ] `fix`: Bug fix
-- [ ] `refactor`: Code reorganization
-- [ ] `docs`: Documentation updates
-- [ ] `test`: Tests or validation updates
-- [ ] `chore`: Maintenance updates
-- [ ] `infra`: Changes to Kubernetes manifests or GitOps assets
-- [ ] `ci`: Changes to GitHub Actions, hooks, or automation
+- One logical concern per PR, recommended ≤ 400 changed lines. If larger, state why (for example, one mechanical change across many files):
 
 ## 5. Breaking Changes & Rollback
 
@@ -70,16 +59,11 @@ Focus human and independent review on design, correctness, security, and maintai
 
 ## 8. Harness Impact
 
-- [ ] No harness surface changed
-- [ ] `gitops/**` changed
-- [ ] `infrastructure/**` changed
-- [ ] `scripts/**` validation, hook, or policy gate changed
-- [ ] `.github/workflows/**` changed
-- [ ] `.agents/**` changed
-- [ ] `docs/05.operations/**` changed
-- [ ] Secret, Vault, ExternalSecret, SecretStore, or ClusterSecretStore contract changed
+The `area/*` labels show which harness paths changed. Record only what a label cannot show:
+
 - [ ] Bootstrap-only behavior changed
 - [ ] Live runtime evidence is required
+- [ ] Secret, Vault, ExternalSecret, SecretStore, or ClusterSecretStore contract changed
 
 Secret handling (redaction boundary):
 

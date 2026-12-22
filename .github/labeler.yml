@@ -50,12 +50,34 @@ area/secrets:
   - changed-files:
       - any-glob-to-any-file: "secrets/**"
 
+# Paths whose wrong change crosses a QUAL-R016 high-risk boundary: secret and
+# policy data, agent and hook permissions, and any path to a false CI PASS.
 review/high-risk:
   - changed-files:
       - any-glob-to-any-file:
           - ".github/workflows/**"
-          - "policy/**"
-          - "secrets/**"
-          - "scripts/validation/registry.json"
+          - ".github/rulesets/**"
+          - ".github/requirements/**"
+          - ".pre-commit-config.yaml"
+          - ".gitleaks.toml"
+          - ".secrets.baseline"
           - ".agents/governance/**"
+          - ".agents/hooks.json"
+          - ".claude/settings.json"
+          - ".claude/hooks/**"
+          - ".codex/config.toml"
+          - ".codex/hooks.json"
+          - ".codex/hooks/**"
+          - ".codex/rules/**"
+          - "infrastructure/vault/**"
+          - "scripts/githooks/**"
+          - "scripts/{qa,run-validation-lane,provider_write_guard,request_brief}.py"
+          - "scripts/validate-{affected-surfaces,ci-python-contract,github-actions-security,pr-metadata}.py"
+          - "scripts/validate-{selected-nonstyle,selected-style,vault-eso-contracts}.py"
+          - "scripts/{check-secret-handling,validate-policy-gates}.sh"
+          - "scripts/validation/registry.json"
+          - "docs/00.workspace/03.process/0004-git.md"
+          - "docs/00.workspace/04.quality/0001-quality.md"
           - "docs/00.workspace/04.quality/0002-approval-and-safety.md"
+      # Every glob must match one file, so a README-only change is not high risk.
+      - all-globs-to-any-file: ["{policy,secrets}/**", "!**/README.md"]

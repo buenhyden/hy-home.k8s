@@ -13,6 +13,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import yaml
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR_PATH = REPO_ROOT / "scripts/validate-ci-python-contract.py"
@@ -1345,7 +1347,7 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
         with self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"):
             VALIDATOR.validate_workflow(workflow)
 
-    def test_summary_requires_present_matching_canonical_metadata_script(self):
+    def test_summary_runs_only_the_reviewed_base_metadata_script(self):
         workflow = self.workflow()
         with tempfile.TemporaryDirectory(prefix="pr-metadata-contract-") as directory:
             root = Path(directory)
@@ -1357,9 +1359,18 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
                 (REPO_ROOT / VALIDATOR.PR_METADATA_SCRIPT_PATH).read_bytes()
             )
             VALIDATOR.validate_workflow(workflow, root)
-            source.write_text(source.read_text() + "\n", encoding="utf-8")
-            with self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"):
-                VALIDATOR.validate_workflow(workflow, root)
+            step = workflow["jobs"]["ci-summary"]["steps"][4]
+            for command in (
+                "python3 -I candidate-commits/scripts/validate-pr-metadata.py",
+                "python3 trusted-base/scripts/validate-pr-metadata.py",
+                "python3 -I - <<'PY'\n" + source.read_text() + "PY",
+            ):
+                step["run"] = command
+                with (
+                    self.subTest(command=command[:60]),
+                    self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"),
+                ):
+                    VALIDATOR.validate_workflow(workflow, root)
 
     def test_required_pr_metadata_cannot_skip_title_edits(self):
         import copy
@@ -1376,6 +1387,63 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
                 events["pull_request"]["types"] = types
                 with self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"):
                     VALIDATOR.validate_workflow(workflow)
+
+    def test_required_style_check_never_skips_a_pull_request_event(self):
+        # GitHub reports a job skipped by its condition as Success, so a skipped
+        # run would satisfy the required check without any result on the commit.
+        workflow = self.workflow()
+        style = workflow["jobs"]["style-pr"]
+        self.assertEqual(style["if"], "github.event_name == 'pull_request'")
+        for condition in (
+            "github.event_name == 'pull_request' && github.event.action != 'edited'",
+            "github.event_name == 'pull_request' && !github.event.pull_request.draft",
+        ):
+            style["if"] = condition
+            with (
+                self.subTest(condition=condition),
+                self.assertRaisesRegex(VALIDATOR.ContractError, "CI-STYLE-TOPOLOGY"),
+            ):
+                VALIDATOR.validate_workflow(workflow)
+
+    def test_main_push_warms_the_cache_the_style_job_restores(self):
+        # A pull request restores only its own caches and those of main, so the
+        # warm job must save the exact key and path that style-pr looks up.
+        warm = yaml.safe_load(
+            (REPO_ROOT / ".github/workflows/cache-warm.yml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(warm[True], {"push": {"branches": ["main"]}})
+        self.assertEqual(warm["permissions"], {"contents": "read"})
+        (job,) = warm["jobs"].values()
+
+        def one(steps, action):
+            return next(
+                step
+                for step in steps
+                if step.get("uses", "").startswith(f"actions/{action}@")
+            )
+
+        style_steps = self.workflow()["jobs"]["style-pr"]["steps"]
+        for action in ("cache", "setup-python"):
+            expected, actual = one(style_steps, action), one(job["steps"], action)
+            self.assertEqual(actual["uses"], expected["uses"])
+            inputs = dict(actual["with"])
+            if action == "cache":
+                self.assertIs(inputs.pop("lookup-only"), True)
+            self.assertEqual(inputs, expected["with"])
+        checkout = one(job["steps"], "checkout")
+        self.assertEqual(
+            checkout["with"], {"path": "trusted-base", "persist-credentials": False}
+        )
+        # Another installer builds Go environments that style-pr does not find.
+        build = job["steps"][-1]
+        for identifier in ("style", "nonstyle"):
+            step = next(s for s in style_steps if s.get("id") == identifier)
+            self.assertIn(f"scripts/validate-selected-{identifier}.py", step["run"])
+            self.assertIn(f"scripts/validate-selected-{identifier}.py", build["run"])
+            self.assertEqual(
+                build["env"], {"PRE_COMMIT_HOME": step["env"]["PRE_COMMIT_HOME"]}
+            )
+        self.assertNotIn("install-hooks", build["run"])
 
     def test_title_metadata_keeps_exact_trusted_base_and_fail_closed_code(self):
         import copy

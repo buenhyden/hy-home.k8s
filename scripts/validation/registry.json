@@ -3499,6 +3499,7 @@
       "markdown-profiles",
       "platform-assurance",
       "policy-gates",
+      "repository-quality",
       "secret-handling",
       "vault-eso-contracts",
       "workspace-boundary",

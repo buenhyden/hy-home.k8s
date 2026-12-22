@@ -131,10 +131,10 @@ PR-only job. A read-back on 2026-11-16 observed both required contexts and
 GitHub treats a whole workflow skipped by a path or branch filter as an
 expected check that may remain pending. No CI workflow here declares a `paths`
 filter. `ci-summary` runs on each configured event; `style-pr` is conditional
-on a main-targeting pull request excluding metadata-only `edited` events
-(`github.event_name == 'pull_request' && github.event.action != 'edited'`),
-where `ci-summary` re-validates the edited PR title without replaying unchanged
-code checks. See the
+only on `github.event_name == 'pull_request'` and runs on every configured
+type, `edited` included. GitHub reports a job skipped by its condition as
+Success, so skipping an event would let an edit satisfy this required check
+without a result, even after the edit cancelled the running one. See the
 [official required-check troubleshooting guide](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
 
 A past merge blockage cannot be attributed to a skipped job without the actual

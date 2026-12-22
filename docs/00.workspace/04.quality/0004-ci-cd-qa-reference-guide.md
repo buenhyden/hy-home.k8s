@@ -1,10 +1,10 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "3.0.6"
+version: "3.0.7"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-QUA-0004"
 scope:
   subject: "hy-home.k8s"
@@ -105,7 +105,7 @@ source이며, job과 required check의 현재 구성은
 `main` 하나의 trunk와 짧은 feature branch 전략은
 [WS-ADR-0007](../02.architecture/02.decisions/0007-single-main-trunk-branch-strategy.md)가
 소유한다. 호스팅 workflow는 선택된 목적 검사를 별도 candidate 입력에서 실행하며 로컬 QA의 PASS로 대리하지 않는다.
-호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. `style-pr`은 메타데이터 전용 `pull_request` `edited` 이벤트를 건너뛰고(PR title과 메타데이터 검증은 `ci-summary`가 계속 소유한다), 검토된 base의 해시 잠금·설정을 키로 pip·`pre-commit`·`kustomize`(`sha256sum --check` 검증 후 설치) 캐시를 재사용하며 `selected-style`·`selected-nonstyle`(13종 보안·구문 훅)과 영향 목적 검사(병렬 분할 Contract Suite 포함)를 실행한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽고, `main`의 metadata-only 결과를 전체 목적 검사 PASS로 쓰지 않는다.
+호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. `style-pr`은 `edited`를 포함한 모든 `pull_request` 이벤트에서 실행된다. 조건으로 skip된 job을 GitHub가 Success로 보고하므로, 건너뛰면 실행 결과 없이 필수 검사가 충족될 수 있기 때문이다. 검토된 base의 해시 잠금·설정을 키로 pip·`pre-commit`·`kustomize`(`sha256sum --check` 검증 후 설치) 캐시를 재사용한다. PR 캐시는 그 PR에서만 복원되므로 `cache-warm.yml`이 `main` push에서 훅 환경을 저장해 새 PR이 이어 쓴다. 이어서 `selected-style`·`selected-nonstyle`(13종 보안·구문 훅)과 영향 목적 검사(병렬 분할 Contract Suite 포함)를 실행한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽고, `main`의 metadata-only 결과를 전체 목적 검사 PASS로 쓰지 않는다.
 이 문서는 job 목록을 복제하지 않는다. 로컬 성공은 호스팅 환경의
 권한·event·required-check 상태까지 증명하지 않는다.
 
@@ -157,7 +157,7 @@ hook 연결과 커밋 메시지 검증 절차는
 
 - 포맷팅·린트·커밋 문법·시크릿 패턴·정책 규칙은 로컬 `staged-qa`와 호스팅 `ci-summary`·`style-pr`이 자동 강제하므로 수동 리뷰 체크리스트에서 중복 검증하지 않는다.
 - 사람과 독립 검토자(`code-reviewer`, `security-auditor`, `gitops-reviewer`)는 설계·인수 기준 일치, 소비자/계약 영향, 약화·삭제된 검사 여부, 권한·보안 경계, 롤백 경로에 집중하고 발견 사항을 `BLOCK` / `FIX` / `NOTE`로 분류한다([QUAL-R015~R021, QUAL-R053](0001-quality.md#requirements)).
-- `.github/labeler.yml`은 고위험 경계(`.github/workflows/**`, `policy/**`, `secrets/**`, `scripts/validation/registry.json`, `.agents/governance/**`, `0002-approval-and-safety.md`) 변경 PR에 `review/high-risk` 라벨을 자동 부착해 고위험 독립 검토 대상을 표시한다.
+- `.github/labeler.yml`은 고위험 경계(workflow·ruleset·CI 잠금, 보안 스캐너 설정, 공급자 권한·훅 설정, 쓰기 가드와 QA 실행기, `policy/`·`secrets/`·Vault 정책, Git·품질·승인 정책) 변경 PR에 `review/high-risk` 라벨을 자동 부착해 고위험 독립 검토 대상을 표시한다.
 - 검토 완료 커밋 이후 후속 커밋이 추가되면 `python3 scripts/review_delta.py --reviewed <sha>`로 `EVIDENCE_ONLY`(재검토 면제)와 `REREVIEW`(변경분 재검토 필요)를 먼저 판정한다([QUAL-R054](0001-quality.md#requirements)).
 
 #### 실패 처리 및 예외 기준
