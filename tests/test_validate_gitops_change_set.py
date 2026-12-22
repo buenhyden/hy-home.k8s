@@ -5,6 +5,7 @@ from __future__ import annotations
 import errno
 import importlib.util
 import json
+import shutil
 import sys
 import subprocess
 import tempfile
@@ -153,6 +154,30 @@ class CreateNonRegularFixtureTests(unittest.TestCase):
                 with self.assertRaises(MODULE.GitOpsValidationError) as raised:
                     MODULE._run_git(Path.cwd(), ["status"])
                 self.assertEqual(raised.exception.code, expected)
+
+
+class WorkloadKustomizationTests(unittest.TestCase):
+    def test_a_workload_without_a_kustomization_is_refused(self) -> None:
+        source = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "scripts").mkdir()
+            script = root / "scripts/validate-gitops-structure.sh"
+            shutil.copyfile(source / "scripts/validate-gitops-structure.sh", script)
+            shutil.copytree(source / "gitops", root / "gitops")
+
+            def run() -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    ["bash", str(script)], capture_output=True, text=True, timeout=60
+                )
+
+            self.assertEqual(run().returncode, 0)
+            app = root / "gitops/workloads/my-api"
+            app.mkdir()
+            (app / "kustomisation.yaml").write_text("kind: Kustomization\n")
+            result = run()
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("gitops/workloads/my-api: kustomization.yaml", result.stdout)
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ import os
 import re
 import sys
 import subprocess
+from collections import Counter
 from collections.abc import Sequence
 from importlib import import_module
 from pathlib import Path, PurePosixPath
@@ -364,15 +365,24 @@ def _check_document(
     # The envelope holds the map's purpose and scope, so read more than the payload.
     prose = FRONTMATTER.sub("", text, count=1)
     document_spans = _spans(_words(prose), DUPLICATE_SPAN_WORDS)
+    owners: dict[str, tuple[set[tuple[str, ...]], set[tuple[str, ...]]]] = {}
     for candidate in existing:
         target = root / candidate
         if not target.is_file() or target.suffix != ".md":
             continue
         try:
-            owner_text = _body(_read_document(target, candidate))
+            owner = _read_document(target, candidate)
+            owners[candidate] = tuple(
+                _spans(_words(text), DUPLICATE_SPAN_WORDS)
+                for text in (_body(owner), FRONTMATTER.sub("", owner, count=1))
+            )
         except KnowledgeSurfaceError:
             continue
-        shared = document_spans & _spans(_words(owner_text), DUPLICATE_SPAN_WORDS)
+    # Two owners with one envelope sentence share their form's text, not a rule.
+    repeated = Counter(span for _, every in owners.values() for span in every)
+    for candidate, (payload, every) in owners.items():
+        own = {span for span in every - payload if repeated[span] == 1}
+        shared = document_spans & (payload | own)
         if shared:
             span = " ".join(sorted(shared)[0])
             findings.append(

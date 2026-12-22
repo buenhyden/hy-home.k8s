@@ -656,8 +656,8 @@ def _unittest_failure_summary(payload: str) -> str | None:
     identifiers: list[str] = []
     terminal = ""
     for line in payload.splitlines():
-        if len(line) > 256:
-            continue
+        # A subtest's values can make the line long; only its name is read.
+        line = line[:512]
         finished = _UNITTEST_TERMINAL.fullmatch(line)
         if finished:
             parts = finished["counts"].split(", ")
@@ -724,6 +724,11 @@ def failure_snippet(completed: BoundedCommandResult) -> str:
         for stream in (completed.stderr, completed.stdout)
         if stream.retained
     )
+    # Before redaction, which would cut a test name that ends in "token" or
+    # "secret". The summary holds only test identities and counts.
+    unittest_summary = _unittest_failure_summary(payload)
+    if unittest_summary is not None:
+        return encoded(unittest_summary)
     payload = re.sub(
         r"(?is)-----BEGIN [^-]*PRIVATE KEY-----.*?(?:-----END [^-]*PRIVATE KEY-----|$)",
         "[REDACTED KEY]",
@@ -739,9 +744,6 @@ def failure_snippet(completed: BoundedCommandResult) -> str:
         "[REDACTED]",
         payload,
     )
-    unittest_summary = _unittest_failure_summary(payload)
-    if unittest_summary is not None:
-        return encoded(unittest_summary)
     hook_ids: list[str] = []
     exit_codes: list[str] = []
     rules: list[str] = []
