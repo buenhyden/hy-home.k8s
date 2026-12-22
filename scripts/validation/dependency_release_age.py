@@ -3,7 +3,7 @@
 
 `.github/dependency-policy.json` owns the values: an ordinary patch or minor
 update waits 7 days after its release, a major update at least 14, a fix for
-an actual security advisory 0, and a package on the trusted list 1 to 3 days
+an actual security advisory 0, and a package with an unexpired trusted entry 1 to 3 days
 (2 by default) unless the update is major. The release time is the artifact's
 own publication; a tag that now names a different artifact counts from the
 new artifact. An unknown or future release time is never treated as old.
@@ -55,6 +55,7 @@ def load_policy(root: Path) -> dict:
     _whole_days(trusted.get("default_days"), 1, 3)
     if not isinstance(trusted.get("packages"), list):
         raise PolicyError("trusted packages must be a list")
+    seen = set()
     for entry in trusted["packages"]:
         if not isinstance(entry, dict) or set(entry) != ENTRY_KEYS:
             raise PolicyError(f"a trusted entry needs exactly {sorted(ENTRY_KEYS)}")
@@ -64,6 +65,11 @@ def load_policy(root: Path) -> dict:
             isinstance(entry[key], str) and entry[key] for key in ENTRY_KEYS - {"days"}
         ):
             raise PolicyError("a trusted entry needs a name, owner, reason and expiry")
+        # An expired copy would hide a renewed one, so renew the entry in place.
+        package = (entry["ecosystem"], entry["name"].lower())
+        if package in seen:
+            raise PolicyError(f"{package[0]} package {package[1]} is trusted twice")
+        seen.add(package)
     return data
 
 

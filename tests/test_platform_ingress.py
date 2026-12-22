@@ -6,6 +6,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
@@ -110,6 +111,33 @@ class PlatformIngressTest(unittest.TestCase):
         item["metadata"]["name"] = "shadow"
         docs.append(item)
         self.assertIn("INGRESS_UNKNOWN headlamp/shadow", INGRESS.validate(ROOT, docs))
+
+    def test_every_apps_ingress_needs_its_mesh_annotations(self):
+        prefix = "nginx.ingress.kubernetes.io/"
+        text = yaml.safe_dump_all(desired_documents()[:2]).replace("adminer", "my-api")
+        routes = {
+            **INGRESS._routes(INGRESS.CONTROLLER),
+            ("apps", "my-api"): ("my-api", "/", "my-api", 8080, "my-api-tls"),
+        }
+        with mock.patch.object(INGRESS, "_routes", return_value=routes):
+            docs = [*desired_documents(), *yaml.safe_load_all(text)]
+            self.assertEqual(INGRESS.validate(ROOT, docs), [])
+            for name in ("adminer", "my-api"):
+                for key, value in (
+                    ("service-upstream", None),
+                    ("upstream-vhost", None),
+                    ("upstream-vhost", "other.apps.svc.cluster.local"),
+                ):
+                    with self.subTest(app=name, key=key, value=value):
+                        changed = copy.deepcopy(docs)
+                        annotations = ingress(changed, name)["metadata"]["annotations"]
+                        annotations.pop(prefix + key)
+                        if value:
+                            annotations[prefix + key] = value
+                        self.assertEqual(
+                            INGRESS.validate(ROOT, changed),
+                            [f"INGRESS_MESH apps/{name}"],
+                        )
 
     def test_generated_service_and_bootstrap_declarations_fail(self):
         with tempfile.TemporaryDirectory() as temporary:

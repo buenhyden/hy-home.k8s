@@ -101,6 +101,32 @@ class DependencyReleaseAgeTest(unittest.TestCase):
                 with self.assertRaises(AGE.PolicyError):
                     AGE.load_policy(Path(temp))
 
+    def test_the_policy_refuses_a_package_trusted_twice(self) -> None:
+        data = json.loads((ROOT / AGE.POLICY_PATH).read_text())
+        entry = {
+            "ecosystem": "pip",
+            "name": "Trusted",
+            "days": 2,
+            "owner": "platform",
+            "reason": "fixture",
+            "expires": "2026-12-01",
+        }
+        for second, refused in (
+            ({"name": "trusted", "expires": "2027-01-01"}, True),
+            ({"name": "other"}, False),
+            ({"ecosystem": "github-actions"}, False),
+        ):
+            with self.subTest(second=second), tempfile.TemporaryDirectory() as temp:
+                data["trusted"]["packages"] = [entry, entry | second]
+                target = Path(temp) / AGE.POLICY_PATH
+                target.parent.mkdir(parents=True)
+                target.write_text(json.dumps(data))
+                if refused:
+                    with self.assertRaisesRegex(AGE.PolicyError, "twice"):
+                        AGE.load_policy(Path(temp))
+                else:
+                    AGE.load_policy(Path(temp))
+
 
 if __name__ == "__main__":
     unittest.main()

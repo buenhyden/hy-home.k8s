@@ -138,7 +138,8 @@ Service port와 Ingress backend는 `8080`으로 고정이다. Service의
 `<port>` 치환으로 충분하다.
 
 같은 변경에서 `scripts/validation/platform/ingress.py`의 `_routes()`에 새 앱의
-경로를 추가한다. 없으면 정적 검사가 `INGRESS_UNKNOWN`으로 실패한다.
+경로를 추가한다. 없으면 정적 검사가 `INGRESS_UNKNOWN`으로, 예시 Ingress의 mTLS
+annotation을 빼면 `INGRESS_MESH`로 실패한다.
 
 ```python
 ("apps", "<appname>"): ("<appname>", "/", "<appname>", 8080, "<appname>-tls"),
