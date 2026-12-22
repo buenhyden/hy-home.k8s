@@ -13,7 +13,7 @@ GitHub automation: the `ci.yml` branch metadata, PR title, commit and selected P
 | Work in `.github/` | Role (`.agents/roles/`) | Skills (`.agents/skills/<id>/SKILL.md`) | Claude | Codex |
 | --- | --- | --- | --- | --- |
 | Change workflows, actions or rulesets | [ci-workflow-engineer](../.agents/roles/ci-workflow-engineer.md) | `risk-report` | `.claude/agents/ci-workflow-engineer.md` | `.codex/agents/ci-workflow-engineer.toml` |
-| Review workflow permissions and supply chain | [security-auditor](../.agents/roles/security-auditor.md) | `vulnerability-patterns` | `.claude/agents/security-auditor.md` | `.codex/agents/security-auditor.toml` |
+| Review workflow permissions and supply chain | [security-auditor](../.agents/roles/security-auditor.md) | none for Actions; use the checks below | `.claude/agents/security-auditor.md` | `.codex/agents/security-auditor.toml` |
 
 Claude reads each skill through `.claude/skills/<id>`. Native loading and
 permission limits are in [`.claude/provider.md`](../.claude/provider.md) and

@@ -17,7 +17,7 @@ reproducible local validation preparation (`05.environment/`) and maintenance
 | --- | --- | --- | --- | --- |
 | Change a workspace policy or its rule IDs | [governance-steward](../../.agents/roles/governance-steward.md) | `workspace-harness-audit`, `knowledge-map` | `.claude/agents/governance-steward.md` | `.codex/agents/governance-steward.toml` |
 | Work-system AD or ADR | [architect](../../.agents/roles/architect.md) | `requirements-to-design`, `docs-stage-routing` | `.claude/agents/architect.md` | `.codex/agents/architect.toml` |
-| Author vocabulary, guide, runbook or README text | [doc-writer](../../.agents/roles/doc-writer.md) | `docs-stage-conformance`, `docs-stage-routing` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
+| Author vocabulary, guide, runbook or README text | [doc-writer](../../.agents/roles/doc-writer.md) | `ops-runbook`, `docs-stage-conformance`, `docs-stage-routing` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
 | Indexes and owner navigation | [wiki-curator](../../.agents/roles/wiki-curator.md) | `docs-stage-conformance`, `knowledge-map` | `.claude/agents/wiki-curator.md` | `.codex/agents/wiki-curator.toml` |
 
 #### Non-goals

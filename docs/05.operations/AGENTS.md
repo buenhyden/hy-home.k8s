@@ -14,11 +14,11 @@ They describe how operators act; they are not permission for an agent to act.
 
 | Work here | Role (`.agents/roles/`) | Skills | Claude | Codex |
 | --- | --- | --- | --- | --- |
-| Incident record, RCA and postmortem | [incident-responder](../../.agents/roles/incident-responder.md) | `incident-postmortem`, `rca-methodology` | `.claude/agents/incident-responder.md` | `.codex/agents/incident-responder.toml` |
-| Guide, policy or runbook text | [doc-writer](../../.agents/roles/doc-writer.md) | `docs-stage-conformance`, `docs-stage-routing`, `requirements-to-design` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
-| GitOps and reconciliation procedures | [gitops-reviewer](../../.agents/roles/gitops-reviewer.md) | `gitops-workflow`, `k8s-validate`, `external-service-contract-audit` | `.claude/agents/gitops-reviewer.md` | `.codex/agents/gitops-reviewer.toml` |
-| Secret, Vault and access procedures | [security-auditor](../../.agents/roles/security-auditor.md) | `k8s-security-audit`, `vulnerability-patterns` | `.claude/agents/security-auditor.md` | `.codex/agents/security-auditor.toml` |
-| Alerting and observability procedures | [observability-reviewer](../../.agents/roles/observability-reviewer.md) | `risk-report` | `.claude/agents/observability-reviewer.md` | `.codex/agents/observability-reviewer.toml` |
+| Incident analysis, RCA and report drafts | [incident-responder](../../.agents/roles/incident-responder.md) | `incident-postmortem`, `rca-methodology` | `.claude/agents/incident-responder.md` | `.codex/agents/incident-responder.toml` |
+| Guide, policy, runbook, incident or postmortem text | [doc-writer](../../.agents/roles/doc-writer.md) | `ops-runbook`, `docs-stage-conformance`, `docs-stage-routing`, `requirements-to-design` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
+| Review GitOps and reconciliation procedures | [gitops-reviewer](../../.agents/roles/gitops-reviewer.md) | `gitops-workflow`, `k8s-validate`, `external-service-contract-audit` | `.claude/agents/gitops-reviewer.md` | `.codex/agents/gitops-reviewer.toml` |
+| Review secret, OpenBao and access procedures | [security-auditor](../../.agents/roles/security-auditor.md) | `k8s-security-audit`, `vulnerability-patterns` | `.claude/agents/security-auditor.md` | `.codex/agents/security-auditor.toml` |
+| Review alerting and observability procedures | [observability-reviewer](../../.agents/roles/observability-reviewer.md) | `risk-report` | `.claude/agents/observability-reviewer.md` | `.codex/agents/observability-reviewer.toml` |
 
 #### Non-goals
 
@@ -42,7 +42,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
 2. By default limit agent work here to Git file edits, review, ArgoCD
    reconciliation planning and evidence organization. A command or a command
    boundary marker in an operations document never grants execution
-   authority; live cluster, Vault and DNS actions need the operator's
+   authority; live cluster, OpenBao and DNS actions need the operator's
    explicit approval under
    [approval and safety](../00.workspace/04.quality/0002-approval-and-safety.md).
 3. Mark every mutating command with its boundary (operator-approved,

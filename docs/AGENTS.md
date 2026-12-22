@@ -21,9 +21,11 @@ projection for your provider.
 | Work in `docs/` | Role (`.agents/roles/`) | Skills (`.agents/skills/<id>/SKILL.md`) | Claude | Codex |
 | --- | --- | --- | --- | --- |
 | Author or update a governed document | [doc-writer](../.agents/roles/doc-writer.md) | `docs-stage-routing`, `docs-stage-conformance`, `requirements-to-design` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
-| Stage 01/02 requirements and decisions | [architect](../.agents/roles/architect.md) | `requirements-to-design`, `docs-stage-routing` | `.claude/agents/architect.md` | `.codex/agents/architect.toml` |
+| Stage 01 requirements | [doc-writer](../.agents/roles/doc-writer.md) | `requirements-to-design`, `docs-stage-routing` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
+| Stage 02 structure and decisions | [architect](../.agents/roles/architect.md) | `requirements-to-design`, `docs-stage-routing` | `.claude/agents/architect.md` | `.codex/agents/architect.toml` |
 | Stage 03 Spec, Plan and Task breakdown | [supervisor](../.agents/roles/supervisor.md) | `task-breakdown`, `execution-plan`, `risk-report` | `.claude/agents/supervisor.md` | `.codex/agents/supervisor.toml` |
-| Stage 05 runbooks and incident records | [incident-responder](../.agents/roles/incident-responder.md) | `incident-postmortem`, `rca-methodology` | `.claude/agents/incident-responder.md` | `.codex/agents/incident-responder.toml` |
+| Stage 05 runbooks and incident records | [doc-writer](../.agents/roles/doc-writer.md) | `ops-runbook`, `docs-stage-conformance` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
+| Stage 05 incident analysis and report drafts | [incident-responder](../.agents/roles/incident-responder.md) | `incident-postmortem`, `rca-methodology` | `.claude/agents/incident-responder.md` | `.codex/agents/incident-responder.toml` |
 | Stage 90 research and evidence | [docs-researcher](../.agents/roles/docs-researcher.md) | `docs-stage-routing`, `knowledge-map` | `.claude/agents/docs-researcher.md` | `.codex/agents/docs-researcher.toml` |
 | README navigation and cross-links | [wiki-curator](../.agents/roles/wiki-curator.md) | `docs-stage-conformance`, `knowledge-map` | `.claude/agents/wiki-curator.md` | `.codex/agents/wiki-curator.toml` |
 
