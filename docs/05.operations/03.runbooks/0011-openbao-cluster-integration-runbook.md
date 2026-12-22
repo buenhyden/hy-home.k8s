@@ -213,11 +213,21 @@ bao login -no-print -method=oidc -path=oidc role=home-admin
 tr -d '\r\n' < /s/k8s/grafana-kiali.token > /tmp/c/value && test -s /tmp/c/value && bao kv put secret/platform/grafana-api token=@/tmp/c/value
 ```
 
-Kiali는 시작할 때 토큰을 읽으므로 pod도 다시 만든다.
+Kiali는 시작할 때 토큰을 읽으므로 pod도 다시 만든다. 이전 Ready 상태는 새 토큰의 증거가 아니므로, 동기화 시각이 바뀌었는지 먼저 확인한다.
+
+```bash
+# operator-approved: 동기화 시각이 바뀌고 Ready일 때만 synced가 나온다
+refreshed() { kubectl --context k3d-hyhome -n istio-system get externalsecret kiali-grafana-auth -o jsonpath='{.status.refreshTime}'; }
+BEFORE="$(refreshed)"
+kubectl --context k3d-hyhome -n istio-system annotate externalsecret kiali-grafana-auth force-sync="$(date +%s)" --overwrite
+for _ in $(seq 30); do NOW="$(refreshed)"; [ -n "$NOW" ] && [ "$NOW" != "$BEFORE" ] && break; sleep 2; done
+if [ -n "$NOW" ] && [ "$NOW" != "$BEFORE" ] && kubectl --context k3d-hyhome -n istio-system wait --for=condition=Ready externalsecret/kiali-grafana-auth --timeout=30s; then echo "synced"; else echo "NOT SYNCED: 다시 만들지 않는다"; fi
+```
+
+`synced`가 나온 뒤에만 실행한다.
 
 ```bash
 # operator-approved
-kubectl --context k3d-hyhome -n istio-system annotate externalsecret kiali-grafana-auth force-sync="$(date +%s)" --overwrite
 kubectl --context k3d-hyhome -n istio-system delete pod -l app.kubernetes.io/name=kiali
 ```
 
@@ -254,12 +264,21 @@ Argo CD와 Argo Rollouts가 같은 값을 쓴다. 확인한 뒤 `$K8S_WORK/slack
 tr -d '\r\n' < /s/k8s-otlp > /tmp/c/value && test -s /tmp/c/value && bao kv put secret/platform/k8s-otlp token=@/tmp/c/value
 ```
 
-Alloy는 시작할 때 token을 읽으므로, ExternalSecret 동기화를 확인한 뒤 다시 시작한다.
+Alloy는 시작할 때 token을 읽으므로, 동기화 시각이 바뀐 것을 확인한 뒤 다시 시작한다.
+
+```bash
+# operator-approved: 동기화 시각이 바뀌고 Ready일 때만 synced가 나온다
+refreshed() { kubectl --context k3d-hyhome -n monitoring get externalsecret k8s-otlp-token -o jsonpath='{.status.refreshTime}'; }
+BEFORE="$(refreshed)"
+kubectl --context k3d-hyhome -n monitoring annotate externalsecret k8s-otlp-token force-sync="$(date +%s)" --overwrite
+for _ in $(seq 30); do NOW="$(refreshed)"; [ -n "$NOW" ] && [ "$NOW" != "$BEFORE" ] && break; sleep 2; done
+if [ -n "$NOW" ] && [ "$NOW" != "$BEFORE" ] && kubectl --context k3d-hyhome -n monitoring wait --for=condition=Ready externalsecret/k8s-otlp-token --timeout=30s; then echo "synced"; else echo "NOT SYNCED: 재시작하지 않는다"; fi
+```
+
+`synced`가 나온 뒤에만 실행한다.
 
 ```bash
 # operator-approved
-kubectl --context k3d-hyhome -n monitoring annotate externalsecret k8s-otlp-token force-sync="$(date +%s)" --overwrite
-kubectl --context k3d-hyhome -n monitoring get externalsecret k8s-otlp-token
 kubectl --context k3d-hyhome -n monitoring rollout restart deployment/alloy-k8s-logs
 ```
 

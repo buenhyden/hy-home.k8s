@@ -305,14 +305,9 @@ ExternalSecret `k8s-otlp-token`이 `SecretSynced`가 아니면 OpenBao
 `secret/platform/k8s-otlp`의 `token` property와 ESO read policy
 (`secret/data/platform/k8s-otlp`)를 확인한다. 값은 운영자가 OpenBao에 줄바꿈 없이
 기록하고, 이 런북은 값을 읽거나 출력하지 않는다. 값을 고친 뒤 즉시 동기화가
-필요하면 운영자가 아래를 수행한다. 교체한 token은 Alloy 재시작 뒤 읽힌다. ESO와
-kubelet의 자동 갱신 시점은 검증되지 않았다.
-
-```bash
-# operator-approved: ESO 즉시 재동기화와 Alloy 재시작
-kubectl -n monitoring annotate externalsecret k8s-otlp-token force-sync="$(date +%s)" --overwrite
-kubectl -n monitoring rollout restart deployment/alloy-k8s-logs
-```
+필요하면 운영자가 [RUN-0011의 OTLP 토큰](./0011-openbao-cluster-integration-runbook.md#otlp-token)에
+있는 동기화 확인과 Alloy 재시작 단계를 수행한다. 교체한 token은 Alloy 재시작 뒤
+읽힌다. ESO와 kubelet의 자동 갱신 시점은 검증되지 않았다.
 
 판정 기준:
 

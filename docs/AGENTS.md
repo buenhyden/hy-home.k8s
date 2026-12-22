@@ -26,7 +26,7 @@ projection for your provider.
 | Stage 03 Spec, Plan and Task breakdown | [supervisor](../.agents/roles/supervisor.md) | `task-breakdown`, `execution-plan`, `risk-report` | `.claude/agents/supervisor.md` | `.codex/agents/supervisor.toml` |
 | Stage 05 runbooks and incident records | [doc-writer](../.agents/roles/doc-writer.md) | `ops-runbook`, `docs-stage-conformance` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
 | Stage 05 incident analysis and report drafts | [incident-responder](../.agents/roles/incident-responder.md) | `incident-postmortem`, `rca-methodology` | `.claude/agents/incident-responder.md` | `.codex/agents/incident-responder.toml` |
-| Stage 90 research and evidence | [docs-researcher](../.agents/roles/docs-researcher.md) | `docs-stage-routing`, `knowledge-map` | `.claude/agents/docs-researcher.md` | `.codex/agents/docs-researcher.toml` |
+| Stage 90 sourcing (the [doc-writer](../.agents/roles/doc-writer.md) authors the pack) | [docs-researcher](../.agents/roles/docs-researcher.md) | `docs-stage-routing`, `knowledge-map` | `.claude/agents/docs-researcher.md` | `.codex/agents/docs-researcher.toml` |
 | README navigation and cross-links | [wiki-curator](../.agents/roles/wiki-curator.md) | `docs-stage-conformance`, `knowledge-map` | `.claude/agents/wiki-curator.md` | `.codex/agents/wiki-curator.toml` |
 
 Claude reads each skill through `.claude/skills/<id>`, a link to the common
