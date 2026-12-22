@@ -1974,6 +1974,19 @@ class NativeDenyCoverageTests(unittest.TestCase):
         self.assertIsNone(decision('gh pr review 1 --request-changes -b "--approve"'))
         self.assertNotIn("Bash(*)", permissions["allow"])
 
+    def test_ordinary_branch_commands_are_not_denied(self):
+        bash = [rule for rule in self.deny if rule.startswith("Bash(")]
+        for command in (
+            "git branch",
+            "git branch new",
+            "git branch -d DEV-1",
+            "git branch -m old New",
+            "git branch -r --contains HEAD",
+            "git branch --list --format=%(refname)",
+        ):
+            with self.subTest(command=command):
+                self.assertFalse(any(_bash_rule_matches(r, command) for r in bash))
+
     def test_deletion_and_history_destruction_is_denied(self):
         self.assert_denied(
             (
@@ -2004,6 +2017,13 @@ class NativeDenyCoverageTests(unittest.TestCase):
                 "git branch -fd a",
                 "git branch -d a -f",
                 "git branch -r -D origin/a",
+                "git branch -rD origin/a",
+                "git branch -qD a",
+                "git branch -Dq a",
+                "git branch -qdf a",
+                "git branch -d --forc a",
+                "git branch -M a b",
+                "git branch -C a b",
                 "git checkout -f",
                 "git checkout --force main",
                 "git switch --discard-changes main",
