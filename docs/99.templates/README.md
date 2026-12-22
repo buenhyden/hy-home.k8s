@@ -1,6 +1,6 @@
 ---
 title: "99.templates"
-version: "1.0.6"
+version: "1.0.7"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -117,10 +117,7 @@ form 경로의 대응은 Registry만 소유한다.
   여섯 key 봉투와 `type: "common/readme"`, `status: "active"`, 별도 artifact
   identity 없는 형태를 공유한다. stage·collection README는 Stage README form을 쓰고,
   implementation(agent·provider README 네 곳 포함)·runtime-governance README는
-  Service README form을 쓰며,
-  `Overview`/`Scope`/`Structure`/`Usage`/`Related Documents` core는
-  workspace README만 공유하며, workspace README는 W03-D09에 따른 Stage 99
-  지역 역할의 자체 Workspace README form을 쓴다. 루트 README는 Registry form의 `Purpose`,
+  Service README form을 쓴다. 루트 README는 Registry form의 `Purpose`,
   `Repository Map`, `Getting Started`, `References`를 쓴다. 각 form과 선택
   module은 경로별 Registry profile이 고른다. README는 사람 독자만을 대상으로 한다. 폴더의 agent 지시는 그
   폴더의 `AGENTS.md`에 두며, 루트 `AGENTS.md`를 포함한 모든 `AGENTS.md`는
@@ -161,6 +158,10 @@ form 경로의 대응은 Registry만 소유한다.
   `governance-document`(provider 노트 세 개)도 각자의 지역 form을 쓴다.
   현행 작성 문서는 공통 외피의 네 H2와 여덟 H3를 물리적으로 사용하고,
   이전 역할별 제목과 표는 `본문과 규칙` 아래의 하위 절에 둔다.
+  목적·독자와 관련 문서는 외피의 해당 절에만 적고, 지역 양식의 본문에
+  같은 뜻의 절을 다시 두지 않는다. 예외는 둘이다. `prompt`의 `Overview`는
+  요청 빌더가 본문만 전달하므로 남기고, 평가 `task`·`score`의 `Overview`는
+  선언·관측 필드 표를 담으므로 남긴다.
   `provider-native`를 뺀 모든 Stage 99 지역 역할은 각자의 지역 form을 쓰며,
   Stage 90 보고서는 core 역할의 form을 쓴다. 연구 보고서는
   `research`(`Question and Scope`·`Sources`·`Analysis`·`Application and Limits`,

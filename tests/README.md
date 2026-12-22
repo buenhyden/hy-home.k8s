@@ -1,6 +1,6 @@
 ---
 title: "tests"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -43,7 +43,8 @@ platform은 tests의 진입 경로를 유지한다. 이 경로의 파일과 경�
 - [Scripts](../scripts/README.md)
 - Validation ownership ADR (`docs/00.workspace/02.architecture/02.decisions/README.md`)
 
-위의 승인된 결정이 검증 책임의 현재 owner다. 그 결정을 처음 실행한 완료 Spec과
+검증 책임의 현재 owner는 Quality policy와 `scripts/validation/registry.json`이고,
+위 결정은 그 근거다. 그 결정을 처음 실행한 완료 Spec과
 Task는 2026-12-12 이력 초기화 전에 삭제되어 남아 있지 않으며, 현재 규칙의
 근거로 쓰지 않는다.
 
@@ -111,8 +112,8 @@ Task는 2026-12-12 이력 초기화 전에 삭제되어 남아 있지 않으며,
    `test_*.py`는 `scripts/validation/contract-suites/`의 suite 파일 하나나 직접
    gate 하나에 속한다(문서 계약 스위트는 `document`, `document-forms`,
    `document-tasks`, `document-lifecycle`으로 분리되며 `run-contract-tests.py`는
-   모듈 2개 이상을 `--workers auto`로 병렬 실행한다). 순수 Python 회귀 게이트는
-   동일 입력에 대해 `same-lane` 재사용을 선언한다. 새 module은 suite 파일과
+   모듈 2개 이상을 `--workers auto`로 병렬 실행한다). Registry가
+   `same-lane`으로 선언한 회귀 게이트만 동일 입력의 결과를 재사용한다. 새 module은 suite 파일과
    Registry route를 함께 추가해야 분류된다.
 5. 마지막 독립 소비자가 없어지면 그 fixture도 삭제한다.
 6. 실행할 수 없는 hosted·provider·live 검사는 `DEFER`로 보고하며 로컬 PASS로

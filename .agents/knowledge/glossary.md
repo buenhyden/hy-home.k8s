@@ -1,13 +1,13 @@
 ---
 title: "Common Repository Vocabulary"
-version: "1.0.5"
+version: "1.0.6"
 type: "governance/vocabulary"
 status: "active"
 owner: "platform"
 updated: "2026-12-22"
 ---
 
-# Repository Vocabulary
+# Common Repository Vocabulary
 
 ## 문서 개요
 

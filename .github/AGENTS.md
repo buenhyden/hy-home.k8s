@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Agent instructions for `.github/`. The README is for human readers; these
+Agent instructions for `.github/`. `repository-surface.md` is for human readers; these
 rules are for AI agents. The repository root gateway (`AGENTS.md` or
 `CLAUDE.md`) and `.agents/governance/` still apply.
 

@@ -1,10 +1,10 @@
 ---
 title: "Formatting and Linting Policy"
-version: "3.0.1"
+version: "3.0.2"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-QUA-0003"
 scope:
   subject: "hy-home.k8s"
@@ -34,10 +34,6 @@ inside a tool's own configuration. Terminal-document immutability belongs to
 - [Quality Policy](0001-quality.md)
 - [Document Lifecycle Policy](../03.process/0003-document-lifecycle.md)
 - [Git Policy](../03.process/0004-git.md)
-
-**Responsibilities**
-
-Responsibilities are stated under Owner and Requirements.
 
 ## 내용 계약
 
@@ -69,9 +65,11 @@ about committed bytes.
 
 **Exclusions**
 
-Exclusions of files from formatters and linters are stated under Requirements.
+Exclusions of files from formatters and linters are stated under [Requirements](#requirements).
 
 #### 단계별 검증 매트릭스
+
+<a id="requirements"></a>
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -105,11 +103,11 @@ Exclusions of files from formatters and linters are stated under Requirements.
 
 #### 실패 처리 및 예외 기준
 
-Exception and escalation conditions are stated under Requirements.
+Exception and escalation conditions are stated under [Requirements](#requirements).
 
 **Approval and Review**
 
-Approval and review conditions are stated under Requirements.
+Approval and review conditions are stated under [Requirements](#requirements).
 
 A suppression is measured in a copy of the tracked corpus, not in the working tree, so a finding confined to terminal documents cannot be retired by editing and is only classified. The result holds for the measured hook revision and document states, and must be re-measured when a blocking document changes state or a hook revision moves. The hosted `ci-summary` job is not a formatter.
 

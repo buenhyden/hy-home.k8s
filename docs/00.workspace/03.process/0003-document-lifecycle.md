@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle Policy"
-version: "5.0.3"
+version: "5.0.4"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -57,10 +57,6 @@ the machine transition table.
 - [Software Development Lifecycle](0001-sdlc.md)
 - Document Profile Registry (`docs/99.templates/registry.json`)
 - [Document Authoring Policy](0002-document-authoring.md)
-
-**Responsibilities**
-
-Responsibilities are stated under Owner and Requirements.
 
 ## 내용 계약
 
@@ -169,11 +165,11 @@ whenever the registry lifecycle catalog changes.
 
 #### 예외 처리 및 만료 규칙
 
-Exception and escalation conditions are stated under Requirements.
+Exception and escalation conditions are stated under [Requirements](#requirements).
 
 **Approval and Review**
 
-Approval and review conditions are stated under Requirements.
+Approval and review conditions are stated under [Requirements](#requirements).
 
 The lifecycle validators do not decide holds, consumers or authority, which stay manual. A placeholder or date alone cannot establish resolution, and the manual disposition review of a document's normative, historical, audit and recovery value is not performed by a validator.
 
@@ -186,8 +182,6 @@ Apply the rule, enforcement and exception clauses in the payload together.
 ### 확인 기준
 
 Check named enforcement on actual input and report its evidence level accurately.
-
-Change and adoption conditions are stated under Enforcement.
 
 ## 관계와 출처
 

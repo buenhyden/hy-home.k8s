@@ -7,7 +7,7 @@ owner: "{{OWNER}}"
 updated: "{{UPDATED}}"
 ---
 
-# Repository Vocabulary
+# {{TITLE}}
 
 ## 문서 개요
 

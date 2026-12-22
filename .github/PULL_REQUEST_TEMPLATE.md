@@ -85,4 +85,4 @@ Secret handling (redaction boundary):
 
 - [ ] Only path, key, property, mount, and redacted evidence appear in PR prose and logs (no raw secret material)
 
-See [Approval Boundaries](../docs/00.workspace/04.quality/0002-approval-and-safety.md) and the [Local Harness Catalog](../.agents/roles/README.md).
+See [Approval Boundaries](../docs/00.workspace/04.quality/0002-approval-and-safety.md) and the [Agent Responsibilities](../.agents/roles/README.md).
