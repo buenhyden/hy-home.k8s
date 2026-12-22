@@ -216,12 +216,18 @@ tr -d '\r\n' < /s/k8s/grafana-kiali.token > /tmp/c/value && test -s /tmp/c/value
 Kiali는 시작할 때 토큰을 읽으므로 pod도 다시 만든다. 이전 Ready 상태는 새 토큰의 증거가 아니므로, 동기화 시각이 바뀌었는지 먼저 확인한다.
 
 ```bash
-# operator-approved: 동기화 시각이 바뀌고 Ready일 때만 synced가 나온다
-refreshed() { kubectl --context k3d-hyhome -n istio-system get externalsecret kiali-grafana-auth -o jsonpath='{.status.refreshTime}'; }
-BEFORE="$(refreshed)"
-kubectl --context k3d-hyhome -n istio-system annotate externalsecret kiali-grafana-auth force-sync="$(date +%s)" --overwrite
-for _ in $(seq 30); do NOW="$(refreshed)"; [ -n "$NOW" ] && [ "$NOW" != "$BEFORE" ] && break; sleep 2; done
-if [ -n "$NOW" ] && [ "$NOW" != "$BEFORE" ] && kubectl --context k3d-hyhome -n istio-system wait --for=condition=Ready externalsecret/kiali-grafana-auth --timeout=30s; then echo "synced"; else echo "NOT SYNCED: 다시 만들지 않는다"; fi
+# operator-approved: 첫 조회와 요청이 성공하고, 동기화 시각이 바뀌고, Ready일 때만 synced가 나온다
+state() { kubectl --context k3d-hyhome -n istio-system --request-timeout=5s get externalsecret kiali-grafana-auth -o jsonpath='{.status.refreshTime} {.status.conditions[?(@.type=="Ready")].status}'; }
+resync() {
+  BEFORE="$(state)" || return 1
+  kubectl --context k3d-hyhome -n istio-system --request-timeout=5s annotate externalsecret kiali-grafana-auth force-sync="$(date +%s)" --overwrite || return 1
+  for _ in $(seq 30); do
+    NOW="$(state)" && [ -n "${NOW% *}" ] && [ "${NOW% *}" != "${BEFORE% *}" ] && [ "${NOW##* }" = "True" ] && return 0
+    sleep 2
+  done
+  return 1
+}
+if resync; then echo "synced"; else echo "NOT SYNCED: 다시 만들지 않는다"; fi
 ```
 
 `synced`가 나온 뒤에만 실행한다.
@@ -267,12 +273,18 @@ tr -d '\r\n' < /s/k8s-otlp > /tmp/c/value && test -s /tmp/c/value && bao kv put 
 Alloy는 시작할 때 token을 읽으므로, 동기화 시각이 바뀐 것을 확인한 뒤 다시 시작한다.
 
 ```bash
-# operator-approved: 동기화 시각이 바뀌고 Ready일 때만 synced가 나온다
-refreshed() { kubectl --context k3d-hyhome -n monitoring get externalsecret k8s-otlp-token -o jsonpath='{.status.refreshTime}'; }
-BEFORE="$(refreshed)"
-kubectl --context k3d-hyhome -n monitoring annotate externalsecret k8s-otlp-token force-sync="$(date +%s)" --overwrite
-for _ in $(seq 30); do NOW="$(refreshed)"; [ -n "$NOW" ] && [ "$NOW" != "$BEFORE" ] && break; sleep 2; done
-if [ -n "$NOW" ] && [ "$NOW" != "$BEFORE" ] && kubectl --context k3d-hyhome -n monitoring wait --for=condition=Ready externalsecret/k8s-otlp-token --timeout=30s; then echo "synced"; else echo "NOT SYNCED: 재시작하지 않는다"; fi
+# operator-approved: 첫 조회와 요청이 성공하고, 동기화 시각이 바뀌고, Ready일 때만 synced가 나온다
+state() { kubectl --context k3d-hyhome -n monitoring --request-timeout=5s get externalsecret k8s-otlp-token -o jsonpath='{.status.refreshTime} {.status.conditions[?(@.type=="Ready")].status}'; }
+resync() {
+  BEFORE="$(state)" || return 1
+  kubectl --context k3d-hyhome -n monitoring --request-timeout=5s annotate externalsecret k8s-otlp-token force-sync="$(date +%s)" --overwrite || return 1
+  for _ in $(seq 30); do
+    NOW="$(state)" && [ -n "${NOW% *}" ] && [ "${NOW% *}" != "${BEFORE% *}" ] && [ "${NOW##* }" = "True" ] && return 0
+    sleep 2
+  done
+  return 1
+}
+if resync; then echo "synced"; else echo "NOT SYNCED: 재시작하지 않는다"; fi
 ```
 
 `synced`가 나온 뒤에만 실행한다.
