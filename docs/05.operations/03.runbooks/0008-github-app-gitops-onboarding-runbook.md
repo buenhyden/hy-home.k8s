@@ -1,10 +1,10 @@
 ---
 title: "GitHub 앱 GitOps 온보딩 런북"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-11"
+updated: "2026-12-22"
 artifact_id: "RUN-0008"
 ---
 
@@ -256,8 +256,12 @@ AnalysisTemplate 실패나 수동 중단이 필요하면 이후 배포를 멈추
 Git 변경에서 `external-secret.yaml`을 활성화하고 Rollout의 `envFrom`을
 연결한다. OpenBao 경로와 `remoteRef.key` 규칙은
 [POL-0005](../02.policies/0005-app-gitops-onboarding-policy.md)의 3-3 시크릿 관리
-표가 소유한다. 승인된 operator가 OpenBao policy를 별도 절차로 갱신한 뒤 다음
-read-only 상태만 확인한다.
+표가 소유한다. ESO는 `infrastructure/vault/policies/eso-read.hcl`에 적힌 정확한
+경로만 읽으므로, 같은 Git 변경에서 `secret/data/apps/${APP}/config`와
+`secret/metadata/apps/${APP}/config`의 read를 그 파일에 추가하고
+`scripts/validate-vault-eso-contracts.py`의 `EXPECTED_POLICY_PATHS`에도 넣는다.
+와일드카드 경로는 검증기가 거절한다. 승인된 operator가 병합된 policy를 OpenBao에
+별도 절차로 적용한 뒤 다음 read-only 상태만 확인한다.
 
 ```bash
 kubectl get externalsecret -n apps ${APP}-secret
