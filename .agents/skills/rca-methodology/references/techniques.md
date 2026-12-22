@@ -1,7 +1,7 @@
 # Root Cause Analysis Technique Reference
 
-Five techniques worked through on a cluster incident — 5 Whys, Fishbone,
-Fault Tree Analysis, change analysis, and the cognitive-bias checklist —
+Four techniques worked through on a cluster incident — 5 Whys, Fishbone,
+Fault Tree Analysis, and change analysis — with a cognitive-bias checklist,
 followed by the guide that says which situation suits which. Read the
 technique the analysis is using; `../SKILL.md` owns the selection and the
 structure the result takes.

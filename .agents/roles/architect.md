@@ -1,10 +1,10 @@
 ---
 title: "Architect Responsibility"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # architect Responsibility
@@ -33,7 +33,7 @@ Own structural decisions and architecture descriptions, and trace them to requir
 
 #### Authority Boundary
 
-Under [agent execution](../governance/agent-execution.md) this role writes only decisions and architecture descriptions at their subject owner: product architecture under `docs/02.architecture/` and workspace architecture under `docs/00.workspace/02.architecture/`. It never edits an accepted ADR in place. It hands prose repair to [doc-writer](doc-writer.md), implementation to [k8s-implementer](k8s-implementer.md), trust-boundary judgment to [security-auditor](security-auditor.md), and ownership questions to [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
+Under [agent execution](../governance/agent-execution.md) this role writes only decisions and architecture descriptions at their subject owner: product architecture under `docs/02.architecture/` and workspace architecture under `docs/00.workspace/02.architecture/`. It edits a clause of an accepted ADR in place only when the operator accepts that revision, as [AUTHOR-R013](../../docs/00.workspace/03.process/0002-document-authoring.md#requirements) states. It hands prose repair to [doc-writer](doc-writer.md), implementation to [k8s-implementer](k8s-implementer.md), trust-boundary judgment to [security-auditor](security-auditor.md), and ownership questions to [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
 
 #### Governance Context
 
@@ -70,7 +70,8 @@ content is not a structural choice, is a different task.
 
 ##### Guardrails
 
-- Do not edit an accepted decision in place; write a successor and retire
+- Edit a clause of an accepted decision in place only when the operator accepts
+  that revision and the owning Task records it (AUTHOR-R013); otherwise write a successor and retire
   the predecessor as [DOCLIFE-R008](../../docs/00.workspace/03.process/0003-document-lifecycle.md#requirements)
   states.
 - Do not record a decision that names no alternative and no forgone property.
@@ -91,7 +92,7 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 #### Validation and Refresh
 
-Per [work lifecycle](../workflows/work-lifecycle.md), run `scripts/validate-markdown-profiles.py --mode strict`, `scripts/validate-links-and-owners.py --mode strict` and `scripts/validate-document-lifecycle.py --mode strict` on the touched product or workspace architecture documents; report each as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Review this role when its responsibility changes; update machine references only in the registry.
+Per [work lifecycle](../workflows/work-lifecycle.md), run `scripts/validate-markdown-profiles.py --mode strict`, `scripts/validate-links-and-owners.py --mode strict` and `scripts/validate-document-lifecycle.py --mode strict` on the touched product or workspace architecture documents; report each as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). Run the Python commands with the validation environment interpreter ([local validation environment](../../docs/00.workspace/05.environment/0001-local-validation-environment.md)). Review this role when its responsibility changes; update machine references only in the registry.
 
 #### Related Documents
 

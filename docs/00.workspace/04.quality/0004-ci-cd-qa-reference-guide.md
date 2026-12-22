@@ -1,10 +1,10 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "3.0.3"
+version: "3.0.4"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-QUA-0004"
 scope:
   subject: "hy-home.k8s"
@@ -92,6 +92,7 @@ style·목적 검사를 각자의 입력에서 확인하며, 현재 범위는
 | global QA 계약 변경 또는 명시적 한정 감사 | 변경 목적에 해당하는 named 동작·보안 회귀와 선택된 affected/staged gate | 사전 도구·예산 확인 후 필요한 보호만 확인; full/ci sweep·blanket unit discovery는 선택하지 않음 |
 | hosted CI | GitHub Actions의 PR branch·title result·`ci-summary`와 별도 PR `style-pr` | 해당 PR merge candidate의 SHA/run에서 branch·trusted-base authored title 문법과 선택된 style·affected purpose 검사 결과를 확인; 로컬 QA 실행 증거를 대리하지 않음 |
 
+Python 명령은 [로컬 검증 환경](../05.environment/0001-local-validation-environment.md)의 interpreter로 실행한다.
 명령과 옵션의 현재 정의는 [`scripts/README.md`](../../../scripts/README.md)를
 따른다. 문서에 고정된 validator 개수나 fixture 개수를 성공 기준으로 삼지
 않는다. PR에 선택된 문서 링크·owner 검사는 호스팅 목적 검사에도 포함될 수 있으며, 어느 정적 검사의 PASS도
@@ -102,8 +103,8 @@ style·목적 검사를 각자의 입력에서 확인하며, 현재 범위는
 `.github/workflows/ci.yml`이 job 이름, 의존 관계, 실행 조건의 canonical
 source이며, job과 required check의 현재 구성은
 [GitHub Configuration Hub](../../../.github/repository-surface.md)가 설명한다.
-`main` 보호가 요구하는 check는 `ci-summary`와 PR 전용 `style-pr` 두 개이며,
-`independent-review`는 2026-11-03에 제거되었다. 의도한 원격 설정과 읽기 확인
+`main` 보호가 요구하는 check는 `ci-summary`와 PR 전용 `style-pr` 두 개다.
+의도한 원격 설정과 읽기 확인
 경계는 [main 보호 기록](../../../.github/rulesets/main-protection.md)이 소유한다.
 `main` 하나의 trunk와 짧은 feature branch 전략은
 [WS-ADR-0007](../02.architecture/02.decisions/0007-single-main-trunk-branch-strategy.md)가

@@ -3,11 +3,11 @@ name: "workspace-harness-audit"
 description: "Use when auditing workspace-wide SDLC, agent governance, GitOps, scripts, and QA ownership against an approved request."
 metadata:
   title: "Workspace Harness Audit"
-  version: "1.2.0"
+  version: "1.2.1"
   type: "governance/skill"
   status: "active"
   owner: "platform"
-  updated: "2026-12-12"
+  updated: "2026-12-22"
 disable-model-invocation: true
 ---
 
@@ -89,8 +89,10 @@ governance beside an existing owner.
 
 For each gap, separate what the audit may settle from what it must route.
 Remove a duplicate owner only when both tests pass: every current obligation
-is promoted to its owner, and no actual consumer remains. Git-backed recovery
-is not a precondition for permanent deletion. Execute approved gaps only, change
+is promoted to its owner, and no actual consumer remains. Removing a governed
+document outside a finished Stage 03 package also needs the recovery proof of
+[DOCLIFE-R015](../../../docs/00.workspace/03.process/0003-document-lifecycle.md#requirements).
+Execute approved gaps only, change
 behavior in the owning Spec, and record priority, dependencies, file ownership,
 rollback, and deferred external work in the owning Plan/Task under its existing
 package IDs.

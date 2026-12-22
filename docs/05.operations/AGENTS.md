@@ -83,7 +83,7 @@ Protected actions are stated in rules 2, 3 and 5 under Local Obligations.
 
 Select the document checks in the parent `AGENTS.md`. When an executable
 snippet or its safety boundary changes, also check command boundary markers
-with `python3 scripts/validation/repository/quality.py --root .`.
+with `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validation/repository/quality.py --root .`.
 
 ### Reporting
 
