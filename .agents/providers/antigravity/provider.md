@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.6.1"
+version: "0.6.2"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -86,8 +86,8 @@ folder `AGENTS.md` below the root by itself.
   capture 5. The adapter takes the event kind only from its command argument;
   a call without a known kind is a `deny`, and an unreadable intake event
   answers `{}` because intake only observes. A guard or intake launcher started
-  outside a Git checkout prints a `deny` or `{}` itself; a missing `python3`
-  or a native kill still leaves stdout empty. The validator checks the hook set,
+  outside a Git checkout or without `python3` prints a `deny` or `{}` itself; a
+  native kill still leaves stdout empty. The validator checks the hook set,
   events, matcher, timeout range, scripts and capture's JSON output. No Antigravity JSONL transcript exists on the operator host (its
   conversations are kept as `.db` files), so the transcript row schema is
   `UNKNOWN` and only row structure is kept.
@@ -101,22 +101,25 @@ folder `AGENTS.md` below the root by itself.
   and its body lists the common role, the registry, the work lifecycle and
   the role's skill procedures as reads. `model`, `tools`,
   `commandExecutionPolicy`, `skills`, `mcpServers` and `plugins` are left
-  out: the read tool names a `tools` list would need, the policy values and
-  the `skills` value format are undocumented. An omitted `model` means
+  out. The vendor now documents read tool names such as `read_file`, the
+  `commandExecutionPolicy` values (`off`, `auto`, `eager`, `sandbox`) and
+  `skills` as paths ([subagents](https://antigravity.google/docs/subagents/),
+  [hooks](https://antigravity.google/docs/hooks), read 2026-12-22), but this
+  repository has not adopted or observed them. An omitted `model` means
   `inherit`, so a role runs on the model and thinking level of its parent
   session. The [field](https://antigravity.google/docs/subagents/) takes only
   `inherit`, `flash` or `pro` (read 2026-12-22), never a model name, and has no
   thinking level; `pro` does not promise the newest model. To run the roles on
-  the latest model, select it in the session: Gemini 4 Neon on paid plans, or
-  Gemini Helium, which [every plan offers](https://antigravity.google/docs/models/). The
-  documented tool names (`run_command`, `write_file`, `edit_file` and the
-  subagent tools) alone could not keep reading. The validator classes
+  the latest model the subscription offers, select it in the session: Gemini 4
+  Neon on paid plans, which `agy models` (1.6.1, 2026-12-22) listed for the
+  signed-in account, or Gemini Helium, which
+  [every plan offers](https://antigravity.google/docs/models/). The validator classes
   `run_command` as a read tool for a binding's class ceiling; that is
-  advisory, as for Claude's `Bash`, because a shell can write. Until those values are
-  observed, Antigravity does not enforce the permission ceiling from these
+  advisory, as for Claude's `Bash`, because a shell can write. Until a `tools` list is
+  adopted and observed, Antigravity does not enforce the permission ceiling from these
   files: a child takes its parent's tools and permissions. A read-only or
-  orchestration role is therefore not invocable until its read tool names
-  are observed and bound, and a mutating role holds its scope only through
+  orchestration role is therefore not invocable until its read tools
+  are bound and observed, and a mutating role holds its scope only through
   the role text. Observed on `agy` 1.5.29 (2026-12-12, agent-run with the
   operator's approval): the invocable custom agents were exactly the nine
   projections with `subagent: true`, and one `invoke_subagent` turn ran two
@@ -147,12 +150,14 @@ denied ("tool call denied by pre-tool hook: [FAIL] BRIEF-NOT-SHOWN") and left
 no file; after the session recorded its brief an edit was allowed and applied;
 capture recorded `SessionStart`, `PostInvocation` and `Stop`. Headless print
 mode denies a tool that needs an interactive permission, so the hook decides
-only for tools allowed natively. How Antigravity treats a crashed, timed-out
-or malformed hook and the hook process working directory and shell are
-undocumented and `UNKNOWN`; the hook's exit status is not reported and stays
-`UNKNOWN`. A hook that cannot start may leave writes unguarded; the launchers
-answer a `deny` outside a checkout or without `python3`, but a native kill is
-not covered. Interactive IDE sessions are not separately observed.
+only for tools allowed natively. The vendor documents that a workspace hook
+fails open: a missing binary, a nonzero exit, a timeout, invalid JSON or an
+unknown `decision` is ignored and the tool call proceeds
+([hooks](https://antigravity.google/docs/hooks), read 2026-12-22). The adapter
+therefore exits 0 with a `deny` on every refusal it can catch, and the launchers
+answer a `deny` outside a checkout or without `python3`; a native kill or the
+hook's own timeout leaves the write unguarded. Hooks run through `sh` on Linux,
+and the hook process working directory stays `UNKNOWN`. Interactive IDE sessions are not separately observed.
 
 #### Related Documents
 

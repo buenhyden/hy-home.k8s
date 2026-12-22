@@ -1,6 +1,6 @@
 ---
 title: "Model Selection Policy"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -86,9 +86,11 @@ them; an authorized provider response may establish an observed limit or
 `Retry-After` for that actual request. When a real limit interrupts dependent
 work, record the response, remaining scope and next owner in the Task.
 
-A Codex binding names the vendor's latest released model for its tier, not the
-models the signed-in account offers (operator decision, 2026-12-22); the Claude
-aliases already follow the newest generation. A run uses only an available,
+The operator set the basis for the latest model per provider (2026-12-22). A
+Codex binding names the vendor's latest released model for its tier, even when
+the signed-in account does not offer it. Claude and Antigravity follow the
+latest model their subscription plan offers: Claude through the family aliases,
+Antigravity through the model selected in the session. A run uses only an available,
 permitted model. An unsupported or rejected model is DEFER for that dependent
 run until an account that offers it is used or the operator authorizes another
 supported choice; no agent rebinds or substitutes a model by itself. Deadlines, timeboxes, allocations and reserves are governed by

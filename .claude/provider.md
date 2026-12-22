@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.8"
+version: "2.1.9"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -74,13 +74,13 @@ invocation. The common procedure retains the selected role and user scope.
   of a `.env.*` wildcard, so the committed `.env.example` stays open to the
   file tools; the shell keeps `* .env*` and `*/.env*` for every
   `.env` path, and a variant name the list does not carry is residual.
-  Read-only Git and GitHub commands, commit,
+  Read-only Git and GitHub commands, commit, local `git merge`,
   push, tag, pull request creation, readiness, approval and merge, Release and
   workflow commands and the release producer are allowed because an operator
   request is their approval; `gh api` and `git -C` ask, because a prefix rule
   cannot see their effect; `disableBypassPermissionsMode` is `disable`. The
   deny list carries forced merge; a push to `main` by name, `heads/main` or an
-  implicit destination (a bare push, a remote alone, `HEAD`, `@`, `--all`,
+  implicit destination (a bare push, `origin` alone, `HEAD`, `@`, `--all`,
   `--branches` and the common option-only forms); the `+` force refspec; the
   push force, delete, mirror and prune options and the tag force and delete
   options, with their unique prefixes and two-letter clusters; a fetch into a
@@ -91,7 +91,8 @@ invocation. The common procedure retains the selected role and user scope.
   `--exec`, `--output`) are denied, together with the unique abbreviations
   that an allowed command accepts (`--upl`, `--rece`, push `--e`, and
   ls-remote `--u` and `--exe`); a receive-pack or upload-pack program set in
-  configuration is not seen. Residual, not coverage: a tag rewrite that
+  configuration is not seen. Residual, not coverage: a push that names only
+  another remote, a tag rewrite that
   no deny rule matches (for example a longer `git tag` cluster, a refspec
   deletion of a tag, a fetch form the fetch rules miss, or a configured
   tag refspec or tag pruning), a Release or `v` tag made outside the release
@@ -224,8 +225,9 @@ read 2026-12-22; Opus 5.6 and Sonnet 5.6 need Claude Code 2.1.354). Those models
 default to `medium`. Every role here binds `high`, the documented level for work
 where verification matters, except `doc-writer` and `wiki-curator` at `medium`;
 `xhigh` needs a measured gain. Only supervisor and architect bind
-`fable`. A running session keeps the definitions it loaded at start, so verify
-a changed projection from a new session. Native macOS and Linux builds from
+`fable`. A running session picks up a changed projection within seconds
+([subagent files](https://code.claude.com/docs/en/sub-agents), read 2026-12-22),
+but a subagent that already started keeps its definition. Native macOS and Linux builds from
 2.1.117 removed `Grep` and `Glob`, moved search into Bash, and drop the unknown
 names silently. The repository therefore gives every role's Claude scope `Bash`, and
 `Grep` and `Glob` stay for the builds that still ship them. How the two read-only

@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.11"
+version: "2.1.12"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -64,7 +64,11 @@ team document, not a special automatic entry filename.
   [Claude bindings](../.claude/bindings.json) separately map that class to a
   native `tools` allowlist. Each role projection consumes its provider's
   binding. The validator checks this configuration, not whether a client
-  applied it.
+  applied it. The vendor states that `sandbox_mode` in a custom agent file does
+  not override the parent: a child inherits the parent turn's sandbox and
+  approval settings ([subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),
+  read 2026-12-22). The projected value records the intended ceiling only, so
+  set the parent to read-only before it delegates to a read-only role.
 - On the observed Windows Desktop over SSH path with App Server 0.169.0,
   the reviewer inherited the parent turn's writable scope despite the role
   projection. The client prepared the request without a named permission
@@ -151,9 +155,9 @@ team document, not a special automatic entry filename.
   [Model selection](../.agents/governance/model-selection.md) owns this rule:
   Codex delegation is `DEFER` on that sign-in, and an agent must not rebind or
   substitute a model to clear it.
-- The intended boundary for a non-authoring role on this provider is the
-  operating-system `sandbox_mode` mapped by its binding under the neutral class
-  ceiling. A delivered hook does not establish sandbox enforcement. On this
+- The boundary for a non-authoring role on this provider is the parent
+  session's operating-system sandbox, set to the `sandbox_mode` its binding
+  maps under the neutral class ceiling. A delivered hook does not establish sandbox enforcement. On this
   host `bwrap` could not start the sandbox: on 2026-09-27 (`codex-cli 0.155.1`)
   a probe write was then refused fail-closed, and in a separate observation,
   whose date and client version are not recorded, commands ran outside the
@@ -165,10 +169,10 @@ team document, not a special automatic entry filename.
   `systemMessage`, and treats `decision:approve`, `continue:false`,
   `stopReason` and `suppressOutput` as unsupported. A non-zero exit that writes
   a reason to standard error blocks the call. The shared guard emits
-  `systemMessage`, the exit-with-reason form and, also
+  `systemMessage`, the exit-with-reason form and also
   `hookSpecificOutput.additionalContext` carrying its guidance, a line naming
   each write target's folder `AGENTS.md` paths on every write, and the text of
-  that chain beyond the root-to-cwd chain Codex loads itself (Codex only; Claude loads it through folder `CLAUDE.md` imports), once per session (on every call without a `session_id`; not again
+  that chain below the root `AGENTS.md`, which Codex loads itself (Codex only; Claude loads it through folder `CLAUDE.md` imports), once per session (on every call without a `session_id`; not again
   after a context compaction). The current documentation lists `additionalContext` for
   `PreToolUse`, but the response contract observed above on 0.153.4 listed
   only three fields. Delivery of `additionalContext` on 0.166.0 was
@@ -190,7 +194,7 @@ team document, not a special automatic entry filename.
   `tests/test_k8s_pre_edit_hook.py`. These static checks do not establish event
   delivery. The operator's new trusted Codex session on 2026-10-14 observed a
   `PreToolUse` denial on an `apply_patch` probe with no file created after
-  `/hooks` review . It also observed a dummy
+  `/hooks` review. It also observed a dummy
   secret-named environment variable absent and a network approval prompt;
   those observations do not prove the environment filter's specific cause or
   sandbox isolation. Keep config parsing, hook delivery, rule matching, approval
