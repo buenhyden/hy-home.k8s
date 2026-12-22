@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Agent instructions for `docs/90.references/` and its `audits/`, `data/` and
-`research/` collections. The parent [`docs/AGENTS.md`](../AGENTS.md) still
+Agent instructions for `docs/90.references/` and its `01.research/`, `02.audits/` and
+`03.data/` collections. The parent [`docs/AGENTS.md`](../AGENTS.md) still
 applies.
 
 ## Scope

@@ -12,8 +12,9 @@ Stage 02 holds temporary product design: the product (local k8s GitOps platform)
 Descriptions (AD), which expand requirements into system boundaries, views and
 quality attributes, and its Architecture Decision Records (ADR), which record
 durable platform decisions. The product AD/ADR are not permanent operating owners; durable product
-meaning lives in `docs/05.operations/` (policies, runbooks, guides) and these
-documents leave at the final cutover. Work-system records (documents, agents, QA, CI,
+meaning lives in `docs/05.operations/` (policies, runbooks, guides), and each
+document leaves once its durable facts are in a current Stage 05 owner.
+Work-system records (documents, agents, QA, CI,
 Git, release, disposition) belong in `docs/00.workspace/02.architecture/`.
 
 | Work here | Role (`.agents/roles/`) | Skills | Claude | Codex |
@@ -57,7 +58,7 @@ Canonical sources are the documents linked or named in the opening paragraph and
    states. A heading or table move that keeps every sentence and fact is not
    a revision, and folding the still-valid clauses of a current-state
    amendment into the ADRs it amends is not one either; the emptied amendment
-   leaves at the final cutover.
+   leaves under the document lifecycle policy.
    When a successor is used, write an ADR whose
    `supersedes` and Traceability keep the predecessor ID, and delete the
    predecessor in the same change. There is no `superseded` state in this stage.

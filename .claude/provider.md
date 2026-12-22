@@ -1,10 +1,10 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.4"
+version: "2.1.5"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Claude Provider Notes
@@ -171,21 +171,10 @@ invocation. The common procedure retains the selected role and user scope.
   an unavailable or failed boundary for its actual execution surface. How
   this differs from Codex is owned by
   [SAFE-R018](../.agents/governance/approval-and-safety.md#execution-controls).
-- Claude CLI 2.1.328 advertised `--restricted`, `--safe-mode`,
-  `--strict-mcp-config`, and `--tools`. The selected P06 review route uses a
-  separate parent over a disposable packet directory with `--restricted`,
-  `--safe-mode`, `--strict-mcp-config`, and `--tools Read`. Restricted mode
-  excludes command/code tools unless explicitly re-added, confines file tools
-  to the working directory, and ignores user, project and local settings;
-  safe mode removes custom agents, plugins and hooks except managed ones.
-  An explicit empty MCP config is supplied with strict mode; check the
-  effective tools and managed hooks. The ordinary review uses `--tools Read`.
-  A separate dummy-write diagnostic may expose `Read,Write` with `Read`
-  allowed, `dontAsk` and `mcp__*` denied, then return to the ordinary route.
-  The packet supplies the current role and review inputs explicitly. This is
-  an advertised configuration path, not evidence that it ran or denied a write.
-  The [independent review environment](../docs/00.workspace/05.environment/0002-independent-review-environment.md)
-  (WS-ENV-0002) owns the procedure.
+- Run an independent read-only review through the
+  [independent review environment](../docs/00.workspace/05.environment/0002-independent-review-environment.md)
+  (WS-ENV-0002), which owns the procedure and its CLI flags. A configured
+  route is not evidence that it ran or denied a write.
 - Claude loads root `CLAUDE.md`, not a folder `AGENTS.md`: with a `CLAUDE.md`
   present, Claude Code 2.1.319 reads no `AGENTS.md`, and the setting that loads
   both is ignored in project settings (observed 2026-11-06). Each folder that

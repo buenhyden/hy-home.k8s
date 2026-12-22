@@ -68,7 +68,8 @@ Protected actions are stated in rules 3, 4, 6 and 9 under Local Obligations.
 
 ### Checks
 
-Run the selected checks with `python3 scripts/qa.py staged`, or these
+Run the selected checks with
+`"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, or these
 directly:
 
 - `python3 scripts/validate-github-actions-security.py --root .`

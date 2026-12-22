@@ -67,7 +67,8 @@ Protected actions are stated in rules 1 and 2 under Local Obligations.
 
 ### Checks
 
-Run the selected checks with `python3 scripts/qa.py staged`, or these
+Run the selected checks with
+`"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, or these
 directly:
 
 - `bash scripts/validate-gitops-structure.sh`

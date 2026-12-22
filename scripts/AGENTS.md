@@ -65,7 +65,8 @@ This folder adds no protected action beyond the approval and safety policy; if w
 
 ### Checks
 
-Run the selected checks with `python3 scripts/qa.py staged`, or these
+Run the selected checks with
+`"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, or these
 directly:
 
 - `python3 scripts/validate-affected-surfaces.py --root .`

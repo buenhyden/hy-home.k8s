@@ -62,7 +62,8 @@ Protected actions are stated in rule 3 under Local Obligations.
 
 ### Checks
 
-Run the selected checks with `python3 scripts/qa.py staged`, or these
+Run the selected checks with
+`"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, or these
 directly:
 
 - `bash scripts/validate-policy-gates.sh .`
