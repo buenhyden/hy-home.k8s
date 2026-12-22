@@ -9,7 +9,7 @@ metadata:
     # bootstrap이 kubectl apply로 만든 것을 선언적으로 채택하되, 삭제 권한은 주지 않는다.
     argocd.argoproj.io/sync-options: Prune=false
   labels:
-    # PSS: ADR 0025의 판단 기준을 그대로 적용한다. argo-cd 10.4.0의 10개 워크로드는
+    # PSS: PROD-ADR-0009의 판단 기준을 그대로 적용한다. argo-cd 10.4.0의 10개 워크로드는
     # 모두 Restricted를 통과하지만, 그것은 이 차트 버전에 대한 사실이지 차트의 속성이
     # 아니다. 여기서 enforce를 걸면 차트 업그레이드가 회귀했을 때 ArgoCD가 스스로를
     # 기동하지 못하는 자기 잠금이 되므로, 관측만 하고 집행하지 않는다.

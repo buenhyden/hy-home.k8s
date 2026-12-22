@@ -41,11 +41,11 @@ platform은 tests의 진입 경로를 유지한다. 이 경로의 파일과 경�
 배포, 원격 상태, live cluster 준비 상태를 주장하지 않는다.
 
 - [Scripts](../scripts/README.md)
-- Validation ownership ADR (`docs/02.architecture/02.decisions/README.md`)
+- Validation ownership ADR (`docs/00.workspace/02.architecture/02.decisions/README.md`)
 
 위의 승인된 결정이 검증 책임의 현재 owner다. 그 결정을 처음 실행한 완료 Spec과
-Task는 삭제되었고 Git history에서 복구한다. 그 문서들은 한 번 실행한 일을
-기록할 뿐 지금 유효한 규칙을 다시 선언하지 않는다.
+Task는 2026-12-12 이력 초기화 전에 삭제되어 남아 있지 않으며, 현재 규칙의
+근거로 쓰지 않는다.
 
 ###### Audience
 
