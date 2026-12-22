@@ -110,7 +110,11 @@ folder `AGENTS.md` below the root by itself.
   session. The [field](https://antigravity.google/docs/subagents/) takes only
   `inherit`, `flash` or `pro` (read 2026-12-22), never a model name, and has no
   thinking level; `pro` does not promise the newest model. To run the roles on
-  the latest model the subscription offers, select it in the session: Gemini 4
+  the latest model the subscription offers, name it in the user's
+  `~/.gemini/antigravity-cli/settings.json` as `"model": "Gemini Neon (High)"`,
+  the label that `/model` saves; the roles inherit it. An unknown label falls
+  back to another model without an error, so check the label in the CLI log
+  (observed on 1.6.1, 2026-12-22). That model is Gemini 4
   Neon on paid plans, which `agy models` (1.6.1, 2026-12-22) listed for the
   signed-in account, or Gemini Helium, which
   [every plan offers](https://antigravity.google/docs/models/). The validator classes
