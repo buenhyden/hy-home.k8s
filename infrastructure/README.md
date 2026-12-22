@@ -1,6 +1,6 @@
 ---
 title: "infrastructure"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -33,7 +33,7 @@ platform은 infrastructure의 진입 경로를 유지한다. 이 경로의 파�
 
 ##### Purpose
 
-이 디렉터리는 로컬 Kubernetes 플랫폼 부트스트랩에 필요한 인프라 설정을 담는다. Linux server/native Docker Engine/k3d 클러스터, 외부 서비스 연동 계약, ArgoCD 설치 값 파일, bootstrap 검증 스크립트, 정적 계약 테스트를 포함한다.
+이 디렉터리는 로컬 Kubernetes 플랫폼 부트스트랩에 필요한 인프라 설정을 담는다. Linux server/native Docker Engine/k3d 클러스터, 외부 서비스 연동 계약, ArgoCD 설치 값 파일, 라이브 검증 스크립트를 포함한다. 정적 계약 검사는 `scripts/`가, 회귀 테스트는 `tests/`가 소유한다.
 
 이 경로는 로컬 k3d 플랫폼을 만들기 위한 실행 자산을 보관하지만, 정상 운영 변경은 `gitops/` 선언과 ArgoCD reconciliation을 통해 처리한다.
 
@@ -124,7 +124,7 @@ secret과 credential을 저장소에 커밋하지 않는 경계는 아래 Usage 
 - k3d 클러스터 설정과 bootstrap 스크립트
 - ArgoCD Helm values와 초기 GitOps 연결 자산
 - MetalLB/EndpointSlice 같은 로컬 외부 서비스 연결 manifest
-- repo-backed 정적 검증 스크립트와 계약 테스트
+- bootstrap 뒤 상태를 확인하는 라이브 검증 스크립트(`verify/`)
 
 <a id="out-of-scope"></a>
 **Out of Scope**
@@ -237,7 +237,7 @@ rollback은 백업 파일을 `~/.kube/config`로 되돌리는 방식이다.
 - `probe RUN`은 열린 namespace와 거부 정책 namespace에서 대상 TCP 연결을
   시험한다. 닫힌 포트 대조가 unreachable이어야 결과가 유효하다.
 
-이 호스트의 k3s `v1.35.0-k3s1`(k3d 5.9)에서 거부 정책 namespace의 운영망
+이 호스트의 이전 이미지 k3s `v1.35.0-k3s1`(k3d 5.9)에서 거부 정책 namespace의 운영망
 egress는 실제로 막혔다. 다만 제품 정책은 여러 namespace에서 `192.168.0.13`으로의
 egress를 허용하고 NetworkPolicy는 허용만 더하므로, 그 namespace에서 pod를
 돌리는 시험은 운영망에 닿을 수 있다. 클러스터 전체 차단은 호스트 방화벽이나
@@ -259,7 +259,7 @@ Test Inventory가 소유한다.
 - `./bootstrap-local.sh`는 Vault KV(`secret/platform/argocd`)의 `valkey_password`를 유일한 소스로 사용한다.
 - 외부 Vault 운영자는 `eso-read-platform` role에
   `bound_audiences=vault`를 설정해야 한다.
-- `vault-backend`의 HTTP 전송은 local-only k3d 예외이며 production TLS가 아니다.
+- `vault-backend`는 `https://openbao.hy.home.arpa`에 TLS로 접근하고 `openbao-ca` ConfigMap의 mkcert root CA로 검증한다(PROD-ADR-0016).
 - 외부 서비스(Vault/PostgreSQL/Valkey)는 별도 워크스페이스(repo)에서 관리한다.
 - `./bootstrap-local.sh`의 `kubectl apply`는 ArgoCD 소유권이 생기기 전 초기 namespace, secret, MetalLB, root GitOps application 생성을 위한 bootstrap-only 예외다. 정상 운영 변경은 GitOps PR과 ArgoCD reconciliation으로 처리한다.
 

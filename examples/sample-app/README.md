@@ -1,10 +1,10 @@
 ---
 title: "sample-app"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 # sample-app
 
@@ -61,7 +61,7 @@ examples/sample-app/
 
 ##### Interfaces
 
-- Policy: `../../docs/05.operations/policies/README.md` (`docs/05.operations/02.policies/README.md`)
+- Policy: `docs/05.operations/02.policies/README.md`
 
 ###### Security Boundary
 
@@ -168,7 +168,7 @@ Kubernetes manifest, secret 처리 검사를 실행한다.
 
 ###### Runbook Links
 
-- Runbook: `../../docs/05.operations/runbooks/README.md` (`docs/05.operations/03.runbooks/README.md`)
+- Runbook: `docs/05.operations/03.runbooks/README.md`
 
 ## 적용과 확인
 

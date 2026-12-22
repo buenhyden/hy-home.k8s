@@ -18,10 +18,11 @@
 
 ```text
 98.archive/
+├── 0016-accepted-decision-retained-form.md
 └── README.md
 ```
 
-현재 보관된 기록은 없다. 감사·보안·이력 근거가 필요한, 공식적으로 폐기된
+현재 보관된 기록은 폐기된 WS-ADR-0016 하나다. 감사·보안·이력 근거가 필요한, 공식적으로 폐기된
 지속 문서만 이 아래에 옮긴다. 기록마다 `status: "deprecated"`, `archived_at`,
 `archive_reason`, `superseded_by`를 갖추며, 저장소 품질 검사가 빠진 기록을
 거절한다(`ARCHIVE-METADATA`). 끝난 제품 설계(`docs/02.architecture/`), 끝난

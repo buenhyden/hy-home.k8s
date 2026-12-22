@@ -1,6 +1,6 @@
 ---
 title: "99.templates"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -45,13 +45,12 @@ Registry의 `shared_contract`는 `WGOV-CORE / 3.0.0` 후보와 이 저장소의
 다른 workspace의 적용을 주장하지 않는다. 공동
 정본의 입구는 Project-Template의 기존 `.agents/governance/standards.md`다.
 그 소스 묶음은 Project-Template 원본의 Stage 00·99, QA·Git·harness·모델·환경
-정책, handoff prompt와 Skill을 포함한 67개 저장소 상대 경로다. 이 저장소에는
-Stage 00이 없으며 그 지역 소유자는 `.agents/`다. digest는 중복 없는 경로를 UTF-8
+정책, handoff prompt와 Skill을 포함한 67개 저장소 상대 경로다. Project-Template의
+Stage 00에 해당하는 지역 소유자는 `docs/00.workspace/`와 `.agents/`다. digest는 중복 없는 경로를 UTF-8
 순서로 정렬하고 각 경로 bytes·NUL·해당 Git blob 원문 bytes를 SHA-256에
 차례로 넣어 계산한다. blob 뒤에는 별도 NUL을 넣지 않는다.
 
-기존 `approval_ref`는 Registry `shared_contract`가 소유하며, 이전 검증 근거는
-Git history에서 복구한다. 현행 후보의 최종 결정과 지역 적용 증거는 해당 Task에서
+기존 `approval_ref`는 Registry `shared_contract`가 소유한다. 현행 후보의 최종 결정과 지역 적용 증거는 해당 Task에서
 별도로 확인한다.
 
 현행 지역 언어 확장에서는 `.agents/governance/` 정책을 영어로 작성한다.
@@ -95,9 +94,9 @@ WGOV-CORE 3.0.0의 새 판본이나 전체 지역 채택을 뜻하지 않는다.
 
 | Surface | Role | Canonical owner |
 | --- | --- | --- |
-| Machine contract | 경로를 정확히 하나의 profile과 form으로 분류하고 lifecycle edge를 검증한다. | [Document Profile Registry](./registry.json)와 [`01.contracts/`](./01.contracts/)의 네 schema |
+| Machine contract | 경로를 정확히 하나의 profile과 form으로 분류하고 lifecycle edge를 검증한다. | [Document Profile Registry](./registry.json)와 [`01.contracts/`](./01.contracts/)의 다섯 schema |
 | Human guidance | profile을 고르고 안전하게 작성·검증·복구하는 방법을 설명하며 machine authority가 아니다. | 이 README |
-| Forms | 작성자가 복사한 뒤 topic-specific 사실과 증거로 채우는 최소 구조를 제공한다. | [`templates/`](#physical-form-inventory) |
+| Forms | 작성자가 복사한 뒤 topic-specific 사실과 증거로 채우는 최소 구조를 제공한다. | [`02.templates/`](#physical-form-inventory) |
 | Authored documents | 요구, 결정, 명세, 실행, 운영, 참조를 소유한다. | `docs/01.requirements`부터 `docs/05.operations`, `docs/90.references` |
 
 이 stage는 실제 PRD, AD, ADR, Spec, Plan, Task, 운영 기록이나 기능별 구현
@@ -108,11 +107,11 @@ WGOV-CORE 3.0.0의 새 판본이나 전체 지역 채택을 뜻하지 않는다.
 
 Form directory는 사람이 form을 찾도록 physical responsibility surface별로 묶는다.
 파일 이름은 form이 만드는 문서 kind를 나타내지만, directory 이름은 Registry
-profile family를 정의하지 않는다. 예를 들어 `templates/specs/plan.template.md`는
+profile family를 정의하지 않는다. 예를 들어 `02.templates/03.specs/plan.template.md`는
 그 경로를 유지하면서 `sdlc/plan` profile의 form으로 연결된다. 정확한 profile ID와
 form 경로의 대응은 Registry만 소유한다.
 
-- **Common forms** (`common/`): governed navigation README는 순서가 고정된
+- **Common forms** (`93.common/`): governed navigation README는 순서가 고정된
   여섯 key 봉투와 `type: "common/readme"`, `status: "active"`, 별도 artifact
   identity 없는 형태를 공유한다. stage·collection README는 Stage README form을 쓰고,
   implementation(agent·provider README 네 곳 포함)·runtime-governance README는
@@ -126,14 +125,14 @@ form 경로의 대응은 Registry만 소유한다.
   frontmatter 없이 AGENTS form을 쓰는 native `common/folder-agents-guide`
   파일이다. 루트 `CLAUDE.md`는 `common/root-provider-shim` gateway로, 폴더의
   `CLAUDE.md`는 native import로 유지한다.
-- **Governance forms** (`governance/`): 공통 SDLC 계약, provider note, 역할,
-  정책, 워크플로, 지식 지도, 프롬프트 계약에 `contract`, `provider`, `role`,
+- **Governance forms** (`91.agent-governance/`): 공통 SDLC 계약, provider note, 역할,
+  정책, 워크플로, 지식 지도, 프롬프트 계약에 `provider`, `role`,
   `rule`, `skill`, `knowledge`, `prompt` form이 대응한다. `rule`은 운영 `policy`와
   같은 Policy form을 쓴다. `skill`은 `.agents/workflows/`의 두 workflow와
   `.agents/skills/<id>/SKILL.md` native package가 같은 Skill form을 쓰며,
   skill reference file과 asset은 role 없이 native로 남는다. 공통 소유자는
-  `.agents`에, provider note는 `.claude/provider.md`와
-  `.codex/provider.md`에 둔다. `governance/skill`은 두 workflow의
+  `.agents`에, provider note는 `.claude/provider.md`,
+  `.codex/provider.md`와 `.agents/providers/antigravity/provider.md`에 둔다. `governance/skill`은 두 workflow의
   생명주기 있는 문서 타입이며 native skill package와 같은 Skill form을 쓰되
   문서 frontmatter와 native 봉투로 구별한다. workflow는 등록된 지역 H3
   `Authority Boundary`를 쓸 수 있다.
@@ -145,7 +144,7 @@ form 경로의 대응은 Registry만 소유한다.
   README는 공통 router profile로 해석한다.
   `governance/*`는 기존 path/role identity를 유지한다. 기존 optional
   `artifact_id`가 있으면 보존하며 표준화만을 위해 새 ID를 만들지 않는다.
-- **Evaluation evidence forms** (`evaluations/`): `task`, `score`, `results`
+- **Evaluation evidence forms** (`94.evaluations/`): `task`, `score`, `results`
   form은 `.agents/evaluations/`의 선언, 한 쌍의 실제 관측에 대한 점수,
   집계 문서에 각각 대응한다. 각 harness directory는 하나의 paired trial이며
   재평가는 새 cycle ID와 directory를 사용한다. `baseline.md`와
@@ -157,7 +156,7 @@ form 경로의 대응은 Registry만 소유한다.
   `evaluation-task`, `evaluation-score`, `evaluation-results` 여섯 역할은
   각자의 Stage 99 지역 form을 쓴다. W03-D34에 따라
   `governance-role`(`.agents/roles/*.md`, Current Contract 아래 여덟 역할 절)과
-  `governance-document`(provider 노트 두 개)도 각자의 지역 form을 쓴다.
+  `governance-document`(provider 노트 세 개)도 각자의 지역 form을 쓴다.
   현행 작성 문서는 공통 외피의 네 H2와 여덟 H3를 물리적으로 사용하고,
   이전 역할별 제목과 표는 `본문과 규칙` 아래의 하위 절에 둔다.
   `provider-native`를 뺀 모든 Stage 99 지역 역할은 각자의 지역 form을 쓰며,
@@ -245,10 +244,10 @@ form 경로의 대응은 Registry만 소유한다.
   form은 `Options`와 `Alternatives` 표를 `authority_ref: WS-ADR-0013`인 지역 표로
   가진다. 제품 설계는 구현 뒤 지속 문서로 승격하고 처분하는 임시 산출물이며,
   지속 문서는 이를 링크하지 않는다(`LINK-DURABLE-EPHEMERAL`).
-- **Spec forms** (`specs/`): `spec`, `plan`, `task` form이 요구 추적,
+- **Spec forms** (`03.specs/`): `spec`, `plan`, `task` form이 요구 추적,
   실행 계획, 작업 증거를 소유한다. 별도 data-model 및 native contract
   capacity는 현재 consumer가 없어 Spec 본문과 실제 구현 소유자에게 수렴했다.
-- **Operations forms** (`operations/`): `guide`, `policy`, `runbook`,
+- **Operations forms** (`05.operations/`): `guide`, `policy`, `runbook`,
   `incident`, `postmortem`의 서로 다른 운영 증거 책임을 유지한다.
   Guide, Runbook, Incident, Postmortem, Policy는 4.0.0 설계 목표의 제목과 section
   ID를 쓰는 Registry form을 쓴다. Guide의 독자·목표는 `Purpose`,
@@ -274,8 +273,8 @@ form 경로의 대응은 Registry만 소유한다.
   code는 줄어들지 않는 `reserved_codes`로 옮긴다.
   기계가 읽는 정확한 heading과 순서·내용 경계는 Registry가 소유한다. 빈 heading이나
   placeholder만 채운 항목은 실질 내용이 아니며, 형식 PASS는 live 증거가 아니다.
-- **Reference forms** (`references/`): Stage 90 collection 세 곳은 모두 같은 3단
-  구조를 갖는다. collection router `{audits,data,research}/README.md`는
+- **Reference forms** (`90.references/`): Stage 90 collection 세 곳은 모두 같은 3단
+  구조를 갖는다. collection router `{01.research,02.audits,03.data}/README.md`는
   `common/readme` type으로, pack anchor
   `####-<slug>/README.md`는 `reference/audit-pack`·`reference/data-pack`·`reference/research-pack` form을,
   pack member `####-<slug>/m####-<slug>.md`는 같은 family의
@@ -284,7 +283,7 @@ form 경로의 대응은 Registry만 소유한다.
   README form을 함께 쓰며, 종류별 계약 절은 `Pack Contract`, 멤버 색인 절은
   `Pack Index`로 부른다. Registry는 pack 유형별 필수 마감 절의 적용 대상을 원본
   profile로 지정하고 템플릿에도 같은 바인딩을 적용한다.
-- **Runtime forms** (`runtime/`): provider가 직접 읽는 binding만 담는다.
+- **Runtime forms** (`92.runtime/`): provider가 직접 읽는 binding만 담는다.
   Claude는 `claude-agent.template.md`와 `claude-command.template.md`, Codex는
   `codex-agent.template.toml`이며 이 form들은 provider 소유
   key만 가지고 guided 문서 key는 갖지 않는다. Claude agent는
@@ -313,7 +312,7 @@ form 경로의 대응은 Registry만 소유한다.
 기록할 수 있도록 유지한다. `reference/audit`, `reference/data`,
 `reference/audit-pack`, `reference/data-pack`은 각각 Stage 90의 감사와
 데이터 자료를 지원한다. [Audit collection](../90.references/02.audits/README.md)은
-현재 감사 pack을 안내한다. Data는 자료가 생길 때 사용할 pack과 member
+현재 감사 pack을 보유하지 않는다. Data는 자료가 생길 때 사용할 pack과 member
 profile을 유지한다.
 
 #### Usage
@@ -330,7 +329,7 @@ profile을 유지한다.
    표 머리글만 둘 수 있다. form을 손으로 복사해도
    유효하며 validator가 gate다. 이웃 파일명이나 README 목록으로 form을
    추측하지 않는다.
-   Stage 90 pack은 반드시 `audits|data|research/####-<slug>/` 아래에서
+   Stage 90 pack은 반드시 `01.research|02.audits|03.data/####-<slug>/` 아래에서
    category와 일치하는 pack form을 선택한다.
 3. **Author**: 모든 prompt와 placeholder를 제거하고, 각 section을 문서의 topic에
    맞는 조사 결과, 결정, 링크, 검증 증거로 채운다. 상대 링크는 최종 target
@@ -425,8 +424,7 @@ Registry의 profile·form·TemplateDefinition이 나누어 소유한다. 공통 
 하나이고 target은 단일 Markdown 링크다. 단순 탐색 링크는 표 밖에 둔다.
 
 Template은 만드는 문서의 envelope를 투영하므로 profile이 요구하는
-"artifact_id" placeholder를 포함한다. "layer"는 가장 이른 ADR부터 ADR-0039까지의 accepted ADR에만 남으며 어떤
-template도 선언하지 않는다. Template 파일 자체의 revision과 destination
+"artifact_id" placeholder를 포함한다. Template 파일 자체의 revision과 destination
 identity는 Registry contract version과 Git history가 소유한다.
 README router에는 stable "artifact_id"가 없으며 reference pack anchor는
 기존 AUD/RES/DATA identity와 게시 생명주기를 유지한다. governance에는 기존
