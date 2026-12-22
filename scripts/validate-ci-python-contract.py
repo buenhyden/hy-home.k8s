@@ -1378,6 +1378,7 @@ def _validate_style_pr_job(
             },
         },
         {
+            "id": "python",
             "uses": setup_python_action,
             "with": {
                 "python-version": "3.12",
@@ -1445,7 +1446,7 @@ def _validate_style_pr_job(
             "uses": cache_action,
             "with": {
                 "path": "${{ runner.temp }}/pre-commit-cache",
-                "key": "pre-commit-${{ runner.os }}-${{ hashFiles('trusted-base/.pre-commit-config.yaml', 'trusted-base/.github/requirements/ci-validation.txt') }}",
+                "key": "pre-commit-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('trusted-base/.pre-commit-config.yaml', 'trusted-base/.github/requirements/ci-validation.txt') }}",
             },
         },
         {

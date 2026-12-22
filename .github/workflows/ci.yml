@@ -130,6 +130,7 @@ jobs:
           fetch-depth: 2147483647
           persist-credentials: false
       - name: Set up Python
+        id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -189,7 +190,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/pre-commit-cache
-          key: pre-commit-${{ runner.os }}-${{ hashFiles('trusted-base/.pre-commit-config.yaml', 'trusted-base/.github/requirements/ci-validation.txt') }}
+          key: pre-commit-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('trusted-base/.pre-commit-config.yaml', 'trusted-base/.github/requirements/ci-validation.txt') }}
       - name: Lint and format changed files
         id: style
         if: steps.plan.outputs.style == 'true'

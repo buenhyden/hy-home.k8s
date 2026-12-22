@@ -1430,6 +1430,16 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
             if action == "cache":
                 self.assertIs(inputs.pop("lookup-only"), True)
             self.assertEqual(inputs, expected["with"])
+            if action == "cache":
+                self.assertIn("steps.python.outputs.python-version", inputs["key"])
+            else:
+                self.assertEqual((actual["id"], expected["id"]), ("python", "python"))
+                self.assertNotIn("if", actual)
+        # The key reads the interpreter version, so the lookup must follow it.
+        self.assertLess(
+            job["steps"].index(one(job["steps"], "setup-python")),
+            job["steps"].index(one(job["steps"], "cache")),
+        )
         checkout = one(job["steps"], "checkout")
         self.assertEqual(
             checkout["with"], {"path": "trusted-base", "persist-credentials": False}
