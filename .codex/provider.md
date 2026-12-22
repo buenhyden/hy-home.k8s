@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.14"
+version: "2.1.15"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -202,28 +202,16 @@ team document, not a special automatic entry filename.
   those observations do not prove the environment filter's specific cause or
   sandbox isolation. Keep config parsing, hook delivery, rule matching, approval
   and sandbox enforcement as separate evidence lanes.
-  The same session also recorded this chat's native hook denials while
-  an intermediate validation Registry edit was incomplete, followed by a
-  bounded repair and selected repository checks. That is further hook invocation
-  evidence, not proof that the sandbox started.
 - `hooks.json` also registers `.codex/hooks/session-capture.sh` on
   `SessionStart`, `Stop`, `PreCompact`, `SubagentStop` and `SessionEnd` for the
   local session capture of CTX-R022 in
-  [context and memory](../.agents/governance/context-and-memory.md). On Codex
-  CLI 0.169.0 (2026-11-18) a `codex exec` in this checkout
-  parsed the entries and clamped the `SessionEnd` timeout to 3 seconds, but ran
-  none of them: the client runs a project hook only after the user trusts that
-  entry in the `/hooks` review, which stores a `trusted_hash` per entry in the
-  user configuration. Only the pre-tool entry was trusted. The repository
-  never edits that user configuration, so Codex capture starts after the
-  user's review, and its delivery stays unobserved until then. The capture
-  then recorded native Codex rows: `PreCompact` (auto) and `SessionStart`
-  (`compact`) from 2026-11-20 to 2026-11-23, matching the transcript's
-  `compacted` records (when that entry was first trusted is not recorded;
-  a review recorded on 2026-12-01 trusted the current entries), and
-  `SessionStart`, `Stop`, `SubagentStop` and `SessionEnd` on 2026-12-01,
-  including a session after the adapter change of that day. Compaction
-  through the changed adapter is not yet observed.
+  [context and memory](../.agents/governance/context-and-memory.md). The
+  client runs a project hook only after the user trusts that entry in the
+  `/hooks` review, which stores a `trusted_hash` per entry in the user
+  configuration; the repository never edits that configuration. It clamps the
+  `SessionEnd` timeout to 3 seconds. After the review, capture recorded every
+  registered event (2026-11-20 to 2026-12-01); compaction through the current adapter is not
+  yet observed.
 - `hooks.json` also registers `.codex/hooks/request-intake.sh` on
   `UserPromptSubmit` and forwards the payload to
   `scripts/request_brief.py intake`; the brief mechanics are owned by
@@ -231,41 +219,20 @@ team document, not a special automatic entry filename.
   Like every project hook, the entry runs only after the user trusts it in
   the `/hooks` review; until then the guard refuses detected changes for a
   missing receipt.
-  Whether the installed client shows that message is a separate observation
-  not recorded here. Observed on codex-cli 0.172.0
-  (2026-12-01): after the `/hooks` trust the intake
-  delivered its context and a brief was recorded, but the receipt store sits
-  under the Git common directory, which the `workspace-write` sandbox leaves
-  read-only, so `record` succeeds only when the session adds that directory
-  (`--add-dir .git/request-briefs`); otherwise it stops with `BRIEF-STORE`.
-  Observed on codex-cli 0.172.0 (2026-12-02, operator-run, 11:36:58Z): after brief
-  `7a529a66` was recorded, the guard's `PreToolUse` context fired on a nested
-  `apply_patch` and admitted it. The operator had asked Codex to add one blank
-  line at the end of `README.md`, and reverted the change afterwards. That is
-  one admit path for one call, not a refusal path or coverage of other tools.
-  Observed on codex-cli 0.173.0 (2026-12-03, operator-run, 02:08-02:09Z,
-  session `01a239a8-de5a-7991-88fc-fa7e3248f535`): asked to add a blank line
-  to `README.md` without a brief, Codex declined to skip it, recorded brief
-  `074e33528daa5368` and only then ran `apply_patch`, which the guard admitted;
-  a second turn recorded `750d4ec5014aa48f` and was admitted the same way. No
-  change was attempted before a brief, so a guard refusal was not observed in
-  Codex; the operator reverted the file.
-  Observed on codex-cli 0.173.0 (2026-12-12, `codex exec`, agent-run with the
-  operator's approval, session `01a269e0-36e0-7170-b8f6-a68e305837a6`): intake
-  named the request, an `apply_patch` before a brief was refused by the
-  `PreToolUse` hook (`BRIEF-NOT-SHOWN`), and capture recorded `SessionStart`,
-  `Stop` and `SessionEnd`; a later run with `--add-dir` recorded its brief, but
-  no admitted edit followed in that run (Codex's own patch matching and
-  approval settings stopped it). The user-level model `gpt-6.1-sol` is not
-  available to a ChatGPT account, so these runs used `-m gpt-6-luna`.
+  Whether the installed client shows that message is not recorded.
+  The receipt store sits under the Git common directory, which the
+  `workspace-write` sandbox leaves read-only, so `record` succeeds only when the
+  session adds that directory (`--add-dir .git/request-briefs`); otherwise it
+  stops with `BRIEF-STORE`. Observed on codex-cli 0.172.0 and 0.173.0
+  (2026-12-01 to 2026-12-12): intake delivered its context, an `apply_patch`
+  before a brief was refused (`BRIEF-NOT-SHOWN`), and one after a recorded brief
+  was admitted. Each is one call, not coverage of other tools. A ChatGPT account
+  does not offer `gpt-6.1-sol`; such runs need `-m gpt-6-luna`.
 - Observed on codex-cli 0.172.0 (2026-12-02, operator-run): an explicit
   `$k8s-validate` was discovered natively and ran. Repository checks run with
   the interpreter that
   [local validation environment (WS-ENV-0001)](../docs/00.workspace/05.environment/0001-local-validation-environment.md)
-  prepares, because the system `python3` lacks `pre_commit`. A run with it on
-  2026-12-03 (operator-run, client version not recorded) passed the checks it
-  reached; it did not run the full `staged` profile, skipped 17 custom-resource
-  schemas, and deferred 9 external chart renders and live state.
+  prepares, because the system `python3` lacks `pre_commit`.
 - Native memory stays off (`[memories]` above); reusable context lives in the
   shared workspace memory store of
   [context and memory](../.agents/governance/context-and-memory.md). Re-observe
