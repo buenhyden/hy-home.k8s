@@ -1,10 +1,10 @@
 ---
 title: "Observability Reviewer Responsibility"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # observability-reviewer Responsibility
@@ -14,6 +14,8 @@ updated: "2026-12-15"
 ### 목적과 독자
 
 이 역할 계약은 `observability-reviewer` 책임을 배정하거나 검토하는 에이전트가 읽는다.
+
+Review metrics, logs, alerts, dashboards, and operational observability coverage.
 
 ### 책임과 적용 범위
 
@@ -26,10 +28,6 @@ updated: "2026-12-15"
 이 역할을 수행하기 전에 현재 Task, 등록부 항목, 제공자 안내를 읽는다.
 
 ### 본문과 규칙
-
-#### Overview
-
-Review metrics, logs, alerts, dashboards, and operational observability coverage.
 
 #### Authority Boundary
 
@@ -97,17 +95,6 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 Per [work lifecycle](../workflows/work-lifecycle.md), this role reads the repository-static results of `bash scripts/validate-k8s-manifests.sh` and cites the manifest or SLO document `file:line`; live telemetry is the live lane and stays unobserved. Report findings, not a lane PASS. Review this role when its responsibility changes; update machine references only in the registry.
 
-#### Related Documents
-
-- [Operations responsibility](README.md#operations)
-- [Agent registry](registry.json)
-- [gitops-reviewer](gitops-reviewer.md)
-- [security-auditor](security-auditor.md)
-- [supervisor](supervisor.md)
-- [Claude provider notes](../../.claude/provider.md)
-- [Read-only evidence boundary (SAFE-R018)](../governance/approval-and-safety.md#execution-controls)
-- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -122,7 +109,14 @@ Per [work lifecycle](../workflows/work-lifecycle.md), this role reads the reposi
 
 ### 관련 문서
 
-본문의 관련 문서가 책임 소유자와 정책 소유자를 안내한다.
+- [Operations responsibility](README.md#operations)
+- [Agent registry](registry.json)
+- [gitops-reviewer](gitops-reviewer.md)
+- [security-auditor](security-auditor.md)
+- [supervisor](supervisor.md)
+- [Claude provider notes](../../.claude/provider.md)
+- [Read-only evidence boundary (SAFE-R018)](../governance/approval-and-safety.md#execution-controls)
+- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ### 외부 근거
 

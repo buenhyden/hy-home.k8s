@@ -13,7 +13,9 @@ updated: "{{UPDATED}}"
 
 ### 목적과 독자
 
-<!-- 작성 규칙: Give authors one form for a provider note: its overview, authority boundary, governance context, current contract and validation. -->
+<!-- 작성 규칙: Give authors one form for a provider note: its authority boundary, governance context, current contract and validation. -->
+
+<!-- 작성 규칙: describe this provider's native loading, permission, and event surface without restating shared policy. -->
 
 ### 책임과 적용 범위
 
@@ -29,9 +31,6 @@ updated: "{{UPDATED}}"
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
 
-#### Overview
-<!-- 작성 규칙: describe this provider's native loading, permission, and event surface without restating shared policy. -->
-
 #### Authority Boundary
 <!-- 작성 규칙: state which files this provider owns natively and which shared owner they may never expand. -->
 
@@ -43,9 +42,6 @@ updated: "{{UPDATED}}"
 
 #### Validation and Refresh
 <!-- 작성 규칙: name the configuration checks and state plainly which runtime facts they cannot prove. -->
-
-#### Related Documents
-<!-- 작성 규칙: link canonical upstream, downstream, and validation owners. -->
 
 ## 적용과 확인
 
@@ -62,6 +58,8 @@ updated: "{{UPDATED}}"
 ### 관련 문서
 
 <!-- 작성 규칙: 현재 정본의 관계와 탐색 링크만 연결한다. 실제 의미 관계가 있으면 Relation에 requires/designs/implements/verifies/operates/defines/cites 중 하나를, Target에 현재 문서의 상대 Markdown 링크 하나를 적는다. 단순 탐색 링크는 표 밖에 둔다. -->
+
+<!-- 작성 규칙: link canonical upstream, downstream, and validation owners. -->
 
 | Relation | Target |
 | --- | --- |

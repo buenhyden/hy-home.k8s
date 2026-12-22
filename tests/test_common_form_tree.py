@@ -236,7 +236,7 @@ class RepositoryRegistryTests(unittest.TestCase):
             ),
             *(
                 (form_id, tree, [], tables, profiles, None)
-                for form_id, _, profiles, tree, tables, _ in LOCAL_FORMS
+                for form_id, _, profiles, tree, tables in LOCAL_FORMS
             ),
             (
                 "requirement",
@@ -474,7 +474,7 @@ class RepositoryRegistryTests(unittest.TestCase):
             "data-reference": list(DATA_REFERENCE_TABLE_KEYS),
             **{
                 form_id: [name for name, *_ in tables]
-                for form_id, _, _, _, tables, _ in LOCAL_FORMS
+                for form_id, _, _, _, tables in LOCAL_FORMS
             },
         }
         governance_tables = ["Rules", "Rule Levels"]
@@ -505,7 +505,7 @@ class RepositoryRegistryTests(unittest.TestCase):
                             ("data-reference", DATA_REFERENCE),
                             *(
                                 (form_id, profiles)
-                                for form_id, _, profiles, _, _, _ in LOCAL_FORMS
+                                for form_id, _, profiles, _, _ in LOCAL_FORMS
                             ),
                             *A02B_FORMS,
                         )

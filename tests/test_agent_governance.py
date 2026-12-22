@@ -691,19 +691,58 @@ class NativeBoundaryTests(unittest.TestCase):
         path.write_text(original.replace("mainAgent: false", "mainAgent: true"))
         self.assert_rejected("AGENT-NATIVE-METADATA")
 
-    def test_antigravity_binding_names_a_session_model_not_a_tier(self):
+    def test_antigravity_binding_names_real_models_not_native_aliases(self):
         import json
 
         binding = self.root / self.ANTIGRAVITY_BINDING
         data = json.loads(binding.read_text())
-        self.assertIn("session_model", data)
-        for model in ("inherit", "flash", "Pro", " pro ", "", None, "Unnoted Model"):
+        for model in ("inherit", "flash", "pro", "Pro", " pro ", "", None, "x-1"):
+            models = dict.fromkeys(("top", "worker"), model)
             with self.subTest(model=model):
-                binding.write_text(json.dumps(data | {"session_model": model}))
+                binding.write_text(
+                    json.dumps(
+                        data | {"capability_models": models, "role_overrides": {}}
+                    )
+                )
                 self.assert_rejected("AGENT-NATIVE-BINDING")
-        del data["session_model"]
-        binding.write_text(json.dumps(data))
+        # A prefix of a noted name is not a model, and the table must name each one.
+        truncated = {"top": "gemini-4", "worker": "gemini"}
+        binding.write_text(
+            json.dumps(data | {"capability_models": truncated, "role_overrides": {}})
+        )
         self.assert_rejected("AGENT-NATIVE-BINDING")
+        binding.write_text(json.dumps(data))
+        note = self.root / self.validator.ANTIGRAVITY_PROVIDER_NOTE
+        text = note.read_text()
+        swapped = (
+            text.replace("| `agy --model gemini-4-neon-high` |", "| TOP |")
+            .replace("| `agy --model gemini-helium-high` |", "| WORKER |")
+            .replace("| TOP |", "| `agy --model gemini-helium-high` |")
+            .replace("| WORKER |", "| `agy --model gemini-4-neon-high` |")
+        )
+        self.assertNotEqual(swapped, text)
+        for changed in (text.replace("`agy --model ", "`agy "), swapped):
+            note.write_text(changed)
+            self.assert_rejected("AGENT-NATIVE-BINDING")
+        note.write_text(text)
+        for key in ("capability_models", "capability_reasoning", "role_overrides"):
+            with self.subTest(missing=key):
+                binding.write_text(
+                    json.dumps({k: v for k, v in data.items() if k != key})
+                )
+                self.assert_rejected("AGENT-NATIVE-BINDING")
+
+    def test_the_registry_check_applies_provider_parity(self):
+        import json
+
+        binding = self.root / self.ANTIGRAVITY_BINDING
+        data = json.loads(binding.read_text())
+        role = self.registry["roles"][0]
+        tier = role["capability_tier_ref"].rsplit("#", 1)[-1]
+        # Same model, but only this provider now declares a lead grade.
+        data["role_overrides"][role["id"]] = {"model": data["capability_models"][tier]}
+        binding.write_text(json.dumps(data))
+        self.assert_rejected("AGENT-NATIVE-PARITY")
 
     def test_antigravity_binding_holds_a_read_only_class_to_its_ceiling(self):
         import json

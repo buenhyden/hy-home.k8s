@@ -1,6 +1,6 @@
 ---
 title: "hy-home.k8s"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -72,7 +72,7 @@ platform은 저장소의 시작 경로를 유지한다. 작업 범위와 단계�
 **현재 구현 경계**
 
 - `gitops/`는 로컬 k3d 클러스터의 desired state 정본이다. 현재 구현은 `clusters/local`의 bootstrap/AppProject/ApplicationSet, `apps/root`의 App-of-Apps 선언, `platform/*` 공통 컴포넌트, `workloads/adminer` 참조 워크로드를 포함한다.
-- `infrastructure/`는 클러스터 bootstrap과 repo-backed static checks를 위한 실행 자산이다. MetalLB 계약은 별도 디렉터리가 아니라 `ipaddresspool.yaml`, `l2advertisement.yaml` 루트 파일로 관리한다.
+- `infrastructure/`는 클러스터 bootstrap과 라이브 검증을 위한 실행 자산이다. 정적 검사는 `scripts/`가 소유한다. MetalLB 계약은 별도 디렉터리가 아니라 `ipaddresspool.yaml`, `l2advertisement.yaml` 루트 파일로 관리한다.
 - k8s UI와 앱은 k8s 전용 router(k3d serverlb, `192.168.0.14:443`)가 받는 `<name>.hy-k8s.home.arpa`로 노출한다. ArgoCD는 `argo.hy-k8s.home.arpa`이고 `hy-k8s.home.arpa/<name>`은 subdomain으로 redirect된다. `hy-home.docker` Traefik은 외부 서비스(`hy.home.arpa`)만 싣는다.
 - `examples/`는 앱 온보딩 템플릿과 AWS/Azure cloud target reference-only 자산이다. 실제 cloud 계정, live cluster, provider runtime 변경은 이 저장소의 일반 실행 경로가 아니다.
 

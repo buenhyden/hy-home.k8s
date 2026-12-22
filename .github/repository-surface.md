@@ -1,6 +1,6 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.7"
+version: "1.1.8"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -69,7 +69,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
 - `.github/requirements/ci-validation.txt`와
   `.pre-commit-config.yaml`은 로컬 Python 의존성·hook revision 계약을
   보존한다. `style-pr`은 신뢰된 base의 hash lock에서 Python 도구를
-  한 번 설치한다. 어느 검사도 선택되지 않으면 Python 설정과 설치도 비적용이다.
+  한 번 설치한다. Python 설정과 설치는 선택 결과와 무관하게 계획 단계 전에 항상 실행된다.
   `scripts/validate-ci-python-contract.py`는 pin 형식, 직접 pin과 lock의
   일치, hash 존재와 workflow 경계를 검사하며 pin 값 사본은 두지 않는다.
 - Issue는 요청과 triage priority를 소유한다. 승인된 수용 계약은 Spec,
@@ -86,7 +86,7 @@ platform은 .github의 진입 경로를 유지한다. 이 경로의 파일과 �
   소유자가 인수한 기록이 있다. 이 metadata 변경과 정적 검증은 위험의
   기술적 해소나 이후 PR의 일괄 승인을 뜻하지 않는다.
 - PR 작성자와 리뷰어 안내는 `PULL_REQUEST_TEMPLATE.md`에 있다.
-- 전체 SHA로 Action을 고정하는 규칙은 저장소 품질 gate가 강제한다.
+- 전체 SHA로 Action을 고정하는 규칙은 `github-actions-security` gate가 강제한다.
 
 ###### Workflow Roles
 

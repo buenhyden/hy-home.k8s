@@ -1,9 +1,9 @@
 # AnalysisTemplate — canary 단계 안정성 검사
 #
 # 측정 방법:
-#   Prometheus(kube-state-metrics)로 canary 파드의 컨테이너 재시작 횟수를 측정한다.
-#   canary step 동안 30초마다 측정하며, 재시작이 1회라도 발생하면 실패로 판정하고
-#   Rollout을 자동으로 이전 버전으로 rollback한다.
+#   Prometheus(kube-state-metrics)로 앱 컨테이너의 재시작 횟수를 측정한다.
+#   쿼리는 stable과 canary 파드를 모두 포함한다. canary step 동안 30초마다 측정하며,
+#   실패한 측정이 누적 2회(failureLimit: 1 초과)이면 Rollout을 중단하고 rollback한다.
 #
 # 전제:
 #   - https://prometheus.hy.home.arpa 접근 가능, apps/prometheus-api-auth Secret 존재

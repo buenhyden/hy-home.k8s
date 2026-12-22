@@ -3,7 +3,7 @@ name: "workspace-harness-audit"
 description: "Use when auditing workspace-wide SDLC, agent governance, GitOps, scripts, and QA ownership against an approved request."
 metadata:
   title: "Workspace Harness Audit"
-  version: "1.2.1"
+  version: "1.2.2"
   type: "governance/skill"
   status: "active"
   owner: "platform"
@@ -45,9 +45,11 @@ This skill takes no input beyond the user's request and the files its Steps name
   whose notes live under `.agents/providers/antigravity/`; audit each against
   its own provider note rather than assuming one provider's result for
   another.
-- The question budget is one shared budget per task across parents, children, resumes,
-  providers and worktree handoffs, with its value in
-  `.agents/config/interaction-policy.json`; a same-request handoff creates no
+- The question budget belongs to one task and survives a resume, a new brief and
+  a worktree handoff; a new provider session, a provider switch or a separately
+  started child shares it only when `question reserve --parent` links it
+  ([request intake](../../../docs/00.workspace/03.process/0001-sdlc.md#request-intake-and-questions)).
+  Its value is in `.agents/config/interaction-policy.json`; a same-request handoff creates no
   new authority ([approval and safety](../../../docs/00.workspace/04.quality/0002-approval-and-safety.md)).
   Audit them as those owners state them instead of restating the values.
 - Registry inventories, exact gate limits, branch pins, and dated model-fitness

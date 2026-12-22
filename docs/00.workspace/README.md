@@ -1,6 +1,6 @@
 ---
 title: "00.workspace"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -32,8 +32,8 @@ platform은 docs/00.workspace의 탐색 경로를 유지한다. 소유 파일은
 
 > 사람과 에이전트가 함께 따르는 작업 시스템 기준(W 계층)의 정본 stage다.
 
-`00.workspace/`는 이 저장소에서 일하는 방식 자체를 소유한다. 범위와 공통
-어휘, 작업 시스템 구조, 개발·문서·Git 절차, 품질·승인 기준, 반복 유지보수
+`00.workspace/`는 이 저장소에서 일하는 방식 자체를 소유한다. 범위와 K8s
+로컬 어휘, 작업 시스템 구조, 개발·문서·Git 절차, 품질·승인 기준, 반복 유지보수
 절차가 여기에 있다. 책임 계층의 정의는 SDLC 정책(`03.process/0001-sdlc.md`)의
 SDLC-R036이 소유하며, 2026-11-19 경로 전환으로 W 계층 문서가 이곳으로 옮겨졌다.
 

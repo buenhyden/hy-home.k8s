@@ -1,6 +1,6 @@
 ---
 title: "Service Mesh & cert-manager Operations Policy"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -88,7 +88,7 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 | MESH-R027 | Always | **Disallowed**: Kiali egress를 `0.0.0.0/0` 등 광역 cidr로 확장 | Semantic review | none |
 | MESH-R028 | 모든 IP/endpoint 변경 시 | `scripts/validate-infrastructure-contracts.sh` PASS가 모든 IP/endpoint 변경의 선행 조건이다. 이 검사의 선택과 실행은 QA 실행 레지스트리가 소유한다. | `infrastructure-contracts` | none |
 | MESH-R029 | bootstrap-local.sh 변경 시 | shell syntax 정적 검증 후 bootstrap-local.sh 변경을 반영한다. | `selected-style` | none |
-| MESH-R030 | Always | cert-manager/Istio/Kiali GitOps 리소스는 AppProject `platform` 스코프 내에서만 배포된다. | `infrastructure-contracts` | none |
+| MESH-R030 | Always | cert-manager/Istio/Kiali GitOps 리소스는 AppProject `platform` 스코프 내에서만 배포된다. | `gitops-structure` | none |
 
 | Rule ID | Level | Status |
 | --- | --- | --- |

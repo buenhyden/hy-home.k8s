@@ -1,6 +1,6 @@
 ---
 title: "Argo Rollouts, Notifications & Headlamp Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -73,7 +73,7 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 | ROLLOUT-R013 | Always | **Required**: Slack app token(`service.slack`의 `$slack-token`): OpenBao `platform/notifications` 속성 `slack_token` → ESO → `argocd/argocd-notifications-secret`. Rollouts 컨트롤러는 같은 OpenBao 항목을 `gitops/platform/eso/rollouts-notification-secret.yaml`의 ExternalSecret으로 받아 `argo-rollouts/argo-rollouts-notification-secret`에 둔다 | RUN-0004 | none |
 | ROLLOUT-R014 | Always | **Required**: templates/triggers: `argocd-notifications-cm` (GitOps 관리) | RUN-0004 | none |
 | ROLLOUT-R015 | Always | **Required**: `defaultTriggers`: `on-health-degraded`, `on-sync-failed`; `subscriptions`는 `on-health-degraded`, `on-sync-failed`, `on-deployed`를 `slack:hy-home-alerts`로 보내며 `argocd-notifications-cm`이 소유한다 | RUN-0004 | none |
-| ROLLOUT-R016 | Always | **Required**: 앱별 opt-in: annotation `notifications.argoproj.io/subscribe.<trigger>.slack: <channel>` | Semantic review | none |
+| ROLLOUT-R016 | 앱에 공용 채널 외의 알림이 필요하면 | **Allowed**: 앱별 opt-in: annotation `notifications.argoproj.io/subscribe.<trigger>.slack: <channel>`. 기본 알림은 ROLLOUT-R015의 공용 구독이 보낸다. | Semantic review | none |
 | ROLLOUT-R017 | Always | **Allowed**: 앱 annotation으로 개별 채널 지정 | Semantic review | none |
 | ROLLOUT-R018 | GitOps PR을 통할 때 | **Allowed**: template 추가 (GitOps PR 통해) | Semantic review | none |
 | ROLLOUT-R019 | Always | **Disallowed**: `argocd-notifications-secret`과 `argo-rollouts-notification-secret`에 Slack token 평문 커밋 | `secret-handling` | none |
@@ -103,7 +103,7 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 | ROLLOUT-R013 | required | active |
 | ROLLOUT-R014 | required | active |
 | ROLLOUT-R015 | required | active |
-| ROLLOUT-R016 | required | active |
+| ROLLOUT-R016 | optional | active |
 | ROLLOUT-R017 | optional | active |
 | ROLLOUT-R018 | required | active |
 | ROLLOUT-R019 | required | active |

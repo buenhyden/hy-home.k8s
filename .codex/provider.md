@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.12"
+version: "2.1.14"
 type: "governance/provider"
 status: "active"
 owner: "platform"
@@ -15,6 +15,9 @@ updated: "2026-12-22"
 
 Workers and maintainers use these notes for the `codex` execution surface.
 
+Describe Codex-native loading and configuration without duplicating shared
+execution policy or the agent roster.
+
 ### 책임과 적용 범위
 
 Native loading and configuration are scoped by [Authority Boundary](#authority-boundary) and [Current Contract](#current-contract); common policy owns shared rules.
@@ -26,11 +29,6 @@ Native loading and configuration are scoped by [Authority Boundary](#authority-b
 Read the actual client identity, registry and common execution policy before applying provider claims.
 
 ### 본문과 규칙
-
-#### Overview
-
-Describe Codex-native loading and configuration without duplicating shared
-execution policy or the agent roster.
 
 #### Authority Boundary
 
@@ -149,12 +147,14 @@ team document, not a special automatic entry filename.
   model its plan does not offer; `codex debug models` lists what the signed-in
   account can run and never decides a binding.
   The binding follows the [vendor's current models](https://learn.chatgpt.com/docs/models)
-  by operator decision (2026-12-22), not the signed-in account's catalog: Astra
-  6.3 for `supervisor` and `architect`, Sol 6.2 for the other roles. Effort is
-  `high`, and `medium` for `doc-writer` and `wiki-curator`; the vendor reserves
-  `xhigh` for a [measured benefit](https://developers.openai.com/api/docs/guides/reasoning).
-  On that date (codex-cli 0.179.0) the signed-in ChatGPT account refused both
-  models, so the roles need an account that offers them; `gpt-6-luna` ran there.
+  by operator decision (2026-12-22), not the signed-in account's catalog, in
+  the same grades as the other providers: Astra 6.3 for `supervisor` and
+  `architect`, Sol 6.2 for the other `#top` roles and Terra 6.1 for the
+  `#worker` roles. Effort is `high`, and `medium` for `doc-writer` and
+  `wiki-curator`; the vendor reserves `xhigh` for a
+  [measured benefit](https://developers.openai.com/api/docs/guides/reasoning).
+  On that date (codex-cli 0.179.0) the signed-in ChatGPT account refused all
+  three models, so the roles need an account that offers them; `gpt-6-luna` ran there.
   [Model selection](../.agents/governance/model-selection.md) owns this rule:
   Codex delegation is `DEFER` on that sign-in, and an agent must not rebind or
   substitute a model to clear it.
@@ -285,13 +285,6 @@ observed against. An undated capability denial is not a current contract. Separa
 execution, model resolution, sandbox/approval behavior, and event delivery;
 repository-static PASS establishes none of them.
 
-#### Related Documents
-
-- [Codex Baseline](CODEX.md)
-- [Agent Registry](../.agents/roles/registry.json)
-- [Model Selection](../.agents/governance/model-selection.md)
-- [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -306,7 +299,10 @@ Configuration checks and runtime observations are separate evidence.
 
 ### 관련 문서
 
-The related documents in the payload link common policy and provider owners.
+- [Codex Baseline](CODEX.md)
+- [Agent Registry](../.agents/roles/registry.json)
+- [Model Selection](../.agents/governance/model-selection.md)
+- [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md)
 
 ### 외부 근거
 

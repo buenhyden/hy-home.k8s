@@ -1,6 +1,6 @@
 ---
 title: "Approval and Safety Policy"
-version: "3.0.2"
+version: "3.0.3"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -31,10 +31,6 @@ enforcement. Runbooks describe authorized procedures, not standing approval.
 - [Agent Execution](../../../.agents/governance/agent-execution.md)
 - [Git Policy](../03.process/0004-git.md)
 - [Quality Policy](0001-quality.md)
-
-**Responsibilities**
-
-Responsibilities are stated under Owner and Requirements.
 
 ## 내용 계약
 
@@ -178,11 +174,11 @@ delegate live/secret operations to a subagent.
 
 #### 실패 처리 및 예외 기준
 
-This policy states no exception condition of its own; the operator approval route is stated under Requirements.
+This policy states no exception condition of its own; the operator approval route is stated under [Requirements](#requirements).
 
 **Approval and Review**
 
-Approval and review conditions are stated under Requirements.
+Approval and review conditions are stated under [Requirements](#requirements).
 
 A Python or Node script that opens files itself stays outside shell-write observation, and so do permission rules that match shell file commands, so instruction-level and rule-level controls are advisory for that class. SAFE-R018 states that `read-only-evidence` names what the registry grants, not what an operating system enforces, and the providers (Claude, Codex and Antigravity) differ under that one name. External checks that were not executed are reported as such rather than counted as passed.
 

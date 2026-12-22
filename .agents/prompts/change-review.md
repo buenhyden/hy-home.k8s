@@ -1,10 +1,10 @@
 ---
 title: "Change Review Prompt Contract"
-version: "1.1.3"
+version: "1.1.4"
 type: "governance/prompt"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Change Review Prompt Contract
@@ -116,12 +116,6 @@ the requesting agent enforces the remaining conditions below.
 - The request asks to review content the approval boundary excludes from
   reading, such as credentials or environment dumps.
 
-#### Related Documents
-
-- [Common Prompt Contracts](README.md)
-- [Agent Responsibilities](../roles/README.md)
-- [Quality and Evidence Policy](../../docs/00.workspace/04.quality/0001-quality.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -136,7 +130,9 @@ the requesting agent enforces the remaining conditions below.
 
 ### 관련 문서
 
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
+- [Common Prompt Contracts](README.md)
+- [Agent Responsibilities](../roles/README.md)
+- [Quality and Evidence Policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ### 외부 근거
 

@@ -293,6 +293,49 @@ class ClaudeReasoningBindingTests(unittest.TestCase):
         )
 
 
+class ProviderParityTests(unittest.TestCase):
+    """A role has one grade and one effort on every provider."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.validator = load_validator()
+        cls.registry = cls.validator.load_json(
+            REPOSITORY_ROOT, cls.validator.REGISTRY_PATH
+        )
+        cls.bindings = {
+            **cls.validator.load_provider_bindings(REPOSITORY_ROOT, cls.registry),
+            "antigravity": cls.validator.load_json(
+                REPOSITORY_ROOT, cls.validator.ANTIGRAVITY_BINDINGS_PATH
+            ),
+        }
+
+    def test_the_repository_bindings_agree(self) -> None:
+        self.validator._validate_provider_parity(self.registry, self.bindings)
+
+    def test_each_departure_is_refused_on_every_provider(self) -> None:
+        for provider, source in self.bindings.items():
+            worker = source["capability_models"]["worker"]
+            top = source["capability_models"]["top"]
+            for name, change in (
+                ("lead on worker model", {"supervisor": {"model": worker}}),
+                ("lead key dropped", {"supervisor": {}}),
+                ("extra lead", {"code-reviewer": {"model": top}}),
+                ("effort", {"code-reviewer": {"reasoning_effort": "low"}}),
+            ):
+                bindings = copy.deepcopy(self.bindings)
+                bindings[provider]["role_overrides"].update(change)
+                with self.subTest(provider=provider, case=name):
+                    with self.assertRaisesRegex(Exception, "AGENT-NATIVE-PARITY"):
+                        self.validator._validate_provider_parity(
+                            self.registry, bindings
+                        )
+            bindings = copy.deepcopy(self.bindings)
+            bindings[provider]["capability_models"]["worker"] = top
+            with self.subTest(provider=provider, case="one model for both tiers"):
+                with self.assertRaisesRegex(Exception, "AGENT-NATIVE-PARITY"):
+                    self.validator._validate_provider_parity(self.registry, bindings)
+
+
 class ProviderBindingLoaderTests(unittest.TestCase):
     """Provider-owned native values cannot widen the neutral role authority."""
 

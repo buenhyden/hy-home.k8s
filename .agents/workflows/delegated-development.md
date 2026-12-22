@@ -1,10 +1,10 @@
 ---
 title: "Delegated Development"
-version: "2.2.1"
+version: "2.2.2"
 type: "governance/skill"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Delegated Development
@@ -118,7 +118,7 @@ roster or tool inventory.
    the work, and unreported usage is recorded as unmeasured. A surface without
    native delegation runs its units in sequence.
    A child inherits the parent's task and request revision, its question
-   budget, its permission ceiling and the workspace generation; only the
+   budget (linked with `question reserve --parent`), its permission ceiling and the workspace generation; only the
    parent asks the user, and a child's prompt grants no permission the parent
    lacks. A command run binds to the workspace identity: it starts only while
    the store is `active`, and a unit's result is settled or integrated only

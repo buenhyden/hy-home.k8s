@@ -1,6 +1,6 @@
 ---
 title: "cert-manager with mkcert CA as ClusterIssuer"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -82,6 +82,10 @@ This record keeps each option's costs and exclusion reasons in its own Bad entry
 - **New services** (Headlamp, Kiali, Argo Rollouts Dashboard) get TLS certificates through a cert-manager `Certificate` CR.
 - **The existing ArgoCD** keeps the manual `argocd-local-tls` injection (to preserve behavior; it can move in a later Phase).
 - ACME/Let's Encrypt is not used (unsuitable for the local hy-k8s.home.arpa domain).
+
+**Current-state clarification (2026-12-22).** [PROD-ADR-0024](./0024-component-version-clause-amendment.md)
+replaces the version named above; `gitops/apps/root/platform-cert-manager-app.yaml`
+pins it.
 
 ##### Authority and Effect
 

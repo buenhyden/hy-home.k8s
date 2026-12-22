@@ -1,6 +1,6 @@
 ---
 title: "Domain Index"
-version: "1.0.4"
+version: "1.0.5"
 type: "governance/knowledge"
 status: "active"
 owner: "platform"
@@ -13,7 +13,11 @@ updated: "2026-12-22"
 
 ### 목적과 독자
 
-이 지식 문서는 Domain Index에서 현재 소유 경로를 찾는 작업자와 검토자의 탐색을 돕는다. 개요는 [Overview](#overview)에 기록한다.
+이 지식 문서는 Domain Index에서 현재 소유 경로를 찾는 작업자와 검토자의 탐색을 돕는다.
+
+A reader working in one operating domain asks which document is authoritative
+for it and which file to open first. This index answers that per domain and
+carries no content of its own.
 
 ### 책임과 적용 범위
 
@@ -26,12 +30,6 @@ platform은 이 지식 지도를 유지한다. 권한 경계는 [Authority Bound
 입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
-
-#### Overview
-
-A reader working in one operating domain asks which document is authoritative
-for it and which file to open first. This index answers that per domain and
-carries no content of its own.
 
 #### Authority Boundary
 
@@ -88,12 +86,6 @@ knowledge validator. A row is refreshed when its domain changes owner, and
 retired when the domain stops existing. A new operating policy or runbook does
 not by itself require a row; only a change of canonical owner does.
 
-#### Related Documents
-
-- [Common Knowledge](README.md)
-- [Project Map](project-map.md)
-- Operations policies (`docs/05.operations/02.policies/README.md`)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -108,7 +100,9 @@ not by itself require a row; only a change of canonical owner does.
 
 ### 관련 문서
 
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
+- [Common Knowledge](README.md)
+- [Project Map](project-map.md)
+- Operations policies (`docs/05.operations/02.policies/README.md`)
 
 ### 외부 근거
 

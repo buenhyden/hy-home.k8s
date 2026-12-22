@@ -52,7 +52,6 @@ def contract(command: str, subject: str = "Subject") -> str:
         "Output": ["A draft."],
         "Validation": ["Reviewed."],
         "Refusal Conditions": ["Empty subject."],
-        "Related Documents": ["- none"],
     }
     return (
         FRONTMATTER

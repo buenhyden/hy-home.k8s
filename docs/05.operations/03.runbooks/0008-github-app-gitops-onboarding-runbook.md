@@ -1,6 +1,6 @@
 ---
 title: "GitHub 앱 GitOps 온보딩 런북"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -133,9 +133,17 @@ done
 rg 'image:' "gitops/workloads/${APP}/rollout.yaml"
 ```
 
-현재 최소 예시의 Ingress backend는 `8080`으로 고정돼 있다. 다른 `PORT`를
-선택하면 치환 대상뿐 아니라 `ingress.yaml`의 backend port와 Service,
-Rollout의 모든 port·probe를 함께 검토·수정하고 정적 검사를 통과해야 한다.
+Service port와 Ingress backend는 `8080`으로 고정이다. Service의
+`targetPort: http`가 컨테이너의 `PORT`로 연결하므로 다른 `PORT`를 선택해도
+`<port>` 치환으로 충분하다.
+
+같은 변경에서 `scripts/validation/platform/ingress.py`의 `_routes()`에 새 앱의
+경로를 추가한다. 없으면 정적 검사가 `INGRESS_UNKNOWN`으로 실패한다.
+
+```python
+("apps", "<appname>"): ("<appname>", "/", "<appname>", 8080, "<appname>-tls"),
+```
+
 예시 파일을 복사했다는 사실만으로 임의 port 지원이나 배포 성공을
 판정하지 않는다.
 
@@ -258,7 +266,7 @@ Git 변경에서 `external-secret.yaml`을 활성화하고 Rollout의 `envFrom`�
 [POL-0005](../02.policies/0005-app-gitops-onboarding-policy.md)의 3-3 시크릿 관리
 표가 소유한다. ESO는 `infrastructure/vault/policies/eso-read.hcl`에 적힌 정확한
 경로만 읽으므로, 같은 Git 변경에서 `secret/data/apps/${APP}/config`와
-`secret/metadata/apps/${APP}/config`의 read를 그 파일에 추가하고
+`secret/metadata/apps/${APP}/config`를 `capabilities = ["read", "list"]`로 그 파일에 추가하고
 `scripts/validate-vault-eso-contracts.py`의 `EXPECTED_POLICY_PATHS`에도 넣는다.
 와일드카드 경로는 검증기가 거절한다. 승인된 operator가 병합된 policy를 OpenBao에
 별도 절차로 적용한 뒤 다음 read-only 상태만 확인한다.

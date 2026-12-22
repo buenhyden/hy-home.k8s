@@ -3,6 +3,8 @@
 # 배포 흐름:
 #   새 버전 → 20% 트래픽 → AnalysisTemplate 검사(재시작 없음) → pause 30s
 #   → 60% → pause 30s → 100% 전환
+#   trafficRouting이 없어 비율은 pod 수로 근사한다(replica 2개면 20%도 canary 1개).
+#   정확한 비율이 필요하면 gitops/workloads/adminer의 Istio 구성을 따른다.
 #
 # 이미지: GitHub Container Registry (ghcr.io) 기반
 #   - 앱 GitHub 레포: https://github.com/<owner>/<appname>

@@ -1,10 +1,10 @@
 ---
 title: "Agent Evaluation Results"
-version: "1.0.3"
+version: "1.0.4"
 type: "evaluation/results"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Evaluation Results
@@ -13,7 +13,13 @@ updated: "2026-12-15"
 
 ### 목적과 독자
 
-이 결과 문서는 agent 평가의 paired trial 집계를 확인하는 평가자와 검토자를 위한 기록이다. 범위는 [Overview](#overview)에 기록한다.
+이 결과 문서는 agent 평가의 paired trial 집계를 확인하는 평가자와 검토자를 위한 기록이다.
+
+This is the sole aggregate owner for actual, same-task `noSkill` and
+`withSkill` paired evaluations. As of 2026-10-07, no observed cycle has been
+admitted. This document is the aggregate owner under the current
+[evaluation router](README.md), without claiming a provider session or a
+repository QA result.
 
 ### 책임과 적용 범위
 
@@ -26,14 +32,6 @@ platform은 이 집계를 유지한다. 개별 쌍의 포함 상태는 [Pair Cov
 입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
-
-#### Overview
-
-This is the sole aggregate owner for actual, same-task `noSkill` and
-`withSkill` paired evaluations. As of 2026-10-07, no observed cycle has been
-admitted. This document is the aggregate owner under the current
-[evaluation router](README.md), without claiming a provider session or a
-repository QA result.
 
 #### Pair Coverage
 
@@ -61,13 +59,6 @@ paired outputs. The two user-provided Skill definitions are absent from this
 workspace. No paired session, skill loading, command execution, permission
 enforcement, score truth or human calibration has been observed yet.
 
-#### Related Documents
-
-- [Evaluation router](README.md)
-- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md#agent-evaluation-evidence)
-- [Stage 99 template navigation](../../docs/99.templates/02.templates/README.md)
-- [Agent evaluator responsibility](../roles/agent-evaluator.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -82,7 +73,10 @@ enforcement, score truth or human calibration has been observed yet.
 
 ### 관련 문서
 
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
+- [Evaluation router](README.md)
+- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md#agent-evaluation-evidence)
+- [Stage 99 template navigation](../../docs/99.templates/02.templates/README.md)
+- [Agent evaluator responsibility](../roles/agent-evaluator.md)
 
 ### 외부 근거
 

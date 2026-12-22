@@ -1,6 +1,6 @@
 ---
 title: "Model Selection Policy"
-version: "2.0.3"
+version: "2.1.0"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -76,6 +76,14 @@ This policy excludes no subject within its scope; if one is excluded, name it an
 
 `MODEL-R002`
 
+###### Grades across providers
+
+A role has one grade and one effort on every provider. The grades are the lead
+grade of `supervisor` and `architect`, `#top` and `#worker`; each binding table
+names the provider's latest model for the grade, and `agent-governance` refuses
+a role whose grade or effort differs between providers (`AGENT-NATIVE-PARITY`).
+A provider may use one model for the lead and top grades, never for top and worker.
+
 ###### Cost and throughput
 
 `MODEL-R003`
@@ -90,7 +98,7 @@ The operator set the basis for the latest model per provider (2026-12-22). A
 Codex binding names the vendor's latest released model for its tier, even when
 the signed-in account does not offer it. Claude and Antigravity follow the
 latest model their subscription plan offers: Claude through the family aliases,
-Antigravity through the model selected in the session. A run uses only an available,
+Antigravity through the model its parent session starts with. A run uses only an available,
 permitted model. An unsupported or rejected model is DEFER for that dependent
 run until an account that offers it is used or the operator authorizes another
 supported choice; no agent rebinds or substitutes a model by itself. Deadlines, timeboxes, allocations and reserves are governed by

@@ -1,6 +1,6 @@
 ---
 title: "Document Authoring Policy"
-version: "6.0.4"
+version: "6.0.5"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -54,10 +54,6 @@ It holds no policy text or values.
 
 - [Document Lifecycle](0003-document-lifecycle.md)
 - [Work Lifecycle](../../../.agents/workflows/work-lifecycle.md)
-
-**Responsibilities**
-
-Responsibilities are stated under Owner and Requirements.
 
 ## 내용 계약
 
@@ -242,11 +238,11 @@ coverage and consumer disposition in the same logical change.
 
 #### 예외 처리 및 만료 규칙
 
-Exception and escalation conditions are stated under Requirements.
+Exception and escalation conditions are stated under [Requirements](#requirements).
 
 **Approval and Review**
 
-Approval and review conditions are stated under Requirements.
+Approval and review conditions are stated under [Requirements](#requirements).
 
 The strict registry, Markdown-profile, link/owner and lifecycle checks run only when their contracts are affected. Native skill metadata does not grant execution authority, and a deletion or consolidation still requires replacement coverage and consumer disposition in the same logical change.
 
@@ -260,7 +256,7 @@ Apply the rule, enforcement and exception clauses in the payload together.
 
 Check named enforcement on actual input and report its evidence level accurately.
 
-Change and adoption conditions are stated under Requirements.
+Change and adoption conditions are stated under [Requirements](#requirements).
 
 ## 관계와 출처
 

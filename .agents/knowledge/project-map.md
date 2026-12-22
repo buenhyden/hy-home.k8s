@@ -1,10 +1,10 @@
 ---
 title: "Project Map"
-version: "1.0.4"
+version: "1.0.5"
 type: "governance/knowledge"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Project Map
@@ -13,7 +13,11 @@ updated: "2026-12-15"
 
 ### 목적과 독자
 
-이 지식 문서는 Project Map에서 현재 소유 경로를 찾는 작업자와 검토자의 탐색을 돕는다. 개요는 [Overview](#overview)에 기록한다.
+이 지식 문서는 Project Map에서 현재 소유 경로를 찾는 작업자와 검토자의 탐색을 돕는다.
+
+A reader who does not yet know this repository asks which top-level tree owns
+what, and which file to open first inside it. This map answers that question and
+nothing else.
 
 ### 책임과 적용 범위
 
@@ -26,12 +30,6 @@ platform은 이 지식 지도를 유지한다. 권한 경계는 [Authority Bound
 입력과 전제는 아래 역할별 본문의 해당 절에 기록한다.
 
 ### 본문과 규칙
-
-#### Overview
-
-A reader who does not yet know this repository asks which top-level tree owns
-what, and which file to open first inside it. This map answers that question and
-nothing else.
 
 #### Authority Boundary
 
@@ -64,12 +62,6 @@ Every owner and entry path above must exist in the tree; a missing path fails
 the knowledge validator. Refresh a row when its tree gains or loses ownership,
 not on a schedule. Adding or removing a top-level tree invalidates this map.
 
-#### Related Documents
-
-- [Common Knowledge](README.md)
-- [Domain Index](domains.md)
-- [Common Agent Governance](../README.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -84,7 +76,9 @@ not on a schedule. Adding or removing a top-level tree invalidates this map.
 
 ### 관련 문서
 
-관련 문서와 정본 링크는 아래 역할별 본문에서 확인한다.
+- [Common Knowledge](README.md)
+- [Domain Index](domains.md)
+- [Common Agent Governance](../README.md)
 
 ### 외부 근거
 

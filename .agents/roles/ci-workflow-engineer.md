@@ -1,10 +1,10 @@
 ---
 title: "CI Workflow Engineer Responsibility"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # ci-workflow-engineer Responsibility
@@ -14,6 +14,8 @@ updated: "2026-12-15"
 ### 목적과 독자
 
 이 역할 계약은 `ci-workflow-engineer` 책임을 배정하거나 검토하는 에이전트가 읽는다.
+
+Implement scoped hosted-surface changes under .github/ and keep workflow permissions, triggers, and action identities least-privilege.
 
 ### 책임과 적용 범위
 
@@ -26,10 +28,6 @@ updated: "2026-12-15"
 이 역할을 수행하기 전에 현재 Task, 등록부 항목, 제공자 안내를 읽는다.
 
 ### 본문과 규칙
-
-#### Overview
-
-Implement scoped hosted-surface changes under .github/ and keep workflow permissions, triggers, and action identities least-privilege.
 
 #### Authority Boundary
 
@@ -91,17 +89,6 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 Per [work lifecycle](../workflows/work-lifecycle.md), run `python3 scripts/validate-github-actions-security.py --root .` and `python3 scripts/qa.py staged`; report them as repository evidence under the [validation lane contract](../../docs/00.workspace/04.quality/0001-quality.md#validation-lane-contract). A hosted result needs its exact SHA and run identity, and local execution of workflow steps is never reported as hosted. Run the Python commands with the validation environment interpreter ([local validation environment](../../docs/00.workspace/05.environment/0001-local-validation-environment.md)). Review this role when its responsibility changes; update machine references only in the registry.
 
-#### Related Documents
-
-- [Quality responsibility](README.md#quality)
-- [Agent registry](registry.json)
-- [quality-engineer](quality-engineer.md)
-- [repo-tooling-engineer](repo-tooling-engineer.md)
-- [security-auditor](security-auditor.md)
-- [supervisor](supervisor.md)
-- [GitHub surface](../../.github/repository-surface.md)
-- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
-
 ## 적용과 확인
 
 ### 적용 방법
@@ -116,7 +103,14 @@ Per [work lifecycle](../workflows/work-lifecycle.md), run `python3 scripts/valid
 
 ### 관련 문서
 
-본문의 관련 문서가 책임 소유자와 정책 소유자를 안내한다.
+- [Quality responsibility](README.md#quality)
+- [Agent registry](registry.json)
+- [quality-engineer](quality-engineer.md)
+- [repo-tooling-engineer](repo-tooling-engineer.md)
+- [security-auditor](security-auditor.md)
+- [supervisor](supervisor.md)
+- [GitHub surface](../../.github/repository-surface.md)
+- [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)
 
 ### 외부 근거
 

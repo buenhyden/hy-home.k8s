@@ -1,6 +1,6 @@
 ---
 title: "Quality and Evidence Policy"
-version: "5.0.3"
+version: "5.0.4"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -34,10 +34,6 @@ counts in prose.
 - [Work Lifecycle](../../../.agents/workflows/work-lifecycle.md)
 - [Git Policy](../03.process/0004-git.md)
 - [Formatting and Linting Policy](0003-formatting-and-linting.md)
-
-**Responsibilities**
-
-Responsibilities are stated under Owner and Requirements.
 
 ## 내용 계약
 
@@ -362,7 +358,7 @@ This policy defines no exception condition of its own; exceptions follow the app
 
 **Approval and Review**
 
-Approval and review conditions are stated under Requirements.
+Approval and review conditions are stated under [Requirements](#requirements).
 
 Passing a local command is not proof of provider or live behavior, and a static workflow file cannot establish hosted execution or remote branch protection. A recorded response does not prove that a native skill loaded or a command ran, and formatters or deferred tools cannot silently advance a task to completion; repository, provider-runtime, hosted CI and live checks stay distinct.
 
@@ -382,8 +378,6 @@ cannot silently advance a task to completion.
 ### 확인 기준
 
 Check named enforcement on actual input and report its evidence level accurately.
-
-Change and adoption conditions are stated under Enforcement.
 
 ## 관계와 출처
 

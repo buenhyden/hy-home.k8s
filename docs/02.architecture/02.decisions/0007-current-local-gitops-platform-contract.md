@@ -1,6 +1,6 @@
 ---
 title: "Current Local GitOps Platform Contract"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -77,6 +77,10 @@ This record keeps each option's costs and exclusion reasons in its own Bad entry
 - Headlamp is the current cluster UI surface under `gitops/apps/root/platform-headlamp-app.yaml` and `gitops/platform/headlamp`.
 - Kiali, Istio, cert-manager, the Traefik ingress controller ([PROD-ADR-0018](./0018-ingress-nginx-replacement-with-traefik.md)), Argo Rollouts, Argo Notifications, monitoring, and ESO/OpenBao integration ([PROD-ADR-0012](./0012-openbao-secret-backend.md)) remain in active scope. The IngressClass `nginx` remains.
 - Old replaced decisions are removed from active input and from this log.
+
+**Current-state clarification (2026-12-22).** [PROD-ADR-0023](./0023-authenticated-otlp-trace-and-log-export.md) retired the Loki
+interface. Tempo, the authenticated Alloy OTLP receiver (`4322`) and management
+Valkey are the current `Service` and `EndpointSlice` resources.
 
 ##### Authority and Effect
 

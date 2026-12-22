@@ -17,6 +17,9 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: mkcert-ca-issuer
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    # STRICT mTLS: Service와 mesh host로 보내야 Traefik sidecar가 mTLS로 전달한다.
+    nginx.ingress.kubernetes.io/service-upstream: 'true'
+    nginx.ingress.kubernetes.io/upstream-vhost: <appname>.apps.svc.cluster.local
 spec:
   ingressClassName: nginx
   rules:

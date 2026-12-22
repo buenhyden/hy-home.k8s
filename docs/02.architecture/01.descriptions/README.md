@@ -1,10 +1,10 @@
 ---
 title: "02.architecture/descriptions (AD)"
-version: "1.2.0"
+version: "1.2.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # 02.architecture/descriptions (AD)
@@ -92,7 +92,7 @@ AD는 참조 아키텍처와 품질 속성을 설명한다. 단일 기술 선택
 ##### Entry Points
 
 1. 관련 `01.requirements/` 문서를 먼저 읽어 요구사항 경계를 고정한다.
-2. 새 AD는 `../../99.templates/02.templates/02.architecture/product-architecture-description.template.md`에서 시작하고, canonical target pattern은 `docs/02.architecture/01.descriptions/####-<system-or-domain>.md`다. 안정 ID `AD-####`는 frontmatter에 둔다.
+2. 새 AD는 `../../99.templates/02.templates/02.architecture/product-architecture-description.template.md`에서 시작하고, canonical target pattern은 `docs/02.architecture/01.descriptions/####-<system-or-domain>.md`다. 안정 ID `PROD-AD-####`는 frontmatter에 둔다.
 3. 주요 설계 결정은 `02.architecture/02.decisions/`에 별도 ADR로 연결한다.
 4. 구현 계약은 `03.specs/`에 둔다. AD는 Spec을 되돌려 인용하지 않으며 의미를 Spec에 의존하지 않는다.
 

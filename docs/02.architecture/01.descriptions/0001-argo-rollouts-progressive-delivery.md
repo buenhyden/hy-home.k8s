@@ -1,6 +1,6 @@
 ---
 title: "Argo Rollouts Progressive Delivery Architecture Description"
-version: "4.0.2"
+version: "4.0.3"
 type: "product/architecture-description"
 status: "active"
 owner: "platform"
@@ -108,7 +108,7 @@ The platform owns the controller install, dashboard access, AppProject permissio
   - Rollouts state is Kubernetes API state. No separate database is introduced.
   - Controller metrics are scraped in-cluster by Alloy ([PROD-ADR-0023](../02.decisions/0023-authenticated-otlp-trace-and-log-export.md)) and remote-written to the external Prometheus; no metrics NodePort remains.
 - **Data Boundaries**:
-  - No credentials are introduced by Rollouts itself; the reference analysis consumes the ESO-synced `prometheus-api-auth` Secret and the `hy-home-root-ca` ConfigMap from the app namespace.
+  - No credentials are introduced by Rollouts itself; the reference analysis consumes the ESO-synced `prometheus-api-auth` Secret from the app namespace, and the controller trusts the gateway CA from the `hy-home-root-ca` ConfigMap in `argo-rollouts`.
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 ---
 title: "sample-app"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -102,7 +102,7 @@ examples/sample-app/
   `remoteRef.key`는 `apps/<appname>/config` 형식을 사용한다.
 - `remoteRef.key`는 Vault mount prefix를 제외한 key convention만 기록하며,
   secret values, token, private key는 예시 manifest나 README에 남기지 않는다.
-- `traefik`에 Istio sidecar 주입 → mTLS 체인 완성
+- `traefik`의 Istio sidecar와 Ingress의 `service-upstream`·`upstream-vhost` annotation이 함께 있어야 mTLS로 연결된다
 - AnalysisTemplate이 Prometheus API(`https://prometheus.hy.home.arpa`)에 접근 필요. Basic Auth header는 platform이 관리하는 `apps/prometheus-api-auth` Secret에서 읽는다 (PROD-ADR-0016)
 
 ##### Selected Start

@@ -1,6 +1,6 @@
 ---
 title: "앱 GitOps 온보딩 정책"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -69,7 +69,7 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 | ONBOARD-R007 | Always | 레지스트리 | RUN-0008 | none |
 | ONBOARD-R008 | Always | 가시성 | 의미 검토 | none |
 | ONBOARD-R009 | Always | Service의 port 이름은 반드시 `http-` 접두사를 포함해야 한다. | 의미 검토 | none |
-| ONBOARD-R010 | Always | 신규 앱 Ingress는 `ingressClassName: nginx`, `cert-manager.io/cluster-issuer: mkcert-ca-issuer`, `nginx.ingress.kubernetes.io/ssl-redirect: "true"`, `<appname>.hy-k8s.home.arpa` host 계약을 따라야 한다. `nginx` class는 Traefik의 Ingress-NGINX provider가 처리하는 호환 class이며, 은퇴한 ingress-nginx controller를 뜻하지 않는다. | RUN-0008 | none |
+| ONBOARD-R010 | Always | 신규 앱 Ingress는 `ingressClassName: nginx`, `cert-manager.io/cluster-issuer: mkcert-ca-issuer`, `nginx.ingress.kubernetes.io/ssl-redirect: "true"`, `<appname>.hy-k8s.home.arpa` host 계약과 mTLS 전달용 `nginx.ingress.kubernetes.io/service-upstream: "true"`, `nginx.ingress.kubernetes.io/upstream-vhost: <appname>.apps.svc.cluster.local`을 따라야 한다. 같은 변경에서 `scripts/validation/platform/ingress.py`의 `_routes()`에 새 앱의 경로를 추가하며, 없으면 정적 검사가 `INGRESS_UNKNOWN`으로 실패한다. `nginx` class는 Traefik의 Ingress-NGINX provider가 처리하는 호환 class이며, 은퇴한 ingress-nginx controller를 뜻하지 않는다. | RUN-0008 | none |
 | ONBOARD-R011 | Always | `*.hy-k8s.home.arpa` 도메인은 k8s 전용 router가 받으므로 외부 저장소 변경이 필요 없다. | RUN-0008 | none |
 | ONBOARD-R012 | Always | **공통 router 통제**: [POL-0001](./0001-k8s-gitops-operations-policy.md)의 ingress/TLS 통제 | RUN-0008 | none |
 | ONBOARD-R013 | `hy-k8s.home.arpa/<appname>` 진입이 필요하면 | **apex path(선택)**: `hy-k8s.home.arpa/<appname>` 진입이 필요하면 `gitops/platform/ingress-routes/apex-redirects.yaml`에 같은 형식의 redirect Ingress를 추가하고 `scripts/validation/platform/ingress.py`의 apex 앱 목록을 함께 갱신한다. | RUN-0008 | none |
@@ -309,7 +309,7 @@ platform은 이 운영 정책을 유지한다. 적용 대상은 [Applies To](#ap
 
 ##### Owner
 
-별도 상위 권위 문서 목록은 없으며, 인용된 ADR은 아래 Requirements의 각 통제 본문에 있다.
+별도 상위 권위 문서 목록은 없다.
 
 ###### Responsibilities
 

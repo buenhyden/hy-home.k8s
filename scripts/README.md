@@ -1,6 +1,6 @@
 ---
 title: "scripts"
-version: "1.0.8"
+version: "1.0.9"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -42,7 +42,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 호출하고 결과를 정규화한다. production module은 top-level `tests/`를 import하거나
 `tests/fixtures/`를 runtime input으로 읽지 않는다.
 
-- Validation ownership ADR (`docs/02.architecture/02.decisions/README.md`)
+- Validation ownership ADR (`docs/00.workspace/02.architecture/02.decisions/README.md`)
 - [Tests](../tests/README.md)
 
 검증 책임의 현재 owner는 공통 Quality policy와 `scripts/validation/registry.json`이다.
@@ -69,7 +69,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `validate-selected-style.py` | 변경 경로에 검토된 style hook을 일회용 저장소에서 실행해 검사한다. |
 | `validate-selected-nonstyle.py` | 검토된 non-style 보안·구문 hook 13종을 격리된 스냅샷의 선택 경로에 실행한다. 로컬 staged(`--include-path`)와 호스팅 PR(`--paths-file`, `--expected-base-sha`, 외부 trusted-base `--config`) 입력을 모두 지원한다. |
 | `qa.py` | 지원되는 QA 진입점. profile의 gate ID를 registry에서 해석해, 격리된 작업 트리나 정확한 index 스냅샷에서 실행한다. 한 실행에서 캡처한 스냅샷 트리를 gate 입력 identity에도 재사용하며, `links-and-owners`와 `markdown-profiles`가 모두 비재사용 대상이면 단일 결합 파싱으로 실행하고, Registry가 `reuse: change-scoped`로 선언한 순수 Python 정적 게이트의 동일 입력 통과 결과를 재사용한다. validator argv나 규칙 구현은 담지 않는다. |
-| `validation/` 규칙 module | 전용 validator가 아직 소유하지 않은 저장소 전체 규칙(repository/quality.py)과, 현재 실행 대상과 Git 우선 역사 복구의 구분(current_executable_references.py) platform 검사(`platform/assurance.py`)는 GitOps 영향 root의 렌더·schema·정책·제품 의미를 결과별로 나누는 platform 검사. Kustomize 역의존과 Argo CD Application의 source path로 영향 root를 고르고, Helm 외부 chart 렌더는 운영자 도구 몫이므로 `DEFER`로 남긴다. 고정 schema가 없는 알려진 CRD는 `SKIPPED`, 그 밖의 kind는 실패하는 `UNSUPPORTED`이며 둘 다 PASS가 아니다. |
+| `validation/` 규칙 module | 전용 validator가 아직 소유하지 않은 저장소 전체 규칙(repository/quality.py)과, 현재 실행 대상과 Git 우선 역사 복구의 구분(current_executable_references.py), Dependabot 갱신 대기 일수 검사(dependency_release_age.py)를 담는다. platform 검사(`platform/assurance.py`)는 GitOps 영향 root의 렌더·schema·정책·제품 의미를 결과별로 나눈다. Kustomize 역의존과 Argo CD Application의 source path로 영향 root를 고르고, Helm 외부 chart 렌더는 운영자 도구 몫이므로 `DEFER`로 남긴다. 고정 schema가 없는 알려진 CRD는 `SKIPPED`, 그 밖의 kind는 실패하는 `UNSUPPORTED`이며 둘 다 PASS가 아니다. |
 
 ###### Document owners
 
@@ -89,7 +89,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `validate-work-residue-ledger.py` | work residue ledger와 Task의 `Residue Handoff` 행이 식별자·상태·소유자·재개 조건에서 일치하는지, 닫힌 항목이 PASS EVD 행을 가리키는지 검증하는 gate |
 | `work-residue-ledger.py` | ledger를 종류·상태·소유자로 걸러 한 항목당 한 줄로 출력하는 탐색 도구(gate 아님, 파일을 쓰지 않는다) |
 | `json_schema_validation.py` | production validator가 함께 쓰는 오프라인 JSON Schema 로딩 |
-| `frontmatter_yaml.py` | 거버넌스 문서와 native 에이전트 frontmatter 다섯 loader가 함께 쓰는 YAML 1.2 loader(`ruamel.yaml`, 중복 key·directive·anchor·alias·explicit tag·merge key·복수 문서 거부, timestamp는 text로 유지) |
+| `frontmatter_yaml.py` | 거버넌스 문서와 native 에이전트 frontmatter를 읽는 여러 loader가 함께 쓰는 YAML 1.2 loader(`ruamel.yaml`, 중복 key·directive·anchor·alias·explicit tag·merge key·복수 문서 거부, timestamp는 text로 유지) |
 | `run-contract-tests.py` | 이름 있는 suite 하나의 계약 회귀를 그 suite의 목적 gate로 실행한다. suite별 모듈 목록은 `validation/contract-suites/<suite>.json` 파일 하나가 소유하며(문서 회귀는 `document`, `document-forms`, `document-tasks`, `document-lifecycle`으로 분리), 그 파일의 변경은 해당 suite와 등록 검사만 선택한다. 이 실행기 자체의 변경은 모든 suite를 선택한다. 모듈이 2개 이상이면 `--workers`(기본 `auto`는 최대 4, 숫자를 지정하면 모듈 수까지)로 병렬 실행한다. 각 gate는 Registry에서 `--suite`로 suite 하나를 지정한다. 긴 blanket unit discovery의 간접 `coveredBy`를 현재 완료 조건으로 삼지 않는다. |
 
 `docs/98.archive/`는 검증 대상이 아니다. 문서 검사는 그 경로를 inventory에서
