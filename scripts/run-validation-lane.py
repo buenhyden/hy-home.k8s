@@ -697,6 +697,26 @@ def _unittest_failure_summary(payload: str) -> str | None:
     return summary[:1022]
 
 
+PLATFORM_FINDING_LIMIT = 8
+_PLATFORM_FINDING = re.compile(
+    r"INGRESS(?:_[A-Z]{2,16}){1,3} (?:[a-z0-9-]{1,63}/)?[a-z0-9-]{1,63}", re.ASCII
+)
+
+
+def platform_findings(stderr: StreamObservation) -> str:
+    """Release only lines that are exactly a finding code and a resource name."""
+    found = dict.fromkeys(
+        line
+        for line in stderr.retained.decode("utf-8", errors="replace").splitlines()
+        if _PLATFORM_FINDING.fullmatch(line)
+    )
+    if not found:
+        return ""
+    summary = ";findings=" + ",".join(list(found)[:PLATFORM_FINDING_LIMIT])
+    omitted = len(found) - PLATFORM_FINDING_LIMIT
+    return summary + (f";omitted_findings={omitted}" if omitted > 0 else "")
+
+
 def failure_snippet(completed: BoundedCommandResult) -> str:
     """Escape bounded diagnostics and redact common secret-bearing fields."""
     payload = "\n".join(
@@ -2257,6 +2277,7 @@ def run_selected(
                 row["result"] in PLATFORM_BLOCKING_RESULTS for row in platform_rows
             ):
                 limitation += ";structured_report=failed-depth"
+                limitation += platform_findings(completed.stderr)
             elif not any(row["result"] == "PASS" for row in platform_rows):
                 limitation += ";structured_report=no-static-pass"
         elif not passed:
