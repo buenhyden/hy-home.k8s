@@ -91,9 +91,9 @@ workloads.
 
 1. When generating a manifest, check that the
    `azure.workload.identity/use: "true"` label is present.
-2. Prefer mounting a secret as a file through a `secrets-store.csi.k8s.io`
-   volume; `manifests/external-secrets-azure.yaml` shows the External Secrets
-   alternative.
+2. Mount every secret as a file through a `secrets-store.csi.k8s.io` volume.
+   The one exception is `manifests/external-secrets-azure.yaml`, the External
+   Secrets reference example.
 3. Follow the resource tag and labeling rules.
 4. Promote a manifest into the active `gitops/` tree only through an owned
    change with its own Spec.
