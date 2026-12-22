@@ -1,10 +1,10 @@
 ---
 title: "선택형 제품 검증 환경 가이드"
-version: "1.0.0"
+version: "1.0.1"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-22"
 artifact_id: "WS-ENV-0003"
 scope:
   subject: "hy-home.k8s"
@@ -109,7 +109,7 @@ container 또는 k3d cluster 생성, 네트워크 probe, 이미지 pull은 각
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 현재 Git revision, `catalog`와 아래 Application 표를 대조하고 정확한 선택 이름을 적는다. | root와 미지원 경로가 섞이지 않은 최소 후보가 나온다. | source/버전/namespace 불일치가 있으면 표를 현재 root YAML에 맞춰 갱신한다. |
+| 1 | 현재 Git revision, `catalog`와 아래 Application 표를 대조하고 정확한 선택 이름을 적는다. | root와 미지원 경로가 섞이지 않은 최소 후보가 나온다. | source나 namespace가 다르면 표를 현재 root YAML에 맞춰 갱신한다. chart 버전은 표가 아니라 root YAML에서 읽는다. |
 | 2 | `plan`으로 선택과 의존 closure를 확인한다. 전체, wildcard, App-of-Apps root 및 분할 선택으로 전체를 우회하는 요청은 거절한다. | 선택된 closure와 거절 사유가 기록된다. | `unsupported`는 이유와 필요한 chart/CRD controller만 별도 준비한다. |
 | 3 | 직접 `up`과 dispatcher가 같은 admission을 쓰는지, 활성 run의 closure 합집합·CPU·메모리·디스크·시간 예약을 호스트 실측 예산과 대조한다. | 한도 초과는 spawn 전에 거절되고 모든 실행이 하나의 상태를 소비한다. | 잠금·lease 소유 또는 경계가 애매하면 기동을 보류하고 lease를 보존한다. |
 | 4 | 생산 LAN 차단을 확인한다. IPv6, 기본 route, proxy, 소유하지 않은 NIC, mount/socket 노출도 확인한다. | 격리 경계와 host watchdog의 디스크 polling 상한이 확인된다. | 한쪽이라도 없으면 모든 live k3d node 기동을 차단한다. Namespace/NetworkPolicy만 고른 경우도 예외가 아니다. |
@@ -167,7 +167,8 @@ Docker `size=32M` 실패는 그 경로의 현재 실패로 유지한다.
 
 현재 root Application의 source 개요는 아래와 같다. 이 표의 `main`은
 움직이는 Git revision이며 pin이 아니다. 실제 검증에는 checkout HEAD를
-따로 고정한다. chart 판본은 root YAML의 명시값이다. `R`은 현재 로컬
+따로 고정한다. chart 버전은 표에 적지 않으며,
+`gitops/apps/root`에 있는 각 Application의 `targetRevision`이 소유한다(GITOPS-R023). `R`은 현재 로컬
 render 지원, `U`는 `catalog`가 현재 거절, `X`는 전체 root 거절을 뜻한다.
 `platform-namespaces`와 `platform-network-policies`는 run `p07host2`에서
 실제로 적용됐고(pod 없음), 나머지 행의 API/live/readiness는 아직
@@ -177,25 +178,25 @@ run token·label로 확인한 소유 자원에 한정한다.
 | Application | Source and revision | Namespace | Current render and dependency | API/live/readiness | Secret and cleanup |
 | --- | --- | --- | --- | --- | --- |
 | platform-argocd-config | local `gitops/platform/argocd`, `main` | argocd | U: external-secrets.io CRD | unobserved | substitute; owned only |
-| platform-cert-manager | chart `cert-manager` v1.21.3 | cert-manager | U: remote chart | unobserved | substitute; owned only |
+| platform-cert-manager | chart `cert-manager` | cert-manager | U: remote chart | unobserved | substitute; owned only |
 | platform-cert-manager-config | local `gitops/platform/cert-manager`, `main` | cert-manager | U: cert-manager.io CRD | unobserved | substitute; owned only |
 | platform-cluster-config | local `gitops/clusters/local`, `main` | argocd | X: App-of-Apps root | not selected | no startup |
 | platform-eso-config | local `gitops/platform/eso`, `main` | external-secrets | U: external-secrets.io CRD | unobserved | substitute; owned only |
-| platform-external-secrets-operator | chart `external-secrets` 2.15.0 | external-secrets | U: remote chart | unobserved | substitute; owned only |
+| platform-external-secrets-operator | chart `external-secrets` | external-secrets | U: remote chart | unobserved | substitute; owned only |
 | platform-external-services | local `gitops/platform/external-services`, `main` | platform | R: namespaces | unobserved | substitute; owned only |
-| platform-headlamp | chart `headlamp` 0.41.0 | headlamp | U: remote chart | unobserved | substitute; owned only |
+| platform-headlamp | chart `headlamp` | headlamp | U: remote chart | unobserved | substitute; owned only |
 | platform-headlamp-config | local `gitops/platform/headlamp`, `main` | headlamp | R: namespaces | unobserved | substitute; owned only |
 | platform-ingress-routes | local `gitops/platform/ingress-routes`, `main` | traefik | R: namespaces | unobserved | substitute; owned only |
-| platform-istio-base | chart `base` 1.31.4 | istio-system | U: remote chart | unobserved | substitute; owned only |
-| platform-istio-cni | chart `cni` 1.31.4 | istio-system | U: remote chart | unobserved | substitute; owned only |
-| platform-istiod | chart `istiod` 1.31.4 | istio-system | U: remote chart | unobserved | substitute; owned only |
-| platform-kiali | chart `kiali-operator` 2.35.0 | istio-system | U: remote chart | unobserved | substitute; owned only |
+| platform-istio-base | chart `base` | istio-system | U: remote chart | unobserved | substitute; owned only |
+| platform-istio-cni | chart `cni` | istio-system | U: remote chart | unobserved | substitute; owned only |
+| platform-istiod | chart `istiod` | istio-system | U: remote chart | unobserved | substitute; owned only |
+| platform-kiali | chart `kiali-operator` | istio-system | U: remote chart | unobserved | substitute; owned only |
 | platform-kiali-config | local `gitops/platform/kiali`, `main` | istio-system | U: external-secrets.io CRD | unobserved | substitute; owned only |
 | platform-monitoring | local `gitops/platform/monitoring`, `main` | monitoring | U: external-secrets.io CRD | unobserved | substitute; owned only |
 | platform-namespaces | local `gitops/platform/namespaces`, `main` | argocd | R: no local prerequisite | applied in `p07host2`; no pod | substitute; owned only |
 | platform-network-policies | local `gitops/platform/network-policies`, `main` | platform | R: namespaces | applied in `p07host2`; LAN probe passed; no pod | substitute; owned only |
-| platform-rollouts | chart `argo-rollouts` 2.40.9 | argo-rollouts | U: remote chart | unobserved | substitute; owned only |
-| platform-traefik | chart `traefik` 42.1.3 | traefik | U: remote chart | unobserved | substitute; owned only |
+| platform-rollouts | chart `argo-rollouts` | argo-rollouts | U: remote chart | unobserved | substitute; owned only |
+| platform-traefik | chart `traefik` | traefik | U: remote chart | unobserved | substitute; owned only |
 
 ## 관계와 출처
 
