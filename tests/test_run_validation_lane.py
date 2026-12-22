@@ -462,7 +462,8 @@ class StructuredPlatformResultTest(unittest.TestCase):
             ),
             "FAIL: test_other (tests.test_x.C.test_other)",
             f"ERROR: {token} (unittest.loader._FailedTest.{token})",
-            "FAILED (failures=41, errors=1)",
+            f"ERROR: test_{token} (unittest.loader._FailedTest.test_{token})",
+            "FAILED (failures=41, errors=2)",
         ]
         shown = RUNNER.failure_snippet(bounded_result(stderr="\n".join(lines)))
         self.assertEqual(shown.count("tests.test_x.C.test_a"), 1)
