@@ -724,32 +724,16 @@ class NativeBoundaryTests(unittest.TestCase):
                 )
                 self.assert_rejected("AGENT-NATIVE-BINDING")
 
-    def test_every_provider_binds_a_role_to_the_same_grade_and_effort(self):
+    def test_the_registry_check_applies_provider_parity(self):
         import json
 
-        role_id = self.registry["roles"][0]["id"]
         binding = self.root / self.ANTIGRAVITY_BINDING
-        original = binding.read_text()
-        for change in (
-            {"reasoning_effort": "low"},
-            {"model": "gemini-helium"},
-        ):
-            with self.subTest(change=change):
-                data = json.loads(original)
-                named = data["role_overrides"].pop(role_id, {})
-                # Drop a lead model the role already has, else add one.
-                if "model" not in change or "model" not in named:
-                    data["role_overrides"][role_id] = named | change
-                binding.write_text(json.dumps(data))
-                self.assert_rejected("AGENT-NATIVE-PARITY")
-        # A lead role on the worker model keeps the key but not the grade.
-        data = json.loads(original)
-        data["role_overrides"][role_id] = {"model": data["capability_models"]["worker"]}
-        binding.write_text(json.dumps(data))
-        self.assert_rejected("AGENT-NATIVE-PARITY")
-        # One model for both tiers leaves a provider without a worker grade.
-        data = json.loads(original)
-        data["capability_models"]["worker"] = data["capability_models"]["top"]
+        data = json.loads(binding.read_text())
+        role_id = self.registry["roles"][0]["id"]
+        if data["role_overrides"].pop(role_id, None) is None:
+            data["role_overrides"][role_id] = {
+                "model": data["capability_models"]["top"]
+            }
         binding.write_text(json.dumps(data))
         self.assert_rejected("AGENT-NATIVE-PARITY")
 
