@@ -79,7 +79,7 @@ None.
 
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
-| WORK-001 | One branch with its evidence recorded | none | platform | `docs/`, `.agents/governance/`, `scripts/validate-markdown-profiles.py`, `tests/test_policy_rule_ids.py` | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-RULES, CHK-EQUAL, CHK-REVIEW |
+| WORK-001 | One branch with its evidence recorded | none | platform | `docs/`, `.agents/governance/`, `scripts/validate-markdown-profiles.py`, `tests/` | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-RULES, CHK-EQUAL, CHK-REVIEW |
 
 ###### Change and Rollback
 
@@ -109,7 +109,7 @@ The Task records each result. `CHK-REVIEW` of the whole diff runs before a pull 
 
 | Promotion ID | Target Owner | Acceptance | Evidence |
 | --- | --- | --- | --- |
-| Range of rules in the level table | [WS-ADR-0013](../../00.workspace/02.architecture/02.decisions/0013-registry-common-form-model.md) | The registry it governs describes the range on `main` | Rule Levels column meaning |
+| Range of rules in the level table | [WS-ADR-0013](../../00.workspace/02.architecture/02.decisions/0013-registry-common-form-model.md) | The record states the range on `main` | Current-state clarification of 2026-12-23 |
 
 ##### Consumer Updates
 

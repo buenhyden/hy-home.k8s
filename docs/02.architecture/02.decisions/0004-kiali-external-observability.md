@@ -53,8 +53,8 @@ from, and the third drops Kiali.
 ##### 비교와 배제 근거
 
 The mesh topology must be visible, which needs Kiali, and the platform is one local
-instance beside an observability stack that already runs. At the time of this decision
-that excluded a second Prometheus and an operator.
+instance beside an observability stack that already runs. That excludes a second
+Prometheus and, at the time of this decision, excluded an operator.
 
 #### 선택과 근거
 

@@ -1,6 +1,6 @@
 ---
 title: "Registry Common Form Model"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -116,6 +116,13 @@ A02B retired the retained ADR form, so Decision 5's bounded coexistence no
 longer applies to the ADR role: every ADR uses the core decision form, and the
 H2 lists of profiles whose role has no form yet still leave with the change that
 moves the last role. Every other clause of this record stays.
+
+**Current-state clarification (2026-12-23).**
+The local Rule Levels table that the policy definitions carry under this record states
+the level and status of every issued rule. One row may name one rule or a range,
+`<CODE>-R001 to <CODE>-R003`, of consecutive active rules with the same level; a retired
+rule keeps a row of its own. The common Policy form asks for the level of each rule, so
+a table of exceptions only is not enough.
 
 ##### Lifecycle Traceability
 

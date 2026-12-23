@@ -8951,7 +8951,7 @@
       "placeholder_policy": "template-only",
       "template_definition": {
         "contract_id": "STAGE99-LOCAL-FORM-1",
-        "contract_version": "2.0.0",
+        "contract_version": "2.1.0",
         "purpose": "Give authors one form for a workspace quality standard (ISO/IEC 25010).",
         "responsibility": "The document owns a workspace quality standard (ISO/IEC 25010); other owners keep their own rules and this form restates none.",
         "non_goals": [
@@ -9167,7 +9167,7 @@
       "placeholder_policy": "template-only",
       "template_definition": {
         "contract_id": "STAGE99-LOCAL-FORM-1",
-        "contract_version": "2.0.0",
+        "contract_version": "2.1.0",
         "purpose": "Give authors one form for a workspace process policy (Diataxis how-to and policy).",
         "responsibility": "The document owns a workspace process policy (Diataxis how-to and policy); other owners keep their own rules and this form restates none.",
         "non_goals": [

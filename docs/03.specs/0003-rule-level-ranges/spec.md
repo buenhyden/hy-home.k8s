@@ -78,8 +78,9 @@ and lifecycle validators.
 ##### Failure Behavior
 
 A range that descends, holds one rule, mixes two codes, spans retired rules, or leaves a
-gap or an overlap fails `POLICY-RULE-ID`. A range that spans an ID the policy does not
-own fails the same way.
+gap or an overlap fails `POLICY-RULE-ID`, and so does a range that spans the other half
+of a split code. A range that names a rule without a Rules row fails
+`POLICY-RULE-TABLE`. A range over a rule that was retired fails `POLICY-RULE-REISSUE`.
 
 #### Acceptance Criteria
 

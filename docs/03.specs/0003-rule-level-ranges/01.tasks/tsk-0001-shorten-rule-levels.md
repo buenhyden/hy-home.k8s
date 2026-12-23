@@ -67,13 +67,16 @@ WS-ADR-0018.
 
 A table of exceptions only was rejected, because the common Policy form asks for the
 level of each rule. The registry `schema_version` stays: only the meaning text of a column
-changes, which is NO_CHANGE under WS-ADR-0015. No blocker is open.
+changes, which is NO_CHANGE under WS-ADR-0015. The two workspace policy forms move from
+contract 2.0.0 to 2.1.0, a MINOR step, because a level row accepts one more form. The
+version of `COMMON-DOC-FORM-1` stays: it names the shared source, and the level table is
+a local table outside it. No blocker is open.
 
 ##### Lifecycle Traceability
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-002, EVD-003 and EVD-004 passed; the review EVD-005 has not run |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-002, EVD-003, EVD-004, EVD-007, EVD-008 and EVD-009 passed; the criteria are not accepted yet |
 
 #### Verification Evidence
 
@@ -86,10 +89,14 @@ changes, which is NO_CHANGE under WS-ADR-0015. No blocker is open.
 | EVD-003 | [AC-0002](../spec.md#criteria) | WORK-001 | automated | Level tables of 17 policies, compared with `6914d437` | One-use comparison | Every opened row equals the earlier row: 366 rules | 0 | PASS | Local output, 2026-12-23 | true | none |
 | EVD-004 | [AC-0003](../spec.md#criteria) | WORK-001 | review | All 42 decisions at `6914d437` | Claude Code, Opus 5.6, three sessions with `Read` only; source write denied | Each summary compared with its whole record | none | PASS | Session output, 2026-12-23; departures corrected on this branch, corrections not reviewed again | true | none |
 | EVD-005 | [AC-0004](../spec.md#criteria) | WORK-001 | review | Candidate diff against `main` | none | Independent read-only review | none | NOT_RUN | none | true | none |
+| EVD-006 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator requests a0d4c71a95478538 and 05c55638926eb56b, Claude Code session of 2026-12-23", "scope": ["SPEC-0003", "SPEC-0003-PLAN-0001", "SPEC-0003-TSK-0001"], "reviewed_spec_sha256": "4aa4e782ce7e6ca08516f4d0bc126bad2cb210e52d62a1f28b2e9d96fe36cf27", "reviewed_plan_sha256": "9b8e1dfb2489b0e55646925f744ae362dbc505fbd4fe3b4a0e818949fb940764", "request_revision": "c972379c19ebd28db361aa0e40e0bbdef803debe44d89a76ef23ebfa247ec2da", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
+| EVD-007 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Working tree after the review | Python `unittest`, pinned validation environment | History tests with a range over the same, a retired and a missing rule | 0 | PASS | Local output, 2026-12-23. Corrects EVD-002: only the rule table tests failed before the change | true | none |
+| EVD-008 | [AC-0003](../spec.md#criteria) | WORK-001 | review | The 20 corrected decisions at `3e1d0a86` | Claude Code, Opus 5.6, `Read` only; source write denied | Each corrected text compared with its whole record | none | PASS | Review output, 2026-12-23: 1 FIX, repaired and not reviewed again, and 3 NOTE | true | none |
+| EVD-009 | [AC-0004](../spec.md#criteria) | WORK-001 | review | Commit `3e1d0a86` against `main` | Claude Code, Opus 5.6, `Read` only; source write denied, two sessions | Independent read-only review | none | PASS | Review output, 2026-12-23: no BLOCK; 6 FIX and 5 NOTE; the FIX findings were repaired and not reviewed again | true | EVD-005 |
 
 ##### Resolution Links
 
-EVD-005 is open until the review runs; its PASS row names it.
+EVD-009 resolves the open EVD-005.
 
 #### Acceptance Decision
 
@@ -104,8 +111,8 @@ EVD-005 is open until the review runs; its PASS row names it.
 
 ##### Remaining Conditions
 
-The independent review runs before a pull request. The operator decides the four
-criteria.
+The operator decides the four criteria. No recurring check compares the level of a rule
+with an earlier revision; that limit is older than this change.
 
 #### Handoff
 
