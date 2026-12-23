@@ -1,10 +1,10 @@
 ---
 title: "Claude Provider Notes"
-version: "2.1.14"
+version: "2.1.15"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Claude Provider Notes
@@ -88,7 +88,9 @@ invocation. The common procedure retains the selected role and user scope.
   hook-bypass options; Release deletion and run cancellation. Push a feature
   branch by name: `git push origin <branch>`, as its own command, because deny
   rules also match later text such as `--body`. `gh pr edit` fails on this
-  repository (observed 2026-12-22); use `gh pr comment`.
+  repository (observed 2026-12-22); use `gh pr comment`, or
+  `gh api -X PATCH repos/<owner>/<repo>/pulls/<number> --input -` to change the
+  body.
   Executable-carrying Git options (`--upload-pack`, `--receive-pack`,
   `--exec`, `--output`) are denied, together with the unique abbreviations
   that an allowed command accepts (`--upl`, `--rece`, push `--e`, and

@@ -240,6 +240,16 @@ class PromptInputBuilderTests(unittest.TestCase):
         ):
             self.assertIn(f"\n{name}\n", listing)
 
+    def test_doc_update_shows_a_staged_only_difference(self) -> None:
+        # The path set alone is non-empty here, so the request is assembled; it
+        # must also carry the text that shows which statement became untrue.
+        self.install_repository_contract("doc-update")
+        self.stage("owner.md", "staged marker\n")
+
+        assembled = self.module.assemble(self.root, "doc-update")
+
+        self.assertIn("staged marker", assembled)
+
     def test_change_review_keeps_cancelling_staged_and_unstaged_differences(
         self,
     ) -> None:
