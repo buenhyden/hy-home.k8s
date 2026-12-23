@@ -45,6 +45,33 @@ class A02BFormTests(unittest.TestCase):
             if profile_id in self.documents:
                 yield form_id, profile_id, self.documents[profile_id]
 
+    def test_each_section_prompt_names_one_content_in_the_form_and_its_template(
+        self,
+    ) -> None:
+        for form_id, (_, template_id) in A02B_FORMS:
+            template = (ROOT / self.sources[template_id]).read_text("utf-8")
+            for section in self.forms[form_id]["sections"]:
+                content = section["content"]
+                # A syllable with a final consonant takes the particle 을.
+                particle = "을" if (ord(content[-1]) - 0xAC00) % 28 else "를"
+                with self.subTest(form=form_id, section=section["section_id"]):
+                    self.assertEqual(
+                        section["required_content"],
+                        [f"{content}{particle} 사실과 근거로 구체적으로 적는다."],
+                    )
+                    body = template.split(f"\n#### {section['title']}\n", 1)[1]
+                    prompt = body.split("<!-- 작성 규칙: ", 1)[1]
+                    self.assertTrue(
+                        prompt.startswith(
+                            f"{content}{particle} 구체적인 사실과 근거로"
+                        ),
+                        prompt[:80],
+                    )
+        for path in (ROOT / "docs/99.templates").rglob("*"):
+            if path.suffix in (".md", ".json"):
+                with self.subTest(path=path.name):
+                    self.assertNotIn("을(를)", path.read_text("utf-8"))
+
     def test_decision_headings_never_repeat_their_parent_in_another_language(
         self,
     ) -> None:

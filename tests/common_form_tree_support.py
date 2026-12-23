@@ -898,20 +898,12 @@ AUDIT_TABLE_KEYS = {
         0,
         "Observation",
     ),
-    "ID": (
+    # The core table asks for the other facts of a finding.
+    "Finding Detail": (
         "audit.findings.2",
-        (
-            "ID",
-            "Finding or gap",
-            "Requirement",
-            "Fact or hypothesis",
-            "Severity",
-            "Evidence",
-            "Action",
-            "Acceptance",
-        ),
+        ("Finding ID", "Finding or gap", "Fact or hypothesis", "Severity"),
         0,
-        "ID",
+        "Finding ID",
     ),
     "Remediation": (
         "audit.actions.1",
