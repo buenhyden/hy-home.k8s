@@ -1,8 +1,8 @@
 ---
 title: "Remove Duplicate Headings"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-23"
 artifact_id: "SPEC-0002-TSK-0001"
@@ -63,11 +63,15 @@ Impact section states the facts; those cells and its other findings were repaire
 The operator keeps the shared contract structure. Only titles change, because
 the core binding fixes section IDs, tree and options table, not titles.
 
+On 2026-12-23 the operator accepted all five criteria and asked for the Task to be
+closed and the package removed (request `e8f9aa36b920713b`). The operator had been told
+that the last wording repairs were not reviewed again. No blocker is open.
+
 ##### Lifecycle Traceability
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | NOT_RUN | EVD-002, EVD-003, EVD-005 and EVD-006 passed; the first review EVD-007 failed and EVD-009 passed on the repair |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | PASS | EVD-002, EVD-003, EVD-005, EVD-006, EVD-009, EVD-010 and EVD-011 |
 
 #### Verification Evidence
 
@@ -85,6 +89,8 @@ the core binding fixes section IDs, tree and options table, not titles.
 | EVD-008 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator requests cce682a71a37807d, 8072b5b79ce08c05 and 3c70e6c53da2d7dc, Claude Code session of 2026-12-23", "scope": ["SPEC-0002", "SPEC-0002-PLAN-0001", "SPEC-0002-TSK-0001"], "reviewed_spec_sha256": "d8595f509596907c15ce6455cf35ec6dd6b58cdd53f038d9b9162873bebe532b", "reviewed_plan_sha256": "acc07f85ac74c408f90ae2155851fe83bc79065c61e5dbf0ad3119bfcf688178", "request_revision": "026f1ca7c15eaf8a98cfc0ba765ce1844fa896675112205f6f6de524b33bbb27", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
 | EVD-009 | [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | WORK-001 | review | Commit `1eee819d` against `main` | Claude Code 2.1.356, Opus 5.6, `Read` only; source write denied | Independent read-only review | none | PASS | Review output, 2026-12-23: no BLOCK and no lost rule; 5 FIX and 5 NOTE, repaired in the next commit and not reviewed again | true | EVD-007 |
 | EVD-010 | [AC-0005](../spec.md#criteria) | WORK-001 | review | Commit `1eee819d` against `main` | Claude Code 2.1.356, Opus 5.6, `Read` only; source write denied | Independent read-only review | none | PASS | Review output, 2026-12-23: the same run as EVD-009 | true | EVD-004 |
+| EVD-011 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-001 | automated | Merged tree of pull request 594 at `c1f82b92`, equal to `54392f18` on `main` | GitHub Actions `CI` | Required checks `ci-summary` and `style-pr` | 0 | PASS | Run 51220399977, 2026-12-23 | true | none |
+| EVD-012 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator request e8f9aa36b920713b, Claude Code session of 2026-12-23", "scope": ["SPEC-0002", "SPEC-0002-PLAN-0001", "SPEC-0002-TSK-0001"], "reviewed_spec_sha256": "a2d2215a44bd021a0331c2a7e4fcf1ff896313272a474dcdb56185ebeffd96c1", "reviewed_plan_sha256": "01d21ae548950b5cea37a87b0bf1338e39818794ca184fdf26a093505f947889", "request_revision": "026f1ca7c15eaf8a98cfc0ba765ce1844fa896675112205f6f6de524b33bbb27", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
 
 ##### Resolution Links
 
@@ -96,27 +102,39 @@ EVD-009 resolves the failed EVD-007 and EVD-010 the open EVD-004; both cite one 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0005](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-011 | Operator request `e8f9aa36b920713b`, 2026-12-23 | operator | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-002, EVD-011 | Operator request `e8f9aa36b920713b`, 2026-12-23 | operator | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-003, EVD-006 | Operator request `e8f9aa36b920713b`, 2026-12-23 | operator | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-005, EVD-009 | Operator request `e8f9aa36b920713b`, 2026-12-23 | operator | platform | none |
+| [AC-0005](../spec.md#criteria) | accept | accepted | EVD-009, EVD-010 | Operator request `e8f9aa36b920713b`, 2026-12-23 | operator | platform | none |
 
 ##### Remaining Conditions
 
-The independent review runs before a pull request. The operator decides the five
-criteria.
+None for the criteria.
+
+Exit decision for this package, under DOCLIFE-R008 and DOCLIFE-R014:
+
+- **Consumers**: only `docs/03.specs/README.md` links the package; its rows leave with it.
+- **Durable obligations**: in the owners the Promotion Receipt names.
+- **Holds**: none known.
+- **Authority**: operator request `e8f9aa36b920713b`, which includes removing the package.
+- **Method**: delete the three files in one commit; Git history keeps them.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The two durable owners in the Plan hold their text on the branch only.
+Both durable owners in the Plan hold their text on `main` since `54392f18`.
+
+| Promotion ID | Reflected in |
+| --- | --- |
+| Omission rule per role | WS-ADR-0003, which names contract edition 1.3.0 |
+| Decision form titles | The common forms of `docs/99.templates/registry.json`, governed by WS-ADR-0013 |
 
 ##### Next Owner
 
-Risk class `high`: contract authority and accepted decision records change. The
-next owner is the operator.
+Risk class `high`: contract authority and accepted decision records changed. Rollback
+is a revert of the merge commit. The next owner is platform; no residue is open.
 
 ## 적용과 확인
 
