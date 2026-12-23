@@ -42,7 +42,7 @@ the [Spec](../spec.md).
 
 - **Allowed Paths**: the write scope of WORK-001 in the Plan
 - **Forbidden Paths**: `secrets/`, `docs/98.archive/`, `gitops/`, `infrastructure/`, settings, hooks and workflows
-- **Approval Required**: the operator requested the cleanup and the documents that use the forms, then steps 1 and 2 with three pilots, in the Claude Code session of 2026-12-23 (request `f1d68c7aeb09c1e8`). The draft Spec and Plan bytes were not reviewed separately.
+- **Approval Required**: the operator requested the cleanup and the documents that use the forms, then steps 1 and 2 with three pilots, in the Claude Code session of 2026-12-23 (request `f1d68c7aeb09c1e8`). The hashes in EVD-001, and in EVD-008 after the scope grew, bind the Spec and Plan bytes that the authorized work used; the operator did not review those bytes separately.
 - **Static Validation**: form and document suites, `qa.py quick` and the commit hook
 - **Live Validation**: DEFER; no live target is involved
 - **Secret / Vault Handling**: no secret value is read
@@ -54,7 +54,9 @@ the [Spec](../spec.md).
 ##### Work Performed
 
 The common contract, both decision forms, 15 templates and 89 documents were
-changed, and three pilot decisions were filled from their own text.
+changed. Three pilot decisions were filled from their own text, then the other 32.
+The independent review found chosen options marked `Not recorded` although the
+Impact section states the facts; those cells and its other findings were repaired.
 
 ##### Blockers and Decisions
 
@@ -65,7 +67,7 @@ the core binding fixes section IDs, tree and options table, not titles.
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | NOT_RUN | EVD-002 and EVD-003 passed; the operator has not inspected the pilots and the independent review EVD-004 has not run |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | NOT_RUN | EVD-002, EVD-003, EVD-005 and EVD-006 passed; the first review EVD-007 failed and its repair is reviewed next |
 
 #### Verification Evidence
 
@@ -79,6 +81,8 @@ the core binding fixes section IDs, tree and options table, not titles.
 | EVD-004 | [AC-0005](../spec.md#criteria) | WORK-001 | review | Candidate diff against `main` | none | Independent read-only review | none | NOT_RUN | none | true | none |
 | EVD-005 | [AC-0004](../spec.md#criteria) | WORK-001 | observation | Three pilot decisions of commit `d89b34cc` | none | Operator reply that accepts the pilot style and asks for the other 32 decisions | none | PASS | Claude Code session of 2026-12-23, request `cce682a71a37807d` | true | none |
 | EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | automated | The other 32 decisions, compared with commit `d89b34cc` | One-use text comparison | No byte changes outside the options section, and no content word of that section is lost | 0 | PASS | Local output, 2026-12-23 | true | none |
+| EVD-007 | [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | WORK-001 | review | Commit `65127969` against `main` | Claude Code 2.1.356, Opus 5.6, `Read` only; source write denied | Independent read-only review | none | FAIL | Review output, 2026-12-23: 1 BLOCK, 5 FIX, 2 NOTE; the reviewer could not open the diff files | true | none |
+| EVD-008 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator requests cce682a71a37807d, 8072b5b79ce08c05 and 3c70e6c53da2d7dc, Claude Code session of 2026-12-23", "scope": ["SPEC-0002", "SPEC-0002-PLAN-0001", "SPEC-0002-TSK-0001"], "reviewed_spec_sha256": "d8595f509596907c15ce6455cf35ec6dd6b58cdd53f038d9b9162873bebe532b", "reviewed_plan_sha256": "acc07f85ac74c408f90ae2155851fe83bc79065c61e5dbf0ad3119bfcf688178", "request_revision": "026f1ca7c15eaf8a98cfc0ba765ce1844fa896675112205f6f6de524b33bbb27", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
 
 ##### Resolution Links
 

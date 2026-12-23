@@ -79,7 +79,7 @@ purpose and disagree with the final user-approved ownership boundaries.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| Authority-first convergence on one canonical owner per concern | Not recorded | Not recorded | **Chosen** |
+| Authority-first convergence on one canonical owner per concern | Each concern has one human owner, one machine owner where needed and one validator; ordinary edits need no count rebaseline | Compatibility wrappers and reviewed aliases stay until all consumers move; several independently green commits; provider breadth is reduced | **Chosen** |
 | Keep the current taxonomy with more transition exceptions | Not recorded | Every ordinary change re-authorizes old transitions | Keeps duplicated owners |
 | One repository-wide mechanical rewrite | Not recorded | Recovery evidence would lag deletions | Partial states would be unreviewable |
 | Keep four provider surfaces with one marked dormant | Not recorded | Tracked adapters, fixtures and gates remain maintenance obligations | Runtime support is absent |

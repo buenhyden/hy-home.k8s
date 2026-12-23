@@ -140,7 +140,7 @@ the platform. One amendment replaces those clauses and leaves the rest readable.
 
 The operator, as request owner, approved these replacements on 2026-11-05.
 Compliance is confirmed by the strict document checks and by comparing each
-clause with the source named in Context.
+clause with the source named in 맥락과 제약.
 
 ##### Lifecycle Traceability
 

@@ -82,7 +82,8 @@ ambient mode; and any claim that a cluster runs 1.31.4.
 
 ##### 비교와 배제 근거
 
-The Option table above states the benefit, cost and reason for each option; this document holds no separate alternative trade-off table.
+Only the named clauses are stale. One amendment corrects them and keeps the clauses that
+still hold, which a successor would delete and an in-place edit is not allowed to do.
 
 #### 선택과 근거
 

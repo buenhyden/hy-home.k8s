@@ -77,7 +77,7 @@ scope and date.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| Keep the common structure and give each resource one owner | Shared governance, registry, skills and workflows keep their boundaries | Not recorded | **Chosen** |
+| Keep the common structure and give each resource one owner | A procedure and its dedicated resources become reviewable together; the evaluation package becomes one discoverable owner | A coordinated consumer migration and more precise ownership checks; blanket folder prohibitions lose their simplicity | **Chosen** |
 | Keep the current ownership restrictions | Minimizes the diff; retains simple presence checks | Domain-fact and current-authority requirements stay unmet | Rejects approved skill-owned gates and output templates |
 | Replace the harness and collapse domain responsibilities | One new layout | Discards working consumers and reviewable boundaries | No demonstrated functional benefit |
 | Move all scripts, tests and documentation below the agent tree | Visual uniformity | Duplicates current authority | Obscures shared tooling and infrastructure owners |

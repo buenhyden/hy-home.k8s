@@ -234,9 +234,3 @@ Exception and escalation conditions are stated under [Requirements](#requirement
 Approval and review conditions are stated under [Requirements](#requirements).
 
 The strict registry, Markdown-profile, link/owner and lifecycle checks run only when their contracts are affected. Native skill metadata does not grant execution authority, and a deletion or consolidation still requires replacement coverage and consumer disposition in the same logical change.
-
-## 적용과 확인
-
-### 확인 기준
-
-Change and adoption conditions are stated under [Requirements](#requirements).

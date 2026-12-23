@@ -74,7 +74,7 @@ The decision applies to the branch strategy of this repository described under �
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| `main` as the only long-lived branch | A merged change is the deployed and releasable state | Not recorded | **Chosen** |
+| `main` as the only long-lived branch | A merged change is the deployed and releasable state | No staging of several changes before deployment; a hotfix to an older release needs a just-in-time branch | **Chosen** |
 | A long-lived `dev` integration branch | Not recorded | Every change would merge twice | No environment deploys it, and its source recommends it for parallel supported versions |
 | Permanent release branches | Not recorded | Not recorded | Releases are tags on reviewed `main` commits, and no released version is maintained separately |
 | Direct commits to `main` | Not recorded | Not recorded | Every change merges through a pull request after hosted checks and independent review |
@@ -116,7 +116,7 @@ This record names no separate approver or approval date; its lineage is recorded
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| N/A — first branch-strategy decision; PROD-ADR-0010 and WS-ADR-0006 constrain it as stated in Context | Supersedes no decision | N/A — no current Spec package |
+| N/A — first branch-strategy decision; PROD-ADR-0010 and WS-ADR-0006 constrain it as stated in 맥락과 제약 | Supersedes no decision | N/A — no current Spec package |
 
 #### 결정의 결과
 

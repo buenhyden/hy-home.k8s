@@ -78,7 +78,7 @@ The decision applies to the accepted ADR clauses it replaces, listed under 결�
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| One amendment record for the replaced clauses | Every accepted governance decision reads true against the repository | Not recorded | **Chosen** |
+| One amendment record for the replaced clauses | Every accepted governance decision reads true against the repository | None; each owner ADR states its current clauses | **Chosen** |
 | Successor ADRs that supersede each document | Not recorded | Churns every inbound link | Deletes seven records whose other clauses stay current |
 | Restore the replaced checks and runner | Not recorded | Not recorded | WS-ADR-0006 and WS-ADR-0008 removed them deliberately |
 | Edit the accepted clauses in place | Not recorded | Not recorded | Rejected by Stage 02 rule 3 |
@@ -143,7 +143,7 @@ replaces those clauses without undoing a decision or deleting a current record.
 
 The operator, as request owner, approved these replacements on 2026-11-05.
 Compliance is confirmed by the strict document checks and by comparing each
-clause with the source named in Context.
+clause with the source named in 맥락과 제약.
 
 ##### Lifecycle Traceability
 

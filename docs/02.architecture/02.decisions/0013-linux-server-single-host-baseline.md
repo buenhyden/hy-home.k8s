@@ -37,7 +37,7 @@ host is Ubuntu 24.04 LTS, runs Docker Engine as a native daemon, and its Docker
 context is `default`. The k3d cluster `hyhome` and the containers of the
 external services workspace (`hy-home.docker`) shared the host's Docker network
 `k3d-hyhome`; the external containers have since left it (see the clarification
-in Traceability).
+in 관련 문서).
 
 ##### 결정 범위
 

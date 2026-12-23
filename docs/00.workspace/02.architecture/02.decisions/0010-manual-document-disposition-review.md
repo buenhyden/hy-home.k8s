@@ -73,7 +73,7 @@ policy owners without introducing another registry or storage service.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| A manual pre-disposition review with one policy owner | Not recorded | Not recorded | **Chosen** |
+| A manual pre-disposition review with one policy owner | The owner records why a document can leave and that Git can recover its original bytes | Relies on scoped manual review; a bypass is not rejected automatically | **Chosen** |
 | Keep unconditional Git recovery | Not recorded | No evidence for holds, historical consumers or recovery of the exact source | Rejected for the current plan |
 | Restore the full archive validation system | Not recorded | Restores the cost WS-ADR-0008 deliberately removed | Deferred; the user selected policy and manual procedure first |
 | Supersede WS-ADR-0008 as a whole | Not recorded | Not recorded | Its remaining decisions still apply |

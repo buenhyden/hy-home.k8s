@@ -67,7 +67,7 @@ routing.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| One current owner per responsibility | Not recorded | Not recorded | **Chosen** |
+| One current owner per responsibility | Changes no longer fan out across rosters, approval maps, fixtures and digest ledgers; routing state leaves the policy prose | All consumers of the validation registry move atomically; package-local authority depends on reciprocal links; remote-dependent deletion stays deferred | **Chosen** |
 | Keep execution rosters in the document registry | Not recorded | Each Spec activation becomes a registry schema concern | Profiles and work packages change at different rates |
 | Copy the validation contract into `scripts/validation/` | Not recorded | Not recorded | A copied registry creates two routing authorities |
 | Keep validation routing in Stage 00 | Not recorded | Not recorded | Stage 00 is the human governance boundary |
@@ -107,8 +107,9 @@ byte identity is meaningful.
 
 ##### 비교와 배제 근거
 
-Each alternative either gives one fact two owners or keeps history as current state.
-Placing each responsibility with the part that changes at its rate avoids both.
+Copying the registry gives routing two owners, and archive copies or pins keep history
+as current state. Rosters and routing would sit with an owner that changes at another
+rate or has another purpose. One owner per responsibility avoids each of these.
 
 #### 선택과 근거
 

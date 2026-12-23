@@ -241,8 +241,8 @@ form 경로의 대응은 Registry만 소유한다.
   `product-architecture-decision.template.md`)을 쓴다.
   네 form 모두 공통 외피 아래 `본문과 규칙`의 필수 H4로 내용을 담는다. 기술서
   form은 `External Interfaces`, `Constraints`, `Quality Scenarios` 표를, 결정
-  form은 `Options`와 `Alternatives` 표를 `authority_ref: WS-ADR-0013`인 지역 표로
-  가진다. 제품 설계는 구현 뒤 지속 문서로 승격하고 처분하는 임시 산출물이며,
+  form은 core 표 `decision.options` 하나를 가진다. 설명 form의 세 표는
+  `authority_ref: WS-ADR-0013`인 지역 표다. 제품 설계는 구현 뒤 지속 문서로 승격하고 처분하는 임시 산출물이며,
   지속 문서는 이를 링크하지 않는다(`LINK-DURABLE-EPHEMERAL`).
 - **Spec forms** (`03.specs/`): `spec`, `plan`, `task` form이 요구 추적,
   실행 계획, 작업 증거를 소유한다. 별도 data-model 및 native contract

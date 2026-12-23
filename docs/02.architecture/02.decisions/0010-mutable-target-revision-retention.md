@@ -105,8 +105,8 @@ deploy.
 ##### 비교와 배제 근거
 
 One operator authors and deploys against one cluster, so a promotion step buys nothing
-that operator needs. Every alternative adds a step or machinery against a threat this
-repository does not have.
+that operator needs. Three alternatives add a step or machinery against a threat this
+repository does not have, and pinning the root alone changes nothing.
 
 #### 선택과 근거
 

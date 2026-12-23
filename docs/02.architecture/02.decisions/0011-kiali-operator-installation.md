@@ -39,7 +39,7 @@ so PROD-ADR-0004's install-mode clauses describe a state the tree no longer has.
 
 ##### 결정 범위
 
-No separate scope statement exists in this document; the clauses this decision replaces are named in the Lifecycle Traceability table under 결정 내용.
+No separate scope statement exists in this document; the clauses this decision replaces are named in the Lifecycle Traceability table.
 
 #### 검토한 대안
 

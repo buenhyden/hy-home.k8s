@@ -76,7 +76,7 @@ Pull request 593 edits `.agents/prompts/` and `.claude/`; this change edits
 
 | Work Unit | Criteria | Work | Dependencies | Task | Verification |
 | --- | --- | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](spec.md#criteria), [AC-0002](spec.md#criteria), [AC-0003](spec.md#criteria), [AC-0004](spec.md#criteria), [AC-0005](spec.md#criteria) | Change the contract, forms, templates and documents, and fill three pilot tables | None | [Task](01.tasks/tsk-0001-remove-duplicate-headings.md) | Suites, comparison and one independent review |
+| WORK-001 | [AC-0001](spec.md#criteria), [AC-0002](spec.md#criteria), [AC-0003](spec.md#criteria), [AC-0004](spec.md#criteria), [AC-0005](spec.md#criteria) | Change the contract, forms, templates and documents, and fill the options tables, three pilots first | None | [Task](01.tasks/tsk-0001-remove-duplicate-headings.md) | Suites, comparison and one independent review |
 
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |

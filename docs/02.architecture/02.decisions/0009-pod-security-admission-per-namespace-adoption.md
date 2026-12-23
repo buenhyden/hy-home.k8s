@@ -68,7 +68,7 @@ upgrade that regresses into a failed sync rather than a warning.
 One namespace was unavailable when this decision was taken: `argocd` holds pods
 but was not GitOps-declared, because bootstrap installs that chart before GitOps
 ownership exists, so a label there would have had no home in this repository.
-That gap has since been closed — see the amendment under `Decision`.
+That gap has since been closed — see the amendment under 권한과 효력.
 
 And one is permanently exempt: `istio-cni-node` requires `NET_ADMIN`, `NET_RAW`,
 `SYS_PTRACE`, `SYS_ADMIN`, `DAC_OVERRIDE` and a `/proc` hostPath on every node,

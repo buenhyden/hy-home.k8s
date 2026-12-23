@@ -89,9 +89,10 @@ other workspaces also consume.
 
 ##### 비교와 배제 근거
 
-Every governed document needs the same metadata, and local paths must stay local. The
-excluded options either leave a class of documents outside the contract or put local
-facts into the shared one.
+One contract has to cover every governed document while local paths stay local. A
+frontmatter-free README and a dual reader break the first condition, and replacing the
+adapters breaks the second. The rename and the release profile add change without a
+consumer that needs it.
 
 #### 선택과 근거
 

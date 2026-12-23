@@ -57,7 +57,7 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| One vocabulary document in `.agents/knowledge/` | Term meanings have one owner under stable IDs | Not recorded | **Chosen** |
+| One vocabulary document in `.agents/knowledge/` | Term meanings have one owner under stable IDs | One document in a pointer surface follows a different form, so its readers must know the exception | **Chosen** |
 | Glossary elsewhere, for example `.agents/governance/` | Not recorded | Not recorded | The package fixes the path, and the user ruled that the current requirement prevails |
 | Keep the SDLC terminology table as the vocabulary | Not recorded | No stable IDs | It mixes meanings with placement rules |
 

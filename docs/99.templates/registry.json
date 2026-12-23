@@ -11272,7 +11272,7 @@
     "approved_at": "2026-12-23",
     "effective_from": "2026-12-23",
     "source": "docs/99.templates/01.contracts/common-document-contract.json",
-    "content_digest": "sha256:d6321adb22d623ae65150e08ffb9252a52ad4d90af0461220f75a28ce7d34a85",
+    "content_digest": "sha256:151d2473ba8baf624ecafa1f2708f08b0011f835ada8e14c1d38156ff3e8e636",
     "workspace_subject": "hy-home.k8s",
     "workspace_scope_artifact_ids": [
       "REQ-0003",

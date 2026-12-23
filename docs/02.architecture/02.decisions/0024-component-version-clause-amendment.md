@@ -66,7 +66,8 @@ manifest change.
 
 ##### 비교와 배제 근거
 
-The Option table above states the benefit, cost and reason for each option; this document holds no separate alternative trade-off table.
+A version written in a decision goes out of date at each upgrade. Naming the source that
+owns the version keeps the decision true without a new record each time.
 
 #### 선택과 근거
 

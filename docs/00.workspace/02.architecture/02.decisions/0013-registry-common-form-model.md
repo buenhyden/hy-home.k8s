@@ -58,7 +58,7 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| Optional keys in the registry, amending WS-ADR-0003 | One registry carries the form model | Not recorded | **Chosen** |
+| Optional keys in the registry, amending WS-ADR-0003 | One registry carries the same form for every document of a role; role, definitions and approval facts become machine-readable | Two heading models coexist until the last role moves | **Chosen** |
 | Bump to generation 11 | Not recorded | The pre-edit guard and the history reader pin generation 10 | Earlier optional keys were added without a bump |
 | Add keys without amending WS-ADR-0003 | Not recorded | Not recorded | Its current key list would become false |
 | A separate form file beside the registry | Not recorded | Two machine owners of document form | Contradicts REQ-0003-FR-0012 |

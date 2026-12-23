@@ -59,13 +59,13 @@ Markdown profile and lifecycle validators.
 - Common sections that only point at the role body, in the decision,
   architecture, requirement, role, rule, provider, workflow and workspace forms.
 - The Related Documents heading of the audit, research and data templates.
-- The options tables of three pilot decisions: PROD-ADR-0002, 0006 and 0014.
+- The options tables of all decisions: three pilots (PROD-ADR-0002, 0006 and 0014)
+  first, and the others in the style the operator accepts.
 
 ##### Out of Scope
 
 - Core section IDs, the section tree and the core options table.
 - The meaning of any accepted decision.
-- The options tables of the other decisions, until the operator accepts the pilots.
 - Rule and Plan tables that repeat an identifier, because validators read them.
 
 #### Behavior Contract
@@ -94,7 +94,7 @@ not state reads `Not recorded`; no fact is invented.
 | AC-0001 | Both decision forms have twelve distinct Korean titles, the core IDs and one options table. |
 | AC-0002 | Each template leaves out what the contract says its role sections hold. |
 | AC-0003 | No paragraph with its own content is lost from a changed document. |
-| AC-0004 | The three pilot decisions state each option once, with facts from the record only. |
+| AC-0004 | Every decision has a filled options table with facts from its own record only, and `Not recorded` appears only where the record states no fact. |
 | AC-0005 | An independent review on an observed write-denied surface leaves no unresolved `BLOCK` finding. |
 
 ##### Verification Strategy
@@ -123,7 +123,7 @@ None applies.
 | [REQ-0003-FR-0001](../../01.requirements/0003-workspace-agent-governance-platform.md) | AC-0001 | [WS-ADR-0013](../../00.workspace/02.architecture/02.decisions/0013-registry-common-form-model.md) | Form tests |
 | [REQ-0003-FR-0001](../../01.requirements/0003-workspace-agent-governance-platform.md) | AC-0002 | [WS-ADR-0003](../../00.workspace/02.architecture/02.decisions/0003-common-document-contract-v9.md) | Template and envelope tests |
 | [REQ-0003-FR-0002](../../01.requirements/0003-workspace-agent-governance-platform.md) | AC-0003 | [WS-AD-0001](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) | Content-loss comparison |
-| [REQ-0003-FR-0002](../../01.requirements/0003-workspace-agent-governance-platform.md) | AC-0004 | [WS-ADR-0013](../../00.workspace/02.architecture/02.decisions/0013-registry-common-form-model.md) | Operator inspection of the pilots |
+| [REQ-0003-FR-0002](../../01.requirements/0003-workspace-agent-governance-platform.md) | AC-0004 | [WS-ADR-0013](../../00.workspace/02.architecture/02.decisions/0013-registry-common-form-model.md) | Operator inspection of the pilots and the independent review |
 | [REQ-0003-FR-0018](../../01.requirements/0003-workspace-agent-governance-platform.md) | AC-0005 | [WS-AD-0001](../../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md) | Independent review record |
 
 ## 적용과 확인

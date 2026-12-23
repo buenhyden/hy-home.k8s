@@ -44,9 +44,9 @@ keep their respective input and authority boundaries.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| Local only | Avoids hosted work. | Leaves hosted GitOps assurance absent. | Not selected: the Problem states a PR can change desired Kubernetes state while passing the hosted metadata and style checks. |
+| Local only | Avoids hosted work. | Leaves hosted GitOps assurance absent. | Not selected: 문제와 동인 states a PR can change desired Kubernetes state while passing the hosted metadata and style checks. |
 | Separate leaf jobs | Isolates failure displays. | Duplicates checkout or setup for selected leaves. | not stated in this document |
-| Shared PR job | Shares setup and preserves the required job name. The aggregate distinguishes what each leaf observed. | The workflow definition itself remains editable by a PR. | Chosen: the Decision reports style, CI lock and GitOps identity checks under the existing `style-pr` status. |
+| Shared PR job | Shares setup and preserves the required job name. The aggregate distinguishes what each leaf observed. | The workflow definition itself remains editable by a PR. | Chosen: 결정 내용 reports style, CI lock and GitOps identity checks under the existing `style-pr` status. |
 
 ##### 대안 설명
 

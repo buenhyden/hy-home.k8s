@@ -62,7 +62,7 @@ targets merely because the same general request names them.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| One local validation graph with purpose-selected checks | Not recorded | Not recorded | **Chosen** |
+| One local validation graph with purpose-selected checks | Each stage has an explicit responsibility; small edits avoid unrelated regressions; release history has one owner and one publisher | Independent hosted full, unit and document-content QA is given up; maintainers provide local tools and retain local evidence | **Chosen** |
 | Local and hosted full QA at every delivery stage | An independent hosted observation | Retains repeated work | Conflicts with the selected local execution model |
 | Remove failing or slow checks without transferring their rules | Reduces runtime | Loses ongoing protection and obscures actual failures | Consumer and coverage disposition are required instead |
 | One full local suite for every edit and commit | Simpler to select | Repeats the same successful leaves | Routine document work would depend on unrelated regressions |

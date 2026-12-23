@@ -55,10 +55,10 @@ the network to `10.250.0.0/24` and moved the MetalLB pool to
 hy-home.docker GDE-0077. The accepted decisions still say:
 
 - **PROD-ADR-0013:** the ingress LoadBalancer `172.18.0.240` does not change
-  (Decision), and its 2026-11-05 clarification names `172.18.0.240` for
+  (결정 내용), and its 2026-11-05 clarification names `172.18.0.240` for
   Service `traefik/traefik`.
 - **PROD-ADR-0014:** ingress-nginx is a LoadBalancer on MetalLB `172.18.0.240`
-  (Context), the Service keeps that address (Decision), and its 2026-10-27
+  (맥락과 제약), the Service keeps that address (권한과 효력), and its 2026-10-27
   clarification names `172.18.0.240` for Traefik.
 - **PROD-ADR-0018:** its 2026-11-05 clarification says the Traefik Application
   uses the MetalLB address `172.18.0.240`.
@@ -85,7 +85,9 @@ chart value or validator; the router address `192.168.0.14`; the API address
 
 ##### 비교와 배제 근거
 
-The Option table above states the benefit, cost and reason for each option; this document holds no separate alternative trade-off table.
+Only the named statements are stale. One amendment corrects all three decisions and
+keeps their other clauses, which successors would delete and an in-place edit is not
+allowed to do.
 
 #### 선택과 근거
 
