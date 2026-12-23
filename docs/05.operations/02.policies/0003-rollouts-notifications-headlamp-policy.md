@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts, Notifications & Headlamp Operations Policy"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "POL-0003"
 ---
 
@@ -74,33 +74,13 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| ROLLOUT-R001 | required | active |
-| ROLLOUT-R002 | required | active |
-| ROLLOUT-R003 | required | active |
-| ROLLOUT-R004 | required | active |
-| ROLLOUT-R005 | required | active |
-| ROLLOUT-R006 | required | active |
-| ROLLOUT-R007 | required | active |
-| ROLLOUT-R008 | required | active |
-| ROLLOUT-R009 | optional | active |
-| ROLLOUT-R010 | optional | active |
-| ROLLOUT-R011 | required | active |
-| ROLLOUT-R012 | required | active |
-| ROLLOUT-R013 | required | active |
-| ROLLOUT-R014 | required | active |
-| ROLLOUT-R015 | required | active |
-| ROLLOUT-R016 | optional | active |
-| ROLLOUT-R017 | optional | active |
-| ROLLOUT-R018 | required | active |
-| ROLLOUT-R019 | required | active |
-| ROLLOUT-R020 | required | active |
-| ROLLOUT-R021 | required | active |
-| ROLLOUT-R022 | required | active |
-| ROLLOUT-R023 | required | active |
-| ROLLOUT-R024 | required | active |
+| ROLLOUT-R001 to ROLLOUT-R008 | required | active |
+| ROLLOUT-R009 to ROLLOUT-R010 | optional | active |
+| ROLLOUT-R011 to ROLLOUT-R015 | required | active |
+| ROLLOUT-R016 to ROLLOUT-R017 | optional | active |
+| ROLLOUT-R018 to ROLLOUT-R024 | required | active |
 | ROLLOUT-R025 | optional | active |
-| ROLLOUT-R026 | required | active |
-| ROLLOUT-R027 | required | active |
+| ROLLOUT-R026 to ROLLOUT-R027 | required | active |
 
 ###### Argo Rollouts
 

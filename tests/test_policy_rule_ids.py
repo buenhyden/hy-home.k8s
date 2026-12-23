@@ -477,6 +477,73 @@ class RuleIdTests(EachLanguage):
 
         self.each(check)
 
+    def ranged(self, f: Fixture, numbers: tuple[int, ...], *rows: str) -> str:
+        core = f.table(*(f.rule(n) for n in numbers))
+        return core + "\n\n" + f.table(*rows, header=LEVEL_COLUMNS)
+
+    def test_a_range_states_the_level_of_each_rule_it_spans(self) -> None:
+        def check(f: Fixture) -> None:
+            body = self.ranged(
+                f,
+                (1, 2, 3, 4),
+                f.level("SYN-R001 to SYN-R003"),
+                f.level(4, level="optional"),
+                f.level(5, status="retired; none"),
+            )
+            self.assertEqual(f.rules(body), [])
+            single = self.ranged(
+                f,
+                (1, 2, 3, 4),
+                *(f.level(n) for n in (1, 2, 3)),
+                f.level(4, level="optional"),
+                f.level(5, status="retired; none"),
+            )
+            self.assertEqual(
+                MARKDOWN.policy_rule_rows(f.body(body)),
+                MARKDOWN.policy_rule_rows(f.body(single)),
+            )
+            self.assertEqual(len(MARKDOWN.policy_rule_rows(f.body(body))), 5)
+
+        self.each(check)
+
+    def test_a_wrong_range_is_refused(self) -> None:
+        def check(f: Fixture) -> None:
+            for label, rows in (
+                ("gap", (f.level("SYN-R001 to SYN-R002"), f.level(4))),
+                ("overlap", (f.level("SYN-R001 to SYN-R003"), f.level(3))),
+                ("late start", (f.level("SYN-R002 to SYN-R004"),)),
+                ("descent", (f.level("SYN-R004 to SYN-R001"),)),
+                ("one rule", (f.level("SYN-R001 to SYN-R001"),)),
+                ("two codes", (f.level("SYN-R001 to OTH-R004"),)),
+                ("another form", (f.level("SYN-R001-SYN-R004"),)),
+                (
+                    "retired rules",
+                    (f.level("SYN-R001 to SYN-R004", status="retired; none"),),
+                ),
+            ):
+                with self.subTest(case=label):
+                    self.assertIn(
+                        "POLICY-RULE-ID", f.rules(self.ranged(f, (1, 2, 3, 4), *rows))
+                    )
+            too_long = self.ranged(f, (1, 2), f.level("SYN-R001 to SYN-R003"))
+            self.assertIn("POLICY-RULE-TABLE", f.rules(too_long))
+
+        self.each(check)
+
+    def test_a_range_never_spans_a_rule_of_the_other_split_half(self) -> None:
+        def check(f: Fixture) -> None:
+            ids = f.profile.policy_rule_ids
+            record = CONTRACTS.PolicyRuleCode(
+                f.path.as_posix(), "SYN", ("SYN-R001", "SYN-R003")
+            )
+            f.profile = dataclasses.replace(
+                f.profile, policy_rule_ids=dataclasses.replace(ids, codes=(record,))
+            )
+            body = self.ranged(f, (1, 3), f.level("SYN-R001 to SYN-R003"))
+            self.assertIn("POLICY-RULE-ID", f.rules(body))
+
+        self.each(check)
+
     def test_a_control_cell_is_never_read_as_a_rule_id(self) -> None:
         self.each(
             lambda f: self.assertEqual(f.rules(f.good() + "\n\n" + f.control()), [])

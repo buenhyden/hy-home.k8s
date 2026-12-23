@@ -1,6 +1,6 @@
 ---
 title: "External Data Service Contract Alignment"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -103,8 +103,8 @@ does not delete or reconfigure foreign LAB services.
 
 ##### 비교와 배제 근거
 
-Only Valkey has a current consumer. Every PostgreSQL option keeps, widens or moves an
-interface that no application needs today.
+Only `mng-valkey` has a current consumer. Every PostgreSQL option keeps, widens or moves
+an interface that no application needs today.
 
 #### 선택과 근거
 

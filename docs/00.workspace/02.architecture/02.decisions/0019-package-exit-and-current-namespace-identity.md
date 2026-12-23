@@ -1,6 +1,6 @@
 ---
 title: "Package Exit and Current Namespace Identity"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -89,8 +89,8 @@ candidate.
 
 ##### 비교와 배제 근거
 
-Both excluded options depend on history or lineage rows that the operator asked to
-remove. The chosen one refuses collisions and partial deletion without them.
+Both excluded options depend on history or lineage rows, which the operator asked the
+checks not to need. The chosen one refuses collisions and partial deletion without them.
 
 #### 선택과 근거
 

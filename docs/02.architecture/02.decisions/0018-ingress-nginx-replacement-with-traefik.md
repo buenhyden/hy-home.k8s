@@ -1,6 +1,6 @@
 ---
 title: "Ingress-NGINX Replacement with Traefik"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -79,7 +79,7 @@ redirects. Gateway API is deferred until the Istio upgrade in
 | Traefik 3.7 with its `kubernetesIngressNGINX` provider | The unmaintained controller leaves without rewriting any route; the mesh path and canary keep their mechanism | A bridge on the Ingress API; provider advisories need tracking; some behaviors differ from nginx | **Chosen** |
 | Istio Gateway API now | The preferred end state after PROD-ADR-0019 | A six-minor Istio upgrade, every route rewritten, a broken canary and a new validator | Rejected for this step |
 | Another Gateway API implementation | Not recorded | A second control plane next to Istio with the same route rewrite | Rejected |
-| Stay on ingress-nginx 4.15.1 | Not recorded | Later advisories stay unpatched | There will be no further upstream fixes |
+| Stay on ingress-nginx 4.15.1 | Fixes the CVEs named above | Later advisories stay unpatched | There will be no further upstream fixes |
 
 ##### 대안 설명
 
@@ -95,9 +95,9 @@ redirects. Gateway API is deferred until the Istio upgrade in
 
 ##### 비교와 배제 근거
 
-The retired controller has to leave soon, and Gateway API first needs the Istio upgrade.
-Traefik removes the unsupported component now and keeps every route, so the larger
-move can follow later.
+The retired controller has to leave soon, and Istio Gateway API first needs the Istio
+upgrade. Traefik removes the unsupported component now and keeps every route, so the
+larger move can follow later.
 
 #### 선택과 근거
 

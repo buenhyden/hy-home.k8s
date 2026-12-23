@@ -1,6 +1,6 @@
 ---
 title: "Unvalidated Archive"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -55,7 +55,7 @@ The decision applies to `docs/98.archive/` and to the checks that read it; the c
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| Keep `docs/98.archive/` outside validation, with its README and structure | QA no longer selects archive gates | Nothing in the repository checks archive content except secret scanning | **Chosen** |
+| Keep `docs/98.archive/` outside validation, with its README and structure | QA no longer selects archive gates | Only secret scanning checks archive files other than the README | **Chosen** |
 | Keep the code and disable the gates | Not recorded | Dormant validators still constrain every later change | The operator asked for deletion |
 | Keep the archive bodies without validation | Not recorded | Not recorded | The operator asked to keep only the README and structure |
 

@@ -1,6 +1,6 @@
 ---
 title: "External Services Reached Through Host-Published Addresses"
-version: "2.0.4"
+version: "2.0.5"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -65,7 +65,7 @@ The state as of 2026-09-23:
 | --- | --- | --- | --- |
 | Host address `192.168.0.13` with host-published ports | The workspaces share no docker network, so recreating a container breaks no cluster contract; TLS to OpenBao is verified | Depends on the external workspace publishing host ports; bootstrap manages the CoreDNS zone and the root CA ConfigMap | **Chosen** |
 | Make the cluster self-sufficient | Changes in the external workspace have no effect | The cluster would own new storage and secret backends | Reverses PROD-ADR-0012, PROD-ADR-0015 and PROD-ADR-0023 |
-| Restore the external workspace's `k3d-hyhome` attachment | No change to this repository | Not recorded | Conflicts with the external workspace owner's decision |
+| Restore the external workspace's `k3d-hyhome` attachment | No change to this repository | Keeps the services on container addresses | Conflicts with the external workspace owner's decision |
 
 ##### 대안 설명
 

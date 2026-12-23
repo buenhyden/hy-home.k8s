@@ -1,10 +1,10 @@
 ---
 title: "앱 GitOps 온보딩 정책"
-version: "2.1.6"
+version: "2.1.7"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "POL-0005"
 ---
 
@@ -92,51 +92,13 @@ bootstrap과 break-glass는 제외 대상이 아니며, Exceptions가 가리키�
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| ONBOARD-R001 | required | active |
-| ONBOARD-R002 | required | active |
-| ONBOARD-R003 | required | active |
-| ONBOARD-R004 | required | active |
-| ONBOARD-R005 | required | active |
-| ONBOARD-R006 | required | active |
+| ONBOARD-R001 to ONBOARD-R006 | required | active |
 | ONBOARD-R007 | recommended | active |
-| ONBOARD-R008 | required | active |
-| ONBOARD-R009 | required | active |
-| ONBOARD-R010 | required | active |
-| ONBOARD-R011 | required | active |
-| ONBOARD-R012 | required | active |
+| ONBOARD-R008 to ONBOARD-R012 | required | active |
 | ONBOARD-R013 | optional | active |
-| ONBOARD-R014 | required | active |
-| ONBOARD-R015 | required | active |
-| ONBOARD-R016 | required | active |
-| ONBOARD-R017 | required | active |
-| ONBOARD-R018 | required | active |
-| ONBOARD-R019 | required | active |
-| ONBOARD-R020 | required | active |
-| ONBOARD-R021 | required | active |
-| ONBOARD-R022 | required | active |
-| ONBOARD-R023 | required | active |
-| ONBOARD-R024 | required | active |
-| ONBOARD-R025 | required | active |
+| ONBOARD-R014 to ONBOARD-R025 | required | active |
 | ONBOARD-R026 | recommended | active |
-| ONBOARD-R027 | required | active |
-| ONBOARD-R028 | required | active |
-| ONBOARD-R029 | required | active |
-| ONBOARD-R030 | required | active |
-| ONBOARD-R031 | required | active |
-| ONBOARD-R032 | required | active |
-| ONBOARD-R033 | required | active |
-| ONBOARD-R034 | required | active |
-| ONBOARD-R035 | required | active |
-| ONBOARD-R036 | required | active |
-| ONBOARD-R037 | required | active |
-| ONBOARD-R038 | required | active |
-| ONBOARD-R039 | required | active |
-| ONBOARD-R040 | required | active |
-| ONBOARD-R041 | required | active |
-| ONBOARD-R042 | required | active |
-| ONBOARD-R043 | required | active |
-| ONBOARD-R044 | required | active |
-| ONBOARD-R045 | required | active |
+| ONBOARD-R027 to ONBOARD-R045 | required | active |
 
 세부 통제는 아래 1-5장에 정의한다. 모든 신규 앱은 Rollout, AnalysisTemplate, 명시적 ingress/TLS, GitOps PR flow, secret/OpenBao 경계를 따라야 한다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Document Authoring Policy"
-version: "6.1.1"
+version: "6.1.2"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -81,29 +81,7 @@ It holds no policy text or values.
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| AUTHOR-R001 | required | active |
-| AUTHOR-R002 | required | active |
-| AUTHOR-R003 | required | active |
-| AUTHOR-R004 | required | active |
-| AUTHOR-R005 | required | active |
-| AUTHOR-R006 | required | active |
-| AUTHOR-R007 | required | active |
-| AUTHOR-R008 | required | active |
-| AUTHOR-R009 | required | active |
-| AUTHOR-R010 | required | active |
-| AUTHOR-R011 | required | active |
-| AUTHOR-R012 | required | active |
-| AUTHOR-R013 | required | active |
-| AUTHOR-R014 | required | active |
-| AUTHOR-R015 | required | active |
-| AUTHOR-R016 | required | active |
-| AUTHOR-R017 | required | active |
-| AUTHOR-R018 | required | active |
-| AUTHOR-R019 | required | active |
-| AUTHOR-R020 | required | active |
-| AUTHOR-R021 | required | active |
-| AUTHOR-R022 | required | active |
-| AUTHOR-R023 | required | active |
+| AUTHOR-R001 to AUTHOR-R023 | required | active |
 
 1. `AUTHOR-R009`
    - **README.md and AGENTS.md together** when a folder is the root of a work

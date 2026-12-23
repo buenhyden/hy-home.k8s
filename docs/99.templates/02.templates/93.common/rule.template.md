@@ -29,7 +29,7 @@ updated: "{{UPDATED}}"
 ##### Requirements
 <!-- 작성 규칙: write enforceable responsibilities and boundaries for this topic. When the policy states normative rules, give each rule one stable ID of the form <CODE>-R<NNN>, a condition and a level of required, recommended or optional. Write the rule's text in its Rules row; supporting paragraphs, lists and tables stay under an H4 that names the rule with its ID as a code span on a line of its own. -->
 
-<!-- 작성 규칙: when the policy states normative rules, keep the Rules table below with one row per active rule, and the Rule Levels table with one row per issued rule ID, numbers ascending from 001 without a gap, a level and a Status of active or retired; followed by a successor rule ID or none. Register the policy's code in policy_rule_ids of docs/99.templates/registry.json in the same change; otherwise delete both tables. -->
+<!-- 작성 규칙: when the policy states normative rules, keep the Rules table below with one row per active rule, and the Rule Levels table with each issued rule ID in one row, alone or as a range CODE-R001 to CODE-R003 of consecutive active rules with the same level, numbers ascending from 001 without a gap, a level and a Status of active or retired; followed by a successor rule ID or none. Register the policy's code in policy_rule_ids of docs/99.templates/registry.json in the same change; otherwise delete both tables. -->
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |

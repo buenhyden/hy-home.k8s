@@ -1,6 +1,6 @@
 ---
 title: "Stateful Data Stores Stay Outside the Cluster"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -67,8 +67,8 @@ them; the second keeps it outside but points at a different external database.
 ##### 비교와 배제 근거
 
 The cluster can be recreated, so data inside it would need storage, an operator and
-backups with no availability gain on one host. Sharing the operations database would
-mix two owners' data.
+backups with no availability gain on one host. Using `mng-pg` would mix operations data
+and k8s app data in one instance.
 
 #### 선택과 근거
 

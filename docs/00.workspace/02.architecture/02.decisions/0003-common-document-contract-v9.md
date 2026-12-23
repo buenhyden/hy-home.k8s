@@ -1,6 +1,6 @@
 ---
 title: "Common Document Contract v9 and Governed Router Envelopes"
-version: "2.1.1"
+version: "2.1.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -62,7 +62,7 @@ viewpoints. No local Release Record exists: the committed release owner is
 | Keep README frontmatter-free | Not recorded | Separate classification and validation conventions | Routers would stay outside the common metadata contract |
 | A permanent dual reader for field vocabularies | Not recorded | Preserves a second contract indefinitely | Drift would become invisible |
 | Rename `frontmatter.schema.json` | Not recorded | Path churn without a semantic change | The current name has one responsibility |
-| Add `operation/release` | Not recorded | Not recorded | No consumer outweighs `CHANGELOG.md` and `scripts/release.py` |
+| Add `operation/release` | Not recorded | Adds a redundant document family | No consumer outweighs `CHANGELOG.md` and `scripts/release.py` |
 | Let the shared contract replace the local adapters | Not recorded | Moves local paths and lifecycle binding into a shared document | Other workspaces also consume that document |
 
 ##### 대안 설명

@@ -1146,6 +1146,7 @@ def _requirement_quality_diagnostics(
 _RULE_ID_TEXT = r"[A-Z][A-Z0-9]{1,7}-R[0-9]{3}"
 _RULE_TOKEN = re.compile(rf"`({_RULE_ID_TEXT})`(?:\s|$)")
 _RULE_TOKEN_LINE = re.compile(rf"`({_RULE_ID_TEXT})`\s*")
+_RULE_RANGE = re.compile(rf"({_RULE_ID_TEXT}) to ({_RULE_ID_TEXT})")
 _RULE_STATUS_RETIRED = re.compile(rf"retired; (none|{_RULE_ID_TEXT})")
 _LIST_ITEM = re.compile(r"^( *)(?:[-*+]|[0-9]{1,9}[.)])[ \t]+(.*)$")
 _H4_HEADING = re.compile(r"^ {0,3}####[ \t]+(.*?)[ \t]*$")
@@ -1373,6 +1374,33 @@ def policy_rule_units(text: str) -> RuleScan:
 RULE_LEVEL_COLUMNS = ("Rule ID", "Level", "Status")
 
 
+def _each_rule_level(
+    rows: Sequence[tuple[str, ...]],
+) -> tuple[tuple[str, ...], ...]:
+    """The level rows with each range of active rules opened to one row per ID.
+
+    `X-R001 to X-R003` states one level for every ID it spans. A cell that is
+    no ascending range of one code, or a range of retired rules, stays as it is,
+    so the ID check refuses it.
+    """
+
+    opened: list[tuple[str, ...]] = []
+    for row in rows:
+        match = _RULE_RANGE.fullmatch(row[0].strip()) if row else None
+        if match is not None and row[2:] == ("active",):
+            (code, first), (last_code, last) = (
+                own.rsplit("-R", 1) for own in match.groups()
+            )
+            if code == last_code and int(first) < int(last):
+                opened.extend(
+                    (f"{code}-R{number:03d}", *row[1:])
+                    for number in range(int(first), int(last) + 1)
+                )
+                continue
+        opened.append(row)
+    return tuple(opened)
+
+
 def policy_rule_rows(text: str) -> tuple[tuple[str, str], ...]:
     """The (Rule ID, Status) of each row of one policy's
     rule level table, the local table keyed by Rule ID under Requirements.
@@ -1385,7 +1413,7 @@ def policy_rule_rows(text: str) -> tuple[tuple[str, str], ...]:
     for header, data in policy_rule_units(text).rules_tables:
         if header != RULE_LEVEL_COLUMNS:
             continue
-        for row in data:
+        for row in _each_rule_level(data):
             if row:
                 status = row[2] if len(row) > 2 else ""
                 rows.append((_identifier_text(row[0]), status))
@@ -1417,8 +1445,8 @@ def _policy_rule_diagnostics(
 
     Under Requirements the core Rules table holds each current rule (its
     condition, requirement text, enforcement and evidence) and the local rule
-    level table keyed by Rule ID holds every issued rule ID with its level and
-    status. Another table keyed by Rule ID may keep columns of a rule that the
+    level table keyed by Rule ID holds every issued rule ID, alone or in a range
+    of consecutive active rules, with its level and status. Another table keyed by Rule ID may keep columns of a rule that the
     core table has no column for. A rule ID token left in the body only refers
     to a current rule; a token followed by rule text is refused, because that
     text belongs in the Rules table. A document with no record fails
@@ -1503,7 +1531,7 @@ def _policy_rule_diagnostics(
     for header, data in scan.rules_tables:
         if any(len(row) != len(header) for row in data):
             add("POLICY-RULE-TABLE", f"{len(header)} cells in every row", "ragged row")
-    level_rows = levels[0][1] if len(levels) == 1 else ()
+    level_rows = _each_rule_level(levels[0][1]) if len(levels) == 1 else ()
     core_rows = cores[0][1] if len(cores) == 1 else ()
     row_ids = [_identifier_text(row[0]) for row in level_rows]
     statuses = [row[2] if len(row) > 2 else "" for row in level_rows]

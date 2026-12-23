@@ -1,10 +1,10 @@
 ---
 title: "Observability Platform Operations Policy"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "POL-0004"
 ---
 
@@ -53,13 +53,7 @@ Prometheus rule loading, Grafana 접근, AppProject destination을 다룬다.
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| OBSERV-R001 | required | active |
-| OBSERV-R002 | required | active |
-| OBSERV-R003 | required | active |
-| OBSERV-R004 | required | active |
-| OBSERV-R005 | required | active |
-| OBSERV-R006 | required | active |
-| OBSERV-R007 | required | active |
+| OBSERV-R001 to OBSERV-R007 | required | active |
 
 ###### Control Register
 

@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Helm Install with App-of-Apps and ApplicationSet"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -49,9 +49,9 @@ manifests, or an operator.
 
 ##### 비교와 배제 근거
 
-External backends and settings keep being added, which the patch approach handles
-worst, and an operator is more than the local scope needs. The Helm chart
-standardizes install, upgrade and rollback.
+Patch complexity grows as external backends and settings are added, and an operator is
+more than the local scope needs. The Helm chart standardizes install, upgrade and
+rollback.
 
 #### 선택과 근거
 

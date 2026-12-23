@@ -1,6 +1,6 @@
 ---
 title: "Local QA and SemVer Release Ownership"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -67,7 +67,7 @@ targets merely because the same general request names them.
 | Remove failing or slow checks without transferring their rules | Reduces runtime | Loses ongoing protection and obscures actual failures | Consumer and coverage disposition are required instead |
 | One full local suite for every edit and commit | Simpler to select | Repeats the same successful leaves | Routine document work would depend on unrelated regressions |
 | Remove the whole evaluation evidence domain | Fewer maintained surfaces | Loses the requested comparison and review capacity | The domain stays without recurring grading |
-| Separate SHA-tag and release producers | Preserves the old publication path | Splits release identity and changelog ownership | Not recorded |
+| Separate SHA-tag and release producers | Preserves the old publication path | Splits release identity and changelog ownership | The request owner selected one producer |
 | Synchronize Issue, Spec, Task and Project both ways | Editable copies | Reconciliation machinery without a distinct owner | The authoritative execution state becomes ambiguous |
 
 ##### 대안 설명

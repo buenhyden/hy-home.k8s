@@ -1,6 +1,6 @@
 ---
 title: "Pod Security Admission Per-namespace Adoption"
-version: "2.0.4"
+version: "2.0.5"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -79,7 +79,7 @@ CNI trade, not a defect.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| Choose the level per namespace from its own evidence | Enforced where it is safe and observed everywhere else; two namespaces gain a live signal | `istio-system` stays permanently `privileged` | **Chosen** |
+| Choose the level per namespace from its own evidence | Enforced where it is safe and observed everywhere else; two namespaces gain a live signal | A chart upgrade that regresses only warns | **Chosen** |
 | Enforce Baseline everywhere now | Every workload passes Baseline post-CNI | Rejects every injected pod if the agent is not working on k3d | The post-CNI state is not live-verified |
 | Enforce Restricted everywhere reachable, Helm namespaces included | Currently true for those namespaces | An upgrade that regresses becomes a failed sync during an unrelated change | Compliance is a property of pinned charts; `audit` shows the same regression |
 | Keep `warn` and `audit` only | The conservative reading of the former decision | Declines free safety | `monitoring` and `platform` are provably clean |
@@ -118,9 +118,9 @@ channel useful.
 
 ##### 비교와 배제 근거
 
-The evidence differs by namespace: some are provably clean, and others depend on a CNI
-change that was not live-verified. Enforcement follows that evidence, so a wrong
-assumption shows as a warning and not as rejected pods.
+Some namespaces are provably clean. Others depend on chart versions or on a CNI change
+that was not live-verified. Only the clean ones enforce `restricted`, so a wrong
+assumption elsewhere shows as a warning and not as rejected pods.
 
 #### 선택과 근거
 

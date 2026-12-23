@@ -1,6 +1,6 @@
 ---
 title: "Agent Delivery Policy"
-version: "3.2.3"
+version: "3.2.4"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -44,9 +44,7 @@ policy owns them.
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| GIT-R011 | required | active |
-| GIT-R012 | required | active |
-| GIT-R013 | required | active |
+| GIT-R011 to GIT-R013 | required | active |
 
 ###### Agent delivery commands
 
