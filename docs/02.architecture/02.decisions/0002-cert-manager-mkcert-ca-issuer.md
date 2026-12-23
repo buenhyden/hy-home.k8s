@@ -1,6 +1,6 @@
 ---
 title: "cert-manager with mkcert CA as ClusterIssuer"
-version: "2.0.4"
+version: "2.0.5"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -53,9 +53,9 @@ differ in who issues the service certificates.
 
 ##### 비교와 배제 근거
 
-The mkcert rootCA is already in the local trust store, so the deciding point is
-which option reuses that trust without manual work per service. Only
-cert-manager with the mkcert CA does both.
+The mkcert rootCA is already in the local trust store. cert-manager reuses that trust
+without manual work per service, a self-signed issuer does not, and Vault PKI is too
+complex for a local environment.
 
 #### 선택과 근거
 

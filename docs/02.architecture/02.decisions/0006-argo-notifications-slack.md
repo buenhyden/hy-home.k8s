@@ -1,6 +1,6 @@
 ---
 title: "Argo Notifications with Slack"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -52,8 +52,8 @@ the same function separately.
 
 ##### 비교와 배제 근거
 
-The events to deliver come from ArgoCD itself. The built-in controller reads them
-at their source and needs no separate install, which neither other option offers.
+The GitOps events come from ArgoCD itself. The built-in controller reads them at their
+source and needs no separate install, which neither other option offers.
 
 #### 선택과 근거
 

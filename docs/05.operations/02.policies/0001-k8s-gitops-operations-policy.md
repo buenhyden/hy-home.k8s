@@ -1,10 +1,10 @@
 ---
 title: "K8s GitOps Platform Operations Policy"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "POL-0001"
 ---
 
@@ -72,30 +72,7 @@ artifact_id: "POL-0001"
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| GITOPS-R001 | required | active |
-| GITOPS-R002 | required | active |
-| GITOPS-R003 | required | active |
-| GITOPS-R004 | required | active |
-| GITOPS-R005 | required | active |
-| GITOPS-R006 | required | active |
-| GITOPS-R007 | required | active |
-| GITOPS-R008 | required | active |
-| GITOPS-R009 | required | active |
-| GITOPS-R010 | required | active |
-| GITOPS-R011 | required | active |
-| GITOPS-R012 | required | active |
-| GITOPS-R013 | required | active |
-| GITOPS-R014 | required | active |
-| GITOPS-R015 | required | active |
-| GITOPS-R016 | required | active |
-| GITOPS-R017 | required | active |
-| GITOPS-R018 | required | active |
-| GITOPS-R019 | required | active |
-| GITOPS-R020 | required | active |
-| GITOPS-R021 | required | active |
-| GITOPS-R022 | required | active |
-| GITOPS-R023 | required | active |
-| GITOPS-R024 | required | active |
+| GITOPS-R001 to GITOPS-R024 | required | active |
 
 ###### Control Register
 

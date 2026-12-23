@@ -1,6 +1,6 @@
 ---
 title: "Mutable Target Revision Retention"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -105,8 +105,8 @@ deploy.
 ##### 비교와 배제 근거
 
 One operator authors and deploys against one cluster, so a promotion step buys nothing
-that operator needs. Three alternatives add a step or machinery against a threat this
-repository does not have, and pinning the root alone changes nothing.
+that operator needs. Three alternatives add a step or machinery this lab has no use
+for, and pinning the root alone changes nothing.
 
 #### 선택과 근거
 

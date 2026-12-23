@@ -1,6 +1,6 @@
 ---
 title: "Agent Safety Execution Policy"
-version: "2.1.3"
+version: "2.1.4"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -46,11 +46,8 @@ the workspace approval and safety policy owns them.
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| SAFE-R011 | required | active |
-| SAFE-R012 | required | active |
-| SAFE-R017 | required | active |
-| SAFE-R018 | required | active |
-| SAFE-R019 | required | active |
+| SAFE-R011 to SAFE-R012 | required | active |
+| SAFE-R017 to SAFE-R019 | required | active |
 
 ###### Execution controls
 

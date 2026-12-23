@@ -5235,7 +5235,7 @@
           "positive": [
             "Each operations policy and the template pass the form tree, table, body-contract, author-prompt and residue checks.",
             "An operations policy whose Rules table keeps the core columns and whose Rule Levels table keeps Rule ID, Level and Status passes the policy rule check.",
-            "An operations policy that states normative rules, with one Rules row per active rule and one Rule Levels row per issued rule ID, passes the POLICY-RULE checks."
+            "An operations policy that states normative rules, with one Rules row per active rule and each issued rule ID in one Rule Levels row, alone or in a range of consecutive active rules, passes the POLICY-RULE checks."
           ],
           "negative": [
             "A reordered, missing or extra Rules or Rule Levels column fails POLICY-RULE-TABLE.",
@@ -5309,7 +5309,7 @@
             "columns": [
               {
                 "key": "Rule ID",
-                "meaning": "The stable rule ID <CODE>-R<NNN>: the policy's registered code, then three digits issued ascending from 001 without a gap.",
+                "meaning": "The stable rule ID <CODE>-R<NNN>: the policy's registered code, then three digits issued ascending from 001 without a gap. A range `<CODE>-R<NNN> to <CODE>-R<NNN>` states one level for each consecutive active rule it spans.",
                 "data_type": "string",
                 "required": true
               },
@@ -7287,7 +7287,7 @@
           "positive": [
             "Each governance rule and the template pass the form tree, table, body-contract, author-prompt and residue checks.",
             "A governance rule whose Rules table keeps the core columns and whose Rule Levels table keeps Rule ID, Level and Status passes the policy rule check.",
-            "A governance rule that states normative rules, with one Rules row per active rule and one Rule Levels row per issued rule ID, passes the POLICY-RULE checks."
+            "A governance rule that states normative rules, with one Rules row per active rule and each issued rule ID in one Rule Levels row, alone or in a range of consecutive active rules, passes the POLICY-RULE checks."
           ],
           "negative": [
             "A reordered, missing or extra Rules or Rule Levels column fails POLICY-RULE-TABLE.",
@@ -7360,7 +7360,7 @@
             "columns": [
               {
                 "key": "Rule ID",
-                "meaning": "The stable rule ID <CODE>-R<NNN>: the policy's registered code, then three digits issued ascending from 001 without a gap.",
+                "meaning": "The stable rule ID <CODE>-R<NNN>: the policy's registered code, then three digits issued ascending from 001 without a gap. A range `<CODE>-R<NNN> to <CODE>-R<NNN>` states one level for each consecutive active rule it spans.",
                 "data_type": "string",
                 "required": true
               },
@@ -8951,7 +8951,7 @@
       "placeholder_policy": "template-only",
       "template_definition": {
         "contract_id": "STAGE99-LOCAL-FORM-1",
-        "contract_version": "2.0.0",
+        "contract_version": "2.1.0",
         "purpose": "Give authors one form for a workspace quality standard (ISO/IEC 25010).",
         "responsibility": "The document owns a workspace quality standard (ISO/IEC 25010); other owners keep their own rules and this form restates none.",
         "non_goals": [
@@ -9011,7 +9011,7 @@
             "columns": [
               {
                 "key": "Rule ID",
-                "meaning": "The stable rule ID issued ascending from 001 without a gap.",
+                "meaning": "The stable rule ID issued ascending from 001 without a gap. A range `<CODE>-R<NNN> to <CODE>-R<NNN>` states one level for each consecutive active rule it spans.",
                 "data_type": "string",
                 "required": true
               },
@@ -9167,7 +9167,7 @@
       "placeholder_policy": "template-only",
       "template_definition": {
         "contract_id": "STAGE99-LOCAL-FORM-1",
-        "contract_version": "2.0.0",
+        "contract_version": "2.1.0",
         "purpose": "Give authors one form for a workspace process policy (Diataxis how-to and policy).",
         "responsibility": "The document owns a workspace process policy (Diataxis how-to and policy); other owners keep their own rules and this form restates none.",
         "non_goals": [
@@ -9227,7 +9227,7 @@
             "columns": [
               {
                 "key": "Rule ID",
-                "meaning": "The stable rule ID issued ascending from 001 without a gap.",
+                "meaning": "The stable rule ID issued ascending from 001 without a gap. A range `<CODE>-R<NNN> to <CODE>-R<NNN>` states one level for each consecutive active rule it spans.",
                 "data_type": "string",
                 "required": true
               },

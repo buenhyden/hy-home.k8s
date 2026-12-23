@@ -1,6 +1,6 @@
 ---
 title: "Context and Memory Policy"
-version: "2.6.5"
+version: "2.6.6"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -59,29 +59,7 @@ assumptions. Resume only through the [resume decision](#resume-decision).
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| CTX-R001 | required | active |
-| CTX-R002 | required | active |
-| CTX-R003 | required | active |
-| CTX-R004 | required | active |
-| CTX-R005 | required | active |
-| CTX-R006 | required | active |
-| CTX-R007 | required | active |
-| CTX-R008 | required | active |
-| CTX-R009 | required | active |
-| CTX-R010 | required | active |
-| CTX-R011 | required | active |
-| CTX-R012 | required | active |
-| CTX-R013 | required | active |
-| CTX-R014 | required | active |
-| CTX-R015 | required | active |
-| CTX-R016 | required | active |
-| CTX-R017 | required | active |
-| CTX-R018 | required | active |
-| CTX-R019 | required | active |
-| CTX-R020 | required | active |
-| CTX-R021 | required | active |
-| CTX-R022 | required | active |
-| CTX-R023 | required | active |
+| CTX-R001 to CTX-R023 | required | active |
 
 ###### Shared workspace memory store
 

@@ -1,10 +1,10 @@
 ---
 title: "Service Mesh & cert-manager Operations Policy"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "POL-0002"
 ---
 
@@ -78,36 +78,11 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| MESH-R001 | required | active |
-| MESH-R002 | required | active |
-| MESH-R003 | required | active |
-| MESH-R004 | required | active |
-| MESH-R005 | required | active |
-| MESH-R006 | required | active |
+| MESH-R001 to MESH-R006 | required | active |
 | MESH-R007 | optional | active |
-| MESH-R008 | required | active |
-| MESH-R009 | required | active |
-| MESH-R010 | required | active |
-| MESH-R011 | required | active |
-| MESH-R012 | required | active |
-| MESH-R013 | required | active |
+| MESH-R008 to MESH-R013 | required | active |
 | MESH-R014 | optional | active |
-| MESH-R015 | required | active |
-| MESH-R016 | required | active |
-| MESH-R017 | required | active |
-| MESH-R018 | required | active |
-| MESH-R019 | required | active |
-| MESH-R020 | required | active |
-| MESH-R021 | required | active |
-| MESH-R022 | required | active |
-| MESH-R023 | required | active |
-| MESH-R024 | required | active |
-| MESH-R025 | required | active |
-| MESH-R026 | required | active |
-| MESH-R027 | required | active |
-| MESH-R028 | required | active |
-| MESH-R029 | required | active |
-| MESH-R030 | required | active |
+| MESH-R015 to MESH-R030 | required | active |
 
 ###### TLS / cert-manager
 

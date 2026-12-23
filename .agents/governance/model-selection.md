@@ -1,6 +1,6 @@
 ---
 title: "Model Selection Policy"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -42,13 +42,7 @@ delegation, or approval, and does not change the role's registry membership.
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| MODEL-R001 | required | active |
-| MODEL-R002 | required | active |
-| MODEL-R003 | required | active |
-| MODEL-R004 | required | active |
-| MODEL-R005 | required | active |
-| MODEL-R006 | required | active |
-| MODEL-R007 | required | active |
+| MODEL-R001 to MODEL-R007 | required | active |
 
 ###### Top
 

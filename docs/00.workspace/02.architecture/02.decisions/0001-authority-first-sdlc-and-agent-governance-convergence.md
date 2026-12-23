@@ -1,6 +1,6 @@
 ---
 title: "Authority-First SDLC and Agent Governance Convergence"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -82,7 +82,7 @@ purpose and disagree with the final user-approved ownership boundaries.
 | Authority-first convergence on one canonical owner per concern | Each concern has one human owner, one machine owner where needed and one validator; ordinary edits need no count rebaseline | Compatibility wrappers and reviewed aliases stay until all consumers move; several independently green commits; provider breadth is reduced | **Chosen** |
 | Keep the current taxonomy with more transition exceptions | Not recorded | Every ordinary change re-authorizes old transitions | Keeps duplicated owners |
 | One repository-wide mechanical rewrite | Not recorded | Recovery evidence would lag deletions | Partial states would be unreviewable |
-| Keep four provider surfaces with one marked dormant | Not recorded | Tracked adapters, fixtures and gates remain maintenance obligations | Runtime support is absent |
+| Keep four provider surfaces with Gemini/Antigravity marked dormant | Not recorded | Tracked adapters, fixtures and gates remain maintenance obligations | The upkeep stays even without runtime support |
 | Preserve full-body Archive records and exact corpus counts | Not recorded | Count pins are mutable current state | Git already stores the prior bodies |
 | Merge Spec, Plan and Tasks into one file | Not recorded | Not recorded | Behavior, strategy and evidence have different lifecycles and reviews |
 

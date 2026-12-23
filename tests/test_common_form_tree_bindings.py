@@ -234,6 +234,10 @@ class TemplateRecordTests(unittest.TestCase):
                     "3.0.0"
                     if role in ENVELOPE_MERGED_ROLES
                     or role.endswith("architecture-decision")
+                    # A rule level row may name a range of rules since 2.1.0.
+                    else "2.1.0"
+                    if role
+                    in ("workspace-quality-standard", "workspace-process-policy")
                     else "2.0.0",
                 )
             )

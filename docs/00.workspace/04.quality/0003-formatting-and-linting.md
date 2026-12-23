@@ -1,6 +1,6 @@
 ---
 title: "Formatting and Linting Policy"
-version: "3.0.4"
+version: "3.0.5"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -78,18 +78,7 @@ Exclusions of files from formatters and linters are stated under [Requirements](
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| FMT-R001 | required | active |
-| FMT-R002 | required | active |
-| FMT-R003 | required | active |
-| FMT-R004 | required | active |
-| FMT-R005 | required | active |
-| FMT-R006 | required | active |
-| FMT-R007 | required | active |
-| FMT-R008 | required | active |
-| FMT-R009 | required | active |
-| FMT-R010 | required | active |
-| FMT-R011 | required | active |
-| FMT-R012 | required | active |
+| FMT-R001 to FMT-R012 | required | active |
 
 #### 실패 처리 및 예외 기준
 

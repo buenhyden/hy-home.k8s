@@ -214,6 +214,28 @@ class PolicyHistoryTest(unittest.TestCase):
             set(),
         )
 
+    def test_a_range_hides_no_retired_or_missing_rule(self) -> None:
+        def ranged(last: int) -> str:
+            text = policy([(number, "active") for number in range(1, last + 1)])
+            levels = text.index("| Rule ID | Level | Status |")
+            return text[:levels] + (
+                "| Rule ID | Level | Status |\n| --- | --- | --- |\n"
+                f"| GIT-R001 to GIT-R{last:03d} | required | active |\n"
+            )
+
+        rows = [(1, "active"), (2, "active"), (3, "active")]
+        retired = [(1, "active"), (2, "retired; none"), (3, "active")]
+        for label, before, after, expected in (
+            ("same rules", policy(rows), ranged(3), set()),
+            ("retired rule", policy(retired), ranged(3), {"POLICY-RULE-REISSUE"}),
+            ("shorter range", ranged(3), ranged(2), {"POLICY-RULE-DELETE"}),
+        ):
+            with self.subTest(case=label):
+                registry = registry_blob({GIT_POLICY: "GIT"})
+                base = self.snapshot({REGISTRY: registry, GIT_POLICY: before})
+                proposed = self.snapshot({REGISTRY: registry, GIT_POLICY: after})
+                self.assertEqual(self.history(base, proposed), expected)
+
     def test_rule_moved_to_another_policy_keeps_its_old_row(self) -> None:
         base = self.snapshot(self.two_policies())
         proposed = self.snapshot(

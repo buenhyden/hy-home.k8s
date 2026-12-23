@@ -1,10 +1,10 @@
 ---
 title: "99.templates"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 # 99.templates
 
@@ -262,7 +262,8 @@ form 경로의 대응은 Registry만 소유한다.
   의미를 유지한다. Policy가 규범적 규칙을 진술하면 `Requirements` 아래에 core
   `Rules` 표(Rule ID·Condition·Requirement·Enforcement·Evidence)에 현재 규칙마다
   한 행을, 그 뒤 Rule ID로 묶인 지역 `Rule Levels` 표(Rule ID·Level, 선택 열
-  Status)에 발급한 규칙 ID마다 한 행을 둔다. 규칙 ID는 정책의 등록
+  Status)에 발급한 규칙 ID를 빠짐없이 둔다. 수준이 같은 연속된 `active` 규칙은
+  `<CODE>-R001 to <CODE>-R003`처럼 한 행의 범위로 적을 수 있고, 폐기한 규칙은 자기 행을 둔다. 규칙 ID는 정책의 등록
   code로 만든 `<CODE>-R<NNN>`이고, 규칙의 내용은 Rules 행에만 있으며 본문의 보충
   단락·목록은 ID를 코드 스팬 한 줄로 둔 H4 아래에 남는다. 열이 더 많은 규칙 표는
   Rule ID로 묶인 지역 표로 남는다. `Status`는 `retired;` 뒤에 후속

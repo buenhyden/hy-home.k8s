@@ -1,6 +1,6 @@
 ---
 title: "Kiali with External Observability Stack"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -54,7 +54,7 @@ from, and the third drops Kiali.
 
 The mesh topology must be visible, which needs Kiali, and the platform is one local
 instance beside an observability stack that already runs. That excludes a second
-Prometheus and an operator.
+Prometheus and, at the time of this decision, excluded an operator.
 
 #### 선택과 근거
 

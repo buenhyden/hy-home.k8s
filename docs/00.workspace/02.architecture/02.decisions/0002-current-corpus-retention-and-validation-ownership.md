@@ -1,6 +1,6 @@
 ---
 title: "Current Corpus Retention and Validation Ownership"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -70,7 +70,7 @@ routing.
 | One current owner per responsibility | Changes no longer fan out across rosters, approval maps, fixtures and digest ledgers; routing state leaves the policy prose | All consumers of the validation registry move atomically; package-local authority depends on reciprocal links; remote-dependent deletion stays deferred | **Chosen** |
 | Keep execution rosters in the document registry | Not recorded | Each Spec activation becomes a registry schema concern | Profiles and work packages change at different rates |
 | Copy the validation contract into `scripts/validation/` | Not recorded | Not recorded | A copied registry creates two routing authorities |
-| Keep validation routing in Stage 00 | Not recorded | Not recorded | Stage 00 is the human governance boundary |
+| Keep validation routing in Stage 00 | Not recorded | Obscures authority; mixes routing state with policy prose | Stage 00 is the human governance boundary |
 | Preserve every terminal body or old path in Stage 98 | Not recorded | Larger corpus and redirect complexity | Git provides the full body |
 | Pin the working branch and corpus | Not recorded | Normal edits fail for historical reasons | Sealed recovery objects and dependency pins serve reproducibility |
 

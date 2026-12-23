@@ -1,6 +1,6 @@
 ---
 title: "Authenticated OTLP Export of k8s Traces and Logs"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -88,9 +88,9 @@ for other HOME clients), TLS on 4322, and any change to the metric pipeline.
 
 ##### 비교와 배제 근거
 
-HOME takes traces and logs over an authenticated receiver and retires the anonymous
-paths. Metrics stay on a path that already authenticates, because 4322 does not accept
-them, and sidecars cannot add the token themselves.
+HOME takes traces and logs over an authenticated receiver and will retire the anonymous
+k8s sends. Metrics stay on a path that already authenticates, because 4322 does not
+accept them, and sidecars cannot add the token themselves.
 
 #### 선택과 근거
 

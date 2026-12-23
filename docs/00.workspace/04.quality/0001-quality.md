@@ -1,6 +1,6 @@
 ---
 title: "Quality and Evidence Policy"
-version: "5.0.7"
+version: "5.0.8"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -114,61 +114,7 @@ metadata; static parity never proves discovery, model resolution, or execution.
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| QUAL-R001 | required | active |
-| QUAL-R002 | required | active |
-| QUAL-R003 | required | active |
-| QUAL-R004 | required | active |
-| QUAL-R005 | required | active |
-| QUAL-R006 | required | active |
-| QUAL-R007 | required | active |
-| QUAL-R008 | required | active |
-| QUAL-R009 | required | active |
-| QUAL-R010 | required | active |
-| QUAL-R011 | required | active |
-| QUAL-R012 | required | active |
-| QUAL-R013 | required | active |
-| QUAL-R014 | required | active |
-| QUAL-R015 | required | active |
-| QUAL-R016 | required | active |
-| QUAL-R017 | required | active |
-| QUAL-R018 | required | active |
-| QUAL-R019 | required | active |
-| QUAL-R020 | required | active |
-| QUAL-R021 | required | active |
-| QUAL-R022 | required | active |
-| QUAL-R023 | required | active |
-| QUAL-R024 | required | active |
-| QUAL-R025 | required | active |
-| QUAL-R026 | required | active |
-| QUAL-R027 | required | active |
-| QUAL-R028 | required | active |
-| QUAL-R029 | required | active |
-| QUAL-R030 | required | active |
-| QUAL-R031 | required | active |
-| QUAL-R032 | required | active |
-| QUAL-R033 | required | active |
-| QUAL-R034 | required | active |
-| QUAL-R035 | required | active |
-| QUAL-R036 | required | active |
-| QUAL-R037 | required | active |
-| QUAL-R038 | required | active |
-| QUAL-R039 | required | active |
-| QUAL-R040 | required | active |
-| QUAL-R041 | required | active |
-| QUAL-R042 | required | active |
-| QUAL-R043 | required | active |
-| QUAL-R044 | required | active |
-| QUAL-R045 | required | active |
-| QUAL-R046 | required | active |
-| QUAL-R047 | required | active |
-| QUAL-R048 | required | active |
-| QUAL-R049 | required | active |
-| QUAL-R050 | required | active |
-| QUAL-R051 | required | active |
-| QUAL-R052 | required | active |
-| QUAL-R053 | required | active |
-| QUAL-R054 | required | active |
-| QUAL-R055 | required | active |
+| QUAL-R001 to QUAL-R055 | required | active |
 
 <a id="validation-lane-contract"></a>
 

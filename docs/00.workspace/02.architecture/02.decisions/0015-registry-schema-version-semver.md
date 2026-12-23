@@ -1,6 +1,6 @@
 ---
 title: "Registry Schema Version SemVer Amendment"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -69,8 +69,8 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 | --- | --- | --- | --- |
 | A SemVer string for `schema_version` | Carries MINOR and PATCH steps, with a defined starting value and a stated level rule | A reader must combine WS-ADR-0003 and WS-ADR-0013 with this record | **Chosen** |
 | The integer 11 | Not recorded | Cannot carry MINOR and PATCH steps | The user decided the string form |
-| Convert every value to `1.0.0` | Not recorded | Erases the generation order code and history rely on | Not recorded |
-| Keep the integer and add a second version field | Not recorded | Two machine owners of one fact would drift | Not recorded |
+| Convert every value to `1.0.0` | Not recorded | Erases the generation order code and history rely on | The mapping must preserve order and meaning |
+| Keep the integer and add a second version field | Not recorded | The two fields would drift | One fact would have two machine owners |
 | Keep the value at 10 for additive keys | Not recorded | Not recorded | Strict consumers reject an unknown key, so such a key is a breaking change |
 
 ##### 대안 설명

@@ -1,6 +1,6 @@
 ---
 title: "Agent Execution Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/rule"
 status: "active"
 owner: "platform"
@@ -49,17 +49,7 @@ generated navigation, external examples, or tool suggestions.
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| EXEC-R001 | required | active |
-| EXEC-R002 | required | active |
-| EXEC-R003 | required | active |
-| EXEC-R004 | required | active |
-| EXEC-R005 | required | active |
-| EXEC-R006 | required | active |
-| EXEC-R007 | required | active |
-| EXEC-R008 | required | active |
-| EXEC-R009 | required | active |
-| EXEC-R010 | required | active |
-| EXEC-R011 | required | active |
+| EXEC-R001 to EXEC-R011 | required | active |
 | EXEC-R012 | required | retired; none |
 
 ##### Exceptions

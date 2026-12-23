@@ -1,6 +1,6 @@
 ---
 title: "Governance Decision Current-State Amendment"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -93,8 +93,8 @@ The decision applies to the accepted ADR clauses it replaces, listed under 결�
 
 ##### 비교와 배제 근거
 
-The later decisions are right and only some earlier clauses are stale. An amendment
-replaces those clauses without undoing a decision or deleting a current record.
+Only the named clauses are stale. An amendment replaces them without undoing a later
+decision or deleting a current record.
 
 #### 선택과 근거
 

@@ -1,6 +1,6 @@
 ---
 title: "Agent Contract and Resource Ownership"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -102,8 +102,9 @@ scope and date.
 
 ##### 비교와 배제 근거
 
-The existing boundaries work, but the restrictions blocked approved resources. The
-decision relaxes only those and leaves working consumers in place.
+The existing boundaries work, but some restrictions blocked approved resources. The
+decision relaxes those, adds a current-authority boundary for stage records and moves
+the affected consumers together.
 
 #### 선택과 근거
 

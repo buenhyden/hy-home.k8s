@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle Policy"
-version: "5.0.6"
+version: "5.0.7"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -87,30 +87,7 @@ the machine transition table.
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| DOCLIFE-R001 | required | active |
-| DOCLIFE-R002 | required | active |
-| DOCLIFE-R003 | required | active |
-| DOCLIFE-R004 | required | active |
-| DOCLIFE-R005 | required | active |
-| DOCLIFE-R006 | required | active |
-| DOCLIFE-R007 | required | active |
-| DOCLIFE-R008 | required | active |
-| DOCLIFE-R009 | required | active |
-| DOCLIFE-R010 | required | active |
-| DOCLIFE-R011 | required | active |
-| DOCLIFE-R012 | required | active |
-| DOCLIFE-R013 | required | active |
-| DOCLIFE-R014 | required | active |
-| DOCLIFE-R015 | required | active |
-| DOCLIFE-R016 | required | active |
-| DOCLIFE-R017 | required | active |
-| DOCLIFE-R018 | required | active |
-| DOCLIFE-R019 | required | active |
-| DOCLIFE-R020 | required | active |
-| DOCLIFE-R021 | required | active |
-| DOCLIFE-R022 | required | active |
-| DOCLIFE-R023 | required | active |
-| DOCLIFE-R024 | required | active |
+| DOCLIFE-R001 to DOCLIFE-R024 | required | active |
 | DOCLIFE-R025 | required | retired; none |
 
 - `DOCLIFE-R008`

@@ -1,6 +1,6 @@
 ---
 title: "Approval and Safety Policy"
-version: "3.0.5"
+version: "3.0.6"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -77,22 +77,9 @@ SAFE-R019) is owned once by the
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| SAFE-R001 | required | active |
-| SAFE-R002 | required | active |
-| SAFE-R003 | required | active |
-| SAFE-R004 | required | active |
-| SAFE-R005 | required | active |
-| SAFE-R006 | required | active |
-| SAFE-R007 | required | active |
-| SAFE-R008 | required | active |
-| SAFE-R009 | required | active |
-| SAFE-R010 | required | active |
-| SAFE-R013 | required | active |
-| SAFE-R014 | required | active |
-| SAFE-R015 | required | active |
-| SAFE-R016 | required | active |
-| SAFE-R020 | required | active |
-| SAFE-R021 | required | active |
+| SAFE-R001 to SAFE-R010 | required | active |
+| SAFE-R013 to SAFE-R016 | required | active |
+| SAFE-R020 to SAFE-R021 | required | active |
 
 | Rule ID | Default | Approval boundary |
 | ---------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
