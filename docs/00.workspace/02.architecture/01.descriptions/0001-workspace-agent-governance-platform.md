@@ -1,10 +1,10 @@
 ---
 title: "Agent and Document Governance Architecture Description (AD)"
-version: "5.0.3"
+version: "5.0.4"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-AD-0001"
 scope:
   subject: "hy-home.k8s"
@@ -14,21 +14,7 @@ created: "2026-12-14"
 
 # Agent and Document Governance Architecture Description (AD)
 
-## 문서 개요
-
-### 목적과 독자
-
-This architecture description lets architects, GitOps implementers, and reviewers inspect the structural boundary for Agent and Document Governance Architecture Description (AD). The actual components and flow are under [Structure](#structure) and [Runtime Behavior](#runtime-behavior).
-
-### 책임과 적용 범위
-
-platform maintains the current architecture description. The owned and excluded system boundary is stated in [System Boundary](#system-boundary); constraints remain in [Constraints](#constraints).
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions remain in the cited upstream requirements, boundaries, and payload sections.
 
 ### 본문과 규칙
 
@@ -527,23 +513,3 @@ context integrity. The store grants no authority to the stored context.
 **Trade-offs**
 
 Each selected leaf runs once per identical input, and ordinary document edits do not invoke implementation regression discovery, so registry selection replaces a full sweep on every Git event. Static, provider-runtime, hosted-CI and remote or live evidence stay separate classes, so an unobserved class keeps an owner and a retry trigger instead of passing on another class's result.
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the decisions and procedures in the role payload under its stated conditions.
-
-### 확인 기준
-
-Check the role payload acceptance or verification conditions and report observed limits.
-
-## 관계와 출처
-
-### 관련 문서
-
-Follow the current upstream and downstream links in the role payload.
-
-### 외부 근거
-
-External evidence, when used, remains attributed and bounded in the role payload.

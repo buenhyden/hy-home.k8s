@@ -1,10 +1,10 @@
 ---
 title: "Common Document Contract v9 and Governed Router Envelopes"
-version: "2.1.0"
+version: "2.1.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0003"
 scope:
   subject: "hy-home.k8s"
@@ -21,7 +21,7 @@ created: "2026-12-14"
 이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 One public Stage 99 document contract governs every governed Markdown
-document. The adopted shared contract is `WORKSPACE-DOCUMENT-CORE` 1.2.0, kept at
+document. The adopted shared contract is `WORKSPACE-DOCUMENT-CORE` 1.3.0, kept at
 `docs/99.templates/01.contracts/common-document-contract.json` and bound by the
 Registry's `common_document_contract` section. The Registry's profiles are the
 local adapters: each maps one repository profile to a common document kind and
@@ -33,21 +33,13 @@ from the tree) and [WS-ADR-0002](./0002-current-corpus-retention-and-validation-
 their single-authority, current-corpus and package-local execution principles
 remain in force.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The repository treats `.agents/governance/` as semantic policy authority and the
 Stage 99 Registry as the sole machine owner of document classification.
@@ -55,7 +47,7 @@ Without one contract vocabulary the same facts would appear in Registry prose,
 templates, validators and README conventions, and README routers would sit
 outside the common metadata contract.
 
-##### Decision Scope
+##### 결정 범위
 
 The Requirement Package integrates PRD, SRS and interface requirement
 viewpoints. No local Release Record exists: the committed release owner is
@@ -66,8 +58,14 @@ viewpoints. No local Release Record exists: the committed release owner is
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One public contract with governed router envelopes | Authors see one envelope and one placeholder grammar | Not recorded | **Chosen** |
+| Keep README frontmatter-free | Not recorded | Separate classification and validation conventions | Routers would stay outside the common metadata contract |
+| A permanent dual reader for field vocabularies | Not recorded | Preserves a second contract indefinitely | Drift would become invisible |
+| Rename `frontmatter.schema.json` | Not recorded | Path churn without a semantic change | The current name has one responsibility |
+| Add `operation/release` | Not recorded | Not recorded | No consumer outweighs `CHANGELOG.md` and `scripts/release.py` |
+| Let the shared contract replace the local adapters | Not recorded | Moves local paths and lifecycle binding into a shared document | Other workspaces also consume that document |
 
-##### Considered Options
+##### 대안 설명
 
 **Keep README frontmatter-free.** Rejected because governed routers would remain
 the only Markdown class outside the common metadata contract, forcing separate
@@ -89,13 +87,16 @@ because the repository has no demonstrated consumer that outweighs the
 would move local paths, sections and lifecycle binding into a document that
 other workspaces also consume.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under Considered Options.
+One contract has to cover every governed document while local paths stay local. A
+frontmatter-free README and a dual reader break the first condition, and replacing the
+adapters breaks the second. The rename changes no meaning, and the release profile
+has no demonstrated consumer.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 **Authority and public model**
 
@@ -107,7 +108,7 @@ lifecycle binding, relationships and template binding. JSON Schema validates
 Registry structure and frontmatter value grammar; templates project the
 Registry contract and do not define it.
 
-The adopted `WORKSPACE-DOCUMENT-CORE` 1.2.0 owns the shared document kinds
+The adopted `WORKSPACE-DOCUMENT-CORE` 1.3.0 owns the shared document kinds
 (`profile_kinds`), relation kinds and the profile exclusion list. Each Registry
 profile is the adapter that binds a local profile to one of those kinds. A
 profile with no common kind is declared as excluded or native rather than
@@ -138,7 +139,9 @@ section that holds it. A listed role also leaves out `관련 문서` and `외부
 its body carries them or there are none; every other role keeps all eight
 sections. Before that,
 README, runbook, policy, prompt and other documents carried about 480 sections that only
-pointed at their role body.
+pointed at their role body. Edition 1.3.0 (adopted 2026-12-23) extends the rule to
+the decision, architecture, requirement, role, rule, provider, workflow and
+workspace forms, whose documents carried the same pointer sentences.
 
 A numbered stage document declares its Registry-fixed `layer`. A profile with
 stable identity declares `artifact_id`. Router READMEs declare neither
@@ -178,7 +181,7 @@ ADR practice preserves one decision and successor lineage. Google SRE
 principles shape factual incidents and blameless, tracked postmortems. No
 external template is copied wholesale.
 
-##### Authority and Effect
+##### 권한과 효력
 
 **Lifecycle and Release boundaries**
 
@@ -202,9 +205,9 @@ generation-aware reader or archive validation applies.
 | --- | --- | --- |
 | A former decision (removed from the tree), [WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md), and [WS-ADR-0002](./0002-current-corpus-retention-and-validation-ownership.md) | Scoped amendment of README envelope and public Registry-shape clauses; no full supersession | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -227,27 +230,15 @@ contract edition change is a reviewed Registry binding change, and a local
 profile change never rewrites the shared kinds. A current-only reader keeps the
 validators simpler than a dual-generation reader.
 
-##### Follow-up
+##### 후속 조치
 
 Keeping external release evidence out of the document families avoids a
 redundant family; a future audit need for a repository-local release record
 requires a new decision, profile, lifecycle, template and consumer analysis.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) — REQ-0003-FR-0006, REQ-0003-FR-0012, REQ-0003-FR-0013, REQ-0003-FR-0014, REQ-0003-FR-0023
 
@@ -261,7 +252,3 @@ requires a new decision, profile, lifecycle, template and consumer analysis.
 | Template binding and placeholder grammar | Registry and `templates/` | parity, orphan, duplicate and residue tests |
 | Router envelopes | Registry-selected current Markdown corpus | strict Markdown and link/owner validation |
 | Archive | N/A — unvalidated ([WS-ADR-0008](./0008-unvalidated-archive.md)) | N/A |
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

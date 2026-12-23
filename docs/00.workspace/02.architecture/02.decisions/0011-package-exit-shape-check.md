@@ -1,10 +1,10 @@
 ---
 title: "Package Exit Shape Check"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0011"
 scope:
   subject: "hy-home.k8s"
@@ -34,21 +34,13 @@ The current user accepted this decision on 2026-11-11, after an independent
 code review of the implementing change passed. The acceptance is recorded in
 the owning Task. It authorizes no package disposition by itself.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 WS-ADR-0010 Decisions 4 to 6 define how a completed Stage 03 package leaves the
 tree: the package Task freezes its consumer, hold, authority and method
@@ -66,16 +58,20 @@ rejected: WS-ADR-0010 Decision 5 lets a source stay in place without a time
 limit, and marking each deferral would need a new field the lifecycle policy
 forbids.
 
-##### Decision Scope
+##### 결정 범위
 
-The affected clauses and documents are named in Chosen Option and Lifecycle Traceability below.
+The affected clauses and documents are named in 결정 내용 and Lifecycle Traceability below.
 
 #### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| An event-scoped shape check in `staged` mode | The closure shape is enforced at commit time, so a finished package cannot silently become live scope again | A withdrawal takes two commits; a commit without the active hooks is not checked | **Chosen** |
+| Presence gate | Not recorded | Needs a deferral marker the policy forbids | Conflicts with WS-ADR-0010 Decision 5 |
+| No check | Not recorded | Deleted paths, partial packages and edits to a finished package pass every check | Rejected by the user on 2026-11-11 in favour of this rule |
+| Range check in CI | Not recorded | The merge base hides a package created and closed in one range | Rejected for now |
 
-##### Considered Options
+##### 대안 설명
 
 - **Presence gate:** rejected; it conflicts with WS-ADR-0010 Decision 5 and
   needs a deferral marker the policy forbids.
@@ -83,13 +79,14 @@ The affected clauses and documents are named in Chosen Option and Lifecycle Trac
 - **Range check in CI:** rejected for now; the merge base hides a package
   created and closed in one range.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The reason each option was excluded is stated with it under Considered Options.
+The check has to see the deletion itself. The staged index shows it, a CI range can hide
+it, and a presence gate would forbid a package the policy allows to stay.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 1. **Event-scoped shape check.** In the lifecycle validator's `staged` mode,
    rule `LIFECYCLE-PACKAGE-EXIT` refuses a staged change that deletes any
@@ -109,7 +106,7 @@ The reason each option was excluded is stated with it under Considered Options.
    in no CI or explicit-ref comparison. WS-ADR-0010 Decision 6 still governs
    everything except the shape named in Decision 1.
 
-##### Authority and Effect
+##### 권한과 효력
 
 This section records no separate approval; the lineage of this decision and its effect on WS-ADR-0010 are in Lifecycle Traceability below.
 
@@ -119,9 +116,9 @@ This section records no separate approval; the lineage of this decision and its 
 | --- | --- | --- |
 | [WS-ADR-0010](./0010-manual-document-disposition-review.md) | Narrows only Decision 6's "validators do not enforce them" for the Stage 03 package exit shape; every other clause stays | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -137,31 +134,15 @@ This section records no separate approval; the lineage of this decision and its 
   the deletion with its lineage summary later. A commit made without the
   active hooks is not checked.
 
-##### Follow-up
+##### 후속 조치
 
 - **Follow-up:** replay coverage over committed ranges remains open work.
-
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
 
 ## 관계와 출처
 
 ### 관련 문서
 
-관련 정책과 결정은 본문의 링크가 연결한다.
-
 - **Requirements:** [REQ-0003-FR-0015, REQ-0003-FR-0020 and REQ-0003-FR-0028](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
 - **Change:** N/A — no current Spec package; Git history holds its acceptance and exact source.
 - **Policy:** [document lifecycle](../../03.process/0003-document-lifecycle.md).
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

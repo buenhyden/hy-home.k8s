@@ -1,10 +1,10 @@
 ---
 title: "Governance Decision Current-State Amendment"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0009"
 scope:
   subject: "hy-home.k8s"
@@ -34,21 +34,13 @@ clause. Its still-valid clauses now live in those seven owner ADRs, which each
 read correctly without this record. This decision changes no validator,
 registry or governance file.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The 2026-11-05 Stage 02 review recorded, in each ADR's Traceability, accepted
 clauses that later decisions or the implementation replaced without restating
@@ -78,16 +70,20 @@ sources are:
   [`.markdownlint-cli2.yaml`](../../../../.markdownlint-cli2.yaml): both exclude
   `docs/98.archive/` except its `README.md`.
 
-##### Decision Scope
+##### 결정 범위
 
-The decision applies to the accepted ADR clauses it replaces, listed under Chosen Option and Lifecycle Traceability.
+The decision applies to the accepted ADR clauses it replaces, listed under 결정 내용 and Lifecycle Traceability.
 
 #### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One amendment record for the replaced clauses | Every accepted governance decision reads true against the repository | None; each owner ADR states its current clauses | **Chosen** |
+| Successor ADRs that supersede each document | Not recorded | Churns every inbound link | Deletes seven records whose other clauses stay current |
+| Restore the replaced checks and runner | Not recorded | Not recorded | WS-ADR-0006 and WS-ADR-0008 removed them deliberately |
+| Edit the accepted clauses in place | Not recorded | Not recorded | Rejected by Stage 02 rule 3 |
 
-##### Considered Options
+##### 대안 설명
 
 - **Successor ADRs that supersede each document**: rejected; it would delete
   seven records whose other clauses stay current and churn every inbound link.
@@ -95,13 +91,14 @@ The decision applies to the accepted ADR clauses it replaces, listed under Chose
   WS-ADR-0008 removed them deliberately.
 - **Editing the accepted clauses in place**: rejected by Stage 02 rule 3.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under Considered Options.
+The later decisions are right and only some earlier clauses are stale. An amendment
+replaces those clauses without undoing a decision or deleting a current record.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 1. **Archive clauses.** WS-ADR-0001's "minimal Git-backed lookup layer" with
    Migration and Tombstone records and its recovery-identity rules, WS-ADR-0002's
@@ -142,11 +139,11 @@ The costs and the reason each option was excluded are stated with that option un
    and Markdown lint" reads: its files other than `docs/98.archive/README.md`
    are excluded; the README stays formatted and linted as the stage index.
 
-##### Authority and Effect
+##### 권한과 효력
 
 The operator, as request owner, approved these replacements on 2026-11-05.
 Compliance is confirmed by the strict document checks and by comparing each
-clause with the source named in Context.
+clause with the source named in 맥락과 제약.
 
 ##### Lifecycle Traceability
 
@@ -160,9 +157,9 @@ clause with the source named in Context.
 | [WS-ADR-0006](./0006-local-qa-and-semver-release-ownership.md) | Replaces the recurring Archive check, Archive regression and Archive-boundary clauses and the Vault name | N/A — no Spec package; documentation amendment |
 | [WS-ADR-0008](./0008-unvalidated-archive.md) | Replaces only the lint-exclusion scope | N/A — no Spec package; documentation amendment |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -179,27 +176,15 @@ clause with the source named in Context.
 - **Operational**: none; the replaced clauses already had no implementing
   check.
 
-##### Follow-up
+##### 후속 조치
 
-No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in Impacts.
-
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in 영향.
 
 ## 관계와 출처
 
 ### 관련 문서
 
-관련 정책과 결정은 본문의 링크가 연결한다.
-
-The amendment applies only to the clauses named in the Decision. The amended
+The amendment applies only to the clauses named in 결정 내용. The amended
 ADRs state the current clauses in their own text.
 
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md)
@@ -207,7 +192,3 @@ ADRs state the current clauses in their own text.
   FR-0031.
 - **Architecture**: [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
 - **Specification**: N/A — no Spec package; the implementation already exists.
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

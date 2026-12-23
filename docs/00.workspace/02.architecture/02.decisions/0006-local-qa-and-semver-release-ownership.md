@@ -1,10 +1,10 @@
 ---
 title: "Local QA and SemVer Release Ownership"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0006"
 scope:
   subject: "hy-home.k8s"
@@ -33,21 +33,13 @@ of [WS-ADR-0002](0002-current-corpus-retention-and-validation-ownership.md) and
 document and approval contracts continue to apply. It does not supersede their
 whole documents or rewrite their accepted text.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The previous delivery model combined local editing and index checks with
 hosted QA and per-main-push SHA tags. Hosted full QA was later removed, leaving
@@ -56,7 +48,7 @@ projections. A tag-triggered changelog artifact does not provide committed
 release history. Small document edits also select broad checks whose
 implementation-regression purpose differs from content conformance.
 
-##### Decision Scope
+##### 결정 범위
 
 The request owner now selects local QA, removal of obsolete or duplicate
 execution after coverage transfer, and one SemVer tag/Release producer with
@@ -70,8 +62,15 @@ targets merely because the same general request names them.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One local validation graph with purpose-selected checks | Each stage has an explicit responsibility; small edits avoid unrelated regressions; release history has one owner and one publisher | Independent hosted full, unit and document-content QA is given up; maintainers provide local tools and retain local evidence | **Chosen** |
+| Local and hosted full QA at every delivery stage | An independent hosted observation | Retains repeated work | Conflicts with the selected local execution model |
+| Remove failing or slow checks without transferring their rules | Reduces runtime | Loses ongoing protection and obscures actual failures | Consumer and coverage disposition are required instead |
+| One full local suite for every edit and commit | Simpler to select | Repeats the same successful leaves | Routine document work would depend on unrelated regressions |
+| Remove the whole evaluation evidence domain | Fewer maintained surfaces | Loses the requested comparison and review capacity | The domain stays without recurring grading |
+| Separate SHA-tag and release producers | Preserves the old publication path | Splits release identity and changelog ownership | Not recorded |
+| Synchronize Issue, Spec, Task and Project both ways | Editable copies | Reconciliation machinery without a distinct owner | The authoritative execution state becomes ambiguous |
 
-##### Considered Options
+##### 대안 설명
 
 - Keep local and hosted full QA at every delivery stage. This preserves an
   independent hosted observation but retains repeated work and conflicts with
@@ -91,13 +90,15 @@ targets merely because the same general request names them.
   This provides editable copies but makes the authoritative execution state
   ambiguous and adds reconciliation machinery without a distinct owner.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under Considered Options.
+The aim is to stop repeated work without losing a protection. Full suites repeat work,
+bare removal loses protection or review capacity, and the last two options split the
+owner of a release or of execution state.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 <a id="one-local-validation-graph"></a>
 
@@ -223,9 +224,9 @@ and links connect these owners; complete Spec/Task copies and bidirectional
 status overwrites are excluded. Remote field updates and Release publication
 remain actual external operations with their applicable authority and evidence.
 
-##### Authority and Effect
+##### 권한과 효력
 
-This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under 결정 내용.
 
 ##### Lifecycle Traceability
 
@@ -236,9 +237,9 @@ This record names no separate approver or approval date; its lineage is recorded
 | [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) | Updated structural view; no whole-document supersession | N/A — no current Spec package |
 | [WS-ADR-0005](0005-agent-contract-and-resource-ownership.md) | Scoped amendment: the exclusive evaluation runner it assigned to `.agents/evaluations/` is retired; the evidence domain and its forms continue | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -271,25 +272,13 @@ named unit regressions and the affected purpose gates. Release
 publication still depends on authenticated remote state, and any existing
 server-required checks need an explicitly observed transition.
 
-##### Follow-up
+##### 후속 조치
 
-No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in Impacts.
-
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in 영향.
 
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 The decision applies the single-owner and retirement requirements
 REQ-0003-FR-0001, REQ-0003-FR-0016, REQ-0003-FR-0024 and REQ-0003-FR-0030;
@@ -300,7 +289,3 @@ requirement REQ-0003-FR-0031; and consumer migration
 REQ-0003-IF-0001 in [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) carries
 the structural view.
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

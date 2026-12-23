@@ -299,19 +299,48 @@ class CommonDocumentProjectionTests(unittest.TestCase):
                     with self.assertRaises(CommonDocumentError):
                         COMMON.section_rules()
 
-    def test_local_contract_pins_edition_1_2_0_as_adopted(self) -> None:
-        # The user adopted 1.2.0 on 2026-12-22; the adoption lives in the
+    def test_a_template_leaves_out_what_its_role_sections_hold(self) -> None:
+        """A form that still offers a held section asks authors to repeat it.
+
+        Native wrappers describe the template itself in their envelope."""
+        raw = json.loads((ROOT / "docs/99.templates/registry.json").read_text())
+        owners = COMMON.section_owners()
+        native = {"agents.template.md", "native-skill.template.md"}
+        checked = 0
+        for profile in raw["profiles"]:
+            held = (
+                {
+                    name
+                    for name, holder in owners.get(profile["document_role"], {}).items()
+                    if holder
+                }
+                if profile.get("document_role")
+                else set()
+            )
+            source = profile.get("template_source")
+            if profile["mode"] != "template" or not held or not source:
+                continue
+            if Path(source).name in native:
+                continue
+            text = (ROOT / source).read_text(encoding="utf-8")
+            with self.subTest(template=source):
+                self.assertFalse(held - set(COMMON.omitted_sections(text)))
+            checked += 1
+        self.assertGreater(checked, 15)
+
+    def test_local_contract_pins_the_adopted_edition(self) -> None:
+        # The user adopted 1.3.0 on 2026-12-23; the adoption lives in the
         # binding, while the shared core keeps its own state.
         contract = COMMON._core_contract()
         self.assertEqual(
             (contract["version"], contract["state"]),
-            ("1.2.0", "designed-for-local-adoption"),
+            ("1.3.0", "designed-for-local-adoption"),
         )
         binding = json.loads((ROOT / "docs/99.templates/registry.json").read_text())[
             "common_document_contract"
         ]
-        self.assertEqual((binding["version"], binding["stage"]), ("1.2.0", "adopted"))
-        self.assertEqual(binding["approved_at"], "2026-12-22")
+        self.assertEqual((binding["version"], binding["stage"]), ("1.3.0", "adopted"))
+        self.assertEqual(binding["approved_at"], "2026-12-23")
 
     def test_core_state_is_shared_and_adoption_is_read_from_the_binding(self):
         original = json.loads((ROOT / "docs/99.templates/registry.json").read_text())

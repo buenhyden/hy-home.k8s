@@ -1,10 +1,10 @@
 ---
 title: "Pod Security Admission Per-namespace Adoption"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0009"
 scope:
   subject: "hy-home.k8s"
@@ -18,8 +18,6 @@ created: "2026-12-14"
 
 ### 목적과 독자
 
-이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
-
 A former decision declined to apply Pod
 Security Admission labels and recorded an ordering: install the Istio CNI node
 agent, then apply non-rejecting `warn` and `audit`, then apply `enforce` per
@@ -29,21 +27,13 @@ This decision takes the question again with evidence that decision did not have,
 adopts labels — but not uniformly. Each namespace gets the strongest mode its own
 evidence supports, and three namespaces are deliberately held back.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 개발 맥락과 제약
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 Four facts decide this, and two of them are constraints that decision could not see.
 
@@ -73,24 +63,30 @@ pass Restricted at their current chart versions. That is a fact about those
 versions, not a property of the charts. `enforce` there would turn a future chart
 upgrade that regresses into a failed sync rather than a warning.
 
-##### Decision Scope
+##### 결정 범위
 
 One namespace was unavailable when this decision was taken: `argocd` holds pods
 but was not GitOps-declared, because bootstrap installs that chart before GitOps
 ownership exists, so a label there would have had no home in this repository.
-That gap has since been closed — see the amendment under `Decision`.
+That gap has since been closed — see the amendment under 권한과 효력.
 
 And one is permanently exempt: `istio-cni-node` requires `NET_ADMIN`, `NET_RAW`,
 `SYS_PTRACE`, `SYS_ADMIN`, `DAC_OVERRIDE` and a `/proc` hostPath on every node,
 so `istio-system` can never satisfy Baseline. That is the recorded cost of the
 CNI trade, not a defect.
 
-#### 검토한 기술 대안
+#### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Choose the level per namespace from its own evidence | Enforced where it is safe and observed everywhere else; two namespaces gain a live signal | `istio-system` stays permanently `privileged` | **Chosen** |
+| Enforce Baseline everywhere now | Every workload passes Baseline post-CNI | Rejects every injected pod if the agent is not working on k3d | The post-CNI state is not live-verified |
+| Enforce Restricted everywhere reachable, Helm namespaces included | Currently true for those namespaces | An upgrade that regresses becomes a failed sync during an unrelated change | Compliance is a property of pinned charts; `audit` shows the same regression |
+| Keep `warn` and `audit` only | The conservative reading of the former decision | Declines free safety | `monitoring` and `platform` are provably clean |
+| Add `seccompProfile` first and enforce Restricted on injected namespaces | Restricted there is worth having | Compounds two unknowns into one failure | Rejected for sequencing, not merit |
+| Pin no version, or pin every version | Not recorded | Pinning nothing lets an upgrade reject workloads; pinning everything hides a future tightening | Splitting them keeps the warning channel useful |
 
-##### Considered Options
+##### 대안 설명
 
 **Enforce Baseline everywhere now.** The evidence nearly supports it: every
 workload passes Baseline post-CNI. Rejected because "post-CNI" is exactly the
@@ -120,13 +116,15 @@ start rejecting workloads with no repository change. Pinning everything hides th
 fact that a future version would tighten. Splitting them is what makes the warning
 channel useful.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
+The evidence differs by namespace: some are provably clean, and others depend on a CNI
+change that was not live-verified. Enforcement follows that evidence, so a wrong
+assumption shows as a warning and not as rejected pods.
 
 #### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 Apply `pod-security.kubernetes.io` labels to the GitOps-declared namespaces, at a
 level chosen per namespace from its own evidence.
@@ -155,7 +153,7 @@ adoption: if the agent took effect, injected pods produce no warning; if it did
 not, the `istio-init` capabilities warning appears on every one. This converts an
 outstanding verification into an observable rather than an inspection.
 
-##### Authority and Effect
+##### 권한과 효력
 
 `argocd` was excluded when this decision was taken because it was not
 GitOps-declared. **That has since been amended.** The namespace is now declared
@@ -176,9 +174,9 @@ Argo CD out of its own namespace.
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | N/A — the former staged-adoption decision after its reversal fired; Git history keeps it | Supersedes steps 2 and 3 of that decision, which Git history keeps as the reasoning that produced the ordering | N/A — standalone decision record with no execution scope |
 
-#### 운영 영향 및 이관 대상
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 The convention becomes enforced where it is safe and observed everywhere else. A
 workload can no longer silently omit the hardening pattern in `monitoring` or
@@ -196,7 +194,7 @@ A chart upgrade that regresses compliance in the four `audit`-only namespaces wi
 warn rather than fail. That is the intended trade for this stage; promoting them
 to `enforce` is a later decision with its own evidence.
 
-##### Follow-up
+##### 후속 조치
 
 **Explicit Non-goals**
 
@@ -221,21 +219,9 @@ immediately, and no label here rejects a workload that runs today, with the sing
 exception of `monitoring` and `platform` — both verified Restricted-clean, one of
 which has no pods.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 **Current-state clarification (2026-11-05).** The injected namespaces are `apps`
 and `traefik`, both `baseline` at `audit` and `warn` with Istio injection. The
@@ -269,7 +255,3 @@ namespaces, which is the event those labels exist to surface.
 
 - A former decision — Pod Security Standards staged adoption (left the tree; Git history recovers it)
 - [Istio CNI application](../../../gitops/apps/root/platform-istio-cni-app.yaml)
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

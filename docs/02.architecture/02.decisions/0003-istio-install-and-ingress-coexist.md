@@ -1,10 +1,10 @@
 ---
 title: "Istio Default Profile with Traefik Coexistence"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0003"
 scope:
   subject: "hy-home.k8s"
@@ -18,63 +18,46 @@ created: "2026-12-14"
 
 ### 목적과 독자
 
-이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
-
 This ADR settles on installing Istio through Helm with the `default` profile, coexisting with the Traefik ingress controller (the former ingress-nginx).
-
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
 
 ## 내용 계약
 
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
-
 ### 본문과 규칙
 
-#### 개발 맥락과 제약
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 A service mesh (mTLS, traffic management, observability) is needed, and the Traefik-based external exposure ([PROD-ADR-0018](./0018-ingress-nginx-replacement-with-traefik.md)) must stay.
 The platform runs on one Linux server ([PROD-ADR-0013](./0013-linux-server-single-host-baseline.md)) with a limited resource budget, so install complexity must be minimal.
 The Istio IngressGateway must coexist with Traefik without port conflicts.
 
-##### Decision Scope
+##### 결정 범위
 
-This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under 결정 내용 and 영향.
 
-#### 검토한 기술 대안
+#### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Istio `default` profile with Traefik kept for ingress | Service mesh capabilities managed through GitOps; the Traefik-based external exposure does not change | The CRDs need an AppProject update; injected pods run more containers and use more resources; Istio must precede Kiali | **Chosen** |
+| Enable the Istio IngressGateway | Full use of Istio features | Contention for k3d LoadBalancer ports | Port conflicts with the ingress controller |
+| Linkerd | Lighter than Istio and simpler to install | Not recorded | The user requirement is Istio/Kiali |
+| `istioctl` install | Convenient profile-based install | Not recorded | Cannot be managed declaratively through GitOps |
 
-##### Considered Options
+##### 대안 설명
 
-**Enable the Istio IngressGateway**
+The IngressGateway option is Istio with its own entry point. Linkerd is a different
+mesh, and `istioctl` is a different way to install the same one.
 
-- Good: full use of Istio features
-- Bad: port conflicts with the ingress controller and contention for k3d LoadBalancer ports
+##### 비교와 배제 근거
 
-**Linkerd**
-
-- Good: lighter than Istio and simpler to install
-- Bad: rejected because the user requirement is Istio/Kiali
-
-**istioctl install**
-
-- Good: convenient profile-based install
-- Bad: cannot be managed declaratively through GitOps
-
-##### Trade-offs
-
-This record keeps each option's costs and exclusion reasons in its own Bad entry under Considered Options, so no separate cost list is kept here.
+The requirement names Istio and Kiali, the ingress ports are already taken, and the
+platform is managed through GitOps. Each excluded option fails one of these.
 
 #### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 - Istio is installed from the `base`, `cni` and `istiod` Helm charts at `https://blob.istio.io/istio-release/charts`; the version is the one [PROD-ADR-0019](./0019-istio-supported-release-upgrade.md) governs, currently 1.31.4 (a chart pin in Git; whether a cluster runs it is an operator observation).
 - Profile: `default` (no ambient mesh; the sidecar model). The Istio CNI node agent runs at sync wave 1 beside `istio-base`, and istiod enables CNI redirection.
@@ -85,9 +68,9 @@ This record keeps each option's costs and exclusion reasons in its own Bad entry
   - Traefik handles external exposure; the Istio Gateway CR is not used.
 - Sidecar injection is **namespace opt-in**: it applies only to namespaces labeled `istio-injection=enabled`. `apps` and the ingress controller namespace `traefik` ([`namespace-traefik.yaml`](../../../gitops/platform/namespaces/namespace-traefik.yaml)) are injected; `argo-rollouts` and `istio-system` carry no injection label, and `monitoring` is explicitly `disabled`.
 
-##### Authority and Effect
+##### 권한과 효력
 
-This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under 결정 내용.
 
 ##### Lifecycle Traceability
 
@@ -95,9 +78,9 @@ This record names no separate approver or approval date; its lineage is recorded
 | --- | --- | --- |
 | [Architecture owner](../01.descriptions/0003-current-local-gitops-platform.md) | N/A — no supersession; this record states the current decision | N/A — no active Spec |
 
-#### 운영 영향 및 이관 대상
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 - **Positive**:
   - Service mesh capabilities (mTLS, traffic policy) are gained.
@@ -109,7 +92,7 @@ This record names no separate approver or approval date; its lineage is recorded
   - Pods with an injected sidecar run more containers and use more resources.
   - Istio must be installed before Kiali.
 
-##### Follow-up
+##### 후속 조치
 
 **Explicit Non-goals**
 
@@ -118,27 +101,11 @@ This record names no separate approver or approval date; its lineage is recorded
 - An istioctl-based install (not possible through GitOps)
 - Multi-cluster Istio federation
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0002, REQ-0004-NFR-0001
 - **ARD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
 - **Related ADR**: [`./0004-kiali-external-observability.md`](./0004-kiali-external-observability.md)
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

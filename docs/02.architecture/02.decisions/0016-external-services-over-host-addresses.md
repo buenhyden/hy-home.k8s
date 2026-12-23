@@ -1,10 +1,10 @@
 ---
 title: "External Services Reached Through Host-Published Addresses"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0016"
 scope:
   subject: "hy-home.k8s"
@@ -18,8 +18,6 @@ created: "2026-12-14"
 
 ### 목적과 독자
 
-이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
-
 This ADR changes the path by which the cluster reaches the services of the
 external services workspace (`hy-home.docker`). The decisions to use external
 backends ([PROD-ADR-0012](./0012-openbao-secret-backend.md),
@@ -28,21 +26,13 @@ backends ([PROD-ADR-0012](./0012-openbao-secret-backend.md),
 cluster uses host-published addresses and ports instead of container addresses
 on the shared docker network `k3d-hyhome`.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 개발 맥락과 제약
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The state as of 2026-09-23:
 
@@ -63,41 +53,33 @@ The state as of 2026-09-23:
 - The k3d API certificate's SAN lacks `192.168.0.13`. Once OpenBao leaves
   `k3d-hyhome`, it cannot reach the API by the name `k3d-hyhome-server-0`.
 
-##### Decision Scope
+##### 결정 범위
 
 - Every external service contract in this repository used a `172.18.0.x`
   container address. When the containers are recreated, ESO, the ArgoCD
   Valkey, log collection, and Kiali all break together.
 
-#### 검토한 기술 대안
+#### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Host address `192.168.0.13` with host-published ports | The workspaces share no docker network, so recreating a container breaks no cluster contract; TLS to OpenBao is verified | Depends on the external workspace publishing host ports; bootstrap manages the CoreDNS zone and the root CA ConfigMap | **Chosen** |
+| Make the cluster self-sufficient | Changes in the external workspace have no effect | The cluster would own new storage and secret backends | Reverses PROD-ADR-0012, PROD-ADR-0015 and PROD-ADR-0023 |
+| Restore the external workspace's `k3d-hyhome` attachment | No change to this repository | Not recorded | Conflicts with the external workspace owner's decision |
 
-##### Considered Options
+##### 대안 설명
 
-**Make the cluster self-sufficient**
+The first alternative removes the dependency on the external workspace. The second
+keeps it on container addresses.
 
-- Good:
-  - Changes in the external workspace have no effect.
-- Bad:
-  - It reverses PROD-ADR-0012, PROD-ADR-0015, and PROD-ADR-0023, and the cluster would have
-    to own new storage and secret backends.
+##### 비교와 배제 근거
 
-**Restore the external workspace's `k3d-hyhome` attachment**
-
-- Good:
-  - No change to this repository.
-- Bad:
-  - It conflicts with the external workspace owner's decision.
-
-##### Trade-offs
-
-No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
+Earlier decisions keep these services outside the cluster, and the external workspace
+owner ended the shared network. The host address is the path that respects both.
 
 #### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 - The cluster reaches external services at the host address `192.168.0.13`
   and host-published ports. The `*-external` Service names in the `platform`
@@ -115,7 +97,7 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
   Service and EndpointSlice, and the cluster-internal HTTP local-only exception,
   are retired.
 
-##### Authority and Effect
+##### 권한과 효력
 
 - The k3d API binds only `192.168.0.13:6550` and puts that address in its
   certificate SAN. The OpenBao Kubernetes auth `kubernetes_host` is
@@ -134,9 +116,9 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
 | [PROD-ADR-0015](./0015-stateful-data-stores-stay-external.md) | Keeps PostgreSQL and Valkey external; moves their endpoints from container addresses to host-published ports | N/A — no affected Spec |
 | N/A — aDR-0046; Git history keeps it | Keeps in-cluster collection with an external backend; moves the backend endpoints to host-published ports | N/A — no affected Spec |
 
-#### 운영 영향 및 이관 대상
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 - **Positive**:
   - The two workspaces no longer share a docker network or container
@@ -149,7 +131,7 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
   - Bootstrap must manage the CoreDNS custom zone and the root CA ConfigMap.
   - Changing the k3d API bind requires recreating the cluster.
 
-##### Follow-up
+##### 후속 조치
 
 **Explicit Non-goals**
 
@@ -164,21 +146,9 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
   - Until Prometheus and Grafana are published on the host, remote write and
     Kiali's metric queries do not work.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 **Current-state clarification (2026-12-22).** [PROD-ADR-0023](./0023-authenticated-otlp-trace-and-log-export.md) retired Loki
 `3100` and Alloy OTLP `4317/4318`. Tempo `3200` stays and Alloy OTLP uses the
@@ -213,7 +183,3 @@ Every other clause of this decision is unchanged.
 - **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
 - **Related ADR**: [`./0012-openbao-secret-backend.md`](./0012-openbao-secret-backend.md)
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

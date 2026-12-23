@@ -1,10 +1,10 @@
 ---
 title: "로컬 검증 환경 준비 가이드"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ENV-0001"
 scope:
   subject: "hy-home.k8s"
@@ -36,17 +36,7 @@ hook 연결과 `hyhome.validationVenv`의 fail-closed 조건을,
 sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cluster
 상태나 provider-native 실행 결과를 다루지 않는다. 지원 제공자는 Claude, Codex, Antigravity 세 가지다. Antigravity의 native 훅·서브에이전트 프로젝션 계약과 관측 한계는 [Antigravity provider note](../../../.agents/providers/antigravity/provider.md)가 소유한다. 필요하지 않은 별도 제품 sandbox는 만들지 않는다.
 
-### 책임과 적용 범위
-
-platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래 본문과 규칙의 각
-절이 소유하며, 다른 정책의 규칙은 링크로만 참조한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-이 명세를 적용하기 전에 현재 checkout, 사용 중인 공급자 client와 아래 절의
-환경·권한 조건을 확인한다.
 
 ### 본문과 규칙
 
@@ -127,11 +117,6 @@ platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래
 담당자에게 넘긴다. 문서나 합성 검사의 성공을 native 실행 관측으로 대체하지 않는다.
 
 ## 적용과 확인
-
-### 적용 방법
-
-지원 OS와 툴체인을 준비하고 권한 경계를 확인한 뒤, 러너 및 시크릿 경계 절의
-단계를 순서대로 적용한다. 미지원·미관측 경계에 해당하면 성공으로 기록하지 않는다.
 
 ### 확인 기준
 

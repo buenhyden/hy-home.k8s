@@ -1,10 +1,10 @@
 ---
 title: "Common Knowledge and Prompt Surfaces"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0004"
 scope:
   subject: "hy-home.k8s"
@@ -28,21 +28,13 @@ Acceptance records the durable choice; it does not establish native discovery,
 permission enforcement, model resolution or hook delivery, which remain
 separately observable evidence.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 That former decision decided that optional memory, rules, prompts, evaluations and scripts
 folders are not created. That clause was written when no material in the
@@ -58,7 +50,7 @@ prohibition now blocks work rather than preventing drift, and a decision that
 forbids a directory the repository requires is the kind of stale clause the
 document contract exists to catch.
 
-##### Decision Scope
+##### 결정 범위
 
 The retired memory structure is a separate matter. It was retired because a
 generated progress ledger competed with the owning Spec Task for the same
@@ -79,8 +71,12 @@ context, never a progress ledger of execution state.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Separate common knowledge and prompt surfaces under `.agents/` | Repeatable requests gain a contract that can be validated and refused; orientation material gains one owner | Each directory needs a Stage 99 profile, a template, affected-surface coverage and a named consumer | **Chosen** |
+| Absorb the material into existing documents | Fewer paths and no new profile | Orientation material accumulates in policies that own another subject | Prompt contracts are left without an owner |
+| Adopt every optional directory the former decision refused | Internally consistent; removes the need for a future successor | Creates directories with no consumer | Duplicates owners that already exist |
+| Amend the former decision in place | The smallest diff | Not recorded | An accepted decision's body is historical evidence |
 
-##### Considered Options
+##### 대안 설명
 
 - Absorb the material into existing documents: fewer paths and no new profile,
   but the prompt input and output contracts are left without an owner, and
@@ -94,13 +90,14 @@ context, never a progress ledger of execution state.
   is historical evidence of what was decided and when. Rejected in favour of
   the successor pattern that decision itself used on its own predecessor.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under Considered Options.
+Prompt contracts and orientation material had no owner. Two small surfaces give them
+one without duplicating the owners that already exist.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 1. `.agents/governance/` owns common policies and normative SDLC;
    `.agents/roles/` owns stable role metadata and neutral responsibilities.
@@ -136,9 +133,9 @@ The costs and the reason each option was excluded are stated with that option un
    provider write hook validate the new hidden paths. Old-root reintroduction,
    broken links, invalid metadata and widened permissions fail closed.
 
-##### Authority and Effect
+##### 권한과 효력
 
-This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under 결정 내용.
 
 ##### Lifecycle Traceability
 
@@ -146,9 +143,9 @@ This record names no separate approver or approval date; its lineage is recorded
 | --- | --- | --- |
 | N/A — a former decision on unadopted directories; Git history keeps it | Revises the unadopted-directory clause to adopt a knowledge and a prompt surface; preserves the authority-location, skill-routing, gateway, preservation and validation clauses | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -174,34 +171,18 @@ per concern. Two of the directories that decision refused are adopted here; the
 others keep that decision's answer and its reasoning, and evaluation evidence
 has its owner in `.agents/evaluations/`.
 
-##### Follow-up
+##### 후속 조치
 
 Both directories add validation obligations before they add value: each needs a
 Stage 99 profile, a template, coverage in the affected-surface contract, and at
 least one named consumer. A directory with no consumer is drift with a nicer
 path, so the adopting work is not complete when the directory exists.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 Requirements: REQ-0003-FR-0001, REQ-0003-FR-0002 and REQ-0003-FR-0003 in
 [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 This decision supersedes a former decision, whose body left the tree; Git history
 holds it and there is no current Spec package.
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

@@ -1,10 +1,10 @@
 ---
 title: "Argo CD Source Integrity Non-adoption"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0008"
 scope:
   subject: "hy-home.k8s"
@@ -18,8 +18,6 @@ created: "2026-12-14"
 
 ### 목적과 독자
 
-이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
-
 Argo CD `3.5.0`, released 2026-08-04, shipped a Source Integrity subsystem that
 generalizes and replaces the legacy GPG-only signature verification mechanism.
 `3.5.1`, released 2026-08-12, is a patch with no change to the feature. Its
@@ -30,21 +28,13 @@ forward-looking and labeled version 3.5.
 This decision declines to adopt it now, and records the stronger control that
 would address the same gap.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 개발 맥락과 제약
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The research pack records a Git, chart, and image identity gap for this
 repository. Three facts frame the decision.
@@ -78,16 +68,22 @@ an agent action, and this decision triggers none of it.
 And no commit in this repository is GPG-signed; the pack independently records
 that no Git signature enforcement was observed.
 
-##### Decision Scope
+##### 결정 범위
 
-This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under 결정 내용 and 영향.
 
-#### 검토한 기술 대안
+#### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Do not adopt Source Integrity | Reconciliation keeps its current failure surface | The identity gap stays open and recorded | **Chosen** |
+| Commit-SHA pinning of `targetRevision` | Verifiability and reproducibility; addresses the cause of the gap | A deliberate update step per change across thirteen declarations | Not adopted under [PROD-ADR-0010](./0010-mutable-target-revision-retention.md) |
+| Source Integrity with `mode: strict` | Free to configure; answers GitHub account or token compromise | Signing discipline the repository lacks; a fail-closed gate with no confirmed soft rollout | Does not address the mutable-reference cause and covers one of three concerns |
+| Source Integrity in a non-strict mode first | Not recorded | Rests a fail-closed control on an unverified premise | No warn-only or audit mode could be confirmed |
+| Legacy `signatureKeys` | Not recorded | Removal targeted for 4.0 | Deprecated in `3.5.0` |
+| Defer without recording | Not recorded | The trigger would fire again every cycle | A recorded reversal condition stops re-litigation |
 
-##### Considered Options
+##### 대안 설명
 
 **Commit-SHA pinning of `targetRevision` — not adopted ([PROD-ADR-0010](./0010-mutable-target-revision-retention.md)).** Replaces
 the mutable branch with an immutable content identity, giving both verifiability
@@ -119,13 +115,15 @@ again every cycle. Recording the decision and its reversal condition is what sto
 the question from being re-litigated, in the same way the blocking-class closure
 of the prior cycle stops structurally unreachable rows from being re-tested.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-Each option's cost and the reason it was rejected are stated with that option under Considered Options, so no separate cost list is kept here.
+The gap comes from a mutable reference. Source Integrity authenticates the symptom,
+and its strict mode could stop reconciliation with no confirmed audit mode, so its
+cost falls on a single-operator lab that recovers by reverting in Git.
 
 #### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 Do not adopt Argo CD Source Integrity.
 
@@ -136,9 +134,9 @@ or a trust policy for this purpose.
 
 Commit-SHA pinning of `targetRevision` is not adopted either: [PROD-ADR-0010](./0010-mutable-target-revision-retention.md) retains the mutable `main` revision, so no preferred control is pending. Pinning would address the gap's actual cause without key management, signing discipline or a fail-closed gate, but this decision does not schedule it.
 
-##### Authority and Effect
+##### 권한과 효력
 
-This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under 결정 내용.
 
 ##### Lifecycle Traceability
 
@@ -146,9 +144,9 @@ This record names no separate approver or approval date; its lineage is recorded
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
 | N/A — direct human approval recorded in the Spec body; Git history keeps it | N/A — first non-adoption decision over a fired research refresh trigger; supersedes no prior ADR | N/A — no active Spec package |
 
-#### 운영 영향 및 이관 대상
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 The identity gap stays open and stays recorded. `REQ-WERPC-008` and
 `REQ-WERPC-025` keep `Partial`; declining a capability changes no status.
@@ -161,7 +159,7 @@ fix-up commit or a merge produced by the Git host's default merge button would
 have stopped reconciliation for real workloads until the signing problem was
 resolved. That failure mode is not introduced.
 
-##### Follow-up
+##### 후속 조치
 
 **Explicit Non-goals**
 
@@ -186,21 +184,9 @@ legacy mechanism.
 Reversal is cheap. The facility is opt-in per `AppProject`, so adopting it later
 is additive and breaks nothing until configured.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-NFR-0003, REQ-0004-FR-0013)
@@ -213,8 +199,3 @@ or when this repository adopts commit signing for an independent reason. Adoptin
 orthogonal.
 
 **Related Documents**
-
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

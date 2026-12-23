@@ -9988,7 +9988,7 @@
       "relationships": {
         "source_profile_ids": [],
         "body_contract": {
-          "section": "선택된 결정과 이유",
+          "section": "선택과 근거",
           "table_heading": "Lifecycle Traceability",
           "enforced_statuses": [
             "proposed"
@@ -10062,7 +10062,7 @@
           "workspace/architecture-decision"
         ],
         "body_contract": {
-          "section": "선택된 결정과 이유",
+          "section": "선택과 근거",
           "table_heading": "Lifecycle Traceability",
           "enforced_statuses": [
             "proposed"
@@ -10090,7 +10090,7 @@
       "placeholder_policy": "template-only",
       "template_definition": {
         "contract_id": "STAGE99-LOCAL-FORM-1",
-        "contract_version": "2.0.0",
+        "contract_version": "3.0.0",
         "purpose": "Give authors one form for one workspace governance decision (MADR).",
         "responsibility": "The document owns one workspace governance decision (MADR); other owners keep their own rules and this form restates none.",
         "non_goals": [
@@ -10143,27 +10143,6 @@
             "table_id": "decision.options",
             "required_when": "always",
             "empty_policy": "발생하지 않은 관측·승인을 만들지 않음. 정의에는 열만 두며 실제 행은 발생 또는 적용 때 작성"
-          },
-          {
-            "name": "Alternatives",
-            "section": "decision.options.2",
-            "columns": [
-              {
-                "key": "Alternative",
-                "meaning": "The alternative that was considered, named as the option it is.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Trade-off",
-                "meaning": "What choosing that alternative would gain, risk or cost, and why it was not selected.",
-                "data_type": "string",
-                "required": true
-              }
-            ],
-            "minimum_rows": 0,
-            "row_identity": "Alternative",
-            "authority_ref": "WS-ADR-0013"
           }
         ],
         "consumer_paths": [
@@ -10186,7 +10165,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept.",
+          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept. Version 3.0.0 gives the eight sub-sections Korean titles that do not repeat their parent and merges the local Alternatives table into the core Options table; section IDs stay.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }
@@ -10657,7 +10636,7 @@
       "placeholder_policy": "template-only",
       "template_definition": {
         "contract_id": "STAGE99-LOCAL-FORM-1",
-        "contract_version": "2.0.0",
+        "contract_version": "3.0.0",
         "purpose": "Give authors one form for an ephemeral product decision promoted to durable owners after delivery (MADR).",
         "responsibility": "The document owns an ephemeral product decision promoted to durable owners after delivery (MADR); other owners keep their own rules and this form restates none.",
         "non_goals": [
@@ -10710,27 +10689,6 @@
             "table_id": "decision.options",
             "required_when": "always",
             "empty_policy": "발생하지 않은 관측·승인을 만들지 않음. 정의에는 열만 두며 실제 행은 발생 또는 적용 때 작성"
-          },
-          {
-            "name": "Alternatives",
-            "section": "decision.options.2",
-            "columns": [
-              {
-                "key": "Alternative",
-                "meaning": "The alternative that was considered, named as the option it is.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Trade-off",
-                "meaning": "What choosing that alternative would gain, risk or cost, and why it was not selected.",
-                "data_type": "string",
-                "required": true
-              }
-            ],
-            "minimum_rows": 0,
-            "row_identity": "Alternative",
-            "authority_ref": "WS-ADR-0013"
           }
         ],
         "consumer_paths": [
@@ -10753,7 +10711,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept.",
+          "meaning_map": "A02B introduces this form; existing documents move to it with their meaning kept. Version 3.0.0 gives the eight sub-sections Korean titles that do not repeat their parent and merges the local Alternatives table into the core Options table; section IDs stay.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }
@@ -11308,13 +11266,13 @@
   },
   "common_document_contract": {
     "contract_id": "WORKSPACE-DOCUMENT-CORE",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "stage": "adopted",
     "approved_by": "buenhyden",
-    "approved_at": "2026-12-22",
-    "effective_from": "2026-12-22",
+    "approved_at": "2026-12-23",
+    "effective_from": "2026-12-23",
     "source": "docs/99.templates/01.contracts/common-document-contract.json",
-    "content_digest": "sha256:2b0d49fc692a0ff56ad79145464397faa2f1ea6b580e86267386fec49d743459",
+    "content_digest": "sha256:151d2473ba8baf624ecafa1f2708f08b0011f835ada8e14c1d38156ff3e8e636",
     "workspace_subject": "hy-home.k8s",
     "workspace_scope_artifact_ids": [
       "REQ-0003",
@@ -21822,7 +21780,7 @@
             "section_id": "decision.context",
             "level": 2,
             "parent_id": null,
-            "title": "현재 맥락과 결정 동인",
+            "title": "맥락과 제약",
             "order": 1,
             "requiredness": "required",
             "condition": "always",
@@ -21845,7 +21803,7 @@
                 "section_id": "decision.context.1",
                 "level": 3,
                 "parent_id": "decision.context",
-                "title": "Problem and Drivers",
+                "title": "문제와 동인",
                 "order": 1,
                 "requiredness": "required",
                 "condition": "always",
@@ -21874,7 +21832,7 @@
                 "section_id": "decision.context.2",
                 "level": 3,
                 "parent_id": "decision.context",
-                "title": "Decision Scope",
+                "title": "결정 범위",
                 "order": 2,
                 "requiredness": "required",
                 "condition": "always",
@@ -21935,7 +21893,7 @@
                 "section_id": "decision.options.1",
                 "level": 3,
                 "parent_id": "decision.options",
-                "title": "Considered Options",
+                "title": "대안 설명",
                 "order": 1,
                 "requiredness": "required",
                 "condition": "always",
@@ -21964,7 +21922,7 @@
                 "section_id": "decision.options.2",
                 "level": 3,
                 "parent_id": "decision.options",
-                "title": "Trade-offs",
+                "title": "비교와 배제 근거",
                 "order": 2,
                 "requiredness": "required",
                 "condition": "always",
@@ -22002,7 +21960,7 @@
             "section_id": "decision.decision",
             "level": 2,
             "parent_id": null,
-            "title": "선택된 결정과 이유",
+            "title": "선택과 근거",
             "order": 3,
             "requiredness": "required",
             "condition": "always",
@@ -22025,7 +21983,7 @@
                 "section_id": "decision.decision.1",
                 "level": 3,
                 "parent_id": "decision.decision",
-                "title": "Chosen Option",
+                "title": "결정 내용",
                 "order": 1,
                 "requiredness": "required",
                 "condition": "always",
@@ -22054,7 +22012,7 @@
                 "section_id": "decision.decision.2",
                 "level": 3,
                 "parent_id": "decision.decision",
-                "title": "Authority and Effect",
+                "title": "권한과 효력",
                 "order": 2,
                 "requiredness": "required",
                 "condition": "always",
@@ -22092,7 +22050,7 @@
             "section_id": "decision.consequences",
             "level": 2,
             "parent_id": null,
-            "title": "긍정적·부정적 영향 및 후속 조치",
+            "title": "결정의 결과",
             "order": 4,
             "requiredness": "required",
             "condition": "always",
@@ -22115,7 +22073,7 @@
                 "section_id": "decision.consequences.1",
                 "level": 3,
                 "parent_id": "decision.consequences",
-                "title": "Impacts",
+                "title": "영향",
                 "order": 1,
                 "requiredness": "required",
                 "condition": "always",
@@ -22144,7 +22102,7 @@
                 "section_id": "decision.consequences.2",
                 "level": 3,
                 "parent_id": "decision.consequences",
-                "title": "Follow-up",
+                "title": "후속 조치",
                 "order": 2,
                 "requiredness": "required",
                 "condition": "always",
@@ -22440,13 +22398,13 @@
             "section_id": "decision.context",
             "level": 2,
             "parent_id": null,
-            "title": "개발 맥락과 제약",
+            "title": "맥락과 제약",
             "order": 1,
             "requiredness": "required",
             "condition": "always",
-            "content": "개발 맥락과 제약",
+            "content": "맥락과 제약",
             "required_content": [
-              "개발 맥락과 제약을(를) 사실과 근거로 구체적으로 적는다."
+              "맥락과 제약을(를) 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22463,7 +22421,7 @@
                 "section_id": "decision.context.1",
                 "level": 3,
                 "parent_id": "decision.context",
-                "title": "Problem and Drivers",
+                "title": "문제와 동인",
                 "order": 1,
                 "requiredness": "required",
                 "condition": "always",
@@ -22492,7 +22450,7 @@
                 "section_id": "decision.context.2",
                 "level": 3,
                 "parent_id": "decision.context",
-                "title": "Decision Scope",
+                "title": "결정 범위",
                 "order": 2,
                 "requiredness": "required",
                 "condition": "always",
@@ -22530,13 +22488,13 @@
             "section_id": "decision.options",
             "level": 2,
             "parent_id": null,
-            "title": "검토한 기술 대안",
+            "title": "검토한 대안",
             "order": 2,
             "requiredness": "required",
             "condition": "always",
-            "content": "검토한 기술 대안",
+            "content": "검토한 대안",
             "required_content": [
-              "검토한 기술 대안을(를) 사실과 근거로 구체적으로 적는다."
+              "검토한 대안을(를) 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22553,7 +22511,7 @@
                 "section_id": "decision.options.1",
                 "level": 3,
                 "parent_id": "decision.options",
-                "title": "Considered Options",
+                "title": "대안 설명",
                 "order": 1,
                 "requiredness": "required",
                 "condition": "always",
@@ -22582,7 +22540,7 @@
                 "section_id": "decision.options.2",
                 "level": 3,
                 "parent_id": "decision.options",
-                "title": "Trade-offs",
+                "title": "비교와 배제 근거",
                 "order": 2,
                 "requiredness": "required",
                 "condition": "always",
@@ -22643,7 +22601,7 @@
                 "section_id": "decision.decision.1",
                 "level": 3,
                 "parent_id": "decision.decision",
-                "title": "Chosen Option",
+                "title": "결정 내용",
                 "order": 1,
                 "requiredness": "required",
                 "condition": "always",
@@ -22672,7 +22630,7 @@
                 "section_id": "decision.decision.2",
                 "level": 3,
                 "parent_id": "decision.decision",
-                "title": "Authority and Effect",
+                "title": "권한과 효력",
                 "order": 2,
                 "requiredness": "required",
                 "condition": "always",
@@ -22710,7 +22668,7 @@
             "section_id": "decision.consequences",
             "level": 2,
             "parent_id": null,
-            "title": "운영 영향 및 이관 대상",
+            "title": "결정의 결과",
             "order": 4,
             "requiredness": "required",
             "condition": "always",
@@ -22733,7 +22691,7 @@
                 "section_id": "decision.consequences.1",
                 "level": 3,
                 "parent_id": "decision.consequences",
-                "title": "Impacts",
+                "title": "영향",
                 "order": 1,
                 "requiredness": "required",
                 "condition": "always",
@@ -22762,7 +22720,7 @@
                 "section_id": "decision.consequences.2",
                 "level": 3,
                 "parent_id": "decision.consequences",
-                "title": "Follow-up",
+                "title": "후속 조치",
                 "order": 2,
                 "requiredness": "required",
                 "condition": "always",

@@ -1,30 +1,16 @@
 ---
 title: "Argo Rollouts Progressive Delivery Requirement Package"
-version: "4.0.0"
+version: "4.0.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-23"
 artifact_id: "REQ-0001"
 ---
 
 # Argo Rollouts Progressive Delivery Requirement Package
 
-## 문서 개요
-
-### 목적과 독자
-
-This requirement package lets maintainers, architects, implementers, and reviewers decide which Argo Rollouts Progressive Delivery behaviors and acceptance conditions are required. The source problem and stakeholders are under [Overview](#overview).
-
-### 책임과 적용 범위
-
-platform maintains the requirement authority. Included and excluded behavior is bounded by [In Scope](#in-scope) and [Constraints and Exclusions](#constraints-and-exclusions); implementation detail belongs to downstream owners.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions remain in the cited upstream requirements, boundaries, and payload sections.
 
 ### 본문과 규칙
 
@@ -146,23 +132,3 @@ No separate verification method is stated: each requirement is verified by the e
 | N/A — Acceptance criterion 02 remains acceptance-only | HTTPS access to the approved Dashboard local path succeeds and the Dashboard shows progress. |
 | N/A — Acceptance criterion 03 remains acceptance-only | ArgoCD shows the reference Rollout resource as `Healthy` or `Progressing`. |
 | N/A — Acceptance criterion 04 remains acceptance-only | The local gate records its Rollouts static result. The hosted acceptance requires the affected Rollouts check and its observed verdict for the pull request revision. |
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the decisions and procedures in the role payload under its stated conditions.
-
-### 확인 기준
-
-Check the role payload acceptance or verification conditions and report observed limits.
-
-## 관계와 출처
-
-### 관련 문서
-
-Follow the current upstream and downstream links in the role payload.
-
-### 외부 근거
-
-External evidence, when used, remains attributed and bounded in the role payload.

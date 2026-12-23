@@ -40,9 +40,6 @@ artifact_id: "{{ARTIFACT_ID}}"
 ###### Authority Boundary
 <!-- 작성 규칙: state what this reference can and cannot establish. -->
 
-###### Related Documents
-<!-- 작성 규칙: link canonical consumers, successor evidence, and source ledgers. -->
-
 ##### Read Coverage
 <!-- 작성 규칙: define the assurance question, exclusions, and time boundary. -->
 

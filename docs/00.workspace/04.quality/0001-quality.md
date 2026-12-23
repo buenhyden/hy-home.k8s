@@ -1,6 +1,6 @@
 ---
 title: "Quality and Evidence Policy"
-version: "5.0.6"
+version: "5.0.7"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -16,13 +16,7 @@ created: "2026-12-13"
 
 ## 문서 개요
 
-### 목적과 독자
-
-Workers and reviewers use Quality and Evidence Policy for the rules in its stated scope.
-
 ### 책임과 적용 범위
-
-적용 범위는 [품질 속성과 위험 등급](#품질-속성과-위험-등급)에, 규칙과 단계별 검증은 [단계별 검증 매트릭스](#단계별-검증-매트릭스)에, 예외와 한계는 [실패 처리 및 예외 기준](#실패-처리-및-예외-기준)에 둔다.
 
 This policy owns lane, result, completion-order, and handoff meanings.
 The validation-surface contract selects executable checks; validators own
@@ -36,10 +30,6 @@ counts in prose.
 - [Formatting and Linting Policy](0003-formatting-and-linting.md)
 
 ## 내용 계약
-
-### 입력과 전제
-
-Read the current request, owner and rule conditions before applying this policy.
 
 ### 본문과 규칙
 
@@ -362,25 +352,9 @@ Passing a local command is not proof of provider or live behavior, and a static 
 
 ### 적용 방법
 
-Apply the rule, enforcement and exception clauses in the payload together.
-
 Refresh this policy when evidence semantics change, not when a corpus count or
 implementation constant changes. Preserve the distinction between repository,
 provider-runtime, hosted CI, and live checks. Formatters or deferred tools
 cannot silently advance a task to completion.
 
 - [Validation Routing Registry](../../../scripts/validation/registry.json)
-
-### 확인 기준
-
-Check named enforcement on actual input and report its evidence level accurately.
-
-## 관계와 출처
-
-### 관련 문서
-
-The ownership and related documents in the payload link adjacent owners.
-
-### 외부 근거
-
-Repository decisions and cited sources support these rules; external sources alone grant no authority.

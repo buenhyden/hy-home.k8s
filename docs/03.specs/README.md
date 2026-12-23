@@ -1,29 +1,15 @@
 ---
 title: "03.specs"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # 03.specs
 
-## 문서 개요
-
-### 목적과 독자
-
-이 경로의 현행 Spec·Plan·Task를 찾는 사람과 작성자가 Stage 03의 변경 계약과 실행 증거를 구분하도록 안내한다.
-
-### 책임과 적용 범위
-
-Stage 03은 열린 변경 package의 문서와 잔여 포인터를 소유한다. 형식은 Stage 99, 지속 요구와 운영은 각각 해당 단계가 소유한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-문서 작성자는 현재 Requirement·Architecture·사용자 요청과 선택된 Stage 99 profile을 먼저 확인한다.
 
 ### 본문과 규칙
 
@@ -93,6 +79,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 
 ```text
 03.specs/
+├── 0002-template-duplicate-headings/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -103,6 +90,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 
 | Path | Purpose |
 | --- | --- |
+| [0002-template-duplicate-headings/](./0002-template-duplicate-headings/) | Stage 99 양식과 이를 쓰는 문서에서 되풀이되는 제목과 안내 문구뿐인 절을 정리하는 변경이다. |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
@@ -155,6 +143,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 - `docs/02.architecture/01.descriptions/`
 - `docs/02.architecture/02.decisions/`
 - [05.operations/runbooks](../05.operations/03.runbooks/README.md)
+- [Stage 99 양식 안내](../99.templates/README.md)
 - [Archive Index](../98.archive/README.md)
 
 ###### Policy and Templates
@@ -164,23 +153,4 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ##### Checks
 
 1. 끝난 package는 지속 계약을 현재 소유 문서로 승격한 뒤 README를 갱신하고 tree를 떠난다. `Archived Lineage` 항목이나 `commit:path` 복구 증거는 요구하지 않는다. 삭제 전에는 [문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md)의 처분 조건을 확인하며, 원본은 Git 이력에 남는다([WS-ADR-0008](../00.workspace/02.architecture/02.decisions/0008-unvalidated-archive.md)). 개별 단순 처분마다 새 Spec을 만들지 않는다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 package 색인에서 해당 Spec을 열고 Plan의 의존성을 확인한 뒤 Task의 실제 결과를 읽는다.
-
-### 확인 기준
-
-링크와 문서 profile 검사는 현재 트리를 확인한다. 인수와 live 동작은 각 Task의 실제 근거를 따른다.
-
-## 관계와 출처
-
-### 관련 문서
-
-[요구사항](../01.requirements/README.md), Architecture(`docs/02.architecture/`), [Stage 99](../99.templates/README.md)가 이 색인의 입력과 형식 소유자다.
-
-### 외부 근거
-
-이 색인은 외부 규범을 직접 채택하지 않는다. 출처와 채택 판단은 연결된 Spec과 정식 소유 문서에서 확인한다.
+2. 링크와 문서 profile 검사는 현재 트리만 확인한다. 인수와 live 동작은 각 Task의 실제 근거를 따른다.

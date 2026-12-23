@@ -1,10 +1,10 @@
 ---
 title: "Formatting and Linting Policy"
-version: "3.0.3"
+version: "3.0.4"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-QUA-0003"
 scope:
   subject: "hy-home.k8s"
@@ -16,13 +16,7 @@ created: "2026-12-13"
 
 ## 문서 개요
 
-### 목적과 독자
-
-Workers and reviewers use Formatting and Linting Policy for the rules in its stated scope.
-
 ### 책임과 적용 범위
-
-적용 범위는 [품질 속성과 위험 등급](#품질-속성과-위험-등급)에, 규칙과 단계별 검증은 [단계별 검증 매트릭스](#단계별-검증-매트릭스)에, 예외와 한계는 [실패 처리 및 예외 기준](#실패-처리-및-예외-기준)에 둔다.
 
 This policy owns which tool covers which file type, where a shared byte rule
 is declared, and the discipline for suppressing a rule. It does not own lane,
@@ -36,10 +30,6 @@ inside a tool's own configuration. Terminal-document immutability belongs to
 - [Git Policy](../03.process/0004-git.md)
 
 ## 내용 계약
-
-### 입력과 전제
-
-Read the current request, owner and rule conditions before applying this policy.
 
 ### 본문과 규칙
 
@@ -115,8 +105,6 @@ A suppression is measured in a copy of the tracked corpus, not in the working tr
 
 ### 적용 방법
 
-Apply the rule, enforcement and exception clauses in the payload together.
-
 Measure a suppression before changing it: remove it in a copy of the tracked
 corpus outside the working tree, run the tool over that copy, and classify
 each finding by the lifecycle status of the document holding it. Findings
@@ -126,16 +114,4 @@ when a hook revision moves, and record the result in the owning Task.
 
 ### 확인 기준
 
-Check named enforcement on actual input and report its evidence level accurately.
-
 This policy changes under the work lifecycle and the document lifecycle policy.
-
-## 관계와 출처
-
-### 관련 문서
-
-The ownership and related documents in the payload link adjacent owners.
-
-### 외부 근거
-
-Repository decisions and cited sources support these rules; external sources alone grant no authority.

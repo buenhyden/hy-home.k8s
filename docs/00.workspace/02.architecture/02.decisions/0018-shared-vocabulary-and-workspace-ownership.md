@@ -1,10 +1,10 @@
 ---
 title: "Shared Vocabulary and Workspace Ownership"
-version: "2.0.1"
+version: "2.0.2"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0018"
 scope:
   subject: "hy-home.k8s"
@@ -20,21 +20,13 @@ created: "2026-12-14"
 
 This ADR lets maintainers and architecture reviewers inspect the durable choice about Shared Vocabulary and Workspace Ownership. The chosen option and rationale remain in [Decision](#decision).
 
-### 책임과 적용 범위
-
-platform maintains this decision record. Its affected boundary is [Decision Scope](#decision-scope); options and consequences remain in the role payload.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions remain in the cited upstream requirements, boundaries, and payload sections.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 A former decision established the physical workspace policy owner and separated work-system
 architecture from the GitOps product. Those boundaries remain useful. Its glossary
@@ -44,7 +36,7 @@ an environment owner with actual preparation content.
 
 <a id="decision-scope"></a>
 
-##### Decision Scope
+##### 결정 범위
 
 Correct vocabulary ownership and name the environment owner. Preserve the W/A
 policy split, architecture subjects, numbered categories, shared AD/ADR sequence
@@ -60,20 +52,21 @@ adoption, native permissions, renumbering and later runtime work are excluded.
 | Duplicate definitions | Both entry points contain every definition. | Independent sources can disagree about one meaning. | Conflicts with the single-owner requirement. |
 | Divide by scope | One definition per meaning and explicit local terminology. | Readers and validators follow two owners. | Selected by the current request, preserving IDs and updating consumers together. |
 
-##### Considered Options
+##### 대안 설명
 
 Keep one local glossary, copy definitions into both locations, or divide meanings
 by scope and update their consumers together.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The benefit, cost and risk of each option are stated in the option table above.
+One meaning needs one owner. Copies can disagree, and a single local glossary keeps
+shared meanings tied to local terms. Dividing by scope satisfies both.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
 <a id="decision"></a>
 
-##### Chosen Option
+##### 결정 내용
 
 This decision records boundaries implemented under the separate current user
 authorization:
@@ -110,7 +103,7 @@ authorization:
    IDs stay unchanged. Moves preserve identities and historical bodies under
    DOCLIFE-R023. Final renumbering and history disposition remain later work.
 
-##### Authority and Effect
+##### 권한과 효력
 
 The user's 2026-11-20 P03 request separately authorizes implementation and consumer
 repair, recorded in the authorization of the Task that owns the repair, which the work residue ledger names.
@@ -122,9 +115,9 @@ the changed repository contract.
 
 **Current-state clarification (2026-12-15).** P17 finished on 2026-12-12:
 the final renumbering and history reset are done, so "later work" in
-Chosen Option 6 and the P17 pointer in Follow-up are past facts. A02B gave the
+결정 내용 6 and the P17 pointer in 후속 조치 are past facts. A02B gave the
 workspace (`WS-`) and product (`PROD-`) families separate numbering from 0001,
-so the shared AD/ADR sequence in Decision Scope and Chosen Option 6 no longer
+so the shared AD/ADR sequence in 결정 범위 and 결정 내용 6 no longer
 holds; each family numbers separately. Every other clause stays.
 
 **Sources**
@@ -151,39 +144,19 @@ No approval or native-runtime result is inferred from replacement.
 | N/A — a former decision; Git history holds it | Supersedes that decision under the current authority; retains W/A, architecture and identifier obligations | N/A — no current Spec package |
 | [WS-ADR-0012](0012-repository-vocabulary-in-knowledge-surface.md) | Preserves the common glossary admission and non-location obligations | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 Common readers and both provider gateways reach one meaning owner. Local terms
 remain beside the workspace. The additional navigation boundary is checked by
 existing document and knowledge consumers. Native settings, cluster runtime and
 completed P00/P01/P02 behavior are retained.
 
-##### Follow-up
+##### 후속 조치
 
 The current Task records checks, review, delivery and pending decision acceptance.
 A failed change is recovered through a normal corrective PR, with predecessor
 bytes retained in Git. P04 owns later common-form work, the runtime prompts own
 native observations, and P17 owns final renumbering and approved history
 handling. None is performed by this ADR.
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the decisions and procedures in the role payload under its stated conditions.
-
-### 확인 기준
-
-Check the role payload acceptance or verification conditions and report observed limits.
-
-## 관계와 출처
-
-### 관련 문서
-
-Follow the current upstream and downstream links in the role payload.
-
-### 외부 근거
-
-External evidence, when used, remains attributed and bounded in the role payload.

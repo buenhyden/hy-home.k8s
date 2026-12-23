@@ -1,10 +1,10 @@
 ---
 title: "Kiali with External Observability Stack"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0004"
 scope:
   subject: "hy-home.k8s"
@@ -18,63 +18,47 @@ created: "2026-12-14"
 
 ### 목적과 독자
 
-이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
-
 This ADR records the decision to install Kiali from the `kiali-server` Helm chart and connect it to the external Docker-hosted observability stack (Prometheus/Grafana/Tempo).
-
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
 
 ## 내용 계약
 
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
-
 ### 본문과 규칙
 
-#### 개발 맥락과 제약
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 Kiali is needed to visualize the Istio service mesh's traffic topology and metrics.
 Prometheus, Grafana, and Tempo run as an external Docker-hosted observability stack and are connected through GitOps Service/EndpointSlice objects without a separate install inside K8s.
 Docker Traefik proxies `kiali.hy-k8s.home.arpa` to the k3d ingress.
 
-##### Decision Scope
+##### 결정 범위
 
-This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under 결정 내용 and 영향.
 
-#### 검토한 기술 대안
+#### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| `kiali-server` chart with the external observability stack | Topology, metrics and tracing are visible in one UI; reusing the external stack saves resources in K8s | The network path to Prometheus, Grafana and Tempo must be kept; the egress NetworkPolicy must state the scope; Istio comes first | **Chosen** |
+| Kiali Operator | Operational automation and better lifecycle management | Not recorded | Excessive complexity for a single local instance |
+| Install Prometheus inside K8s | The cluster is self-contained | Resources would be duplicated | An external stack already runs |
+| Use Grafana alone | Reuses the existing Grafana | Not recorded | Cannot visualize the Istio service mesh topology |
 
-##### Considered Options
+##### 대안 설명
 
-**Kiali Operator**
+The first alternative changes how Kiali is installed, the second where metrics come
+from, and the third drops Kiali.
 
-- Good: operational automation and better lifecycle management
-- Bad: excessive complexity for a single local instance
+##### 비교와 배제 근거
 
-**Install Prometheus inside K8s**
-
-- Good: the cluster is self-contained
-- Bad: an external stack already runs, so resources would be duplicated
-
-**Use Grafana alone**
-
-- Good: reuses the existing Grafana
-- Bad: cannot visualize the Istio service mesh topology
-
-##### Trade-offs
-
-This record keeps each option's costs and exclusion reasons in its own Bad entry under Considered Options, so no separate cost list is kept here.
+The mesh topology must be visible, which needs Kiali, and the platform is one local
+instance beside an observability stack that already runs. That excludes a second
+Prometheus and an operator.
 
 #### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 - The Kiali `kiali-server` Helm chart (`https://kiali.org/helm-charts`) is installed in the `istio-system` namespace.
   - It runs as a single instance without a separate Kiali Operator.
@@ -89,9 +73,9 @@ This record keeps each option's costs and exclusion reasons in its own Bad entry
 - External exposure: a Docker Traefik router `kiali-k3d` is added (managed in the separate Traefik repo).
 - Kiali egress NetworkPolicy: allows only the Prometheus/Grafana/Tempo EndpointSlice addresses and the required Kubernetes/DNS/Istio control-plane egress.
 
-##### Authority and Effect
+##### 권한과 효력
 
-This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under 결정 내용.
 
 ##### Lifecycle Traceability
 
@@ -99,9 +83,9 @@ This record names no separate approver or approval date; its lineage is recorded
 | --- | --- | --- |
 | [Architecture owner](../01.descriptions/0003-current-local-gitops-platform.md) | [PROD-ADR-0011](0011-kiali-operator-installation.md) replaces the install-mode/version clauses and operator non-goal; no whole-document supersession, and scoped current-state clarifications above remain preserved | N/A — no affected Spec |
 
-#### 운영 영향 및 이관 대상
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 - **Positive**:
   - Service mesh traffic topology, metrics, and tracing are visible in one UI.
@@ -112,7 +96,7 @@ This record names no separate approver or approval date; its lineage is recorded
   - The Kiali egress NetworkPolicy must state the observability scope.
   - Istio must be installed first.
 
-##### Follow-up
+##### 후속 조치
 
 **Explicit Non-goals**
 
@@ -121,21 +105,9 @@ This record names no separate approver or approval date; its lineage is recorded
 - Installing Prometheus/Grafana inside K8s
 - Jaeger integration (Tempo is used instead)
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 **Current-state clarification (2026-11-03).** The ingress controller named
 here as `ingress-nginx` is the Traefik ingress controller under
@@ -177,7 +149,3 @@ external-observability boundary itself is unchanged.
 - **Spec**: N/A — no active Spec package
 - **Related ADR**: [`./0003-istio-install-and-ingress-coexist.md`](./0003-istio-install-and-ingress-coexist.md)
 - **Related ADR**: [`./0007-current-local-gitops-platform-contract.md`](./0007-current-local-gitops-platform-contract.md)
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

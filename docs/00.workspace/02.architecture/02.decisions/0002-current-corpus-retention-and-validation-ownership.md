@@ -1,10 +1,10 @@
 ---
 title: "Current Corpus Retention and Validation Ownership"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0002"
 scope:
   subject: "hy-home.k8s"
@@ -33,21 +33,13 @@ responsibility and risk rather than a mandatory above-800-line exception.
 These are scoped normative amendments, not an ADR lifecycle supersession:
 WS-ADR-0001 remains accepted and authoritative in every other respect.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The current repository expresses overlapping lifecycle and validation rules
 through Stage 00 contracts, the Stage 99 document registry, program and
@@ -63,7 +55,7 @@ Stage 98 even though Git already preserves them. Existing validators can pass
 while these structural ownership conflicts remain, so a green aggregate is
 not by itself evidence that the control plane is coherent.
 
-##### Decision Scope
+##### 결정 범위
 
 [WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md)
 already establishes authority-first convergence, a minimal active topology,
@@ -75,8 +67,14 @@ routing.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One current owner per responsibility | Changes no longer fan out across rosters, approval maps, fixtures and digest ledgers; routing state leaves the policy prose | All consumers of the validation registry move atomically; package-local authority depends on reciprocal links; remote-dependent deletion stays deferred | **Chosen** |
+| Keep execution rosters in the document registry | Not recorded | Each Spec activation becomes a registry schema concern | Profiles and work packages change at different rates |
+| Copy the validation contract into `scripts/validation/` | Not recorded | Not recorded | A copied registry creates two routing authorities |
+| Keep validation routing in Stage 00 | Not recorded | Not recorded | Stage 00 is the human governance boundary |
+| Preserve every terminal body or old path in Stage 98 | Not recorded | Larger corpus and redirect complexity | Git provides the full body |
+| Pin the working branch and corpus | Not recorded | Normal edits fail for historical reasons | Sealed recovery objects and dependency pins serve reproducibility |
 
-##### Considered Options
+##### 대안 설명
 
 **Keep execution rosters in the Stage 99 document registry**
 
@@ -107,13 +105,15 @@ for historical rather than semantic reasons. Reproducibility is served by
 sealed recovery objects and external dependency pins at the boundary where
 byte identity is meaningful.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under Considered Options.
+Copying the registry gives routing two owners, and archive copies or pins keep history
+as current state. Rosters and routing would sit with an owner that changes at another
+rate or has another purpose. One owner per responsibility avoids each of these.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 **One current owner per responsibility**
 
@@ -244,9 +244,9 @@ Git is the default full-body archive. Stage 98 is unvalidated
 holds no generated prior-body clone or redirect chain. Routine move, merge, supersession, and deletion rely on Git and
 current links without generating one archival record per source document.
 
-##### Authority and Effect
+##### 권한과 효력
 
-This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under 결정 내용.
 
 ##### Lifecycle Traceability
 
@@ -255,9 +255,9 @@ This record names no separate approver or approval date; its lineage is recorded
 | N/A — five former decisions on instance rosters and validation routing; Git history keeps it | Supersedes their current instance-roster and validation-routing authority; scoped amendment, not lifecycle supersession, of the two identified WS-ADR-0001 validation-layout clauses | N/A — no current Spec package |
 | [WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md) | Preserves WS-ADR-0001 as accepted while applying the reciprocal two-clause scoped amendment | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -299,25 +299,13 @@ This record names no separate approver or approval date; its lineage is recorded
   branch. Deletion dependent on remote ancestry remains deferred until an
   authorized remote check proves it.
 
-##### Follow-up
+##### 후속 조치
 
-No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in Impacts.
-
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in 영향.
 
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 This ADR supersedes the current lineage and routing control-plane decisions of
 five former decisions, which are summarized in
@@ -336,7 +324,3 @@ immutable external dependency and Git-recovery principles while defining the
 narrower validation-routing and execution-instance boundaries.
 
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) — REQ-0003-FR-0010, REQ-0003-FR-0012, REQ-0003-FR-0015, REQ-0003-FR-0016, REQ-0003-FR-0020, REQ-0003-FR-0024
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

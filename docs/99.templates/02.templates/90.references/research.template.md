@@ -59,9 +59,6 @@ artifact_id: "{{ARTIFACT_ID}}"
 | --- | --- | --- | --- |
 | <!-- 작성 규칙: Link the source. --> | <!-- 작성 규칙: State evidence grade. --> | <!-- 작성 규칙: Use an ISO date. --> | <!-- 작성 규칙: State direct support. --> |
 
-###### Related Documents
-<!-- 작성 규칙: link canonical consumers, successor evidence, and source ledgers. -->
-
 ##### Versions and Dates
 ###### Review and Freshness
 <!-- 작성 규칙: state refresh triggers, staleness risks, and current-truth owner. -->

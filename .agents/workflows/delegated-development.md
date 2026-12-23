@@ -1,29 +1,15 @@
 ---
 title: "Delegated Development"
-version: "2.2.3"
+version: "2.2.4"
 type: "governance/skill"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Delegated Development
 
-## 문서 개요
-
-### 목적과 독자
-
-작업자는 아래에 적힌 조건과 범위에서 위임 개발 절차를 사용한다.
-
-### 책임과 적용 범위
-
-이 절차의 적용 조건과 권한은 [사용 시점](#when-to-use)과 [권한 경계](#authority-boundary)에 따른다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-단계를 수행하기 전에 현재 요청과 명시된 입력을 읽는다.
 
 ### 본문과 규칙
 
@@ -176,23 +162,3 @@ A command worker is not contained against itself: a process that calls
 outside its clone, and disk use is checked only at collection, with no hard
 cap. Establish an OS boundary before an untrusted command worker is
 dispatched or a hard disk cap is required.
-
-## 적용과 확인
-
-### 적용 방법
-
-각 단계와 실패 처리 규칙을 명시된 조건에 따라 적용한다.
-
-### 확인 기준
-
-지정된 검사를 실행하고 실제 근거 수준을 보고한다.
-
-## 관계와 출처
-
-### 관련 문서
-
-본문의 관련 문서가 정책과 책임 소유자를 연결한다.
-
-### 외부 근거
-
-인용된 저장소 소유 문서가 이 절차를 정한다. 외부 자료는 참고 근거다.

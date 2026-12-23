@@ -273,11 +273,31 @@ class CommonEnvelopeConsumerTests(unittest.TestCase):
         self.assertNotIn("BODY-HEADING-REQUIRED", codes(shell))
         self.assertNotIn("FM-COMMON-METADATA", codes(shell))
         self.assertIn("FM-COMMON-METADATA", codes(shell, title=""))
-        # No role section stands for this one, so a requirement cannot omit it.
-        self.assertIn(
+        # Verification Links holds this one, so a requirement may leave it out.
+        self.assertNotIn(
             "BODY-COMMON-ENVELOPE",
             codes(shell.replace("### 확인 기준\nExample.\n", "")),
         )
+
+    def test_a_decision_keeps_the_reader_section_no_role_section_holds(self) -> None:
+        profile = _profile("product/architecture-decision")
+        path = next(
+            (ROOT / "docs/02.architecture/02.decisions").glob("0001-*.md")
+        ).relative_to(ROOT)
+        text = (ROOT / path).read_text(encoding="utf-8")
+
+        def codes(body: str) -> set[str]:
+            return {
+                item.rule_id
+                for item in markdown.validate_document_text(
+                    body, PurePosixPath(path.as_posix()), profile, "strict"
+                )
+            }
+
+        self.assertEqual(codes(text), set())
+        head, _, rest = text.partition("## 문서 개요\n")
+        broken = head + "## 내용 계약\n" + rest.partition("## 내용 계약\n")[2]
+        self.assertIn("BODY-COMMON-ENVELOPE", codes(broken))
 
     def test_a_runbook_omits_only_what_its_role_sections_hold(self) -> None:
         profile = _profile("operation/runbook")

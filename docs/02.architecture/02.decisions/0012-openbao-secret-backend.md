@@ -1,10 +1,10 @@
 ---
 title: "OpenBao as the Runtime Secret Backend"
-version: "2.0.2"
+version: "2.0.3"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0012"
 scope:
   subject: "hy-home.k8s"
@@ -18,29 +18,19 @@ created: "2026-12-14"
 
 ### 목적과 독자
 
-이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
-
 This ADR moves the external backend for runtime secrets from HashiCorp Vault
 to OpenBao. The pattern of delivering secrets through the External Secrets
 Operator (ESO) and Kubernetes Auth carries over unchanged from a former decision; only
 the backend product and its access address change. This decision supersedes
 that former decision.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 개발 맥락과 제약
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The external services workspace (`hy-home.docker`) retired its Vault
 container and runs OpenBao. That workspace's current facts are:
@@ -49,7 +39,7 @@ container and runs OpenBao. That workspace's current facts are:
 - the gateway route `https://openbao.hy.home.arpa` on `192.168.0.13:443`
   ([PROD-ADR-0016](./0016-external-services-over-host-addresses.md))
 
-##### Decision Scope
+##### 결정 범위
 
 This repository still kept the removed Vault address (`172.18.0.8`) and host
 as its desired state and bootstrap defaults, so ESO pointed at an endpoint that
@@ -57,37 +47,27 @@ no longer exists. OpenBao is compatible with the Vault HTTP API, KV v2, and the
 Kubernetes auth method, so ESO's `vault` provider and the existing
 ClusterSecretStore work unchanged.
 
-#### 검토한 기술 대안
+#### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| OpenBao with the existing `vault-*` identifiers | Desired state and validation match the actual runtime; the change is limited to the endpoint address and host | The `vault-*` names differ from the product name; a break in Vault API compatibility reopens the ESO provider choice | **Chosen** |
+| Rename the Kubernetes identifiers to `openbao-*` too | Product and resource names match | A live cutover changes the ClusterSecretStore, every ExternalSecret, the NetworkPolicy and the validators together | Secret sync can break in between |
+| Keep Vault | No repository change | Points at a backend that does not exist | The external workspace retired Vault |
 
-##### Considered Options
+##### 대안 설명
 
-**Rename the Kubernetes identifiers to `openbao-*` too**
+Renaming is the chosen backend with a wider change. Keeping Vault leaves the
+repository as it was.
 
-- Good:
-  - Product and resource names match.
-- Bad:
-  - It needs a live cutover that changes the ClusterSecretStore, every
-    ExternalSecret, the NetworkPolicy, and the validators together, and secret
-    sync can break in between.
+##### 비교와 배제 근거
 
-**Keep Vault**
-
-- Good:
-  - No repository change.
-- Bad:
-  - The external workspace retired Vault, so it points at a backend that does
-    not exist.
-
-##### Trade-offs
-
-No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under Considered Options.
+Vault no longer runs, so the backend had to change. Keeping the identifiers limits that
+change to the endpoint and avoids a cutover that could interrupt secret sync.
 
 #### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 - The single source of runtime secrets is the external OpenBao. Plaintext
   secrets are kept out of Git, manifests, documents, and logs.
@@ -102,7 +82,7 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
   TokenReview. Host-side administration and bootstrap use the same address
   with a verified CA.
 
-##### Authority and Effect
+##### 권한과 효력
 
 - The Kubernetes identifier `vault-backend`, the ESO
   `vault` provider, and the KV paths (`secret/platform/*`,
@@ -115,9 +95,9 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
 | --- | --- | --- |
 | N/A — a former decision on secret backends; Git history keeps it | Supersedes that decision; the ESO and Kubernetes Auth pattern carries over | N/A — no active Spec package |
 
-#### 운영 영향 및 이관 대상
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 - **Positive**:
   - The desired state, bootstrap, and static validation match the actual
@@ -131,7 +111,7 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
   - If an upstream change breaks OpenBao's Vault API compatibility, the ESO
     provider choice must be reconsidered.
 
-##### Follow-up
+##### 후속 조치
 
 **Explicit Non-goals**
 
@@ -146,21 +126,9 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
     JWT, and ESO's token is used for TokenReview. The
     repository's static PASS does not prove this.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0003, REQ-0004-NFR-0002)
@@ -168,7 +136,3 @@ No separate cost-and-risk analysis exists apart from the options; each option's 
 - **Spec**: N/A — no active Spec package
 - **Related ADR**: [`./0007-current-local-gitops-platform-contract.md`](./0007-current-local-gitops-platform-contract.md)
 - **Operations Policy**: [`../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md`](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md)
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.
