@@ -1,8 +1,8 @@
 ---
 title: "Clean Form Prompts"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-23"
 artifact_id: "SPEC-0004-TSK-0001"
@@ -71,13 +71,17 @@ names the edition of `COMMON-DOC-FORM-1`, a shared edition that keeps its identi
 registry check refuses any other value. The local table lies outside that edition.
 
 The review showed that `Classification` cannot say that a gap is a hypothesis, so
-`Fact or hypothesis` stays in the local table. No blocker is open.
+`Fact or hypothesis` stays in the local table.
+
+On 2026-12-23 the operator accepted all three criteria and asked for the Task to be
+closed and the package removed (request `4218f664bce9dbb4`). The operator had been told that the
+repairs in `68fe98fa` were not reviewed again. No blocker is open.
 
 ##### Lifecycle Traceability
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | EVD-002, EVD-005 and EVD-006 passed; the criteria are not accepted yet |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | PASS | EVD-002, EVD-005, EVD-006 and EVD-007 |
 
 #### Verification Evidence
 
@@ -91,6 +95,8 @@ The review showed that `Classification` cannot say that a gap is a hypothesis, s
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator requests b27915654d3c2808 and 5d23b8cb0e0c08b3, Claude Code session of 2026-12-23", "scope": ["SPEC-0004", "SPEC-0004-PLAN-0001", "SPEC-0004-TSK-0001"], "reviewed_spec_sha256": "1d390a0f64d4f8abedf5287b365d83919d0a87c65f91a2ba0571e691419a149a", "reviewed_plan_sha256": "3a133d9efb1f5979be25ab0f286b36a3e6a0e20b92751f996fbbf667673c68ef", "request_revision": "6dbbb3b9a42cc797bc50f7416573df4719bc0f3c61d6d2ff0c8cea57a76de930", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
 | EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | Working tree after the review | Pinned validation environment | `scripts/run-contract-tests.py --root . --suite` for `document`, `document-forms` and `document-tasks`; strict registry, link, profile and lifecycle validators | 0 | PASS | Local output, 2026-12-23; the prompt test refuses a wrong particle and a differing registry prompt | true | none |
 | EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | review | Commit `a8cff6f8` against `main` | Claude Code, Opus 5.6, `Read` only; source write denied | Independent read-only review | none | PASS | Review output, 2026-12-23: no BLOCK; 5 FIX and 3 NOTE, repaired and not reviewed again | true | EVD-003 |
+| EVD-007 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | Merged tree of pull request 598 at `68fe98fa`, equal to `3bd612fd` on `main` | GitHub Actions `CI` | Required checks `ci-summary` and `style-pr` | 0 | PASS | Run 51263278422, 2026-12-23 | true | none |
+| EVD-008 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator request 4218f664bce9dbb4, Claude Code session of 2026-12-23", "scope": ["SPEC-0004", "SPEC-0004-PLAN-0001", "SPEC-0004-TSK-0001"], "reviewed_spec_sha256": "5ebc43ba4b256c5812e63d8247fdf5ef489f8ccaaa52dd319efe321638e86cdd", "reviewed_plan_sha256": "d5e57cf45765c3add0c964d40530c4f356356c2ab72fcf88a99df83cb0c89899", "request_revision": "6dbbb3b9a42cc797bc50f7416573df4719bc0f3c61d6d2ff0c8cea57a76de930", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
 
 ##### Resolution Links
 
@@ -102,24 +108,38 @@ EVD-006 resolves the open EVD-003.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-005, EVD-007 | Operator request `4218f664bce9dbb4`, 2026-12-23 | operator | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-005, EVD-007 | Operator request `4218f664bce9dbb4`, 2026-12-23 | operator | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-006 | Operator request `4218f664bce9dbb4`, 2026-12-23 | operator | platform | none |
 
 ##### Remaining Conditions
 
-The operator decides the three criteria.
+None for the criteria. The validator does not refuse the former `ID` table, because it
+recognizes a table by its first column; review covers it.
+
+Exit decision for this package, under DOCLIFE-R008 and DOCLIFE-R014:
+
+- **Consumers**: only `docs/03.specs/README.md` links the package; its rows leave with it.
+- **Durable obligations**: in the owner the Promotion Receipt names.
+- **Holds**: none known.
+- **Authority**: operator request `4218f664bce9dbb4`, which includes removing the package.
+- **Method**: delete the three files in one commit; Git history keeps them.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The registry that WS-ADR-0013 governs holds the `Finding Detail` table on the branch only.
-The record itself does not name the table.
+The registry that WS-ADR-0013 governs holds the `Finding Detail` table on `main` since
+`3bd612fd`. The record itself does not name the table.
+
+| Promotion ID | Reflected in |
+| --- | --- |
+| Audit finding detail table | `Finding Detail` in the audit definition of `docs/99.templates/registry.json`, governed by WS-ADR-0013 |
 
 ##### Next Owner
 
-Risk class `high`: Stage 99 forms change. The next owner is the operator.
+Risk class `high`: Stage 99 forms changed. Rollback is a revert of the merge commit. The
+next owner is platform; no residue is open.
 
 ## 적용과 확인
 
