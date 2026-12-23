@@ -1,10 +1,10 @@
 ---
 title: "Component Version Clause Amendment"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0024"
 scope:
   subject: "hy-home.k8s"
@@ -24,7 +24,7 @@ decisions use it.
 
 ### 책임과 적용 범위
 
-This ADR owns only the version clauses named in Chosen Option. PROD-ADR-0002 and
+This ADR owns only the version clauses named in 결정 내용. PROD-ADR-0002 and
 PROD-ADR-0011 keep every other clause.
 
 ## 내용 계약
@@ -37,20 +37,20 @@ forbids rewriting an accepted decision in place.
 
 ### 본문과 규칙
 
-#### 개발 맥락과 제약
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 PROD-ADR-0002 says that cert-manager v1.17.x is installed. PROD-ADR-0011 names Kiali chart
 `2.10.0` as current. Both versions are gone, and upstream no longer supports
 cert-manager 1.17.
 
-##### Decision Scope
+##### 결정 범위
 
 The scope is those two version clauses. Excluded are every other clause and any
 manifest change.
 
-#### 검토한 기술 대안
+#### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -58,19 +58,19 @@ manifest change.
 | Write the new numbers | The number is in the decision | Out of date again at the next upgrade | Not selected |
 | Leave as history | No new record | An accepted decision keeps naming an unsupported version | Not selected |
 
-##### Considered Options
+##### 대안 설명
 
 - Say that the executable source owns the version.
 - Replace the old numbers with the new ones.
 - Leave the clauses as history.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
 The Option table above states the benefit, cost and reason for each option; this document holds no separate alternative trade-off table.
 
 #### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 1. **PROD-ADR-0002:** "cert-manager v1.17.x is installed" reads "cert-manager is
    installed at the version that
@@ -80,7 +80,7 @@ The Option table above states the benefit, cost and reason for each option; this
 
 Everything else in both decisions stays accepted.
 
-##### Authority and Effect
+##### 권한과 효력
 
 The operator accepted this record on 2026-12-03 in this session.
 Compliance is confirmed by comparing each clause with the two Applications.
@@ -102,14 +102,14 @@ This record supersedes no decision as a whole. It replaces the named clauses of
 | [PROD-ADR-0002](./0002-cert-manager-mkcert-ca-issuer.md) | Replaces only the cert-manager version clause | N/A — documentation amendment |
 | [PROD-ADR-0011](./0011-kiali-operator-installation.md) | Replaces only the Kiali version clause | N/A — documentation amendment |
 
-#### 운영 영향 및 이관 대상
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 - **Positive**: an upgrade no longer makes these decisions wrong.
 - **Negative**: a reader combines each amended ADR with this record.
 
-##### Follow-up
+##### 후속 조치
 
 None. Recovery is a revert of this record.
 

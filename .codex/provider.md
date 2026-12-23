@@ -1,10 +1,10 @@
 ---
 title: "Codex Provider Notes"
-version: "2.1.17"
+version: "2.1.18"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Codex Provider Notes
@@ -18,15 +18,7 @@ Workers and maintainers use these notes for the `codex` execution surface.
 Describe Codex-native loading and configuration without duplicating shared
 execution policy or the agent roster.
 
-### 책임과 적용 범위
-
-Native loading and configuration are scoped by [Authority Boundary](#authority-boundary) and [Current Contract](#current-contract); common policy owns shared rules.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Read the actual client identity, registry and common execution policy before applying provider claims.
 
 ### 본문과 규칙
 
@@ -263,16 +255,6 @@ observed against. An undated capability denial is not a current contract. Separa
 execution, model resolution, sandbox/approval behavior, and event delivery;
 repository-static PASS establishes none of them.
 
-## 적용과 확인
-
-### 적용 방법
-
-Follow the provider contract in its supported execution context.
-
-### 확인 기준
-
-Configuration checks and runtime observations are separate evidence.
-
 ## 관계와 출처
 
 ### 관련 문서
@@ -281,7 +263,3 @@ Configuration checks and runtime observations are separate evidence.
 - [Agent Registry](../.agents/roles/registry.json)
 - [Model Selection](../.agents/governance/model-selection.md)
 - [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md)
-
-### 외부 근거
-
-Repository policy and cited runtime observations support these claims; vendor references grant no authority.

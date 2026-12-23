@@ -2,7 +2,8 @@
 
 Each TemplateDefinition of these forms cites this module as its regression: the
 template and an authored document pass, a missing required H4 section fails, and
-an identity that does not match the folder and the file number fails.
+an identity that does not match the folder and the file number fails. The
+decision forms also keep one title per meaning.
 """
 
 from __future__ import annotations
@@ -43,6 +44,35 @@ class A02BFormTests(unittest.TestCase):
             yield form_id, template_id, PurePosixPath(self.sources[template_id])
             if profile_id in self.documents:
                 yield form_id, profile_id, self.documents[profile_id]
+
+    def test_decision_headings_never_repeat_their_parent_in_another_language(
+        self,
+    ) -> None:
+        """The core fixes the section IDs and the options table, not the titles.
+
+        An English child under a Korean parent said the same thing twice, and a
+        second table of alternatives left the core one empty."""
+        for form_id in (
+            "workspace-architecture-decision",
+            "product-architecture-decision",
+        ):
+            form = self.forms[form_id]
+            titles = [
+                node["title"]
+                for section in form["sections"]
+                for node in (section, *section["children"])
+            ]
+            with self.subTest(form=form_id):
+                self.assertEqual(len(titles), 12)
+                self.assertEqual(len(set(titles)), 12)
+                for title in titles:
+                    self.assertRegex(title, r"[가-힣]")
+                    self.assertNotRegex(title, r"[A-Za-z]")
+                template = self.profiles[f"common/template-{form_id}"]
+                self.assertEqual(
+                    [t["section"] for t in template.template_definition["tables"]],
+                    ["decision.options"],
+                )
 
     def test_complete_text_passes_and_a_missing_required_section_fails(self) -> None:
         for form_id, profile_id, path in self.cases():

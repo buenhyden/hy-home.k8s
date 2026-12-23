@@ -1,10 +1,10 @@
 ---
 title: "Approval and Safety Policy"
-version: "3.0.4"
+version: "3.0.5"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-QUA-0002"
 scope:
   subject: "hy-home.k8s"
@@ -16,13 +16,7 @@ created: "2026-12-13"
 
 ## 문서 개요
 
-### 목적과 독자
-
-Workers and reviewers use Approval and Safety Policy for the rules in its stated scope.
-
 ### 책임과 적용 범위
-
-적용 범위는 [품질 속성과 위험 등급](#품질-속성과-위험-등급)에, 규칙과 단계별 검증은 [단계별 검증 매트릭스](#단계별-검증-매트릭스)에, 예외와 한계는 [실패 처리 및 예외 기준](#실패-처리-및-예외-기준)에 둔다.
 
 This policy owns approval decisions. Native sandbox, tool, permission, and
 approval controls may be stricter; static configuration never proves runtime
@@ -33,10 +27,6 @@ enforcement. Runbooks describe authorized procedures, not standing approval.
 - [Quality Policy](0001-quality.md)
 
 ## 내용 계약
-
-### 입력과 전제
-
-Read the current request, owner and rule conditions before applying this policy.
 
 ### 본문과 규칙
 
@@ -182,8 +172,6 @@ A Python or Node script that opens files itself stays outside shell-write observ
 
 ### 적용 방법
 
-Apply the rule, enforcement and exception clauses in the payload together.
-
 Run the affected safety, secret-handling, permission, and policy checks when a
 protected surface changes. Report unexecuted external checks using the
 [quality result vocabulary](0001-quality.md#result-vocabulary). Never bypass a
@@ -191,16 +179,4 @@ failing required check or provider restriction.
 
 ### 확인 기준
 
-Check named enforcement on actual input and report its evidence level accurately.
-
 This policy changes under the work lifecycle and the document lifecycle policy.
-
-## 관계와 출처
-
-### 관련 문서
-
-The ownership and related documents in the payload link adjacent owners.
-
-### 외부 근거
-
-Repository decisions and cited sources support these rules; external sources alone grant no authority.

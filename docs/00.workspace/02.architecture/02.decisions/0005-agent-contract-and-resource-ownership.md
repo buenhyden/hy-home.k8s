@@ -1,10 +1,10 @@
 ---
 title: "Agent Contract and Resource Ownership"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0005"
 scope:
   subject: "hy-home.k8s"
@@ -37,21 +37,13 @@ unchanged common governance, roles, workflows, prompts, provider adapters,
 retired progress ledger and evidence boundaries. This is not whole-document
 supersession; its body and metadata remain unchanged.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The current registry, role boundaries, common workflows, provider projections
 and validation lanes already separate declaration from execution evidence.
@@ -75,7 +67,7 @@ need revision are narrower:
   Their separation across root trees makes that concern harder to identify
   without adding independent consumers.
 
-##### Decision Scope
+##### 결정 범위
 
 These are ownership changes, not evidence that native discovery, model access,
 hook delivery or live operations work. Existing results keep their observed
@@ -86,7 +78,7 @@ scope and date.
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 
-##### Considered Options
+##### 대안 설명
 
 - **Keep the current ownership restrictions.** This minimizes the diff and
   retains simple presence checks, but continues to reject approved skill-owned
@@ -103,13 +95,13 @@ scope and date.
   migration, but gives up cohesion for a single homogeneous concern. The
   decision instead gives the evidence one package owner.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under Considered Options.
+The costs and the reason each option was excluded are stated with that option under 대안 설명.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 1. **Preserve the common execution structure.** Common governance remains the
    owner of shared policy; the neutral registry owns role, permission, skill
@@ -167,7 +159,7 @@ The costs and the reason each option was excluded are stated with that option un
    positive and negative verdict are preserved. Synthetic evaluation remains repository-static
    evidence; it cannot certify actual provider behavior.
 
-##### Authority and Effect
+##### 권한과 효력
 
 The knowledge-surface migration is implemented: its owners are
 `scripts/validate-knowledge-surface.py`, the domain-fact fields in
@@ -181,9 +173,9 @@ This establishes no runtime enforcement.
 | --- | --- | --- |
 | [WS-ADR-0004](0004-common-knowledge-and-prompt-surfaces.md) | User-approved scoped amendment for skill resources, knowledge facts and evaluation ownership, adding current-authority boundaries; WS-ADR-0004 remains accepted for unchanged clauses, with no whole-document supersession | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -210,25 +202,13 @@ validation and review; merely relocating files would leave the requirement
 unmet. Existing provider differences and unavailable runtime evidence remain
 visible rather than being concealed by a common folder layout.
 
-##### Follow-up
+##### 후속 조치
 
-No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in Impacts.
-
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in 영향.
 
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 The decision implements the ownership and projection intent of
 [REQ-0003-FR-0001, REQ-0003-FR-0002 and REQ-0003-FR-0010](../../../01.requirements/0003-workspace-agent-governance-platform.md),
@@ -242,7 +222,3 @@ retain approval, evidence-depth and negative-test boundaries.
 [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) describes
 the current platform. Implementing the approved amendment requires updating
 that view and the current ownership contracts together.
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

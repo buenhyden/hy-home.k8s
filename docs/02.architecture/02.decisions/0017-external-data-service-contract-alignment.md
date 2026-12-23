@@ -1,10 +1,10 @@
 ---
 title: "External Data Service Contract Alignment"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0017"
 scope:
   subject: "hy-home.k8s"
@@ -17,8 +17,6 @@ created: "2026-12-14"
 ## 문서 개요
 
 ### 목적과 독자
-
-이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
 The request owner chose to retire this Kubernetes repository's former HA
 PostgreSQL route, keep Valkey-cluster consumption outside its current scope,
@@ -33,21 +31,13 @@ the decision basis; the scoped source was committed locally on
 2026-10-09. Acceptance of this decision
 does not establish remote publication or observed cluster reconciliation.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 개발 맥락과 제약
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 At the reviewed local source, Kubernetes required `mng-valkey` for Argo CD
 at host `192.168.0.13:26379`, but also declared optional PostgreSQL
@@ -66,7 +56,7 @@ depth and truthful live evidence (FR-0008), fail-closed source references
 observation and local change were recorded in the implementing Task. External Docker runtime and credentials remain outside
 this repository.
 
-##### Decision Scope
+##### 결정 범위
 
 The tracked external Compose contracts at
 `77a80bc1478c3dfb46cfe8b8de97aa971817c494` distinguish four services:
@@ -84,12 +74,12 @@ The external workspace's separate LAB PostgreSQL loopback ports
 Kubernetes consumer or a replacement for the removed HA routes. This decision
 does not delete or reconfigure foreign LAB services.
 
-#### 검토한 기술 대안
+#### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 
-##### Considered Options
+##### 대안 설명
 
 - **Keep the opt-in HA PostgreSQL route.** This preserves the old Adminer
   default and desired EndpointSlices, but the old K8s LAN `15432/15433`
@@ -107,13 +97,13 @@ does not delete or reconfigure foreign LAB services.
   ownership, and is unnecessary for the current single-host interface.
   Rejected for this scope.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-Each option's cost and the reason it was excluded or deferred are stated in its Considered Options entry; the Option table above has no rows.
+Each option's cost and the reason it was excluded or deferred are stated in its 대안 설명 entry; the Option table above has no rows.
 
 #### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 1. Keep the data services outside k3d. Argo CD retains one required
    management Valkey interface: `valkey-external.platform.svc.cluster.local`
@@ -141,7 +131,7 @@ Each option's cost and the reason it was excluded or deferred are stated in its 
    policy, authentication/Secret flow, TLS and operator evidence before
    adding a K8s route. A localhost publish alone is insufficient.
 
-##### Authority and Effect
+##### 권한과 효력
 
 1. Static source/consumer checks can establish this repository's local
    contract after review. Argo CD's automatic reconciliation and prune can
@@ -157,9 +147,9 @@ Each option's cost and the reason it was excluded or deferred are stated in its 
 | [PROD-ADR-0015](./0015-stateful-data-stores-stay-external.md) | Replaces only its `pg-router` K8s PostgreSQL consumer clause; confirms its existing exclusion of Valkey cluster from this repository, while preserving external placement, backup and data-lifetime ownership | N/A — no affected Spec |
 | [PROD-ADR-0016](./0016-external-services-over-host-addresses.md) | Replaces only host `15432/15433` PostgreSQL route and PG bootstrap warning clauses; preserves host transport for OpenBao, telemetry, management Valkey and k3d API/TLS | N/A — no affected Spec |
 
-#### 운영 영향 및 이관 대상
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 - **Positive:** The repository's K8s data contract names its actual required
   `mng-valkey` consumer and stops advertising the former HA PostgreSQL route and
@@ -174,7 +164,7 @@ Each option's cost and the reason it was excluded or deferred are stated in its 
   confirm old-resource removal and current Valkey health afterward. Until
   then the local static result and live outcome are separate.
 
-##### Follow-up
+##### 후속 조치
 
 **Explicit Non-goals**
 
@@ -187,21 +177,9 @@ Each option's cost and the reason it was excluded or deferred are stated in its 
 - Claiming Adminer database login, authenticated SQL, post-change Argo CD
   reconciliation or service availability from a manifest or old UI response.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 The amendment applies only to the data-service consumer/transport clauses.
 PROD-ADR-0015's external placement, separation from cluster persistence and
@@ -217,7 +195,3 @@ neither whole document is superseded or archived by this scoped ADR.
 - **Operations:** [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md),
   [POL-0005](../../05.operations/02.policies/0005-app-gitops-onboarding-policy.md),
   [RUN-0001](../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md).
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

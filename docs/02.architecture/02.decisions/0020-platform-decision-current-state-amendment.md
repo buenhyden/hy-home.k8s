@@ -1,10 +1,10 @@
 ---
 title: "Platform Decision Current-State Amendment"
-version: "2.0.1"
+version: "2.0.2"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0020"
 scope:
   subject: "hy-home.k8s"
@@ -18,8 +18,6 @@ created: "2026-12-14"
 
 ### 목적과 독자
 
-이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
-
 The operator approved on 2026-11-05 a scoped amendment that brings the
 accepted clauses of six platform and delivery ADRs in line with the
 implemented repository. It replaces only the clauses named below.
@@ -32,21 +30,13 @@ implemented repository. It replaces only the clauses named below.
 every other clause, and their bodies carry the current clauses. This decision
 changes no manifest, and it claims no observed cluster state.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 개발 맥락과 제약
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The accepted Decision and Non-goal clauses of six platform ADRs no longer
 described the repository. Earlier scoped
@@ -72,16 +62,16 @@ sources are:
   middleware attached to the `websecure` entry point, which keeps the HSTS
   header that ingress-nginx sent on every TLS response.
 
-##### Decision Scope
+##### 결정 범위
 
-This document states no separate scope for the context; the clauses it replaces are listed by ADR in Chosen Option below and in the Lifecycle Traceability table.
+This document states no separate scope for the context; the clauses it replaces are listed by ADR in 결정 내용 below and in the Lifecycle Traceability table.
 
-#### 검토한 기술 대안
+#### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 
-##### Considered Options
+##### 대안 설명
 
 - **Successor ADRs that supersede each document**: rejected; it would delete
   six records whose other clauses stay current and churn every inbound link.
@@ -90,13 +80,13 @@ This document states no separate scope for the context; the clauses it replaces 
   is the reviewed and wanted state.
 - **Editing the accepted clauses in place**: rejected by Stage 02 rule 3.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-Each option's cost and the reason it was excluded or deferred are stated in its Considered Options entry; the Option table above has no rows.
+Each option's cost and the reason it was excluded or deferred are stated in its 대안 설명 entry; the Option table above has no rows.
 
 #### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 1. **PROD-ADR-0005 Non-goal.** "Forcing automatic promotion (manual promotion is
    the default)" is replaced by: the platform imposes no promotion mode; each
@@ -141,7 +131,7 @@ Each option's cost and the reason it was excluded or deferred are stated in its 
    `websecure`. The plain `kubernetesIngress` and `kubernetesCRD` providers
    stay disabled.
 
-##### Authority and Effect
+##### 권한과 효력
 
 The operator, as request owner, approved these replacements on 2026-11-05.
 Compliance is confirmed by the strict document checks and by comparing each
@@ -158,9 +148,9 @@ clause with the source named in Context.
 | [PROD-ADR-0012](./0012-openbao-secret-backend.md) | Replaces the HTTP transport, TLS Non-goal and audience clauses | N/A — no Spec package; documentation amendment |
 | [PROD-ADR-0018](./0018-ingress-nginx-replacement-with-traefik.md) | Replaces only the single-provider clause | N/A — no Spec package; documentation amendment |
 
-#### 운영 영향 및 이관 대상
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 - **Positive**: every accepted platform decision now reads true against the
   repository, and the dated clarifications in the amended ADRs point to one
@@ -171,7 +161,7 @@ clause with the source named in Context.
   The OpenBao entry must hold `slack_token` before the Rollouts ExternalSecret
   can become ready.
 
-##### Follow-up
+##### 후속 조치
 
 **Explicit Non-goals**
 
@@ -180,21 +170,9 @@ clause with the source named in Context.
 - Adopting commit-SHA pinning or Argo CD source integrity.
 - Replacing any of the amended ADRs as a whole.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 The amendment applies only to the clauses named in the Decision, which the amended ADRs now state themselves.
 
@@ -207,7 +185,3 @@ The amendment applies only to the clauses named in the Decision, which the amend
   [PROD-AD-0002](../01.descriptions/0002-argo-notifications-slack.md),
   [PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md).
 - **Specification**: N/A — no active Spec package; the implementation already exists.
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

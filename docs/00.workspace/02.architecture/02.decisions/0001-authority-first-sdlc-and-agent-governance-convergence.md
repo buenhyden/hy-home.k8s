@@ -1,10 +1,10 @@
 ---
 title: "Authority-First SDLC and Agent Governance Convergence"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0001"
 scope:
   subject: "hy-home.k8s"
@@ -33,21 +33,13 @@ Git recovery. It replaces conflicting document-family, Archive-census,
 provider-cardinality, script-census, and mutable-SHA designs in its accepted
 predecessors.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The repository has repeatedly encoded the same policy in prose, registries,
 templates, validators, aggregate shell blocks, fixtures, current-document
@@ -74,7 +66,7 @@ Those sources support the separation of responsibilities below. They do not
 mandate the exact local paths, IDs, status labels, or work-package order; those
 are repository governance decisions.
 
-##### Decision Scope
+##### 결정 범위
 
 The active corpus also retains separate PRD, SRS, and Interface forms for a
 small workspace; prefixed architecture and reference paths; one monolithic
@@ -88,7 +80,7 @@ purpose and disagree with the final user-approved ownership boundaries.
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 
-##### Considered Options
+##### 대안 설명
 
 **Preserve the current taxonomy and add more transition exceptions**
 
@@ -119,13 +111,13 @@ commit and bounded mapping are proven.
 Rejected because behavior, implementation strategy, and execution evidence
 have different lifecycle and review responsibilities even when co-located.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under Considered Options.
+The costs and the reason each option was excluded are stated with that option under 대안 설명.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 **Authority-first convergence**
 
@@ -292,9 +284,9 @@ table and deleted in the same change; the successor names it in `supersedes`
 and Traceability. Active documents link a current owner, not an archived file.
 Deletion remains atomic with consumer-zero proof.
 
-##### Authority and Effect
+##### 권한과 효력
 
-This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under 결정 내용.
 
 ##### Lifecycle Traceability
 
@@ -309,9 +301,9 @@ This record names no separate approver or approval date; its lineage is recorded
 | N/A — a former decision on the identity family table; Git history keeps it | Partially supersedes only its old family table; preserves four-digit identity, lowercase Incident package, atomic migration, and immutable historical paths. | N/A — no current Spec package |
 | [WS-ADR-0002](./0002-current-corpus-retention-and-validation-ownership.md) | Scoped amendment only: top-level independent tests/fixtures and responsibility/risk-based module review replace the two validation-layout clauses named above; WS-ADR-0001 remains accepted. | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -348,7 +340,7 @@ This record names no separate approver or approval date; its lineage is recorded
   deliberately; Antigravity stays a supported provider whose native surface its
   implementing change adds.
 
-##### Follow-up
+##### 후속 조치
 
 **Operational implications**
 
@@ -356,21 +348,9 @@ This record names no separate approver or approval date; its lineage is recorded
 - Push, merge, release publication, and worktree cleanup remain explicit human
   handoff actions.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 Later accepted decisions amend parts of this topology without superseding the
 whole record. [WS-ADR-0002](./0002-current-corpus-retention-and-validation-ownership.md)
@@ -382,7 +362,3 @@ governs the router envelope, and the agent-governance owners are
 `.agents/governance/` and `.agents/roles/registry.json`.
 
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) — REQ-0003-FR-0001, REQ-0003-FR-0010, REQ-0003-FR-0012, REQ-0003-FR-0013, REQ-0003-FR-0014, REQ-0003-FR-0015, REQ-0003-FR-0020, REQ-0003-FR-0023
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

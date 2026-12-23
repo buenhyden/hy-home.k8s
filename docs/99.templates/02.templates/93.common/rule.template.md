@@ -9,21 +9,7 @@ updated: "{{UPDATED}}"
 
 # [Rule Topic] Policy
 
-## 문서 개요
-
-### 목적과 독자
-
-<!-- 작성 규칙: Give authors one form for a governance rule that states one normative rule set with its purpose, scope, requirements, exceptions and ownership. -->
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: A governance rule owns the rules, their enforcement and the exceptions and ownership of one governed concern; procedures stay with runbooks and explanations with guides. -->
-
 ## 내용 계약
-
-### 입력과 전제
-
-<!-- 작성 규칙: 이 문서를 작성할 때 필요한 실제 입력, 권한과 전제를 밝힌다. -->
 
 ### 본문과 규칙
 
@@ -75,16 +61,6 @@ updated: "{{UPDATED}}"
 
 ##### Review Triggers
 <!-- 작성 규칙: state the canonical version, migration, adoption and drift verification path, or state that none exists and why. -->
-
-## 적용과 확인
-
-### 적용 방법
-
-<!-- 작성 규칙: 실제 사용 방법과 적용 대상을 설명한다. -->
-
-### 확인 기준
-
-<!-- 작성 규칙: 이 문서 유형에 해당하는 확인 방법과 한계를 적는다. -->
 
 ## 관계와 출처
 

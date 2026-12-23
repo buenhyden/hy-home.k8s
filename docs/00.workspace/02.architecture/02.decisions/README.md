@@ -47,7 +47,7 @@ updated: "2026-12-22"
 | --- | --- |
 | [`./0001-authority-first-sdlc-and-agent-governance-convergence.md`](./0001-authority-first-sdlc-and-agent-governance-convergence.md) | Authority-first SDLC document, agent governance, Archive, template, and script convergence decision |
 | [`./0002-current-corpus-retention-and-validation-ownership.md`](./0002-current-corpus-retention-and-validation-ownership.md) | Current corpus retention, package-local execution lineage, and validation routing ownership decision |
-| [`./0003-common-document-contract-v9.md`](./0003-common-document-contract-v9.md) | Adopted WORKSPACE-DOCUMENT-CORE 1.2.0 shared contract, local profile adapters and governed router envelope decision |
+| [`./0003-common-document-contract-v9.md`](./0003-common-document-contract-v9.md) | Adopted WORKSPACE-DOCUMENT-CORE 1.3.0 shared contract, local profile adapters and governed router envelope decision |
 | [`./0004-common-knowledge-and-prompt-surfaces.md`](./0004-common-knowledge-and-prompt-surfaces.md) | Common knowledge and prompt surface adoption |
 | [`./0005-agent-contract-and-resource-ownership.md`](./0005-agent-contract-and-resource-ownership.md) | Agent 계약과 resource 소유 경계의 한정 개정 |
 | [`./0006-local-qa-and-semver-release-ownership.md`](./0006-local-qa-and-semver-release-ownership.md) | 로컬 QA 단계별 책임과 단일 SemVer 릴리스 생산자 결정. 호스팅 검사 조항은 WS-ADR-0017이 개정한다. |

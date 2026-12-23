@@ -1,10 +1,10 @@
 ---
 title: "선택형 제품 검증 환경 가이드"
-version: "1.0.1"
+version: "1.0.2"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ENV-0003"
 scope:
   subject: "hy-home.k8s"
@@ -59,17 +59,7 @@ LAN을 막는다. 원격 chart·CRD 의존 구성과 App-of-Apps root는 현재
 한 번에 시작하지 않으며, 선택 집합의 합집합으로 전체를 기동하는 것도
 포함한다.
 
-### 책임과 적용 범위
-
-platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래 본문과 규칙의 각
-절이 소유하며, 다른 정책의 규칙은 링크로만 참조한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-이 명세를 적용하기 전에 현재 checkout, 사용 중인 공급자 client와 아래 절의
-환경·권한 조건을 확인한다.
 
 ### 본문과 규칙
 
@@ -147,11 +137,6 @@ child gate·tombstone·owner label의 실제 상태를 확인하고 애매하면
 Docker `size=32M` 실패는 그 경로의 현재 실패로 유지한다.
 
 ## 적용과 확인
-
-### 적용 방법
-
-지원 OS와 툴체인을 준비하고 권한 경계를 확인한 뒤, 러너 및 시크릿 경계 절의
-단계를 순서대로 적용한다. 미지원·미관측 경계에 해당하면 성공으로 기록하지 않는다.
 
 ### 확인 기준
 

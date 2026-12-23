@@ -1,10 +1,10 @@
 ---
 title: "Registry Schema Version SemVer Amendment"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0015"
 scope:
   subject: "hy-home.k8s"
@@ -32,21 +32,13 @@ This record is written in the retained accepted-ADR form. The current user
 accepted this decision on 2026-11-14. The acceptance is recorded in the owning
 Task. It accepts no criterion by itself.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The current requirements separate the Registry serialization version from the
 profile content version, and say an integer value moves by an explicit mapping
@@ -67,16 +59,16 @@ makes the registry the single machine owner of document form;
 [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) is the
 governance view.
 
-##### Decision Scope
+##### 결정 범위
 
-The affected clauses and documents are named in Chosen Option and Lifecycle Traceability below.
+The affected clauses and documents are named in 결정 내용 and Lifecycle Traceability below.
 
 #### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 
-##### Considered Options
+##### 대안 설명
 
 - **The integer 11**: rejected; an integer cannot carry MINOR and
   PATCH steps, and the user decided the string form.
@@ -87,13 +79,13 @@ The affected clauses and documents are named in Chosen Option and Lifecycle Trac
 - **Keep the value at 10 for additive keys**: rejected; the strict consumers
   reject an unknown key, so such a key is a breaking change.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The reason each option was excluded is stated with it under Considered Options.
+The reason each option was excluded is stated with it under 대안 설명.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 1. **Representation.** `schema_version` is a JSON string holding a SemVer value
    of the repository grammar with no prerelease and no build metadata, in the
@@ -134,12 +126,12 @@ The reason each option was excluded is stated with it under Considered Options.
    this record. Compliance is confirmed by the registry, Markdown profile,
    links and lifecycle validators, the regression tests and the owning Task.
 
-##### Authority and Effect
+##### 권한과 효력
 
-The decision maker and the confirmation of compliance are stated in item 7 of Chosen Option; the lineage to WS-ADR-0003 and WS-ADR-0013 is in Lifecycle Traceability below.
+The decision maker and the confirmation of compliance are stated in item 7 of 결정 내용; the lineage to WS-ADR-0003 and WS-ADR-0013 is in Lifecycle Traceability below.
 
 **Current-state clarification (2026-12-15).** The integer branch of the reader
-function, which Chosen Option 2 and 4 and the Operational item of Impacts keep
+function, which 결정 내용 2 and 4 and the Operational item of 영향 keep
 for the history reader, was removed on 2026-12-15. An integer `schema_version`
 is refused like any non-SemVer value, and the history reader reads only SemVer
 strings. Every other clause stays.
@@ -151,9 +143,9 @@ strings. Every other clause stays.
 | [WS-ADR-0003](./0003-common-document-contract-v9.md) | Amends only the current-state sentence that names the integer; every other clause stays | N/A — no current Spec package |
 | [WS-ADR-0013](./0013-registry-common-form-model.md) | Amends only Decision 1's integer sentence; every other clause stays | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -175,30 +167,14 @@ strings. Every other clause stays.
   stays readable while the history window reaches it. The integer branch of the
   reader function ends when no replayed commit predates this change.
 
-##### Follow-up
+##### 후속 조치
 
-No follow-up work item is stated in this document; the end of the integer branch of the reader function is stated in the Operational item of Impacts.
-
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+No follow-up work item is stated in this document; the end of the integer branch of the reader function is stated in the Operational item of 영향.
 
 ## 관계와 출처
 
 ### 관련 문서
 
-관련 정책과 결정은 본문의 링크가 연결한다.
-
 - **Requirements:** [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md), [REQ-0003-FR-0027](../../../01.requirements/0003-workspace-agent-governance-platform.md).
 - **Architecture:** [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
 - **Change:** N/A — no current Spec package; Git history holds its acceptance and exact source.
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

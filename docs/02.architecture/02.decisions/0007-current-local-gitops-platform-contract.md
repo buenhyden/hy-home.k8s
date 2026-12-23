@@ -1,10 +1,10 @@
 ---
 title: "Current Local GitOps Platform Contract"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0007"
 scope:
   subject: "hy-home.k8s"
@@ -18,40 +18,30 @@ created: "2026-12-14"
 
 ### 목적과 독자
 
-이 결정 기록은 제품 플랫폼 구성을 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
-
 This ADR fixes the currently implemented local GitOps platform contract as one active architecture decision.
 old topology, endpoint, and cluster UI decisions no longer serve as active implementation input.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 개발 맥락과 제약
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The repository has current desired state under `gitops/`, bootstrap and validation assets under `infrastructure/`, and quality gates under `scripts/`.
 Several older documents described replaced endpoints or removed UI resources. Active architecture must now describe only the repo-backed current state and leave replaced records out of active input.
 
-##### Decision Scope
+##### 결정 범위
 
-This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under Chosen Option and Impacts.
+This record does not state a separate scope for its drivers; the decision applies to the component named in the title, and its consumers are named under 결정 내용 and 영향.
 
-#### 검토한 기술 대안
+#### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 
-##### Considered Options
+##### 대안 설명
 
 **Keep Old Decisions Active With Current Notes**
 
@@ -63,13 +53,13 @@ This record does not state a separate scope for its drivers; the decision applie
 - Good: Maximally reduces stale content.
 - Bad: Loses in-tree routing to the replacement.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-This record keeps each option's costs and exclusion reasons in its own Bad entry under Considered Options, so no separate cost list is kept here.
+This record keeps each option's costs and exclusion reasons in its own Bad entry under 대안 설명, so no separate cost list is kept here.
 
 #### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 - The active platform contract is a single Linux server with the native Docker Engine ([PROD-ADR-0013](./0013-linux-server-single-host-baseline.md)) + k3d + ArgoCD App-of-Apps.
 - Current external service contracts are the `Service` and `EndpointSlice` manifests under `gitops/platform/external-services` ([PROD-ADR-0016](./0016-external-services-over-host-addresses.md)). OpenBao, Prometheus and Grafana are reached through HTTPS gateway names on `192.168.0.13:443`; Loki, Tempo, Alloy OTLP and management Valkey are reached through `Service` and `EndpointSlice` resources to host-published ports.
@@ -82,7 +72,7 @@ This record keeps each option's costs and exclusion reasons in its own Bad entry
 interface. Tempo, the authenticated Alloy OTLP receiver (`4322`) and management
 Valkey are the current `Service` and `EndpointSlice` resources.
 
-##### Authority and Effect
+##### 권한과 효력
 
 **Agent decision application**
 
@@ -95,9 +85,9 @@ Valkey are the current `Service` and `EndpointSlice` resources.
 | --- | --- | --- |
 | [Architecture owner](../01.descriptions/0003-current-local-gitops-platform.md) | N/A — no whole-document supersession | N/A — no active Spec package |
 
-#### 운영 영향 및 이관 대상
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 - **Positive**:
   - Active docs point to one current platform decision.
@@ -107,7 +97,7 @@ Valkey are the current `Service` and `EndpointSlice` resources.
   - Old decision body details are no longer available in active docs.
   - Full historical bodies are not kept in active docs.
 
-##### Follow-up
+##### 후속 조치
 
 **Explicit Non-goals**
 
@@ -115,26 +105,10 @@ Valkey are the current `Service` and `EndpointSlice` resources.
 - This ADR does not store secret values or OpenBao runtime state.
 - This ADR does not preserve old decision bodies in active docs.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
 
-관련 정책과 결정은 본문의 링크가 연결한다.
-
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0001, REQ-0004-FR-0002, REQ-0004-IF-0001
 - **AD**: [../01.descriptions/0003-current-local-gitops-platform.md](../01.descriptions/0003-current-local-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

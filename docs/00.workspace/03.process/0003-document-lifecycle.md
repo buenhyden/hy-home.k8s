@@ -1,10 +1,10 @@
 ---
 title: "Document Lifecycle Policy"
-version: "5.0.5"
+version: "5.0.6"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0003"
 scope:
   subject: "hy-home.k8s"
@@ -16,13 +16,7 @@ created: "2026-12-13"
 
 ## 문서 개요
 
-### 목적과 독자
-
-Workers and reviewers use Document Lifecycle Policy for the rules in its stated scope.
-
 ### 책임과 적용 범위
-
-규칙은 [규범 규칙 표](#규범-규칙-표)에, 집행과 승인 흐름은 [상태 전이 및 승인 절차](#상태-전이-및-승인-절차)에, 예외와 한계는 [예외 처리 및 만료 규칙](#예외-처리-및-만료-규칙)에 둔다.
 
 <a id="purpose-and-scope"></a>
 
@@ -55,10 +49,6 @@ the machine transition table.
 - [Document Authoring Policy](0002-document-authoring.md)
 
 ## 내용 계약
-
-### 입력과 전제
-
-Read the current request, owner and rule conditions before applying this policy.
 
 ### 본문과 규칙
 
@@ -168,23 +158,3 @@ Exception and escalation conditions are stated under [Requirements](#requirement
 Approval and review conditions are stated under [Requirements](#requirements).
 
 The lifecycle validators do not decide holds, consumers or authority, which stay manual. A placeholder or date alone cannot establish resolution, and the manual disposition review of a document's normative, historical, audit and recovery value is not performed by a validator.
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the rule, enforcement and exception clauses in the payload together.
-
-### 확인 기준
-
-Check named enforcement on actual input and report its evidence level accurately.
-
-## 관계와 출처
-
-### 관련 문서
-
-The ownership and related documents in the payload link adjacent owners.
-
-### 외부 근거
-
-Repository decisions and cited sources support these rules; external sources alone grant no authority.

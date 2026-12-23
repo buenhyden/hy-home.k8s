@@ -1,29 +1,15 @@
 ---
 title: "Context and Memory Policy"
-version: "2.6.4"
+version: "2.6.5"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Context and Memory Policy
 
-## 문서 개요
-
-### 목적과 독자
-
-Workers and reviewers use Context and Memory Policy for the rules in its stated scope.
-
-### 책임과 적용 범위
-
-The policy's coverage is defined in [Purpose and Scope](#purpose-and-scope) and [Applies To](#applies-to).
-
 ## 내용 계약
-
-### 입력과 전제
-
-Read the current request, owner and rule conditions before applying this policy.
 
 ### 본문과 규칙
 
@@ -179,23 +165,3 @@ ADRs, Specs, Runbooks, and incident records own durable domain knowledge.
 ##### Review Triggers
 
 This policy changes under the work lifecycle and the document lifecycle policy.
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the rule, enforcement and exception clauses in the payload together.
-
-### 확인 기준
-
-Check named enforcement on actual input and report its evidence level accurately.
-
-## 관계와 출처
-
-### 관련 문서
-
-The ownership and related documents in the payload link adjacent owners.
-
-### 외부 근거
-
-Repository decisions and cited sources support these rules; external sources alone grant no authority.

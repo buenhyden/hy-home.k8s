@@ -230,7 +230,11 @@ class TemplateRecordTests(unittest.TestCase):
                 if role in COMMON_RECORD_ROLES
                 else (
                     "STAGE99-LOCAL-FORM-1",
-                    "3.0.0" if role in ENVELOPE_MERGED_ROLES else "2.0.0",
+                    # The decision forms merged their Alternatives table in 3.0.0.
+                    "3.0.0"
+                    if role in ENVELOPE_MERGED_ROLES
+                    or role.endswith("architecture-decision")
+                    else "2.0.0",
                 )
             )
             definition = profile["template_definition"]

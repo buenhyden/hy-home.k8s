@@ -36,9 +36,6 @@ artifact_id: "{{ARTIFACT_ID}}"
 
 <!-- 작성 규칙: Identify this Data member as a reproducible repository-fact snapshot and name its consumer. -->
 
-###### Related Documents
-<!-- 작성 규칙: link canonical consumers, successor evidence, and source ledgers. -->
-
 ##### Boundaries
 <!-- 작성 규칙: state what this reference can and cannot establish. -->
 

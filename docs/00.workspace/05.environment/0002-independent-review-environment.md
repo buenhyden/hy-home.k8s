@@ -1,10 +1,10 @@
 ---
 title: "독립 검토 읽기 전용 환경 가이드"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ENV-0002"
 scope:
   subject: "hy-home.k8s"
@@ -35,17 +35,7 @@ CLI 성공은 이전 Desktop→SSH workspace-write/null-profile 실패를 고치
 세 번째 등록 공급자인 Antigravity의 독립 읽기 전용 검토 실행면은 같은
 쓰기 거절·격리 관측을 직접 완료하기 전까지 `unobserved`로 분류한다.
 
-### 책임과 적용 범위
-
-platform이 이 환경 명세를 유지한다. 지원 범위와 경계는 아래 본문과 규칙의 각
-절이 소유하며, 다른 정책의 규칙은 링크로만 참조한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-이 명세를 적용하기 전에 현재 checkout, 사용 중인 공급자 client와 아래 절의
-환경·권한 조건을 확인한다.
 
 ### 본문과 규칙
 
@@ -173,11 +163,6 @@ workspace-write/null-profile은 아직 읽기 전용 증거가 아니다.
 뒤 그 경로 자체의 실제 쓰기 거절 probe를 다시 실행한다.
 
 ## 적용과 확인
-
-### 적용 방법
-
-지원 OS와 툴체인을 준비하고 권한 경계를 확인한 뒤, 러너 및 시크릿 경계 절의
-단계를 순서대로 적용한다. 미지원·미관측 경계에 해당하면 성공으로 기록하지 않는다.
 
 ### 확인 기준
 

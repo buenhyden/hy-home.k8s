@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts Progressive Delivery Architecture Description"
-version: "4.0.3"
+version: "4.0.4"
 type: "product/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0001"
 scope:
   subject: "hy-home.k8s"
@@ -14,21 +14,7 @@ created: "2026-12-14"
 
 # Argo Rollouts Progressive Delivery Architecture Description
 
-## 문서 개요
-
-### 목적과 독자
-
-This architecture description lets architects, GitOps implementers, and reviewers inspect the structural boundary for Argo Rollouts Progressive Delivery. The actual components and flow are under [Structure](#structure) and [Runtime Behavior](#runtime-behavior).
-
-### 책임과 적용 범위
-
-platform maintains the current architecture description. The owned and excluded system boundary is stated in [System Boundary](#system-boundary); constraints remain in [Constraints](#constraints).
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions remain in the cited upstream requirements, boundaries, and payload sections.
 
 ### 본문과 규칙
 
@@ -191,23 +177,3 @@ One shared controller serves every app that adopts Rollouts, so an adopting app 
 | N/A — [Acceptance criterion 02](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | The live evidence boundary of the Dashboard HTTPS response and progress display | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
 | N/A — [Acceptance criterion 03](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | Reconciliation evidence of the ArgoCD Rollout health state | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
 | N/A — [Acceptance criterion 04](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | The validation boundary that separates repo-static gates from runtime checks | [PROD-ADR-0005](../02.decisions/0005-argo-rollouts-progressive-delivery.md) |
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the decisions and procedures in the role payload under its stated conditions.
-
-### 확인 기준
-
-Check the role payload acceptance or verification conditions and report observed limits.
-
-## 관계와 출처
-
-### 관련 문서
-
-Follow the current upstream and downstream links in the role payload.
-
-### 외부 근거
-
-External evidence, when used, remains attributed and bounded in the role payload.

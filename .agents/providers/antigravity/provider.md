@@ -1,10 +1,10 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.7.2"
+version: "0.7.3"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Antigravity Provider Notes
@@ -173,16 +173,6 @@ therefore exits 0 with a `deny` on every refusal it can catch, and the launchers
 answer a `deny` outside a checkout or without `python3`; a native kill or the
 hook's own timeout leaves the write unguarded. Hooks run through `sh` on Linux,
 and the hook process working directory stays `UNKNOWN`. Interactive IDE sessions are not separately observed.
-
-## 적용과 확인
-
-### 적용 방법
-
-Follow the provider contract in its supported execution context.
-
-### 확인 기준
-
-Configuration checks and runtime observations are separate evidence.
 
 ## 관계와 출처
 

@@ -1,10 +1,10 @@
 ---
 title: "Argo Notifications Slack Architecture Description"
-version: "4.0.2"
+version: "4.0.3"
 type: "product/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0002"
 scope:
   subject: "hy-home.k8s"
@@ -14,21 +14,7 @@ created: "2026-12-14"
 
 # Argo Notifications Slack Architecture Description
 
-## 문서 개요
-
-### 목적과 독자
-
-This architecture description lets architects, GitOps implementers, and reviewers inspect the structural boundary for Argo Notifications Slack. The actual components and flow are under [Structure](#structure) and [Runtime Behavior](#runtime-behavior).
-
-### 책임과 적용 범위
-
-platform maintains the current architecture description. The owned and excluded system boundary is stated in [System Boundary](#system-boundary); constraints remain in [Constraints](#constraints).
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions remain in the cited upstream requirements, boundaries, and payload sections.
 
 ### 본문과 규칙
 
@@ -194,23 +180,3 @@ The shared-channel `subscriptions` block sends the common failure signals of eve
 | N/A — [Acceptance criterion 03](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Human-approved live receipt evidence for sync failure notifications | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
 | N/A — [Acceptance criterion 04](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Human-approved live receipt evidence for health degraded notifications | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
 | N/A — [Acceptance criterion 05](../../01.requirements/0002-argo-notifications-slack.md) remains package-owned | Human-approved live receipt evidence for Rollouts abort notifications sent by the Rollouts notification engine ([REQ-0002](../../01.requirements/0002-argo-notifications-slack.md)) | [PROD-ADR-0006](../02.decisions/0006-argo-notifications-slack.md) |
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the decisions and procedures in the role payload under its stated conditions.
-
-### 확인 기준
-
-Check the role payload acceptance or verification conditions and report observed limits.
-
-## 관계와 출처
-
-### 관련 문서
-
-Follow the current upstream and downstream links in the role payload.
-
-### 외부 근거
-
-External evidence, when used, remains attributed and bounded in the role payload.

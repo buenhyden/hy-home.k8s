@@ -1,10 +1,10 @@
 ---
 title: "Work Residue Ledger Amendment"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0014"
 scope:
   subject: "hy-home.k8s"
@@ -34,21 +34,13 @@ clause. This record is
 
 The current user accepted this decision on 2026-11-13. The acceptance is recorded in the owning Task. It accepts no criterion by itself.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 The current requirements ask for one machine ledger from which unfinished,
 adoption and survey state is derived, and forbids a competing progress ledger.
@@ -72,16 +64,16 @@ retired: `scripts/validation/repository/quality.py` refuses a tracked
 `.agents` routes registered. These, not a governance validator, are the guards
 that exist.
 
-##### Decision Scope
+##### 결정 범위
 
-The affected clauses and documents are named in Chosen Option and Lifecycle Traceability below.
+The affected clauses and documents are named in 결정 내용 and Lifecycle Traceability below.
 
 #### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 
-##### Considered Options
+##### 대안 설명
 
 - **Keep "no ledger" and carry residue in Task rows only**: rejected; the
   requirements ask for one machine ledger and Task rows cannot detect residue
@@ -93,13 +85,13 @@ The affected clauses and documents are named in Chosen Option and Lifecycle Trac
 - **Superseding each of the four ADRs**: rejected because their other clauses
   stay current.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The reason each option was excluded is stated with it under Considered Options.
+The reason each option was excluded is stated with it under 대안 설명.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 1. **Ledger rule.** One JSON ledger with its schema holds work residue only:
    open handoffs, conflicts, adoption items and survey items. The Task and its
@@ -135,7 +127,7 @@ The reason each option was excluded is stated with it under Considered Options.
    surface holds no residue state. A roster copies instance state; the residue
    ledger holds residue pointers only.
 
-##### Authority and Effect
+##### 권한과 효력
 
 The operator, as request owner, decided this on 2026-11-13. Compliance is
 confirmed by the strict document checks and by comparing each amended sentence
@@ -150,9 +142,9 @@ with this text.
 | [WS-ADR-0005](./0005-agent-contract-and-resource-ownership.md) | Narrows Decision 4's second-state-ledger clause and the central-ledger Non-goal by clarification; every other clause stays | N/A — no current Spec package |
 | [WS-ADR-0006](./0006-local-qa-and-semver-release-ownership.md) | Narrows the permanent-progress-ledger Non-goal by clarification; every other clause stays | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -169,26 +161,14 @@ with this text.
   becomes detectable once package 2 exists.
 - **Negative**: a reader must combine each amended ADR with this record.
 
-##### Follow-up
+##### 후속 조치
 
 - **Operational**: none until package 2; until then no ledger file exists and
   Plan and Task review shows package-local state.
 
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
-
 ## 관계와 출처
 
 ### 관련 문서
-
-관련 정책과 결정은 본문의 링크가 연결한다.
 
 The amendment applies only to the clauses named in the Decision. The amended
 ADRs keep their bodies, and their 2026-11-13 clarifications refer to this
@@ -198,7 +178,3 @@ record.
   FR-0019 and FR-0022.
 - **Architecture**: [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md).
 - **Specification**: N/A — no current Spec package; Git history holds its acceptance and exact source.
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

@@ -1,10 +1,10 @@
 ---
 title: "Unvalidated Archive"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-15"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0008"
 scope:
   subject: "hy-home.k8s"
@@ -24,21 +24,13 @@ created: "2026-12-14"
 migration is recorded or proved, and no current document depends on the
 archive or on Git history to be understood. The directory keeps its README and disposition structure.
 
-### 책임과 적용 범위
-
-이 문서는 아래 결정 하나의 맥락, 대안, 선택과 영향만 소유한다. 규칙 본문은 연결된 정책 소유자가 가진다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-적용 전에 현재 요청과 연결된 정책 소유자, 그리고 이 결정이 대체하거나 보완하는 결정을 읽는다.
 
 ### 본문과 규칙
 
-#### 현재 맥락과 결정 동인
+#### 맥락과 제약
 
-##### Problem and Drivers
+##### 문제와 동인
 
 A former decision kept retained
 units frozen, catalogued and re-verified: a Retention Catalog with Git
@@ -55,29 +47,29 @@ every CI/CD check of the archive's files and entries, together with the
 migration checks, and then to delete the archived files and keep only the
 README and structure.
 
-##### Decision Scope
+##### 결정 범위
 
-The decision applies to `docs/98.archive/` and to the checks that read it; the consumers it affects are named under Chosen Option.
+The decision applies to `docs/98.archive/` and to the checks that read it; the consumers it affects are named under 결정 내용.
 
 #### 검토한 대안
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 
-##### Considered Options
+##### 대안 설명
 
 - **Keep the code and disable the gates.** Rejected: the operator asked for
   deletion, and dormant validators still constrain every later change.
 - **Keep the archive bodies without validation.** Rejected: the operator
   asked to keep only the README and structure.
 
-##### Trade-offs
+##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under Considered Options.
+The costs and the reason each option was excluded are stated with that option under 대안 설명.
 
-#### 선택된 결정과 이유
+#### 선택과 근거
 
-##### Chosen Option
+##### 결정 내용
 
 - `docs/98.archive/**` is outside the document inventory. No profile, form,
   lifecycle, link, catalog, retention, citation, assessment, envelope or
@@ -98,9 +90,9 @@ The costs and the reason each option was excluded are stated with that option un
 - The archive keeps its README and disposition directories. Its earlier
   bodies, tombstones, migration ledgers and catalog leave the tree.
 
-##### Authority and Effect
+##### 권한과 효력
 
-This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under Chosen Option.
+This record names no separate approver or approval date; its lineage is recorded under Lifecycle Traceability below and its effect is stated under 결정 내용.
 
 ##### Lifecycle Traceability
 
@@ -108,9 +100,9 @@ This record names no separate approver or approval date; its lineage is recorded
 | --- | --- | --- |
 | N/A — a former decision on archive retention; Git history keeps it | Supersedes that decision, removed from the decision log; Git history holds it and there is no current Spec package; no retention unit, catalog or citation table carries forward | N/A — no current Spec package |
 
-#### 긍정적·부정적 영향 및 후속 조치
+#### 결정의 결과
 
-##### Impacts
+##### 영향
 
 **Explicit Non-goals**
 
@@ -128,29 +120,13 @@ This record names no separate approver or approval date; its lineage is recorded
   existing link into the archive stays unchecked, so a completed record that
   cannot be edited keeps its bytes.
 
-##### Follow-up
+##### 후속 조치
 
-No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in Impacts.
-
-## 적용과 확인
-
-### 적용 방법
-
-결정이 가리키는 정책, 기계 설정과 검사기에 그 내용을 반영한다.
-
-### 확인 기준
-
-연결된 정책과 검사기가 결정 내용과 일치하는지 확인한다. 정적 검사 결과는 live 동작의 근거가 아니다.
+No follow-up work or re-review condition is recorded in this decision; the work it excludes is listed under Explicit Non-goals in 영향.
 
 ## 관계와 출처
 
 ### 관련 문서
 
-관련 정책과 결정은 본문의 링크가 연결한다.
-
 Requirement: REQ-0003-FR-0020 in
 [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md).
-
-### 외부 근거
-
-저장소의 정책과 결정이 이 기록의 근거다. 외부 자료는 참고 근거이며 권한을 만들지 않는다.

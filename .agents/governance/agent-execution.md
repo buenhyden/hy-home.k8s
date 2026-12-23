@@ -1,29 +1,15 @@
 ---
 title: "Agent Execution Policy"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/rule"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Agent Execution Policy
 
-## 문서 개요
-
-### 목적과 독자
-
-Workers and reviewers use Agent Execution Policy for the rules in its stated scope.
-
-### 책임과 적용 범위
-
-The policy's coverage is defined in [Purpose and Scope](#purpose-and-scope) and [Applies To](#applies-to).
-
 ## 내용 계약
-
-### 입력과 전제
-
-Read the current request, owner and rule conditions before applying this policy.
 
 ### 본문과 규칙
 
@@ -110,23 +96,3 @@ boundaries, never expand them.
 ##### Review Triggers
 
 Change and adoption conditions are stated under Requirements and Enforcement.
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the rule, enforcement and exception clauses in the payload together.
-
-### 확인 기준
-
-Check named enforcement on actual input and report its evidence level accurately.
-
-## 관계와 출처
-
-### 관련 문서
-
-The ownership and related documents in the payload link adjacent owners.
-
-### 외부 근거
-
-Repository decisions and cited sources support these rules; external sources alone grant no authority.

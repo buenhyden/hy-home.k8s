@@ -1,6 +1,6 @@
 {
   "contract_id": "WORKSPACE-DOCUMENT-CORE",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "state": "designed-for-local-adoption",
   "authority": "이 파일은 공통 문서 구조와 의미 계약의 정본이다. 적용·변경 권한은 각 워크스페이스의 지속 문서 거버넌스가 소유하며 실제 채택 상태와 경로는 로컬 등록부에서 확인한다.",
   "required_metadata_meanings": ["title", "version", "kind", "owner", "lifecycle", "scope"],
@@ -80,16 +80,77 @@
         "적용 방법": "용어 정의 규칙"
       },
       "workspace-process-policy": {
+        "목적과 독자": "규범 규칙 표",
+        "책임과 적용 범위": "규범 규칙 표",
         "입력과 전제": "규범 규칙 표",
         "적용 방법": "상태 전이 및 승인 절차",
         "확인 기준": "상태 전이 및 승인 절차"
       },
       "workspace-quality-standard": {
+        "목적과 독자": "품질 속성과 위험 등급",
+        "책임과 적용 범위": "품질 속성과 위험 등급",
         "입력과 전제": "품질 속성과 위험 등급",
         "적용 방법": "단계별 검증 매트릭스",
         "확인 기준": "단계별 검증 매트릭스"
       },
-      "workspace-environment-spec": {}
+      "workspace-environment-spec": {
+        "책임과 적용 범위": "미지원·미관측 경계",
+        "입력과 전제": "지원 OS 및 툴체인 매트릭스",
+        "적용 방법": "러너(Runner) 및 시크릿 경계"
+      },
+      "requirement": {
+        "목적과 독자": "Stakeholders",
+        "책임과 적용 범위": "In Scope",
+        "입력과 전제": "Sources",
+        "적용 방법": "Functional Requirements",
+        "확인 기준": "Verification Links"
+      },
+      "governance-role": {
+        "목적과 독자": "Role",
+        "책임과 적용 범위": "Authority Boundary",
+        "입력과 전제": "Inputs",
+        "적용 방법": "Current Contract",
+        "확인 기준": "Validation and Refresh"
+      },
+      "governance-document": {
+        "책임과 적용 범위": "Authority Boundary",
+        "입력과 전제": "Governance Context",
+        "적용 방법": "Current Contract",
+        "확인 기준": "Validation and Refresh"
+      },
+      "skill": {
+        "목적과 독자": "Trigger",
+        "책임과 적용 범위": "When Not to Use",
+        "입력과 전제": "When to Use",
+        "적용 방법": "Steps",
+        "확인 기준": "Checks"
+      },
+      "workspace-architecture-description": {
+        "목적과 독자": "이해관계자와 관심사",
+        "책임과 적용 범위": "제어 평면 및 시스템 경계",
+        "입력과 전제": "제어 평면 및 시스템 경계",
+        "적용 방법": "실행·수명주기 관점",
+        "확인 기준": "품질 속성 및 제약"
+      },
+      "product-architecture-description": {
+        "목적과 독자": "설계 대상과 제품 경계",
+        "책임과 적용 범위": "설계 대상과 제품 경계",
+        "입력과 전제": "설계 대상과 제품 경계",
+        "적용 방법": "컴포넌트 및 데이터 흐름",
+        "확인 기준": "배포·운영 토폴로지"
+      },
+      "workspace-architecture-decision": {
+        "책임과 적용 범위": "결정 범위",
+        "입력과 전제": "문제와 동인",
+        "적용 방법": "후속 조치",
+        "확인 기준": "후속 조치"
+      },
+      "product-architecture-decision": {
+        "책임과 적용 범위": "결정 범위",
+        "입력과 전제": "문제와 동인",
+        "적용 방법": "후속 조치",
+        "확인 기준": "후속 조치"
+      }
     }
   },
   "relation_kinds": [

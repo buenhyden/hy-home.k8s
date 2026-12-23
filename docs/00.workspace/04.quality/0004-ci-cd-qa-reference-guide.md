@@ -1,6 +1,6 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "3.0.7"
+version: "3.0.8"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -45,10 +45,6 @@ style·목적 검사를 각자의 입력에서 확인하며, 현재 범위는
 
 검증 명령의 구현은 `scripts/README.md`, CI job 구성은
 `.github/workflows/ci.yml`, 실행·복구 절차는 연결된 Runbook이 소유한다.
-
-### 책임과 적용 범위
-
-적용 범위는 [품질 속성과 위험 등급](#품질-속성과-위험-등급)에, 규칙과 단계별 검증은 [단계별 검증 매트릭스](#단계별-검증-매트릭스)에, 예외와 한계는 [실패 처리 및 예외 기준](#실패-처리-및-예외-기준)에 둔다.
 
 ## 내용 계약
 

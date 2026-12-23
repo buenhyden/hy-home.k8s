@@ -9,23 +9,7 @@ updated: "{{UPDATED}}"
 
 # [Role Name] Responsibility
 
-## 문서 개요
-
-### 목적과 독자
-
-<!-- 작성 규칙: Give authors one form for a role responsibility: its authority boundary, governance context, current contract and validation. -->
-
-<!-- 작성 규칙: name the bounded outcome this responsibility owns and the reader who selects it. -->
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: The role document owns a role responsibility and routes readers to its canonical owners; it restates no rule another owner holds. -->
-
 ## 내용 계약
-
-### 입력과 전제
-
-<!-- 작성 규칙: 이 문서를 작성할 때 필요한 실제 입력, 권한과 전제를 밝힌다. -->
 
 ### 본문과 규칙
 
@@ -64,16 +48,6 @@ updated: "{{UPDATED}}"
 
 #### Validation and Refresh
 <!-- 작성 규칙: name the checks this responsibility runs and the lane each result is reported under. -->
-
-## 적용과 확인
-
-### 적용 방법
-
-<!-- 작성 규칙: 실제 사용 방법과 적용 대상을 설명한다. -->
-
-### 확인 기준
-
-<!-- 작성 규칙: 이 문서 유형에 해당하는 확인 방법과 한계를 적는다. -->
 
 ## 관계와 출처
 

@@ -10,21 +10,7 @@ artifact_id: "{{ARTIFACT_ID}}"
 
 # [Feature or System Name] Requirement Package
 
-## 문서 개요
-
-### 목적과 독자
-
-<!-- 작성 규칙: Give authors one form for a Requirement package that states the problem, scope, functional and quality requirements, acceptance conditions and traceability of one product or system outcome. -->
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: A Requirement owns the user value, its stable member requirements with their rationale and acceptance, and the acceptance boundary; architecture, decisions and change contracts stay with the Stage 02 and Stage 03 owners. -->
-
 ## 내용 계약
-
-### 입력과 전제
-
-<!-- 작성 규칙: 이 문서를 작성할 때 필요한 실제 입력, 권한과 전제를 밝힌다. -->
 
 ### 본문과 규칙
 
@@ -81,16 +67,6 @@ artifact_id: "{{ARTIFACT_ID}}"
 | REQ-0001-FR-0001 | State one measurable functional acceptance condition. |
 | REQ-0001-NFR-0001 | State one measurable quality acceptance condition. |
 | REQ-0001-IF-0001 | State one measurable interface acceptance condition. |
-
-## 적용과 확인
-
-### 적용 방법
-
-<!-- 작성 규칙: 실제 사용 방법과 적용 대상을 설명한다. -->
-
-### 확인 기준
-
-<!-- 작성 규칙: 이 문서 유형에 해당하는 확인 방법과 한계를 적는다. -->
 
 ## 관계와 출처
 

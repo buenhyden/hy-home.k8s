@@ -1,30 +1,16 @@
 ---
 title: "Local GitOps Platform and Delivery Assurance Requirements"
-version: "4.3.1"
+version: "4.3.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "REQ-0004"
 ---
 
 # Local GitOps Platform and Delivery Assurance Requirements
 
-## 문서 개요
-
-### 목적과 독자
-
-This requirement package lets maintainers, architects, implementers, and reviewers decide which Local GitOps Platform and Delivery Assurance behaviors and acceptance conditions are required. The source problem and stakeholders are under [Overview](#overview).
-
-### 책임과 적용 범위
-
-platform maintains the requirement authority. Included and excluded behavior is bounded by [In Scope](#in-scope) and [Constraints and Exclusions](#constraints-and-exclusions); implementation detail belongs to downstream owners.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions remain in the cited upstream requirements, boundaries, and payload sections.
 
 ### 본문과 규칙
 
@@ -272,23 +258,3 @@ No separate verification method is stated: each requirement is verified by the e
 | REQ-0004-NFR-0004 | No pinned component stays on a version whose upstream support has ended. |
 | REQ-0004-IF-0001 | Current documents link current owners only; no deleted or archived document is cited as guidance. |
 | REQ-0004-IF-0002 | The Wiki read contract names the fixed `main` commit and the policy blob ID, the allowlist and exclusions, desired-state labelling, observation identity and time, and creates no Kubernetes object; the collector's adherence is not observed here. |
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the decisions and procedures in the role payload under its stated conditions.
-
-### 확인 기준
-
-Check the role payload acceptance or verification conditions and report observed limits.
-
-## 관계와 출처
-
-### 관련 문서
-
-Follow the current upstream and downstream links in the role payload.
-
-### 외부 근거
-
-External evidence, when used, remains attributed and bounded in the role payload.

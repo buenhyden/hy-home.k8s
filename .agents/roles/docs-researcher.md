@@ -1,31 +1,15 @@
 ---
 title: "Docs Researcher Responsibility"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # docs-researcher Responsibility
 
-## 문서 개요
-
-### 목적과 독자
-
-이 역할 계약은 `docs-researcher` 책임을 배정하거나 검토하는 에이전트가 읽는다.
-
-Collect and classify source evidence for documentation without claiming policy authority.
-
-### 책임과 적용 범위
-
-이 역할의 허용 범위는 [권한 경계](#authority-boundary)와 [중립 역할 등록부](registry.json)가 정한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-이 역할을 수행하기 전에 현재 Task, 등록부 항목, 제공자 안내를 읽는다.
 
 ### 본문과 규칙
 
@@ -83,16 +67,6 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 Per [work lifecycle](../workflows/work-lifecycle.md), this role runs no repository validator. It reports each source with its identity, observation date and limits as source evidence, separate from repository-static results, and states what stays unverified; findings, not a lane PASS. Review this role when its responsibility changes; update machine references only in the registry.
 
-## 적용과 확인
-
-### 적용 방법
-
-현재 역할 계약, 제약, 산출물, 인계 조건을 함께 적용한다.
-
-### 확인 기준
-
-변경한 역할 본문에 지정된 검사를 실행한다. 네이티브 강제 여부는 직접 근거가 필요하다.
-
 ## 관계와 출처
 
 ### 관련 문서
@@ -102,7 +76,3 @@ Per [work lifecycle](../workflows/work-lifecycle.md), this role runs no reposito
 - [doc-writer](doc-writer.md)
 - [supervisor](supervisor.md)
 - [Document authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
-
-### 외부 근거
-
-중립 등록부와 연결된 저장소 정책이 이 역할의 권한 근거다.

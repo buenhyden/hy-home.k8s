@@ -1,30 +1,16 @@
 ---
 title: "Workspace Agent and Document Governance Requirements"
-version: "7.1.4"
+version: "7.1.5"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "REQ-0003"
 ---
 
 # Workspace Agent and Document Governance Requirements
 
-## 문서 개요
-
-### 목적과 독자
-
-This requirement package lets maintainers, architects, implementers, and reviewers decide which Workspace Agent and Document Governance behaviors and acceptance conditions are required. The source problem and stakeholders are under [Overview](#overview).
-
-### 책임과 적용 범위
-
-platform maintains the requirement authority. Included and excluded behavior is bounded by [In Scope](#in-scope) and [Constraints and Exclusions](#constraints-and-exclusions); implementation detail belongs to downstream owners.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions remain in the cited upstream requirements, boundaries, and payload sections.
 
 ### 본문과 규칙
 
@@ -248,23 +234,3 @@ No separate verification method is stated: each requirement is verified by the e
 | N/A — Acceptance criterion 12 remains acceptance-only | There are zero stale legacy and orphan references. |
 | N/A — Acceptance criterion 13 remains acceptance-only | Canonical main changelog and one SemVer tag/Release producer pass local refusal checks; publication is observed separately. |
 | N/A — Acceptance criterion 14 remains acceptance-only | Proven obsolete callers are retired after ongoing coverage transfer; Issues, Spec, Task and Project retain distinct ownership. |
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the decisions and procedures in the role payload under its stated conditions.
-
-### 확인 기준
-
-Check the role payload acceptance or verification conditions and report observed limits.
-
-## 관계와 출처
-
-### 관련 문서
-
-Follow the current upstream and downstream links in the role payload.
-
-### 외부 근거
-
-External evidence, when used, remains attributed and bounded in the role payload.

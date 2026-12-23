@@ -9,21 +9,7 @@ updated: "{{UPDATED}}"
 
 # [Workflow Name]
 
-## 문서 개요
-
-### 목적과 독자
-
-<!-- 작성 규칙: Give authors one form for a common workflow that states when it applies, its ordered procedure, its inputs and outputs, and how it is checked and handed off. -->
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: A workflow under .agents/workflows/ owns one invoked procedure and its own authority boundary as a registered local heading; policy, role and skill authority stay with their owners and are linked, not copied. -->
-
 ## 내용 계약
-
-### 입력과 전제
-
-<!-- 작성 규칙: 이 문서를 작성할 때 필요한 실제 입력, 권한과 전제를 밝힌다. -->
 
 ### 본문과 규칙
 
@@ -68,16 +54,6 @@ updated: "{{UPDATED}}"
 
 ##### Limits
 <!-- 작성 규칙: state what the checks and outputs of this skill do not establish, using only facts from this skill. -->
-
-## 적용과 확인
-
-### 적용 방법
-
-<!-- 작성 규칙: 실제 사용 방법과 적용 대상을 설명한다. -->
-
-### 확인 기준
-
-<!-- 작성 규칙: 이 문서 유형에 해당하는 확인 방법과 한계를 적는다. -->
 
 ## 관계와 출처
 

@@ -1,30 +1,16 @@
 ---
 title: "Argo Notifications Slack Requirement Package"
-version: "4.0.1"
+version: "4.0.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-02"
+updated: "2026-12-23"
 artifact_id: "REQ-0002"
 ---
 
 # Argo Notifications Slack Requirement Package
 
-## 문서 개요
-
-### 목적과 독자
-
-This requirement package lets maintainers, architects, implementers, and reviewers decide which Argo Notifications Slack behaviors and acceptance conditions are required. The source problem and stakeholders are under [Overview](#overview).
-
-### 책임과 적용 범위
-
-platform maintains the requirement authority. Included and excluded behavior is bounded by [In Scope](#in-scope) and [Constraints and Exclusions](#constraints-and-exclusions); implementation detail belongs to downstream owners.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions remain in the cited upstream requirements, boundaries, and payload sections.
 
 ### 본문과 규칙
 
@@ -150,23 +136,3 @@ No separate verification method is stated: each requirement is verified by the e
 | N/A — Acceptance criterion 03 remains acceptance-only | A deliberately triggered sync failure event arrives in the approved Slack channel. |
 | N/A — Acceptance criterion 04 remains acceptance-only | A health degraded event arrives in the approved Slack channel. |
 | N/A — Acceptance criterion 05 remains acceptance-only | A Rollouts abort event arrives in the approved Slack channel. |
-
-## 적용과 확인
-
-### 적용 방법
-
-Apply the decisions and procedures in the role payload under its stated conditions.
-
-### 확인 기준
-
-Check the role payload acceptance or verification conditions and report observed limits.
-
-## 관계와 출처
-
-### 관련 문서
-
-Follow the current upstream and downstream links in the role payload.
-
-### 외부 근거
-
-External evidence, when used, remains attributed and bounded in the role payload.
