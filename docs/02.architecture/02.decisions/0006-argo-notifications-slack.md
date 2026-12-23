@@ -1,6 +1,6 @@
 ---
 title: "Argo Notifications with Slack"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -40,7 +40,7 @@ This record does not state a separate scope for its drivers; the decision applie
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| Built-in ArgoCD Notifications | No extra component; same lifecycle as ArgoCD | An `argocd-notifications-controller` Pod is added; the Slack token path is added to OpenBao by hand | **Chosen** |
+| Built-in ArgoCD Notifications | No separate install; same lifecycle as ArgoCD | An `argocd-notifications-controller` Pod is added; the Slack token path is added to OpenBao by hand | **Chosen** |
 | Standalone Notifications deployment | Not recorded | Needless duplication | Excessive at this scale |
 | Prometheus Alertmanager to Slack | An external Prometheus already exists | Not recorded | ArgoCD is the source of GitOps events, so Notifications fits |
 
