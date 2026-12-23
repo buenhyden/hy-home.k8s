@@ -32,6 +32,18 @@ REGISTRY_PROVIDER_IDS = ("claude", "codex", "antigravity")
 # Claude and Codex share the `.{provider}/` native layout the generic checks
 # read; Antigravity's adapters live under `.agents/` and have their own checks.
 NATIVE_PROVIDER_IDS = ("claude", "codex")
+# The exact Claude baseline. The root gateway already @-imports the lifecycle,
+# provider note and RTK, so this names the other owners and when each applies;
+# loading all of them in every session cost about 68 KB. A change is reviewed here.
+CLAUDE_BASELINE = """\
+Read `.agents/governance/agent-execution.md` before acting. Read the rest when it applies:
+- `.agents/roles/registry.json`: your role's entry, when selecting or delegating a role
+- `docs/00.workspace/04.quality/0002-approval-and-safety.md`: before a protected action, or when work nears credentials, secrets, transcripts, shell history or environment data
+- `docs/00.workspace/04.quality/0001-quality.md`: the rules a check, review or handoff cites
+
+Read the selected canonical role and every skill procedure it requires.
+Tracked configuration does not establish native discovery or runtime enforcement.
+"""
 CODEX_CONFIG_PATH = ".codex/config.toml"
 # The reviewed Codex execpolicy file. A digest keeps
 # it exact the way the config and Claude permission lists are exact; a
@@ -1978,6 +1990,14 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
     for provider in NATIVE_PROVIDER_IDS:
         path = f".{provider}/{provider.upper()}.md"
         baseline = _read_text(root, path, "AGENT-NATIVE-REFERENCE")
+        if provider == "claude":
+            if baseline != CLAUDE_BASELINE:
+                fail(
+                    "AGENT-NATIVE-REFERENCE", "baseline differs from the reviewed text"
+                )
+            for ref in re.findall(r"`([^`]+)`", CLAUDE_BASELINE):
+                _read_regular_file(root, ref, code="AGENT-NATIVE-REFERENCE")
+            continue
         expected = {
             f".{provider}/provider.md",
             REGISTRY_PATH.as_posix(),
@@ -1987,10 +2007,6 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             "docs/00.workspace/04.quality/0001-quality.md",
             "RTK.md",
         }
-        if provider != "codex":
-            # The Claude gateway @-imports these into context, so a baseline
-            # read of them would only load the same text a second time.
-            expected -= _gateway_loader_refs(provider)
         lines = baseline.strip().splitlines()
         refs = [
             match.group(1)
