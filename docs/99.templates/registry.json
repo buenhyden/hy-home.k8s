@@ -3317,6 +3317,12 @@
                 "required": true
               },
               {
+                "key": "Fact or hypothesis",
+                "meaning": "Whether the finding is an observed fact or a hypothesis.",
+                "data_type": "string",
+                "required": true
+              },
+              {
                 "key": "Severity",
                 "meaning": "The justified impact of the finding.",
                 "data_type": "string",
@@ -3387,7 +3393,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the eight H2 headings and the conditional H3 titles of the three report kinds, binds the profiles to it and moves this template's tables to form section IDs. The common core moved the audit reports to the audit core role: Overview to Scope > Subject, with Reference Type, Authority Boundary and Related Documents as H4; Scope to Read Coverage, with Criteria and Inspected Surface and Sources as H4; Definitions / Facts to Findings; Observed Evidence to Evidence; Findings and Gaps to Conflicts and Gaps; Review and Freshness to Actions, with Remediation as Owners, Verification State as Acceptance Conditions and the Review and Freshness text as H4 under it. The core audit.findings table is added; the Criterion, Observation and Remediation tables stay as local tables of their own, and the former ID table keeps only Finding or gap and Severity as Finding Detail, keyed by Finding ID; Classification states whether a finding is confirmed or unverified.",
+          "meaning_map": "At the first adoption no heading, column or sentence of the template changed; the form records the eight H2 headings and the conditional H3 titles of the three report kinds, binds the profiles to it and moves this template's tables to form section IDs. The common core moved the audit reports to the audit core role: Overview to Scope > Subject, with Reference Type, Authority Boundary and Related Documents as H4; Scope to Read Coverage, with Criteria and Inspected Surface and Sources as H4; Definitions / Facts to Findings; Observed Evidence to Evidence; Findings and Gaps to Conflicts and Gaps; Review and Freshness to Actions, with Remediation as Owners, Verification State as Acceptance Conditions and the Review and Freshness text as H4 under it. The core audit.findings table is added; the Criterion, Observation and Remediation tables stay as local tables of their own, and the former ID table keeps only Finding or gap, Fact or hypothesis and Severity as Finding Detail, keyed by Finding ID, because the core table holds its other columns.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }

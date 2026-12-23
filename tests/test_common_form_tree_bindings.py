@@ -2253,6 +2253,28 @@ class CoreTableDocumentTests(unittest.TestCase):
             ["BODY-CORE-TABLE-CELL"],
         )
 
+    def test_a_drifted_finding_detail_table_is_refused(self) -> None:
+        good = "| F-001 | REQ-0001 | EVD-001 | gap | Fix it | platform | Reviewed |"
+
+        def audit(header: str) -> str:
+            return md(
+                "# Reference: Sample",
+                "## Findings",
+                self.table(self.FINDINGS, good)
+                + "\n\n### Conflicts and Gaps\n\n"
+                + self.table(header),
+            )
+
+        for header, expected in (
+            ("| Finding ID | Finding or gap | Fact or hypothesis | Severity |", set()),
+            ("| Finding ID | Finding or gap | Severity |", {"BODY-TABLE-COLUMNS"}),
+        ):
+            with self.subTest(header=header):
+                self.assertEqual(
+                    set(self.rules(AUDIT[0], self.AUDIT_PATH, audit(header), "draft")),
+                    expected,
+                )
+
     def test_the_shared_cell_check_reads_booleans_and_integer_or_none(self) -> None:
         column = CONTRACTS.TableColumn
         table = CONTRACTS.TableContract(

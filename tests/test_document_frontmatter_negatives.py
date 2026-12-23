@@ -29,7 +29,7 @@ from common_document_contract import payload_markdown  # noqa: E402
 RULE = PurePosixPath("docs/00.workspace/03.process/0003-document-lifecycle.md")
 FOLDER_AGENTS = PurePosixPath("docs/AGENTS.md")
 AUDIT_FORM = ROOT / "docs/99.templates/02.templates/90.references/audit.template.md"
-AUDIT_COLUMNS = ["Finding ID", "Finding or gap", "Severity"]
+AUDIT_COLUMNS = ["Finding ID", "Finding or gap", "Fact or hypothesis", "Severity"]
 
 
 class FrontmatterNegativeTest(unittest.TestCase):

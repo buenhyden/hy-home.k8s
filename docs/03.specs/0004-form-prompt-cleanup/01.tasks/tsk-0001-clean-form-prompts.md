@@ -55,25 +55,29 @@ the [Spec](../spec.md).
 
 66 prompts now carry the right particle. The registry prompt for the consequences of a
 product decision equals its template. The local audit table went from eight columns to
-three:
+four:
 
 | Former column | Owner now |
 | --- | --- |
 | ID, Requirement, Evidence, Action, Acceptance | The core column of the same meaning |
-| Fact or hypothesis | `Classification` in the core table |
-| Finding or gap, Severity | `Finding Detail`, keyed by `Finding ID` |
+| Finding or gap, Fact or hypothesis, Severity | `Finding Detail`, keyed by `Finding ID` |
 
 ##### Blockers and Decisions
 
 The registry `schema_version` stays: its shape does not change, which is NO_CHANGE under
-WS-ADR-0015. The version of `COMMON-DOC-FORM-1` stays, because the local audit table is
-outside the shared source and no current document uses the form. No blocker is open.
+WS-ADR-0015. The change level of the audit form is MAJOR, because a table loses required
+columns. Its `contract_version` still stays 2.0.0: on a form with a core role that field
+names the edition of `COMMON-DOC-FORM-1`, a shared edition that keeps its identity, and the
+registry check refuses any other value. The local table lies outside that edition.
+
+The review showed that `Classification` cannot say that a gap is a hypothesis, so
+`Fact or hypothesis` stays in the local table. No blocker is open.
 
 ##### Lifecycle Traceability
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | EVD-002 passed; the review EVD-003 has not run |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | EVD-002, EVD-005 and EVD-006 passed; the criteria are not accepted yet |
 
 #### Verification Evidence
 
@@ -84,10 +88,13 @@ outside the shared source and no current document uses the form. No blocker is o
 | EVD-001 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator request b27915654d3c2808, Claude Code session of 2026-12-23", "scope": ["SPEC-0004", "SPEC-0004-PLAN-0001", "SPEC-0004-TSK-0001"], "reviewed_spec_sha256": "3dad0d98c1b134bc1399e002212334fed2467fe243fe979be84c38dcdb29a38f", "reviewed_plan_sha256": "3a133d9efb1f5979be25ab0f286b36a3e6a0e20b92751f996fbbf667673c68ef", "request_revision": "6dbbb3b9a42cc797bc50f7416573df4719bc0f3c61d6d2ff0c8cea57a76de930", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | Working tree on `c0f6f00e` | Python `unittest`, pinned validation environment | Document and form suites; the new prompt test failed before the change | 0 | PASS | Local output, 2026-12-23 | true | none |
 | EVD-003 | [AC-0003](../spec.md#criteria) | WORK-001 | review | Candidate diff against `main` | none | Independent read-only review | none | NOT_RUN | none | true | none |
+| EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator requests b27915654d3c2808 and 5d23b8cb0e0c08b3, Claude Code session of 2026-12-23", "scope": ["SPEC-0004", "SPEC-0004-PLAN-0001", "SPEC-0004-TSK-0001"], "reviewed_spec_sha256": "1d390a0f64d4f8abedf5287b365d83919d0a87c65f91a2ba0571e691419a149a", "reviewed_plan_sha256": "3a133d9efb1f5979be25ab0f286b36a3e6a0e20b92751f996fbbf667673c68ef", "request_revision": "6dbbb3b9a42cc797bc50f7416573df4719bc0f3c61d6d2ff0c8cea57a76de930", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
+| EVD-005 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | Working tree after the review | Pinned validation environment | `scripts/run-contract-tests.py --root . --suite` for `document`, `document-forms` and `document-tasks`; strict registry, link, profile and lifecycle validators | 0 | PASS | Local output, 2026-12-23; the prompt test refuses a wrong particle and a differing registry prompt | true | none |
+| EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | review | Commit `a8cff6f8` against `main` | Claude Code, Opus 5.6, `Read` only; source write denied | Independent read-only review | none | PASS | Review output, 2026-12-23: no BLOCK; 5 FIX and 3 NOTE, repaired and not reviewed again | true | EVD-003 |
 
 ##### Resolution Links
 
-EVD-003 is open until the review runs; its PASS row names it.
+EVD-006 resolves the open EVD-003.
 
 #### Acceptance Decision
 
@@ -101,14 +108,14 @@ EVD-003 is open until the review runs; its PASS row names it.
 
 ##### Remaining Conditions
 
-The independent review runs before a pull request. The operator decides the three
-criteria.
+The operator decides the three criteria.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The durable owner in the Plan holds its text on the branch only.
+The registry that WS-ADR-0013 governs holds the `Finding Detail` table on the branch only.
+The record itself does not name the table.
 
 ##### Next Owner
 

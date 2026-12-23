@@ -68,13 +68,14 @@ validators.
 
 - **Prompt**: the template and the registry name the same content with the right particle.
 - **Audit findings**: the core table keeps all its columns. The local table `Finding Detail`
-  adds `Finding or gap` and `Severity` for a `Finding ID`. `Classification` in the core
-  table already says whether a finding is confirmed or unverified.
+  adds `Finding or gap`, `Fact or hypothesis` and `Severity` for a `Finding ID`.
 
 ##### Failure Behavior
 
-A form whose prompt differs from its template, or an unresolved particle pair, fails
-`tests/test_a02b_forms.py`. An audit table with other columns fails `BODY-TABLE-COLUMNS`.
+A section prompt that names another content than its form, or takes the wrong particle,
+fails `tests/test_a02b_forms.py`. A table headed `Finding ID` that fits neither audit table
+fails `BODY-TABLE-COLUMNS`. The validator does not recognize a table with another first
+column, so review has to catch the former `ID` table.
 
 #### Acceptance Criteria
 
@@ -82,7 +83,7 @@ A form whose prompt differs from its template, or an unresolved particle pair, f
 
 | Criterion ID | Expected Result |
 | --- | --- |
-| AC-0001 | Each section prompt is grammatical and equal in the form and its template. |
+| AC-0001 | Each section prompt is grammatical and names the same content in the form and its template. |
 | AC-0002 | The audit form asks for each fact of a finding once and keeps the core table. |
 | AC-0003 | An independent review on an observed write-denied surface leaves no unresolved `BLOCK` finding. |
 

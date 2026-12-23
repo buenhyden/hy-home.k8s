@@ -901,7 +901,7 @@ AUDIT_TABLE_KEYS = {
     # The core table asks for the other facts of a finding.
     "Finding Detail": (
         "audit.findings.2",
-        ("Finding ID", "Finding or gap", "Severity"),
+        ("Finding ID", "Finding or gap", "Fact or hypothesis", "Severity"),
         0,
         "Finding ID",
     ),
