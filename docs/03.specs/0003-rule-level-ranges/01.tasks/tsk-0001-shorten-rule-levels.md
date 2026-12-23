@@ -1,8 +1,8 @@
 ---
 title: "Shorten Rule Levels"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "platform"
 updated: "2026-12-23"
 artifact_id: "SPEC-0003-TSK-0001"
@@ -70,13 +70,17 @@ level of each rule. The registry `schema_version` stays: only the meaning text o
 changes, which is NO_CHANGE under WS-ADR-0015. The two workspace policy forms move from
 contract 2.0.0 to 2.1.0, a MINOR step, because a level row accepts one more form. The
 version of `COMMON-DOC-FORM-1` stays: it names the shared source, and the level table is
-a local table outside it. No blocker is open.
+a local table outside it.
+
+On 2026-12-23 the operator accepted all four criteria and asked for the Task to be
+closed and the package removed (request `7e0a0df6fa5a3ddc`). The operator had been told that the
+repairs in `720d815f` were not reviewed again. No blocker is open.
 
 ##### Lifecycle Traceability
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-002, EVD-003, EVD-004, EVD-007, EVD-008 and EVD-009 passed; the criteria are not accepted yet |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | PASS | EVD-002, EVD-003, EVD-004, EVD-007, EVD-008, EVD-009 and EVD-010 |
 
 #### Verification Evidence
 
@@ -93,6 +97,8 @@ a local table outside it. No blocker is open.
 | EVD-007 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Working tree after the review | Python `unittest`, pinned validation environment | History tests with a range over the same, a retired and a missing rule | 0 | PASS | Local output, 2026-12-23. Corrects EVD-002: only the rule table tests failed before the change | true | none |
 | EVD-008 | [AC-0003](../spec.md#criteria) | WORK-001 | review | The 20 corrected decisions at `3e1d0a86` | Claude Code, Opus 5.6, `Read` only; source write denied | Each corrected text compared with its whole record | none | PASS | Review output, 2026-12-23: 1 FIX, repaired and not reviewed again, and 3 NOTE | true | none |
 | EVD-009 | [AC-0004](../spec.md#criteria) | WORK-001 | review | Commit `3e1d0a86` against `main` | Claude Code, Opus 5.6, `Read` only; source write denied, two sessions | Independent read-only review | none | PASS | Review output, 2026-12-23: no BLOCK; 6 FIX and 5 NOTE; the FIX findings were repaired and not reviewed again | true | EVD-005 |
+| EVD-010 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | Merged tree of pull request 596 at `720d815f`, equal to `9d70962a` on `main` | GitHub Actions `CI` | Required checks `ci-summary` and `style-pr` | 0 | PASS | Run 51231797972, 2026-12-23 | true | none |
+| EVD-011 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator request 7e0a0df6fa5a3ddc, Claude Code session of 2026-12-23", "scope": ["SPEC-0003", "SPEC-0003-PLAN-0001", "SPEC-0003-TSK-0001"], "reviewed_spec_sha256": "b074f651246eb23e8dc45fcbf9b6934e2e041806a8b9afbd23da582d099023a1", "reviewed_plan_sha256": "106799d1ecdc38b7b6520517278296f05791b96f51377f0e4a1630e0815bdda9", "request_revision": "c972379c19ebd28db361aa0e40e0bbdef803debe44d89a76ef23ebfa247ec2da", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
 
 ##### Resolution Links
 
@@ -104,26 +110,38 @@ EVD-009 resolves the open EVD-005.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-007, EVD-010 | Operator request `7e0a0df6fa5a3ddc`, 2026-12-23 | operator | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-010 | Operator request `7e0a0df6fa5a3ddc`, 2026-12-23 | operator | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-004, EVD-008 | Operator request `7e0a0df6fa5a3ddc`, 2026-12-23 | operator | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-009 | Operator request `7e0a0df6fa5a3ddc`, 2026-12-23 | operator | platform | none |
 
 ##### Remaining Conditions
 
-The operator decides the four criteria. No recurring check compares the level of a rule
-with an earlier revision; that limit is older than this change.
+None for the criteria. No recurring check compares the level of a rule with an earlier
+revision; that limit is older than this change, and review covers it.
+
+Exit decision for this package, under DOCLIFE-R008 and DOCLIFE-R014:
+
+- **Consumers**: only `docs/03.specs/README.md` links the package; its rows leave with it.
+- **Durable obligations**: in the owner the Promotion Receipt names.
+- **Holds**: none known.
+- **Authority**: operator request `7e0a0df6fa5a3ddc`, which includes removing the package.
+- **Method**: delete the three files in one commit; Git history keeps them.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The durable owner in the Plan holds its text on the branch only.
+The durable owner in the Plan holds its text on `main` since `9d70962a`.
+
+| Promotion ID | Reflected in |
+| --- | --- |
+| Range of rules in the level table | WS-ADR-0013, current-state clarification of 2026-12-23 |
 
 ##### Next Owner
 
-Risk class `high`: a policy validator, forms and accepted decision records change. The
-next owner is the operator.
+Risk class `high`: a policy validator, forms and accepted decision records changed.
+Rollback is a revert of the merge commit. The next owner is platform; no residue is open.
 
 ## 적용과 확인
 
