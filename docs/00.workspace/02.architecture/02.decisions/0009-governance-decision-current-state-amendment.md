@@ -78,6 +78,10 @@ The decision applies to the accepted ADR clauses it replaces, listed under 결�
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One amendment record for the replaced clauses | Every accepted governance decision reads true against the repository | Not recorded | **Chosen** |
+| Successor ADRs that supersede each document | Not recorded | Churns every inbound link | Deletes seven records whose other clauses stay current |
+| Restore the replaced checks and runner | Not recorded | Not recorded | WS-ADR-0006 and WS-ADR-0008 removed them deliberately |
+| Edit the accepted clauses in place | Not recorded | Not recorded | Rejected by Stage 02 rule 3 |
 
 ##### 대안 설명
 
@@ -89,7 +93,8 @@ The decision applies to the accepted ADR clauses it replaces, listed under 결�
 
 ##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under 대안 설명.
+The later decisions are right and only some earlier clauses are stale. An amendment
+replaces those clauses without undoing a decision or deleting a current record.
 
 #### 선택과 근거
 

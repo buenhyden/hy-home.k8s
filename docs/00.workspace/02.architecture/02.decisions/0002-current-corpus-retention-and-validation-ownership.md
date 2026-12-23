@@ -67,6 +67,12 @@ routing.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One current owner per responsibility | Not recorded | Not recorded | **Chosen** |
+| Keep execution rosters in the document registry | Not recorded | Each Spec activation becomes a registry schema concern | Profiles and work packages change at different rates |
+| Copy the validation contract into `scripts/validation/` | Not recorded | Not recorded | A copied registry creates two routing authorities |
+| Keep validation routing in Stage 00 | Not recorded | Not recorded | Stage 00 is the human governance boundary |
+| Preserve every terminal body or old path in Stage 98 | Not recorded | Larger corpus and redirect complexity | Git provides the full body |
+| Pin the working branch and corpus | Not recorded | Normal edits fail for historical reasons | Sealed recovery objects and dependency pins serve reproducibility |
 
 ##### 대안 설명
 
@@ -101,7 +107,8 @@ byte identity is meaningful.
 
 ##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under 대안 설명.
+Each alternative either gives one fact two owners or keeps history as current state.
+Placing each responsibility with the part that changes at its rate avoids both.
 
 #### 선택과 근거
 

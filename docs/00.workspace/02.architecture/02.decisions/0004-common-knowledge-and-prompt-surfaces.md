@@ -71,6 +71,10 @@ context, never a progress ledger of execution state.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Separate common knowledge and prompt surfaces under `.agents/` | Prompt input and output contracts gain an owner | Not recorded | **Chosen** |
+| Absorb the material into existing documents | Fewer paths and no new profile | Orientation material accumulates in policies that own another subject | Prompt contracts are left without an owner |
+| Adopt every optional directory the former decision refused | Internally consistent; removes the need for a future successor | Creates directories with no consumer | Duplicates owners that already exist |
+| Amend the former decision in place | The smallest diff | Not recorded | An accepted decision's body is historical evidence |
 
 ##### 대안 설명
 
@@ -88,7 +92,8 @@ context, never a progress ledger of execution state.
 
 ##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under 대안 설명.
+Prompt contracts and orientation material had no owner. Two small surfaces give them
+one without duplicating the owners that already exist.
 
 #### 선택과 근거
 

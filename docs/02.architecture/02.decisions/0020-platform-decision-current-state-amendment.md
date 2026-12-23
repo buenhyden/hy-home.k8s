@@ -70,6 +70,10 @@ This document states no separate scope for the context; the clauses it replaces 
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One amendment record for the replaced clauses | Every accepted platform decision reads true against the repository | A reader must combine each amended ADR with this record | **Chosen** |
+| Successor ADRs that supersede each document | Not recorded | Churns every inbound link | Deletes six records whose other clauses stay current |
+| Revert the manifests to the old clauses | Not recorded | Not recorded | The current behaviour is the reviewed and wanted state |
+| Edit the accepted clauses in place | Not recorded | Not recorded | Rejected by Stage 02 rule 3 |
 
 ##### 대안 설명
 
@@ -82,7 +86,8 @@ This document states no separate scope for the context; the clauses it replaces 
 
 ##### 비교와 배제 근거
 
-Each option's cost and the reason it was excluded or deferred are stated in its 대안 설명 entry; the Option table above has no rows.
+The manifests are right and only some clauses are stale, so the record changes and not
+the platform. One amendment replaces those clauses and leaves the rest readable.
 
 #### 선택과 근거
 

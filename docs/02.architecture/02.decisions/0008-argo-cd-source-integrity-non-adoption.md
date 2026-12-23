@@ -76,6 +76,12 @@ This record does not state a separate scope for its drivers; the decision applie
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Do not adopt Source Integrity | Reconciliation keeps its current failure surface | The identity gap stays open and recorded | **Chosen** |
+| Commit-SHA pinning of `targetRevision` | Verifiability and reproducibility; addresses the cause of the gap | A deliberate update step per change across thirteen declarations | Not adopted under [PROD-ADR-0010](./0010-mutable-target-revision-retention.md) |
+| Source Integrity with `mode: strict` | Free to configure; answers GitHub account or token compromise | Signing discipline the repository lacks; a fail-closed gate with no confirmed soft rollout | Does not address the mutable-reference cause and covers one of three concerns |
+| Source Integrity in a non-strict mode first | Not recorded | Rests a fail-closed control on an unverified premise | No warn-only or audit mode could be confirmed |
+| Legacy `signatureKeys` | Not recorded | Removal targeted for 4.0 | Deprecated in `3.5.0` |
+| Defer without recording | Not recorded | The trigger would fire again every cycle | A recorded reversal condition stops re-litigation |
 
 ##### 대안 설명
 
@@ -111,7 +117,9 @@ of the prior cycle stops structurally unreachable rows from being re-tested.
 
 ##### 비교와 배제 근거
 
-Each option's cost and the reason it was rejected are stated with that option under 대안 설명, so no separate cost list is kept here.
+The gap comes from a mutable reference. Source Integrity authenticates the symptom,
+and its strict mode could stop reconciliation with no confirmed audit mode, so its
+cost falls on a single-operator lab that recovers by reverting in Git.
 
 #### 선택과 근거
 

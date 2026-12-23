@@ -55,32 +55,20 @@ The state of the two workspaces as of 2026-09-23:
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Keep all four data stores in the external workspace | Data lifetime is decoupled from recreating the k3d cluster; no stateful operator or backups here | The PostgreSQL contract depends on an opt-in profile; if it is off, the live connection fails despite a static PASS | **Chosen** |
+| Move both clusters into k8s | The IP-based cross-repository contract disappears; the lifecycle is managed through GitOps | Persistent storage, an operator and backups are needed, with a risk of losing data when the cluster is recreated | Triple redundancy brings no benefit on one host, and `valkey-cluster` has no consumer |
+| Change the PostgreSQL contract to `mng-pg` | Uses a database that is always running | Mixes the external operations database and k8s app data in one instance | Not recorded |
 
 ##### 대안 설명
 
-**Move both clusters into k8s**
-
-- Good:
-  - The IP-based cross-repository contract disappears, and the lifecycle is
-    managed through GitOps.
-- Bad:
-  - k3d nodes are containers on the same host, so the triple redundancy of
-    Patroni and etcd brings no availability benefit.
-  - Persistent storage, an operator, and backups would have to be introduced,
-    with a risk of losing data when the cluster is recreated.
-  - `valkey-cluster` has no consumer.
-
-**Change the PostgreSQL contract to `mng-pg`**
-
-- Good:
-  - Uses a database that is always running.
-- Bad:
-  - Mixes the external workspace's operations database and k8s app data in one
-    instance.
+k3d nodes are containers on the same host. The first alternative moves the data into
+them; the second keeps it outside but points at a different external database.
 
 ##### 비교와 배제 근거
 
-No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under 대안 설명.
+The cluster can be recreated, so data inside it would need storage, an operator and
+backups with no availability gain on one host. Sharing the operations database would
+mix two owners' data.
 
 #### 선택과 근거
 

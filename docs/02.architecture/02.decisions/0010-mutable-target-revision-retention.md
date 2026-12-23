@@ -70,6 +70,11 @@ chart version. The mutable reference is confined to self-reference.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Keep `targetRevision: main` | Reconciliation stays immediate | The identity gap stays open; a force-push to `main` would be reconciled | **Chosen** |
+| Commit-SHA pinning | Exact reproducibility and immunity to branch rewrites | Manual promotion across twelve declarations; a trailing gap remains by construction | The threat has no vector in a single-operator repository with no force-push workflow |
+| A `release` branch fast-forwarded from `main` | The cheapest way to get a promotion gate | `release` is itself mutable | The lab has no use for the gate |
+| Automated pin-bumping | Keeps reproducibility and immediacy | Machinery that writes commits back to the repository | The synced-revision field already gives the reference |
+| Pin the root Application only | Superficially cheap | Not recorded | Children re-resolve their own `targetRevision`, so nothing changes |
 
 ##### 대안 설명
 
@@ -99,7 +104,9 @@ deploy.
 
 ##### 비교와 배제 근거
 
-No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under 대안 설명.
+One operator authors and deploys against one cluster, so a promotion step buys nothing
+that operator needs. Every alternative adds a step or machinery against a threat this
+repository does not have.
 
 #### 선택과 근거
 

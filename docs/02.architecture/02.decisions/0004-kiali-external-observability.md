@@ -40,27 +40,21 @@ This record does not state a separate scope for its drivers; the decision applie
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| `kiali-server` chart with the external observability stack | Topology, metrics and tracing are visible in one UI; reusing the external stack saves resources in K8s | The network path to Prometheus, Grafana and Tempo must be kept; the egress NetworkPolicy must state the scope; Istio comes first | **Chosen** |
+| Kiali Operator | Operational automation and better lifecycle management | Not recorded | Excessive complexity for a single local instance |
+| Install Prometheus inside K8s | The cluster is self-contained | Resources would be duplicated | An external stack already runs |
+| Use Grafana alone | Reuses the existing Grafana | Not recorded | Cannot visualize the Istio service mesh topology |
 
 ##### 대안 설명
 
-**Kiali Operator**
-
-- Good: operational automation and better lifecycle management
-- Bad: excessive complexity for a single local instance
-
-**Install Prometheus inside K8s**
-
-- Good: the cluster is self-contained
-- Bad: an external stack already runs, so resources would be duplicated
-
-**Use Grafana alone**
-
-- Good: reuses the existing Grafana
-- Bad: cannot visualize the Istio service mesh topology
+The first alternative changes how Kiali is installed, the second where metrics come
+from, and the third drops Kiali.
 
 ##### 비교와 배제 근거
 
-This record keeps each option's costs and exclusion reasons in its own Bad entry under 대안 설명, so no separate cost list is kept here.
+The mesh topology must be visible, which needs Kiali, and the platform is one local
+instance beside an observability stack that already runs. That excludes a second
+Prometheus and an operator.
 
 #### 선택과 근거
 

@@ -77,6 +77,11 @@ scope and date.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Keep the common structure and give each resource one owner | Shared governance, registry, skills and workflows keep their boundaries | Not recorded | **Chosen** |
+| Keep the current ownership restrictions | Minimizes the diff; retains simple presence checks | Domain-fact and current-authority requirements stay unmet | Rejects approved skill-owned gates and output templates |
+| Replace the harness and collapse domain responsibilities | One new layout | Discards working consumers and reviewable boundaries | No demonstrated functional benefit |
+| Move all scripts, tests and documentation below the agent tree | Visual uniformity | Duplicates current authority | Obscures shared tooling and infrastructure owners |
+| Retain root evaluation data and a separate runner | Avoids path migration | Gives up cohesion for one homogeneous concern | One package owns the evidence instead |
 
 ##### 대안 설명
 
@@ -97,7 +102,8 @@ scope and date.
 
 ##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under 대안 설명.
+The existing boundaries work, but the restrictions blocked approved resources. The
+decision relaxes only those and leaves working consumers in place.
 
 #### 선택과 근거
 

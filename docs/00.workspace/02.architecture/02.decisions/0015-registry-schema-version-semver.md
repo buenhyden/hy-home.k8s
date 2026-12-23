@@ -67,6 +67,11 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| A SemVer string for `schema_version` | Carries MINOR and PATCH steps | Not recorded | **Chosen** |
+| The integer 11 | Not recorded | Cannot carry MINOR and PATCH steps | The user decided the string form |
+| Convert every value to `1.0.0` | Not recorded | Erases the generation order code and history rely on | Not recorded |
+| Keep the integer and add a second version field | Not recorded | Two machine owners of one fact would drift | Not recorded |
+| Keep the value at 10 for additive keys | Not recorded | Not recorded | Strict consumers reject an unknown key, so such a key is a breaking change |
 
 ##### 대안 설명
 
@@ -81,7 +86,8 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 ##### 비교와 배제 근거
 
-The reason each option was excluded is stated with it under 대안 설명.
+Consumers must tell a breaking change from an additive one, which one integer cannot
+show. The string form does, and it keeps the existing order and a single owner.
 
 #### 선택과 근거
 

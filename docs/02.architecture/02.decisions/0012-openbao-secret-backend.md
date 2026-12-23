@@ -51,29 +51,19 @@ ClusterSecretStore work unchanged.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| OpenBao with the existing `vault-*` identifiers | Desired state and validation match the actual runtime; the change is limited to the endpoint address and host | The `vault-*` names differ from the product name; a break in Vault API compatibility reopens the ESO provider choice | **Chosen** |
+| Rename the Kubernetes identifiers to `openbao-*` too | Product and resource names match | A live cutover changes the ClusterSecretStore, every ExternalSecret, the NetworkPolicy and the validators together | Secret sync can break in between |
+| Keep Vault | No repository change | Points at a backend that does not exist | The external workspace retired Vault |
 
 ##### 대안 설명
 
-**Rename the Kubernetes identifiers to `openbao-*` too**
-
-- Good:
-  - Product and resource names match.
-- Bad:
-  - It needs a live cutover that changes the ClusterSecretStore, every
-    ExternalSecret, the NetworkPolicy, and the validators together, and secret
-    sync can break in between.
-
-**Keep Vault**
-
-- Good:
-  - No repository change.
-- Bad:
-  - The external workspace retired Vault, so it points at a backend that does
-    not exist.
+Renaming is the chosen backend with a wider change. Keeping Vault leaves the
+repository as it was.
 
 ##### 비교와 배제 근거
 
-No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under 대안 설명.
+Vault no longer runs, so the backend had to change. Keeping the identifiers limits that
+change to the endpoint and avoids a cutover that could interrupt secret sync.
 
 #### 선택과 근거
 

@@ -45,24 +45,19 @@ No separate scope statement exists in this document; the clauses this decision r
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Install Kiali through the `kiali-operator` chart | The decision log matches the desired state; the operator owns the Kiali lifecycle | A controller and a CRD on a local single instance, the complexity PROD-ADR-0004 had avoided | **Chosen** |
+| Return to the `kiali-server` chart | Fewer moving parts for one local instance | Reverses a migration in force since 2026-03-30 | No current requirement drives it |
+| Leave PROD-ADR-0004 unchanged | No decision-log change | An accepted decision would keep contradicting the implementation it governs | Not recorded |
 
 ##### 대안 설명
 
-**Return to the `kiali-server` chart**
-
-- Good: fewer moving parts for one local instance.
-- Bad: reverses a migration that has been in force since 2026-03-30, with no
-  current requirement driving it.
-
-**Leave PROD-ADR-0004 unchanged**
-
-- Good: no decision-log change.
-- Bad: an accepted decision would keep contradicting the implementation it
-  governs.
+The first alternative changes the implementation back to match PROD-ADR-0004. The
+second changes neither the record nor the implementation.
 
 ##### 비교와 배제 근거
 
-No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under 대안 설명.
+The operator install was already in force, so the record had to follow it or the
+migration had to be undone. Nothing required undoing it.
 
 #### 선택과 근거
 

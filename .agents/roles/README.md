@@ -1,29 +1,15 @@
 ---
 title: "Agent Responsibilities"
-version: "3.0.3"
+version: "3.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Agent Responsibilities
 
-## 문서 개요
-
-### 목적과 독자
-
-이 안내는 현재 작업에 맞는 책임 소유자를 찾는 독자를 위한 문서다.
-
-### 책임과 적용 범위
-
-이 안내의 범위는 [책임](#responsibility)과 [제외 책임](#excluded-responsibilities)에 명시한다. 정확한 역할 사실은 [중립 registry](registry.json)와 각 역할 본문이 소유한다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-역할을 선택하기 전에 현재 요청과 해당 책임을 확인한다.
 
 ### 본문과 규칙
 
@@ -233,23 +219,3 @@ Task의 범위가 바뀌면 책임을 다시 판단한다. 정확한 역할, 권
 ##### Checks
 
 상태와 종료 규칙은 위 Add and Find에 함께 있다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 목록과 소유 절을 따라 구체적인 담당자를 찾는다.
-
-### 확인 기준
-
-각 탐색 경로를 현행 registry와 대상 역할 본문에 대조한다.
-
-## 관계와 출처
-
-### 관련 문서
-
-아래 본문에 이 안내의 소유자 링크가 있다.
-
-### 외부 근거
-
-연결한 registry와 역할 본문이 이 경로의 저장소 근거다.

@@ -78,6 +78,10 @@ does not delete or reconfigure foreign LAB services.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One required management Valkey interface; retire the PostgreSQL route | The contract names its actual consumer and stops advertising the former routes | Adminer loses its default target; a PostgreSQL path needs a future reviewed interface | **Chosen** |
+| Keep the opt-in HA PostgreSQL route | Preserves the old Adminer default and EndpointSlices | The `15432/15433` interface does not match the tracked `35432/35433` publication | No current database need; rejected by the user's retirement choice |
+| Redirect Adminer to management or development PostgreSQL | May avoid a separate HA cluster | Host-loopback binds are unreachable from the declared interface; wider exposure needs a security design | Deferred until an actual application need and separate approval |
+| Move data stores into k3d | Not recorded | Changes persistence, backup and runtime ownership | Unnecessary for the current single-host interface |
 
 ##### 대안 설명
 
@@ -99,7 +103,8 @@ does not delete or reconfigure foreign LAB services.
 
 ##### 비교와 배제 근거
 
-Each option's cost and the reason it was excluded or deferred are stated in its 대안 설명 entry; the Option table above has no rows.
+Only Valkey has a current consumer. Every PostgreSQL option keeps, widens or moves an
+interface that no application needs today.
 
 #### 선택과 근거
 

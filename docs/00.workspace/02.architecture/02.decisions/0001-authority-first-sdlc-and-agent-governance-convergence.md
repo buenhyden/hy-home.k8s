@@ -79,6 +79,12 @@ purpose and disagree with the final user-approved ownership boundaries.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Authority-first convergence on one canonical owner per concern | Not recorded | Not recorded | **Chosen** |
+| Keep the current taxonomy with more transition exceptions | Not recorded | Every ordinary change re-authorizes old transitions | Keeps duplicated owners |
+| One repository-wide mechanical rewrite | Not recorded | Recovery evidence would lag deletions | Partial states would be unreviewable |
+| Keep four provider surfaces with one marked dormant | Not recorded | Tracked adapters, fixtures and gates remain maintenance obligations | Runtime support is absent |
+| Preserve full-body Archive records and exact corpus counts | Not recorded | Count pins are mutable current state | Git already stores the prior bodies |
+| Merge Spec, Plan and Tasks into one file | Not recorded | Not recorded | Behavior, strategy and evidence have different lifecycles and reviews |
 
 ##### 대안 설명
 
@@ -113,7 +119,9 @@ have different lifecycle and review responsibilities even when co-located.
 
 ##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under 대안 설명.
+The problem is several owners for one concern. Exceptions, dormant surfaces and copies
+keep them, and a single rewrite cannot be reviewed. Converging one concern at a time
+removes the duplicates in reviewable steps.
 
 #### 선택과 근거
 

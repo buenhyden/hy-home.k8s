@@ -55,6 +55,11 @@ target version instead of being upgraded in place.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Istio 1.31 through a cluster rebuild | A supported release with security fixes, within the Kubernetes range; Gateway API becomes a later option | Discards cluster state the repository does not declare; value or CRD changes may need edits | **Chosen** |
+| Stay on 1.25.2 | Not recorded | Known advisories | Out of support |
+| Stop at 1.30 | Not recorded | Not recorded | Its end of life is about December 2026 |
+| Single jump from 1.25 to 1.31 on a running cluster | Not recorded | Not recorded | Istio does not support it |
+| Canary revisions in two-minor hops | Keeps cluster state | Three upgrades, each with its own notes and verification | The cluster can be rebuilt from the repository |
 
 ##### 대안 설명
 
@@ -69,7 +74,9 @@ target version instead of being upgraded in place.
 
 ##### 비교와 배제 근거
 
-Each option's cost and the reason it was excluded or deferred are stated in its 대안 설명 entry; the Option table above has no rows.
+The target must stay supported, which excludes 1.25 and 1.30. The cluster is
+disposable, so a rebuild reaches 1.31 once where the canary route needs three
+upgrades.
 
 #### 선택과 근거
 

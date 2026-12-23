@@ -40,22 +40,19 @@ This record does not state a separate scope for its drivers; the decision applie
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Record one current platform contract | Active docs point to one decision; static checks can fail on stale contracts | Old decision bodies are no longer available in active docs | **Chosen** |
+| Keep old decisions active with current notes | Preserves narrative context in place | Agents and readers can confuse stale contract text with the current implementation | Not recorded |
+| Delete old decisions without replacement routing | Maximally reduces stale content | Loses in-tree routing to the replacement | Not recorded |
 
 ##### 대안 설명
 
-**Keep Old Decisions Active With Current Notes**
-
-- Good: Preserves narrative context in place.
-- Bad: Allows agents and readers to confuse stale contract text with current implementation.
-
-**Delete Old Decisions Without Replacement Routing**
-
-- Good: Maximally reduces stale content.
-- Bad: Loses in-tree routing to the replacement.
+The alternatives are the two ends of the same question: keep every old decision with
+notes, or remove them and name no successor.
 
 ##### 비교와 배제 근거
 
-This record keeps each option's costs and exclusion reasons in its own Bad entry under 대안 설명, so no separate cost list is kept here.
+Notes leave stale text readable as current, and deletion alone leaves no path to the
+replacement. One current record avoids both, at the cost of the old bodies.
 
 #### 선택과 근거
 

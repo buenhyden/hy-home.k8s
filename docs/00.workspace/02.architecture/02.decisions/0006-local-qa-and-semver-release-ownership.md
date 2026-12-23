@@ -62,6 +62,13 @@ targets merely because the same general request names them.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One local validation graph with purpose-selected checks | Not recorded | Not recorded | **Chosen** |
+| Local and hosted full QA at every delivery stage | An independent hosted observation | Retains repeated work | Conflicts with the selected local execution model |
+| Remove failing or slow checks without transferring their rules | Reduces runtime | Loses ongoing protection and obscures actual failures | Consumer and coverage disposition are required instead |
+| One full local suite for every edit and commit | Simpler to select | Repeats the same successful leaves | Routine document work would depend on unrelated regressions |
+| Remove the whole evaluation evidence domain | Fewer maintained surfaces | Loses the requested comparison and review capacity | The domain stays without recurring grading |
+| Separate SHA-tag and release producers | Preserves the old publication path | Splits release identity and changelog ownership | Not recorded |
+| Synchronize Issue, Spec, Task and Project both ways | Editable copies | Reconciliation machinery without a distinct owner | The authoritative execution state becomes ambiguous |
 
 ##### 대안 설명
 
@@ -85,7 +92,9 @@ targets merely because the same general request names them.
 
 ##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under 대안 설명.
+The aim is to stop repeated work without losing a protection. Full suites repeat work,
+bare removal loses protection, and the other options split the owner of a release or of
+execution state.
 
 #### 선택과 근거
 

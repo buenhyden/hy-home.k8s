@@ -79,6 +79,12 @@ CNI trade, not a defect.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Choose the level per namespace from its own evidence | Enforced where it is safe and observed everywhere else; two namespaces gain a live signal | `istio-system` stays permanently `privileged` | **Chosen** |
+| Enforce Baseline everywhere now | Every workload passes Baseline post-CNI | Rejects every injected pod if the agent is not working on k3d | The post-CNI state is not live-verified |
+| Enforce Restricted everywhere reachable, Helm namespaces included | Currently true for those namespaces | An upgrade that regresses becomes a failed sync during an unrelated change | Compliance is a property of pinned charts; `audit` shows the same regression |
+| Keep `warn` and `audit` only | The conservative reading of the former decision | Declines free safety | `monitoring` and `platform` are provably clean |
+| Add `seccompProfile` first and enforce Restricted on injected namespaces | Restricted there is worth having | Compounds two unknowns into one failure | Rejected for sequencing, not merit |
+| Pin no version, or pin every version | Not recorded | Pinning nothing lets an upgrade reject workloads; pinning everything hides a future tightening | Splitting them keeps the warning channel useful |
 
 ##### 대안 설명
 
@@ -112,7 +118,9 @@ channel useful.
 
 ##### 비교와 배제 근거
 
-No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under 대안 설명.
+The evidence differs by namespace: some are provably clean, and others depend on a CNI
+change that was not live-verified. Enforcement follows that evidence, so a wrong
+assumption shows as a warning and not as rejected pods.
 
 #### 선택과 근거
 

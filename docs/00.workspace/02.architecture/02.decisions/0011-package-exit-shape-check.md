@@ -66,6 +66,10 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| An event-scoped shape check in `staged` mode | Not recorded | No coverage in CI or explicit-ref modes | **Chosen** |
+| Presence gate | Not recorded | Needs a deferral marker the policy forbids | Conflicts with WS-ADR-0010 Decision 5 |
+| No check | Not recorded | Not recorded | Rejected by the user on 2026-11-11 in favour of this rule |
+| Range check in CI | Not recorded | The merge base hides a package created and closed in one range | Rejected for now |
 
 ##### 대안 설명
 
@@ -77,7 +81,8 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 ##### 비교와 배제 근거
 
-The reason each option was excluded is stated with it under 대안 설명.
+The check has to see the deletion itself. The staged index shows it, a CI range can hide
+it, and a presence gate would forbid a package the policy allows to stay.
 
 #### 선택과 근거
 

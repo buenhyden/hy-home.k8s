@@ -63,27 +63,19 @@ The state as of 2026-09-23:
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Host address `192.168.0.13` with host-published ports | The workspaces share no docker network, so recreating a container breaks no cluster contract; TLS to OpenBao is verified | Depends on the external workspace publishing host ports; bootstrap manages the CoreDNS zone and the root CA ConfigMap | **Chosen** |
+| Make the cluster self-sufficient | Changes in the external workspace have no effect | The cluster would own new storage and secret backends | Reverses PROD-ADR-0012, PROD-ADR-0015 and PROD-ADR-0023 |
+| Restore the external workspace's `k3d-hyhome` attachment | No change to this repository | Not recorded | Conflicts with the external workspace owner's decision |
 
 ##### 대안 설명
 
-**Make the cluster self-sufficient**
-
-- Good:
-  - Changes in the external workspace have no effect.
-- Bad:
-  - It reverses PROD-ADR-0012, PROD-ADR-0015, and PROD-ADR-0023, and the cluster would have
-    to own new storage and secret backends.
-
-**Restore the external workspace's `k3d-hyhome` attachment**
-
-- Good:
-  - No change to this repository.
-- Bad:
-  - It conflicts with the external workspace owner's decision.
+The first alternative removes the dependency on the external workspace. The second
+keeps it on container addresses.
 
 ##### 비교와 배제 근거
 
-No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under 대안 설명.
+Earlier decisions keep these services outside the cluster, and the external workspace
+owner ended the shared network. The host address is the path that respects both.
 
 #### 선택과 근거
 

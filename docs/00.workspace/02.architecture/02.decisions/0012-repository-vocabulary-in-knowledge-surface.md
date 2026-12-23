@@ -57,6 +57,9 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One vocabulary document in `.agents/knowledge/` | Term meanings have one owner under stable IDs | Not recorded | **Chosen** |
+| Glossary elsewhere, for example `.agents/governance/` | Not recorded | Not recorded | The package fixes the path, and the user ruled that the current requirement prevails |
+| Keep the SDLC terminology table as the vocabulary | Not recorded | No stable IDs | It mixes meanings with placement rules |
 
 ##### 대안 설명
 
@@ -68,7 +71,8 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 ##### 비교와 배제 근거
 
-The reason each option was excluded is stated with it under 대안 설명.
+Terms need stable IDs and a place that states no rule. The SDLC table fails both, and
+the requirement settles the path.
 
 #### 선택과 근거
 

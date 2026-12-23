@@ -58,6 +58,12 @@ viewpoints. No local Release Record exists: the committed release owner is
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One public contract with governed router envelopes | Authors see one envelope and one placeholder grammar | Not recorded | **Chosen** |
+| Keep README frontmatter-free | Not recorded | Separate classification and validation conventions | Routers would stay outside the common metadata contract |
+| A permanent dual reader for field vocabularies | Not recorded | Preserves a second contract indefinitely | Drift would become invisible |
+| Rename `frontmatter.schema.json` | Not recorded | Path churn without a semantic change | The current name has one responsibility |
+| Add `operation/release` | Not recorded | Not recorded | No consumer outweighs `CHANGELOG.md` and `scripts/release.py` |
+| Let the shared contract replace the local adapters | Not recorded | Moves local paths and lifecycle binding into a shared document | Other workspaces also consume that document |
 
 ##### 대안 설명
 
@@ -83,7 +89,9 @@ other workspaces also consume.
 
 ##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under 대안 설명.
+Every governed document needs the same metadata, and local paths must stay local. The
+excluded options either leave a class of documents outside the contract or put local
+facts into the shared one.
 
 #### 선택과 근거
 

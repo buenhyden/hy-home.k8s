@@ -51,28 +51,19 @@ boundary into a failure boundary.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Replace only the host clause of PROD-ADR-0007 | Prerequisites and failure boundaries match the actual host; nonexistent boundaries leave the operations documents | Bodies written under the WSL2 assumption stay, so readers must read this decision beside them | **Chosen** |
+| Supersede all of PROD-ADR-0007 | The current platform contract gathers in one document | Every unchanged clause is rewritten as a new decision and every citing document moves | Only one host clause changes |
+| Edit the PROD-ADR-0007 body directly | The smallest diff | Not recorded | It erases the record of the decision as it was made |
 
 ##### 대안 설명
 
-**Supersede all of PROD-ADR-0007**
-
-- Good:
-  - The current platform contract gathers in one document.
-- Bad:
-  - Changing one host clause would mean rewriting every unchanged clause as a
-    new decision and moving every document that cites PROD-ADR-0007.
-
-**Edit the PROD-ADR-0007 body directly**
-
-- Good:
-  - The smallest diff.
-- Bad:
-  - Changing an accepted decision's body erases the record of the decision as
-    it was made.
+All three options carry the same host change. They differ in how much of
+PROD-ADR-0007 is rewritten and whether its original text survives.
 
 ##### 비교와 배제 근거
 
-No separate cost-and-risk analysis exists apart from the options; each option's cost, risk and exclusion reason is stated with that option under 대안 설명.
+One clause changed. Replacing it in a new record keeps the original decision readable
+without rewriting the clauses that still hold.
 
 #### 선택과 근거
 

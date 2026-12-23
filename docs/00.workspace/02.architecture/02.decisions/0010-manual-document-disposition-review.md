@@ -73,6 +73,12 @@ policy owners without introducing another registry or storage service.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| A manual pre-disposition review with one policy owner | Not recorded | Not recorded | **Chosen** |
+| Keep unconditional Git recovery | Not recorded | No evidence for holds, historical consumers or recovery of the exact source | Rejected for the current plan |
+| Restore the full archive validation system | Not recorded | Restores the cost WS-ADR-0008 deliberately removed | Deferred; the user selected policy and manual procedure first |
+| Supersede WS-ADR-0008 as a whole | Not recorded | Not recorded | Its remaining decisions still apply |
+| Require a draft Git version after actual batch approval | Not recorded | An intermediate version only represents an observed decision | Rejected for the narrowly authorized case |
+| Allow every new Spec or Plan to start approved | Not recorded | Not recorded | Ordinary creation remains draft-only |
 
 ##### 대안 설명
 
@@ -94,7 +100,9 @@ policy owners without introducing another registry or storage service.
 
 ##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under 대안 설명.
+Recovery alone shows nothing about holds or consumers before a document leaves, and
+the full system costs what was just removed. A manual review gives that evidence at the
+smallest cost.
 
 #### 선택과 근거
 

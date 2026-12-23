@@ -74,6 +74,10 @@ The decision applies to the branch strategy of this repository described under �
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| `main` as the only long-lived branch | A merged change is the deployed and releasable state | Not recorded | **Chosen** |
+| A long-lived `dev` integration branch | Not recorded | Every change would merge twice | No environment deploys it, and its source recommends it for parallel supported versions |
+| Permanent release branches | Not recorded | Not recorded | Releases are tags on reviewed `main` commits, and no released version is maintained separately |
+| Direct commits to `main` | Not recorded | Not recorded | Every change merges through a pull request after hosted checks and independent review |
 
 ##### 대안 설명
 
@@ -89,7 +93,8 @@ The decision applies to the branch strategy of this repository described under �
 
 ##### 비교와 배제 근거
 
-The costs and the reason each option was excluded are stated with that option under 대안 설명.
+There is one environment and one supported version, so a second long-lived branch has
+nothing to hold. Direct commits would skip the review the Git policy requires.
 
 #### 선택과 근거
 

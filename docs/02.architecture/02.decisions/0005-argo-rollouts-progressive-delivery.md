@@ -41,18 +41,20 @@ This record does not state a separate scope for its drivers; the decision applie
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Argo Rollouts | Native ArgoCD integration, Prometheus analysis, Rollouts Dashboard UI | App teams must convert `Deployment` manifests to `Rollout` | **Chosen** |
+| Flagger | Not recorded | Depends heavily on the Istio/Nginx controllers | That dependency adds complexity |
+| Manual deployment | Safe | Not recorded | Not automated |
 
 ##### 대안 설명
 
-The feasible options are the rows of the Alternative table under 비교와 배제 근거.
+Argo Rollouts and Flagger both automate progressive delivery. Manual deployment
+leaves promotion to an operator.
 
 ##### 비교와 배제 근거
 
-| Alternative | Trade-off |
-| ------------- | ------------------------------------------------------------ |
-| Argo Rollouts | Native ArgoCD integration, Prometheus analysis, Rollouts Dashboard UI |
-| Flagger | Flagger depends heavily on the Istio/Nginx controllers, which adds complexity |
-| Manual deployment | Safe but not automated |
+Automation excludes manual deployment. Between the two controllers, Argo Rollouts
+integrates natively with the ArgoCD already in use, while Flagger adds a dependency
+on the ingress and mesh controllers.
 
 #### 선택과 근거
 

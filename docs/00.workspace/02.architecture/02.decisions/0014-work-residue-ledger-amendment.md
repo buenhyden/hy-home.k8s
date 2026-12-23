@@ -72,6 +72,11 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| One JSON ledger for work residue only | Open residue has one machine owner while the Task keeps execution state | Not recorded | **Chosen** |
+| Carry residue in Task rows only | Not recorded | Residue that exists only in Markdown or only in JSON goes undetected | The requirements ask for one machine ledger |
+| A ledger that also holds Task status and evidence | Not recorded | Not recorded | It competes with the Task for execution state |
+| A committed generated view | Not recorded | A copy drifts | Views are derived on demand |
+| Supersede each of the four ADRs | Not recorded | Not recorded | Their other clauses stay current |
 
 ##### 대안 설명
 
@@ -87,7 +92,8 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 ##### 비교와 배제 근거
 
-The reason each option was excluded is stated with it under 대안 설명.
+The requirement asks for a ledger, and the Task must stay the only owner of execution
+state. A ledger limited to residue satisfies both.
 
 #### 선택과 근거
 

@@ -58,6 +58,11 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Optional keys in the registry, amending WS-ADR-0003 | One registry carries the form model | Not recorded | **Chosen** |
+| Bump to generation 11 | Not recorded | The pre-edit guard and the history reader pin generation 10 | Earlier optional keys were added without a bump |
+| Add keys without amending WS-ADR-0003 | Not recorded | Not recorded | Its current key list would become false |
+| A separate form file beside the registry | Not recorded | Two machine owners of document form | Contradicts REQ-0003-FR-0012 |
+| A bare `role` key | Not recorded | Not recorded | The authority guard reserves agent field names |
 
 ##### 대안 설명
 
@@ -73,7 +78,8 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 ##### 비교와 배제 근거
 
-The reason each option was excluded is stated with it under 대안 설명.
+The requirement allows one machine owner of document form, so the keys belong in the
+registry, and the record that lists its keys has to change with them.
 
 #### 선택과 근거
 

@@ -40,27 +40,20 @@ This record does not state a separate scope for its drivers; the decision applie
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
+| Istio `default` profile with Traefik kept for ingress | Service mesh capabilities managed through GitOps; the Traefik-based external exposure does not change | The CRDs need an AppProject update; injected pods run more containers and use more resources; Istio must precede Kiali | **Chosen** |
+| Enable the Istio IngressGateway | Full use of Istio features | Contention for k3d LoadBalancer ports | Port conflicts with the ingress controller |
+| Linkerd | Lighter than Istio and simpler to install | Not recorded | The user requirement is Istio/Kiali |
+| `istioctl` install | Convenient profile-based install | Not recorded | Cannot be managed declaratively through GitOps |
 
 ##### 대안 설명
 
-**Enable the Istio IngressGateway**
-
-- Good: full use of Istio features
-- Bad: port conflicts with the ingress controller and contention for k3d LoadBalancer ports
-
-**Linkerd**
-
-- Good: lighter than Istio and simpler to install
-- Bad: rejected because the user requirement is Istio/Kiali
-
-**istioctl install**
-
-- Good: convenient profile-based install
-- Bad: cannot be managed declaratively through GitOps
+The IngressGateway option is Istio with its own entry point. Linkerd is a different
+mesh, and `istioctl` is a different way to install the same one.
 
 ##### 비교와 배제 근거
 
-This record keeps each option's costs and exclusion reasons in its own Bad entry under 대안 설명, so no separate cost list is kept here.
+The requirement names Istio and Kiali, the ingress ports are already taken, and the
+platform is managed through GitOps. Each excluded option fails one of these.
 
 #### 선택과 근거
 

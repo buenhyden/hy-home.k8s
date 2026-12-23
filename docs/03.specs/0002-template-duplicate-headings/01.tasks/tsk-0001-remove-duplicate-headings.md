@@ -77,6 +77,8 @@ the core binding fixes section IDs, tree and options table, not titles.
 | EVD-002 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria) | WORK-001 | automated | Working tree before the first commit of this branch | Python `unittest`, pinned validation environment | Form, envelope and contract tests, and strict registry, link and profile validators | 0 | PASS | Local output, 2026-12-23 | true | none |
 | EVD-003 | [AC-0003](../spec.md#criteria) | WORK-001 | automated | 86 changed documents outside the pilots, compared with `main` | One-use paragraph comparison | Every paragraph absent from the new text, except listed pointer sentences | 0 | PASS | Local output, 2026-12-23: only role responsibility sentences, which `.agents/roles/registry.json` holds | true | none |
 | EVD-004 | [AC-0005](../spec.md#criteria) | WORK-001 | review | Candidate diff against `main` | none | Independent read-only review | none | NOT_RUN | none | true | none |
+| EVD-005 | [AC-0004](../spec.md#criteria) | WORK-001 | observation | Three pilot decisions of commit `d89b34cc` | none | Operator reply that accepts the pilot style and asks for the other 32 decisions | none | PASS | Claude Code session of 2026-12-23, request `cce682a71a37807d` | true | none |
+| EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | automated | The other 32 decisions, compared with commit `d89b34cc` | One-use text comparison | No byte changes outside the options section, and no content word of that section is lost | 0 | PASS | Local output, 2026-12-23 | true | none |
 
 ##### Resolution Links
 
@@ -96,8 +98,8 @@ EVD-004 is open until the review runs; its PASS row names it.
 
 ##### Remaining Conditions
 
-The operator inspects the three pilots. The options tables of the other
-decisions follow in a later change under the same Spec.
+The independent review runs before a pull request. The operator decides the five
+criteria.
 
 #### Handoff
 
