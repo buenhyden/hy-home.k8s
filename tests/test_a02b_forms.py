@@ -45,6 +45,24 @@ class A02BFormTests(unittest.TestCase):
             if profile_id in self.documents:
                 yield form_id, profile_id, self.documents[profile_id]
 
+    def test_each_section_prompt_is_one_sentence_in_the_form_and_its_template(
+        self,
+    ) -> None:
+        for form_id, (_, template_id) in A02B_FORMS:
+            template = (ROOT / self.sources[template_id]).read_text("utf-8")
+            for section in self.forms[form_id]["sections"]:
+                with self.subTest(section=section["section_id"]):
+                    prompts = [
+                        line.split(" 구체적인 사실과 근거로")[0][:-1]
+                        for line in template.splitlines()
+                        if " 구체적인 사실과 근거로" in line
+                    ]
+                    self.assertIn(f"<!-- 작성 규칙: {section['content']}", prompts)
+        for path in (ROOT / "docs/99.templates").rglob("*"):
+            if path.suffix in (".md", ".json"):
+                with self.subTest(path=path.name):
+                    self.assertNotIn("을(를)", path.read_text("utf-8"))
+
     def test_decision_headings_never_repeat_their_parent_in_another_language(
         self,
     ) -> None:

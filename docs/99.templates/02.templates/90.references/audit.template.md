@@ -67,9 +67,9 @@ artifact_id: "{{ARTIFACT_ID}}"
 | --- | --- | --- | --- | --- | --- | --- |
 | <!-- 작성 규칙: Give a stable finding ID. --> | <!-- 작성 규칙: Name the current obligation it affects. --> | <!-- 작성 규칙: Cite the directly checked evidence. --> | <!-- 작성 규칙: Record confirmed, gap, conflict, unverified or not-applicable. --> | <!-- 작성 규칙: Name the concrete correction. --> | <!-- 작성 규칙: Name its owner. --> | <!-- 작성 규칙: State the condition that closes it. --> |
 
-| ID | Finding or gap | Requirement | Fact or hypothesis | Severity | Evidence | Action | Acceptance |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| <!-- 작성 규칙: Give a stable finding ID. --> | <!-- 작성 규칙: State the deviation or evidence gap. --> | <!-- 작성 규칙: Name the requirement ID it affects, or N/A. --> | <!-- 작성 규칙: Say whether it is an observed fact or a hypothesis. --> | <!-- 작성 규칙: State justified impact. --> | <!-- 작성 규칙: Cite the observation. --> | <!-- 작성 규칙: Name the proposed action and its owner. --> | <!-- 작성 규칙: State what evidence would accept the action. --> |
+| Finding ID | Finding or gap | Severity |
+| --- | --- | --- |
+| <!-- 작성 규칙: Repeat the finding ID of the table above. --> | <!-- 작성 규칙: State the deviation or evidence gap. --> | <!-- 작성 규칙: State justified impact. --> |
 
 #### Actions
 ##### Owners

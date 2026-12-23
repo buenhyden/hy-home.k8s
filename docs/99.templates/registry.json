@@ -3301,12 +3301,12 @@
             "authority_ref": "WS-ADR-0013"
           },
           {
-            "name": "ID",
+            "name": "Finding Detail",
             "section": "audit.findings.2",
             "columns": [
               {
-                "key": "ID",
-                "meaning": "A stable finding identifier.",
+                "key": "Finding ID",
+                "meaning": "The identifier of a row of the core findings table.",
                 "data_type": "string",
                 "required": true
               },
@@ -3317,44 +3317,14 @@
                 "required": true
               },
               {
-                "key": "Requirement",
-                "meaning": "The requirement ID the finding affects, or N/A.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Fact or hypothesis",
-                "meaning": "Whether the finding is an observed fact or a hypothesis.",
-                "data_type": "string",
-                "required": true
-              },
-              {
                 "key": "Severity",
                 "meaning": "The justified impact of the finding.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Evidence",
-                "meaning": "The observation that supports the finding.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Action",
-                "meaning": "The proposed action and its owner.",
-                "data_type": "string",
-                "required": true
-              },
-              {
-                "key": "Acceptance",
-                "meaning": "The evidence that would accept the action.",
                 "data_type": "string",
                 "required": true
               }
             ],
             "minimum_rows": 0,
-            "row_identity": "ID",
+            "row_identity": "Finding ID",
             "authority_ref": "WS-ADR-0013"
           },
           {
@@ -3417,7 +3387,7 @@
           ]
         },
         "migration": {
-          "meaning_map": "No heading, column or sentence of the template changes; the form records the eight H2 headings and the conditional H3 titles of the three report kinds, binds the profiles to it and moves this template's tables to form section IDs. The common core moved the audit reports to the audit core role: Overview to Scope > Subject, with Reference Type, Authority Boundary and Related Documents as H4; Scope to Read Coverage, with Criteria and Inspected Surface and Sources as H4; Definitions / Facts to Findings; Observed Evidence to Evidence; Findings and Gaps to Conflicts and Gaps; Review and Freshness to Actions, with Remediation as Owners, Verification State as Acceptance Conditions and the Review and Freshness text as H4 under it. The core audit.findings table is added; the Criterion, Observation, ID and Remediation tables stay as local tables of their own.",
+          "meaning_map": "No heading, column or sentence of the template changes; the form records the eight H2 headings and the conditional H3 titles of the three report kinds, binds the profiles to it and moves this template's tables to form section IDs. The common core moved the audit reports to the audit core role: Overview to Scope > Subject, with Reference Type, Authority Boundary and Related Documents as H4; Scope to Read Coverage, with Criteria and Inspected Surface and Sources as H4; Definitions / Facts to Findings; Observed Evidence to Evidence; Findings and Gaps to Conflicts and Gaps; Review and Freshness to Actions, with Remediation as Owners, Verification State as Acceptance Conditions and the Review and Freshness text as H4 under it. The core audit.findings table is added; the Criterion, Observation and Remediation tables stay as local tables of their own, and the former ID table keeps only Finding or gap and Severity as Finding Detail, keyed by Finding ID; Classification states whether a finding is confirmed or unverified.",
           "retained_history": "Not retained: the earlier layouts left with the history reset of 2026-12-12.",
           "rollback": "Revert the change that introduced this form."
         }
@@ -21054,7 +21024,7 @@
             "condition": "always",
             "content": "대상 자산과 보존 기간",
             "required_content": [
-              "대상 자산과 보존 기간을(를) 사실과 근거로 구체적으로 적는다."
+              "대상 자산과 보존 기간을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21078,7 +21048,7 @@
             "condition": "always",
             "content": "정기 점검과 분석 절차",
             "required_content": [
-              "정기 점검과 분석 절차을(를) 사실과 근거로 구체적으로 적는다."
+              "정기 점검과 분석 절차를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21102,7 +21072,7 @@
             "condition": "always",
             "content": "장애 복구와 롤백 절차",
             "required_content": [
-              "장애 복구와 롤백 절차을(를) 사실과 근거로 구체적으로 적는다."
+              "장애 복구와 롤백 절차를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21126,7 +21096,7 @@
             "condition": "always",
             "content": "작업을 멈추는 조건",
             "required_content": [
-              "작업을 멈추는 조건을(를) 사실과 근거로 구체적으로 적는다."
+              "작업을 멈추는 조건을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21167,7 +21137,7 @@
             "condition": "always",
             "content": "지원 OS와 툴체인",
             "required_content": [
-              "지원 OS와 툴체인을(를) 사실과 근거로 구체적으로 적는다."
+              "지원 OS와 툴체인을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21191,7 +21161,7 @@
             "condition": "always",
             "content": "공급자별 샌드박스와 권한 경계",
             "required_content": [
-              "공급자별 샌드박스와 권한 경계을(를) 사실과 근거로 구체적으로 적는다."
+              "공급자별 샌드박스와 권한 경계를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21215,7 +21185,7 @@
             "condition": "always",
             "content": "러너와 시크릿 경계",
             "required_content": [
-              "러너와 시크릿 경계을(를) 사실과 근거로 구체적으로 적는다."
+              "러너와 시크릿 경계를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21239,7 +21209,7 @@
             "condition": "always",
             "content": "미지원·미관측 범위",
             "required_content": [
-              "미지원·미관측 범위을(를) 사실과 근거로 구체적으로 적는다."
+              "미지원·미관측 범위를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21280,7 +21250,7 @@
             "condition": "always",
             "content": "품질 속성과 위험 등급",
             "required_content": [
-              "품질 속성과 위험 등급을(를) 사실과 근거로 구체적으로 적는다."
+              "품질 속성과 위험 등급을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21304,7 +21274,7 @@
             "condition": "always",
             "content": "Commit · Push · PR · Merge 단계별 검증",
             "required_content": [
-              "Commit · Push · PR · Merge 단계별 검증을(를) 사실과 근거로 구체적으로 적는다."
+              "Commit · Push · PR · Merge 단계별 검증을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21328,7 +21298,7 @@
             "condition": "always",
             "content": "실패 처리와 예외 기준",
             "required_content": [
-              "실패 처리와 예외 기준을(를) 사실과 근거로 구체적으로 적는다."
+              "실패 처리와 예외 기준을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21369,7 +21339,7 @@
             "condition": "always",
             "content": "Rule ID · 조건 · 요구사항 · 강제 수단 · 증거 표",
             "required_content": [
-              "Rule ID · 조건 · 요구사항 · 강제 수단 · 증거 표을(를) 사실과 근거로 구체적으로 적는다."
+              "Rule ID · 조건 · 요구사항 · 강제 수단 · 증거 표를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21393,7 +21363,7 @@
             "condition": "always",
             "content": "상태 전이와 승인 절차",
             "required_content": [
-              "상태 전이와 승인 절차을(를) 사실과 근거로 구체적으로 적는다."
+              "상태 전이와 승인 절차를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21417,7 +21387,7 @@
             "condition": "always",
             "content": "예외 처리와 만료 규칙",
             "required_content": [
-              "예외 처리와 만료 규칙을(를) 사실과 근거로 구체적으로 적는다."
+              "예외 처리와 만료 규칙을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21458,7 +21428,7 @@
             "condition": "always",
             "content": "워크스페이스의 정체성과 목적",
             "required_content": [
-              "워크스페이스의 정체성과 목적을(를) 사실과 근거로 구체적으로 적는다."
+              "워크스페이스의 정체성과 목적을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21482,7 +21452,7 @@
             "condition": "always",
             "content": "지원 범위와 명시적 비대상",
             "required_content": [
-              "지원 범위와 명시적 비대상을(를) 사실과 근거로 구체적으로 적는다."
+              "지원 범위와 명시적 비대상을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21506,7 +21476,7 @@
             "condition": "always",
             "content": "디렉터리별 책임과 정본 소유 경계",
             "required_content": [
-              "디렉터리별 책임과 정본 소유 경계을(를) 사실과 근거로 구체적으로 적는다."
+              "디렉터리별 책임과 정본 소유 경계를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21547,7 +21517,7 @@
             "condition": "always",
             "content": "로컬 용어를 정의하는 규칙",
             "required_content": [
-              "로컬 용어를 정의하는 규칙을(를) 사실과 근거로 구체적으로 적는다."
+              "로컬 용어를 정의하는 규칙을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21571,7 +21541,7 @@
             "condition": "always",
             "content": "용어 · 정의 · 사용 맥락 · 정본 소유자 표",
             "required_content": [
-              "용어 · 정의 · 사용 맥락 · 정본 소유자 표을(를) 사실과 근거로 구체적으로 적는다."
+              "용어 · 정의 · 사용 맥락 · 정본 소유자 표를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21595,7 +21565,7 @@
             "condition": "always",
             "content": "공통 용어집과의 경계와 복제 금지",
             "required_content": [
-              "공통 용어집과의 경계와 복제 금지을(를) 사실과 근거로 구체적으로 적는다."
+              "공통 용어집과의 경계와 복제 금지를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21636,7 +21606,7 @@
             "condition": "always",
             "content": "이해관계자와 그 관심사",
             "required_content": [
-              "이해관계자와 그 관심사을(를) 사실과 근거로 구체적으로 적는다."
+              "이해관계자와 그 관심사를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21660,7 +21630,7 @@
             "condition": "always",
             "content": "제어 평면과 시스템 경계",
             "required_content": [
-              "제어 평면과 시스템 경계을(를) 사실과 근거로 구체적으로 적는다."
+              "제어 평면과 시스템 경계를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21684,7 +21654,7 @@
             "condition": "always",
             "content": "구성 요소와 인터페이스",
             "required_content": [
-              "구성 요소와 인터페이스을(를) 사실과 근거로 구체적으로 적는다."
+              "구성 요소와 인터페이스를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21708,7 +21678,7 @@
             "condition": "always",
             "content": "실행과 수명주기 관점",
             "required_content": [
-              "실행과 수명주기 관점을(를) 사실과 근거로 구체적으로 적는다."
+              "실행과 수명주기 관점을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21732,7 +21702,7 @@
             "condition": "always",
             "content": "품질 속성과 제약",
             "required_content": [
-              "품질 속성과 제약을(를) 사실과 근거로 구체적으로 적는다."
+              "품질 속성과 제약을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21786,7 +21756,7 @@
             "condition": "always",
             "content": "문제와 결정을 이끈 동인",
             "required_content": [
-              "문제와 결정을 이끈 동인을(를) 사실과 근거로 구체적으로 적는다."
+              "문제와 결정을 이끈 동인을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21876,7 +21846,7 @@
             "condition": "always",
             "content": "검토한 대안과 장단점",
             "required_content": [
-              "검토한 대안과 장단점을(를) 사실과 근거로 구체적으로 적는다."
+              "검토한 대안과 장단점을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -21966,7 +21936,7 @@
             "condition": "always",
             "content": "선택한 결정과 근거",
             "required_content": [
-              "선택한 결정과 근거을(를) 사실과 근거로 구체적으로 적는다."
+              "선택한 결정과 근거를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22056,7 +22026,7 @@
             "condition": "always",
             "content": "결정의 영향과 후속 조치",
             "required_content": [
-              "결정의 영향과 후속 조치을(를) 사실과 근거로 구체적으로 적는다."
+              "결정의 영향과 후속 조치를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22278,7 +22248,7 @@
             "condition": "always",
             "content": "설계 대상과 제품 경계",
             "required_content": [
-              "설계 대상과 제품 경계을(를) 사실과 근거로 구체적으로 적는다."
+              "설계 대상과 제품 경계를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22302,7 +22272,7 @@
             "condition": "always",
             "content": "컴포넌트와 데이터 흐름",
             "required_content": [
-              "컴포넌트와 데이터 흐름을(를) 사실과 근거로 구체적으로 적는다."
+              "컴포넌트와 데이터 흐름을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22326,7 +22296,7 @@
             "condition": "always",
             "content": "배포와 운영 토폴로지",
             "required_content": [
-              "배포와 운영 토폴로지을(를) 사실과 근거로 구체적으로 적는다."
+              "배포와 운영 토폴로지를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22350,7 +22320,7 @@
             "condition": "always",
             "content": "지속 운영 문서로 승격할 계획",
             "required_content": [
-              "지속 운영 문서로 승격할 계획을(를) 사실과 근거로 구체적으로 적는다."
+              "지속 운영 문서로 승격할 계획을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22404,7 +22374,7 @@
             "condition": "always",
             "content": "맥락과 제약",
             "required_content": [
-              "맥락과 제약을(를) 사실과 근거로 구체적으로 적는다."
+              "맥락과 제약을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22494,7 +22464,7 @@
             "condition": "always",
             "content": "검토한 대안",
             "required_content": [
-              "검토한 대안을(를) 사실과 근거로 구체적으로 적는다."
+              "검토한 대안을 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22584,7 +22554,7 @@
             "condition": "always",
             "content": "선택과 근거",
             "required_content": [
-              "선택과 근거을(를) 사실과 근거로 구체적으로 적는다."
+              "선택과 근거를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",
@@ -22672,9 +22642,9 @@
             "order": 4,
             "requiredness": "required",
             "condition": "always",
-            "content": "운영 영향과 이관 대상",
+            "content": "결정의 영향과 후속 조치",
             "required_content": [
-              "운영 영향과 이관 대상을(를) 사실과 근거로 구체적으로 적는다."
+              "결정의 영향과 후속 조치를 사실과 근거로 구체적으로 적는다."
             ],
             "prohibited_content": [
               "다른 소유자의 규칙을 복제하거나 미관측 동작을 완료로 적지 않는다.",

@@ -29,16 +29,7 @@ from common_document_contract import payload_markdown  # noqa: E402
 RULE = PurePosixPath("docs/00.workspace/03.process/0003-document-lifecycle.md")
 FOLDER_AGENTS = PurePosixPath("docs/AGENTS.md")
 AUDIT_FORM = ROOT / "docs/99.templates/02.templates/90.references/audit.template.md"
-AUDIT_COLUMNS = [
-    "ID",
-    "Finding or gap",
-    "Requirement",
-    "Fact or hypothesis",
-    "Severity",
-    "Evidence",
-    "Action",
-    "Acceptance",
-]
+AUDIT_COLUMNS = ["Finding ID", "Finding or gap", "Severity"]
 
 
 class FrontmatterNegativeTest(unittest.TestCase):
@@ -117,7 +108,7 @@ class AuditFormColumnsTest(unittest.TestCase):
             and (i == 0 or not lines[i - 1].startswith("|"))
         ]
         self.assertEqual(headers[0][1][0], "Finding ID")
-        index, columns = next(h for h in headers if h[1][0] == "ID")
+        index, columns = headers[1]
         self.assertEqual(columns, AUDIT_COLUMNS)
         self.assertEqual(lines[index + 2].count("작성 규칙"), len(AUDIT_COLUMNS))
 
