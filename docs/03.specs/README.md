@@ -143,6 +143,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 - `docs/02.architecture/01.descriptions/`
 - `docs/02.architecture/02.decisions/`
 - [05.operations/runbooks](../05.operations/03.runbooks/README.md)
+- [Stage 99 양식 안내](../99.templates/README.md)
 - [Archive Index](../98.archive/README.md)
 
 ###### Policy and Templates

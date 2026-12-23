@@ -108,8 +108,8 @@ This record names no separate approver or approval date; its lineage is recorded
 
 ### 관련 문서
 
-**Current-state clarification (2026-09-14).** The Decision's "`Certificate` CR"
-wording no longer describes the implementation: no `kind: Certificate` manifest
+**Current-state clarification (2026-09-14).** The "`Certificate` CR" wording in
+결정 내용 no longer describes the implementation: no `kind: Certificate` manifest
 exists under `gitops/` or `infrastructure/`. Headlamp, Kiali, Argo Rollouts and
 adminer obtain TLS through the cert-manager ingress-shim annotation
 `cert-manager.io/cluster-issuer: mkcert-ca-issuer` on each Ingress, which keeps

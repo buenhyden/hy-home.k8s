@@ -124,13 +124,13 @@ without rewriting the clauses that still hold.
 ### 관련 문서
 
 **Current-state clarification (2026-12-01).** [PROD-ADR-0022](./0022-k3d-network-current-state-amendment.md)
-replaces the `172.18.0.240` address in the Decision and in the 2026-11-05
+replaces the `172.18.0.240` address in 권한과 효력 and in the 2026-11-05
 clarification below. The k3d network `k3d-hyhome` is pinned to `10.250.0.0/24`,
 and Service `traefik/traefik` has the MetalLB address
 `10.250.0.240`. The decision itself is unchanged.
 
 **Current-state clarification (2026-11-05).** The LoadBalancer `172.18.0.240`
-named in the Decision now belongs to Service `traefik/traefik` under
+named in 권한과 효력 now belongs to Service `traefik/traefik` under
 [PROD-ADR-0018](./0018-ingress-nginx-replacement-with-traefik.md); browser entry is
 the dedicated router `192.168.0.14` ([PROD-ADR-0014](./0014-dedicated-k8s-ingress-router.md)).
 The external services workspace's containers left `k3d-hyhome` under

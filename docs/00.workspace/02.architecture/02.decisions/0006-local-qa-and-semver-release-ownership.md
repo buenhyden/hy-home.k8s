@@ -93,8 +93,8 @@ targets merely because the same general request names them.
 ##### 비교와 배제 근거
 
 The aim is to stop repeated work without losing a protection. Full suites repeat work,
-bare removal loses protection, and the other options split the owner of a release or of
-execution state.
+bare removal loses protection or review capacity, and the last two options split the
+owner of a release or of execution state.
 
 #### 선택과 근거
 

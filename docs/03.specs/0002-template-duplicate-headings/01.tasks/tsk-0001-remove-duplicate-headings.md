@@ -67,7 +67,7 @@ the core binding fixes section IDs, tree and options table, not titles.
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | NOT_RUN | EVD-002, EVD-003, EVD-005 and EVD-006 passed; the first review EVD-007 failed and its repair is reviewed next |
+| WORK-001 | [AC-0001](../spec.md#criteria), [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | NOT_RUN | EVD-002, EVD-003, EVD-005 and EVD-006 passed; the first review EVD-007 failed and EVD-009 passed on the repair |
 
 #### Verification Evidence
 
@@ -83,10 +83,12 @@ the core binding fixes section IDs, tree and options table, not titles.
 | EVD-006 | [AC-0003](../spec.md#criteria) | WORK-001 | automated | The other 32 decisions, compared with commit `d89b34cc` | One-use text comparison | No byte changes outside the options section, and no content word of that section is lost | 0 | PASS | Local output, 2026-12-23 | true | none |
 | EVD-007 | [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | WORK-001 | review | Commit `65127969` against `main` | Claude Code 2.1.356, Opus 5.6, `Read` only; source write denied | Independent read-only review | none | FAIL | Review output, 2026-12-23: 1 BLOCK, 5 FIX, 2 NOTE; the reviewer could not open the diff files | true | none |
 | EVD-008 | [AC-0001](../spec.md#criteria) | WORK-001 | observation | {"actor": "user", "approval_ref": "Operator requests cce682a71a37807d, 8072b5b79ce08c05 and 3c70e6c53da2d7dc, Claude Code session of 2026-12-23", "scope": ["SPEC-0002", "SPEC-0002-PLAN-0001", "SPEC-0002-TSK-0001"], "reviewed_spec_sha256": "d8595f509596907c15ce6455cf35ec6dd6b58cdd53f038d9b9162873bebe532b", "reviewed_plan_sha256": "acc07f85ac74c408f90ae2155851fe83bc79065c61e5dbf0ad3119bfcf688178", "request_revision": "026f1ca7c15eaf8a98cfc0ba765ce1844fa896675112205f6f6de524b33bbb27", "validity": "confirmed", "revocation": "none"} | none | Scoped execution approval | none | PASS | Inputs and Authority of this Task; the SHA-256 values are document hashes # pragma: allowlist secret | true | none |
+| EVD-009 | [AC-0004](../spec.md#criteria), [AC-0005](../spec.md#criteria) | WORK-001 | review | Commit `1eee819d` against `main` | Claude Code 2.1.356, Opus 5.6, `Read` only; source write denied | Independent read-only review | none | PASS | Review output, 2026-12-23: no BLOCK and no lost rule; 5 FIX and 5 NOTE, repaired in the next commit and not reviewed again | true | EVD-007 |
+| EVD-010 | [AC-0005](../spec.md#criteria) | WORK-001 | review | Commit `1eee819d` against `main` | Claude Code 2.1.356, Opus 5.6, `Read` only; source write denied | Independent read-only review | none | PASS | Review output, 2026-12-23: the same run as EVD-009 | true | EVD-004 |
 
 ##### Resolution Links
 
-EVD-004 is open until the review runs; its PASS row names it.
+EVD-009 resolves the failed EVD-007 and EVD-010 the open EVD-004; both cite one run.
 
 #### Acceptance Decision
 

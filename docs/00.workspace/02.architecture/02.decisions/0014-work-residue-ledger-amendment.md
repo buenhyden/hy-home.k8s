@@ -72,7 +72,7 @@ The affected clauses and documents are named in 결정 내용 and Lifecycle Trac
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| One JSON ledger for work residue only | Markdown-only or JSON-only residue becomes detectable; the requirement and the no-ledger clauses read consistently | A reader must combine each amended ADR with this record | **Chosen** |
+| One JSON ledger for work residue only | Markdown-only or JSON-only residue becomes detectable once package 2 exists; the requirement and the no-ledger clauses read consistently | A reader must combine each amended ADR with this record | **Chosen** |
 | Carry residue in Task rows only | Not recorded | Residue that exists only in Markdown or only in JSON goes undetected | The requirements ask for one machine ledger |
 | A ledger that also holds Task status and evidence | Not recorded | Not recorded | It competes with the Task for execution state |
 | A committed generated view | Not recorded | A copy drifts | Views are derived on demand |

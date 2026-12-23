@@ -55,7 +55,8 @@ existing PR candidate job and environment.
 
 ##### 비교와 배제 근거
 
-The benefit, cost and risk of each option are stated in the option table above.
+Local validation alone leaves the hosted gap this decision has to close. The shared job
+closes it without a second setup and keeps the required job name.
 
 #### 선택과 근거
 

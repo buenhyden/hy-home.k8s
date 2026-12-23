@@ -59,7 +59,8 @@ by scope and update their consumers together.
 
 ##### 비교와 배제 근거
 
-The benefit, cost and risk of each option are stated in the option table above.
+One meaning needs one owner. Copies can disagree, and a single local glossary keeps
+shared meanings tied to local terms. Dividing by scope satisfies both.
 
 #### 선택과 근거
 

@@ -91,8 +91,8 @@ other workspaces also consume.
 
 One contract has to cover every governed document while local paths stay local. A
 frontmatter-free README and a dual reader break the first condition, and replacing the
-adapters breaks the second. The rename and the release profile add change without a
-consumer that needs it.
+adapters breaks the second. The rename changes no meaning, and the release profile
+has no demonstrated consumer.
 
 #### 선택과 근거
 
@@ -140,8 +140,8 @@ its body carries them or there are none; every other role keeps all eight
 sections. Before that,
 README, runbook, policy, prompt and other documents carried about 480 sections that only
 pointed at their role body. Edition 1.3.0 (adopted 2026-12-23) extends the rule to
-the decision, architecture, requirement, role, rule, provider and workspace
-forms, whose documents carried the same pointer sentences.
+the decision, architecture, requirement, role, rule, provider, workflow and
+workspace forms, whose documents carried the same pointer sentences.
 
 A numbered stage document declares its Registry-fixed `layer`. A profile with
 stable identity declares `artifact_id`. Router READMEs declare neither

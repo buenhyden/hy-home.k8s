@@ -101,8 +101,8 @@ policy owners without introducing another registry or storage service.
 ##### 비교와 배제 근거
 
 Recovery alone shows nothing about holds or consumers before a document leaves, and
-the full system costs what was just removed. A manual review gives that evidence at the
-smallest cost.
+the full system restores a cost that was removed on purpose. A manual review gives that
+evidence without the archive sweeps.
 
 #### 선택과 근거
 

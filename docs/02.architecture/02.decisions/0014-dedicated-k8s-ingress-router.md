@@ -144,7 +144,7 @@ external Traefik fails the second.
 ### 관련 문서
 
 **Current-state clarification (2026-12-01).** [PROD-ADR-0022](./0022-k3d-network-current-state-amendment.md)
-replaces the `172.18.0.240` address in Context, Decision and the 2026-10-27
+replaces the `172.18.0.240` address in 맥락과 제약, 권한과 효력 and the 2026-10-27
 clarification below. The k3d network `k3d-hyhome` is pinned to `10.250.0.0/24`,
 and Service `traefik/traefik` has the MetalLB address
 `10.250.0.240`. The decision itself is unchanged.

@@ -39,7 +39,7 @@ This record does not state a separate scope for its drivers; the decision applie
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 | Helm install with App-of-Apps and ApplicationSet | Install, upgrade and rollback are standardized; permission separation along project boundaries becomes clear | The Helm values schema must keep being tracked | **Chosen** |
-| Raw `install.yaml` with a kustomize patch | Directly tied to the official manifests | Patch complexity grows as external backends and settings are added | Not recorded |
+| Raw `install.yaml` with a kustomize patch | Directly tied to the official manifests | Patch complexity grows as external backends and settings are added | Managing Helm values is better than raw manifests here |
 | Operator-centered ArgoCD install | Operator-managed lifecycle | More learning and operating complexity | Excessive for the local scope |
 
 ##### 대안 설명

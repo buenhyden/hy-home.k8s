@@ -55,7 +55,7 @@ the network to `10.250.0.0/24` and moved the MetalLB pool to
 hy-home.docker GDE-0077. The accepted decisions still say:
 
 - **PROD-ADR-0013:** the ingress LoadBalancer `172.18.0.240` does not change
-  (결정 내용), and its 2026-11-05 clarification names `172.18.0.240` for
+  (권한과 효력), and its 2026-11-05 clarification names `172.18.0.240` for
   Service `traefik/traefik`.
 - **PROD-ADR-0014:** ingress-nginx is a LoadBalancer on MetalLB `172.18.0.240`
   (맥락과 제약), the Service keeps that address (권한과 효력), and its 2026-10-27
@@ -104,8 +104,8 @@ PROD-ADR-0018 stays accepted.
    the server-internal validation path; browser entry stays the router
    `192.168.0.14` (PROD-ADR-0014).
 3. **Where each statement applies.** PROD-ADR-0013's "the ingress-nginx
-   LoadBalancer `172.18.0.240` … do not change", PROD-ADR-0014's Context and
-   Decision statements about `172.18.0.240`, and the 2026-11-05 (PROD-ADR-0013,
+   LoadBalancer `172.18.0.240` … do not change", PROD-ADR-0014's 맥락과 제약 and
+   권한과 효력 statements about `172.18.0.240`, and the 2026-11-05 (PROD-ADR-0013,
    PROD-ADR-0018) and 2026-10-27 (PROD-ADR-0014) clarifications read with clauses 1
    and 2. PROD-ADR-0014's ingress-nginx wording stays history, as its own
    clarification says.
@@ -140,8 +140,8 @@ statements of [PROD-ADR-0013](./0013-linux-server-single-host-baseline.md),
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [PROD-ADR-0013](./0013-linux-server-single-host-baseline.md) | Replaces the `172.18.0.240` statement in the Decision and its 2026-11-05 clarification address | N/A — documentation amendment |
-| [PROD-ADR-0014](./0014-dedicated-k8s-ingress-router.md) | Replaces the `172.18.0.240` statements in Context and Decision and its 2026-10-27 clarification address | N/A — documentation amendment |
+| [PROD-ADR-0013](./0013-linux-server-single-host-baseline.md) | Replaces the `172.18.0.240` statement in 권한과 효력 and its 2026-11-05 clarification address | N/A — documentation amendment |
+| [PROD-ADR-0014](./0014-dedicated-k8s-ingress-router.md) | Replaces the `172.18.0.240` statements in 맥락과 제약 and 권한과 효력 and its 2026-10-27 clarification address | N/A — documentation amendment |
 | [PROD-ADR-0018](./0018-ingress-nginx-replacement-with-traefik.md) | Replaces only the address in its 2026-11-05 clarification | N/A — documentation amendment |
 
 #### 결정의 결과

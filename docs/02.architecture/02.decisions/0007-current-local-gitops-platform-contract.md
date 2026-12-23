@@ -41,7 +41,7 @@ This record does not state a separate scope for its drivers; the decision applie
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
 | Record one current platform contract | Active docs point to one decision; static checks can fail on stale contracts | Old decision bodies are no longer available in active docs | **Chosen** |
-| Keep old decisions active with current notes | Preserves narrative context in place | Agents and readers can confuse stale contract text with the current implementation | Not recorded |
+| Keep old decisions active with current notes | Preserves narrative context in place | Agents and readers can confuse stale contract text with the current implementation | Active architecture must describe only the current state |
 | Delete old decisions without replacement routing | Maximally reduces stale content | Loses in-tree routing to the replacement | Not recorded |
 
 ##### 대안 설명

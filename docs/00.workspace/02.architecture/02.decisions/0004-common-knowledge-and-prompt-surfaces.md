@@ -71,7 +71,7 @@ context, never a progress ledger of execution state.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| Separate common knowledge and prompt surfaces under `.agents/` | Repeatable requests gain a contract that can be validated and refused; orientation material gains one owner | Each adopted surface is hand-maintained; a validator must enforce its non-duplication rule | **Chosen** |
+| Separate common knowledge and prompt surfaces under `.agents/` | Repeatable requests gain a contract that can be validated and refused; orientation material gains one owner | Each directory needs a Stage 99 profile, a template, affected-surface coverage and a named consumer | **Chosen** |
 | Absorb the material into existing documents | Fewer paths and no new profile | Orientation material accumulates in policies that own another subject | Prompt contracts are left without an owner |
 | Adopt every optional directory the former decision refused | Internally consistent; removes the need for a future successor | Creates directories with no consumer | Duplicates owners that already exist |
 | Amend the former decision in place | The smallest diff | Not recorded | An accepted decision's body is historical evidence |

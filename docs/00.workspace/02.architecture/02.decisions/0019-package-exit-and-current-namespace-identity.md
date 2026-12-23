@@ -89,7 +89,8 @@ candidate.
 
 ##### 비교와 배제 근거
 
-The benefit, cost and risk of each option are stated in the option table above.
+Both excluded options depend on history or lineage rows that the operator asked to
+remove. The chosen one refuses collisions and partial deletion without them.
 
 #### 선택과 근거
 

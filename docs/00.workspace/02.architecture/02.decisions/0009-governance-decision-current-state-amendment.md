@@ -184,7 +184,7 @@ No follow-up work or re-review condition is recorded in this decision; the work 
 
 ### 관련 문서
 
-The amendment applies only to the clauses named in the Decision. The amended
+The amendment applies only to the clauses named in 결정 내용. The amended
 ADRs state the current clauses in their own text.
 
 - **Requirement**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md)

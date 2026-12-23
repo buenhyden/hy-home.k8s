@@ -179,7 +179,7 @@ clause with the source named in 맥락과 제약.
 
 ### 관련 문서
 
-The amendment applies only to the clauses named in the Decision, which the amended ADRs now state themselves.
+The amendment applies only to the clauses named in 결정 내용, which the amended ADRs now state themselves.
 
 - **Requirement**: [REQ-0001](../../01.requirements/0001-argo-rollouts-progressive-delivery.md)
   IF-0002; [REQ-0002](../../01.requirements/0002-argo-notifications-slack.md)
