@@ -1,3 +1,4 @@
 [
-  "tests.test_validation_tooling_ownership"
+  "tests.test_validation_tooling_ownership",
+  "tests.test_gate_load_routes"
 ]

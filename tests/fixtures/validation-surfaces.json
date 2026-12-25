@@ -24,7 +24,7 @@
     {
       "name": "external-service-gate-program",
       "path": ".agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py",
-      "expectedSurface": "external-service-audit-program"
+      "expectedSurface": "agent-skill-programs"
     },
     {
       "name": "claude-session-capture-adapter",
@@ -1131,30 +1131,25 @@
   ],
   "knownRouteGaps": {
     "document-contract-tests": {
-      "scripts/provider_write_guard.py": "Cost: the SemVer cases call its version reader; the document suite is too slow to run for every change of this file.",
+      "scripts/provider_write_guard.py": "Cost: the SemVer cases call its document route loader; the document suite is too slow to run for every change of this file.",
       "scripts/release.py": "Cost: the SemVer cases call its version parser and order check; the document suite is too slow to run for every change of this file.",
-      "scripts/validate-agent-governance.py": "Cost: the frontmatter, skill and SemVer cases call its readers; the document suite is too slow to run for every change of this file.",
-      "scripts/validation/repository/quality.py": "Cost: one frontmatter case lifts and runs its Hookify rule loop; the document suite is too slow to run for every change of this file."
+      "scripts/validate-agent-governance.py": "Cost: the frontmatter, skill envelope and SemVer cases call its readers; the document suite is too slow to run for every change of this file.",
+      "scripts/validation/repository/quality.py": "Cost: the Hookify frontmatter cases lift and run its rule loop; the document suite is too slow to run for every change of this file."
     },
     "document-forms-tests": {
-      "scripts/provider_write_guard.py": "Cost: the registry version cases call its version reader; the document suite is too slow to run for every change of this file.",
-      "scripts/validate-agent-governance.py": "Cost: the frontmatter key cases call its reader; the document suite is too slow to run for every change of this file."
+      "scripts/provider_write_guard.py": "Cost: the registry version cases call its version reader and route loader; the document suite is too slow to run for every change of this file.",
+      "scripts/validate-agent-governance.py": "Cost: the frontmatter key cases load it and match its source text; the document suite is too slow to run for every change of this file."
     },
     "validation-routing-tests": {
-      "scripts/document_contracts.py": "Name only: a changed path given to the route selection; the content is never read.",
-      "scripts/request_brief.py": "Name only: an expected path of the ownership register; the content is never read.",
-      "scripts/session_analysis.py": "Name only: a changed path given to the PR plan; the content is never read.",
-      "scripts/validation/repository/quality.py": "Name only: an argument of a synthetic gate; the content is never read."
-    },
-    "tooling-ownership-tests": {
-      ".claude/hooks/k8s-pre-edit.sh": "Name only: a sample for the shell file pattern; the content is never read.",
-      ".codex/hooks/pre-tool-use.sh": "Name only: a sample for the shell file pattern; the content is never read."
+      "scripts/document_contracts.py": "Name only: a changed path given to the route selection; no case of the suite opens the file.",
+      "scripts/session_analysis.py": "Name only: a changed path given to the PR plan; no case of the suite opens the file.",
+      "scripts/validation/repository/quality.py": "Name only: an argument of a synthetic gate; no case of the suite opens the file."
     },
     "qa-runner-tests": {
-      "scripts/validate-k8s-manifests.sh": "Name only: an argument of a synthetic gate; the content is never read."
+      "scripts/validate-k8s-manifests.sh": "Name only: an argument of a synthetic gate; no case of the suite opens the file."
     },
     "tooling-tests": {
-      "scripts/run-validation-lane.py": "Name only: a file name expected in the text of qa.py; the content is never read."
+      "scripts/run-validation-lane.py": "Name only: a file name expected in the text of qa.py; no case of the suite opens the file."
     }
   }
 }
