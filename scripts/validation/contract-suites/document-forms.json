@@ -5,9 +5,7 @@
   "tests.test_common_form_tree_bindings",
   "tests.test_common_document_contract",
   "tests.test_document_envelope",
-  "tests.test_frontmatter_key_contract",
   "tests.test_document_frontmatter_negatives",
   "tests.test_json_schema_validation",
-  "tests.test_registry_schema_version",
   "tests.test_document_generator"
 ]

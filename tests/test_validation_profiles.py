@@ -113,7 +113,7 @@ class ValidationProfileTests(unittest.TestCase):
                 self.assertEqual(surface["id"], "governance-named-reads")
                 self.assertEqual(
                     set(surface["validators"]),
-                    expected | {"document-contract-tests"},
+                    expected | {"document-contract-tests", "document-readers-tests"},
                 )
                 self.assertEqual(surface["protectedLevel"], "protected")
 
@@ -205,6 +205,7 @@ class ValidationProfileTests(unittest.TestCase):
                 "document-contract-registry",
                 "document-contract-tests",
                 "document-forms-tests",
+                "document-readers-tests",
                 "document-tasks-tests",
                 "document-lifecycle-tests",
                 "tooling-ownership-tests",
@@ -242,6 +243,7 @@ class ValidationProfileTests(unittest.TestCase):
                 "document-contract-registry": "change-scoped",
                 "document-contract-tests": "same-lane",
                 "document-forms-tests": "same-lane",
+                "document-readers-tests": "same-lane",
                 "document-tasks-tests": "same-lane",
                 "document-lifecycle-tests": "same-lane",
                 "tooling-ownership-tests": "same-lane",

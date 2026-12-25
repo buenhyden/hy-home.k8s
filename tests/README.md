@@ -1,6 +1,6 @@
 ---
 title: "tests"
-version: "1.0.9"
+version: "1.0.10"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -93,7 +93,9 @@ Task는 2026-12-12 이력 초기화 전에 삭제되어 남아 있지 않으며,
    global QA 변경이나 명시적 감사도 목적별 필수 gate로 한정한다. 모든
    `test_*.py`는 `scripts/validation/contract-suites/`의 suite 파일 하나나 직접
    gate 하나에 속한다(문서 계약 스위트는 `document`, `document-forms`,
-   `document-tasks`, `document-lifecycle`으로 분리되며 `run-contract-tests.py`는
+   `document-readers`, `document-tasks`, `document-lifecycle`으로 분리된다.
+   `document-readers`는 문서·에이전트·쓰기 가드·릴리스 도구의 frontmatter와 버전 판독기가 같은
+   규칙을 쓰는지 확인하며, 그 도구만 바뀔 때도 돈다. `run-contract-tests.py`는
    모듈 2개 이상을 `--workers auto`로 병렬 실행한다). Registry가
    `same-lane`으로 선언한 회귀 게이트만 동일 입력의 결과를 재사용한다. 새 module은 suite 파일과
    Registry route를 함께 추가해야 분류된다. 이때 두 가지를 지킨다.

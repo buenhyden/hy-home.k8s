@@ -70,6 +70,7 @@ class DocumentRouteTests(unittest.TestCase):
             "agent-governance",
             "document-contract-tests",
             "document-forms-tests",
+            "document-readers-tests",
             "document-lifecycle-tests",
             "document-tasks-tests",
             "release-tests",
@@ -119,6 +120,7 @@ class DocumentRouteTests(unittest.TestCase):
                     | {
                         "document-contract-tests",
                         "document-forms-tests",
+                        "document-readers-tests",
                         "document-tasks-tests",
                         "document-lifecycle-tests",
                         "release-tests",

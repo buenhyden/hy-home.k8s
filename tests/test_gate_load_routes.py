@@ -353,6 +353,7 @@ class GateLoadRouteTests(unittest.TestCase):
         suite_gates = (
             ("document", "document-contract-tests"),
             ("document-forms", "document-forms-tests"),
+            ("document-readers", "document-readers-tests"),
             ("document-tasks", "document-tasks-tests"),
         )
         found_any = False

@@ -4,16 +4,12 @@
   "tests.test_task_summary_derivation",
   "tests.test_readme_navigation",
   "tests.test_reference_pack_routes",
-  "tests.test_native_skill_envelope",
   "tests.test_markdown_render_cache",
   "tests.test_common_agents_document_routes",
   "tests.test_governance_ownership",
-  "tests.test_frontmatter_yaml",
   "tests.test_document_language",
   "tests.test_documentation_link_boundary",
   "tests.test_reference_policy",
-  "tests.test_semver_grammar",
-  "tests.test_semver_versions",
   "tests.test_relationship_contract",
   "tests.test_policy_rule_ids"
 ]

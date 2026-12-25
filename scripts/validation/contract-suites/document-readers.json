@@ -1,0 +1,8 @@
+[
+  "tests.test_frontmatter_yaml",
+  "tests.test_frontmatter_key_contract",
+  "tests.test_native_skill_envelope",
+  "tests.test_registry_schema_version",
+  "tests.test_semver_grammar",
+  "tests.test_semver_versions"
+]
