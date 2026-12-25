@@ -365,7 +365,8 @@
           "qa-runner-tests",
           "repository-quality",
           "tooling-ownership-tests",
-          "validation-routing-tests"
+          "validation-routing-tests",
+          "work-residue-ledger"
         ],
         "protectedLevel": "protected",
         "unmatchedPaths": []
@@ -520,11 +521,13 @@
           "affected-surface-contract",
           "document-contract-registry",
           "document-lifecycle",
+          "knowledge-surface",
           "links-and-owners",
           "markdown-profiles",
           "repository-quality",
           "selected-nonstyle",
-          "selected-style"
+          "selected-style",
+          "work-residue-ledger"
         ],
         "protectedLevel": "protected",
         "unmatchedPaths": []

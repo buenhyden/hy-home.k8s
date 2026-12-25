@@ -1657,6 +1657,34 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "execution-brief-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validate-execution-brief.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-contract-registry",
+        "document-contract-tests",
+        "document-lifecycle",
+        "document-lifecycle-tests",
+        "document-tasks-tests",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "work-parallel-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The execution brief is read by the document contracts and by the parallel work runner."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "shared-document-history-readers",
       "routes": [
         {
@@ -1674,10 +1702,6 @@
         {
           "kind": "exact",
           "value": "scripts/validate-document-lifecycle.py"
-        },
-        {
-          "kind": "exact",
-          "value": "scripts/validate-execution-brief.py"
         },
         {
           "kind": "exact",
@@ -1739,10 +1763,12 @@
         "document-lifecycle",
         "document-lifecycle-tests",
         "document-tasks-tests",
+        "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
         "repository-quality",
-        "tooling-ownership-tests"
+        "tooling-ownership-tests",
+        "work-residue-ledger"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -1963,7 +1989,8 @@
         "links-and-owners",
         "markdown-profiles",
         "repository-quality",
-        "tooling-ownership-tests"
+        "tooling-ownership-tests",
+        "work-residue-ledger"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -1991,6 +2018,7 @@
         "document-lifecycle",
         "document-lifecycle-tests",
         "document-tasks-tests",
+        "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
         "platform-assurance",
@@ -2195,10 +2223,13 @@
         "agent-governance",
         "repository-quality",
         "secret-handling",
-        "tooling-ownership-tests",
-        "workspace-memory-regressions",
+        "session-analysis-regressions",
         "session-capture-regressions",
-        "session-analysis-regressions"
+        "tooling-ownership-tests",
+        "work-forecast-regressions",
+        "work-observe-regressions",
+        "work-parallel-regressions",
+        "workspace-memory-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2220,9 +2251,11 @@
         "agent-governance",
         "repository-quality",
         "secret-handling",
-        "tooling-ownership-tests",
+        "session-analysis-regressions",
         "session-capture-regressions",
-        "session-analysis-regressions"
+        "tooling-ownership-tests",
+        "work-observe-regressions",
+        "workspace-memory-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2244,8 +2277,10 @@
         "agent-governance",
         "repository-quality",
         "secret-handling",
+        "session-analysis-regressions",
         "tooling-ownership-tests",
-        "session-analysis-regressions"
+        "work-observe-regressions",
+        "workspace-memory-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2267,8 +2302,9 @@
         "agent-governance",
         "repository-quality",
         "secret-handling",
+        "test-cluster-regressions",
         "tooling-ownership-tests",
-        "test-cluster-regressions"
+        "work-parallel-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2290,8 +2326,9 @@
         "agent-governance",
         "repository-quality",
         "secret-handling",
+        "test-cluster-regressions",
         "tooling-ownership-tests",
-        "test-cluster-regressions"
+        "work-parallel-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2338,7 +2375,8 @@
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
-        "work-forecast-regressions"
+        "work-forecast-regressions",
+        "work-observe-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2932,6 +2970,7 @@
         "agent-governance",
         "document-contract-registry",
         "document-lifecycle",
+        "external-service-contracts",
         "gitops-change-set",
         "gitops-structure",
         "infrastructure-contracts",
@@ -2945,6 +2984,7 @@
         "test-cluster-regressions",
         "tooling-ownership-tests",
         "validation-routing-tests",
+        "work-parallel-regressions",
         "work-residue-ledger"
       ],
       "protectedLevel": "protected",

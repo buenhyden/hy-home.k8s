@@ -34,6 +34,54 @@ def load_validator():
     return module
 
 
+def _loaded_files(path: str, sources: dict[str, str]) -> set[str]:
+    """Files one program loads: imports at any depth of the code, modules named to
+    `import_module`, and script paths passed to a call or joined with `/`.
+
+    A path that only stands in a collection is data, not a load. A name built at
+    run time cannot be read here.
+    """
+
+    def known(name: str) -> set[str]:
+        return {item for item in (name, f"scripts/{name}") if item in sources}
+
+    if path.endswith(".sh"):
+        return {
+            item
+            for name in re.findall(r"[\w./-]+\.(?:py|sh)\b", sources[path])
+            for item in known(name.removeprefix("./"))
+        } - {path}
+
+    def module(name: str) -> set[str]:
+        parts = name.replace(".", "/").split("/")
+        found = known("/".join(parts) + ".py")
+        for end in range(1, len(parts) + 1):
+            found |= known("/".join(parts[:end]) + "/__init__.py")
+        return found
+
+    found: set[str] = set()
+    for node in ast.walk(ast.parse(sources[path])):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                found |= module(alias.name)
+        elif isinstance(node, ast.ImportFrom):
+            package = path.split("/")[: -node.level] if node.level else []
+            base = "/".join([*package, *([node.module] if node.module else [])])
+            for name in (base, *(f"{base}/{alias.name}" for alias in node.names)):
+                found |= module(name)
+        elif isinstance(node, (ast.Call, ast.BinOp)):
+            values = node.args if isinstance(node, ast.Call) else [node.right]
+            for value in values:
+                if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                    if value.value.endswith((".py", ".sh")):
+                        found |= known(value.value)
+                    elif isinstance(node, ast.Call) and ast.unparse(node.func).endswith(
+                        "import_module"
+                    ):
+                        found |= module(value.value)
+    return found - {path}
+
+
 class AffectedSurfaceFixtureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -653,48 +701,95 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 )
                 self.assertIn("document-contract-registry", selected["validators"])
 
-    def test_a_gate_runs_when_its_program_or_an_import_of_it_changes(self) -> None:
-        # Direct and transitive `import` statements only. A module loaded by path
-        # through importlib is not seen here.
-        trees = {
-            path.relative_to(ROOT).as_posix(): ast.parse(
-                path.read_text(encoding="utf-8")
-            )
-            for path in (ROOT / "scripts").rglob("*.py")
+    # A program that has no dependency trace here, with the reason. Any other gate
+    # whose program is not traced fails the test instead of being skipped.
+    UNTRACED_PROGRAMS = {
+        "scripts/run-contract-tests.py": "each suite owns its modules; the suite "
+        "registration tests route them",
+        "scripts/validate-selected-style.py": "staged lane only; selected for "
+        "every changed path",
+        "scripts/validate-selected-nonstyle.py": "staged lane only; selected for "
+        "every changed path",
+    }
+
+    # `workspace_memory` loads the owner of another store only inside its recovery
+    # command, and only its own regressions run that command. Its other readers do
+    # not depend on these two modules through it.
+    RECOVERY_ONLY = {
+        "scripts/workspace_memory.py": {
+            "scripts/session_analysis.py",
+            "scripts/session_capture.py",
         }
+    }
 
-        def imported(path: str) -> set[str]:
-            names: set[str] = set()
-            for node in ast.walk(trees[path]):
-                if isinstance(node, ast.Import):
-                    names.update(alias.name for alias in node.names)
-                elif isinstance(node, ast.ImportFrom) and node.module:
-                    names.add(node.module)
-                    names.update(f"{node.module}.{a.name}" for a in node.names)
-            return {f"scripts/{name.replace('.', '/')}.py" for name in names} & set(
-                trees
-            )
-
+    def test_a_gate_runs_when_a_file_its_program_loads_changes(self) -> None:
+        sources = {
+            path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
+            for base in ("scripts", "tests", ".agents/skills")
+            for path in (ROOT / base).rglob("*")
+            if path.suffix in {".py", ".sh"}
+        }
+        loads = {path: _loaded_files(path, sources) for path in sources}
+        for path, optional in self.RECOVERY_ONLY.items():
+            self.assertLessEqual(optional, loads[path])
+            loads[path] -= optional
+            for module in optional:
+                selected = self.validator.select_paths(
+                    self.contract, [module], "affected", ROOT
+                )
+                self.assertIn("workspace-memory-regressions", selected["validators"])
+        untraced = set()
         for gate in self.contract["validators"]:
             program = gate["argv"][1]
-            if (
-                program not in trees
-                or program == "scripts/run-contract-tests.py"
-                or "affected" not in gate["lanes"]
-            ):
+            if program in self.UNTRACED_PROGRAMS:
+                untraced.add(program)
                 continue
-            pending, readers = [program], set()
+            with self.subTest(gate=gate["id"]):
+                self.assertIn(program, sources)
+                self.assertIn("affected", gate["lanes"])
+            pending, readers = [program], {program}
             while pending:
-                path = pending.pop()
-                if path not in readers:
-                    readers.add(path)
-                    pending.extend(imported(path))
+                new = loads[pending.pop()] - readers
+                readers |= new
+                pending.extend(new)
             for path in sorted(readers):
                 with self.subTest(gate=gate["id"], path=path):
                     selected = self.validator.select_paths(
                         self.contract, [path], "affected", ROOT
                     )
                     self.assertIn(gate["id"], selected["validators"])
+        self.assertEqual(untraced, set(self.UNTRACED_PROGRAMS))
+
+    def test_the_dependency_trace_reads_every_way_a_file_is_loaded(self) -> None:
+        body = "x = 1\n"
+        sources = {
+            "scripts/a.py": body,
+            "scripts/b-c.py": body,
+            "scripts/pkg/__init__.py": body,
+            "scripts/pkg/d.py": body,
+            "scripts/pkg/e.py": "from .d import x\nfrom . import f\n",
+            "scripts/pkg/f.py": body,
+            "scripts/g.sh": "python3 scripts/a.py\n",
+        }
+        for text, expected in (
+            ("import a\n", {"scripts/a.py"}),
+            ("def late():\n    from a import x\n", {"scripts/a.py"}),
+            ("from pkg import d\n", {"scripts/pkg/__init__.py", "scripts/pkg/d.py"}),
+            ("import_module('b-c')\n", {"scripts/b-c.py"}),
+            ("load('n', 'scripts/a.py')\n", {"scripts/a.py"}),
+            ("p = ROOT / 'scripts' / 'b-c.py'\n", {"scripts/b-c.py"}),
+            ("NAMES = {'scripts/a.py'}\n", set()),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(
+                    _loaded_files("scripts/t.py", {**sources, "scripts/t.py": text}),
+                    expected,
+                )
+        self.assertEqual(
+            _loaded_files("scripts/pkg/e.py", sources),
+            {"scripts/pkg/__init__.py", "scripts/pkg/d.py", "scripts/pkg/f.py"},
+        )
+        self.assertEqual(_loaded_files("scripts/g.sh", sources), {"scripts/a.py"})
 
     def test_validation_routing_cases_keep_their_affected_owner(self) -> None:
         for path in (
