@@ -2,6 +2,31 @@
   "schemaVersion": 4,
   "surfaceCases": [
     {
+      "name": "codex-write-guard-adapter",
+      "path": ".codex/hooks/pre-tool-use.sh",
+      "expectedSurface": "write-guard-adapters"
+    },
+    {
+      "name": "external-service-gate-program",
+      "path": ".agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py",
+      "expectedSurface": "external-service-audit-program"
+    },
+    {
+      "name": "claude-session-capture-adapter",
+      "path": ".claude/hooks/session-capture.sh",
+      "expectedSurface": "session-capture-adapters"
+    },
+    {
+      "name": "codex-hook-registration",
+      "path": ".codex/hooks.json",
+      "expectedSurface": "session-capture-adapters"
+    },
+    {
+      "name": "claude-hook-beside-the-adapter",
+      "path": ".claude/hooks/session-start.sh",
+      "expectedSurface": "agent-claude"
+    },
+    {
       "name": "legacy-workspace-path",
       "path": "_workspace/README.md",
       "expectedSurface": "workspace-boundary"
@@ -164,7 +189,7 @@
     {
       "name": "shared-import-stays-broad",
       "path": "scripts/validation/repository/bounded_io.py",
-      "expectedSurface": "validation-routing-scripts"
+      "expectedSurface": "shared-bounded-reader"
     },
     {
       "name": "unknown-script-stays-broad",
@@ -353,17 +378,21 @@
       "expected": {
         "validators": [
           "affected-surface-contract",
+          "agent-governance",
           "document-contract-registry",
           "document-contract-tests",
           "document-forms-tests",
           "document-lifecycle",
           "document-tasks-tests",
+          "knowledge-surface",
           "links-and-owners",
           "markdown-profiles",
           "qa-runner-tests",
+          "release-tests",
           "repository-quality",
           "tooling-ownership-tests",
-          "validation-routing-tests"
+          "validation-routing-tests",
+          "work-residue-ledger"
         ],
         "protectedLevel": "protected",
         "unmatchedPaths": []
@@ -460,9 +489,11 @@
           "affected-surface-contract",
           "agent-governance",
           "document-contract-registry",
+          "knowledge-surface",
           "repository-quality",
           "tooling-ownership-tests",
-          "tooling-tests"
+          "tooling-tests",
+          "workspace-boundary"
         ],
         "protectedLevel": "protected",
         "unmatchedPaths": []
@@ -516,11 +547,13 @@
           "affected-surface-contract",
           "document-contract-registry",
           "document-lifecycle",
+          "knowledge-surface",
           "links-and-owners",
           "markdown-profiles",
           "repository-quality",
           "selected-nonstyle",
-          "selected-style"
+          "selected-style",
+          "work-residue-ledger"
         ],
         "protectedLevel": "protected",
         "unmatchedPaths": []
@@ -1075,5 +1108,154 @@
       ],
       "expectedError": "SURFACE-EVIDENCE-LANE"
     }
-  ]
+  ],
+  "knownRouteGaps": {
+    "document-contract-tests": [
+      ".claude/hooks/session-start.sh",
+      "scripts/provider_write_guard.py",
+      "scripts/qa.py",
+      "scripts/release.py",
+      "scripts/request_brief.py",
+      "scripts/run-validation-lane.py",
+      "scripts/select-affected-surfaces.py",
+      "scripts/validate-affected-surfaces.py",
+      "scripts/validate-agent-governance.py",
+      "scripts/validation/archive_metadata.py",
+      "scripts/validation/current_executable_references.py",
+      "scripts/validation/platform/assurance.py",
+      "scripts/validation/platform/ingress.py",
+      "scripts/validation/repository/bounded_io.py",
+      "scripts/validation/repository/form_contracts.py",
+      "scripts/validation/repository/quality.py",
+      "scripts/validation/repository/sample_app_contract.py",
+      "tests/task_rows.py"
+    ],
+    "document-forms-tests": [
+      ".claude/hooks/session-start.sh",
+      "scripts/document_authority.py",
+      "scripts/document_contracts.py",
+      "scripts/document_lifecycle.py",
+      "scripts/provider_write_guard.py",
+      "scripts/qa.py",
+      "scripts/request_brief.py",
+      "scripts/run-validation-lane.py",
+      "scripts/select-affected-surfaces.py",
+      "scripts/validate-affected-surfaces.py",
+      "scripts/validate-agent-governance.py",
+      "scripts/validate-document-lifecycle.py",
+      "scripts/validation/platform/assurance.py",
+      "scripts/validation/platform/ingress.py",
+      "scripts/validation/repository/bounded_io.py",
+      "tests/git_fixture.py"
+    ],
+    "document-tasks-tests": [
+      "scripts/validation/repository/bounded_io.py",
+      "tests/form_headings.py",
+      "tests/task_rows.py"
+    ],
+    "document-lifecycle-tests": [
+      "scripts/common_document_contract.py",
+      "scripts/document_language.py",
+      "scripts/frontmatter_yaml.py",
+      "scripts/semver_grammar.py",
+      "scripts/validate-links-and-owners.py",
+      "scripts/validate-markdown-profiles.py",
+      "scripts/validation/document_content.py",
+      "scripts/validation/repository/bounded_io.py"
+    ],
+    "validation-routing-tests": [
+      "scripts/common_document_contract.py",
+      "scripts/document_authority.py",
+      "scripts/document_contracts.py",
+      "scripts/document_language.py",
+      "scripts/frontmatter_yaml.py",
+      "scripts/provider_write_guard.py",
+      "scripts/request_brief.py",
+      "scripts/semver_grammar.py",
+      "scripts/session_analysis.py",
+      "scripts/session_capture.py",
+      "scripts/validate-k8s-manifests.sh",
+      "scripts/validation/archive_metadata.py",
+      "scripts/validation/current_executable_references.py",
+      "scripts/validation/platform/assurance.py",
+      "scripts/validation/platform/ingress.py",
+      "scripts/validation/repository/form_contracts.py",
+      "scripts/validation/repository/quality.py",
+      "scripts/validation/repository/sample_app_contract.py",
+      "scripts/workspace_memory.py"
+    ],
+    "tooling-ownership-tests": [
+      ".claude/hooks/k8s-pre-edit.sh",
+      ".codex/hooks/pre-tool-use.sh"
+    ],
+    "qa-runner-tests": [
+      "scripts/validate-affected-surfaces.py",
+      "scripts/validate-k8s-manifests.sh",
+      "scripts/validation/platform/assurance.py",
+      "scripts/validation/platform/ingress.py"
+    ],
+    "ci-metadata-tests": [
+      "scripts/json_schema_validation.py",
+      "scripts/qa.py",
+      "scripts/run-validation-lane.py",
+      "scripts/validate-affected-surfaces.py",
+      "scripts/validation/platform/assurance.py",
+      "scripts/validation/platform/ingress.py",
+      "scripts/validation/repository/bounded_io.py"
+    ],
+    "release-tests": [
+      "scripts/commit-message-exceptions.py",
+      "scripts/json_schema_validation.py",
+      "scripts/qa.py",
+      "scripts/run-validation-lane.py",
+      "scripts/validate-affected-surfaces.py",
+      "scripts/validation/platform/assurance.py",
+      "scripts/validation/platform/ingress.py",
+      "scripts/validation/repository/bounded_io.py",
+      "tests/git_fixture.py"
+    ],
+    "agent-governance-tests": [
+      ".claude/hooks/k8s-pre-edit.sh",
+      ".claude/hooks/request-intake.sh",
+      ".claude/hooks/session-capture.sh",
+      ".claude/hooks/session-start.sh",
+      ".codex/hooks/request-intake.sh",
+      ".codex/hooks/session-capture.sh",
+      "scripts/antigravity_hook.py",
+      "scripts/frontmatter_yaml.py",
+      "scripts/provider_write_guard.py",
+      "scripts/qa.py",
+      "scripts/request_brief.py",
+      "scripts/run-validation-lane.py",
+      "scripts/select-affected-surfaces.py",
+      "scripts/semver_grammar.py",
+      "scripts/session_capture.py",
+      "scripts/validate-affected-surfaces.py",
+      "scripts/validation/platform/assurance.py",
+      "scripts/validation/platform/ingress.py",
+      "scripts/validation/repository/bounded_io.py",
+      "scripts/workspace_memory.py"
+    ],
+    "tooling-tests": [
+      ".claude/hooks/session-start.sh",
+      "scripts/common_document_contract.py",
+      "scripts/document-backlinks.py",
+      "scripts/document_authority.py",
+      "scripts/document_contracts.py",
+      "scripts/document_language.py",
+      "scripts/frontmatter_yaml.py",
+      "scripts/qa.py",
+      "scripts/run-validation-lane.py",
+      "scripts/semver_grammar.py",
+      "scripts/validate-links-and-owners.py",
+      "scripts/validate-markdown-profiles.py",
+      "scripts/validation/document_content.py",
+      "scripts/validation/platform/assurance.py",
+      "scripts/validation/platform/ingress.py",
+      "scripts/validation/repository/bounded_io.py"
+    ],
+    "cluster-gate-tests": [
+      "scripts/validation/repository/bounded_io.py"
+    ]
+  }
 }

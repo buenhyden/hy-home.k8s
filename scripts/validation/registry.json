@@ -1091,11 +1091,37 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "external-service-audit-program",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": ".agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "cluster-gate-tests",
+        "document-contract-registry",
+        "document-lifecycle",
+        "external-service-contracts",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The external service gate program reruns with its regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "agent-shared",
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)\\.agents/(?:(?:roles|skills|config|rules|providers|agents)/.*|hooks\\.json)$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.agents/skills/external-service-contract-audit/scripts/validate-service-endpoints\\.py$)\\.agents/(?:(?:roles|skills|config|rules|providers|agents)/.*|hooks\\.json)$"
         }
       ],
       "validators": [
@@ -1116,11 +1142,78 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "session-capture-adapters",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": ".claude/hooks/session-capture.sh"
+        },
+        {
+          "kind": "exact",
+          "value": ".codex/hooks/session-capture.sh"
+        },
+        {
+          "kind": "exact",
+          "value": ".codex/hooks.json"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality",
+        "session-capture-regressions",
+        "tooling-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The session capture regressions run and read these provider adapters."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "write-guard-adapters",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": ".claude/hooks/k8s-pre-edit.sh"
+        },
+        {
+          "kind": "exact",
+          "value": ".claude/settings.json"
+        },
+        {
+          "kind": "exact",
+          "value": ".codex/hooks/pre-tool-use.sh"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality",
+        "tooling-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The write guard regressions run both provider adapters and read the Claude registration."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "agent-claude",
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)\\.claude/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.claude/(?:hooks/(?:k8s-pre-edit|session-capture)\\.sh|settings\\.json)$)\\.claude/.*$"
         }
       ],
       "validators": [
@@ -1144,7 +1237,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)\\.codex/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.codex/(?:hooks/(?:pre-tool-use|session-capture)\\.sh|hooks\\.json)$)\\.codex/.*$"
         }
       ],
       "validators": [
@@ -1657,6 +1750,34 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "execution-brief-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validate-execution-brief.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-contract-registry",
+        "document-contract-tests",
+        "document-lifecycle",
+        "document-lifecycle-tests",
+        "document-tasks-tests",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "work-parallel-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The execution brief is read by the document contracts and by the parallel work runner."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "shared-document-history-readers",
       "routes": [
         {
@@ -1674,10 +1795,6 @@
         {
           "kind": "exact",
           "value": "scripts/validate-document-lifecycle.py"
-        },
-        {
-          "kind": "exact",
-          "value": "scripts/validate-execution-brief.py"
         },
         {
           "kind": "exact",
@@ -1739,10 +1856,12 @@
         "document-lifecycle",
         "document-lifecycle-tests",
         "document-tasks-tests",
+        "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
         "repository-quality",
-        "tooling-ownership-tests"
+        "tooling-ownership-tests",
+        "work-residue-ledger"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -1953,15 +2072,19 @@
       ],
       "validators": [
         "affected-surface-contract",
+        "agent-governance",
         "document-contract-registry",
         "document-contract-tests",
         "document-forms-tests",
         "document-lifecycle",
         "document-tasks-tests",
+        "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
+        "release-tests",
         "repository-quality",
-        "tooling-ownership-tests"
+        "tooling-ownership-tests",
+        "work-residue-ledger"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -1989,6 +2112,7 @@
         "document-lifecycle",
         "document-lifecycle-tests",
         "document-tasks-tests",
+        "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
         "platform-assurance",
@@ -2193,10 +2317,13 @@
         "agent-governance",
         "repository-quality",
         "secret-handling",
-        "tooling-ownership-tests",
-        "workspace-memory-regressions",
+        "session-analysis-regressions",
         "session-capture-regressions",
-        "session-analysis-regressions"
+        "tooling-ownership-tests",
+        "work-forecast-regressions",
+        "work-observe-regressions",
+        "work-parallel-regressions",
+        "workspace-memory-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2218,9 +2345,11 @@
         "agent-governance",
         "repository-quality",
         "secret-handling",
-        "tooling-ownership-tests",
+        "session-analysis-regressions",
         "session-capture-regressions",
-        "session-analysis-regressions"
+        "tooling-ownership-tests",
+        "work-observe-regressions",
+        "workspace-memory-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2242,8 +2371,10 @@
         "agent-governance",
         "repository-quality",
         "secret-handling",
+        "session-analysis-regressions",
         "tooling-ownership-tests",
-        "session-analysis-regressions"
+        "work-observe-regressions",
+        "workspace-memory-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2265,8 +2396,9 @@
         "agent-governance",
         "repository-quality",
         "secret-handling",
+        "test-cluster-regressions",
         "tooling-ownership-tests",
-        "test-cluster-regressions"
+        "work-parallel-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2288,8 +2420,9 @@
         "agent-governance",
         "repository-quality",
         "secret-handling",
+        "test-cluster-regressions",
         "tooling-ownership-tests",
-        "test-cluster-regressions"
+        "work-parallel-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2336,7 +2469,8 @@
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
-        "work-forecast-regressions"
+        "work-forecast-regressions",
+        "work-observe-regressions"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2904,14 +3038,54 @@
         "affected-surface-contract",
         "agent-governance",
         "document-contract-registry",
+        "knowledge-surface",
         "repository-quality",
         "tooling-ownership-tests",
-        "tooling-tests"
+        "tooling-tests",
+        "workspace-boundary"
       ],
       "protectedLevel": "protected",
       "fallback": {
         "status": "FAIL",
         "reason": "Tooling scripts rerun the repository contract checks that read them."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "shared-bounded-reader",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/repository/bounded_io.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "external-service-contracts",
+        "gitops-change-set",
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "policy-gates",
+        "qa-runner-tests",
+        "repository-quality",
+        "secret-handling",
+        "test-cluster-regressions",
+        "tooling-ownership-tests",
+        "validation-routing-tests",
+        "work-parallel-regressions",
+        "work-residue-ledger"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Every gate that reads files through the bounded reader reruns when it changes."
       },
       "evidenceLane": "repo-static"
     },
@@ -2933,10 +3107,6 @@
         {
           "kind": "exact",
           "value": "scripts/validate-selected-nonstyle.py"
-        },
-        {
-          "kind": "exact",
-          "value": "scripts/validation/repository/bounded_io.py"
         }
       ],
       "validators": [
@@ -2951,6 +3121,7 @@
         "secret-handling",
         "test-cluster-regressions",
         "tooling-ownership-tests",
+        "tooling-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "protected",
