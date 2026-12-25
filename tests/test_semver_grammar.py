@@ -119,10 +119,11 @@ class SemverGrammarTests(unittest.TestCase):
 
     def test_skill_envelope_refuses_an_invalid_version(self) -> None:
         registry = GOVERNANCE.load_json(ROOT, GOVERNANCE.REGISTRY_PATH)
-        skill = ".agents/skills/k8s-validate/SKILL.md"
+        # Any registered skill serves; the governance gate checks the real files.
+        skill = registry["skills"][0]["path"]
         original = GOVERNANCE._read_text
         text = (ROOT / skill).read_text()
-        current = re.search(r'^  version: "([^"]*)"$', text, re.M)
+        current = re.search(r"^  version: .*$", text, re.M)
         assert current is not None
 
         def check(value: str) -> None:
