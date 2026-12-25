@@ -17,14 +17,12 @@ import yaml
 DIRECT_REQUIREMENTS_PATH = Path(".github/requirements/ci-validation.in")
 LOCK_PATH = Path(".github/requirements/ci-validation.txt")
 WORKFLOW_PATH = Path(".github/workflows/ci.yml")
+METADATA_WORKFLOW_PATH = Path(".github/workflows/pr-metadata.yml")
 PRE_COMMIT_CONFIG_PATH = Path(".pre-commit-config.yaml")
 PR_METADATA_SCRIPT_PATH = Path("scripts/validate-pr-metadata.py")
 PR_TEMPLATE_PATH = Path(".github/PULL_REQUEST_TEMPLATE.md")
 GIT_POLICY_PATH = Path("docs/00.workspace/03.process/0004-git.md")
 BRANCH_REGEX_PATTERN = re.compile(r"allowed_branch_regex='\^\(([^)']*)\)/'")
-BRANCH_MESSAGE_PATTERN = re.compile(
-    r"PR source branch must start with one of: ([^'\n]*)'"
-)
 BRANCH_TEMPLATE_PATTERN = re.compile(
     r"(?m)^- The source branch uses an approved prefix:([^\n]*)$"
 )
@@ -1345,10 +1343,9 @@ def _validate_style_pr_job(
 
     checkout_action, setup_python_action, cache_action = actions
 
+    # GitHub reports a job skipped by its condition as Success, so this required
+    # check admits no `if`: an event either starts the job or leaves it alone.
     required = {
-        # GitHub reports a job skipped by its condition as Success, so this
-        # required check must run on every pull_request event, edits included.
-        "if": "github.event_name == 'pull_request'",
         "runs-on": "ubuntu-latest",
         "timeout-minutes": 30,
         "permissions": {"contents": "read"},
@@ -1678,11 +1675,10 @@ def validate_dependencies(root: Path) -> int:
         LOCK_PATH,
         "CI-PYTHON-LOCK",
     )
-    workflow_text = _read_regular_text(
-        root,
-        WORKFLOW_PATH,
-        "CI-PYTHON-WORKFLOW",
-    )
+    workflow_texts = {
+        path: _read_regular_text(root, path, "CI-PYTHON-WORKFLOW")
+        for path in (WORKFLOW_PATH, METADATA_WORKFLOW_PATH)
+    }
     pre_commit_text = _read_regular_text(
         root,
         PRE_COMMIT_CONFIG_PATH,
@@ -1690,7 +1686,10 @@ def validate_dependencies(root: Path) -> int:
     )
 
     _validate_direct_requirements(direct_requirements_text, _validate_lock(lock_text))
-    workflow = _load_yaml(workflow_text, "CI-PYTHON-WORKFLOW", WORKFLOW_PATH)
+    workflows = [
+        _load_yaml(text, "CI-PYTHON-WORKFLOW", path)
+        for path, text in workflow_texts.items()
+    ]
     pre_commit = _load_yaml(
         pre_commit_text,
         "CI-PRECOMMIT-REV",
@@ -1698,74 +1697,111 @@ def validate_dependencies(root: Path) -> int:
     )
     _validate_pre_commit_revisions(pre_commit_text, pre_commit)
 
-    if "pre-commit/action" in workflow_text.lower():
+    if any("pre-commit/action" in text.lower() for text in workflow_texts.values()):
         fail(
             "CI-PRECOMMIT-ACTION",
             "pre-commit/action must be absent from the workflow",
         )
 
-    jobs = workflow.get("jobs")
-    if not isinstance(jobs, dict):
-        fail("CI-PYTHON-WORKFLOW", "workflow jobs must be a mapping")
-    for job_id in jobs:
-        _steps_for_job(workflow, job_id)
-    _validate_shell_boundaries(workflow)
-    _validate_qa_execution(workflow)
-    _validate_gitleaks_tool(workflow)
-    _validate_no_outside_python_validation(workflow)
+    # The job and action rules hold over both required workflows together, so a
+    # job cannot escape them, or repeat a required name, in the other file.
+    jobs: dict[str, Any] = {}
+    for workflow in workflows:
+        own = workflow.get("jobs")
+        if not isinstance(own, dict):
+            fail("CI-PYTHON-WORKFLOW", "workflow jobs must be a mapping")
+        for job_id in own:
+            _steps_for_job(workflow, job_id)
+        _validate_shell_boundaries(workflow)
+        if jobs.keys() & own.keys():
+            fail("CI-PYTHON-WORKFLOW", "a job name may appear in one workflow only")
+        jobs.update(own)
+    combined = {"jobs": jobs}
+    _validate_qa_execution(combined)
+    _validate_gitleaks_tool(combined)
+    _validate_no_outside_python_validation(combined)
     return int("style-pr" in jobs)
 
 
-def validate_workflow(workflow: dict[str, Any], root: Path | None = None) -> None:
-    """Own branch metadata and the bounded PR-only style defense."""
-    root = Path(__file__).resolve().parents[1] if root is None else root
+def _validate_required_workflow(
+    workflow: dict[str, Any], job_id: str, group: str, types: list[str]
+) -> dict[str, Any]:
+    """Bind one required check to its own workflow, trigger and permissions."""
     if "env" in workflow:
         fail("CI-TOPOLOGY", "workflow-level env can alter reviewed job execution")
-    events = workflow.get("on", workflow.get(True))
-    if not isinstance(events, dict) or set(events) != {
-        "push",
-        "pull_request",
-        "workflow_dispatch",
-    }:
-        fail("CI-TOPOLOGY", "CI requires push, pull_request, and manual entrypoints")
-    if events["push"] != {"branches": ["main"]}:
-        fail("CI-TOPOLOGY", "required push CI must target main without path filters")
-    if events["pull_request"] != {
-        "branches": ["main"],
-        "types": ["opened", "synchronize", "reopened", "edited"],
+    if workflow.get("on", workflow.get(True)) != {
+        "pull_request": {"branches": ["main"], "types": types}
     }:
         fail(
             "CI-TOPOLOGY",
-            "required PR metadata must rerun on title edits and target main",
+            f"{job_id} must run on pull requests to main only, for: "
+            + ", ".join(types),
         )
+    # A shared group would let an edit cancel the running content check.
+    if workflow.get("concurrency") != {
+        "group": f"{group}-${{{{ github.ref }}}}",
+        "cancel-in-progress": True,
+    }:
+        fail("CI-TOPOLOGY", f"{job_id} must cancel only its own earlier runs")
     if workflow.get("permissions") != {"contents": "read"}:
         fail("CI-TOPOLOGY", "CI permissions must remain contents: read")
     jobs = workflow.get("jobs")
-    if not isinstance(jobs, dict) or set(jobs) != {"ci-summary", "style-pr"}:
-        fail("CI-TOPOLOGY", "CI requires metadata and PR style jobs")
-    actions = _workflow_action_refs(workflow)
-    checkout_action, setup_python_action, _ = actions
-    style = jobs["style-pr"]
-    if not isinstance(style, dict):
-        fail("CI-STYLE-TOPOLOGY", "PR style job must be a mapping")
-    _validate_style_pr_job(style, actions)
-    summary = jobs["ci-summary"]
-    if not isinstance(summary, dict):
-        fail("CI-TOPOLOGY", "ci-summary must be a mapping")
-    if summary.get("runs-on") != "ubuntu-latest" or summary.get("timeout-minutes") != 5:
+    if not isinstance(jobs, dict) or set(jobs) != {job_id}:
+        fail("CI-TOPOLOGY", f"{job_id} must be the only job of its workflow")
+    job = jobs[job_id]
+    if not isinstance(job, dict):
+        fail("CI-TOPOLOGY", f"{job_id} must be a mapping")
+    return job
+
+
+def validate_workflow(workflow: dict[str, Any]) -> None:
+    """Own the content check: an edit of the title or body never repeats it."""
+    style = _validate_required_workflow(
+        workflow, "style-pr", "ci", ["opened", "synchronize", "reopened"]
+    )
+    _validate_style_pr_job(style, _workflow_action_refs(workflow))
+    _validate_qa_execution(workflow)
+
+
+# GIT-R017: the admitted prefixes change here, in the workflow, in the pull
+# request template and in GIT-R009 together.
+BRANCH_PREFIXES = (
+    "feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|dependabot"
+)
+BRANCH_POLICY_SCRIPT = (
+    "set -euo pipefail\n"
+    f"allowed_branch_regex='^({BRANCH_PREFIXES})/'\n"
+    'if [ "${BASE_REF-}" != main ]; then\n'
+    "  echo 'PR base branch must be main'\n"
+    "  exit 1\n"
+    "fi\n"
+    'if ! [[ "${HEAD_REF-}" =~ $allowed_branch_regex ]]; then\n'
+    "  echo 'PR source branch must start with one of: "
+    + BRANCH_PREFIXES.replace("|", "/, ")
+    + "/'\n"
+    "  exit 1\n"
+    "fi\n"
+    "echo 'branch-policy verdict=PASS'"
+)
+
+
+def validate_metadata_workflow(
+    workflow: dict[str, Any], root: Path | None = None
+) -> None:
+    """Own the branch, title and commit metadata check, edits included."""
+    root = Path(__file__).resolve().parents[1] if root is None else root
+    summary = _validate_required_workflow(
+        workflow,
+        "ci-summary",
+        "pr-metadata",
+        ["opened", "synchronize", "reopened", "edited"],
+    )
+    checkout_action, setup_python_action, _ = _workflow_action_refs(workflow)
+    if set(summary) != {"runs-on", "timeout-minutes", "steps"} or (
+        summary["runs-on"],
+        summary["timeout-minutes"],
+    ) != ("ubuntu-latest", 5):
         fail("CI-TOPOLOGY", "ci-summary requires the bounded reviewed runner")
-    for forbidden in (
-        "if",
-        "needs",
-        "container",
-        "permissions",
-        "continue-on-error",
-        "strategy",
-        "services",
-        "defaults",
-    ):
-        if forbidden in summary:
-            fail("CI-TOPOLOGY", f"ci-summary must not declare {forbidden}")
     steps = summary.get("steps")
     if (
         not isinstance(steps, list)
@@ -1774,53 +1810,16 @@ def validate_workflow(workflow: dict[str, Any], root: Path | None = None) -> Non
     ):
         fail("CI-TOPOLOGY", "ci-summary requires branch and PR title metadata steps")
     step = steps[0]
-    for forbidden in ("uses", "if", "continue-on-error", "shell"):
-        if forbidden in step:
-            fail("CI-TOPOLOGY", f"ci-summary step must not declare {forbidden}")
-    if step.get("env") != {
-        "EVENT_NAME": "${{ github.event_name }}",
-        "BASE_REF": "${{ github.base_ref }}",
-        "HEAD_REF": "${{ github.head_ref }}",
-        "SOURCE_REF": "${{ github.ref }}",
-    }:
-        fail("CI-TOPOLOGY", "summary must consume the actual event and branch refs")
-    summary_text = _run_text(step)
-    if "full-qa result=" in summary_text:
-        fail("CI-TOPOLOGY", "metadata summary must not report retired full QA")
-    required = (
-        "allowed_branch_regex='^(feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|dependabot)/'",
-        'case "$event" in',
-        'if [ "$base" != main ]; then',
-        '[[ "$head" =~ $allowed_branch_regex ]]',
-        'if [ "$source" = refs/heads/main ]; then',
-        "branch_result=missing_metadata",
-        "branch_verdict=FAIL",
-        "branch_verdict=PASS",
-        "branch_verdict=NOT_APPLICABLE",
-        'if [ "$branch_verdict" = FAIL ]; then',
-        "exit 1",
-        "exit 0",
-    )
-    if not all(fragment in summary_text for fragment in required):
-        fail("CI-TOPOLOGY", "summary must fail closed on event and branch metadata")
-    terminating = [
-        line.strip()
-        for line in re.findall(
-            r"(?m)^[ \t]*(?:exit|exec)(?:[ \t]+[^\n]*)?$", summary_text
-        )
-    ]
     if (
-        terminating != ["exit 1", "exit 0"]
-        or len(re.findall(r"\b(?:exit|exec)\b", summary_text)) != 2
-        or summary_text.count("branch_verdict=PASS") != 1
-        or not summary_text.endswith("exit 0")
+        set(step) != {"name", "env", "run"}
+        or step["env"]
+        != {"BASE_REF": "${{ github.base_ref }}", "HEAD_REF": "${{ github.head_ref }}"}
+        or _run_text(step) != BRANCH_POLICY_SCRIPT
     ):
-        fail("CI-TOPOLOGY", "summary may terminate only after branch verdict")
+        fail("CI-TOPOLOGY", "ci-summary must fail closed on the actual branch names")
     _read_regular_text(root, PR_METADATA_SCRIPT_PATH, "CI-TOPOLOGY")
-    pr_condition = "github.event_name == 'pull_request'"
     expected_pr_steps = (
         {
-            "if": pr_condition,
             "uses": checkout_action,
             "with": {
                 "ref": "${{ github.event.pull_request.base.sha }}",
@@ -1831,7 +1830,6 @@ def validate_workflow(workflow: dict[str, Any], root: Path | None = None) -> Non
             },
         },
         {
-            "if": pr_condition,
             "uses": checkout_action,
             "with": {
                 "ref": "${{ github.sha }}",
@@ -1844,12 +1842,10 @@ def validate_workflow(workflow: dict[str, Any], root: Path | None = None) -> Non
             },
         },
         {
-            "if": pr_condition,
             "uses": setup_python_action,
             "with": {"python-version": "3.12"},
         },
         {
-            "if": pr_condition,
             "env": {
                 "PR_TITLE": "${{ github.event.pull_request.title }}",
                 "BASE_SHA": "${{ github.event.pull_request.base.sha }}",
@@ -1876,10 +1872,12 @@ def validate_branch_prefixes(root: Path, workflow_text: str) -> None:
     """Require one ordered branch-prefix set in every consumer of the regex."""
     match = BRANCH_REGEX_PATTERN.search(workflow_text)
     if match is None:
-        fail("CI-BRANCH-PREFIX", "ci.yml allowed_branch_regex literal is missing")
+        fail(
+            "CI-BRANCH-PREFIX",
+            "pr-metadata.yml allowed_branch_regex literal is missing",
+        )
     expected = [f"{prefix}/" for prefix in match.group(1).split("|")]
     consumers = (
-        ("ci.yml failure message", workflow_text, BRANCH_MESSAGE_PATTERN),
         (
             f"{PR_TEMPLATE_PATH.as_posix()}",
             _read_regular_text(root, PR_TEMPLATE_PATH, "CI-BRANCH-PREFIX"),
@@ -1898,7 +1896,7 @@ def validate_branch_prefixes(root: Path, workflow_text: str) -> None:
         if actual != expected:
             fail(
                 "CI-BRANCH-PREFIX",
-                f"{name} must list the ci.yml branch prefixes in order: "
+                f"{name} must list the pr-metadata.yml branch prefixes in order: "
                 + ", ".join(expected),
             )
 
@@ -1906,7 +1904,11 @@ def validate_branch_prefixes(root: Path, workflow_text: str) -> None:
 def validate_repository(root: Path) -> int:
     count = validate_dependencies(root)
     text = _read_regular_text(root, WORKFLOW_PATH, "CI-PYTHON-WORKFLOW")
-    validate_workflow(_load_yaml(text, "CI-PYTHON-WORKFLOW", WORKFLOW_PATH), root)
+    validate_workflow(_load_yaml(text, "CI-PYTHON-WORKFLOW", WORKFLOW_PATH))
+    text = _read_regular_text(root, METADATA_WORKFLOW_PATH, "CI-PYTHON-WORKFLOW")
+    validate_metadata_workflow(
+        _load_yaml(text, "CI-PYTHON-WORKFLOW", METADATA_WORKFLOW_PATH), root
+    )
     validate_branch_prefixes(root, text)
     return count
 

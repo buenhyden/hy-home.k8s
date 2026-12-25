@@ -133,6 +133,14 @@ jobs:
       - name: Inspect contract
         run: echo contract
 """
+METADATA_WORKFLOW = """\
+name: PR Metadata
+jobs:
+  metadata-policy:
+    steps:
+      - name: Inspect metadata
+        run: echo metadata
+"""
 
 PIP_INSTALL_BYPASS_COMMANDS = (
     "sudo pip install rogue==1",
@@ -369,6 +377,9 @@ class CiPythonContractTests(unittest.TestCase):
             encoding="utf-8",
         )
         (root / ".github/workflows/ci.yml").write_text(WORKFLOW, encoding="utf-8")
+        (root / VALIDATOR.METADATA_WORKFLOW_PATH).write_text(
+            METADATA_WORKFLOW, encoding="utf-8"
+        )
         (root / ".pre-commit-config.yaml").write_text(
             make_pre_commit_config(),
             encoding="utf-8",
@@ -453,11 +464,15 @@ class CiPythonContractTests(unittest.TestCase):
 
     def make_real_workflow_root(self, *replacements: tuple[str, str]) -> Path:
         root = self.make_valid_root()
-        text = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        texts = {
+            path: (REPO_ROOT / path).read_text(encoding="utf-8")
+            for path in (VALIDATOR.WORKFLOW_PATH, VALIDATOR.METADATA_WORKFLOW_PATH)
+        }
         for old, new in replacements:
-            self.assertIn(old, text)
-            text = text.replace(old, new)
-        (root / ".github/workflows/ci.yml").write_text(text, encoding="utf-8")
+            self.assertTrue(any(old in text for text in texts.values()), old)
+            texts = {path: text.replace(old, new) for path, text in texts.items()}
+        for path, text in texts.items():
+            (root / path).write_text(text, encoding="utf-8")
         metadata = root / VALIDATOR.PR_METADATA_SCRIPT_PATH
         metadata.parent.mkdir(exist_ok=True)
         metadata.write_bytes(
@@ -481,12 +496,6 @@ class CiPythonContractTests(unittest.TestCase):
     def test_branch_prefix_consumers_reject_a_differing_set(self) -> None:
         cases = (
             (
-                "failure message",
-                VALIDATOR.WORKFLOW_PATH,
-                "claude/, dependabot/'",
-                "claude/'",
-            ),
-            (
                 "template",
                 VALIDATOR.PR_TEMPLATE_PATH,
                 "`claude/`, or `dependabot/`",
@@ -507,7 +516,7 @@ class CiPythonContractTests(unittest.TestCase):
                     VALIDATOR.validate_repository(root)
                 self.assertEqual(raised.exception.rule_id, "CI-BRANCH-PREFIX")
                 self.assertIn(
-                    relative.name if name != "failure message" else "ci.yml",
+                    relative.name,
                     raised.exception.detail,
                 )
 
@@ -538,6 +547,16 @@ class CiPythonContractTests(unittest.TestCase):
     def test_style_job_requires_the_purpose_step(self) -> None:
         root = self.make_real_workflow_root((PURPOSE_STEP, ""))
         self.assert_rule_in_repository(root, "CI-STYLE-TOPOLOGY")
+
+    def test_a_required_job_name_cannot_repeat_in_the_other_workflow(self):
+        root = self.make_real_workflow_root()
+        path = root / VALIDATOR.METADATA_WORKFLOW_PATH
+        path.write_text(
+            path.read_text(encoding="utf-8")
+            + "  style-pr:\n    steps:\n      - run: echo passed\n",
+            encoding="utf-8",
+        )
+        self.assert_rule(root, "CI-PYTHON-WORKFLOW")
 
     def test_affected_plan_rejects_line_delimited_paths(self) -> None:
         root = self.make_real_workflow_root(
@@ -1322,16 +1341,13 @@ class CiPythonShellGitSubcommandTests(unittest.TestCase):
 
 
 class MetadataAndStyleCiContractTests(unittest.TestCase):
-    def workflow(self):
-        import copy
-
-        return copy.deepcopy(
-            VALIDATOR._load_yaml(
-                (REPO_ROOT / ".github/workflows/ci.yml").read_text(),
-                "CI-PYTHON-WORKFLOW",
-                VALIDATOR.WORKFLOW_PATH,
-            )
+    def workflow(self, path=VALIDATOR.WORKFLOW_PATH):
+        return VALIDATOR._load_yaml(
+            (REPO_ROOT / path).read_text(), "CI-PYTHON-WORKFLOW", path
         )
+
+    def metadata_workflow(self):
+        return self.workflow(VALIDATOR.METADATA_WORKFLOW_PATH)
 
     def test_workflow_rejects_inherited_execution_environment(self):
         workflow = self.workflow()
@@ -1340,25 +1356,25 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
             VALIDATOR.validate_workflow(workflow)
 
     def test_summary_requires_pr_commit_range_producer(self):
-        workflow = self.workflow()
+        workflow = self.metadata_workflow()
         workflow["jobs"]["ci-summary"]["steps"] = workflow["jobs"]["ci-summary"][
             "steps"
         ][:4]
         with self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"):
-            VALIDATOR.validate_workflow(workflow)
+            VALIDATOR.validate_metadata_workflow(workflow)
 
     def test_summary_runs_only_the_reviewed_base_metadata_script(self):
-        workflow = self.workflow()
+        workflow = self.metadata_workflow()
         with tempfile.TemporaryDirectory(prefix="pr-metadata-contract-") as directory:
             root = Path(directory)
             source = root / "scripts/validate-pr-metadata.py"
             with self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"):
-                VALIDATOR.validate_workflow(workflow, root)
+                VALIDATOR.validate_metadata_workflow(workflow, root)
             source.parent.mkdir()
             source.write_bytes(
                 (REPO_ROOT / VALIDATOR.PR_METADATA_SCRIPT_PATH).read_bytes()
             )
-            VALIDATOR.validate_workflow(workflow, root)
+            VALIDATOR.validate_metadata_workflow(workflow, root)
             step = workflow["jobs"]["ci-summary"]["steps"][4]
             for command in (
                 "python3 -I candidate-commits/scripts/validate-pr-metadata.py",
@@ -1370,40 +1386,84 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
                     self.subTest(command=command[:60]),
                     self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"),
                 ):
-                    VALIDATOR.validate_workflow(workflow, root)
+                    VALIDATOR.validate_metadata_workflow(workflow, root)
 
-    def test_required_pr_metadata_cannot_skip_title_edits(self):
-        import copy
-
-        baseline = self.workflow()
-        VALIDATOR.validate_workflow(baseline)
-        for types in (
-            ["opened", "synchronize", "reopened"],
-            ["opened", "synchronize", "reopened", "edited", "ready_for_review"],
+    def test_only_the_metadata_check_runs_on_an_edit(self):
+        # An edit changes no candidate byte: the metadata check must rerun, and a
+        # repeated content check would only replay a proven result.
+        content = ["opened", "synchronize", "reopened"]
+        for load, check, accepted in (
+            (self.workflow, VALIDATOR.validate_workflow, content),
+            (
+                self.metadata_workflow,
+                VALIDATOR.validate_metadata_workflow,
+                [*content, "edited"],
+            ),
         ):
-            with self.subTest(types=types):
-                workflow = copy.deepcopy(baseline)
-                events = workflow.get("on", workflow.get(True))
-                events["pull_request"]["types"] = types
-                with self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"):
-                    VALIDATOR.validate_workflow(workflow)
+            check(load())
+            for types in (
+                content,
+                [*content, "edited"],
+                [*content, "edited", "ready_for_review"],
+                ["opened", "reopened"],
+            ):
+                workflow = load()
+                workflow[True]["pull_request"]["types"] = types
+                with self.subTest(check=check.__name__, types=types):
+                    if types == accepted:
+                        check(workflow)
+                        continue
+                    with self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"):
+                        check(workflow)
 
-    def test_required_style_check_never_skips_a_pull_request_event(self):
+    def test_required_checks_accept_no_other_event_or_shared_concurrency(self):
+        for load, check in (
+            (self.workflow, VALIDATOR.validate_workflow),
+            (self.metadata_workflow, VALIDATOR.validate_metadata_workflow),
+        ):
+            for event, value in (
+                ("push", {"branches": ["main"]}),
+                ("workflow_dispatch", None),
+                ("pull_request_target", {"branches": ["main"]}),
+            ):
+                workflow = load()
+                workflow[True][event] = value
+                with (
+                    self.subTest(check=check.__name__, event=event),
+                    self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"),
+                ):
+                    check(workflow)
+            workflow = load()
+            workflow["concurrency"]["group"] = "${{ github.ref }}"
+            with (
+                self.subTest(check=check.__name__, event="concurrency"),
+                self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"),
+            ):
+                check(workflow)
+
+    def test_required_checks_admit_no_job_condition(self):
         # GitHub reports a job skipped by its condition as Success, so a skipped
         # run would satisfy the required check without any result on the commit.
-        workflow = self.workflow()
-        style = workflow["jobs"]["style-pr"]
-        self.assertEqual(style["if"], "github.event_name == 'pull_request'")
-        for condition in (
-            "github.event_name == 'pull_request' && github.event.action != 'edited'",
-            "github.event_name == 'pull_request' && !github.event.pull_request.draft",
+        for load, check, job in (
+            (self.workflow, VALIDATOR.validate_workflow, "style-pr"),
+            (
+                self.metadata_workflow,
+                VALIDATOR.validate_metadata_workflow,
+                "ci-summary",
+            ),
         ):
-            style["if"] = condition
-            with (
-                self.subTest(condition=condition),
-                self.assertRaisesRegex(VALIDATOR.ContractError, "CI-STYLE-TOPOLOGY"),
+            for condition in (
+                "github.event_name == 'pull_request'",
+                "!github.event.pull_request.draft",
             ):
-                VALIDATOR.validate_workflow(workflow)
+                workflow = load()
+                self.assertNotIn("if", workflow["jobs"][job])
+                workflow["jobs"][job]["if"] = condition
+                with (
+                    self.subTest(job=job, condition=condition),
+                    self.assertRaisesRegex(VALIDATOR.ContractError, "TOPOLOGY"),
+                ):
+                    check(workflow)
 
     def test_main_push_warms_the_cache_the_style_job_restores(self):
         # A pull request restores only its own caches and those of main, so the
@@ -1458,8 +1518,8 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
     def test_title_metadata_keeps_exact_trusted_base_and_fail_closed_code(self):
         import copy
 
-        baseline = self.workflow()
-        VALIDATOR.validate_workflow(baseline)
+        baseline = self.metadata_workflow()
+        VALIDATOR.validate_metadata_workflow(baseline)
         variants = []
         workflow = copy.deepcopy(baseline)
         workflow["jobs"]["ci-summary"]["steps"][1]["with"]["ref"] = "${{ github.sha }}"
@@ -1498,7 +1558,7 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
                 self.subTest(workflow=workflow),
                 self.assertRaises(VALIDATOR.ContractError),
             ):
-                VALIDATOR.validate_workflow(workflow)
+                VALIDATOR.validate_metadata_workflow(workflow)
 
     def test_extra_hosted_jobs_and_qa_execution_are_rejected(self):
         for name in ("qa", "qa-source", "qa-isolated", "branch-policy"):
@@ -1510,7 +1570,7 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
     def test_summary_rejects_permission_and_execution_drift(self):
         import copy
 
-        baseline = self.workflow()
+        baseline = self.metadata_workflow()
         variants = []
         workflow = copy.deepcopy(baseline)
         workflow["jobs"]["ci-summary"]["permissions"] = {"contents": "write"}
@@ -1535,40 +1595,33 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
                 self.subTest(workflow=workflow),
                 self.assertRaises(VALIDATOR.ContractError),
             ):
-                VALIDATOR.validate_workflow(workflow)
+                VALIDATOR.validate_metadata_workflow(workflow)
 
-    def test_summary_requires_event_metadata_without_retired_qa_claims(self):
-        import copy
-
-        baseline = self.workflow()
+    def test_summary_requires_the_actual_branch_names_and_verdict(self):
         variants = []
-        workflow = copy.deepcopy(baseline)
+        workflow = self.metadata_workflow()
         workflow["jobs"]["ci-summary"]["steps"][0]["env"].pop("HEAD_REF")
         variants.append(workflow)
-        for result in ("NOT_RUN", "PASS"):
-            workflow = copy.deepcopy(baseline)
+        for old, new in (
+            ("echo 'branch-policy", "echo 'full-qa verdict=PASS'\necho 'branch-policy"),
+            ("  exit 1\nfi\nif !", "fi\nif !"),
+            ("|dependabot)/", "|dependabot|renovate)/"),
+            ("claude/, dependabot/'", "claude/'"),
+        ):
+            workflow = self.metadata_workflow()
             step = workflow["jobs"]["ci-summary"]["steps"][0]
-            step["run"] = step["run"].replace(
-                'if [ "$branch_verdict" = FAIL ]; then',
-                f"printf 'full-qa result={result} verdict={result}\\n'\n"
-                'if [ "$branch_verdict" = FAIL ]; then',
-                1,
-            )
+            self.assertIn(old, step["run"])
+            step["run"] = step["run"].replace(old, new, 1)
             variants.append(workflow)
-        workflow = copy.deepcopy(baseline)
-        workflow["jobs"]["ci-summary"]["steps"][0]["run"] = workflow["jobs"][
-            "ci-summary"
-        ]["steps"][0]["run"].replace("branch_verdict=FAIL", "branch_verdict=PASS")
-        variants.append(workflow)
         for workflow in variants:
             with (
                 self.subTest(workflow=workflow),
-                self.assertRaises(VALIDATOR.ContractError),
+                self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"),
             ):
-                VALIDATOR.validate_workflow(workflow)
+                VALIDATOR.validate_metadata_workflow(workflow)
 
     def test_summary_rejects_early_success_before_branch_verdict(self):
-        workflow = self.workflow()
+        workflow = self.metadata_workflow()
         step = workflow["jobs"]["ci-summary"]["steps"][0]
         original = step["run"]
         for premature in (
@@ -1577,14 +1630,14 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
             "exec true\n",
             ":; exit 0\n",
             "if true; then exit 0; fi\n",
-            "branch_verdict=PASS\n",
+            "echo 'branch-policy verdict=PASS'\n",
         ):
             with self.subTest(premature=premature):
                 step["run"] = original.replace(
                     "set -euo pipefail\n", "set -euo pipefail\n" + premature, 1
                 )
                 with self.assertRaisesRegex(VALIDATOR.ContractError, "CI-TOPOLOGY"):
-                    VALIDATOR.validate_workflow(workflow)
+                    VALIDATOR.validate_metadata_workflow(workflow)
 
 
 class HostedStyleJobBoundaryTests(unittest.TestCase):

@@ -1,10 +1,10 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "2.0.6"
+version: "2.0.7"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-25"
 artifact_id: "WS-ENV-0004"
 scope:
   subject: "hy-home.k8s"
@@ -72,7 +72,8 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/0004-git.md)가 소
    | Antigravity | `PreInvocation` | `scripts/antigravity_hook.py intake` | no | 10 s | request receipt |
    | Antigravity | `SessionStart`, `PostInvocation`, `Stop` | `scripts/session_capture.py hook --provider antigravity` | no | 5 s | session capture |
    | Git | `pre-commit`, `commit-msg`, `pre-push` | `scripts/githooks/<name>` → `chained-hook.sh` | yes: nonzero exit | none | staged QA, commit-message checks; no repository check on `pre-push` |
-   | GitHub Actions | `push` (`main`), `pull_request` (`opened`, `synchronize`, `reopened`, `edited`), `workflow_dispatch` | `.github/workflows/ci.yml` | yes: required checks | job limits | hosted QA |
+   | GitHub Actions | `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) | `.github/workflows/pr-metadata.yml` | yes: required check `ci-summary` | job limits | PR branch, title and commit messages |
+   | GitHub Actions | `pull_request` (`opened`, `synchronize`, `reopened`) | `.github/workflows/ci.yml` | yes: required check `style-pr` | job limits | selected style and purpose checks |
    | GitHub Actions | `pull_request` (`opened`, `synchronize`) | `.github/workflows/labeler.yml` | no | job limits | PR labels |
    | GitHub Actions | `push` (`main`) | `.github/workflows/cache-warm.yml` | no | job limits | `style-pr` hook cache |
 
