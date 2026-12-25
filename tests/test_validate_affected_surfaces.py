@@ -492,6 +492,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                     affected["validators"],
                     [
                         "affected-surface-contract",
+                        "document-readers-tests",
                         "release-tests",
                         "repository-quality",
                         "tooling-ownership-tests",
@@ -547,6 +548,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 "document-contract-registry",
                 "document-contract-tests",
                 "document-forms-tests",
+                "document-readers-tests",
                 "document-lifecycle-tests",
                 "document-tasks-tests",
                 "markdown-profiles",

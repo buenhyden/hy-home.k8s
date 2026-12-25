@@ -369,6 +369,7 @@
           "agent-governance-tests",
           "document-contract-registry",
           "document-lifecycle",
+          "document-readers-tests",
           "external-service-contracts",
           "knowledge-surface",
           "links-and-owners",
@@ -399,6 +400,7 @@
           "document-forms-tests",
           "document-lifecycle",
           "document-lifecycle-tests",
+          "document-readers-tests",
           "document-tasks-tests",
           "knowledge-surface",
           "links-and-owners",
@@ -508,6 +510,7 @@
           "agent-governance",
           "agent-governance-tests",
           "document-contract-registry",
+          "document-readers-tests",
           "knowledge-surface",
           "release-tests",
           "repository-quality",
@@ -1130,16 +1133,6 @@
     }
   ],
   "knownRouteGaps": {
-    "document-contract-tests": {
-      "scripts/provider_write_guard.py": "Cost: the SemVer cases call its document route loader; the document suite is too slow to run for every change of this file.",
-      "scripts/release.py": "Cost: the SemVer cases call its version parser and order check; the document suite is too slow to run for every change of this file.",
-      "scripts/validate-agent-governance.py": "Cost: the frontmatter, skill envelope and SemVer cases call its readers; the document suite is too slow to run for every change of this file.",
-      "scripts/validation/repository/quality.py": "Cost: the Hookify frontmatter cases lift and run its rule loop; the document suite is too slow to run for every change of this file."
-    },
-    "document-forms-tests": {
-      "scripts/provider_write_guard.py": "Cost: the registry version cases call its version reader and route loader; the document suite is too slow to run for every change of this file.",
-      "scripts/validate-agent-governance.py": "Cost: the frontmatter key cases load it and match its source text; the document suite is too slow to run for every change of this file."
-    },
     "validation-routing-tests": {
       "scripts/document_contracts.py": "Name only: a changed path given to the route selection; no case of the suite opens the file.",
       "scripts/session_analysis.py": "Name only: a changed path given to the PR plan; no case of the suite opens the file.",

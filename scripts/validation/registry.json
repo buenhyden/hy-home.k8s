@@ -334,6 +334,30 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "document-readers-tests",
+      "reuse": {
+        "mode": "same-lane"
+      },
+      "argv": [
+        "python3",
+        "scripts/run-contract-tests.py",
+        "--root",
+        ".",
+        "--suite",
+        "document-readers"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "timeoutSeconds": 600,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The shared frontmatter and version readers of the document, agent, guard and release tools must agree."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "document-tasks-tests",
       "reuse": {
         "mode": "same-lane"
@@ -1362,6 +1386,7 @@
         "document-contract-registry",
         "document-contract-tests",
         "document-lifecycle",
+        "document-readers-tests",
         "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
@@ -1388,6 +1413,7 @@
         "document-contract-tests",
         "document-forms-tests",
         "document-lifecycle",
+        "document-readers-tests",
         "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
@@ -1444,6 +1470,7 @@
         "document-forms-tests",
         "document-lifecycle",
         "document-lifecycle-tests",
+        "document-readers-tests",
         "document-tasks-tests",
         "links-and-owners",
         "markdown-profiles",
@@ -1472,6 +1499,7 @@
         "document-contract-tests",
         "document-forms-tests",
         "document-lifecycle",
+        "document-readers-tests",
         "links-and-owners",
         "markdown-profiles",
         "repository-quality"
@@ -1765,6 +1793,7 @@
         "document-contract-tests",
         "document-lifecycle",
         "document-lifecycle-tests",
+        "document-readers-tests",
         "document-tasks-tests",
         "links-and-owners",
         "markdown-profiles",
@@ -1858,6 +1887,7 @@
         "document-forms-tests",
         "document-lifecycle",
         "document-lifecycle-tests",
+        "document-readers-tests",
         "document-tasks-tests",
         "knowledge-surface",
         "links-and-owners",
@@ -1896,6 +1926,7 @@
         "document-contract-tests",
         "document-forms-tests",
         "document-lifecycle-tests",
+        "document-readers-tests",
         "document-tasks-tests",
         "repository-quality",
         "tooling-ownership-tests",
@@ -2088,6 +2119,7 @@
         "document-forms-tests",
         "document-lifecycle",
         "document-lifecycle-tests",
+        "document-readers-tests",
         "document-tasks-tests",
         "knowledge-surface",
         "links-and-owners",
@@ -2123,6 +2155,7 @@
         "document-forms-tests",
         "document-lifecycle",
         "document-lifecycle-tests",
+        "document-readers-tests",
         "document-tasks-tests",
         "knowledge-surface",
         "links-and-owners",
@@ -2220,6 +2253,7 @@
         "agent-governance",
         "agent-governance-tests",
         "document-contract-registry",
+        "document-readers-tests",
         "repository-quality",
         "tooling-ownership-tests"
       ],
@@ -2313,6 +2347,7 @@
       ],
       "validators": [
         "affected-surface-contract",
+        "document-readers-tests",
         "release-tests",
         "repository-quality",
         "tooling-ownership-tests"
@@ -3066,6 +3101,7 @@
         "agent-governance",
         "agent-governance-tests",
         "document-contract-registry",
+        "document-readers-tests",
         "knowledge-surface",
         "release-tests",
         "repository-quality",
@@ -3234,6 +3270,7 @@
         "document-contract-tests",
         "document-forms-tests",
         "document-lifecycle-tests",
+        "document-readers-tests",
         "document-tasks-tests",
         "qa-runner-tests",
         "release-tests",
@@ -3357,6 +3394,28 @@
       "fallback": {
         "status": "FAIL",
         "reason": "Changes to the document-forms suite registration require its suite and routing regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "contract-suite-document-readers",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/contract-suites/document-readers.json"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "document-readers-tests",
+        "repository-quality",
+        "tooling-ownership-tests",
+        "validation-routing-tests"
+      ],
+      "protectedLevel": "review",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Changes to the document-readers suite registration require its suite and routing regressions."
       },
       "evidenceLane": "repo-static"
     },
@@ -3674,6 +3733,7 @@
       "document-contract-registry",
       "document-contract-tests",
       "document-forms-tests",
+      "document-readers-tests",
       "document-tasks-tests",
       "document-lifecycle-tests",
       "validation-routing-tests",
@@ -3743,6 +3803,7 @@
       "document-contract-registry",
       "document-contract-tests",
       "document-forms-tests",
+      "document-readers-tests",
       "document-tasks-tests",
       "document-lifecycle-tests",
       "validation-routing-tests",
