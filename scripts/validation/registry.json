@@ -1184,6 +1184,10 @@
         },
         {
           "kind": "exact",
+          "value": ".claude/settings.json"
+        },
+        {
+          "kind": "exact",
           "value": ".codex/hooks/pre-tool-use.sh"
         }
       ],
@@ -1200,7 +1204,7 @@
       "protectedLevel": "protected",
       "fallback": {
         "status": "FAIL",
-        "reason": "The write guard regressions run and read both provider adapters."
+        "reason": "The write guard regressions run both provider adapters and read the Claude registration."
       },
       "evidenceLane": "repo-static"
     },
@@ -1209,7 +1213,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.claude/hooks/(?:k8s-pre-edit|session-capture)\\.sh$)\\.claude/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.claude/(?:hooks/(?:k8s-pre-edit|session-capture)\\.sh|settings\\.json)$)\\.claude/.*$"
         }
       ],
       "validators": [

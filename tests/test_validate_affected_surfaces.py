@@ -38,14 +38,13 @@ def load_validator():
 def _loaded_files(path: str, sources: dict[str, str]) -> set[str]:
     """Files one program loads, read from its text.
 
-    Traced in Python: imports at any depth, modules named to `import_module`, and
-    a literal script path that is a call argument, a list item, an assigned value
-    or the right side of `/`. Traced in shell: a literal script path, also behind
-    `./`, `$DIR/` or `${DIR}/`, with `..` read from the program's own folder.
+    Traced in Python: `import` statements at any depth, the positional module
+    name of `import_module`, and a literal script path that is itself a call
+    argument, a list item, an assigned value or the right side of `/`. Traced in
+    shell: a script path as written, without a leading `./`, `$DIR/` or `${DIR}/`,
+    read from the root, from `scripts/` or from the program's own folder.
 
-    Not traced: a path built at run time or by an f-string, a path in a set, dict
-    or tuple, which is data here, a shell path behind a quoted variable or a
-    command substitution, and a file that is neither `.py` nor `.sh`.
+    Any other form is not traced, and neither is a file that is not `.py` or `.sh`.
     """
 
     def known(name: str) -> set[str]:
@@ -760,7 +759,8 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         return {f"{module.replace('.', '/')}.py" for module in modules}
 
     def test_a_gate_runs_when_a_file_its_program_loads_changes(self) -> None:
-        """Every traced load that selects no gate stands in `knownRouteGaps`.
+        """A traced load that does not select the gate whose program loads it stands
+        in `knownRouteGaps` under that gate, after `CONDITIONAL_LOADS` are left out.
 
         A new gap fails here until it is routed or listed, and an entry fails once
         it is routed or no longer loaded. Review decides whether a pair may be
@@ -829,6 +829,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         # Named here so that these pairs cannot move to `knownRouteGaps`.
         for path in (
             ".claude/hooks/k8s-pre-edit.sh",
+            ".claude/settings.json",
             ".codex/hooks/pre-tool-use.sh",
             ".codex/hooks.json",
             "scripts/provider_write_guard.py",
