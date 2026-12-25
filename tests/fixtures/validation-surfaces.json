@@ -2,6 +2,11 @@
   "schemaVersion": 4,
   "surfaceCases": [
     {
+      "name": "document-route-pins",
+      "path": "tests/test_document_routes.py",
+      "expectedSurface": "validation-surface-contract"
+    },
+    {
       "name": "codex-write-guard-adapter",
       "path": ".codex/hooks/pre-tool-use.sh",
       "expectedSurface": "write-guard-adapters"
@@ -383,6 +388,7 @@
           "document-contract-tests",
           "document-forms-tests",
           "document-lifecycle",
+          "document-lifecycle-tests",
           "document-tasks-tests",
           "knowledge-surface",
           "links-and-owners",
@@ -490,6 +496,7 @@
           "agent-governance",
           "document-contract-registry",
           "knowledge-surface",
+          "release-tests",
           "repository-quality",
           "tooling-ownership-tests",
           "tooling-tests",
@@ -1132,9 +1139,6 @@
     ],
     "document-forms-tests": [
       ".claude/hooks/session-start.sh",
-      "scripts/document_authority.py",
-      "scripts/document_contracts.py",
-      "scripts/document_lifecycle.py",
       "scripts/provider_write_guard.py",
       "scripts/qa.py",
       "scripts/request_brief.py",
@@ -1142,11 +1146,9 @@
       "scripts/select-affected-surfaces.py",
       "scripts/validate-affected-surfaces.py",
       "scripts/validate-agent-governance.py",
-      "scripts/validate-document-lifecycle.py",
       "scripts/validation/platform/assurance.py",
       "scripts/validation/platform/ingress.py",
-      "scripts/validation/repository/bounded_io.py",
-      "tests/git_fixture.py"
+      "scripts/validation/repository/bounded_io.py"
     ],
     "document-tasks-tests": [
       "scripts/validation/repository/bounded_io.py",
@@ -1154,13 +1156,6 @@
       "tests/task_rows.py"
     ],
     "document-lifecycle-tests": [
-      "scripts/common_document_contract.py",
-      "scripts/document_language.py",
-      "scripts/frontmatter_yaml.py",
-      "scripts/semver_grammar.py",
-      "scripts/validate-links-and-owners.py",
-      "scripts/validate-markdown-profiles.py",
-      "scripts/validation/document_content.py",
       "scripts/validation/repository/bounded_io.py"
     ],
     "validation-routing-tests": [
@@ -1204,10 +1199,8 @@
       "scripts/validation/repository/bounded_io.py"
     ],
     "release-tests": [
-      "scripts/commit-message-exceptions.py",
       "scripts/json_schema_validation.py",
       "scripts/qa.py",
-      "scripts/run-validation-lane.py",
       "scripts/validate-affected-surfaces.py",
       "scripts/validation/platform/assurance.py",
       "scripts/validation/platform/ingress.py",
@@ -1239,7 +1232,6 @@
     "tooling-tests": [
       ".claude/hooks/session-start.sh",
       "scripts/common_document_contract.py",
-      "scripts/document-backlinks.py",
       "scripts/document_authority.py",
       "scripts/document_contracts.py",
       "scripts/document_language.py",
