@@ -74,6 +74,7 @@ class DocumentRouteTests(unittest.TestCase):
             "document-tasks-tests",
             "release-tests",
             "tooling-ownership-tests",
+            "tooling-tests",
         }
         self.assertEqual(set(affected["validators"]), readers)
         self.assertEqual(affected["protectedLevel"], "protected")
@@ -120,7 +121,9 @@ class DocumentRouteTests(unittest.TestCase):
                         "document-forms-tests",
                         "document-tasks-tests",
                         "document-lifecycle-tests",
+                        "release-tests",
                         "tooling-ownership-tests",
+                        "tooling-tests",
                     },
                 )
                 self.assertNotIn("k8s-manifests", selected["validators"])

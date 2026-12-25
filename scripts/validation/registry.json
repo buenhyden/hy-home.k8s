@@ -1091,11 +1091,11 @@
       "evidenceLane": "repo-static"
     },
     {
-      "id": "external-service-audit-program",
+      "id": "agent-skill-programs",
       "routes": [
         {
-          "kind": "exact",
-          "value": ".agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py"
+          "kind": "regex",
+          "value": "^\\.agents/skills/.+\\.(?:py|sh)$"
         }
       ],
       "validators": [
@@ -1107,12 +1107,13 @@
         "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
-        "repository-quality"
+        "repository-quality",
+        "tooling-ownership-tests"
       ],
       "protectedLevel": "protected",
       "fallback": {
         "status": "FAIL",
-        "reason": "The external service gate program reruns with its regressions."
+        "reason": "A program of a shared skill reruns the shared agent checks and the regressions that load it."
       },
       "evidenceLane": "repo-static"
     },
@@ -1121,7 +1122,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.agents/skills/external-service-contract-audit/scripts/validate-service-endpoints\\.py$)\\.agents/(?:(?:roles|skills|config|rules|providers|agents)/.*|hooks\\.json)$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.agents/skills/.+\\.(?:py|sh)$)\\.agents/(?:(?:roles|skills|config|rules|providers|agents)/.*|hooks\\.json)$"
         }
       ],
       "validators": [
@@ -1159,6 +1160,7 @@
       ],
       "validators": [
         "agent-governance",
+        "agent-governance-tests",
         "document-contract-registry",
         "document-lifecycle",
         "knowledge-surface",
@@ -1166,6 +1168,7 @@
         "markdown-profiles",
         "repository-quality",
         "session-capture-regressions",
+        "tooling-ownership-tests",
         "tooling-tests"
       ],
       "protectedLevel": "protected",
@@ -1176,35 +1179,33 @@
       "evidenceLane": "repo-static"
     },
     {
-      "id": "write-guard-adapters",
+      "id": "provider-hook-adapters",
       "routes": [
         {
-          "kind": "exact",
-          "value": ".claude/hooks/k8s-pre-edit.sh"
+          "kind": "regex",
+          "value": "^\\.(?:claude|codex)/hooks/(?!session-capture\\.sh$).+\\.(?:py|sh)$"
         },
         {
           "kind": "exact",
           "value": ".claude/settings.json"
-        },
-        {
-          "kind": "exact",
-          "value": ".codex/hooks/pre-tool-use.sh"
         }
       ],
       "validators": [
         "agent-governance",
+        "agent-governance-tests",
         "document-contract-registry",
         "document-lifecycle",
         "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
         "repository-quality",
+        "tooling-ownership-tests",
         "tooling-tests"
       ],
       "protectedLevel": "protected",
       "fallback": {
         "status": "FAIL",
-        "reason": "The write guard regressions run both provider adapters and read the Claude registration."
+        "reason": "The write guard and agent governance regressions run or read these provider hooks and the Claude registration."
       },
       "evidenceLane": "repo-static"
     },
@@ -1213,7 +1214,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.claude/(?:hooks/(?:k8s-pre-edit|session-capture)\\.sh|settings\\.json)$)\\.claude/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.claude/(?:hooks/.+\\.(?:py|sh)|settings\\.json)$)\\.claude/.*$"
         }
       ],
       "validators": [
@@ -1237,7 +1238,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.codex/(?:hooks/(?:pre-tool-use|session-capture)\\.sh|hooks\\.json)$)\\.codex/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.codex/(?:hooks/.+\\.(?:py|sh)|hooks\\.json)$)\\.codex/.*$"
         }
       ],
       "validators": [
@@ -1447,6 +1448,7 @@
         "links-and-owners",
         "markdown-profiles",
         "repository-quality",
+        "tooling-ownership-tests",
         "work-residue-ledger"
       ],
       "protectedLevel": "protected",
@@ -1860,8 +1862,10 @@
         "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
+        "release-tests",
         "repository-quality",
         "tooling-ownership-tests",
+        "tooling-tests",
         "work-residue-ledger"
       ],
       "protectedLevel": "protected",
@@ -1880,6 +1884,10 @@
         },
         {
           "kind": "exact",
+          "value": "tests/task_rows.py"
+        },
+        {
+          "kind": "exact",
           "value": "tests/common_form_tree_support.py"
         }
       ],
@@ -1888,6 +1896,7 @@
         "document-contract-tests",
         "document-forms-tests",
         "document-lifecycle-tests",
+        "document-tasks-tests",
         "repository-quality",
         "tooling-ownership-tests",
         "tooling-tests"
@@ -2086,6 +2095,7 @@
         "release-tests",
         "repository-quality",
         "tooling-ownership-tests",
+        "tooling-tests",
         "work-residue-ledger"
       ],
       "protectedLevel": "protected",
@@ -2237,6 +2247,10 @@
         },
         {
           "kind": "exact",
+          "value": "tests/test_gate_load_routes.py"
+        },
+        {
+          "kind": "exact",
           "value": "tests/fixtures/validation-surfaces.json"
         },
         {
@@ -2349,6 +2363,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "agent-governance-tests",
         "repository-quality",
         "secret-handling",
         "session-analysis-regressions",
@@ -2755,7 +2770,8 @@
         "agent-governance",
         "git-hook-chain-regressions",
         "repository-quality",
-        "secret-handling"
+        "secret-handling",
+        "tooling-ownership-tests"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -2935,6 +2951,7 @@
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
+        "validation-routing-tests",
         "vault-eso-contracts"
       ],
       "protectedLevel": "protected",
@@ -2950,6 +2967,10 @@
         {
           "kind": "exact",
           "value": "scripts/commit-message-exceptions.py"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/document-backlinks.py"
         },
         {
           "kind": "exact",
@@ -3043,6 +3064,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "agent-governance-tests",
         "document-contract-registry",
         "knowledge-surface",
         "release-tests",
@@ -3155,6 +3177,7 @@
         "qa-runner-tests",
         "repository-quality",
         "tooling-ownership-tests",
+        "tooling-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "protected",
@@ -3175,6 +3198,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "ci-metadata-tests",
         "gitops-structure",
         "infrastructure-contracts",
         "k8s-manifests",
@@ -3238,6 +3262,7 @@
         "affected-surface-contract",
         "agent-governance-tests",
         "repository-quality",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
@@ -3259,6 +3284,7 @@
         "affected-surface-contract",
         "ci-metadata-tests",
         "repository-quality",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
@@ -3280,6 +3306,7 @@
         "affected-surface-contract",
         "cluster-gate-tests",
         "repository-quality",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
@@ -3301,6 +3328,7 @@
         "affected-surface-contract",
         "document-contract-tests",
         "repository-quality",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
@@ -3322,6 +3350,7 @@
         "affected-surface-contract",
         "document-forms-tests",
         "repository-quality",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
@@ -3343,6 +3372,7 @@
         "affected-surface-contract",
         "document-tasks-tests",
         "repository-quality",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
@@ -3364,6 +3394,7 @@
         "affected-surface-contract",
         "document-lifecycle-tests",
         "repository-quality",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
@@ -3385,6 +3416,7 @@
         "affected-surface-contract",
         "qa-runner-tests",
         "repository-quality",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
@@ -3406,6 +3438,7 @@
         "affected-surface-contract",
         "release-tests",
         "repository-quality",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
@@ -3427,6 +3460,7 @@
         "affected-surface-contract",
         "repository-quality",
         "test-cluster-regressions",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
@@ -3447,6 +3481,7 @@
       "validators": [
         "affected-surface-contract",
         "repository-quality",
+        "tooling-ownership-tests",
         "tooling-tests",
         "validation-routing-tests"
       ],
@@ -3489,39 +3524,13 @@
       "validators": [
         "affected-surface-contract",
         "repository-quality",
+        "tooling-ownership-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "review",
       "fallback": {
         "status": "FAIL",
         "reason": "Changing the validation-routing suite registration reruns that suite and the registration checks."
-      },
-      "evidenceLane": "repo-static"
-    },
-    {
-      "id": "document-backlinks-implementation",
-      "routes": [
-        {
-          "kind": "exact",
-          "value": "scripts/document-backlinks.py"
-        }
-      ],
-      "validators": [
-        "affected-surface-contract",
-        "agent-governance",
-        "gitops-structure",
-        "infrastructure-contracts",
-        "k8s-manifests",
-        "policy-gates",
-        "repository-quality",
-        "secret-handling",
-        "tooling-ownership-tests",
-        "tooling-tests"
-      ],
-      "protectedLevel": "protected",
-      "fallback": {
-        "status": "FAIL",
-        "reason": "The back-link reader reruns the static lanes and its own regressions."
       },
       "evidenceLane": "repo-static"
     },
@@ -3575,7 +3584,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!tests/test_[^/]*\\.py$)(?!tests/(?:fixtures/(?:validation-surfaces|completion-package)\\.json|affected_surface_mutations\\.py)$)(?!tests/(?:fixtures/github-actions-security\\.json|(?:common_form_tree_support|task_execution_contract_support|form_headings|git_fixture|lifecycle_history_support|gitops_change_set_cases|vault_eso_contract_cases)\\.py)$)tests/.*$"
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!tests/test_[^/]*\\.py$)(?!tests/(?:fixtures/(?:validation-surfaces|completion-package)\\.json|affected_surface_mutations\\.py)$)(?!tests/(?:fixtures/github-actions-security\\.json|(?:common_form_tree_support|task_execution_contract_support|task_rows|form_headings|git_fixture|lifecycle_history_support|gitops_change_set_cases|vault_eso_contract_cases)\\.py)$)tests/.*$"
         }
       ],
       "validators": [

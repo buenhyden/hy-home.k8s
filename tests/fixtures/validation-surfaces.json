@@ -2,6 +2,16 @@
   "schemaVersion": 4,
   "surfaceCases": [
     {
+      "name": "document-backlinks-tool",
+      "path": "scripts/document-backlinks.py",
+      "expectedSurface": "tooling-scripts"
+    },
+    {
+      "name": "claude-request-intake-hook",
+      "path": ".claude/hooks/request-intake.sh",
+      "expectedSurface": "provider-hook-adapters"
+    },
+    {
       "name": "document-route-pins",
       "path": "tests/test_document_routes.py",
       "expectedSurface": "validation-surface-contract"
@@ -9,12 +19,12 @@
     {
       "name": "codex-write-guard-adapter",
       "path": ".codex/hooks/pre-tool-use.sh",
-      "expectedSurface": "write-guard-adapters"
+      "expectedSurface": "provider-hook-adapters"
     },
     {
       "name": "external-service-gate-program",
       "path": ".agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py",
-      "expectedSurface": "external-service-audit-program"
+      "expectedSurface": "agent-skill-programs"
     },
     {
       "name": "claude-session-capture-adapter",
@@ -27,8 +37,8 @@
       "expectedSurface": "session-capture-adapters"
     },
     {
-      "name": "claude-hook-beside-the-adapter",
-      "path": ".claude/hooks/session-start.sh",
+      "name": "claude-asset-beside-the-hooks",
+      "path": ".claude/commands/doc-update.md",
       "expectedSurface": "agent-claude"
     },
     {
@@ -397,6 +407,7 @@
           "release-tests",
           "repository-quality",
           "tooling-ownership-tests",
+          "tooling-tests",
           "validation-routing-tests",
           "work-residue-ledger"
         ],
@@ -478,6 +489,7 @@
           "repository-quality",
           "secret-handling",
           "tooling-ownership-tests",
+          "validation-routing-tests",
           "vault-eso-contracts"
         ],
         "protectedLevel": "protected",
@@ -494,6 +506,7 @@
         "validators": [
           "affected-surface-contract",
           "agent-governance",
+          "agent-governance-tests",
           "document-contract-registry",
           "knowledge-surface",
           "release-tests",
@@ -1117,137 +1130,26 @@
     }
   ],
   "knownRouteGaps": {
-    "document-contract-tests": [
-      ".claude/hooks/session-start.sh",
-      "scripts/provider_write_guard.py",
-      "scripts/qa.py",
-      "scripts/release.py",
-      "scripts/request_brief.py",
-      "scripts/run-validation-lane.py",
-      "scripts/select-affected-surfaces.py",
-      "scripts/validate-affected-surfaces.py",
-      "scripts/validate-agent-governance.py",
-      "scripts/validation/archive_metadata.py",
-      "scripts/validation/current_executable_references.py",
-      "scripts/validation/platform/assurance.py",
-      "scripts/validation/platform/ingress.py",
-      "scripts/validation/repository/bounded_io.py",
-      "scripts/validation/repository/form_contracts.py",
-      "scripts/validation/repository/quality.py",
-      "scripts/validation/repository/sample_app_contract.py",
-      "tests/task_rows.py"
-    ],
-    "document-forms-tests": [
-      ".claude/hooks/session-start.sh",
-      "scripts/provider_write_guard.py",
-      "scripts/qa.py",
-      "scripts/request_brief.py",
-      "scripts/run-validation-lane.py",
-      "scripts/select-affected-surfaces.py",
-      "scripts/validate-affected-surfaces.py",
-      "scripts/validate-agent-governance.py",
-      "scripts/validation/platform/assurance.py",
-      "scripts/validation/platform/ingress.py",
-      "scripts/validation/repository/bounded_io.py"
-    ],
-    "document-tasks-tests": [
-      "scripts/validation/repository/bounded_io.py",
-      "tests/form_headings.py",
-      "tests/task_rows.py"
-    ],
-    "document-lifecycle-tests": [
-      "scripts/validation/repository/bounded_io.py"
-    ],
-    "validation-routing-tests": [
-      "scripts/common_document_contract.py",
-      "scripts/document_authority.py",
-      "scripts/document_contracts.py",
-      "scripts/document_language.py",
-      "scripts/frontmatter_yaml.py",
-      "scripts/provider_write_guard.py",
-      "scripts/request_brief.py",
-      "scripts/semver_grammar.py",
-      "scripts/session_analysis.py",
-      "scripts/session_capture.py",
-      "scripts/validate-k8s-manifests.sh",
-      "scripts/validation/archive_metadata.py",
-      "scripts/validation/current_executable_references.py",
-      "scripts/validation/platform/assurance.py",
-      "scripts/validation/platform/ingress.py",
-      "scripts/validation/repository/form_contracts.py",
-      "scripts/validation/repository/quality.py",
-      "scripts/validation/repository/sample_app_contract.py",
-      "scripts/workspace_memory.py"
-    ],
-    "tooling-ownership-tests": [
-      ".claude/hooks/k8s-pre-edit.sh",
-      ".codex/hooks/pre-tool-use.sh"
-    ],
-    "qa-runner-tests": [
-      "scripts/validate-affected-surfaces.py",
-      "scripts/validate-k8s-manifests.sh",
-      "scripts/validation/platform/assurance.py",
-      "scripts/validation/platform/ingress.py"
-    ],
-    "ci-metadata-tests": [
-      "scripts/json_schema_validation.py",
-      "scripts/qa.py",
-      "scripts/run-validation-lane.py",
-      "scripts/validate-affected-surfaces.py",
-      "scripts/validation/platform/assurance.py",
-      "scripts/validation/platform/ingress.py",
-      "scripts/validation/repository/bounded_io.py"
-    ],
-    "release-tests": [
-      "scripts/json_schema_validation.py",
-      "scripts/qa.py",
-      "scripts/validate-affected-surfaces.py",
-      "scripts/validation/platform/assurance.py",
-      "scripts/validation/platform/ingress.py",
-      "scripts/validation/repository/bounded_io.py",
-      "tests/git_fixture.py"
-    ],
-    "agent-governance-tests": [
-      ".claude/hooks/k8s-pre-edit.sh",
-      ".claude/hooks/request-intake.sh",
-      ".claude/hooks/session-capture.sh",
-      ".claude/hooks/session-start.sh",
-      ".codex/hooks/request-intake.sh",
-      ".codex/hooks/session-capture.sh",
-      "scripts/antigravity_hook.py",
-      "scripts/frontmatter_yaml.py",
-      "scripts/provider_write_guard.py",
-      "scripts/qa.py",
-      "scripts/request_brief.py",
-      "scripts/run-validation-lane.py",
-      "scripts/select-affected-surfaces.py",
-      "scripts/semver_grammar.py",
-      "scripts/session_capture.py",
-      "scripts/validate-affected-surfaces.py",
-      "scripts/validation/platform/assurance.py",
-      "scripts/validation/platform/ingress.py",
-      "scripts/validation/repository/bounded_io.py",
-      "scripts/workspace_memory.py"
-    ],
-    "tooling-tests": [
-      ".claude/hooks/session-start.sh",
-      "scripts/common_document_contract.py",
-      "scripts/document_authority.py",
-      "scripts/document_contracts.py",
-      "scripts/document_language.py",
-      "scripts/frontmatter_yaml.py",
-      "scripts/qa.py",
-      "scripts/run-validation-lane.py",
-      "scripts/semver_grammar.py",
-      "scripts/validate-links-and-owners.py",
-      "scripts/validate-markdown-profiles.py",
-      "scripts/validation/document_content.py",
-      "scripts/validation/platform/assurance.py",
-      "scripts/validation/platform/ingress.py",
-      "scripts/validation/repository/bounded_io.py"
-    ],
-    "cluster-gate-tests": [
-      "scripts/validation/repository/bounded_io.py"
-    ]
+    "document-contract-tests": {
+      "scripts/provider_write_guard.py": "Cost: the SemVer cases call its document route loader; the document suite is too slow to run for every change of this file.",
+      "scripts/release.py": "Cost: the SemVer cases call its version parser and order check; the document suite is too slow to run for every change of this file.",
+      "scripts/validate-agent-governance.py": "Cost: the frontmatter, skill envelope and SemVer cases call its readers; the document suite is too slow to run for every change of this file.",
+      "scripts/validation/repository/quality.py": "Cost: the Hookify frontmatter cases lift and run its rule loop; the document suite is too slow to run for every change of this file."
+    },
+    "document-forms-tests": {
+      "scripts/provider_write_guard.py": "Cost: the registry version cases call its version reader and route loader; the document suite is too slow to run for every change of this file.",
+      "scripts/validate-agent-governance.py": "Cost: the frontmatter key cases load it and match its source text; the document suite is too slow to run for every change of this file."
+    },
+    "validation-routing-tests": {
+      "scripts/document_contracts.py": "Name only: a changed path given to the route selection; no case of the suite opens the file.",
+      "scripts/session_analysis.py": "Name only: a changed path given to the PR plan; no case of the suite opens the file.",
+      "scripts/validation/repository/quality.py": "Name only: an argument of a synthetic gate; no case of the suite opens the file."
+    },
+    "qa-runner-tests": {
+      "scripts/validate-k8s-manifests.sh": "Name only: an argument of a synthetic gate; no case of the suite opens the file."
+    },
+    "tooling-tests": {
+      "scripts/run-validation-lane.py": "Name only: a file name expected in the text of qa.py; no case of the suite opens the file."
+    }
   }
 }
