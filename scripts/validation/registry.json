@@ -1231,7 +1231,7 @@
       "protectedLevel": "protected",
       "fallback": {
         "status": "FAIL",
-        "reason": "The Git policy carries the admitted branch prefixes of GIT-R009, so a change there also runs the CI contract check that compares them with ci.yml and the pull request template."
+        "reason": "The Git policy carries the admitted branch prefixes of GIT-R009, so a change there also runs the CI contract check that compares them with pr-metadata.yml and the pull request template."
       },
       "evidenceLane": "repo-static"
     },

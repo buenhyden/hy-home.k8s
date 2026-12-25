@@ -109,7 +109,7 @@ Read back 2026-12-25 (the same endpoints, authenticated as the owner): every
 value above is unchanged, all four tag rulesets are active, only merge commits
 are allowed, and a merged head branch is deleted. GitHub secret scanning and its
 push protection are enabled, so GitHub refuses a push that carries a recognized
-provider secret; that is the only check at the push itself.
+provider secret. No repository QA runs at the push.
 
 ## Required Status Checks
 

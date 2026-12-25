@@ -108,6 +108,11 @@ GOVERNED_TEXT_OWNERS = (
         "CI-PYTHON-WORKFLOW",
     ),
     (
+        "metadata workflow",
+        Path(".github/workflows/pr-metadata.yml"),
+        "CI-PYTHON-WORKFLOW",
+    ),
+    (
         "pre-commit config",
         Path(".pre-commit-config.yaml"),
         "CI-PRECOMMIT-REV",
@@ -603,6 +608,18 @@ class CiPythonContractTests(unittest.TestCase):
         workflow.write_text(
             workflow.read_text(encoding="utf-8").replace(
                 checkout, "actions/checkout@" + "1" * 40, 1
+            ),
+            encoding="utf-8",
+        )
+        self.assert_rule_in_repository(root, "CI-PYTHON-WORKFLOW")
+
+    def test_action_refs_must_be_identical_across_the_two_workflows(self) -> None:
+        checkout, _, _ = self.real_action_refs()
+        root = self.make_real_workflow_root()
+        path = root / VALIDATOR.METADATA_WORKFLOW_PATH
+        path.write_text(
+            path.read_text(encoding="utf-8").replace(
+                checkout, "actions/checkout@" + "1" * 40
             ),
             encoding="utf-8",
         )

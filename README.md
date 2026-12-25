@@ -102,10 +102,11 @@ cd hy-home.k8s
 
 커밋하려면 clone마다 한 번 훅을 연결한다. 연결하기 전에는 저장소의 커밋 검사가 실행되지 않는다.
 먼저 로컬 검증 환경(`docs/00.workspace/05.environment/0001-local-validation-environment.md`)을 준비한다.
-`core.hooksPath`가 설정된 뒤에는 `pre-commit install`이 거부되므로 아래 순서를 지킨다.
+`core.hooksPath`가 설정돼 있으면 `pre-commit install`이 거부되므로 아래 순서를 지킨다. 첫 줄은
+전역 `core.hooksPath`를 쓰는 계정에서도 설치되도록 이 명령에서만 전역 Git 설정을 읽지 않는다.
 
 ```bash
-"$HOME/.venvs/hyhome-validation/bin/pre-commit" install
+GIT_CONFIG_GLOBAL=/dev/null "$HOME/.venvs/hyhome-validation/bin/pre-commit" install
 git config --global hyhome.validationVenv "$HOME/.venvs/hyhome-validation"
 git config core.hooksPath scripts/githooks
 ```

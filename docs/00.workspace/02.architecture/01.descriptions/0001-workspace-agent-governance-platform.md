@@ -415,8 +415,9 @@ uses trusted-base message grammar, checks the actual merge identity and parents,
 and validates the complete base-to-head commit range. The workflow separately
 checks its PR branch-prefix policy. Missing metadata, an
 invalid PR base or source branch, or a failed commit identity/range check
-fails that job. It runs in `.github/workflows/pr-metadata.yml` on every pull
-request event including a title or body edit; neither job runs on a main push. The workflow and its inline projection remain PR-editable, so independent
+fails that job. It runs in `.github/workflows/pr-metadata.yml` when a pull
+request is opened, updated, reopened or edited; neither job runs on a main push.
+The workflow and its inline projection remain PR-editable, so independent
 protected workflow control requires separate remote evidence. Historical hosted
 full QA `NOT_RUN` records remain historical evidence. The `style-pr` job in
 `.github/workflows/ci.yml` binds the exact PR merge commit and both of its
