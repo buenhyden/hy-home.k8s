@@ -32,7 +32,7 @@ and in the rules under Local Obligations.
 
 #### Local Obligations
 
-1. Register every new gate in `validation/registry.json` with its surface, lanes and fallback, and add its regression module to one suite file under `validation/contract-suites/`, which `run-contract-tests.py` reads.
+1. Register every new gate in `validation/registry.json` with its surface, lanes and fallback, and add its regression module to one suite file under `validation/contract-suites/`, which `run-contract-tests.py` reads. A file that a gate loads must select that gate; `tests/test_gate_load_routes.py` checks it. Route a new pair, or list it in `knownRouteGaps` of `tests/fixtures/validation-surfaces.json` with a reason you checked in the code.
 2. Make the smallest change, show a failing case for changed behavior and then the passing result, and never weaken a gate or a test to finish.
 3. Keep no compatibility branch for an older format, generation or pinned historical commit, and no check of a finished one-time transition; delete them with their tests.
 4. Bound every subprocess, file read and output; keep the existing bounded helpers.
