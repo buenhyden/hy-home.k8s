@@ -337,6 +337,47 @@ class GateLoadRouteTests(unittest.TestCase):
                 )
                 self.assertIn("document-contract-registry", selected["validators"])
 
+    def test_guides_named_by_the_document_suite_keep_its_regression(self) -> None:
+        spec = importlib.util.spec_from_file_location(
+            "run_contract_tests", ROOT / "scripts/run-contract-tests.py"
+        )
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        # A governance document counts as read by name when a suite module
+        # opens it: its path is named within three lines of a file read. A
+        # path that only names a classification case is not a read.
+        guide = re.compile(
+            r"(?:docs/00\.workspace/(?:[0-9a-z.]+/)*[a-z0-9-]+\.md"
+            r"|\.agents/(?:governance|workflows|knowledge|prompts)/[a-z0-9-]+\.md)"
+        )
+        suite_gates = (
+            ("document", "document-contract-tests"),
+            ("document-forms", "document-forms-tests"),
+            ("document-tasks", "document-tasks-tests"),
+        )
+        found_any = False
+        for suite_name, gate_id in suite_gates:
+            named = set()
+            for module in runner.SUITES[suite_name]:
+                lines = (
+                    (ROOT / f"{module.replace('.', '/')}.py")
+                    .read_text(encoding="utf-8")
+                    .splitlines()
+                )
+                for index, line in enumerate(lines):
+                    window = "\n".join(lines[index : index + 4])
+                    if "read_text(" in window or "open(" in window:
+                        named.update(guide.findall(line))
+            for path in sorted(named):
+                if (ROOT / path).is_file():
+                    found_any = True
+                    with self.subTest(suite=suite_name, path=path):
+                        selected = self.validator.select_paths(
+                            self.contract, [path], "affected", ROOT
+                        )["validators"]
+                        self.assertIn(gate_id, selected)
+        self.assertTrue(found_any)
+
 
 if __name__ == "__main__":
     unittest.main()
