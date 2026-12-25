@@ -1,10 +1,10 @@
 ---
 title: "hy-home.k8s"
-version: "1.0.8"
+version: "1.0.9"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-25"
 ---
 # hy-home.k8s
 
@@ -100,6 +100,16 @@ git clone https://github.com/buenhyden/hy-home.k8s.git
 cd hy-home.k8s
 ```
 
+커밋하려면 clone마다 한 번 훅을 연결한다. 연결하기 전에는 저장소의 커밋 검사가 실행되지 않는다.
+먼저 로컬 검증 환경(`docs/00.workspace/05.environment/0001-local-validation-environment.md`)을 준비한다.
+`core.hooksPath`가 설정된 뒤에는 `pre-commit install`이 거부되므로 아래 순서를 지킨다.
+
+```bash
+"$HOME/.venvs/hyhome-validation/bin/pre-commit" install
+git config --global hyhome.validationVenv "$HOME/.venvs/hyhome-validation"
+git config core.hooksPath scripts/githooks
+```
+
 ###### 2. Repository Entry Points
 
 리포지토리 작업 전에 다음 진입점을 우선 확인한다.
@@ -151,7 +161,7 @@ cd hy-home.k8s
 gate를 현재 Registry에서 선택하며, `scripts/run-contract-tests.py`는
 스위트 내 테스트 모듈을 기본 병렬 워커(`--workers auto`)로 실행한다. 긴 `full`/`ci` 일괄 검사와 blanket unit
 discovery는 현재 완료 조건이 아니다. GitHub Actions의 `ci-summary`는 PR branch metadata와 신뢰된 base의
-`.cz.toml`을 읽는 title 및 `base..head` 커밋 메시지 문법을 검사하고, `style-pr`은 제목·본문 수정을 포함한 모든 PR 이벤트에서
+`.cz.toml`을 읽는 title 및 `base..head` 커밋 메시지 문법을 검사하고, `style-pr`은 후보 내용이 바뀔 수 있는 PR 생성·갱신·재개에서
 선택된 style·non-style 보안/구문 훅(13종)과 `pull-request` 프로필의 목적·문서·정적 검사를 reviewed-base 키 캐시(`pip`·`pre-commit`·`kustomize`)와 함께
 별도 입력에서 검사한다. title에는 생성 메시지 예외가 없다. 정적 설정과
 로컬 회귀는 hosted 성공을 증명하지 않으며 실제 SHA/run 결과가 없으면
@@ -274,7 +284,8 @@ README는 사람을 위한 안내이고, `AGENTS.md`는 AI 에이전트를 위�
 - `.github/repository-surface.md`
 - [scripts/README.md](scripts/README.md)
 
-문의·오류 보고: 해당 없음 — 이 저장소에는 별도의 문의·오류 보고 경로가 없다.
+오류 보고와 기능 요청은 [GitHub Issue 양식](https://github.com/buenhyden/hy-home.k8s/issues/new/choose)으로,
+취약점은 공개 Issue 대신 보안 안내(`.github/SECURITY.md`)에 따라 신고한다.
 
 ##### Related Documentation
 
