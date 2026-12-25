@@ -1,10 +1,10 @@
 ---
 title: "Affected Pull Request GitOps Validation"
-version: "2.0.2"
+version: "2.0.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-25"
 artifact_id: "WS-ADR-0017"
 scope:
   subject: "hy-home.k8s"
@@ -111,9 +111,8 @@ and [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md)
 
 Implemented in `.github/workflows/ci.yml` and accepted by the
 operator on 2026-11-18. The changed GitOps scope gets an additional static
-identity result on the exact PR merge input. A metadata edit still verifies
-applicable candidate checks when same-input hosted evidence cannot be
-authenticated.
+identity result on the exact PR merge input. A title or body edit reruns
+only `ci-summary`.
 
 ##### 후속 조치
 
