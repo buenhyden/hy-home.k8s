@@ -1953,11 +1953,13 @@
       ],
       "validators": [
         "affected-surface-contract",
+        "agent-governance",
         "document-contract-registry",
         "document-contract-tests",
         "document-forms-tests",
         "document-lifecycle",
         "document-tasks-tests",
+        "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
         "repository-quality",
@@ -2904,14 +2906,51 @@
         "affected-surface-contract",
         "agent-governance",
         "document-contract-registry",
+        "knowledge-surface",
         "repository-quality",
         "tooling-ownership-tests",
-        "tooling-tests"
+        "tooling-tests",
+        "workspace-boundary"
       ],
       "protectedLevel": "protected",
       "fallback": {
         "status": "FAIL",
         "reason": "Tooling scripts rerun the repository contract checks that read them."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
+      "id": "shared-bounded-reader",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/validation/repository/bounded_io.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "gitops-change-set",
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "policy-gates",
+        "repository-quality",
+        "secret-handling",
+        "test-cluster-regressions",
+        "tooling-ownership-tests",
+        "validation-routing-tests",
+        "work-residue-ledger"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Every gate that reads files through the bounded reader reruns when it changes."
       },
       "evidenceLane": "repo-static"
     },
@@ -2933,10 +2972,6 @@
         {
           "kind": "exact",
           "value": "scripts/validate-selected-nonstyle.py"
-        },
-        {
-          "kind": "exact",
-          "value": "scripts/validation/repository/bounded_io.py"
         }
       ],
       "validators": [

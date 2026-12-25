@@ -164,7 +164,7 @@
     {
       "name": "shared-import-stays-broad",
       "path": "scripts/validation/repository/bounded_io.py",
-      "expectedSurface": "validation-routing-scripts"
+      "expectedSurface": "shared-bounded-reader"
     },
     {
       "name": "unknown-script-stays-broad",
@@ -353,11 +353,13 @@
       "expected": {
         "validators": [
           "affected-surface-contract",
+          "agent-governance",
           "document-contract-registry",
           "document-contract-tests",
           "document-forms-tests",
           "document-lifecycle",
           "document-tasks-tests",
+          "knowledge-surface",
           "links-and-owners",
           "markdown-profiles",
           "qa-runner-tests",
@@ -460,9 +462,11 @@
           "affected-surface-contract",
           "agent-governance",
           "document-contract-registry",
+          "knowledge-surface",
           "repository-quality",
           "tooling-ownership-tests",
-          "tooling-tests"
+          "tooling-tests",
+          "workspace-boundary"
         ],
         "protectedLevel": "protected",
         "unmatchedPaths": []

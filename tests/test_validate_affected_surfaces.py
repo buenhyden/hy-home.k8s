@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import copy
 import importlib.util
 import json
@@ -651,6 +652,49 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                     self.contract, [path], "affected", ROOT
                 )
                 self.assertIn("document-contract-registry", selected["validators"])
+
+    def test_a_gate_runs_when_its_program_or_an_import_of_it_changes(self) -> None:
+        # Direct and transitive `import` statements only. A module loaded by path
+        # through importlib is not seen here.
+        trees = {
+            path.relative_to(ROOT).as_posix(): ast.parse(
+                path.read_text(encoding="utf-8")
+            )
+            for path in (ROOT / "scripts").rglob("*.py")
+        }
+
+        def imported(path: str) -> set[str]:
+            names: set[str] = set()
+            for node in ast.walk(trees[path]):
+                if isinstance(node, ast.Import):
+                    names.update(alias.name for alias in node.names)
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    names.add(node.module)
+                    names.update(f"{node.module}.{a.name}" for a in node.names)
+            return {f"scripts/{name.replace('.', '/')}.py" for name in names} & set(
+                trees
+            )
+
+        for gate in self.contract["validators"]:
+            program = gate["argv"][1]
+            if (
+                program not in trees
+                or program == "scripts/run-contract-tests.py"
+                or "affected" not in gate["lanes"]
+            ):
+                continue
+            pending, readers = [program], set()
+            while pending:
+                path = pending.pop()
+                if path not in readers:
+                    readers.add(path)
+                    pending.extend(imported(path))
+            for path in sorted(readers):
+                with self.subTest(gate=gate["id"], path=path):
+                    selected = self.validator.select_paths(
+                        self.contract, [path], "affected", ROOT
+                    )
+                    self.assertIn(gate["id"], selected["validators"])
 
     def test_validation_routing_cases_keep_their_affected_owner(self) -> None:
         for path in (
