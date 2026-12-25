@@ -484,6 +484,7 @@ def affected_roots(root: Path, changed_paths: list[str]) -> list[Path]:
         )
         or path.as_posix()
         in {
+            "scripts/json_schema_validation.py",
             "scripts/validate-gitops-change-set.py",
             "scripts/render-platform-chart-kinds.sh",
             "scripts/validation/registry.json",

@@ -1,5 +1,6 @@
 [
   "tests.test_document_lifecycle_cumulative_history",
+  "tests.test_document_lifecycle_registered_copies",
   "tests.test_document_lifecycle_completion",
   "tests.test_task_execution_contract",
   "tests.test_task_execution_contract_evidence",

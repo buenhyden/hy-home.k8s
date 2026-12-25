@@ -43,7 +43,6 @@ from tests.common_form_tree_support import (
     POSTMORTEM,
     POSTMORTEM_TABLE_KEYS,
     POSTMORTEM_TREE,
-    REGISTRY_CHECK,
     REQUIREMENT,
     REQUIREMENT_COLUMNS,
     REQUIREMENT_EXTENSIONS,
@@ -138,12 +137,6 @@ class RunbookFormTests(unittest.TestCase):
             list(RUNBOOK_TABLE_KEYS["Lifecycle Traceability"][1]),
         )
         self.assertTrue(all(column.required for column in steps.columns))
-
-    def test_the_repository_runbook_registry_is_valid_and_its_twin_matches(
-        self,
-    ) -> None:
-        self.assertEqual(rules_of(load_raw()), set())
-        REGISTRY_CHECK._assert_template_source_parity(repository_registry())
 
     def test_a_complete_runbook_passes_the_tree(self) -> None:
         self.assertEqual(self.tree(RUNBOOK_BODY), [])
@@ -359,10 +352,6 @@ class RoleFormBody(unittest.TestCase):
             tuple(c.key for t in twin.tables for c in t.columns if not c.required),
             self.OPTIONAL if self.ALL_OPTIONAL is None else self.ALL_OPTIONAL,
         )
-
-    def test_the_repository_registry_is_valid_and_its_twin_matches(self) -> None:
-        self.assertEqual(rules_of(load_raw()), set())
-        REGISTRY_CHECK._assert_template_source_parity(repository_registry())
 
     def test_a_complete_document_passes_the_tree(self) -> None:
         self.assertEqual(self.tree(self.BODY), [])
@@ -1287,10 +1276,6 @@ class LocalReadmeForm(unittest.TestCase):
                 self.assertNotIn("sections", profile)
                 self.assertIsNone(profile["relationships"]["body_contract"])
 
-    def test_the_repository_registry_is_valid_and_its_twins_match(self) -> None:
-        self.assertEqual(rules_of(load_raw()), set())
-        REGISTRY_CHECK._assert_template_source_parity(repository_registry())
-
     def test_every_template_twin_has_a_definition_without_tables(self) -> None:
         for profile_id in self.PROFILES:
             profile = profile_of(load_raw(), profile_id)
@@ -1644,10 +1629,6 @@ class SmallLocalFormTests(unittest.TestCase):
                 self.assertEqual("BODY-TABLE-COLUMNS" in checks, bool(tables))
                 self.assertEqual("BODY-TABLE-ROWS" in checks, bool(tables))
 
-    def test_the_repository_registry_is_valid_and_its_twins_match(self) -> None:
-        self.assertEqual(rules_of(load_raw()), set())
-        REGISTRY_CHECK._assert_template_source_parity(repository_registry())
-
     def test_a_complete_document_passes_the_tree(self) -> None:
         for form_id, _, (source, twin), tree, _ in SMALL_FORMS:
             with self.subTest(form=form_id):
@@ -1908,10 +1889,6 @@ class GovernanceRoleFormTests(unittest.TestCase):
                 )
                 self.assertNotIn("H2 list the profile records", checks)
                 self.assertIn("form tree", checks)
-
-    def test_the_repository_registry_is_valid_and_its_twins_match(self) -> None:
-        self.assertEqual(rules_of(load_raw()), set())
-        REGISTRY_CHECK._assert_template_source_parity(repository_registry())
 
     def test_a_complete_document_passes_the_tree(self) -> None:
         for form_id, _, (source, twin), tree, _ in GOVERNANCE_FORMS:
@@ -2444,10 +2421,6 @@ class RequirementFormTests(unittest.TestCase):
             (priority.data_type, priority.allowed_values),
             ("enum", ("must", "should", "could")),
         )
-
-    def test_the_repository_registry_is_valid_and_its_twin_matches(self) -> None:
-        self.assertEqual(rules_of(self.raw), set())
-        REGISTRY_CHECK._assert_template_source_parity(self.registry)
 
     def test_the_twin_definition_names_the_form_and_every_real_consumer(self) -> None:
         definition_ = self.profiles[REQUIREMENT[1]].template_definition

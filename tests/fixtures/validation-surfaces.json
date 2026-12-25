@@ -459,6 +459,7 @@
         "validators": [
           "affected-surface-contract",
           "agent-governance",
+          "document-contract-registry",
           "repository-quality",
           "tooling-ownership-tests",
           "tooling-tests"
@@ -536,6 +537,7 @@
           "affected-surface-contract",
           "ci-metadata-tests",
           "ci-python-contract",
+          "document-contract-registry",
           "github-actions-security",
           "repository-quality",
           "tooling-ownership-tests"
