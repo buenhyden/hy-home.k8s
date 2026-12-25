@@ -1717,6 +1717,7 @@ _DOCUMENT_SCOPE_READERS = frozenset(
         "scripts/document_contracts.py",
         "scripts/document_language.py",
         "scripts/document_lifecycle.py",
+        "scripts/json_schema_validation.py",
         "scripts/validation/document_content.py",
         "scripts/validate-document-contract-registry.py",
         "scripts/validate-document-lifecycle.py",
@@ -5077,8 +5078,9 @@ def _contract_schema_errors(schema: dict[str, Any], payload: Any) -> list[Any]:
 
     try:
         text = repr((schema, payload))
-    except RecursionError:
-        # The evaluator owns the diagnostic for input too deep to walk.
+    except (RecursionError, ValueError):
+        # The evaluator owns the diagnostic for input it cannot be keyed by:
+        # nested too deep, or an integer beyond the digit limit.
         return schema_errors(schema, payload)
     key = hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
     if key in _CLEAN_SCHEMA_PAIRS:

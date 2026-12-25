@@ -570,6 +570,56 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                     )
                     self.assertFalse(forbidden & set(selected["validators"]))
 
+    def test_a_module_other_scripts_import_selects_a_regression_suite(self) -> None:
+        # A shared helper on the catch-all route would reach its readers without
+        # one regression, so a defect there could pass every selected gate.
+        sources = {
+            path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
+            for path in sorted((ROOT / "scripts").rglob("*.py"))
+        }
+        imported = {
+            name.rpartition(".")[2]
+            for text in sources.values()
+            for name in re.findall(r"(?m)^[ \t]*(?:from|import)[ \t]+([\w.]+)", text)
+        }
+        shared = [path for path in sources if Path(path).stem in imported]
+        self.assertIn("scripts/json_schema_validation.py", shared)
+        for path in shared:
+            with self.subTest(path=path):
+                selected = self.validator.select_paths(
+                    self.contract, [path], "affected", ROOT
+                )
+                self.assertTrue(
+                    [
+                        gate
+                        for gate in selected["validators"]
+                        if gate.endswith(("-tests", "-regressions"))
+                        and gate != "tooling-ownership-tests"
+                    ],
+                    selected["validators"],
+                )
+
+    def test_the_shared_schema_evaluator_selects_every_reader_suite(self) -> None:
+        selected = self.validator.select_paths(
+            self.contract, ["scripts/json_schema_validation.py"], "affected", ROOT
+        )
+        self.assertLessEqual(
+            {
+                "agent-governance",
+                "agent-governance-tests",
+                "cluster-gate-tests",
+                "document-contract-registry",
+                "document-contract-tests",
+                "document-forms-tests",
+                "document-tasks-tests",
+                "markdown-profiles",
+                "platform-assurance",
+                "validation-routing-tests",
+                "work-residue-ledger",
+            },
+            set(selected["validators"]),
+        )
+
     def test_validation_routing_cases_keep_their_affected_owner(self) -> None:
         for path in (
             "tests/test_validate_affected_surfaces.py",

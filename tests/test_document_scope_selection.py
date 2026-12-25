@@ -147,6 +147,8 @@ class DocumentScopeSelectionTests(unittest.TestCase):
                 self.assertTrue(check(schema, payload))
             self.assertTrue(check({"required": ["c"]}, {"a": ["x"], "b": True}))
             self.assertEqual(evaluate.call_count, 6)
+            # An integer beyond the digit limit has no repr and is still evaluated.
+            self.assertEqual(check({}, {"a": 10**5000}), [])
             deep: list = []
             for _ in range(100_000):
                 deep = [deep]
