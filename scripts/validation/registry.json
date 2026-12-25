@@ -1091,11 +1091,37 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "external-service-audit-program",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": ".agents/skills/external-service-contract-audit/scripts/validate-service-endpoints.py"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "cluster-gate-tests",
+        "document-contract-registry",
+        "document-lifecycle",
+        "external-service-contracts",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The external service gate program reruns with its regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "agent-shared",
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)\\.agents/(?:(?:roles|skills|config|rules|providers|agents)/.*|hooks\\.json)$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.agents/skills/external-service-contract-audit/scripts/validate-service-endpoints\\.py$)\\.agents/(?:(?:roles|skills|config|rules|providers|agents)/.*|hooks\\.json)$"
         }
       ],
       "validators": [
@@ -1116,11 +1142,44 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "session-capture-adapters",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": ".claude/hooks/session-capture.sh"
+        },
+        {
+          "kind": "exact",
+          "value": ".codex/hooks/session-capture.sh"
+        },
+        {
+          "kind": "exact",
+          "value": ".codex/hooks.json"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality",
+        "session-capture-regressions"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The session capture regressions run and read these provider adapters."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "agent-claude",
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)\\.claude/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.claude/hooks/session-capture\\.sh$)\\.claude/.*$"
         }
       ],
       "validators": [
@@ -1144,7 +1203,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)\\.codex/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.codex/(?:hooks/session-capture\\.sh|hooks\\.json)$)\\.codex/.*$"
         }
       ],
       "validators": [
@@ -1988,6 +2047,7 @@
         "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
+        "release-tests",
         "repository-quality",
         "tooling-ownership-tests",
         "work-residue-ledger"
@@ -2979,6 +3039,7 @@
         "links-and-owners",
         "markdown-profiles",
         "policy-gates",
+        "qa-runner-tests",
         "repository-quality",
         "secret-handling",
         "test-cluster-regressions",

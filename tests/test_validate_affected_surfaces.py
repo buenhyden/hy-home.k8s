@@ -46,10 +46,13 @@ def _loaded_files(path: str, sources: dict[str, str]) -> set[str]:
         return {item for item in (name, f"scripts/{name}") if item in sources}
 
     if path.endswith(".sh"):
+        # A leading `$DIR/` or `${DIR}/` stands for the root or `scripts/`.
         return {
             item
-            for name in re.findall(r"[\w./-]+\.(?:py|sh)\b", sources[path])
-            for item in known(name.removeprefix("./"))
+            for name in re.findall(
+                r"(?:\$\{?\w+\}?/|\./)?([\w./-]+\.(?:py|sh))\b", sources[path]
+            )
+            for item in known(name)
         } - {path}
 
     def module(name: str) -> set[str]:
@@ -701,66 +704,99 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 )
                 self.assertIn("document-contract-registry", selected["validators"])
 
-    # A program that has no dependency trace here, with the reason. Any other gate
-    # whose program is not traced fails the test instead of being skipped.
-    UNTRACED_PROGRAMS = {
-        "scripts/run-contract-tests.py": "each suite owns its modules; the suite "
-        "registration tests route them",
-        "scripts/validate-selected-style.py": "staged lane only; selected for "
-        "every changed path",
-        "scripts/validate-selected-nonstyle.py": "staged lane only; selected for "
-        "every changed path",
+    # Both run in the staged lane only, where they are selected for every path.
+    STAGED_ONLY_GATES = {"selected-style", "selected-nonstyle"}
+
+    # A load that runs in one mode of the loader, and the gates that use the mode.
+    # Other readers of the loader do not depend on the module through it.
+    CONDITIONAL_LOADS = {
+        # Only the recovery command reads the owner of another store.
+        ("scripts/workspace_memory.py", "scripts/session_analysis.py"): {
+            "workspace-memory-regressions"
+        },
+        ("scripts/workspace_memory.py", "scripts/session_capture.py"): {
+            "workspace-memory-regressions"
+        },
+        # `--manifest-paths`, the mode of k8s-manifests and policy-gates, returns
+        # before the schema evaluation.
+        (
+            "scripts/validation/platform/assurance.py",
+            "scripts/json_schema_validation.py",
+        ): {"platform-assurance", "cluster-gate-tests"},
     }
 
-    # `workspace_memory` loads the owner of another store only inside its recovery
-    # command, and only its own regressions run that command. Its other readers do
-    # not depend on these two modules through it.
-    RECOVERY_ONLY = {
-        "scripts/workspace_memory.py": {
-            "scripts/session_analysis.py",
-            "scripts/session_capture.py",
-        }
-    }
+    def selects(self, path: str, gate: str) -> bool:
+        selected = self.validator.select_paths(self.contract, [path], "affected", ROOT)
+        return gate in selected["validators"]
+
+    def gate_programs(self, gate: dict) -> set[str]:
+        """The gate's own program, or the test modules of its contract suite."""
+        argv = gate["argv"]
+        if argv[1] != "scripts/run-contract-tests.py":
+            return {argv[1]}
+        suite = argv[argv.index("--suite") + 1]
+        modules = json.loads(
+            (ROOT / f"scripts/validation/contract-suites/{suite}.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        return {f"{module.replace('.', '/')}.py" for module in modules}
 
     def test_a_gate_runs_when_a_file_its_program_loads_changes(self) -> None:
+        """Every unselected load is listed in the fixture, and nothing else is.
+
+        `knownRouteGaps` may only shrink: a new gap fails here, and so does an
+        entry whose gate is selected or whose file is no longer loaded.
+        """
         sources = {
             path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
             for base in ("scripts", "tests", ".agents/skills")
             for path in (ROOT / base).rglob("*")
             if path.suffix in {".py", ".sh"}
+            # A package marker that holds only a docstring cannot break a reader.
+            and (
+                path.name != "__init__.py" or len(ast.parse(path.read_text()).body) > 1
+            )
         }
         loads = {path: _loaded_files(path, sources) for path in sources}
-        for path, optional in self.RECOVERY_ONLY.items():
-            self.assertLessEqual(optional, loads[path])
-            loads[path] -= optional
-            for module in optional:
-                selected = self.validator.select_paths(
-                    self.contract, [module], "affected", ROOT
-                )
-                self.assertIn("workspace-memory-regressions", selected["validators"])
-        untraced = set()
+        for (loader, module), gates in self.CONDITIONAL_LOADS.items():
+            self.assertIn(module, loads[loader])
+            loads[loader].remove(module)
+            for gate in gates:
+                with self.subTest(gate=gate, path=module):
+                    self.assertTrue(self.selects(module, gate))
+        staged_only = set()
+        gaps: dict[str, list[str]] = {}
         for gate in self.contract["validators"]:
-            program = gate["argv"][1]
-            if program in self.UNTRACED_PROGRAMS:
-                untraced.add(program)
+            if "affected" not in gate["lanes"]:
+                staged_only.add(gate["id"])
                 continue
-            with self.subTest(gate=gate["id"]):
-                self.assertIn(program, sources)
-                self.assertIn("affected", gate["lanes"])
-            pending, readers = [program], {program}
+            readers = self.gate_programs(gate)
+            self.assertLessEqual(readers, set(sources), gate["id"])
+            pending = list(readers)
             while pending:
                 new = loads[pending.pop()] - readers
                 readers |= new
                 pending.extend(new)
-            for path in sorted(readers):
-                with self.subTest(gate=gate["id"], path=path):
-                    selected = self.validator.select_paths(
-                        self.contract, [path], "affected", ROOT
-                    )
-                    self.assertIn(gate["id"], selected["validators"])
-        self.assertEqual(untraced, set(self.UNTRACED_PROGRAMS))
+            missed = [
+                path for path in sorted(readers) if not self.selects(path, gate["id"])
+            ]
+            if missed:
+                gaps[gate["id"]] = missed
+        self.assertEqual(staged_only, self.STAGED_ONLY_GATES)
+        self.assertEqual(gaps, self.fixture["knownRouteGaps"])
 
-    def test_the_dependency_trace_reads_every_way_a_file_is_loaded(self) -> None:
+    def test_the_session_capture_adapters_select_their_regressions(self) -> None:
+        # The test reads them through a path built from the provider name.
+        for path in (
+            ".claude/hooks/session-capture.sh",
+            ".codex/hooks/session-capture.sh",
+            ".codex/hooks.json",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(self.selects(path, "session-capture-regressions"))
+
+    def test_the_dependency_trace_reads_each_supported_load(self) -> None:
         body = "x = 1\n"
         sources = {
             "scripts/a.py": body,
@@ -789,7 +825,17 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             _loaded_files("scripts/pkg/e.py", sources),
             {"scripts/pkg/__init__.py", "scripts/pkg/d.py", "scripts/pkg/f.py"},
         )
-        self.assertEqual(_loaded_files("scripts/g.sh", sources), {"scripts/a.py"})
+        for command in (
+            "python3 scripts/a.py",
+            "python3 ./scripts/a.py",
+            '"$PY" "$PROJECT_DIR/scripts/a.py" --root .',
+            '"$PY" "${SCRIPT_DIR}/a.py"',
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(
+                    _loaded_files("scripts/g.sh", {**sources, "scripts/g.sh": command}),
+                    {"scripts/a.py"},
+                )
 
     def test_validation_routing_cases_keep_their_affected_owner(self) -> None:
         for path in (
