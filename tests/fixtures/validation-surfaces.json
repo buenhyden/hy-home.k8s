@@ -2,6 +2,11 @@
   "schemaVersion": 4,
   "surfaceCases": [
     {
+      "name": "claude-bindings",
+      "path": ".claude/bindings.json",
+      "expectedSurface": "claude-bindings"
+    },
+    {
       "name": "document-backlinks-tool",
       "path": "scripts/document-backlinks.py",
       "expectedSurface": "tooling-scripts"

@@ -575,6 +575,16 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(self.selects(path, "session-capture-regressions"))
 
+    def test_inputs_the_load_trace_cannot_see_select_the_reader_suite(self) -> None:
+        # The key contract cases read the model values of the Claude bindings, and
+        # every reader in the suite opens its files through the bounded reader.
+        for path in (
+            ".claude/bindings.json",
+            "scripts/validation/repository/bounded_io.py",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(self.selects(path, "document-readers-tests"))
+
     def test_the_write_guard_surface_selects_the_guard_regressions(self) -> None:
         # Named here so that these pairs cannot move to `knownRouteGaps`.
         for path in (

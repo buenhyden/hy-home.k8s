@@ -1234,11 +1234,36 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "claude-bindings",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": ".claude/bindings.json"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "document-readers-tests",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The key contract regressions read the model values of the Claude bindings."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "agent-claude",
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.claude/(?:hooks/.+\\.(?:py|sh)|settings\\.json)$)\\.claude/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.claude/(?:hooks/.+\\.(?:py|sh)|(?:bindings|settings)\\.json)$)\\.claude/.*$"
         }
       ],
       "validators": [
@@ -1395,7 +1420,7 @@
       "protectedLevel": "protected",
       "fallback": {
         "status": "FAIL",
-        "reason": "The document contract regressions open the workspace AD and ADRs by folder and named workspace guides and policies by path, so a change there runs them with the governance document checks."
+        "reason": "The document contract and shared reader regressions open the workspace AD and ADRs by folder and named workspace guides and policies by path, so a change there runs them with the governance document checks."
       },
       "evidenceLane": "repo-static"
     },
@@ -3129,6 +3154,7 @@
         "agent-governance",
         "document-contract-registry",
         "document-lifecycle",
+        "document-readers-tests",
         "external-service-contracts",
         "gitops-change-set",
         "gitops-structure",

@@ -102,7 +102,8 @@ class ValidationProfileTests(unittest.TestCase):
                 self.assertEqual(surface["protectedLevel"], "protected")
 
         # The document contract regressions read the workspace AD and ADRs by
-        # folder and the local validation guide by name; those keep them.
+        # folder, and the shared reader regressions read the local validation
+        # guide by name; those keep both.
         for path in (
             "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md",
             "docs/00.workspace/02.architecture/02.decisions/0003-common-document-contract-v9.md",
