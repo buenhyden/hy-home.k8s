@@ -147,6 +147,17 @@ class DocumentScopeSelectionTests(unittest.TestCase):
                 self.assertTrue(check(schema, payload))
             self.assertTrue(check({"required": ["c"]}, {"a": ["x"], "b": True}))
             self.assertEqual(evaluate.call_count, 6)
+            deep: list = []
+            for _ in range(100_000):
+                deep = [deep]
+            with self.assertRaises(DOCUMENTS.SchemaEvaluationError):
+                check(
+                    {
+                        "$ref": "#/$defs/x",
+                        "$defs": {"x": {"items": {"$ref": "#/$defs/x"}}},
+                    },
+                    deep,
+                )
 
     def test_combined_document_leaf_runs_both_and_preserves_failure_class(self) -> None:
         spec = importlib.util.spec_from_file_location(

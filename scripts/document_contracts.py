@@ -5075,9 +5075,12 @@ def _contract_schema_errors(schema: dict[str, Any], payload: Any) -> list[Any]:
     evaluated again. A payload with a finding is never remembered.
     """
 
-    key = hashlib.sha256(
-        repr((schema, payload)).encode("utf-8", "surrogatepass")
-    ).digest()
+    try:
+        text = repr((schema, payload))
+    except RecursionError:
+        # The evaluator owns the diagnostic for input too deep to walk.
+        return schema_errors(schema, payload)
+    key = hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
     if key in _CLEAN_SCHEMA_PAIRS:
         return []
     errors = schema_errors(schema, payload)
