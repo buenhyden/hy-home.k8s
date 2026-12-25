@@ -510,16 +510,23 @@ spec:
               drop:
                 - ALL
             readOnlyRootFilesystem: true
+          # One replica carries pod logs, events, Istio traces and the kubelet,
+          # cAdvisor, kube-state-metrics and pod metrics of every node. On
+          # 2026-12-25 it used 474Mi of the old 512Mi limit.
           resources:
             requests:
               cpu: 100m
-              memory: 128Mi
+              memory: 512Mi
             limits:
               cpu: 500m
-              memory: 512Mi
+              memory: 1Gi
+          # /-/healthy answers 500 while any one component is unhealthy, and the
+          # Alloy HTTP reference says it is not suited to a liveness probe: a
+          # restart does not mend an unhealthy component and stops the healthy
+          # pipelines. /-/ready reports that the configuration loaded.
           livenessProbe:
             httpGet:
-              path: /-/healthy
+              path: /-/ready
               port: 12345
             initialDelaySeconds: 15
             periodSeconds: 20
