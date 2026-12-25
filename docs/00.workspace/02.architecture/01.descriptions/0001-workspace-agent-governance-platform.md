@@ -1,10 +1,10 @@
 ---
 title: "Agent and Document Governance Architecture Description (AD)"
-version: "5.0.4"
+version: "5.0.5"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-25"
 artifact_id: "WS-AD-0001"
 scope:
   subject: "hy-home.k8s"
@@ -414,9 +414,10 @@ matching inline workflow logic: it reads candidate commit objects as data,
 uses trusted-base message grammar, checks the actual merge identity and parents,
 and validates the complete base-to-head commit range. The workflow separately
 checks its PR branch-prefix policy. Missing metadata, an
-invalid PR base or source branch, a failed commit identity/range check, or an
-unexpected event/ref fails that job; PR branch policy is not applicable on
-main. The workflow and its inline projection remain PR-editable, so independent
+invalid PR base or source branch, or a failed commit identity/range check
+fails that job. It runs in `.github/workflows/pr-metadata.yml` when a pull
+request is opened, updated, reopened or edited; neither job runs on a main push.
+The workflow and its inline projection remain PR-editable, so independent
 protected workflow control requires separate remote evidence. Historical hosted
 full QA `NOT_RUN` records remain historical evidence. The `style-pr` job in
 `.github/workflows/ci.yml` binds the exact PR merge commit and both of its

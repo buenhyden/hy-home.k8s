@@ -1,10 +1,10 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "3.0.8"
+version: "3.0.9"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-25"
 artifact_id: "WS-QUA-0004"
 scope:
   subject: "hy-home.k8s"
@@ -44,7 +44,7 @@ style·목적 검사를 각자의 입력에서 확인하며, 현재 범위는
 [WS-ADR-0017](../02.architecture/02.decisions/0017-affected-pr-gitops-validation.md)의 P01 보완이 소유한다.
 
 검증 명령의 구현은 `scripts/README.md`, CI job 구성은
-`.github/workflows/ci.yml`, 실행·복구 절차는 연결된 Runbook이 소유한다.
+`.github/workflows/`, 실행·복구 절차는 연결된 Runbook이 소유한다.
 
 ## 내용 계약
 
@@ -92,7 +92,7 @@ Python 명령은 [로컬 검증 환경](../05.environment/0001-local-validation-
 
 **3. 호스팅 CI의 소유 경계를 확인한다**
 
-`.github/workflows/ci.yml`이 job 이름, 의존 관계, 실행 조건의 canonical
+`.github/workflows/`의 `pr-metadata.yml`(`ci-summary`)과 `ci.yml`(`style-pr`)이 job 이름, 의존 관계, 실행 조건의 canonical
 source이며, job과 required check의 현재 구성은
 [GitHub Configuration Hub](../../../.github/repository-surface.md)가 설명한다.
 `main` 보호가 요구하는 check는 `ci-summary`와 PR 전용 `style-pr` 두 개다.
@@ -101,7 +101,7 @@ source이며, job과 required check의 현재 구성은
 `main` 하나의 trunk와 짧은 feature branch 전략은
 [WS-ADR-0007](../02.architecture/02.decisions/0007-single-main-trunk-branch-strategy.md)가
 소유한다. 호스팅 workflow는 선택된 목적 검사를 별도 candidate 입력에서 실행하며 로컬 QA의 PASS로 대리하지 않는다.
-호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. `style-pr`은 `edited`를 포함한 모든 `pull_request` 이벤트에서 실행된다. 조건으로 skip된 job을 GitHub가 Success로 보고하므로, 건너뛰면 실행 결과 없이 필수 검사가 충족될 수 있기 때문이다. 검토된 base의 해시 잠금·설정을 키로 pip·`pre-commit`·`kustomize`(`sha256sum --check` 검증 후 설치) 캐시를 재사용한다. PR 캐시는 그 PR에서만 복원되므로 `cache-warm.yml`이 `main` push에서 훅 환경을 저장해 새 PR이 이어 쓴다. 이어서 `selected-style`·`selected-nonstyle`(13종 보안·구문 훅)과 영향 목적 검사(병렬 분할 Contract Suite 포함)를 실행한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽고, `main`의 metadata-only 결과를 전체 목적 검사 PASS로 쓰지 않는다.
+호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. `style-pr`은 후보 바이트가 바뀔 수 있는 PR 생성·갱신·재개에서만 실행되고, 제목·본문 수정(`edited`)에는 `ci-summary`만 다시 실행된다. 조건으로 skip된 job을 GitHub가 Success로 보고하므로 두 필수 job에는 실행 조건을 두지 않고 workflow의 이벤트로만 나눈다. 검토된 base의 해시 잠금·설정을 키로 pip·`pre-commit`·`kustomize`(`sha256sum --check` 검증 후 설치) 캐시를 재사용한다. PR 캐시는 그 PR에서만 복원되므로 `cache-warm.yml`이 `main` push에서 훅 환경을 저장해 새 PR이 이어 쓴다. 이어서 `selected-style`·`selected-nonstyle`(13종 보안·구문 훅)과 영향 목적 검사(병렬 분할 Contract Suite 포함)를 실행한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽는다. `main` push에서는 필수 검사를 다시 실행하지 않는다.
 이 문서는 job 목록을 복제하지 않는다. 로컬 성공은 호스팅 환경의
 권한·event·required-check 상태까지 증명하지 않는다.
 

@@ -13,56 +13,26 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CiBranchMetadataTests(unittest.TestCase):
     def setUp(self):
-        self.workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+        self.workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/pr-metadata.yml").read_text()
+        )
 
-    def test_summary_uses_event_metadata_and_enforces_branch_policy(self):
+    def test_summary_enforces_branch_policy_on_the_event_branches(self):
         step = self.workflow["jobs"]["ci-summary"]["steps"][0]
         cases = (
-            ("pull_request", "main", "feat/topic", "refs/pull/1/merge", 0, "PASS"),
-            ("pull_request", "main", "codex/topic", "refs/pull/1/merge", 0, "PASS"),
-            ("pull_request", "main", "claude/topic", "refs/pull/1/merge", 0, "PASS"),
-            (
-                "pull_request",
-                "main",
-                "dependabot/topic",
-                "refs/pull/1/merge",
-                0,
-                "PASS",
-            ),
-            ("pull_request", "develop", "feat/topic", "refs/pull/1/merge", 1, "FAIL"),
-            ("pull_request", "main", "other/topic", "refs/pull/1/merge", 1, "FAIL"),
-            ("pull_request", "main", "", "refs/pull/1/merge", 1, "FAIL"),
-            ("push", "", "", "refs/heads/main", 0, "NOT_APPLICABLE"),
-            ("workflow_dispatch", "", "", "refs/heads/main", 0, "NOT_APPLICABLE"),
-            ("push", "", "", "refs/heads/feat/topic", 1, "FAIL"),
-            ("workflow_dispatch", "", "", "refs/heads/feat/topic", 1, "FAIL"),
-            ("unknown", "", "", "refs/heads/main", 1, "FAIL"),
+            ({"BASE_REF": "main", "HEAD_REF": "feat/topic"}, 0),
+            ({"BASE_REF": "main", "HEAD_REF": "codex/topic"}, 0),
+            ({"BASE_REF": "main", "HEAD_REF": "claude/topic"}, 0),
+            ({"BASE_REF": "main", "HEAD_REF": "dependabot/topic"}, 0),
+            ({"BASE_REF": "develop", "HEAD_REF": "feat/topic"}, 1),
+            ({"BASE_REF": "main", "HEAD_REF": "other/topic"}, 1),
+            ({"BASE_REF": "main", "HEAD_REF": "topic/feat/"}, 1),
+            ({"BASE_REF": "main", "HEAD_REF": ""}, 1),
+            ({"BASE_REF": "main"}, 1),
+            ({"HEAD_REF": "feat/topic"}, 1),
         )
-        for event, base, head, ref, expected_code, verdict in cases:
-            with self.subTest(event=event, base=base, head=head, ref=ref):
-                result = subprocess.run(
-                    ["/bin/bash", "-c", step["run"]],
-                    env={
-                        "EVENT_NAME": event,
-                        "BASE_REF": base,
-                        "HEAD_REF": head,
-                        "SOURCE_REF": ref,
-                    },
-                    capture_output=True,
-                    text=True,
-                    timeout=5,
-                )
-                self.assertEqual(result.returncode, expected_code, result.stderr)
-                self.assertIn(f"verdict={verdict}", result.stdout)
-        for missing in ("EVENT_NAME", "BASE_REF", "HEAD_REF", "SOURCE_REF"):
-            with self.subTest(missing=missing):
-                env = {
-                    "EVENT_NAME": "pull_request",
-                    "BASE_REF": "main",
-                    "HEAD_REF": "feat/topic",
-                    "SOURCE_REF": "refs/pull/1/merge",
-                }
-                del env[missing]
+        for env, expected in cases:
+            with self.subTest(env=env):
                 result = subprocess.run(
                     ["/bin/bash", "-c", step["run"]],
                     env=env,
@@ -70,7 +40,8 @@ class CiBranchMetadataTests(unittest.TestCase):
                     text=True,
                     timeout=5,
                 )
-                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.returncode, expected, result.stderr)
+                self.assertEqual("verdict=PASS" in result.stdout, expected == 0)
 
     def test_pr_title_reads_only_checked_out_base_schema(self):
         title_check = self.workflow["jobs"]["ci-summary"]["steps"][4]

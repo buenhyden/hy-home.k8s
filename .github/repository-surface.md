@@ -1,10 +1,10 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.11"
+version: "1.1.12"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-25"
 ---
 # GitHub Configuration Hub
 
@@ -20,7 +20,7 @@ updated: "2026-12-23"
 정책의 정본은 아니다. `.github/README.md`는 GitHub가 저장소 프로필 페이지로
 해석하므로 이 이름을 사용한다.
 
-- `workflows/` - PR branch·title·새 commit metadata, 선택된 PR style과 유지보수 자동화
+- `workflows/` - PR branch·title·새 commit metadata(`pr-metadata.yml`), 선택된 PR 검사(`ci.yml`)와 유지보수 자동화
 - `ISSUE_TEMPLATE/` - 버그·기능 요청 접수 양식
 - `PULL_REQUEST_TEMPLATE.md` - PR 검토와 로컬 증거 연결 안내
 - `CODEOWNERS` - 경로별 리뷰 소유권
@@ -33,12 +33,12 @@ updated: "2026-12-23"
 ###### Policy Routing
 
 - branch 전략은 `docs/00.workspace/03.process/0004-git.md`가 소유한다.
-  `workflows/ci.yml`의 `ci-summary` job은 PR의 base와 source prefix를
+  `workflows/pr-metadata.yml`의 `ci-summary` job은 PR의 base와 source prefix를
   검사하고, PR title을 신뢰된 base SHA의 `.cz.toml` authored schema로
   검사한다. 같은 job은 PR merge의 부모를 base·head SHA와 대조하고 전체
   `base..head` 새 commit 메시지를 해당 schema와 생성 Merge/Revert 형태로
-  검사한다. 생성 예외는 title에는 없다. main push와 manual dispatch의
-  branch·title·commit 대상은 `NOT_APPLICABLE`이다. 별도 `style-pr` job은 main 대상 PR에서만
+  검사한다. 생성 예외는 title에는 없다. 두 workflow 모두
+  main push에서는 실행되지 않는다. `workflows/ci.yml`의 `style-pr` job은 main 대상 PR에서만
   선택된 style과 변경 영향에 따른 기능·문서·manifest 정적 검사를 집계한다. 과거 hosted full QA `NOT_RUN` 기록은 Task 역사에
   남고 현재 `ci-summary`의 완료 gate가 아니다. metadata·style 성공만으로 기능 검사를 주장하지 않는다. 선택 purpose 결과는
   해당 hosted 입력의 검사이며 로컬 staged QA와 구분한다.
@@ -47,7 +47,7 @@ updated: "2026-12-23"
   [Quality policy](../docs/00.workspace/04.quality/0001-quality.md#delivery-ownership)가
   소유한다. hosted `ci-summary`와 `style-pr` 결과는 각각 별도의 SHA·run
   identity를 가진다. [main 보호 설정 기록](rulesets/main-protection.md)의
-  2026-10-15 원격 read-back은 두 job 모두 GitHub Actions App `15368`의
+  2026-12-25 원격 read-back은 두 job 모두 GitHub Actions App `15368`의
   required check이고 strict가 `true`임을 확인했다. 한때 세 번째 required
   check였던 review App `5341483`의 `independent-review`는 2026-11-03 operator
   요청으로 원격 설정에서 제거되었고 그 App은 2026-12-02 owner가 삭제했다. 두 check가 모두 통과해야 merge한다. 그 관측은 이후 변경의
@@ -64,8 +64,8 @@ updated: "2026-12-23"
 - 현재 검증 명령과 fixture는 [`scripts/README.md`](../scripts/README.md)와
   [`tests/README.md`](../tests/README.md)를 따른다. 이 hub는 그 개수를
   복사하지 않는다.
-- `ci.yml`은 pull request의 형태를 검증한다. 원격 branch protection은
-  직접 push 제한을 설정한다. 2026-10-15 인증된 원격 read-back에서
+- `pr-metadata.yml`과 `ci.yml`은 pull request의 형태와 내용을 나누어 검증한다. 원격 branch protection은
+  직접 push 제한을 설정한다. 2026-12-25 인증된 원격 read-back에서
   `enforce_admins: true`를 확인해 관리자도 기존 보호 조건을 만족해야 한다.
   관리자 거부 push 실험은 `NOT_RUN`이며 이후 설정 변경은 미관측이다.
   PR이 required job을 skip/no-op으로 바꾸는 잔여 위험은 HIGH로 유지하고
@@ -76,15 +76,18 @@ updated: "2026-12-23"
 
 ###### Workflow Roles
 
-- `ci.yml`의 `ci-summary`는 main 대상 push·pull request·`workflow_dispatch`
-  에서 PR branch·title·새 commit metadata를 처리한다. PR title과 commit
+- `pr-metadata.yml`의 `ci-summary`는 main 대상 pull request의 생성·갱신·재개와
+  제목·본문 수정(`edited`)에서 PR branch·title·새 commit metadata를 처리한다. PR title과 commit
   메시지 문법은 검증된 base SHA에서 펼친 regular `.cz.toml`만 읽는다.
   커밋 객체는 해당 merge SHA에서 도달하는 이력만 가져오고 후보 파일은
   펼치지 않는다. 검사는 정확한 merge/base/head SHA와 비얕은 전체 `base..head` 범위를
   확인하고, 최대 256개 commit과 각 64 KiB commit object에서 실패 폐쇄한다.
   후보 branch의 코드·설정은 실행하지
-  않는다. main push/manual에는 PR title 검사를 수행하지 않는다. 별도
-  `style-pr`은 main 대상 PR(`edited` 포함)의 merge SHA와 두 부모를 대조한 뒤 NUL 구분
+  않는다. `ci.yml`의
+  `style-pr`은 main 대상 PR의 생성·갱신·재개에서만 실행된다. 제목·본문 수정은 후보
+  바이트를 바꾸지 않으므로 같은 commit의 앞선 결과가 그대로 유효하다. 다른 base로 열었다가
+  main으로 바꾼 PR에는 `style-pr` 결과가 없어, 새 push나 재개 전까지 병합이 막힌다.
+  이 job은 merge SHA와 두 부모를 대조한 뒤 NUL 구분
   누적 변경 경로에서 style·non-style 보안/구문 훅과 `pull-request` 프로파일의 목적·문서·정적 검사를 선택한다.
   style·non-style 설정과 해시 락은 신뢰된 base에서 읽고, 목적 검증기와 영향 회귀는
   읽기 전용 토큰과 시크릿 없는 경계에서 후보 코드로 실행한다.
@@ -109,7 +112,8 @@ updated: "2026-12-23"
 
 | Workflow | Role | Trigger / scope | Required evidence | Boundary |
 | --- | --- | --- | --- | --- |
-| `ci.yml` | PR metadata, selected style and affected purpose checks. | `ci-summary` runs on main-centered `push`, `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) and `workflow_dispatch`; `style-pr` runs on the same `pull_request` events and never on `push` or manual dispatch. | `ci-summary` checks the inline PR base/source prefix policy and binds the actual merge SHA/parents; trusted-base `.cz.toml` supplies one-line title and complete new-commit message grammar. Generated Merge/Revert shapes apply only to commits; PR targets are `NOT_APPLICABLE` on main push/manual; `style-pr` binds one cumulative PR plan, caches pip/`pre-commit` environments and `sha256sum`-verified `kustomize` with reviewed-base keys, and records selected style and purpose leaves at its exact merge SHA/run. | No blanket full QA; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
+| `ci.yml` | Selected style and affected purpose checks. | `style-pr` runs on `pull_request` `opened`, `synchronize` and `reopened`, which are the events that can change candidate bytes. | `style-pr` binds one cumulative PR plan, caches pip/`pre-commit` environments and `sha256sum`-verified `kustomize` with reviewed-base keys, and records selected style and purpose leaves at its exact merge SHA/run. | No blanket full QA; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
+| `pr-metadata.yml` | PR branch, title and commit metadata. | `ci-summary` runs on `pull_request` `opened`, `synchronize`, `reopened` and `edited`. | `ci-summary` checks the inline PR base/source prefix policy and binds the actual merge SHA/parents; trusted-base `.cz.toml` supplies one-line title and complete new-commit message grammar. Generated Merge/Revert shapes apply only to commits. | Runs no candidate code; its own concurrency group never cancels `style-pr`. |
 | `cache-warm.yml` | Saves the `style-pr` hook environments. | `push` to `main`; installs only when the reviewed key has no cache. | Uses the same key and path as `style-pr`, because a pull request restores only its own caches and those of `main`. | Not a required check and no evidence; read-only token. |
 | `labeler.yml` | Repository maintenance labeling automation. | Runs on every opened or synchronized pull request; the action matches paths itself. | Applies `area/*` and `review/high-risk` labels from `.github/labeler.yml`. | Not a QA gate and must not replace CODEOWNERS or human/independent review. |
 

@@ -29,7 +29,7 @@ that a setting is in force; only a dated authenticated read-back is.
 - Require the latest branch head to pass required checks before merge
   (`strict: true`).
 - Require both `ci-summary` and PR-only `style-pr` from GitHub Actions App
-  `15368` on a pull request; the former checks branch metadata and the latter
+  `15368` on a pull request; the former checks branch, title and commit metadata and the latter
   checks selected style and affected purpose leaves. Their separate required
   results carry any selected failure to the merge decision.
 - Allow merge commits only: squash and rebase merges are disabled at the
@@ -105,10 +105,17 @@ Read back 2026-12-19 (`gh api repos/buenhyden/hy-home.k8s/branches/main/protecti
 `required_approving_review_count: 0`, `require_code_owner_reviews: false`,
 `dismiss_stale_reviews: false`.
 
+Read back 2026-12-25 (the same endpoints, authenticated as the owner): every
+value above is unchanged, all four tag rulesets are active, only merge commits
+are allowed, and a merged head branch is deleted. GitHub secret scanning and its
+push protection are enabled, so GitHub refuses a push that carries a recognized
+provider secret. No repository QA runs at the push.
+
 ## Required Status Checks
 
 The target requires two separate checks.
-`.github/workflows/ci.yml` owns both Actions job identities and
+`.github/workflows/pr-metadata.yml` owns the `ci-summary` job identity,
+`.github/workflows/ci.yml` owns `style-pr`, and
 `.github/repository-surface.md` explains their roles. A third check,
 `independent-review` from review App `5341483`, was removed from the remote
 setting on 2026-11-03 at the operator's request and is no longer a current
@@ -117,24 +124,24 @@ check; the owner deleted that review App on 2026-12-02.
 - `ci-summary` (App `15368`)
 - `style-pr` (App `15368`)
 
-`ci-summary` checks pull-request base and source-prefix
-metadata directly, and reports branch policy as `NOT_APPLICABLE` on main
-push/manual dispatch. Success establishes only this metadata policy; local QA
+`ci-summary` checks the pull-request base and source prefix directly, and the
+title and every new commit message against the reviewed base's grammar. Success establishes only this metadata policy; local QA
 has its own input and evidence. The workflow extends `style-pr` to aggregate selected style, selected non-style security/syntax hooks (13 hooks from reviewed base), and affected
 purpose checks from the cumulative PR merge candidate. Style and non-style configurations and
 the hashed dependency lock use reviewed-base copies; purpose validators and
 their regressions execute candidate code with read-only permission and no
-secrets. Its job result remains separately required. A main push or manual dispatch skips the
-PR-only job. A read-back on 2026-11-16 observed both required contexts and
-`strict`.
+secrets. Its job result remains separately required. Neither job runs on a
+`main` push.
 
 GitHub treats a whole workflow skipped by a path or branch filter as an
 expected check that may remain pending. No CI workflow here declares a `paths`
-filter. `ci-summary` runs on each configured event; `style-pr` is conditional
-only on `github.event_name == 'pull_request'` and runs on every configured
-type, `edited` included. GitHub reports a job skipped by its condition as
-Success, so skipping an event would let an edit satisfy this required check
-without a result, even after the edit cancelled the running one. See the
+filter, and neither required job has a condition: GitHub reports a job skipped
+by its condition as Success, so a skipped run would satisfy a required check
+without a result. An edit of the title or body starts only `pr-metadata.yml`.
+It creates no `style-pr` run and, with a separate concurrency group, cancels
+none, so the result already recorded on that commit stays in force. A pull
+request retargeted to `main` has no `style-pr` result and stays blocked until a
+push or a reopen. See the
 [official required-check troubleshooting guide](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
 
 A past merge blockage cannot be attributed to a skipped job without the actual

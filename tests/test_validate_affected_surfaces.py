@@ -232,6 +232,10 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 ".github/workflows/ci.yml",
                 {"ci-python-contract", "github-actions-security"},
             ),
+            (
+                ".github/workflows/pr-metadata.yml",
+                {"ci-python-contract", "github-actions-security"},
+            ),
             (".github/requirements/ci-validation.in", {"ci-python-contract"}),
             ("scripts/validate-pr-metadata.py", {"ci-python-contract"}),
             ("scripts/validate-ci-python-contract.py", {"ci-python-contract"}),

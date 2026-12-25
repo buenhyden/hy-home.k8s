@@ -1,0 +1,69 @@
+name: PR Metadata
+
+# A title or body edit changes only what this workflow reads, so `edited` is
+# handled here and never repeats the content checks of `ci.yml`.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-metadata-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci-summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate branch metadata
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          allowed_branch_regex='^(feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|dependabot)/'
+          if [ "${BASE_REF-}" != main ]; then
+            echo 'PR base branch must be main'
+            exit 1
+          fi
+          if ! [[ "${HEAD_REF-}" =~ $allowed_branch_regex ]]; then
+            echo 'PR source branch must start with one of: feat/, fix/, docs/, refactor/, test/, chore/, ci/, release/, hotfix/, codex/, claude/, dependabot/'
+            exit 1
+          fi
+          echo 'branch-policy verdict=PASS'
+      - name: Checkout reviewed base for PR title
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted-base
+          sparse-checkout: |
+            /.cz.toml
+            /scripts/validate-pr-metadata.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Checkout pull request merge for commit messages
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate-commits
+          # Git INFINITE_DEPTH keeps complete ancestry on checkout's single-ref path.
+          fetch-depth: 2147483647
+          fetch-tags: false
+          sparse-checkout: '!/*'
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Set up Python for PR title
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Validate PR title and commit range against reviewed base
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MERGE_SHA: ${{ github.sha }}
+        run: python3 -I trusted-base/scripts/validate-pr-metadata.py

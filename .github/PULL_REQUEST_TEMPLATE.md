@@ -23,7 +23,7 @@ Fixes # (link to issue or owning Spec/Task if applicable)
 
 ## 4. Scope & Size
 
-- One logical concern per PR, recommended ≤ 400 changed lines. If larger, state why (for example, one mechanical change across many files):
+- One logical concern per PR, recommended ≤ 400 changed lines. Do not count the removal of a finished Spec package or one mechanical change across many files; name them instead. If the rest is larger, state why:
 
 ## 5. Breaking Changes & Rollback
 
