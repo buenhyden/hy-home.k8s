@@ -759,13 +759,18 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         return {f"{module.replace('.', '/')}.py" for module in modules}
 
     def test_a_gate_runs_when_a_file_its_program_loads_changes(self) -> None:
-        """A traced load that does not select the gate whose program loads it stands
-        in `knownRouteGaps` under that gate, after `CONDITIONAL_LOADS` are left out.
+        """A traced load that does not select its gate stands in `knownRouteGaps`
+        under that gate, with the reason, after `CONDITIONAL_LOADS` are left out.
+
+        A gate with its own program is traced to the end. A contract suite is
+        focused, so it is traced only to the files that its test modules, or a
+        helper under `tests/` they use, load themselves. What those files load in
+        turn is not required to select the suite, even where a test reaches it.
 
         A new gap fails here until it is routed or listed, and an entry fails once
-        it is routed or no longer loaded. Review decides whether a pair may be
-        added to the list; this test cannot. `_loaded_files` states what the trace
-        does not read.
+        it is routed or no longer loaded. Review decides whether the reason of an
+        entry holds; this test cannot. `_loaded_files` states what the trace does
+        not read.
         """
         sources = {
             path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
@@ -795,25 +800,31 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 with self.subTest(gate=gate, path=module):
                     self.assertTrue(self.selects(module, gate))
         staged_only = set()
-        gaps: dict[str, list[str]] = {}
+        gaps: dict[str, set[str]] = {}
         for gate in self.contract["validators"]:
             if "affected" not in gate["lanes"]:
                 staged_only.add(gate["id"])
                 continue
             readers = self.gate_programs(gate)
             self.assertLessEqual(readers, set(sources), gate["id"])
+            suite = gate["argv"][1] == "scripts/run-contract-tests.py"
             pending = list(readers)
             while pending:
                 new = loads[pending.pop()] - readers
                 readers |= new
-                pending.extend(new)
-            missed = [
-                path for path in sorted(readers) if not self.selects(path, gate["id"])
-            ]
+                pending.extend(
+                    path for path in new if not suite or path.startswith("tests/")
+                )
+            missed = {path for path in readers if not self.selects(path, gate["id"])}
             if missed:
                 gaps[gate["id"]] = missed
         self.assertEqual(staged_only, self.STAGED_ONLY_GATES)
-        self.assertEqual(gaps, self.fixture["knownRouteGaps"])
+        listed = self.fixture["knownRouteGaps"]
+        self.assertEqual(gaps, {gate: set(paths) for gate, paths in listed.items()})
+        for gate, paths in listed.items():
+            for path, reason in paths.items():
+                with self.subTest(gate=gate, path=path):
+                    self.assertTrue(reason.strip())
 
     def test_the_session_capture_adapters_select_their_regressions(self) -> None:
         # The test reads them through a path built from the provider name.
