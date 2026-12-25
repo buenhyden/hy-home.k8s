@@ -1,10 +1,10 @@
 ---
 title: "tests"
-version: "1.0.7"
+version: "1.0.8"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-25"
 ---
 
 # tests
@@ -127,6 +127,7 @@ method 목록은 관찰 결과일 뿐 거버넌스가 아니다.
 | Module | 책임 |
 | --- | --- |
 | `git_fixture.py` | lifecycle·release 회귀 테스트를 위해 임시 root에 정확한 Git 객체를 만든다 |
+| `lifecycle_history_support.py` | 분할된 `test_document_lifecycle_cumulative_history.py`와 `test_document_lifecycle_registered_copies.py`가 공유하는 이력 fixture 저장소와 헬퍼를 제공한다 |
 | `form_headings.py` | Stage 99 registry form의 제목 트리로 현재 form fixture 본문을 만든다. 등록되지 않은 제목은 `KeyError`로 거부한다 |
 | `common_form_tree_support.py` | 분할된 `test_common_form_tree*` 세 모듈이 공유하는 Stage 99 폼 트리 헬퍼와 fixture를 제공한다 |
 | `task_execution_contract_support.py` | 분할된 `test_task_execution_contract*` 두 모듈과 `test_native_skill_envelope.py`가 공유하는 Task 실행 계약 헬퍼와 fixture를 제공한다 |

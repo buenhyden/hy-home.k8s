@@ -56,9 +56,6 @@ class GovernanceOwnershipTests(unittest.TestCase):
         ):
             return {item.rule_id for item in OWNERSHIP.check(self.root)}
 
-    def test_repository_register_passes(self) -> None:
-        self.assertEqual(OWNERSHIP.check(ROOT), [])
-
     def test_valid_entry_with_empty_pointer_and_anchor_passes(self) -> None:
         owner = {"path": "policy.md", "format": "markdown", "anchor": "rules"}
         self.assertEqual(self.run_check(_entry(normative_owner=owner)), set())

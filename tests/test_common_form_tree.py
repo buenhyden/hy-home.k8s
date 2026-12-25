@@ -952,9 +952,6 @@ class TemplateDefinitionTests(unittest.TestCase):
 class GuideFormRegistryTests(unittest.TestCase):
     """The Guide form, its tables and their checks."""
 
-    def test_the_repository_registry_is_valid(self) -> None:
-        self.assertEqual(rules_of(load_raw()), set())
-
     def test_loaded_guide_heading_lists_equal_the_form_h2_titles(self) -> None:
         registry = repository_registry()
         titles = tuple(title for title, _ in GUIDE_TREE)

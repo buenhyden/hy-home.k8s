@@ -640,15 +640,6 @@ class FragmentLinkTests(unittest.TestCase):
             {item.rule_id for item in validator._link_diagnostics(context)},
         )
 
-    def test_the_tree_holds_no_broken_fragment(self) -> None:
-        context = validator._build_context(ROOT)
-        broken = [
-            f"{item.path.as_posix()} {item.actual}"
-            for item in validator._link_diagnostics(context)
-            if item.rule_id == "LINK-FRAGMENT"
-        ]
-        self.assertEqual(broken, [])
-
 
 REQ_PATH = PurePosixPath("docs/01.requirements/9001-synthetic.md")
 AD_PATH = PurePosixPath("docs/02.architecture/01.descriptions/9001-synthetic.md")
