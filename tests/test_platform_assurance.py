@@ -224,7 +224,11 @@ class PlatformAssuranceTests(unittest.TestCase):
                 ASSURANCE.affected_roots(root, ["gitops/unowned.yaml"])
             # A change that selects every root hides no unowned manifest.
             (root / "gitops/README.md").write_text("# GitOps\n")
-            for wide in ("infrastructure/a.sh", "scripts/validation/registry.json"):
+            for wide in (
+                "infrastructure/a.sh",
+                "scripts/json_schema_validation.py",
+                "scripts/validation/registry.json",
+            ):
                 with self.subTest(wide=wide):
                     self.assertEqual(
                         ASSURANCE.affected_roots(root, [wide, "gitops/README.md"]),

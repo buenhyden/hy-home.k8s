@@ -1987,12 +1987,15 @@
         "document-contract-tests",
         "document-forms-tests",
         "document-lifecycle",
+        "document-lifecycle-tests",
         "document-tasks-tests",
         "links-and-owners",
         "markdown-profiles",
         "platform-assurance",
+        "qa-runner-tests",
         "repository-quality",
         "tooling-ownership-tests",
+        "tooling-tests",
         "validation-routing-tests",
         "work-residue-ledger"
       ],
@@ -2080,6 +2083,7 @@
         "affected-surface-contract",
         "agent-governance",
         "agent-governance-tests",
+        "document-contract-registry",
         "repository-quality",
         "tooling-ownership-tests"
       ],
@@ -2686,6 +2690,7 @@
         "affected-surface-contract",
         "ci-metadata-tests",
         "ci-python-contract",
+        "document-contract-registry",
         "github-actions-security",
         "repository-quality",
         "tooling-ownership-tests"
@@ -2898,6 +2903,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "document-contract-registry",
         "repository-quality",
         "tooling-ownership-tests",
         "tooling-tests"
@@ -2936,6 +2942,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "document-contract-registry",
         "gitops-structure",
         "infrastructure-contracts",
         "k8s-manifests",

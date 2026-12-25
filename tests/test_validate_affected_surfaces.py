@@ -611,14 +611,42 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 "document-contract-registry",
                 "document-contract-tests",
                 "document-forms-tests",
+                "document-lifecycle-tests",
                 "document-tasks-tests",
                 "markdown-profiles",
                 "platform-assurance",
+                "qa-runner-tests",
+                "tooling-tests",
                 "validation-routing-tests",
                 "work-residue-ledger",
             },
             set(selected["validators"]),
         )
+
+    def test_a_path_the_ownership_register_names_selects_its_gate(self) -> None:
+        # A rename or removal of such a path breaks the register, so the gate
+        # that reads the register must run even when nothing else changes.
+        register = json.loads(
+            (
+                ROOT / "docs/99.templates/01.contracts/governance-ownership.json"
+            ).read_text(encoding="utf-8")
+        )
+
+        def named(value: object) -> set[str]:
+            if isinstance(value, dict):
+                return set().union(*map(named, value.values()))
+            if isinstance(value, list):
+                return set().union(*map(named, value))
+            return {value} if isinstance(value, str) and "/" in value else set()
+
+        paths = {path for path in named(register) if (ROOT / path).is_file()}
+        self.assertIn("scripts/request_brief.py", paths)
+        for path in sorted(paths):
+            with self.subTest(path=path):
+                selected = self.validator.select_paths(
+                    self.contract, [path], "affected", ROOT
+                )
+                self.assertIn("document-contract-registry", selected["validators"])
 
     def test_validation_routing_cases_keep_their_affected_owner(self) -> None:
         for path in (
