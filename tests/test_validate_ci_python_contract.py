@@ -1406,8 +1406,8 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
                     VALIDATOR.validate_metadata_workflow(workflow, root)
 
     def test_only_the_metadata_check_runs_on_an_edit(self):
-        # An edit changes no candidate byte: the metadata check must rerun, and a
-        # repeated content check would only replay a proven result.
+        # A title or body edit changes no candidate byte: the metadata check must
+        # rerun, and a repeated content check would only replay a proven result.
         content = ["opened", "synchronize", "reopened"]
         for load, check, accepted in (
             (self.workflow, VALIDATOR.validate_workflow, content),
