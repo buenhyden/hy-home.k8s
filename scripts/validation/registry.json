@@ -1165,7 +1165,8 @@
         "links-and-owners",
         "markdown-profiles",
         "repository-quality",
-        "session-capture-regressions"
+        "session-capture-regressions",
+        "tooling-tests"
       ],
       "protectedLevel": "protected",
       "fallback": {
@@ -1175,11 +1176,40 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "write-guard-adapters",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": ".claude/hooks/k8s-pre-edit.sh"
+        },
+        {
+          "kind": "exact",
+          "value": ".codex/hooks/pre-tool-use.sh"
+        }
+      ],
+      "validators": [
+        "agent-governance",
+        "document-contract-registry",
+        "document-lifecycle",
+        "knowledge-surface",
+        "links-and-owners",
+        "markdown-profiles",
+        "repository-quality",
+        "tooling-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The write guard regressions run and read both provider adapters."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "agent-claude",
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.claude/hooks/session-capture\\.sh$)\\.claude/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.claude/hooks/(?:k8s-pre-edit|session-capture)\\.sh$)\\.claude/.*$"
         }
       ],
       "validators": [
@@ -1203,7 +1233,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.codex/(?:hooks/session-capture\\.sh|hooks\\.json)$)\\.codex/.*$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.codex/(?:hooks/(?:pre-tool-use|session-capture)\\.sh|hooks\\.json)$)\\.codex/.*$"
         }
       ],
       "validators": [
@@ -3087,6 +3117,7 @@
         "secret-handling",
         "test-cluster-regressions",
         "tooling-ownership-tests",
+        "tooling-tests",
         "validation-routing-tests"
       ],
       "protectedLevel": "protected",

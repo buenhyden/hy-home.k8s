@@ -7,6 +7,7 @@ import copy
 import importlib.util
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -35,22 +36,28 @@ def load_validator():
 
 
 def _loaded_files(path: str, sources: dict[str, str]) -> set[str]:
-    """Files one program loads: imports at any depth of the code, modules named to
-    `import_module`, and script paths passed to a call or joined with `/`.
+    """Files one program loads, read from its text.
 
-    A path that only stands in a collection is data, not a load. A name built at
-    run time cannot be read here.
+    Traced in Python: imports at any depth, modules named to `import_module`, and
+    a literal script path that is a call argument, a list item, an assigned value
+    or the right side of `/`. Traced in shell: a literal script path, also behind
+    `./`, `$DIR/` or `${DIR}/`, with `..` read from the program's own folder.
+
+    Not traced: a path built at run time or by an f-string, a path in a set, dict
+    or tuple, which is data here, a shell path behind a quoted variable or a
+    command substitution, and a file that is neither `.py` nor `.sh`.
     """
 
     def known(name: str) -> set[str]:
-        return {item for item in (name, f"scripts/{name}") if item in sources}
+        beside = posixpath.normpath(f"{posixpath.dirname(path)}/{name}")
+        return {item for item in (name, f"scripts/{name}", beside) if item in sources}
 
     if path.endswith(".sh"):
-        # A leading `$DIR/` or `${DIR}/` stands for the root or `scripts/`.
+        code = re.sub(r"(?m)^\s*#.*$", "", sources[path])
         return {
             item
             for name in re.findall(
-                r"(?:\$\{?\w+\}?/|\./)?([\w./-]+\.(?:py|sh))\b", sources[path]
+                r"(?:\$\{?\w+\}?/|\./)?([\w./-]+\.(?:py|sh))\b", code
             )
             for item in known(name)
         } - {path}
@@ -64,6 +71,7 @@ def _loaded_files(path: str, sources: dict[str, str]) -> set[str]:
 
     found: set[str] = set()
     for node in ast.walk(ast.parse(sources[path])):
+        values: list[ast.expr | None] = []
         if isinstance(node, ast.Import):
             for alias in node.names:
                 found |= module(alias.name)
@@ -72,16 +80,25 @@ def _loaded_files(path: str, sources: dict[str, str]) -> set[str]:
             base = "/".join([*package, *([node.module] if node.module else [])])
             for name in (base, *(f"{base}/{alias.name}" for alias in node.names)):
                 found |= module(name)
-        elif isinstance(node, (ast.Call, ast.BinOp)):
-            values = node.args if isinstance(node, ast.Call) else [node.right]
-            for value in values:
-                if isinstance(value, ast.Constant) and isinstance(value.value, str):
-                    if value.value.endswith((".py", ".sh")):
-                        found |= known(value.value)
-                    elif isinstance(node, ast.Call) and ast.unparse(node.func).endswith(
-                        "import_module"
-                    ):
+        elif isinstance(node, ast.Call):
+            values = [*node.args, *(keyword.value for keyword in node.keywords)]
+            if ast.unparse(node.func).endswith("import_module"):
+                for value in node.args:
+                    if isinstance(value, ast.Constant) and isinstance(value.value, str):
                         found |= module(value.value)
+        elif isinstance(node, ast.BinOp):
+            values = [node.right]
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            values = [node.value]
+        elif isinstance(node, ast.List):
+            values = list(node.elts)
+        for value in values:
+            if (
+                isinstance(value, ast.Constant)
+                and isinstance(value.value, str)
+                and value.value.endswith((".py", ".sh"))
+            ):
+                found |= known(value.value)
     return found - {path}
 
 
@@ -743,19 +760,31 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         return {f"{module.replace('.', '/')}.py" for module in modules}
 
     def test_a_gate_runs_when_a_file_its_program_loads_changes(self) -> None:
-        """Every unselected load is listed in the fixture, and nothing else is.
+        """Every traced load that selects no gate stands in `knownRouteGaps`.
 
-        `knownRouteGaps` may only shrink: a new gap fails here, and so does an
-        entry whose gate is selected or whose file is no longer loaded.
+        A new gap fails here until it is routed or listed, and an entry fails once
+        it is routed or no longer loaded. Review decides whether a pair may be
+        added to the list; this test cannot. `_loaded_files` states what the trace
+        does not read.
         """
         sources = {
             path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
-            for base in ("scripts", "tests", ".agents/skills")
+            for base in (
+                "scripts",
+                "tests",
+                ".agents/skills",
+                ".claude/hooks",
+                ".codex/hooks",
+            )
             for path in (ROOT / base).rglob("*")
             if path.suffix in {".py", ".sh"}
-            # A package marker that holds only a docstring cannot break a reader.
-            and (
-                path.name != "__init__.py" or len(ast.parse(path.read_text()).body) > 1
+            # A package marker that is empty or one docstring cannot break a reader.
+            and not (
+                path.name == "__init__.py"
+                and all(
+                    isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+                    for node in ast.parse(path.read_text(encoding="utf-8")).body
+                )
             )
         }
         loads = {path: _loaded_files(path, sources) for path in sources}
@@ -796,6 +825,18 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(self.selects(path, "session-capture-regressions"))
 
+    def test_the_write_guard_surface_selects_the_guard_regressions(self) -> None:
+        # Named here so that these pairs cannot move to `knownRouteGaps`.
+        for path in (
+            ".claude/hooks/k8s-pre-edit.sh",
+            ".codex/hooks/pre-tool-use.sh",
+            ".codex/hooks.json",
+            "scripts/provider_write_guard.py",
+            "scripts/select-affected-surfaces.py",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(self.selects(path, "tooling-tests"))
+
     def test_the_dependency_trace_reads_each_supported_load(self) -> None:
         body = "x = 1\n"
         sources = {
@@ -814,7 +855,11 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             ("import_module('b-c')\n", {"scripts/b-c.py"}),
             ("load('n', 'scripts/a.py')\n", {"scripts/a.py"}),
             ("p = ROOT / 'scripts' / 'b-c.py'\n", {"scripts/b-c.py"}),
+            ("load(path='scripts/a.py')\n", {"scripts/a.py"}),
+            ("run(['bash', 'scripts/g.sh'])\n", {"scripts/g.sh"}),
+            ("SELECTOR = 'scripts/a.py'\n", {"scripts/a.py"}),
             ("NAMES = {'scripts/a.py'}\n", set()),
+            ("for name in ('scripts/a.py',):\n    pass\n", set()),
         ):
             with self.subTest(text=text):
                 self.assertEqual(
@@ -830,6 +875,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             "python3 ./scripts/a.py",
             '"$PY" "$PROJECT_DIR/scripts/a.py" --root .',
             '"$PY" "${SCRIPT_DIR}/a.py"',
+            'GUARD="$DIR/../scripts/a.py"',
         ):
             with self.subTest(command=command):
                 self.assertEqual(
