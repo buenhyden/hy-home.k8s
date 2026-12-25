@@ -1,6 +1,6 @@
 ---
 title: "tests"
-version: "1.0.8"
+version: "1.0.9"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -96,7 +96,15 @@ Task는 2026-12-12 이력 초기화 전에 삭제되어 남아 있지 않으며,
    `document-tasks`, `document-lifecycle`으로 분리되며 `run-contract-tests.py`는
    모듈 2개 이상을 `--workers auto`로 병렬 실행한다). Registry가
    `same-lane`으로 선언한 회귀 게이트만 동일 입력의 결과를 재사용한다. 새 module은 suite 파일과
-   Registry route를 함께 추가해야 분류된다.
+   Registry route를 함께 추가해야 분류된다. 이때 두 가지를 지킨다.
+   - 테스트는 자기가 읽는 파일이 바뀔 때 도는 suite에 둔다. Registry의 gate 목록을
+     고정하는 사례는 `validation-routing`(`test_validate_affected_surfaces.py`,
+     `test_document_routes.py`)에, 다른 스크립트나 테스트의 내용을 읽는 라우팅 사례는 모든 스크립트가
+     선택하는 `tooling-ownership`(`test_gate_load_routes.py`)에 둔다.
+   - gate가 불러오는 파일은 그 gate를 선택해야 한다. 자기 프로그램이 있는 gate는
+     끝까지, suite는 테스트 module과 `tests/` 헬퍼가 직접 불러오는 파일까지 추적한다. 연결하지 않을
+     쌍은 `fixtures/validation-surfaces.json`의 `knownRouteGaps`에 사실인 이유와 함께 적는다.
+     이유가 맞는지는 테스트가 아니라 리뷰가 판단한다.
 5. 마지막 독립 소비자가 없어지면 그 fixture도 삭제한다.
 6. 실행할 수 없는 hosted·provider·live 검사는 `DEFER`로 보고하며 로컬 PASS로
    보고하지 않는다.
@@ -112,7 +120,7 @@ method 목록은 관찰 결과일 뿐 거버넌스가 아니다.
 
 | Family | Distinct behavior |
 | --- | --- |
-| Validation routing | Affected-path selection, exact index, bounded runner and failure propagation |
+| Validation routing | Affected-path selection, gate selection by loaded files, exact index, bounded runner and failure propagation |
 | Document contracts | Profile, form, frontmatter, relationship, link, lifecycle and current owner |
 | Agent governance | Role/permission/skill consumers and evaluations with a proven ongoing governance contract |
 | Repository purpose | GitOps, Kubernetes, the Docker-based test cluster and Vault/ESO interfaces actually present in this repository |
