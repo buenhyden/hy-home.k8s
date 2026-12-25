@@ -124,6 +124,30 @@ class DocumentScopeSelectionTests(unittest.TestCase):
                 self.assertEqual(second["schema_version"], saved_version)
                 self.assertEqual(loader.call_count, 1)
 
+    def test_only_an_unchanged_clean_payload_skips_the_schema_evaluation(self) -> None:
+        schema = {"properties": {"a": {"type": "array"}, "b": {"type": "boolean"}}}
+        with (
+            mock.patch.object(DOCUMENTS, "_CLEAN_SCHEMA_PAIRS", set()),
+            mock.patch.object(
+                DOCUMENTS, "schema_errors", wraps=DOCUMENTS.schema_errors
+            ) as evaluate,
+        ):
+            check = DOCUMENTS._contract_schema_errors
+            payload = {"a": ["x"], "b": True}
+            self.assertEqual(check(schema, payload), [])
+            self.assertEqual(check(schema, json.loads(json.dumps(payload))), [])
+            self.assertEqual(evaluate.call_count, 1)
+            # Values that compare equal or encode alike are still told apart.
+            self.assertTrue(check(schema, {"a": ("x",), "b": True}))
+            self.assertTrue(check(schema, {"a": ["x"], "b": 1}))
+            # A caller that mutates an accepted payload in place is checked again,
+            # and a refused payload is refused every time.
+            payload["b"] = "yes"
+            for _ in range(2):
+                self.assertTrue(check(schema, payload))
+            self.assertTrue(check({"required": ["c"]}, {"a": ["x"], "b": True}))
+            self.assertEqual(evaluate.call_count, 6)
+
     def test_combined_document_leaf_runs_both_and_preserves_failure_class(self) -> None:
         spec = importlib.util.spec_from_file_location(
             "document_scope_combined_links",

@@ -5064,6 +5064,28 @@ def _document_language_registry_diagnostics(
     ]
 
 
+# Digests of the schema and payload pairs that had no finding in this process.
+_CLEAN_SCHEMA_PAIRS: set[bytes] = set()
+
+
+def _contract_schema_errors(schema: dict[str, Any], payload: Any) -> list[Any]:
+    """Evaluate a contract payload once per distinct content that has no finding.
+
+    The key is the ``repr`` of both inputs, so a changed value, type or order is
+    evaluated again. A payload with a finding is never remembered.
+    """
+
+    key = hashlib.sha256(
+        repr((schema, payload)).encode("utf-8", "surrogatepass")
+    ).digest()
+    if key in _CLEAN_SCHEMA_PAIRS:
+        return []
+    errors = schema_errors(schema, payload)
+    if not errors:
+        _CLEAN_SCHEMA_PAIRS.add(key)
+    return errors
+
+
 def validate_registry(
     root: Path,
     raw_registry: Mapping[str, Any],
@@ -5102,7 +5124,7 @@ def validate_registry(
             actual=type(schema).__name__,
         )
     try:
-        errors = schema_errors(schema, raw_registry)
+        errors = _contract_schema_errors(schema, raw_registry)
     except SchemaEvaluationError:
         _fail(
             "REGISTRY_SCHEMA",
@@ -5219,7 +5241,7 @@ def _load_published_contract(
             actual=type(schema).__name__,
         )
     try:
-        errors = schema_errors(schema, payload)
+        errors = _contract_schema_errors(schema, payload)
     except SchemaEvaluationError:
         _fail(
             "REGISTRY_SCHEMA",
