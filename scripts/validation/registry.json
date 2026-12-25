@@ -1853,6 +1853,7 @@
         "affected-surface-contract",
         "document-contract-registry",
         "document-contract-tests",
+        "document-forms-tests",
         "document-lifecycle",
         "document-lifecycle-tests",
         "document-tasks-tests",
@@ -2077,6 +2078,7 @@
         "document-contract-tests",
         "document-forms-tests",
         "document-lifecycle",
+        "document-lifecycle-tests",
         "document-tasks-tests",
         "knowledge-surface",
         "links-and-owners",
@@ -2228,6 +2230,10 @@
         {
           "kind": "exact",
           "value": "tests/test_validate_affected_surfaces.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_document_routes.py"
         },
         {
           "kind": "exact",
@@ -3039,6 +3045,7 @@
         "agent-governance",
         "document-contract-registry",
         "knowledge-surface",
+        "release-tests",
         "repository-quality",
         "tooling-ownership-tests",
         "tooling-tests",
@@ -3173,6 +3180,7 @@
         "k8s-manifests",
         "policy-gates",
         "qa-runner-tests",
+        "release-tests",
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
@@ -3491,11 +3499,38 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "document-backlinks-implementation",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "scripts/document-backlinks.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "gitops-structure",
+        "infrastructure-contracts",
+        "k8s-manifests",
+        "policy-gates",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "tooling-tests"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The back-link reader reruns the static lanes and its own regressions."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "scripts",
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!scripts/validation/contract-suites/)(?!scripts/(?:validation/registry\\.json|validation/dependency_release_age\\.py|validation/document_content\\.py|document_authority\\.py|document_contracts\\.py|common_document_contract\\.py|governance_ownership\\.py|frontmatter_yaml\\.py|semver_grammar\\.py|document-generator\\.py|document_language\\.py|document_lifecycle\\.py|qa\\.py|release\\.py|validate-(?:document-contract-registry|markdown-profiles|links-and-owners|document-lifecycle|execution-brief|pr-metadata|ci-python-contract)\\.py)$)(?!scripts/validate-agent-governance\\.py$)(?!scripts/(?:validate-work-residue-ledger|work-residue-ledger)\\.py$)(?!scripts/workspace_memory\\.py$)(?!scripts/session_capture\\.py$)(?!scripts/session_analysis\\.py$)(?!scripts/test_cluster\\.py$)(?!scripts/environment_admission\\.py$)(?!scripts/test_cluster_environment\\.py$)(?!scripts/work_forecast\\.py$)(?!scripts/work_observe\\.py$)(?!scripts/work_parallel\\.py$)(?!scripts/review_delta\\.py$)(?!scripts/githooks/(?:pre-commit|commit-msg|pre-push|chained-hook\\.sh)$)(?!scripts/(?:check-secret-handling|render-platform-chart-kinds|validate-(?:gitops-structure|infrastructure-contracts|k8s-manifests|policy-gates))\\.sh$)(?!scripts/validate-(?:gitops-change-set|vault-eso-contracts)\\.py$)(?!scripts/validation/platform/)(?!scripts/json_schema_validation\\.py$)(?!scripts/(?:commit-message-exceptions|prompt-input|provider_write_guard|antigravity_hook|request_brief|validate-selected-nonstyle)\\.py$)(?!scripts/validation/(?:archive_metadata|current_executable_references|repository/(?:form_contracts|sample_app_contract))\\.py$)(?!scripts/(?:run-contract-tests|run-validation-lane|select-affected-surfaces|validate-affected-surfaces|validate-selected-style|validate-workspace-boundary|validate-knowledge-surface)\\.py$)(?!scripts/validation/repository/(?:bounded_io|quality)\\.py$)(?!scripts/validate-github-actions-security\\.py$)scripts/.*$"
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!scripts/validation/contract-suites/)(?!scripts/(?:validation/registry\\.json|validation/dependency_release_age\\.py|validation/document_content\\.py|document_authority\\.py|document_contracts\\.py|common_document_contract\\.py|governance_ownership\\.py|frontmatter_yaml\\.py|semver_grammar\\.py|document-backlinks\\.py|document-generator\\.py|document_language\\.py|document_lifecycle\\.py|qa\\.py|release\\.py|validate-(?:document-contract-registry|markdown-profiles|links-and-owners|document-lifecycle|execution-brief|pr-metadata|ci-python-contract)\\.py)$)(?!scripts/validate-agent-governance\\.py$)(?!scripts/(?:validate-work-residue-ledger|work-residue-ledger)\\.py$)(?!scripts/workspace_memory\\.py$)(?!scripts/session_capture\\.py$)(?!scripts/session_analysis\\.py$)(?!scripts/test_cluster\\.py$)(?!scripts/environment_admission\\.py$)(?!scripts/test_cluster_environment\\.py$)(?!scripts/work_forecast\\.py$)(?!scripts/work_observe\\.py$)(?!scripts/work_parallel\\.py$)(?!scripts/review_delta\\.py$)(?!scripts/githooks/(?:pre-commit|commit-msg|pre-push|chained-hook\\.sh)$)(?!scripts/(?:check-secret-handling|render-platform-chart-kinds|validate-(?:gitops-structure|infrastructure-contracts|k8s-manifests|policy-gates))\\.sh$)(?!scripts/validate-(?:gitops-change-set|vault-eso-contracts)\\.py$)(?!scripts/validation/platform/)(?!scripts/json_schema_validation\\.py$)(?!scripts/(?:commit-message-exceptions|prompt-input|provider_write_guard|antigravity_hook|request_brief|validate-selected-nonstyle)\\.py$)(?!scripts/validation/(?:archive_metadata|current_executable_references|repository/(?:form_contracts|sample_app_contract))\\.py$)(?!scripts/(?:run-contract-tests|run-validation-lane|select-affected-surfaces|validate-affected-surfaces|validate-selected-style|validate-workspace-boundary|validate-knowledge-surface)\\.py$)(?!scripts/validation/repository/(?:bounded_io|quality)\\.py$)(?!scripts/validate-github-actions-security\\.py$)scripts/.*$"
         }
       ],
       "validators": [
