@@ -1,8 +1,8 @@
 ---
 title: "K3s Stability and Platform Resource Hardening Plan"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/plan"
-status: "draft"
+status: "approved"
 owner: "platform"
 updated: "2026-12-26"
 artifact_id: "SPEC-0001-PLAN-0001"
@@ -44,17 +44,20 @@ finishes.
 
 ##### Outcome
 
-Deliver reviewed, statically verified repository changes on
-`fix/k3s-stability-and-resource-hardening` covering:
-1. `inc-2026-0002` incident record (`detected` → `investigating`) and index update.
+Deliver reviewed, verified repository changes on
+`fix/k3s-stability-and-resource-hardening` (merged via PR #612 `b2c455a4` and
+applied in-place on `k3d-hyhome` per operator approval) covering:
+1. `inc-2026-0002` incident record (`detected` → `investigating` → `mitigated`)
+   and index update.
 2. Control-plane taint (`k3d-cluster.yaml`), Argo CD `180s` reconciliation +
    5-component resource bounds (`values-local.yaml`), and MetalLB L2-only +
    controller/speaker resource bounds (`bootstrap-local.sh`).
 3. Platform Application Helm resource bounds for `cert-manager`,
-   `external-secrets-operator`, and `traefik`.
+   `external-secrets-operator`, `traefik`, `istio-cni`, and `kiali`.
 
-Excluded: live cluster mutation, `--cluster-init` datastore switch (pending
-`t1` decision gate), Git push, PR creation, and merge to `main`.
+Excluded: cluster rebuild and `--cluster-init` datastore switch (pending the
+`t1` `2026-12-27T10:03:58+09:00` decision gate and 72-hour stability
+confirmation).
 
 ##### Constraints
 

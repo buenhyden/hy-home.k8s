@@ -75,7 +75,7 @@ Incident Record와 Postmortem은 각각 고정 basename `incident.md`와
 
 | Path | Purpose |
 | --- | --- |
-| [2026/](./2026/) | 2026년 사고 기록. `inc-0001-k3d-subnet-api-egress/incident.md`(`inc-2026-0001`)는 k3d 재구축 뒤 Argo CD가 API 접근을 잃은 사건의 기록이고, `inc-0002-k3s-kine-sqlite-crash-loop/incident.md`(`inc-2026-0002`)는 `k3d-hyhome-server-0`의 Kine SQLite 트랜잭션 실패 반복 재시작 사건의 조사 기록이다 |
+| [2026/](./2026/) | 2026년 사고 기록. `inc-0001-k3d-subnet-api-egress/incident.md`(`inc-2026-0001`)는 k3d 재구축 뒤 Argo CD가 API 접근을 잃은 사건의 해결 기록이고, `inc-0002-k3s-kine-sqlite-crash-loop/incident.md`(`inc-2026-0002`)는 `k3d-hyhome-server-0`의 Kine SQLite 트랜잭션 실패 반복 재시작 사건의 완화(`mitigated`) 기록이다 |
 
 ##### Owners
 
