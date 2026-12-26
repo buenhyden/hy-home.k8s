@@ -95,10 +95,12 @@ datastore decision matrix to `RUN-0001`, initialized `SPEC-0003`, and updated
 | EVD-001 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | `SPEC-0002` closure, `RUN-0001` `t1` matrix, and `SPEC-0003` package | `hyhome-validation` venv | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | none | NOT_RUN | Pending | true | none |
 | EVD-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | Modified `gitops/` and `examples/` manifests | `hyhome-validation` venv | `qa.py quick` and `staged-qa` | none | NOT_RUN | Pending | true | none |
 | EVD-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-003 | automated | Contract guards, PR CI, and live cluster | `cluster-gate`, GitHub Actions, `run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | none | NOT_RUN | Pending | true | none |
+| EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Commit `aa13203` (`SPEC-0002` `approved` + `EVD-006`, `RUN-0001` `t1` matrix, `SPEC-0003` package, `docs/03.specs/README.md`) | `hyhome-validation` venv (`qa.py quick` + `staged-qa`) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: document lifecycle, registry, links, profiles, and `staged-qa` PASS on `aa13203` | true | EVD-001 |
+| EVD-005 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | Commit `5b76169` (11 files: Istio `global.proxy.resources` `25m/64Mi -> 500m/256Mi`, Traefik phone-home disabled, `priorityClassName` across GitOps platform and app workloads) | `hyhome-validation` venv (`qa.py quick` 10/10 + `staged-qa`) | `qa.py quick` and `staged-qa` | 0 | PASS | Local output, 2026-12-26: 10/10 affected gates PASS (`platform-assurance`, `policy-gates`, `gitops-structure`, `k8s-manifests`, `repository-quality`) and `staged-qa` PASS on `5b76169` | true | EVD-002 |
 
 ##### Resolution Links
 
-No earlier failure is open.
+`EVD-004` closes `EVD-001` and `EVD-005` closes `EVD-002`. `EVD-003` closes upon PR Hosted CI and live post-merge verification. No earlier failure is open.
 
 #### Acceptance Decision
 

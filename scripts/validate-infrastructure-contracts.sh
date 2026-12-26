@@ -543,4 +543,31 @@ for wl_kind in PriorityClass LimitRange ResourceQuota; do
 done
 require_multiline_pattern 'limits:\n\s+cpu:\s*500m\n\s+memory:\s*512Mi' "$KIALI_APP"
 
+echo "[INFO] verify Istio sidecar right-sizing, PriorityClass assignments, and Traefik telemetry"
+require_pattern 'priorityClassName:\s*platform-critical$' "$ISTIOD_APP"
+require_multiline_pattern 'proxy:\n\s+resources:\n\s+requests:\n\s+cpu:\s*25m\n\s+memory:\s*64Mi\n\s+limits:\n\s+cpu:\s*500m\n\s+memory:\s*256Mi' "$ISTIOD_APP"
+TRAEFIK_APP="$ROOT_DIR/gitops/apps/root/platform-traefik-app.yaml"
+require_pattern 'checkNewVersion:\s*false$' "$TRAEFIK_APP"
+require_pattern 'sendAnonymousUsage:\s*false$' "$TRAEFIK_APP"
+for crit_file in \
+  "$TRAEFIK_APP" \
+  "$ROOT_DIR/gitops/apps/root/platform-cert-manager-app.yaml" \
+  "$ROOT_DIR/gitops/apps/root/platform-external-secrets-operator-app.yaml"; do
+  require_pattern 'priorityClassName:\s*platform-critical$' "$crit_file"
+done
+for std_file in \
+  "$ROLLOUTS_APP" \
+  "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml" \
+  "$KIALI_APP" \
+  "$ALLOY_K8S" \
+  "$ROOT_DIR/gitops/platform/monitoring/kube-state-metrics.yaml"; do
+  require_pattern 'priorityClassName:\s*platform-standard$' "$std_file"
+done
+require_pattern 'priority_class_name:\s*platform-standard$' "$KIALI_APP"
+for app_rollout in \
+  "$ADMINER_ROLLOUT" \
+  "$ROOT_DIR/examples/sample-app/rollout.yaml"; do
+  require_pattern 'priorityClassName:\s*apps-default$' "$app_rollout"
+done
+
 echo "[PASS] static contract verification passed"
