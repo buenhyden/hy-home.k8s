@@ -578,5 +578,8 @@ require_pattern 'mesh\.hy-home/sidecar-config:\s*"otlp-tracing-proxy-500m"$' "$T
 require_pattern 'readOnlyRootFilesystem:\s*true$' "$ADMINER_ROLLOUT"
 require_pattern 'name:\s*init-webroot$' "$ADMINER_ROLLOUT"
 require_pattern 'mountPath:\s*/tmp$' "$ADMINER_ROLLOUT"
+require_multiline_pattern 'seccompProfile:\n\s+type:\s*RuntimeDefault' "$ROOT_DIR/examples/sample-app/rollout.yaml"
+require_pattern 'startupProbe:' "$ALLOY_K8S"
+require_pattern 'startupProbe:' "$ROOT_DIR/gitops/platform/monitoring/kube-state-metrics.yaml"
 
 echo "[PASS] static contract verification passed"

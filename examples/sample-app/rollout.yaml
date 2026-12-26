@@ -41,10 +41,16 @@ spec:
       # 선언하면(예: `USER appuser`) kubelet은 기동 전에 이름을 UID로 해석할 수 없어
       # runAsNonRoot만 켠 컨테이너를 거부한다. 숫자 UID를 여기서 지정하면 이미지의
       # USER 선언 형태와 무관하게 성립한다.
+      #
+      # apps 네임스페이스는 PSA enforce: restricted(v1.36)이며 Istio 사이드카가
+      # 주입되므로, pod 레벨에 seccompProfile: RuntimeDefault를 두어야 앱 컨테이너와
+      # 주입되는 istio-proxy/istio-validation 모두가 Restricted 검사를 통과한다.
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534
         fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: <appname>
           image: ghcr.io/<owner>/<appname>:<tag>

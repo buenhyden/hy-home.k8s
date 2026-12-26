@@ -139,6 +139,13 @@ spec:
               containerPort: 8080
             - name: telemetry
               containerPort: 8081
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 24
           livenessProbe:
             httpGet:
               path: /healthz
