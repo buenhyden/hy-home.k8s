@@ -17,6 +17,14 @@ spec:
         cr:
           create: true
           spec:
+            deployment:
+              resources:
+                requests:
+                  cpu: 25m
+                  memory: 64Mi
+                limits:
+                  cpu: 300m
+                  memory: 512Mi
             auth:
               strategy: "anonymous"
             external_services:
