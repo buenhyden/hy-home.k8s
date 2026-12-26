@@ -1,0 +1,30 @@
+# headlamp namespace Ingress NetworkPolicy
+# 허용 인그레스:
+#   1. traefik 네임스페이스의 Traefik 파드 (TCP 4466, HTTPS Ingress 백엔드)
+#   2. monitoring 네임스페이스의 Alloy 파드 (TCP 4466)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-headlamp
+  namespace: headlamp
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy-k8s-logs
+      ports:
+        - protocol: TCP
+          port: 4466

@@ -1,0 +1,33 @@
+# monitoring namespace Ingress NetworkPolicy
+# 허용 인그레스:
+#   1. traefik·apps 네임스페이스 Istio 사이드카 OTLP 트레이스 전송 (alloy-k8s-logs TCP 4317)
+#   2. monitoring 네임스페이스 내부 스크랩 (kube-state-metrics 8080/8081, alloy 12345)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-monitoring
+  namespace: monitoring
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: apps
+      ports:
+        - protocol: TCP
+          port: 4317
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 8081
+        - protocol: TCP
+          port: 12345

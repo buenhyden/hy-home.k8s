@@ -11,3 +11,6 @@ resources:
   - cert-manager-egress.yaml
   - argo-rollouts-egress.yaml
   - headlamp-egress.yaml
+  - apps-ingress.yaml
+  - headlamp-ingress.yaml
+  - monitoring-ingress.yaml

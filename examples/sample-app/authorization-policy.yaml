@@ -1,0 +1,24 @@
+# L7 Zero-Trust AuthorizationPolicy 템플릿
+# Traefik 인그레스 컨트롤러 SA 주체만 앱 포트로 진입하도록 제한한다.
+# 변경 전 필수:
+#   - <appname> → 실제 앱 이름
+#   - <port>    → 앱 컨테이너 포트 (문자열)
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: <appname>-allow-traefik
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: <appname>
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/traefik/sa/traefik
+      to:
+        - operation:
+            ports:
+              - "<port>"

@@ -1,0 +1,14 @@
+# apps namespace Istio Sidecar — Envoy XDS 라우팅 범위 제한
+# 동일 네임스페이스(./*), 제어면(istio-system/*), OTLP 트레이스 수신처(monitoring/*)만
+# Envoy 설정에 적재해 사이드카 메모리·XDS 푸시 부하를 최소화한다.
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: default
+  namespace: apps
+spec:
+  egress:
+    - hosts:
+        - "./*"
+        - "istio-system/*"
+        - "monitoring/*"
