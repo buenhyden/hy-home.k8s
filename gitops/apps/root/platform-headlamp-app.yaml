@@ -45,6 +45,21 @@ spec:
               - ALL
           seccompProfile:
             type: RuntimeDefault
+        # Headlamp v0.41.0 writes a static asset temp dir under /tmp and plugin
+        # config dirs under /home/headlamp/.config on startup; mount bounded
+        # emptyDir volumes so readOnlyRootFilesystem: true stays enforced.
+        volumes:
+          - name: tmp
+            emptyDir:
+              sizeLimit: 64Mi
+          - name: headlamp-config
+            emptyDir:
+              sizeLimit: 16Mi
+        volumeMounts:
+          - name: tmp
+            mountPath: /tmp
+          - name: headlamp-config
+            mountPath: /home/headlamp/.config
         initContainers: []
         env: []
         podAnnotations: {}

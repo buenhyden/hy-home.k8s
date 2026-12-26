@@ -643,6 +643,8 @@ require_pattern '^apiVersion:\s*security\.istio\.io/v1$' "$ADMINER_PA"
 require_pattern 'kind:\s*Sidecar$' "$TRAEFIK_APP"
 require_pattern 'kind:\s*Sidecar$' "$APPPROJECT_PLATFORM"
 require_pattern 'readOnlyRootFilesystem:\s*true$' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
+require_pattern 'mountPath:\s*/tmp$' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
+require_pattern 'name:\s*headlamp-config$' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
 for apps_wl_kind in AuthorizationPolicy Sidecar; do
   require_pattern "kind:\\s*${apps_wl_kind}$" "$ROOT_DIR/gitops/clusters/local/appproject-apps.yaml"
 done
