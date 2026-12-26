@@ -1,8 +1,8 @@
 ---
 title: "Platform PSA Restricted Expansion, Ingress NetworkPolicies, Istio v1 Mesh Hardening, and Documentation Reconciliation Plan"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/plan"
-status: "draft"
+status: "approved"
 owner: "platform"
 updated: "2026-12-26"
 artifact_id: "SPEC-0005-PLAN-0001"

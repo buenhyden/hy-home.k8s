@@ -67,7 +67,7 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 | WORK-002 | WORK-002 | platform | draft | none |
 | WORK-003 | WORK-003 | platform | draft | none |
 
-Initial Task scaffold created in `draft` state alongside `SPEC-0005` (`draft`).
+`SPEC-0005` and `SPEC-0005-PLAN-0001` promoted to `approved` (`v0.2.0`); Task rows remain `draft` in this approval PR with PR #624 (`1e044245`) and PR #625 (`fa625ddd`) static, Hosted CI, and live verification evidence appended below.
 
 ##### Blockers and Decisions
 
@@ -96,10 +96,13 @@ Initial Task scaffold created in `draft` state alongside `SPEC-0005` (`draft`).
 | EVD-001 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | `SPEC-0005` package and reconciled docs (`inc-2026-0002`, `PROD-ADR-0009`, `AD-0003`, READMEs) | `hyhome-validation` venv | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged` | none | NOT_RUN | Pending | true | none |
 | EVD-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | Modified `gitops/` manifests and `assurance.py` `KNOWN_CR` | `hyhome-validation` venv | `qa.py staged`, `validate-infrastructure-contracts.sh` | none | NOT_RUN | Pending | true | none |
 | EVD-003 | [AC-0004](../spec.md#criteria) | WORK-003 | automated | `verify-network-policies.sh`, `verify-cluster.sh`, unit tests, PR CI, and live cluster | `cluster-gate`, GitHub Actions, `run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | none | NOT_RUN | Pending | true | none |
+| EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | PR #624 (`head=967ba54`, merge `1e044245`: `SPEC-0005` package, `docs/03.specs/README.md`, `inc-2026-0002`, `PROD-ADR-0009`, `AD-0003`, `gitops/README.md`, `gitops/platform/README.md`, `infrastructure/verify/README.md`) | `hyhome-validation` venv (`qa.py staged` 19/19) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged` | 0 | PASS | Local output, 2026-12-26: 19/19 staged QA gates and `validate-document-lifecycle.py --mode ci` PASS on `967ba54` | true | EVD-001 |
+| EVD-005 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | PR #624 (`1e044245`) and PR #625 (`head=af1e2ec`, merge `fa625ddd`: bounded `emptyDir` mounts `/tmp` `64Mi` and `headlamp-config` `16Mi` for Headlamp `readOnlyRootFilesystem: true`) | `hyhome-validation` venv (`qa.py staged`, `validate-infrastructure-contracts.sh`) | `qa.py staged`, `validate-infrastructure-contracts.sh` | 0 | PASS | Local output, 2026-12-26: 8/10 PSA `enforce: restricted` (`v1.36`), 5 new Ingress NetworkPolicies, `adminer` Istio GA `v1` + `KNOWN_CR`, `traefik` `Sidecar/default` + `appproject-platform` whitelist, and Headlamp `readOnlyRootFilesystem: true` + bounded `emptyDir` PASS | true | EVD-002 |
+| EVD-006 | [AC-0004](../spec.md#criteria) | WORK-003 | automated | PR #624 Hosted CI (`style-pr` `51938458300`, `ci-summary` `51938458359`, `label` `51938458321`, GitGuardian), PR #625 Hosted CI (`style-pr` `51939569599`, `ci-summary` `51939569570`, `label` `51939569522`, GitGuardian), and live `k3d-hyhome` post-sync verification on `fa625ddd` | `cluster-gate` (112 tests), GitHub Actions, `kubectl`, `curl`, `infrastructure/verify/run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | 0 | PASS | 2026-12-26 20:20 KST: `cluster-gate` 112/112 PASS, PR #624 & PR #625 Hosted CI 4/4 PASS, live 8/10 PSA `enforce=restricted` (`v1.36`), 8 explicit Ingress NetworkPolicies, `apps`/`traefik` `Sidecar/default`, `headlamp-69dd95c5d8-6j27n` `READY=true RESTARTS=0 RO=true`, 5/5 HTTPS routes `200` (`adminer`/`headlamp`/`rollouts`/`argo`/`kiali`), `cert-manager-webhook=OK`, `eso-webhook=OK`, Argo CD 22/22 `Synced/Healthy`, 0 non-ready pods, `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_PLATFORM_GUARDRAILS=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS | true | EVD-003 |
 
 ##### Resolution Links
 
-Pending execution; `EVD-004` through `EVD-006` will resolve `EVD-001` through `EVD-003`.
+`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. No earlier failure is open.
 
 #### Acceptance Decision
 
