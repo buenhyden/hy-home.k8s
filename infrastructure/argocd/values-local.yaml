@@ -7,7 +7,7 @@ configs:
     # Default 180s interval reduces periodic Kine/SQLite application-status
     # write pressure on the single-host k3d control plane (inc-2026-0002).
     timeout.reconciliation: 180s
-    # Chart 10.4.0 default list, except that EndpointSlice (and its
+    # Chart 10.20.4 default list, except that EndpointSlice (and its
     # discovery.k8s.io group) is no longer excluded: the default made Argo CD
     # ignore the Git EndpointSlices in gitops/platform/external-services, so
     # endpoint changes never reconciled. Controller-generated EndpointSlices
