@@ -138,7 +138,10 @@ elif tool == "kubectl" and "version" not in args:
             sys.exit(1)
         print("ok", end="")
     elif kind == "deployment":
-        print(os.environ.get("STUB_MONITORING_DEP", "3:/healthz"), end="")
+        if any("priorityClassName" in arg for arg in args):
+            print(os.environ.get("STUB_CRITICAL_PRIORITY", "platform-critical"), end="")
+        else:
+            print(os.environ.get("STUB_MONITORING_DEP", "3:/healthz"), end="")
     elif kind == "rollout":
         print(os.environ.get("STUB_ADMINER_ROLLOUT", "3:false:true"), end="")
     elif kind == "pods":
@@ -536,6 +539,23 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn("automountServiceAccountToken=false", result.stderr)
+
+    def test_cluster_guardrails_rejects_missing_critical_priority_class(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-priority"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-priority.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_CRITICAL_PRIORITY="",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("expected priorityClassName=platform-critical", result.stderr)
 
     def test_gitops_requires_healthy_and_synced_apps(self) -> None:
         script = ROOT / "infrastructure/verify/verify-gitops.sh"

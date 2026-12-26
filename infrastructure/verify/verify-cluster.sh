@@ -78,6 +78,15 @@ if [ "${CHECK_PLATFORM_GUARDRAILS:-false}" = "true" ]; then
       fail "cluster missing PriorityClass/${pc}"
   done
 
+  for crit_dep in "argocd:argocd-server" "argocd:argocd-repo-server" "metallb-system:metallb-controller"; do
+    c_ns="${crit_dep%%:*}"
+    c_name="${crit_dep#*:}"
+    c_pc="$(kubectl -n "$c_ns" get deployment "$c_name" \
+      -o jsonpath='{.spec.template.spec.priorityClassName}' 2>/dev/null || true)"
+    [ "$c_pc" = "platform-critical" ] ||
+      fail "${c_ns}/${c_name} expected priorityClassName=platform-critical, got '${c_pc:-none}'"
+  done
+
   for dep in alloy-k8s-logs kube-state-metrics; do
     dep_state="$(kubectl -n monitoring get deployment "$dep" \
       -o jsonpath='{.spec.revisionHistoryLimit}:{.spec.template.spec.containers[0].startupProbe.httpGet.path}' 2>/dev/null || true)"

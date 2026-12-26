@@ -32,6 +32,7 @@ spec:
           sendAnonymousUsage: false
         priorityClassName: platform-critical
         deployment:
+          revisionHistoryLimit: 3
           podAnnotations:
             mesh.hy-home/sidecar-config: "otlp-tracing-proxy-500m"
         ingressClass:

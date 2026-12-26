@@ -61,12 +61,16 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | draft | none |
-| WORK-002 | WORK-002 | platform | draft | none |
-| WORK-003 | WORK-003 | platform | draft | none |
+| WORK-001 | WORK-001 | platform | ready | none |
+| WORK-002 | WORK-002 | platform | ready | none |
+| WORK-003 | WORK-003 | platform | ready | none |
 
-Initialized `SPEC-0004`, `SPEC-0004-PLAN-0001`, `SPEC-0004-TSK-0004`, and
-`docs/03.specs/README.md` entry.
+Completed `WORK-001` (`da6d0dc`), `WORK-002` (`c267071`), and `WORK-003`
+(`4872fa2`), merged PR #619 (`dd21c091`) and PR #620 (`615daeeb`), and
+verified live `grafana/alloy:v1.22.0`, `adminer` `automountServiceAccountToken=false`,
+and `CHECK_PLATFORM_GUARDRAILS=true`. With `SPEC-0004` and
+`SPEC-0004-PLAN-0001` approved on `main` (`615daeeb`), Task rows advance along
+the declared `draft -> ready` lifecycle edge.
 
 ##### Blockers and Decisions
 
@@ -80,9 +84,9 @@ Initialized `SPEC-0004`, `SPEC-0004-PLAN-0001`, `SPEC-0004-TSK-0004`, and
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | Pending static QA |
-| WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | Pending manifest edits and static QA |
-| WORK-003 | [AC-0004](../spec.md#criteria) | NOT_RUN | Pending verifier, unit tests, CI, and live verification |
+| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | EVD-004 |
+| WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | EVD-005 |
+| WORK-003 | [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-006 |
 
 #### Verification Evidence
 
