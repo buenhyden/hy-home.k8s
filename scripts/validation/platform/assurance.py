@@ -50,6 +50,7 @@ CLUSTER_KINDS = {
     ("networking.k8s.io", "IngressClass"),
     ("rbac.authorization.k8s.io", "ClusterRole"),
     ("rbac.authorization.k8s.io", "ClusterRoleBinding"),
+    ("scheduling.k8s.io", "PriorityClass"),
 }
 GVK_PATTERN = re.compile(
     r"^[a-z0-9.-]+(?:/v[0-9]+(?:alpha|beta)?[0-9]*)?:[A-Z][A-Za-z0-9]*$"

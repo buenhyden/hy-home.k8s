@@ -1,0 +1,29 @@
+# Platform-owned PriorityClass hierarchy for single-host scheduling protection.
+# globalDefault remains false so existing pods keep unchanged priority until
+# explicitly assigned.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: platform-critical
+value: 1000000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: Critical ingress, mesh, certificate, and secret controllers in hy-home.k8s.
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: platform-standard
+value: 100000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: Standard platform UI, observability, and rollout controllers in hy-home.k8s.
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: apps-default
+value: 10000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: Default priority tier for application workloads in the apps namespace.

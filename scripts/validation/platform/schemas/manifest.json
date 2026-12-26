@@ -33,13 +33,25 @@
       "file": "clusterrolebinding-rbac-v1.json",
       "sha256": "84a1d73705927c9e0a370f1bcbc8c400dadd07e5a8e80cd79b16c9023d585149"
     },
+    "scheduling.k8s.io/v1:PriorityClass": {
+      "file": "priorityclass-scheduling-v1.json",
+      "sha256": "3f6d16f4f7a0f9ee5e04d031d3b22663f3dea324e48308929a6dce9f1d60e08d"
+    },
     "v1:ConfigMap": {
       "file": "configmap-v1.json",
       "sha256": "7b781c998f6637f0367533b20d96689f726da01fd76d0c224589eaa1cfc1abbf"
     },
+    "v1:LimitRange": {
+      "file": "limitrange-v1.json",
+      "sha256": "fc0d8026bf3407609bf2cad07437676be94308a77e8c2a4ced2f35dd7265fdf9"
+    },
     "v1:Namespace": {
       "file": "namespace-v1.json",
       "sha256": "bd59cbbb944174e655f60a60a500ca32d0ea6de452fba9ea22d235afe985267a"
+    },
+    "v1:ResourceQuota": {
+      "file": "resourcequota-v1.json",
+      "sha256": "ecbe12ab39f566b854efd3f3db2260eb391b5f71cb6588a06eafb53651f1d3fa"
     },
     "v1:Service": {
       "file": "service-v1.json",

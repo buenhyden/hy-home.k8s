@@ -3,8 +3,11 @@ kind: Namespace
 metadata:
   name: apps
   labels:
-    # PSS: PROD-ADR-0009. 주입 네임스페이스. CNI 도입의 라이브 검증 신호로 baseline warn/audit만 건다.
-    pod-security.kubernetes.io/audit: baseline
-    pod-security.kubernetes.io/warn: baseline
+    # PSS: PROD-ADR-0009. Istio CNI 라이브 검증과 pod-level seccompProfile
+    # 적용이 완료되어 enforce: restricted(v1.36)로 승격한다.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: v1.36
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
     app.kubernetes.io/part-of: apps
     istio-injection: enabled

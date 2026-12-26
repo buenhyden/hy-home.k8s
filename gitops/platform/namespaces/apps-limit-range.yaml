@@ -1,0 +1,23 @@
+# apps namespace default container resource guardrails (platform-owned).
+# max limits match the Istio sidecar default (2 CPU / 1Gi) so injected
+# workloads such as adminer and sample-app pass admission without override.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: apps-default-limits
+  namespace: apps
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: 500m
+        memory: 256Mi
+      defaultRequest:
+        cpu: 50m
+        memory: 64Mi
+      min:
+        cpu: 10m
+        memory: 16Mi
+      max:
+        cpu: "2"
+        memory: 1Gi
