@@ -17,6 +17,7 @@ spec:
         crds:
           enabled: true
         global:
+          priorityClassName: platform-critical
           leaderElection:
             namespace: cert-manager
         resources:

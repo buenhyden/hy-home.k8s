@@ -15,6 +15,7 @@ spec:
       releaseName: headlamp
       values: |
         replicaCount: 1
+        priorityClassName: platform-standard
         image:
           pullPolicy: IfNotPresent
         clusterScoped: true

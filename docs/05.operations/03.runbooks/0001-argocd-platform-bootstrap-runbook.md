@@ -464,3 +464,20 @@ helm upgrade --install metallb metallb/metallb --version 0.16.1 -n metallb-syste
 
 롤백이 필요하면 운영자 승인 하에 `kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane:NoSchedule-`로
 taint를 해제하고 `argocd`·`metallb` 릴리스를 이전 revision으로 되돌린다.
+
+###### Datastore Decision Gate (`t1`) and Cluster Rebuild Bundle
+
+25시간 `k3s-db` 쓰기량 기준선(`t0 = 2026-12-26T09:03:58+09:00` → `t1 = 2026-12-27T10:03:58+09:00`)
+수집이 완료되면 운영자는 아래 기준으로 `k3d-hyhome-server-0` 데이터스토어와
+차기 재구축 번들을 판정한다.
+
+| 조건 (`t1` 실측 및 SSD 이전 후 관측) | 권장 선택 | 근거 및 주의사항 |
+| --- | --- | --- |
+| SSD(`/srv/k3d-hyhome/server-db`) 적용 후 72시간 `k3d-hyhome-server-0` 무재시작 + Kine `Transaction commit failed` 0건 | **SQLite + SSD 유지** (`8ab00bb3`) | 단일 컨트롤 플레인(256GB SATA SSD)에서 embedded etcd 대비 SSD 쓰기량(TBW)과 RAM(~200MiB) 부담이 현저히 낮음. |
+| SSD 이전 후에도 SQLite 단일 writer 잠금 충돌(`Transaction commit failed`) 재발 + `t1` 일일 SSD 쓰기 여유 충분 | **`--cluster-init` (embedded etcd) 전환** | 별도 ADR 승인 후 `k3d-cluster.yaml`에 `--cluster-init`을 추가하고 `bootstrap-local.sh`로 재구축(재구축 전후 `RUN-0011` OpenBao CA 재등록 필수). |
+
+차기 클러스터 재구축을 수행할 때는 아래 항목을 함께 번들링해 검토한다:
+
+- `--disable=local-storage`: 클러스터 내 PVC/PV 0개(`PROD-ADR-0015` 외부 상태 저장소 원칙)이므로 유일한 잔존 `BestEffort` 파드이자 `server-0` 격리 예외인 `local-path-provisioner`를 제거.
+- kubelet 이미지 GC 임계값(`--kubelet-arg=image-gc-high-threshold=70`, `--kubelet-arg=image-gc-low-threshold=60`): HDD Docker 볼륨의 컨테이너 이미지 누적 완화.
+- `/srv/k3d-hyhome/server-db` 호스트 SSD 디렉터리 사전 생성 및 소유권 확인(`8ab00bb3`).

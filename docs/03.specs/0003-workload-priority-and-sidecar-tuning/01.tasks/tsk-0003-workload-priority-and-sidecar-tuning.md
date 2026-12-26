@@ -1,0 +1,156 @@
+---
+title: "Istio Sidecar Right-Sizing, PriorityClass Assignment, and Traefik Telemetry Hardening Execution"
+version: "0.1.0"
+type: "sdlc/task"
+owner: "platform"
+updated: "2026-12-26"
+artifact_id: "SPEC-0003-TSK-0003"
+parent_ids: ["SPEC-0003-PLAN-0001"]
+---
+
+# Task: Istio Sidecar Right-Sizing, PriorityClass Assignment, and Traefik Telemetry Hardening Execution
+
+## 문서 개요
+
+### 목적과 독자
+
+This Task tracks execution, verification evidence, criterion decisions, and
+handoff for `WORK-001` through `WORK-003` of
+[SPEC-0003-PLAN-0001](../plan.md).
+
+### 책임과 적용 범위
+
+This Task owns execution state and observed verification evidence for
+[SPEC-0003](../spec.md). The change contract stays in [SPEC-0003](../spec.md)
+and the work order stays in [SPEC-0003-PLAN-0001](../plan.md).
+
+## 내용 계약
+
+### 입력과 전제
+
+Branch `feat/k8s-workload-priority-and-sidecar-tuning` starts from `main` at
+`d4b47155`. On `2026-12-26`, following an interactive `/grill-me` review, the
+operator authorized closing `SPEC-0002`, adding the `t1` decision matrix to
+`RUN-0001`, implementing `SPEC-0003`, opening a PR, merging with `--merge`
+after Hosted CI passes, and verifying live Argo CD sync and `run-all.sh`.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Execute `WORK-001`, `WORK-002`, and `WORK-003` of
+[SPEC-0003-PLAN-0001](../plan.md) for criteria `AC-0001` through `AC-0004` of
+[SPEC-0003](../spec.md).
+
+##### Inputs and Authority
+
+- **Allowed Paths**: `docs/03.specs/`, `docs/05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md`, `gitops/apps/root/`, `gitops/platform/monitoring/`, `gitops/workloads/adminer/rollout.yaml`, `examples/sample-app/rollout.yaml`, `scripts/validate-infrastructure-contracts.sh`
+- **Forbidden Paths**: `secrets/`, `docs/98.archive/`, `.github/`, `.agents/hooks.json`, `policy/`, `infrastructure/k3d/k3d-cluster.yaml`, and any path outside `hy-home.k8s`
+- **Approval Required**: operator `/grill-me` authorization (`2026-12-26`) covers closing `SPEC-0002`, updating `RUN-0001`, implementing `SPEC-0003`, PR creation, `--merge` after Hosted CI, and read-only live verification.
+- **Static Validation**: `scripts/qa.py quick`, commit-hook `staged-qa`, `bash scripts/validate-infrastructure-contracts.sh`, `scripts/run-contract-tests.py --root . --suite cluster-gate`
+- **Live Validation**: read-only `kubectl` inspection (`priorityClassName`, `istio-proxy` resources, 22/22 Argo CD apps) and `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh`
+- **Secret / Vault Handling**: no secret value, token, or kubeconfig content is read or written
+- **Rollback Plan**: revert the merge commit on `main` so Argo CD restores prior values
+- **Evidence Location**: this Task
+
+#### Execution Log
+
+##### Work Performed
+
+| Item | Work Unit | Owner | Status | Blocker |
+| --- | --- | --- | --- | --- |
+| WORK-001 | WORK-001 | platform | draft | none |
+| WORK-002 | WORK-002 | platform | draft | none |
+| WORK-003 | WORK-003 | platform | draft | none |
+
+Closed `SPEC-0002` (`approved`/`completed`/`accepted`), added the `t1`
+datastore decision matrix to `RUN-0001`, initialized `SPEC-0003`, and updated
+`docs/03.specs/README.md`.
+
+##### Blockers and Decisions
+
+- `infrastructure/k3d/k3d-cluster.yaml` and `--disable=local-storage` remain
+  deferred until the `t1` (`2026-12-27T10:03:58+09:00`) datastore decision.
+- Host-level optimizations (`sysctl dirty_bytes`, `zram`, Docker `daemon.json`
+  log rotation, `cadvisor` tuning, Airflow Celery concurrency, `/srv/k3d-hyhome/server-db`
+  SSD bind mount) are delivered separately as a staged operator guide to avoid
+  contaminating the `t0` → `t1` baseline.
+
+##### Lifecycle Traceability
+
+| Item | Upstream criterion | Result | Evidence |
+| --- | --- | --- | --- |
+| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | Pending static QA |
+| WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | Pending GitOps edits and static QA |
+| WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | Pending contract guards, CI, and live verification |
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EVD-001 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | `SPEC-0002` closure, `RUN-0001` `t1` matrix, and `SPEC-0003` package | `hyhome-validation` venv | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | none | NOT_RUN | Pending | true | none |
+| EVD-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | Modified `gitops/` and `examples/` manifests | `hyhome-validation` venv | `qa.py quick` and `staged-qa` | none | NOT_RUN | Pending | true | none |
+| EVD-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-003 | automated | Contract guards, PR CI, and live cluster | `cluster-gate`, GitHub Actions, `run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | none | NOT_RUN | Pending | true | none |
+| EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Commit `aa13203` (`SPEC-0002` `approved` + `EVD-006`, `RUN-0001` `t1` matrix, `SPEC-0003` package, `docs/03.specs/README.md`) | `hyhome-validation` venv (`qa.py quick` + `staged-qa`) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: document lifecycle, registry, links, profiles, and `staged-qa` PASS on `aa13203` | true | EVD-001 |
+| EVD-005 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | Commit `5b76169` (11 files: Istio `global.proxy.resources` `25m/64Mi -> 500m/256Mi`, Traefik phone-home disabled, `priorityClassName` across GitOps platform and app workloads) | `hyhome-validation` venv (`qa.py quick` 10/10 + `staged-qa`) | `qa.py quick` and `staged-qa` | 0 | PASS | Local output, 2026-12-26: 10/10 affected gates PASS (`platform-assurance`, `policy-gates`, `gitops-structure`, `k8s-manifests`, `repository-quality`) and `staged-qa` PASS on `5b76169` | true | EVD-002 |
+
+##### Resolution Links
+
+`EVD-004` closes `EVD-001` and `EVD-005` closes `EVD-002`. `EVD-003` closes upon PR Hosted CI and live post-merge verification. No earlier failure is open.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0004](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+
+##### Remaining Conditions
+
+- Complete `WORK-001` through `WORK-003`, pass local static QA and Hosted CI,
+  merge to `main`, and verify live Argo CD reconciliation and `run-all.sh`.
+
+#### Handoff
+
+##### Promotion Receipt
+
+The Plan promotes no durable contract (`none`).
+
+##### Next Owner
+
+- **Snapshot**: branch `feat/k8s-workload-priority-and-sidecar-tuning`, base `main` (`d4b47155`).
+- **Next owner**: `platform` to execute `WORK-002` and `WORK-003`.
+
+## 적용과 확인
+
+### 적용 방법
+
+Append observed static QA, Hosted CI, and live verification evidence rows as
+`WORK-001` through `WORK-003` complete.
+
+### 확인 기준
+
+Static checks verify repository contracts; Hosted CI verifies PR checks; live
+`run-all.sh` and `kubectl` verify post-merge reconciliation.
+
+## 관계와 출처
+
+### 관련 문서
+
+| Relation | Target |
+| --- | --- |
+| implements | [SPEC-0003-PLAN-0001](../plan.md) |
+| cites | [SPEC-0003](../spec.md) |
+| cites | [RUN-0001](../../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md) |
+
+### 외부 근거
+
+외부 자료는 채택하지 않았다.

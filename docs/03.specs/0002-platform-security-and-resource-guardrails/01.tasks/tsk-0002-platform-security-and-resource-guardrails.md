@@ -67,10 +67,11 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 | WORK-002 | WORK-002 | platform | draft | none |
 | WORK-003 | WORK-003 | platform | draft | none |
 
-Initialized `SPEC-0002` package (`spec.md`, `plan.md`, `tsk-0002`), updated
-`docs/03.specs/README.md`, advanced `inc-2026-0002` to `mitigated`, and
-appended PR #612 Hosted CI and live verification evidence to
-`SPEC-0001-TSK-0001`.
+Completed `WORK-001` (`fcdbcdf`), `WORK-002` (`6d20c6f`), and `WORK-003`
+(`495d57e`), passed Hosted CI on PR #613, merged to `main` (`d4b47155`), and
+verified live Argo CD 22/22 `Synced/Healthy` plus `run-all.sh` 6/6 PASS.
+`SPEC-0002` and `SPEC-0002-PLAN-0001` enter `approved` in this PR; Task rows
+advance once those approved parents land on `main`.
 
 ##### Blockers and Decisions
 
@@ -84,9 +85,9 @@ appended PR #612 Hosted CI and live verification evidence to
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | Pending static QA |
-| WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | Pending GitOps edits and static QA |
-| WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | Pending contract guards, CI, and live verification |
+| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | EVD-004 |
+| WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-005 |
+| WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-006 |
 
 #### Verification Evidence
 
@@ -99,10 +100,11 @@ appended PR #612 Hosted CI and live verification evidence to
 | EVD-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-003 | automated | Contract guards, verifier, tests, PR CI, and live cluster | `cluster-gate`, GitHub Actions, `run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | none | NOT_RUN | Pending | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Commit `fcdbcdf` (`inc-2026-0002` `mitigated`, `SPEC-0001-TSK-0001` `EVD-008`/`EVD-009`, `SPEC-0002` package, `docs/03.specs/README.md`) | `hyhome-validation` venv (`qa.py quick` 5/5 + `staged-qa`) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: 5/5 document gates PASS and `staged-qa` hook PASS on `fcdbcdf` | true | EVD-001 |
 | EVD-005 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-002 | automated | Commit `6d20c6f` (18 files: `apps`/`traefik` PSA `enforce: restricted`, 4 egress NetworkPolicies, `apps` `LimitRange`/`ResourceQuota`, 3 `PriorityClass` manifests, `appproject-platform` whitelist, `kiali-operator` `500m/512Mi`, v1.36.6 schemas + `assurance.py`) | `hyhome-validation` venv (`qa.py quick` 16/16 + `staged-qa`) | `qa.py quick` and `staged-qa` | 0 | PASS | Local output, 2026-12-26: 16/16 affected gates PASS (`platform-assurance-depth`, `policy-gates`, `gitops-structure`, `k8s-manifests`, `cluster-gate`, `validation-routing`, `tooling-ownership`, `repository-quality`) and `staged-qa` hook PASS on `6d20c6f` | true | EVD-002 |
+| EVD-006 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-003 | automated | Commit `495d57e`, PR #613 Hosted CI (`ci-summary` run `51887032280`, `style-pr` run `51887032315`, `label` run `51887032322`, GitGuardian), merge `d4b47155`, and live `k3d-hyhome` post-sync verification | `cluster-gate`, GitHub Actions, `infrastructure/verify/run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | 0 | PASS | 2026-12-26 12:04 KST: `staged-qa` PASS (`495d57e`), PR #613 Hosted CI 4/4 PASS, merged `d4b47155`, Argo CD 22/22 `Synced/Healthy`, `apps`/`traefik` PSA `enforce=restricted`, 4 new egress NetworkPolicies, `apps-default-limits` + `apps-resource-quota`, 3 `PriorityClass` objects, `kiali-operator` `500m/512Mi` `1/1`, `run-all.sh` 6/6 PASS | true | EVD-003 |
 
 ##### Resolution Links
 
-`EVD-004` closes `EVD-001` and `EVD-005` closes `EVD-002`. `EVD-003` closes upon PR Hosted CI and live post-merge verification. No earlier failure is open.
+`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. All required checks are closed with PASS evidence.
 
 #### Acceptance Decision
 
@@ -117,8 +119,10 @@ appended PR #612 Hosted CI and live verification evidence to
 
 ##### Remaining Conditions
 
-- Complete `WORK-001` through `WORK-003`, pass local static QA and Hosted CI,
-  merge to `main`, and verify live Argo CD sync + `run-all.sh`.
+Operator approved `SPEC-0002` and accepted `AC-0001` through `AC-0004` during
+the `2026-12-26` `/grill-me` review; remaining lifecycle steps advance this
+Task `ready -> in-progress -> completed` in follow-up changes before package
+exit removal.
 
 #### Handoff
 
@@ -128,8 +132,8 @@ The Plan promotes no durable contract (`none`).
 
 ##### Next Owner
 
-- **Snapshot**: branch `feat/platform-security-and-resource-guardrails`, base `main` (`b2c455a4`).
-- **Next owner**: `platform` to execute `WORK-002` and `WORK-003`.
+- **Snapshot**: PR #613 merged to `main` (`d4b47155`), live verified `2026-12-26 12:04 KST`, `SPEC-0002` and `SPEC-0002-PLAN-0001` approved.
+- **Next owner**: `platform` to advance `ready -> in-progress -> completed` and exit the completed package.
 
 ## 적용과 확인
 
