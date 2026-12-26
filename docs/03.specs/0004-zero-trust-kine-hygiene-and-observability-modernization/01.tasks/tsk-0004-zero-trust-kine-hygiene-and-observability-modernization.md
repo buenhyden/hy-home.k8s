@@ -95,10 +95,11 @@ Initialized `SPEC-0004`, `SPEC-0004-PLAN-0001`, `SPEC-0004-TSK-0004`, and
 | EVD-003 | [AC-0004](../spec.md#criteria) | WORK-003 | automated | `verify-cluster.sh`, unit tests, PR CI, and live cluster | `cluster-gate`, GitHub Actions, `run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | none | NOT_RUN | Pending | true | none |
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Commit `da6d0dc` (`SPEC-0004` package and `docs/03.specs/README.md`) | `hyhome-validation` venv (`staged-qa` 7/7) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: document contract registry, lifecycle, links, profiles, style, and nonstyle checks PASS on `da6d0dc` | true | EVD-001 |
 | EVD-005 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | Commit `c267071` (27 files: `automountServiceAccountToken: false` on `adminer`/`sample-app`, `revisionHistoryLimit: 3` across owned Deployments/Rollouts/Argo CD Applications, `grafana/alloy:v1.22.0`, `gitops/README.md`) | `grafana/alloy:v1.22.0`, `hyhome-validation` venv (`staged-qa`) | `alloy validate`, `qa.py staged`, `validate-infrastructure-contracts.sh` | 0 | PASS | Local output, 2026-12-26: `alloy validate` on `grafana/alloy:v1.22.0` PASS, `staged-qa` PASS on `c267071`, `validate-infrastructure-contracts.sh` PASS | true | EVD-002 |
+| EVD-006 | [AC-0004](../spec.md#criteria) | WORK-003 | automated | Commit `4872fa2`, PR #619 Hosted CI (`style-pr` run `51903432460`, `ci-summary` run `51903432541`, `label` run `51903432404`, GitGuardian), merge `dd21c091`, and live `k3d-hyhome` post-sync verification | `cluster-gate` (108 tests), GitHub Actions, `infrastructure/verify/run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | 0 | PASS | 2026-12-26 14:40 KST: `cluster-gate` 108/108 PASS, PR #619 Hosted CI 4/4 PASS, merged `dd21c091`, `alloy-k8s-logs` running `grafana/alloy:v1.22.0` (0 restarts), `adminer-847b496469-n79bd` `Healthy` (`automountServiceAccountToken=false`, `has_k8s_sa_mount=false`, `has_istio_token=true`, `ro=true`, `https=200 css=200`), Argo CD 22/22 `Synced/Healthy`, `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_PLATFORM_GUARDRAILS=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS | true | EVD-003 |
 
 ##### Resolution Links
 
-`EVD-004` closes `EVD-001` and `EVD-005` closes `EVD-002`; `EVD-003` closes in PR 2 after PR 1 Hosted CI and live `CHECK_PLATFORM_GUARDRAILS=true` verification.
+`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. All required checks are closed with PASS evidence; `SPEC-0004` and `SPEC-0004-PLAN-0001` enter `approved` in this change.
 
 #### Acceptance Decision
 
@@ -113,20 +114,22 @@ Initialized `SPEC-0004`, `SPEC-0004-PLAN-0001`, `SPEC-0004-TSK-0004`, and
 
 ##### Remaining Conditions
 
-- Complete `WORK-001` through `WORK-003`, pass local static QA and Hosted CI,
-  merge PR 1, verify live cluster sync, and promote `SPEC-0004` to `approved`
-  in PR 2.
+- Advance Task lifecycle `draft -> ready -> in-progress -> completed` in
+  follow-up changes with recorded operator criterion acceptance when closing
+  the package.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The Plan promotes no durable contract (`none`).
+The Plan promotes no durable contract (`none`); `gitops/README.md` and
+`infrastructure/verify/README.md` reflect the current Alloy pin and live
+guardrail verification surface.
 
 ##### Next Owner
 
-- **Snapshot**: branch `feat/zero-trust-kine-hygiene-and-alloy-v1-22`, base `main` (`a3d0a811`).
-- **Next owner**: `platform` to execute `WORK-002` and `WORK-003`.
+- **Snapshot**: PR #619 (`dd21c091`) merged to `main` and live-verified `2026-12-26 14:40 KST`; `SPEC-0004` and `SPEC-0004-PLAN-0001` approved.
+- **Next owner**: `platform` to advance Task lifecycle when closing the package.
 
 ## 적용과 확인
 
