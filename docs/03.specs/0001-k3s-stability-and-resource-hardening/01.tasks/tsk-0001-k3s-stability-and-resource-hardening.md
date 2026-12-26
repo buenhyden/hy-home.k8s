@@ -107,10 +107,12 @@ decision.
 | EVD-005 | [AC-0002](../spec.md#criteria) | WORK-002 | automated | Commit `c79d92e` (`infrastructure/k3d/k3d-cluster.yaml`, `infrastructure/argocd/values-local.yaml`, `infrastructure/bootstrap-local.sh`) | bash, helm (`argo-cd 10.4.0`, `metallb 0.16.1`), `validate-infrastructure-contracts.sh` | `bash -n infrastructure/bootstrap-local.sh` and `bash scripts/validate-infrastructure-contracts.sh` | 0 | PASS | Local output, 2026-12-26: `bash -n`, offline `helm template` (Argo CD + MetalLB L2-only), and `validate-infrastructure-contracts.sh` PASS; `staged-qa` hook PASS on `c79d92e` | true | EVD-002 |
 | EVD-006 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-003 | automated | Commit `bb10b73` (`platform-cert-manager-app.yaml`, `platform-external-secrets-operator-app.yaml`, `platform-traefik-app.yaml`) and staged indexes of `7890a48`, `c79d92e`, `bb10b73` | `hyhome-validation` venv, `conftest`, active `scripts/githooks` | `qa.py quick` and commit-hook `staged-qa` | 0 | PASS | Local output, 2026-12-26: `validate-gitops-structure.sh`, `validate-k8s-manifests.sh`, `check-secret-handling.sh`, `validate-policy-gates.sh` (1620/1620), `qa.py quick` (17/17), and `staged-qa` + `commitizen` hooks PASS on `7890a48`, `c79d92e`, `bb10b73` | true | EVD-003 |
 | EVD-007 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-004 | automated | Working tree of 12 `WORK-004` paths (`istio-cni`, `kiali`, `validate-infrastructure-contracts.sh`, `verify-cluster.sh`, `test_infrastructure_tempfiles.py`, `inc-2026-0002`, `RUN-0001`, READMEs, `SPEC-0001` package) | `hyhome-validation` venv (`qa.py quick`, 21 gates; `cluster-gate`, 105 tests) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: 21/21 affected gates PASS (`validate-infrastructure-contracts.sh`, `cluster-gate` 8 modules / 105 tests, `document-lifecycle`, `repository-quality`, `policy-gates`, `links-and-owners`, `markdown-profiles`) | true | none |
+| EVD-008 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-004 | automated | PR #612 (`head=673762bd`, merged to `main` as `b2c455a4`) | GitHub Actions hosted runners and GitGuardian | `gh pr checks 612` and `gh pr merge 612 --merge` | 0 | PASS | Hosted CI 2026-12-26: `ci-summary` PASS (run `51878570856` / job `160392289351`), `style-pr` PASS (run `51878570837` / job `160392289142`), `label` PASS (run `51878570862` / job `160392289422`), `GitGuardian Security Checks` PASS | true | none |
+| EVD-009 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-004 | automated | Live `k3d-hyhome` cluster after operator-approved `kubectl taint`, operator-approved `helm upgrade` (`argocd` rev 2, `metallb` rev 4), workload migration, and Argo CD sync of `b2c455a4` | `kubectl`, `helm`, `infrastructure/verify/run-all.sh` | `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` | 0 | PASS | Live output, 2026-12-26 11:31 KST: 4/4 nodes Ready, 22/22 Argo CD Applications `Synced/Healthy`, 0 non-ready pods, `metallb-frr-k8s` absent, all platform pods `Burstable`, 6/6 verify scripts PASS (`[PASS] all verification scripts completed`) | true | none |
 
 ##### Resolution Links
 
-`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. No earlier failure is open.
+`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. `EVD-008` and `EVD-009` record Hosted CI and live in-place rollout verification after PR #612 merge (`b2c455a4`). No earlier failure is open.
 
 #### Acceptance Decision
 
@@ -125,23 +127,24 @@ decision.
 
 ##### Remaining Conditions
 
-- Static QA execution across `WORK-001`, `WORK-002`, and `WORK-003`.
-- Operator completion of 25-hour `k3s-db` write-rate baseline (`t1`) and
-  decision on SQLite vs embedded etcd (`--cluster-init`).
-- Operator review, acceptance, merge, and live verification after `t1`.
+- Operator completion of 25-hour `k3s-db` write-rate baseline (`t1`), host SSD
+  bind mount (`/srv/k3d-hyhome/server-db`), and final datastore decision
+  (SQLite vs embedded etcd `--cluster-init`).
+- Operator criterion acceptance and 72-hour `k3d-hyhome-server-0` stability
+  verification before closing `inc-2026-0002` (`mitigated` → `resolved`) and
+  exiting `SPEC-0001`.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The Plan promotes no durable contract (`none`); `inc-2026-0002` is tracked separately as an operational incident record.
+The Plan promotes no durable contract (`none`); `inc-2026-0002` is tracked separately as an operational incident record (`mitigated`).
 
 ##### Next Owner
 
-- **Snapshot**: branch `fix/k3s-stability-and-resource-hardening`, base `main` (`26762f46`), verified implementation commits `7890a48`, `c79d92e`, `bb10b73`.
-- **Risk class**: `medium` (reversible infrastructure bootstrap and Helm resource limit changes on a feature branch; no secret, workflow, or live cluster mutation). Core-diff checklist completed over exact branch diffs with no unresolved `BLOCK` findings.
-- **Lane results**: local repo-static (`qa.py quick` 17/17 PASS, commit-hook `staged-qa` + `commitizen` PASS on all implementation commits); hosted CI (`NOT_RUN` — unpushed); live runtime (`DEFER` — held until 25-hour `k3s-db` `t1` measurement completes).
-- **Next owner**: `operator` to complete `t1`, decide SQLite vs embedded etcd (`--cluster-init`), review/approve `SPEC-0001`/`PLAN-0001` and criteria, and authorize push/PR/merge and live rollout.
+- **Snapshot**: PR #612 merged to `main` (`b2c455a4`); live in-place rollout verified on `k3d-hyhome` (`2026-12-26 11:31 KST`).
+- **Lane results**: local repo-static (`EVD-004`–`EVD-007` PASS); hosted CI (`EVD-008` PASS); live runtime (`EVD-009` PASS, `run-all.sh` 6/6 PASS, 22/22 `Synced/Healthy`).
+- **Next owner**: `operator` to complete `t1` datastore decision, host SSD bind mount (`/srv/k3d-hyhome/server-db`), 72-hour stability confirmation, and final criterion acceptance.
 
 ## 적용과 확인
 

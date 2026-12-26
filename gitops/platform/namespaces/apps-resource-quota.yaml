@@ -1,0 +1,15 @@
+# apps namespace aggregate resource quota (platform-owned).
+# Sized for single-host budget (POL-0001 GITOPS-R020) while leaving headroom
+# for Argo Rollouts canary replicas with Istio sidecars (2.2 CPU / 1.15Gi per pod).
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: apps-resource-quota
+  namespace: apps
+spec:
+  hard:
+    pods: "20"
+    requests.cpu: "2"
+    requests.memory: 4Gi
+    limits.cpu: "12"
+    limits.memory: 8Gi

@@ -1,0 +1,35 @@
+# headlamp namespace egress NetworkPolicy
+# 대상: headlamp namespace의 모든 파드
+# 허용 egress:
+#   - kube-dns (kube-system)
+#   - Kubernetes API server (10.250.0.0/24:6443)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-egress-headlamp
+  namespace: headlamp
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    # kube-dns
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Kubernetes API server (post-DNAT via k3d network)
+    - to:
+        - ipBlock:
+            cidr: 10.250.0.0/24
+      ports:
+        - protocol: TCP
+          port: 6443

@@ -43,4 +43,21 @@ kiali_prom_cidr="$(kubectl -n istio-system get networkpolicy allow-kiali-egress-
   -o jsonpath='{.spec.egress[0].to[0].ipBlock.cidr}' 2>/dev/null || true)"
 [ "$kiali_prom_cidr" = "192.168.0.13/32" ] || fail "kiali prometheus egress cidr mismatch (actual=$kiali_prom_cidr)"
 
+# traefik, cert-manager, argo-rollouts, and headlamp egress networkpolicies
+traefik_np="$(kubectl -n traefik get networkpolicy allow-egress-traefik -o name 2>/dev/null || true)"
+[ -n "$traefik_np" ] || fail "missing traefik/allow-egress-traefik"
+
+certmgr_np="$(kubectl -n cert-manager get networkpolicy allow-egress-cert-manager -o name 2>/dev/null || true)"
+[ -n "$certmgr_np" ] || fail "missing cert-manager/allow-egress-cert-manager"
+
+rollouts_np="$(kubectl -n argo-rollouts get networkpolicy allow-egress-argo-rollouts -o name 2>/dev/null || true)"
+[ -n "$rollouts_np" ] || fail "missing argo-rollouts/allow-egress-argo-rollouts"
+
+rollouts_prom_cidr="$(kubectl -n argo-rollouts get networkpolicy allow-egress-argo-rollouts \
+  -o jsonpath='{.spec.egress[0].to[0].ipBlock.cidr}' 2>/dev/null || true)"
+[ "$rollouts_prom_cidr" = "192.168.0.13/32" ] || fail "argo-rollouts prometheus egress cidr mismatch (actual=$rollouts_prom_cidr)"
+
+headlamp_np="$(kubectl -n headlamp get networkpolicy allow-egress-headlamp -o name 2>/dev/null || true)"
+[ -n "$headlamp_np" ] || fail "missing headlamp/allow-egress-headlamp"
+
 echo "[PASS] network policy contract checks passed"

@@ -57,6 +57,8 @@ spec:
       kind: IngressClass
     - group: cert-manager.io
       kind: ClusterIssuer
+    - group: scheduling.k8s.io
+      kind: PriorityClass
   namespaceResourceWhitelist:
     - group: ''
       kind: ServiceAccount
@@ -66,6 +68,10 @@ spec:
       kind: Secret
     - group: ''
       kind: Service
+    - group: ''
+      kind: LimitRange
+    - group: ''
+      kind: ResourceQuota
     - group: discovery.k8s.io
       kind: EndpointSlice
     - group: apps
