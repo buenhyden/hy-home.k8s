@@ -574,9 +574,7 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
         )
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn(
-            "missing AuthorizationPolicy/adminer-allow-traefik", result.stderr
-        )
+        self.assertIn("missing AuthorizationPolicy/", result.stderr)
 
     def test_cluster_guardrails_rejects_missing_sidecar(self) -> None:
         script = ROOT / "infrastructure/verify/verify-cluster.sh"
@@ -613,6 +611,23 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
         self.assertIn(
             "headlamp/headlamp expected readOnlyRootFilesystem=true", result.stderr
         )
+
+    def test_cluster_guardrails_rejects_missing_platform_quota(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-quota"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-quota.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_MISSING_RESOURCEQUOTA="1",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("missing ResourceQuota/", result.stderr)
 
     def test_gitops_requires_healthy_and_synced_apps(self) -> None:
         script = ROOT / "infrastructure/verify/verify-gitops.sh"

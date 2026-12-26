@@ -1109,12 +1109,7 @@ for script in script_paths:
 kube_linter_config_path = root / ".kube-linter.yaml"
 kube_linter_config = load_yaml(kube_linter_config_path)
 expected_kube_linter_exclusions = [
-    "no-read-only-root-fs",
     "no-anti-affinity",
-    "unset-cpu-requirements",
-    "unset-memory-requirements",
-    "run-as-non-root",
-    "latest-tag",
     "dangling-service",
 ]
 kube_linter_exclusions = (kube_linter_config.get("checks") or {}).get("exclude") or []

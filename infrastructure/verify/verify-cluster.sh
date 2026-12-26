@@ -68,10 +68,12 @@ if [ "${CHECK_PLATFORM_GUARDRAILS:-false}" = "true" ]; then
       fail "namespace ${ns} expected PSA enforce=restricted, got '${psa_enforce:-none}'"
   done
 
-  kubectl -n apps get limitrange apps-default-limits >/dev/null 2>&1 ||
-    fail "apps namespace missing LimitRange/apps-default-limits"
-  kubectl -n apps get resourcequota apps-resource-quota >/dev/null 2>&1 ||
-    fail "apps namespace missing ResourceQuota/apps-resource-quota"
+  for q_ns in apps monitoring headlamp argo-rollouts traefik cert-manager external-secrets; do
+    kubectl -n "$q_ns" get limitrange "${q_ns}-default-limits" >/dev/null 2>&1 ||
+      fail "${q_ns} namespace missing LimitRange/${q_ns}-default-limits"
+    kubectl -n "$q_ns" get resourcequota "${q_ns}-resource-quota" >/dev/null 2>&1 ||
+      fail "${q_ns} namespace missing ResourceQuota/${q_ns}-resource-quota"
+  done
 
   for pc in platform-critical platform-standard apps-default; do
     kubectl get priorityclass "$pc" >/dev/null 2>&1 ||
@@ -101,8 +103,10 @@ if [ "${CHECK_PLATFORM_GUARDRAILS:-false}" = "true" ]; then
   [ "$adminer_spec" = "3:false:true" ] ||
     fail "apps/adminer expected revisionHistoryLimit=3, automountServiceAccountToken=false, readOnlyRootFilesystem=true, got '${adminer_spec:-none}'"
 
-  kubectl -n apps get authorizationpolicy adminer-allow-traefik >/dev/null 2>&1 ||
-    fail "apps namespace missing AuthorizationPolicy/adminer-allow-traefik"
+  for authz_name in deny-all adminer-allow-traefik; do
+    kubectl -n apps get authorizationpolicy "$authz_name" >/dev/null 2>&1 ||
+      fail "apps namespace missing AuthorizationPolicy/${authz_name}"
+  done
   for sc_ns in apps traefik; do
     kubectl -n "$sc_ns" get sidecar default >/dev/null 2>&1 ||
       fail "${sc_ns} namespace missing Sidecar/default"

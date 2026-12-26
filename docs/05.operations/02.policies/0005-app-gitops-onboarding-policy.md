@@ -1,6 +1,6 @@
 ---
 title: "앱 GitOps 온보딩 정책"
-version: "2.1.8"
+version: "2.1.9"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -57,9 +57,9 @@ bootstrap과 break-glass는 제외 대상이 아니며, Exceptions가 가리키�
 | ONBOARD-R011 | Always | `*.hy-k8s.home.arpa` 도메인은 k8s 전용 router가 받으므로 외부 저장소 변경이 필요 없다. | RUN-0008 | none |
 | ONBOARD-R012 | Always | **공통 router 통제**: [POL-0001](./0001-k8s-gitops-operations-policy.md)의 ingress/TLS 통제 | RUN-0008 | none |
 | ONBOARD-R013 | `hy-k8s.home.arpa/<appname>` 진입이 필요하면 | **apex path(선택)**: `hy-k8s.home.arpa/<appname>` 진입이 필요하면 `gitops/platform/ingress-routes/apex-redirects.yaml`에 같은 형식의 redirect Ingress를 추가하고 `scripts/validation/platform/ingress.py`의 apex 앱 목록을 함께 갱신한다. | RUN-0008 | none |
-| ONBOARD-R014 | Always | `apps` namespace의 GitOps 목표 상태는 `PeerAuthentication` STRICT이며, 워크로드 단위 L7 제로트러스트(`security.istio.io/v1` `AuthorizationPolicy`: `cluster.local/ns/traefik/sa/traefik` 주체 허용)와 `networking.istio.io/v1` `Sidecar`(Envoy XDS egress 범위 제한)를 `appproject-apps` 화이트리스트 안에서 함께 운용한다. | RUN-0008 | none |
-| ONBOARD-R015 | Always | **신규 앱**: 별도 `PeerAuthentication`·namespace `Sidecar`는 불필요(namespace 정책 자동 적용)하며, 앱별 `AuthorizationPolicy`는 `examples/sample-app/authorization-policy.yaml` 템플릿을 따른다. | RUN-0008 | none |
-| ONBOARD-R016 | adminer를 제거하거나 이동하는 변경일 때 | **현재 소유 위치**: namespace 전체 STRICT `PeerAuthentication default`와 `Sidecar default`는 [adminer의 PeerAuthentication 매니페스트](../../../gitops/workloads/adminer/peer-authentication.yaml) 및 [Sidecar 매니페스트](../../../gitops/workloads/adminer/sidecar.yaml)가 선언한다. adminer를 제거하거나 이동하는 변경은 두 리소스를 먼저 platform 소유로 옮겨야 하며, 그렇지 않으면 `apps` 전체의 STRICT mTLS와 Envoy XDS 범위 제한이 함께 사라진다. | RUN-0008 | none |
+| ONBOARD-R014 | Always | `apps` namespace의 GitOps 목표 상태는 `PeerAuthentication` STRICT와 네임스페이스 기본 차단 `AuthorizationPolicy/deny-all`(empty `spec: {}`)이며, 워크로드 단위 L7 제로트러스트(`security.istio.io/v1` `AuthorizationPolicy`: `cluster.local/ns/traefik/sa/traefik` 주체 허용)와 `networking.istio.io/v1` `Sidecar`(Envoy XDS egress 범위 제한)를 `appproject-apps` 화이트리스트 안에서 함께 운용한다. | RUN-0008 | none |
+| ONBOARD-R015 | Always | **신규 앱**: 별도 `PeerAuthentication`·`deny-all`·namespace `Sidecar`는 불필요(namespace 정책 자동 적용)하며, 앱별 `ALLOW` `AuthorizationPolicy`는 `examples/sample-app/authorization-policy.yaml` 템플릿을 따르지 않으면 `deny-all`에 의해 L7 트래픽이 기본 차단된다. | RUN-0008 | none |
+| ONBOARD-R016 | adminer를 제거하거나 이동하는 변경일 때 | **현재 소유 위치**: namespace 전체 STRICT `PeerAuthentication default`, 기본 차단 `AuthorizationPolicy deny-all`, `Sidecar default`는 [adminer의 PeerAuthentication 매니페스트](../../../gitops/workloads/adminer/peer-authentication.yaml), [deny-all 매니페스트](../../../gitops/workloads/adminer/authorization-policy-deny-all.yaml) 및 [Sidecar 매니페스트](../../../gitops/workloads/adminer/sidecar.yaml)가 선언한다. adminer를 제거하거나 이동하는 변경은 세 리소스를 먼저 platform 소유로 옮겨야 하며, 그렇지 않으면 `apps` 전체의 STRICT mTLS·L7 기본 차단·Envoy XDS 범위 제한이 함께 사라진다. | RUN-0008 | none |
 | ONBOARD-R017 | Always | **전제**: Pod에 Istio sidecar가 주입되어야 함 (`apps` namespace에 `istio-injection: enabled` 라벨) | RUN-0008 | none |
 | ONBOARD-R018 | 신규 외부 서비스 연결이 필요할 때 | GitOps의 [`allow-egress-apps` 정책](../../../gitops/platform/network-policies/apps-egress.yaml)은 `apps` namespace 전체에 다음 egress 경계를 선언한다. | 의미 검토 | none |
 | ONBOARD-R019 | management/development PostgreSQL 연결이 필요하면 | 현재 앱 egress에 폐기된 `postgres-ha` `15432/15433` 허용은 없다. management/development PostgreSQL은 host loopback 전용이므로 현재 K8s 앱의 DB 연결 대상이 아니다. 연결이 필요하면 서비스 노출, 인증/Secret, NetworkPolicy와 운영 권한을 별도 검토한다 | 의미 검토 | none |

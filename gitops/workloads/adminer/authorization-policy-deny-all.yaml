@@ -1,0 +1,9 @@
+# apps namespace default-deny L7 AuthorizationPolicy
+# Istio STRICT mTLS 환경에서 명시적 ALLOW AuthorizationPolicy가 없는
+# 신규 워크로드의 L7 인바운드 트래픽을 기본 차단한다 (POL-0005).
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-all
+  namespace: apps
+spec: {}

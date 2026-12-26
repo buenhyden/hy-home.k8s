@@ -219,8 +219,11 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         )
         # A README that claims no records of either kind; the live README
         # lists a real incident record since inc-2026-0001.
-        claimed_empty = text.replace(
-            "| `inc-2026-0001` |", "| No tracked incident records. |"
+        claimed_empty = re.sub(
+            r"\|\s*`inc-\d{4}-\d{4}`(?:,\s*`inc-\d{4}-\d{4}`)*\s*\|",
+            "| No tracked incident records. |",
+            text,
+            count=1,
         )
         self.assertIn("No tracked incident records.", claimed_empty)
         self.assertIn("No tracked postmortems.", claimed_empty)

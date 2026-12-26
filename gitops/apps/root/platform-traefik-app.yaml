@@ -50,18 +50,28 @@ spec:
             proxyRequestBuffering: true
             publishService:
               enabled: true
-          # The file provider holds one middleware only: the HSTS header that
-          # ingress-nginx sends on every TLS response.
+          # The file provider holds TLS 1.2+ minimum policy and HTTPS response
+          # security middlewares (HSTS + browser hardening headers) applied on
+          # every websecure response.
           file:
             enabled: true
             watch: false
             content:
+              tls:
+                options:
+                  default:
+                    minVersion: VersionTLS12
               http:
                 middlewares:
                   hsts:
                     headers:
                       stsSeconds: 31536000
                       stsIncludeSubdomains: true
+                  security-headers:
+                    headers:
+                      contentTypeNosniff: true
+                      customFrameOptionsValue: SAMEORIGIN
+                      referrerPolicy: strict-origin-when-cross-origin
         # nginx drops request headers whose names alias another header
         # (underscores_in_headers off); `delete` does the same, so a client
         # cannot spoof a header Traefik manages.
@@ -76,6 +86,7 @@ spec:
               aliasHeadersStrategy: delete
               middlewares:
                 - hsts@file
+                - security-headers@file
         service:
           annotations:
             metallb.io/loadBalancerIPs: 10.250.0.240

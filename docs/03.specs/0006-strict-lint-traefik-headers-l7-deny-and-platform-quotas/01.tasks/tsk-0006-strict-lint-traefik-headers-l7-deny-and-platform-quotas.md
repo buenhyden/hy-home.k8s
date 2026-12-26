@@ -1,0 +1,151 @@
+---
+title: "Strict Kube-Linter Enforcement, Traefik TLS and Security Headers, Istio L7 Default-Deny, and Platform Namespace Quotas Execution"
+version: "0.1.0"
+type: "sdlc/task"
+owner: "platform"
+updated: "2026-12-26"
+artifact_id: "SPEC-0006-TSK-0006"
+parent_ids: ["SPEC-0006-PLAN-0001"]
+---
+
+# Task: Strict Kube-Linter Enforcement, Traefik TLS and Security Headers, Istio L7 Default-Deny, and Platform Namespace Quotas Execution
+
+## 문서 개요
+
+### 목적과 독자
+
+This Task tracks execution, verification evidence, criterion decisions, and
+handoff for `WORK-001` through `WORK-003` of
+[SPEC-0006-PLAN-0001](../plan.md).
+
+### 책임과 적용 범위
+
+This Task owns execution state and observed verification evidence for
+[SPEC-0006](../spec.md). The change contract stays in [SPEC-0006](../spec.md)
+and the work order stays in [SPEC-0006-PLAN-0001](../plan.md).
+
+## 내용 계약
+
+### 입력과 전제
+
+Branch `feat/strict-lint-traefik-headers-l7-deny-and-quotas` starts from `main`
+at `9e438e8b`. On `2026-12-26`, following an interactive `/grill-me` review,
+the operator authorized implementing `SPEC-0006` across chained PRs and then
+exiting completed packages `SPEC-0002` through `SPEC-0006` per `WS-ADR-0019`.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Execute `WORK-001`, `WORK-002`, and `WORK-003` of
+[SPEC-0006-PLAN-0001](../plan.md) for criteria `AC-0001` through `AC-0004` of
+[SPEC-0006](../spec.md).
+
+##### Inputs and Authority
+
+- **Allowed Paths**: `.kube-linter.yaml`, `examples/azure/kubernetes/sample-app.yaml`, `docs/03.specs/`, `docs/02.architecture/01.descriptions/0003-current-local-gitops-platform.md`, `docs/05.operations/02.policies/0005-app-gitops-onboarding-policy.md`, `gitops/`, `infrastructure/verify/`, `scripts/validate-infrastructure-contracts.sh`, `tests/test_infrastructure_tempfiles.py`
+- **Forbidden Paths**: `secrets/`, `docs/98.archive/`, `.github/`, `.agents/hooks.json`, `policy/`, `infrastructure/k3d/k3d-cluster.yaml`, and any path outside `hy-home.k8s`
+- **Approval Required**: operator `/grill-me` authorization (`2026-12-26`) covers `SPEC-0006` implementation, PR creation, `--merge` after Hosted CI, branch cleanup, read-only live verification, lifecycle closure, and `WS-ADR-0019` package exit.
+- **Static Validation**: `scripts/qa.py staged`, `bash scripts/validate-infrastructure-contracts.sh`, `scripts/run-contract-tests.py --root . --suite cluster-gate`, `scripts/validate-document-lifecycle.py --mode ci`
+- **Live Validation**: read-only `kubectl` inspection, 5/5 HTTPS `200` + response security headers (`curl -I`), and `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_PLATFORM_GUARDRAILS=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh`
+- **Secret / Vault Handling**: no secret value, token, or kubeconfig content is read or written
+- **Rollback Plan**: revert the merge commit on `main` so Argo CD restores prior manifests
+- **Evidence Location**: this Task
+
+#### Execution Log
+
+##### Work Performed
+
+| Item | Work Unit | Owner | Status | Blocker |
+| --- | --- | --- | --- | --- |
+| WORK-001 | WORK-001 | platform | draft | none |
+| WORK-002 | WORK-002 | platform | draft | none |
+| WORK-003 | WORK-003 | platform | draft | none |
+
+Initial Task scaffold created in `draft` state alongside `SPEC-0006` (`draft`).
+
+##### Blockers and Decisions
+
+- Upstream Helm chart upgrades (Phase 2) remain deferred until after Phase 1
+  completion report.
+- `infrastructure/k3d/k3d-cluster.yaml`, `SPEC-0001`, and cluster rebuild
+  remain deferred until `t1` (`2026-12-27T10:03:58+09:00`, `RUN-0001`).
+
+##### Lifecycle Traceability
+
+| Item | Upstream criterion | Result | Evidence |
+| --- | --- | --- | --- |
+| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | EVD-001 |
+| WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | EVD-002 |
+| WORK-003 | [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-003 |
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EVD-001 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | `SPEC-0006` package and updated docs (`POL-0005`, `AD-0003`, READMEs) | `hyhome-validation` venv | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged` | none | NOT_RUN | Pending | true | none |
+| EVD-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | `.kube-linter.yaml`, Azure example, `platform-traefik`, `apps/deny-all`, and 6 platform quotas/LimitRanges | `hyhome-validation` venv (`kube-linter`, `qa.py staged`) | `qa.py staged`, `validate-infrastructure-contracts.sh` | none | NOT_RUN | Pending | true | none |
+| EVD-003 | [AC-0004](../spec.md#criteria) | WORK-003 | automated | `verify-cluster.sh`, unit tests, PR CI, and live cluster | `cluster-gate`, GitHub Actions, `curl`, `run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | none | NOT_RUN | Pending | true | none |
+
+##### Resolution Links
+
+Pending execution; `EVD-004` through `EVD-006` will resolve `EVD-001` through `EVD-003`.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-001 | Pending verification | none | platform | none |
+| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002 | Pending verification | none | platform | none |
+| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-002 | Pending verification | none | platform | none |
+| [AC-0004](../spec.md#criteria) | undecided | pending | EVD-003 | Pending verification | none | platform | none |
+
+##### Remaining Conditions
+
+Execute `WORK-001` through `WORK-003`, verify strict `kube-linter`, Hosted CI,
+and live post-merge reconciliation, then advance `SPEC-0006` through `approved`
+and `completed`.
+
+#### Handoff
+
+##### Promotion Receipt
+
+The Plan promotes no new durable contract (`none`); durable owners (`POL-0005`,
+`AD-0003`, READMEs) are updated in place.
+
+##### Next Owner
+
+- **Snapshot**: Initial `SPEC-0006` scaffold created on `2026-12-26` from `main` `9e438e8b`.
+- **Next owner**: `platform` (implement PR 1, verify live, complete `SPEC-0006`, then exit completed `SPEC-0002`–`SPEC-0006`).
+
+## 적용과 확인
+
+### 적용 방법
+
+Append observed static QA, Hosted CI, and live verification evidence rows as
+`WORK-001` through `WORK-003` execute.
+
+### 확인 기준
+
+Static checks verify strict `kube-linter`, repository contracts, and unit tests;
+Hosted CI verifies PR checks; live `run-all.sh` and HTTPS response header
+probes verify post-merge reconciliation.
+
+## 관계와 출처
+
+### 관련 문서
+
+| Relation | Target |
+| --- | --- |
+| implements | [SPEC-0006-PLAN-0001](../plan.md) |
+| cites | [SPEC-0006](../spec.md) |
+
+### 외부 근거
+
+외부 자료는 채택하지 않았다.
