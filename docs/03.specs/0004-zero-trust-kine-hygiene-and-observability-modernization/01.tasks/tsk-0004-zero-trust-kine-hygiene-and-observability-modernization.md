@@ -93,10 +93,12 @@ Initialized `SPEC-0004`, `SPEC-0004-PLAN-0001`, `SPEC-0004-TSK-0004`, and
 | EVD-001 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | `SPEC-0004` package and `docs/03.specs/README.md` | `hyhome-validation` venv | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | none | NOT_RUN | Pending | true | none |
 | EVD-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | Modified `gitops/` and `examples/` manifests | `grafana/alloy:v1.22.0`, `hyhome-validation` venv | `alloy validate`, `qa.py staged`, `validate-infrastructure-contracts.sh` | none | NOT_RUN | Pending | true | none |
 | EVD-003 | [AC-0004](../spec.md#criteria) | WORK-003 | automated | `verify-cluster.sh`, unit tests, PR CI, and live cluster | `cluster-gate`, GitHub Actions, `run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | none | NOT_RUN | Pending | true | none |
+| EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Commit `da6d0dc` (`SPEC-0004` package and `docs/03.specs/README.md`) | `hyhome-validation` venv (`staged-qa` 7/7) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: document contract registry, lifecycle, links, profiles, style, and nonstyle checks PASS on `da6d0dc` | true | EVD-001 |
+| EVD-005 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | Commit `c267071` (27 files: `automountServiceAccountToken: false` on `adminer`/`sample-app`, `revisionHistoryLimit: 3` across owned Deployments/Rollouts/Argo CD Applications, `grafana/alloy:v1.22.0`, `gitops/README.md`) | `grafana/alloy:v1.22.0`, `hyhome-validation` venv (`staged-qa`) | `alloy validate`, `qa.py staged`, `validate-infrastructure-contracts.sh` | 0 | PASS | Local output, 2026-12-26: `alloy validate` on `grafana/alloy:v1.22.0` PASS, `staged-qa` PASS on `c267071`, `validate-infrastructure-contracts.sh` PASS | true | EVD-002 |
 
 ##### Resolution Links
 
-Pending observed PASS rows that close `EVD-001` through `EVD-003`.
+`EVD-004` closes `EVD-001` and `EVD-005` closes `EVD-002`; `EVD-003` closes in PR 2 after PR 1 Hosted CI and live `CHECK_PLATFORM_GUARDRAILS=true` verification.
 
 #### Acceptance Decision
 

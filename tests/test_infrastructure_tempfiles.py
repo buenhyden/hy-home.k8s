@@ -131,6 +131,18 @@ elif tool == "kubectl" and "version" not in args:
         sys.exit(0 if os.environ.get("STUB_FRR_PRESENT") == "1" else 1)
     elif kind == "deploy":
         print("1", end="")
+    elif kind == "ns":
+        print(os.environ.get("STUB_PSA_ENFORCE", "restricted"), end="")
+    elif kind in ("limitrange", "resourcequota", "priorityclass"):
+        if os.environ.get(f"STUB_MISSING_{kind.upper()}") == "1":
+            sys.exit(1)
+        print("ok", end="")
+    elif kind == "deployment":
+        print(os.environ.get("STUB_MONITORING_DEP", "3:/healthz"), end="")
+    elif kind == "rollout":
+        print(os.environ.get("STUB_ADMINER_ROLLOUT", "3:false:true"), end="")
+    elif kind == "pods":
+        print(os.environ.get("STUB_PROXY_LIMITS", "500m:256Mi"), end="")
     elif kind == "ipaddresspool":
         print("192.168.0.240-192.168.0.250", end="")
     elif kind == "svc,endpointslice":
@@ -474,6 +486,56 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn("unexpected metallb-frr-k8s DaemonSet present", result.stderr)
+
+    def test_cluster_guardrails_passes_with_expected_runtime_contracts(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-pass"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-pass.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("platform guardrail checks passed", result.stdout)
+
+    def test_cluster_guardrails_rejects_non_restricted_psa(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-psa"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-psa.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_PSA_ENFORCE="baseline",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("expected PSA enforce=restricted", result.stderr)
+
+    def test_cluster_guardrails_rejects_unhardened_adminer_rollout(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-adminer"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-adminer.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_ADMINER_ROLLOUT="10::true",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("automountServiceAccountToken=false", result.stderr)
 
     def test_gitops_requires_healthy_and_synced_apps(self) -> None:
         script = ROOT / "infrastructure/verify/verify-gitops.sh"
