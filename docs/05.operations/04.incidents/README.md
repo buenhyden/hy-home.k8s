@@ -25,7 +25,7 @@ Incident Record는 “무슨 일이 있었는가”를 기록한다.
 Postmortem은 “왜 허용됐고 무엇을 바꿀 것인가”를 기록한다.
 일반 정책은 [policies](../02.policies/README.md), 실행 복구 절차는 [runbooks](../03.runbooks/README.md)에 둔다.
 
-현재 incident record는 `inc-2026-0001` 하나이며 postmortem 문서는 없다.
+현재 incident record는 `inc-2026-0001`, `inc-2026-0002` 두 건이며 postmortem 문서는 없다.
 새 사고 기록은 `<year>/inc-####-<slug>/` 하위 경로에 만든다.
 Incident Record와 Postmortem은 각각 고정 basename `incident.md`와
 `postmortem.md`를 사용한다.
@@ -58,7 +58,7 @@ Incident Record와 Postmortem은 각각 고정 basename `incident.md`와
 
 ##### Excluded Responsibilities
 
-이 collection은 일반 운영 정책, 실행 절차 중심 런북, 기능 요구사항 또는 상세 설계를 소유하지 않는다. 일반 정책은 policies에, 실행 복구 절차는 runbooks에 둔다. 현재 incident record는 `inc-2026-0001` 하나이며 postmortem 문서는 없다. 새 사고 기록은 `<year>/inc-####-<slug>/` 하위 경로에 만든다.
+이 collection은 일반 운영 정책, 실행 절차 중심 런북, 기능 요구사항 또는 상세 설계를 소유하지 않는다. 일반 정책은 policies에, 실행 복구 절차는 runbooks에 둔다. 현재 incident record는 `inc-2026-0001`, `inc-2026-0002` 두 건이며 postmortem 문서는 없다. 새 사고 기록은 `<year>/inc-####-<slug>/` 하위 경로에 만든다.
 
 #### Current Contents
 
@@ -75,7 +75,7 @@ Incident Record와 Postmortem은 각각 고정 basename `incident.md`와
 
 | Path | Purpose |
 | --- | --- |
-| [2026/](./2026/) | 2026년 사고 기록. `inc-0001-k3d-subnet-api-egress/incident.md`(`inc-2026-0001`)는 k3d 재구축 뒤 Argo CD가 API 접근을 잃은 사건의 사실 기록과 남은 조치다 |
+| [2026/](./2026/) | 2026년 사고 기록. `inc-0001-k3d-subnet-api-egress/incident.md`(`inc-2026-0001`)는 k3d 재구축 뒤 Argo CD가 API 접근을 잃은 사건의 기록이고, `inc-0002-k3s-kine-sqlite-crash-loop/incident.md`(`inc-2026-0002`)는 `k3d-hyhome-server-0`의 Kine SQLite 트랜잭션 실패 반복 재시작 사건의 조사 기록이다 |
 
 ##### Owners
 
@@ -83,7 +83,7 @@ Incident Record와 Postmortem은 각각 고정 basename `incident.md`와
 
 | Artifact | Path rule | Template | Creation rule | Current state |
 | --- | --- | --- | --- | --- |
-| `Incident Record` | `./<year>/inc-####-<slug>/incident.md` | [incident.template.md](../../99.templates/02.templates/05.operations/incident.template.md) | Create only for a real incident fact record. | `inc-2026-0001` |
+| `Incident Record` | `./<year>/inc-####-<slug>/incident.md` | [incident.template.md](../../99.templates/02.templates/05.operations/incident.template.md) | Create only for a real incident fact record. | `inc-2026-0001`, `inc-2026-0002` |
 | `Postmortem` | `./<year>/inc-####-<slug>/postmortem.md` | [postmortem.template.md](../../99.templates/02.templates/05.operations/postmortem.template.md) | Create only after incident stabilization when root cause/prevention analysis is needed. | No tracked postmortems. |
 
 #### Usage
