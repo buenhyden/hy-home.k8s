@@ -63,11 +63,19 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
-| WORK-003 | WORK-003 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
+| WORK-003 | WORK-003 | platform | completed | none |
 
-Completed `WORK-001` through `WORK-003` across PR #624 (`1e044245`) and PR #625 (`fa625ddd`) with full live verification (`EVD-004` through `EVD-006`); Task rows advance along the declared `ready -> in-progress` lifecycle edge ahead of final completion closure.
+Completed `WORK-001` through `WORK-003`, merged PR #624 (`1e044245`), PR #625
+(`fa625ddd`), PR #626 (`48b8ca1d`), PR #627 (`034aa180`), and PR #628
+(`9d847eb0`), and verified live 8/10 PSA `enforce: restricted` (`v1.36`), 8
+explicit Ingress NetworkPolicies, `adminer` Istio GA `v1`, `traefik`
+`Sidecar/default`, Headlamp `readOnlyRootFilesystem: true` (`0` restarts), 5/5
+HTTPS `200`, cert-manager/ESO webhooks, Argo CD 22/22 `Synced/Healthy`, and
+`run-all.sh` 6/6 PASS. Task rows advance along the declared
+`in-progress -> completed` lifecycle edge with explicit operator criterion
+acceptance recorded below.
 
 ##### Blockers and Decisions
 
@@ -110,28 +118,30 @@ Completed `WORK-001` through `WORK-003` across PR #624 (`1e044245`) and PR #625 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-001 | Pending verification | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002 | Pending verification | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-002 | Pending verification | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | EVD-003 | Pending verification | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-004 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-005 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-005 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-006 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
 
 ##### Remaining Conditions
 
-Execute `WORK-001` through `WORK-003`, verify static QA, Hosted CI, and live
-post-merge reconciliation, then promote `SPEC-0005` to `approved` and
-`completed` with operator acceptance.
+None — all work items are `completed` and all criteria (`AC-0001` through
+`AC-0004`) are `accepted` by the operator; package records remain in the tree
+as completed history.
 
 #### Handoff
 
 ##### Promotion Receipt
 
 The Plan promotes no new durable contract (`none`); durable owners
-(`PROD-ADR-0009`, `AD-0003`, `inc-2026-0002`, READMEs) are updated in place.
+(`PROD-ADR-0009`, `AD-0003`, `inc-2026-0002`, `gitops/README.md`,
+`gitops/platform/README.md`, `infrastructure/verify/README.md`) are updated in
+place.
 
 ##### Next Owner
 
-- **Snapshot**: Initial `SPEC-0005` scaffold created on `2026-12-26` from `main` `ee98a2eb`.
-- **Next owner**: `platform` (implement PR 1, verify live, then promote `SPEC-0005` through `approved` and `completed`).
+- **Snapshot**: PR #624 (`1e044245`), PR #625 (`fa625ddd`), PR #626 (`48b8ca1d`), PR #627 (`034aa180`), and PR #628 (`9d847eb0`) merged to `main` and live-verified `2026-12-26 20:20 KST`; all work items `completed` and all criteria `accepted`.
+- **Next owner**: `none` (completed; optional package exit remains with `platform` when desired).
 
 ## 적용과 확인
 
