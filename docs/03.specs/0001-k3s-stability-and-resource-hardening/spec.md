@@ -105,8 +105,15 @@ gate and a separate ADR if selected.
   `gitops/apps/root/platform-cert-manager-app.yaml` (`controller` limits,
   `cainjector`, `webhook`),
   `gitops/apps/root/platform-external-secrets-operator-app.yaml` (main
-  controller, `webhook`, `certController`), and
-  `gitops/apps/root/platform-traefik-app.yaml` (`resources`).
+  controller, `webhook`, `certController`),
+  `gitops/apps/root/platform-traefik-app.yaml` (`resources`),
+  `gitops/apps/root/platform-istio-cni-app.yaml` (`resources`), and
+  `gitops/apps/root/platform-kiali-app.yaml` (`cr.spec.deployment.resources`).
+- Add static contract regression guards in
+  `scripts/validate-infrastructure-contracts.sh`, opt-in live isolation check
+  `CHECK_CONTROL_PLANE_ISOLATION=true` in `infrastructure/verify/verify-cluster.sh`
+  with unit tests in `tests/test_infrastructure_tempfiles.py`, and align
+  `RUN-0001`, `infrastructure/README.md`, and `infrastructure/verify/README.md`.
 - Assumptions: `istio-cni-node` and `metallb-speaker` DaemonSets already carry
   `node-role.kubernetes.io/control-plane:NoSchedule` tolerations (verified by
   live read-only inspection on `2026-12-26`).

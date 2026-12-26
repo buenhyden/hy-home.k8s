@@ -294,7 +294,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 
 ##### Expected Results
 
-- [ ] `kubectl get nodes`에서 4개 노드 Ready 확인
+- [ ] `kubectl get nodes`에서 4개 노드 Ready 확인 (`CHECK_CONTROL_PLANE_ISOLATION=true bash infrastructure/verify/verify-cluster.sh`로 `k3d-hyhome-server-0` control-plane `NoSchedule` taint 및 L2 전용 MetalLB(`metallb-frr-k8s` 미존재) 확인)
 - [ ] `kubectl -n argocd get pods` 정상
 - [ ] `kubectl -n traefik get pods,svc` 정상(Traefik NodePort 30080/30443, MetalLB `10.250.0.240`); ingress controller는 Traefik이다
 - [ ] `kubectl get svc,endpointslice -A | rg 'valkey-external'`에서 management
@@ -435,3 +435,32 @@ reconciliation이다.
    # bootstrap-only (operator-approved Argo CD values upgrade)
    helm upgrade --install argocd argo/argo-cd --version 10.4.0 -n argocd -f infrastructure/argocd/values-local.yaml
    ```
+
+###### Control-Plane Isolation and MetalLB L2-Only In-Place Update
+
+재구축 없이 기존 클러스터에 `k3d-hyhome-server-0` control-plane taint, Argo CD
+`180s` reconciliation·리소스 상한, MetalLB L2 전용(`frrk8s.enabled=false`)을
+반영할 때는 승인된 운영 창구에서 아래 순서로 실행한다. 반영 후
+`CHECK_CONTROL_PLANE_ISOLATION=true bash infrastructure/verify/verify-cluster.sh`와
+`bash infrastructure/verify/run-all.sh`로 검증한다.
+
+```bash
+# operator-approved: isolate regular workloads from k3d-hyhome-server-0
+kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane=true:NoSchedule
+
+# operator-approved: apply Argo CD 180s reconciliation and resource bounds
+helm upgrade --install argocd argo/argo-cd --version 10.4.0 -n argocd \
+  -f infrastructure/argocd/values-local.yaml
+
+# operator-approved: switch MetalLB to L2-only (disable unused frr-k8s) and bound resources
+helm upgrade --install metallb metallb/metallb --version 0.16.1 -n metallb-system \
+  --set frrk8s.enabled=false --set speaker.frr.enabled=false \
+  --set controller.resources.requests.cpu=25m --set controller.resources.requests.memory=64Mi \
+  --set controller.resources.limits.cpu=200m --set controller.resources.limits.memory=256Mi \
+  --set speaker.resources.requests.cpu=25m --set speaker.resources.requests.memory=64Mi \
+  --set speaker.resources.limits.cpu=200m --set speaker.resources.limits.memory=128Mi \
+  --wait --timeout=300s
+```
+
+롤백이 필요하면 운영자 승인 하에 `kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane:NoSchedule-`로
+taint를 해제하고 `argocd`·`metallb` 릴리스를 이전 revision으로 되돌린다.

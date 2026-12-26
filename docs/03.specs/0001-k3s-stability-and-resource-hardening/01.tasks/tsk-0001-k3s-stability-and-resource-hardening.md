@@ -68,6 +68,7 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 | WORK-001 | WORK-001 | platform | draft | none |
 | WORK-002 | WORK-002 | platform | draft | none |
 | WORK-003 | WORK-003 | platform | draft | none |
+| WORK-004 | WORK-004 | platform | draft | none |
 
 Prepared `inc-2026-0002`, `SPEC-0001`, `SPEC-0001-PLAN-0001`, `SPEC-0001-TSK-0001`,
 and README navigation updates (`7890a48`), applied `infrastructure/`
@@ -91,6 +92,7 @@ decision.
 | WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | Pending static QA |
 | WORK-002 | [AC-0002](../spec.md#criteria) | NOT_RUN | Pending infrastructure edits and static QA |
 | WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | Pending GitOps edits and static QA |
+| WORK-004 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | Pending static QA |
 
 #### Verification Evidence
 
@@ -104,6 +106,7 @@ decision.
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Working tree of 12 changed paths before commit `7890a48` (base `26762f46`) | `hyhome-validation` venv (`qa.py quick`, 17 gates) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: 17/17 affected gates PASS including `document-lifecycle`, `links-and-owners`, `markdown-profiles`, `repository-quality` | true | EVD-001 |
 | EVD-005 | [AC-0002](../spec.md#criteria) | WORK-002 | automated | Commit `c79d92e` (`infrastructure/k3d/k3d-cluster.yaml`, `infrastructure/argocd/values-local.yaml`, `infrastructure/bootstrap-local.sh`) | bash, helm (`argo-cd 10.4.0`, `metallb 0.16.1`), `validate-infrastructure-contracts.sh` | `bash -n infrastructure/bootstrap-local.sh` and `bash scripts/validate-infrastructure-contracts.sh` | 0 | PASS | Local output, 2026-12-26: `bash -n`, offline `helm template` (Argo CD + MetalLB L2-only), and `validate-infrastructure-contracts.sh` PASS; `staged-qa` hook PASS on `c79d92e` | true | EVD-002 |
 | EVD-006 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-003 | automated | Commit `bb10b73` (`platform-cert-manager-app.yaml`, `platform-external-secrets-operator-app.yaml`, `platform-traefik-app.yaml`) and staged indexes of `7890a48`, `c79d92e`, `bb10b73` | `hyhome-validation` venv, `conftest`, active `scripts/githooks` | `qa.py quick` and commit-hook `staged-qa` | 0 | PASS | Local output, 2026-12-26: `validate-gitops-structure.sh`, `validate-k8s-manifests.sh`, `check-secret-handling.sh`, `validate-policy-gates.sh` (1620/1620), `qa.py quick` (17/17), and `staged-qa` + `commitizen` hooks PASS on `7890a48`, `c79d92e`, `bb10b73` | true | EVD-003 |
+| EVD-007 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-004 | automated | Working tree of 12 `WORK-004` paths (`istio-cni`, `kiali`, `validate-infrastructure-contracts.sh`, `verify-cluster.sh`, `test_infrastructure_tempfiles.py`, `inc-2026-0002`, `RUN-0001`, READMEs, `SPEC-0001` package) | `hyhome-validation` venv (`qa.py quick`, 21 gates; `cluster-gate`, 105 tests) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: 21/21 affected gates PASS (`validate-infrastructure-contracts.sh`, `cluster-gate` 8 modules / 105 tests, `document-lifecycle`, `repository-quality`, `policy-gates`, `links-and-owners`, `markdown-profiles`) | true | none |
 
 ##### Resolution Links
 

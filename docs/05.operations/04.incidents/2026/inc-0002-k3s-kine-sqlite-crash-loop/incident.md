@@ -1,8 +1,8 @@
 ---
 title: "K3s Control Plane Repeated Crash Loop Due to Kine SQLite Transaction Failure"
-version: "0.1.0"
+version: "0.2.0"
 type: "operation/incident"
-status: "detected"
+status: "investigating"
 owner: "platform"
 updated: "2026-12-26"
 artifact_id: "inc-2026-0002"
@@ -64,15 +64,16 @@ artifact_id: "inc-2026-0002"
 | --- | --- |
 | Severity | SEV-3 |
 | Started / detected | 2026-12-24 (dockerd 재시작 기록 기준, 최초 시각 미상) / 2026-12-26T09:25+09:00 |
-| Current state | `detected` |
+| Current state | `investigating` |
 | Next checkpoint | 25시간 `k3s-db` 쓰기량 실측(`t1`) 완료 시점 (2026-12-27 예정) |
 
 ###### Current Status
 
-탐지됨(`detected`) 상태다. 운영자가 `storage-write-rate.py collect ~/storage-rate/k3s-db t0`로
+조사 중(`investigating`)이다. 운영자가 `storage-write-rate.py collect ~/storage-rate/k3s-db t0`로
 25시간 `k3s-db` 쓰기량 기준선을 측정하고 있어, 측정 오염 방지를 위해 `t1`
-완료 전까지 라이브 클러스터 변경은 보류한다. 저장소 측 안정화 및 플랫폼
-파드 리소스 하드닝 변경은 feature 브랜치에서 먼저 구현·정적 검증한다.
+완료 전까지 라이브 클러스터 변경은 보류한다. 저장소 측 선행 변경(`7890a484`,
+`c79d92e2`, `bb10b73e`, `ae6b95f3`)은 feature 브랜치에서 구현·정적 검증
+완료되었다.
 
 #### Response
 
@@ -116,7 +117,7 @@ artifact_id: "inc-2026-0002"
 
 ##### Verified State
 
-미해결(`detected`) 상태다. 2026-12-26 09:25 KST 기준 클러스터는 일시적으로
+미해결(`investigating`) 상태다. 2026-12-26 09:25 KST 기준 클러스터는 일시적으로
 Synced/Healthy 상태이나, `k3d-hyhome-server-0`의 Kine SQLite fatal 종료
 조건과 호스트 스왑/부하 경합은 해소되지 않았다. 종료 owner는 operator이며,
 남은 위험은 `t1` 측정 기간 중 `server-0` 재시작이 반복될 수 있다는 점이다.
