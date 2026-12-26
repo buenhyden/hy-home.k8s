@@ -9,6 +9,14 @@ image: rancher/k3s:v1.36.6-k3s1
 subnet: "10.250.0.0/24"
 servers: 1
 agents: 3
+# The k3s datastore (kine on SQLite) lives on the SSD. On the HDD that holds the
+# Docker root, slow commits made k3s exit with "Transaction commit failed" and
+# restart server-0 86 times by 2026-12-26. The host path is on the root
+# filesystem, which hy-home.docker POL-0102 places on the SSD.
+volumes:
+  - volume: /srv/k3d-hyhome/server-db:/var/lib/rancher/k3s/server/db
+    nodeFilters:
+      - server:0
 # PROD-ADR-0016: the API binds only the host address, which k3d also puts in the
 # serving certificate SAN; OpenBao Kubernetes auth reaches it there.
 kubeAPI:
