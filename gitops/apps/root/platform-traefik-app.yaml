@@ -72,6 +72,13 @@ spec:
             metallb.io/loadBalancerIPs: 10.250.0.240
           spec:
             type: LoadBalancer
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 300m
+            memory: 256Mi
   destination:
     server: https://kubernetes.default.svc
     namespace: traefik

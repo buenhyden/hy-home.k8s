@@ -23,6 +23,25 @@ spec:
           requests:
             cpu: 50m
             memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+        cainjector:
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+        webhook:
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
   destination:
     server: https://kubernetes.default.svc
     namespace: cert-manager
