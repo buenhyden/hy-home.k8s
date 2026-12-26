@@ -503,4 +503,44 @@ for app_file in \
   require_pattern '^\s+limits:$' "$app_file"
 done
 
+echo "[INFO] verify PSA enforce, expanded NetworkPolicies, apps guardrails, and PriorityClasses"
+for ns_file in \
+  "$ROOT_DIR/gitops/platform/namespaces/namespace-apps.yaml" \
+  "$ROOT_DIR/gitops/platform/namespaces/namespace-traefik.yaml"; do
+  require_pattern 'pod-security\.kubernetes\.io/enforce:\s*restricted$' "$ns_file"
+  require_pattern "pod-security\\.kubernetes\\.io/enforce-version:\\s*${K8S_MINOR}$" "$ns_file"
+done
+if grep -Pq 'pod-security\.kubernetes\.io/enforce:' "$ROOT_DIR/gitops/platform/namespaces/namespace-argocd.yaml"; then
+  fail 'argocd namespace must not enforce PSA to avoid self-lockout (POL-0001 GITOPS-R022)'
+fi
+
+TRAEFIK_NP="$ROOT_DIR/gitops/platform/network-policies/traefik-egress.yaml"
+CERTMGR_NP="$ROOT_DIR/gitops/platform/network-policies/cert-manager-egress.yaml"
+ROLLOUTS_NP="$ROOT_DIR/gitops/platform/network-policies/argo-rollouts-egress.yaml"
+HEADLAMP_NP="$ROOT_DIR/gitops/platform/network-policies/headlamp-egress.yaml"
+for np_file in "$TRAEFIK_NP" "$CERTMGR_NP" "$ROLLOUTS_NP" "$HEADLAMP_NP"; do
+  require_file "$np_file"
+  require_pattern '10\.250\.0\.0/24' "$np_file"
+  require_pattern 'port:\s*6443' "$np_file"
+  require_pattern 'port:\s*53' "$np_file"
+done
+require_pattern 'port:\s*4317' "$TRAEFIK_NP"
+require_pattern 'port:\s*15012' "$TRAEFIK_NP"
+if grep -Pq '0\.0\.0\.0/0' "$CERTMGR_NP"; then
+  fail 'cert-manager egress must not allow public internet ACME egress (uses local mkcert-root-ca)'
+fi
+require_pattern '192\.168\.0\.13/32' "$ROLLOUTS_NP"
+require_pattern 'port:\s*443' "$ROLLOUTS_NP"
+
+require_file "$ROOT_DIR/gitops/platform/namespaces/apps-limit-range.yaml"
+require_file "$ROOT_DIR/gitops/platform/namespaces/apps-resource-quota.yaml"
+require_file "$ROOT_DIR/gitops/platform/namespaces/priority-classes.yaml"
+for pc_name in platform-critical platform-standard apps-default; do
+  require_pattern "name:\\s*${pc_name}$" "$ROOT_DIR/gitops/platform/namespaces/priority-classes.yaml"
+done
+for wl_kind in PriorityClass LimitRange ResourceQuota; do
+  require_pattern "kind:\\s*${wl_kind}$" "$APPPROJECT_PLATFORM"
+done
+require_multiline_pattern 'limits:\n\s+cpu:\s*500m\n\s+memory:\s*512Mi' "$KIALI_APP"
+
 echo "[PASS] static contract verification passed"

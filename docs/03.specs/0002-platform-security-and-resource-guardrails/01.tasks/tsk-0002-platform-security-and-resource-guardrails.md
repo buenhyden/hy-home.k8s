@@ -97,10 +97,12 @@ appended PR #612 Hosted CI and live verification evidence to
 | EVD-001 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Stage 03 and incident documents on `feat/platform-security-and-resource-guardrails` | `hyhome-validation` venv | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | none | NOT_RUN | Pending | true | none |
 | EVD-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-002 | automated | Modified `gitops/` manifests | `hyhome-validation` venv, `conftest`, `kubeconform` | `qa.py quick` and `staged-qa` | none | NOT_RUN | Pending | true | none |
 | EVD-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-003 | automated | Contract guards, verifier, tests, PR CI, and live cluster | `cluster-gate`, GitHub Actions, `run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | none | NOT_RUN | Pending | true | none |
+| EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Commit `fcdbcdf` (`inc-2026-0002` `mitigated`, `SPEC-0001-TSK-0001` `EVD-008`/`EVD-009`, `SPEC-0002` package, `docs/03.specs/README.md`) | `hyhome-validation` venv (`qa.py quick` 5/5 + `staged-qa`) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: 5/5 document gates PASS and `staged-qa` hook PASS on `fcdbcdf` | true | EVD-001 |
+| EVD-005 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-002 | automated | Commit `6d20c6f` (18 files: `apps`/`traefik` PSA `enforce: restricted`, 4 egress NetworkPolicies, `apps` `LimitRange`/`ResourceQuota`, 3 `PriorityClass` manifests, `appproject-platform` whitelist, `kiali-operator` `500m/512Mi`, v1.36.6 schemas + `assurance.py`) | `hyhome-validation` venv (`qa.py quick` 16/16 + `staged-qa`) | `qa.py quick` and `staged-qa` | 0 | PASS | Local output, 2026-12-26: 16/16 affected gates PASS (`platform-assurance-depth`, `policy-gates`, `gitops-structure`, `k8s-manifests`, `cluster-gate`, `validation-routing`, `tooling-ownership`, `repository-quality`) and `staged-qa` hook PASS on `6d20c6f` | true | EVD-002 |
 
 ##### Resolution Links
 
-No earlier failure is open.
+`EVD-004` closes `EVD-001` and `EVD-005` closes `EVD-002`. `EVD-003` closes upon PR Hosted CI and live post-merge verification. No earlier failure is open.
 
 #### Acceptance Decision
 
