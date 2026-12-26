@@ -46,13 +46,13 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # adminer:6.3.1 entrypoint.sh는 ADMINER_DESIGN이 지정되면 /var/www/html에
+        # adminer:6.3.x entrypoint.sh는 ADMINER_DESIGN이 지정되면 /var/www/html에
         # adminer.css 심볼릭 링크와 .adminer-init 마커를 생성한다. initContainer가
         # webroot emptyDir에 이를 1회 초기화하고, 런타임 adminer 컨테이너에는
         # /var/www/html을 readOnly로, PHP 세션 저장 경로(/tmp)만 쓰기 가능한
         # emptyDir로 마운트해 readOnlyRootFilesystem: true를 만족한다.
         - name: init-webroot
-          image: adminer:6.3.1
+          image: adminer:6.3.2
           command:
             - sh
             - -ec
@@ -77,7 +77,7 @@ spec:
               mountPath: /work
       containers:
         - name: adminer
-          image: adminer:6.3.1
+          image: adminer:6.3.2
           # 비루트(`USER adminer`, UID 100) + readOnlyRootFilesystem: true 적용.
           # /var/www/html은 init-webroot가 초기화한 read-only 볼륨, PHP 세션은
           # 크기 제한된 /tmp emptyDir만 쓰기 허용한다.
