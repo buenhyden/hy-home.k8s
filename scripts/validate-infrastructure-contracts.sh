@@ -649,4 +649,26 @@ for apps_wl_kind in AuthorizationPolicy Sidecar; do
   require_pattern "kind:\\s*${apps_wl_kind}$" "$ROOT_DIR/gitops/clusters/local/appproject-apps.yaml"
 done
 
+echo "[INFO] verify strict kube-linter, Traefik TLS/security headers, apps L7 deny-all, and 6 platform namespace quotas"
+for legacy_excl in no-read-only-root-fs run-as-non-root unset-cpu-requirements unset-memory-requirements latest-tag; do
+  if grep -Pq -- "-\s*\"?${legacy_excl}\"?" "$ROOT_DIR/.kube-linter.yaml"; then
+    fail ".kube-linter.yaml must not exclude ${legacy_excl}"
+  fi
+done
+require_pattern 'minVersion:\s*VersionTLS12$' "$TRAEFIK_APP"
+require_pattern 'contentTypeNosniff:\s*true$' "$TRAEFIK_APP"
+require_pattern 'customFrameOptionsValue:\s*SAMEORIGIN$' "$TRAEFIK_APP"
+require_pattern 'referrerPolicy:\s*strict-origin-when-cross-origin$' "$TRAEFIK_APP"
+require_pattern '-\s*security-headers@file$' "$TRAEFIK_APP"
+ADMINER_DENY_ALL="$ROOT_DIR/gitops/workloads/adminer/authorization-policy-deny-all.yaml"
+require_file "$ADMINER_DENY_ALL"
+require_pattern 'name:\s*deny-all$' "$ADMINER_DENY_ALL"
+require_pattern '^spec:\s*\{\}$' "$ADMINER_DENY_ALL"
+PLATFORM_QUOTAS="$ROOT_DIR/gitops/platform/namespaces/platform-resource-guardrails.yaml"
+require_file "$PLATFORM_QUOTAS"
+for q_ns in monitoring headlamp argo-rollouts traefik cert-manager external-secrets; do
+  require_pattern "name:\\s*${q_ns}-resource-quota$" "$PLATFORM_QUOTAS"
+  require_pattern "name:\\s*${q_ns}-default-limits$" "$PLATFORM_QUOTAS"
+done
+
 echo "[PASS] static contract verification passed"

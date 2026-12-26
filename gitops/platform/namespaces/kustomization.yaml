@@ -13,4 +13,5 @@ resources:
   - namespace-monitoring.yaml
   - apps-limit-range.yaml
   - apps-resource-quota.yaml
+  - platform-resource-guardrails.yaml
   - priority-classes.yaml

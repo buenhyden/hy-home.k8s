@@ -46,6 +46,7 @@ metadata:
   namespace: apps
 spec:
   replicas: 2
+  revisionHistoryLimit: 3
   selector:
     matchLabels:
       app: sample-app
@@ -56,11 +57,30 @@ spec:
         azure.workload.identity/use: "true" # The webhook reads the pod label
     spec:
       serviceAccountName: hy-home-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: web
-          image: nginx:1.27.4 # Replace with your app image
+          image: nginxinc/nginx-unprivileged:1.27-alpine # Replace with your app image
           ports:
-            - containerPort: 80
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
           env:
             - name: DATABASE_HOST
               value: "hy-home-pg-server.postgres.database.azure.com"
@@ -70,6 +90,10 @@ spec:
             - name: secrets-store-inline
               mountPath: "/mnt/secrets-store"
               readOnly: true
+            - name: tmp
+              mountPath: "/tmp"
+            - name: nginx-cache
+              mountPath: "/var/cache/nginx"
       volumes:
         - name: secrets-store-inline
           csi:
@@ -77,3 +101,9 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: "azure-kvname-user-msi" # pragma: allowlist secret
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
+        - name: nginx-cache
+          emptyDir:
+            sizeLimit: 32Mi
