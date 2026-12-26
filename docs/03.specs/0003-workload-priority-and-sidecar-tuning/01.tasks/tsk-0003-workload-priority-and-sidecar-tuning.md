@@ -61,30 +61,35 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | draft | none |
-| WORK-002 | WORK-002 | platform | draft | none |
-| WORK-003 | WORK-003 | platform | draft | none |
+| WORK-001 | WORK-001 | platform | ready | none |
+| WORK-002 | WORK-002 | platform | ready | none |
+| WORK-003 | WORK-003 | platform | ready | none |
 
-Closed `SPEC-0002` (`approved`/`completed`/`accepted`), added the `t1`
-datastore decision matrix to `RUN-0001`, initialized `SPEC-0003`, and updated
-`docs/03.specs/README.md`.
+Approved `SPEC-0002` (`f6d8369e`), added the `t1` datastore decision matrix to
+`RUN-0001`, merged PR #614 (`f6d8369e`) and PR #615 (`d498c3e0`), verified live
+`traefik`/`adminer` `istio-proxy` `500m/256Mi` sidecar rollout and
+`apps-resource-quota` reduction (`2200m/1152Mi -> 700m/384Mi`), and hardened
+`adminer` with `readOnlyRootFilesystem: true` (`cce9084`). With `SPEC-0003` and
+`SPEC-0003-PLAN-0001` approved on `main` (`d498c3e0`), Task rows advance along
+the declared `draft -> ready` lifecycle edge.
 
 ##### Blockers and Decisions
 
 - `infrastructure/k3d/k3d-cluster.yaml` and `--disable=local-storage` remain
-  deferred until the `t1` (`2026-12-27T10:03:58+09:00`) datastore decision.
+  deferred until the `t1` (`2026-12-27T10:03:58+09:00`) datastore decision
+  (`RUN-0001`).
 - Host-level optimizations (`sysctl dirty_bytes`, `zram`, Docker `daemon.json`
   log rotation, `cadvisor` tuning, Airflow Celery concurrency, `/srv/k3d-hyhome/server-db`
-  SSD bind mount) are delivered separately as a staged operator guide to avoid
+  SSD bind mount) are delivered separately to the operator to avoid
   contaminating the `t0` → `t1` baseline.
 
 ##### Lifecycle Traceability
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | Pending static QA |
-| WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | Pending GitOps edits and static QA |
-| WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | Pending contract guards, CI, and live verification |
+| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | EVD-004 |
+| WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | EVD-005 |
+| WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-006, EVD-007 |
 
 #### Verification Evidence
 
@@ -98,10 +103,11 @@ datastore decision matrix to `RUN-0001`, initialized `SPEC-0003`, and updated
 | EVD-004 | [AC-0001](../spec.md#criteria) | WORK-001 | automated | Commit `aa13203` (`SPEC-0002` `approved` + `EVD-006`, `RUN-0001` `t1` matrix, `SPEC-0003` package, `docs/03.specs/README.md`) | `hyhome-validation` venv (`qa.py quick` + `staged-qa`) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: document lifecycle, registry, links, profiles, and `staged-qa` PASS on `aa13203` | true | EVD-001 |
 | EVD-005 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | Commit `5b76169` (11 files: Istio `global.proxy.resources` `25m/64Mi -> 500m/256Mi`, Traefik phone-home disabled, `priorityClassName` across GitOps platform and app workloads) | `hyhome-validation` venv (`qa.py quick` 10/10 + `staged-qa`) | `qa.py quick` and `staged-qa` | 0 | PASS | Local output, 2026-12-26: 10/10 affected gates PASS (`platform-assurance`, `policy-gates`, `gitops-structure`, `k8s-manifests`, `repository-quality`) and `staged-qa` PASS on `5b76169` | true | EVD-002 |
 | EVD-006 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-003 | automated | Commit `e962423`, PR #614 Hosted CI (`ci-summary` run `51890342287`, `style-pr` run `51890342166`, `label` run `51890342147`, GitGuardian), merge `f6d8369e`, follow-up commit `250755f` (sidecar re-injection trigger + bootstrap PriorityClass), and live `k3d-hyhome` verification | `cluster-gate`, GitHub Actions, `infrastructure/verify/run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | 0 | PASS | 2026-12-26 12:44 KST: `staged-qa` PASS (`e962423`, `250755f`), PR #614 Hosted CI 4/4 PASS, merged `f6d8369e`, Argo CD 22/22 `Synced/Healthy`, 0 non-ready pods, `istio-sidecar-injector` `25m/64Mi -> 500m/256Mi`, Traefik version check disabled, live `priorityClassName` assigned, `run-all.sh` 6/6 PASS | true | EVD-003 |
+| EVD-007 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-003 | automated | PR #615 (`head=ea3e72ba`, merge `d498c3e0`: GitOps sidecar rollout trigger, bootstrap `PriorityClass`, doc reconciliation), Hosted CI (`style-pr` run `51893381607`, `ci-summary` run `51893381503`, `label` run `51893381733`, GitGuardian), follow-up `adminer` `readOnlyRootFilesystem` commit `cce9084`, and live post-sync `k3d-hyhome` verification | GitHub Actions, `kubectl`, `infrastructure/verify/run-all.sh`, `validate-infrastructure-contracts.sh` | `gh pr checks 615`, `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` | 0 | PASS | 2026-12-26 13:10 KST: PR #615 Hosted CI 4/4 PASS, merged `d498c3e0`, `traefik` and `adminer` rolled via GitOps to `istio-proxy` `25m/64Mi -> 500m/256Mi`, `apps-resource-quota` reduced `2200m/1152Mi -> 700m/384Mi`, Argo CD 22/22 `Synced/Healthy`, 0 non-ready pods, `run-all.sh` 6/6 PASS, `staged-qa` PASS on `cce9084` | true | none |
 
 ##### Resolution Links
 
-`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. All required checks are closed with PASS evidence; `SPEC-0003` and `SPEC-0003-PLAN-0001` enter `approved` in this change.
+`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. `EVD-007` records PR #615 Hosted CI, live GitOps `500m/256Mi` sidecar rollout, `apps-resource-quota` reduction, and `adminer` `readOnlyRootFilesystem` static verification. No earlier failure is open.
 
 #### Acceptance Decision
 
@@ -116,8 +122,8 @@ datastore decision matrix to `RUN-0001`, initialized `SPEC-0003`, and updated
 
 ##### Remaining Conditions
 
-- Complete `WORK-001` through `WORK-003`, pass local static QA and Hosted CI,
-  merge to `main`, and verify live Argo CD reconciliation and `run-all.sh`.
+- Advance Task lifecycle `ready -> in-progress -> completed` in follow-up
+  changes and record operator criterion acceptance before package exit.
 
 #### Handoff
 
@@ -127,8 +133,8 @@ The Plan promotes no durable contract (`none`).
 
 ##### Next Owner
 
-- **Snapshot**: branch `feat/k8s-workload-priority-and-sidecar-tuning`, base `main` (`d4b47155`).
-- **Next owner**: `platform` to execute `WORK-002` and `WORK-003`.
+- **Snapshot**: PR #614 (`f6d8369e`) and PR #615 (`d498c3e0`) merged to `main` and live-verified `2026-12-26 13:10 KST`; `SPEC-0003` and `SPEC-0003-PLAN-0001` approved.
+- **Next owner**: `platform` to advance `ready -> in-progress -> completed` with operator acceptance and exit the completed package.
 
 ## 적용과 확인
 

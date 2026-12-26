@@ -40,19 +40,45 @@ spec:
         # 여기에 있어야 한다. 컨테이너 레벨에만 두면 주입 pod이 Restricted에서 탈락한다.
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        # adminer:6.3.1 entrypoint.sh는 ADMINER_DESIGN이 지정되면 /var/www/html에
+        # adminer.css 심볼릭 링크와 .adminer-init 마커를 생성한다. initContainer가
+        # webroot emptyDir에 이를 1회 초기화하고, 런타임 adminer 컨테이너에는
+        # /var/www/html을 readOnly로, PHP 세션 저장 경로(/tmp)만 쓰기 가능한
+        # emptyDir로 마운트해 readOnlyRootFilesystem: true를 만족한다.
+        - name: init-webroot
+          image: adminer:6.3.1
+          command:
+            - sh
+            - -ec
+            - cp -a /var/www/html/. /work/ && ln -sf "designs/${ADMINER_DESIGN}/adminer.css" /work/adminer.css && touch /work/.adminer-init
+          env:
+            - name: ADMINER_DESIGN
+              value: pepa-linha
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: webroot
+              mountPath: /work
       containers:
         - name: adminer
           image: adminer:6.3.1
-          # 아래 두 항목은 이미지의 UID나 파일시스템 쓰기 여부와 무관하게 성립한다.
-          # 컨테이너는 이미 비루트(`USER adminer`)로 8080을 listen하므로 특권 상승도
-          # 추가 capability도 필요하지 않다.
-          #
-          # 같은 계층의 나머지 house 패턴은 의도적으로 적용하지 않았다:
-          #   - readOnlyRootFilesystem: PHP 세션 저장 경로에 쓰기가 필요해
-          #     emptyDir 마운트가 선행되어야 한다. Restricted 요구사항이 아니므로
-          #     이 항목만 이연 상태로 남는다.
+          # 비루트(`USER adminer`, UID 100) + readOnlyRootFilesystem: true 적용.
+          # /var/www/html은 init-webroot가 초기화한 read-only 볼륨, PHP 세션은
+          # 크기 제한된 /tmp emptyDir만 쓰기 허용한다.
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
           ports:
@@ -68,6 +94,12 @@ spec:
             limits:
               cpu: 200m
               memory: 128Mi
+          volumeMounts:
+            - name: webroot
+              mountPath: /var/www/html
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
           readinessProbe:
             httpGet:
               path: /
@@ -80,6 +112,13 @@ spec:
               port: 8080
             initialDelaySeconds: 10
             periodSeconds: 20
+      volumes:
+        - name: webroot
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
   strategy:
     canary:
       stableService: adminer-stable
