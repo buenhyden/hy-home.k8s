@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: https://kiali.org/helm-charts
     chart: kiali-operator
-    targetRevision: 2.35.0
+    targetRevision: 2.36.1
     helm:
       releaseName: kiali
       values: | # pragma: allowlist secret
