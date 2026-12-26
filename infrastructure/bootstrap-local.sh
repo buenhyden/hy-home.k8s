@@ -279,7 +279,7 @@ helm repo add argo https://argoproj.github.io/argo-helm
 helm repo update argo
 # 이 --version 값이 bootstrap용 Argo CD chart pin의 직접 소유자다.
 helm upgrade --install argocd argo/argo-cd \
-  --version 10.4.0 \
+  --version 10.20.4 \
   -n argocd \
   -f "$ROOT_DIR/infrastructure/argocd/values-local.yaml"
 
