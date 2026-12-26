@@ -204,10 +204,20 @@ helm repo add metallb https://metallb.github.io/metallb
 helm repo update metallb
 # 이 --version 값이 bootstrap용 MetalLB chart pin의 직접 소유자다.
 # 핀이 없으면 부트스트랩마다 다른 버전이 설치되어 재현이 불가능하다.
+# 로컬 클러스터는 L2Advertisement만 사용하므로 BGP용 frr-k8s를 비활성화한다.
 helm upgrade --install metallb metallb/metallb \
   --version 0.16.1 \
   -n metallb-system --create-namespace \
-  --set frr-k8s.prometheus.serviceMonitor.enabled=false \
+  --set frrk8s.enabled=false \
+  --set speaker.frr.enabled=false \
+  --set controller.resources.requests.cpu=25m \
+  --set controller.resources.requests.memory=64Mi \
+  --set controller.resources.limits.cpu=200m \
+  --set controller.resources.limits.memory=256Mi \
+  --set speaker.resources.requests.cpu=25m \
+  --set speaker.resources.requests.memory=64Mi \
+  --set speaker.resources.limits.cpu=200m \
+  --set speaker.resources.limits.memory=128Mi \
   --wait --timeout=300s
 kubectl apply -f "$ROOT_DIR/infrastructure/ipaddresspool.yaml"
 kubectl apply -f "$ROOT_DIR/infrastructure/l2advertisement.yaml"

@@ -36,3 +36,9 @@ options:
       - arg: --disable=servicelb
         nodeFilters:
           - server:*
+      # Isolate regular workloads to agent nodes so control-plane restarts do
+      # not take down ingress and controllers; required DaemonSets already carry
+      # control-plane NoSchedule tolerations.
+      - arg: --node-taint=node-role.kubernetes.io/control-plane=true:NoSchedule
+        nodeFilters:
+          - server:*
