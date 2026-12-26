@@ -1,6 +1,6 @@
 ---
 title: "03.specs"
-version: "1.0.13"
+version: "1.0.14"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -80,11 +80,6 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 ```text
 03.specs/
 ├── 0001-k3s-stability-and-resource-hardening/
-├── 0002-platform-security-and-resource-guardrails/
-├── 0003-workload-priority-and-sidecar-tuning/
-├── 0004-zero-trust-kine-hygiene-and-observability-modernization/
-├── 0005-psa-ingress-np-mesh-v1-and-doc-reconciliation/
-├── 0006-strict-lint-traefik-headers-l7-deny-and-platform-quotas/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
@@ -96,11 +91,6 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 | Path | Purpose |
 | --- | --- |
 | [0001-k3s-stability-and-resource-hardening/](./0001-k3s-stability-and-resource-hardening/) | `k3d-hyhome` control-plane 격리, Kine 부하 감축 및 플랫폼 파드 리소스 하드닝 변경 패키지 (`SPEC-0001`). |
-| [0002-platform-security-and-resource-guardrails/](./0002-platform-security-and-resource-guardrails/) | `apps`/`traefik` PSA `enforce: restricted`, 4개 네임스페이스 egress NetworkPolicy, `apps` 리소스 가드레일·`PriorityClass` 및 Kiali operator 튜닝 변경 패키지 (`SPEC-0002`). |
-| [0003-workload-priority-and-sidecar-tuning/](./0003-workload-priority-and-sidecar-tuning/) | Istio 사이드카 리소스 적정화, `PriorityClass` 실전 배정, Traefik 폰홈 비활성화 및 `t1` 판정 매트릭스 반영 패키지 (`SPEC-0003`). |
-| [0004-zero-trust-kine-hygiene-and-observability-modernization/](./0004-zero-trust-kine-hygiene-and-observability-modernization/) | 워크로드 SA 토큰 자동 마운트 차단, Kine 이력 경량화(`revisionHistoryLimit: 3`), Grafana Alloy `v1.22.0` 최신화 및 라이브 가드레일 검증 확장 패키지 (`SPEC-0004`). |
-| [0005-psa-ingress-np-mesh-v1-and-doc-reconciliation/](./0005-psa-ingress-np-mesh-v1-and-doc-reconciliation/) | PSA `enforce: restricted` 8/10 확대, 잔여 Ingress NetworkPolicy 5종, Istio GA `v1`·`traefik` `Sidecar`, Headlamp `readOnlyRootFilesystem: true` 및 전수 문서 정합화 패키지 (`SPEC-0005`). |
-| [0006-strict-lint-traefik-headers-l7-deny-and-platform-quotas/](./0006-strict-lint-traefik-headers-l7-deny-and-platform-quotas/) | `.kube-linter.yaml` 엄격화, Traefik TLS 1.2+·보안 응답 헤더, `apps` L7 `deny-all` 및 6개 플랫폼 네임스페이스 `ResourceQuota`/`LimitRange` 확대 패키지 (`SPEC-0006`). |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
