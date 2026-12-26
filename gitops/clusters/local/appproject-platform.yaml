@@ -104,6 +104,8 @@ spec:
       kind: AppProject
     - group: kiali.io
       kind: Kiali
+    - group: networking.istio.io
+      kind: Sidecar
   roles:
     - name: platform-readonly
       policies:

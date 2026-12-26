@@ -39,10 +39,13 @@ KNOWN_CR = {
     "cert-manager.io/v1:ClusterIssuer",
     "external-secrets.io/v1:ClusterSecretStore",
     "external-secrets.io/v1:ExternalSecret",
+    "networking.istio.io/v1:DestinationRule",
     "networking.istio.io/v1:Sidecar",
+    "networking.istio.io/v1:VirtualService",
     "networking.istio.io/v1beta1:DestinationRule",
     "networking.istio.io/v1beta1:VirtualService",
     "security.istio.io/v1:AuthorizationPolicy",
+    "security.istio.io/v1:PeerAuthentication",
     "security.istio.io/v1beta1:PeerAuthentication",
 }
 CLUSTER_KINDS = {

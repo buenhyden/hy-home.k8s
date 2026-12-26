@@ -1,6 +1,6 @@
 ---
 title: "K3s Control Plane Repeated Crash Loop Due to Kine SQLite Transaction Failure"
-version: "0.3.2"
+version: "0.3.3"
 type: "operation/incident"
 status: "mitigated"
 owner: "platform"
@@ -100,6 +100,8 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 | 2026-12-26T11:31+09:00 | 라이브 재확인: Argo CD 22/22 `Synced/Healthy`, 비정상 파드 0개, `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS, `K3sContainerRestartingHourly` 22건 → 13건 감소. 호스트 Swap `14Gi/15Gi`(`celeryd` 3.29GiB + `airflow` 0.77GiB) 및 `/srv/k3d-hyhome/server-db` 미마운트 확인. | agent observation |
 | 2026-12-26T12:00~13:12+09:00 | 후속 보안·리소스 하드닝 병합 및 라이브 검증 완료: PR #613(`d4b47155`, `SPEC-0002`), PR #614(`f6d8369e`, `SPEC-0003`), PR #615(`d498c3e0`, 순수 GitOps 사이드카 재주입 + 부트스트랩 `PriorityClass`). `apps-resource-quota` 실사용량 `2200m/1152Mi → 700m/384Mi` 축소, 호스트 Swap `14Gi → 7.6Gi/15Gi` 완화, `k3d-hyhome-server-0` 2시간+ 연속 가동(추가 재시작 0회), `run-all.sh` 6/6 PASS 및 Argo CD 22/22 `Synced/Healthy` 확인. PR #614 동시 롤아웃(`12:36~12:43 KST`) 직후 발생한 `headlamp`/`alloy-k8s-logs`/`kube-state-metrics` 일시 재시작의 1시간 이동창 잔여분 5건 외 `12:44 KST` 이후 재시작 0건. | operator, platform |
 | 2026-12-26T13:30~13:47+09:00 | PR #616(`c6a4e4f8`, `adminer` `readOnlyRootFilesystem: true` + `RUN-0001` 정본화) 병합 및 라이브 카나리 승격 완료(`https=200`, `css=200`, `apps-resource-quota` `700m/384Mi`). `k3d-hyhome-server-0` 3시간+ 연속 가동(`Slow SQL` 및 `Transaction commit failed` 0건), `K3sContainerRestartingHourly` 발화 0건(완전 해소) 확인. | operator, platform |
+| 2026-12-26T13:55~15:36+09:00 | 후속 하드닝·최신화 완료 및 라이브 검증: PR #617(`b5dd78e1`, `SPEC-0002` 완료 + 모니터링 `startupProbe`), PR #618(`a3d0a811`, `SPEC-0003` 완료), PR #619~#623(`dd21c091`~`ee98a2eb`, `SPEC-0004` 완료: 워크로드 `automountServiceAccountToken: false`, `revisionHistoryLimit: 3`, `grafana/alloy:v1.22.0`, `external-secrets-webhook` `256Mi`, `argocd` rev 3 / `metallb` rev 5 operator-approved `platform-critical` 승격으로 비-`kube-system` 파드 100% `PriorityClass` 적용, `apps`/`headlamp`/`monitoring` Ingress NP 및 `apps` `AuthorizationPolicy`/`Sidecar` 라이브 반영). | operator, platform |
+| 2026-12-26T18:42~18:59+09:00 | 운영자 의도 호스트/Docker 작업으로 `k3d-hyhome-server-0` 정상 종료(`ExitCode=0`, `18:59:40 KST`) 및 재기동(`18:59:45 KST`, `RestartCount=0`) 관측. 재기동 직후 `19:19 KST` 기준 4/4 노드 `Ready`, Argo CD 22/22 `Synced/Healthy`, Prometheus 발화 알림 0건, Kine compaction 정상(`52~139ms`, Slow SQL 0건) 복구 확인. 운영자 확인에 따라 의도된 재기동 주석으로만 기록하고 기존 `t1`(`2026-12-27T10:03:58+09:00`) 판정 일정을 유지한다. | operator |
 
 ###### Decisions
 
@@ -126,12 +128,14 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 
 ##### Verified State
 
-완화됨(`mitigated`) 상태다. 2026-12-26 13:12 KST 기준 `k3d-hyhome`는 노드
+완화됨(`mitigated`) 상태다. 2026-12-26 19:19 KST 기준 `k3d-hyhome`는 노드
 4/4 `Ready`, Argo CD 22/22 `Synced/Healthy`, Non-Ready 파드 0개,
-`run-all.sh` 6/6 PASS이며, `k3d-hyhome-server-0`는 2시간 이상 추가 재시작 없이
-유지 중이고 호스트 Swap은 `14Gi → 7.6Gi/15Gi`로 완화되었다. 종료 owner는
-operator이며, `t1` 실측·SSD 바인드 마운트(`/srv/k3d-hyhome/server-db`)·재구축
-번들 절차는 `RUN-0001`이 단일 정본으로 소유한다.
+Prometheus 발화 알림 0건이며, `SPEC-0002`, `SPEC-0003`, `SPEC-0004`가 모두
+완료·라이브 반영되었다(2026-12-26 18:59 KST `k3d-hyhome-server-0` 재기동은
+운영자 의도 작업으로 확인되어 기존 `t1` 일정을 유지). 종료 owner는
+operator이며, `t1`(`2026-12-27T10:03:58+09:00`) 실측·SSD 바인드
+마운트(`/srv/k3d-hyhome/server-db`)·재구축 번들 절차는 `RUN-0001`이 단일
+정본으로 소유한다.
 
 ##### Remaining Work
 

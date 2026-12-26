@@ -60,8 +60,16 @@ rollouts_prom_cidr="$(kubectl -n argo-rollouts get networkpolicy allow-egress-ar
 headlamp_np="$(kubectl -n headlamp get networkpolicy allow-egress-headlamp -o name 2>/dev/null || true)"
 [ -n "$headlamp_np" ] || fail "missing headlamp/allow-egress-headlamp"
 
-# apps, headlamp, and monitoring ingress networkpolicies
-for ingress_target in "apps:allow-ingress-apps" "headlamp:allow-ingress-headlamp" "monitoring:allow-ingress-monitoring"; do
+# explicit ingress networkpolicies (8 namespaces; argocd uses 5 chart NPs, istio-system uses kiali NP)
+for ingress_target in \
+  "apps:allow-ingress-apps" \
+  "argo-rollouts:allow-ingress-argo-rollouts" \
+  "cert-manager:allow-ingress-cert-manager" \
+  "external-secrets:allow-ingress-external-secrets" \
+  "headlamp:allow-ingress-headlamp" \
+  "monitoring:allow-ingress-monitoring" \
+  "platform:deny-ingress-platform" \
+  "traefik:allow-ingress-traefik"; do
   i_ns="${ingress_target%%:*}"
   i_name="${ingress_target#*:}"
   i_np="$(kubectl -n "$i_ns" get networkpolicy "$i_name" -o name 2>/dev/null || true)"

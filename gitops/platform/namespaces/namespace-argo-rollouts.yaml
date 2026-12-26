@@ -3,6 +3,8 @@ kind: Namespace
 metadata:
   name: argo-rollouts
   labels:
-    # PSS: PROD-ADR-0009. Helm 소유. 현재 차트 버전에서 Restricted 통과이나 버전 종속이라 enforce는 보류.
+    # PSS: PROD-ADR-0009. 라이브 서버 dry-run 검증(경고 0건) 완료 후 enforce: restricted(v1.36)로 승격한다.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: v1.36
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted

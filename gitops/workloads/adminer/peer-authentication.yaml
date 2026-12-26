@@ -2,7 +2,7 @@
 # 적용 범위: apps namespace 전체 (podSelector 없음 = 모든 파드)
 # 전제: traefik namespace에도 istio-injection: enabled 라벨 필요
 #        (Traefik sidecar가 없으면 ingress → adminer 트래픽 거부됨)
-apiVersion: security.istio.io/v1beta1
+apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
   name: default

@@ -88,6 +88,26 @@ spec:
           limits:
             cpu: 300m
             memory: 256Mi
+        # Restrict Traefik's Envoy xDS egress scope to active ingress backend
+        # namespaces, istio-system control plane, and monitoring OTLP sink.
+        # Kept inside platform-traefik (wave 2, after istio-base CRDs in wave 1)
+        # so platform-ingress-routes remains CRD-free for selective test clusters.
+        extraObjects:
+          - apiVersion: networking.istio.io/v1
+            kind: Sidecar
+            metadata:
+              name: default
+              namespace: traefik
+            spec:
+              egress:
+                - hosts:
+                    - "./*"
+                    - "apps/*"
+                    - "argo-rollouts/*"
+                    - "argocd/*"
+                    - "headlamp/*"
+                    - "istio-system/*"
+                    - "monitoring/*"
   destination:
     server: https://kubernetes.default.svc
     namespace: traefik

@@ -1,0 +1,49 @@
+# traefik namespace Ingress NetworkPolicy
+# 허용 인그레스:
+#   1. k3d serverlb / MetalLB / LAN 클라이언트 HTTP·HTTPS 진입 (TCP 8000/8443)
+#   2. monitoring 네임스페이스의 Alloy 파드 (TCP 9100 Traefik 메트릭, 15020/15090 Istio 메트릭)
+#   3. 노드/파드 CIDR (TCP 8080 /ping, 15020/15021 Istio 헬스체크 프로브)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-traefik
+  namespace: traefik
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 8000
+        - protocol: TCP
+          port: 8443
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy-k8s-logs
+      ports:
+        - protocol: TCP
+          port: 9100
+        - protocol: TCP
+          port: 15020
+        - protocol: TCP
+          port: 15090
+    - from:
+        - ipBlock:
+            cidr: 10.250.0.0/24
+        - ipBlock:
+            cidr: 10.42.0.0/16
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 15020
+        - protocol: TCP
+          port: 15021

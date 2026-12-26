@@ -61,7 +61,7 @@ fi
 
 if [ "${CHECK_PLATFORM_GUARDRAILS:-false}" = "true" ]; then
   echo "[INFO] Checking platform guardrails (PSA, quotas, PriorityClasses, sidecar limits, probes)"
-  for ns in apps traefik; do
+  for ns in apps traefik monitoring platform argo-rollouts cert-manager external-secrets headlamp; do
     psa_enforce="$(kubectl get ns "$ns" \
       -o jsonpath='{.metadata.labels.pod-security\.kubernetes\.io/enforce}' 2>/dev/null || true)"
     [ "$psa_enforce" = "restricted" ] ||
@@ -103,8 +103,15 @@ if [ "${CHECK_PLATFORM_GUARDRAILS:-false}" = "true" ]; then
 
   kubectl -n apps get authorizationpolicy adminer-allow-traefik >/dev/null 2>&1 ||
     fail "apps namespace missing AuthorizationPolicy/adminer-allow-traefik"
-  kubectl -n apps get sidecar default >/dev/null 2>&1 ||
-    fail "apps namespace missing Sidecar/default"
+  for sc_ns in apps traefik; do
+    kubectl -n "$sc_ns" get sidecar default >/dev/null 2>&1 ||
+      fail "${sc_ns} namespace missing Sidecar/default"
+  done
+
+  headlamp_ro="$(kubectl -n headlamp get deployment headlamp \
+    -o jsonpath='{.spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem}' 2>/dev/null || true)"
+  [ "$headlamp_ro" = "true" ] ||
+    fail "headlamp/headlamp expected readOnlyRootFilesystem=true, got '${headlamp_ro:-none}'"
 
   for target in "traefik:app.kubernetes.io/name=traefik" "apps:app.kubernetes.io/name=adminer"; do
     ns="${target%%:*}"
