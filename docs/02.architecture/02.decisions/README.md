@@ -1,10 +1,10 @@
 ---
 title: "02.architecture/02.decisions (Product ADR)"
-version: "1.2.6"
+version: "1.2.7"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-27"
 ---
 
 # 02.architecture/02.decisions (Product ADR)
@@ -80,12 +80,13 @@ updated: "2026-12-22"
 | [`./0016-external-services-over-host-addresses.md`](./0016-external-services-over-host-addresses.md) | External service transport 결정 |
 | [`./0017-external-data-service-contract-alignment.md`](./0017-external-data-service-contract-alignment.md) | 외부 데이터 서비스의 management/development 및 현행 K8s 소비 경계 한정 개정 |
 | [`./0018-ingress-nginx-replacement-with-traefik.md`](./0018-ingress-nginx-replacement-with-traefik.md) | 은퇴한 ingress-nginx를 Traefik ingress-nginx provider로 교체 |
-| [`./0019-istio-supported-release-upgrade.md`](./0019-istio-supported-release-upgrade.md) | Istio 1.31.2 이상으로 재구축하는 결정. GitOps 선언은 1.31.4이며 재구축은 2026-12-01에 관측됐다(inc-2026-0001). |
+| [`./0019-istio-supported-release-upgrade.md`](./0019-istio-supported-release-upgrade.md) | Istio 1.31.2 이상으로 재구축하는 결정(2026-12-01 관측, `inc-2026-0001`; 현행 차트 버전 소유권은 PROD-ADR-0025로 이관). |
 | [`./0020-platform-decision-current-state-amendment.md`](./0020-platform-decision-current-state-amendment.md) | PROD-ADR-0005~0008, PROD-ADR-0012, PROD-ADR-0018의 현행 불일치 조항을 운영자 승인으로 한정 개정 |
 | [`./0021-istio-decision-current-state-amendment.md`](./0021-istio-decision-current-state-amendment.md) | PROD-ADR-0003·PROD-ADR-0019의 현행 불일치 조항(chart 출처·버전·ingress 공존·WSL2 자원 근거·재구축 상태)을 대체하는 amendment (2026-12-01 운영자 수용) |
 | [`./0022-k3d-network-current-state-amendment.md`](./0022-k3d-network-current-state-amendment.md) | PROD-ADR-0013·PROD-ADR-0014·PROD-ADR-0018의 현행 불일치 문장(k3d network와 Traefik MetalLB 주소 `172.18.0.240`)을 `10.250.0.0/24`·`10.250.0.240`으로 대체하는 amendment (2026-12-01 운영자 수용) |
 | [`./0023-authenticated-otlp-trace-and-log-export.md`](./0023-authenticated-otlp-trace-and-log-export.md) | k8s trace와 log를 in-cluster Alloy에서 HOME 인증 OTLP 수신기(`4322`, bearer token)로 보내고 metric은 remote write로 유지하는 결정. |
 | [`./0024-component-version-clause-amendment.md`](./0024-component-version-clause-amendment.md) | PROD-ADR-0002·PROD-ADR-0011의 버전 문구를 "실제 선언 파일이 버전을 정한다"로 대체하는 amendment (2026-12-03 운영자 수용) |
+| [`./0025-platform-component-version-ownership-amendment.md`](./0025-platform-component-version-ownership-amendment.md) | PROD-ADR-0003·0005·0018·0019·0021의 Istio·Rollouts·Traefik 차트 버전 소유권을 각 실행 Application 선언으로 일원화하는 amendment |
 
 ##### Owners
 
