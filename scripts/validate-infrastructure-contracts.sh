@@ -575,5 +575,8 @@ require_pattern '--set controller\.priorityClassName=platform-critical' "$ROOT_D
 require_pattern '--set speaker\.priorityClassName=platform-critical' "$ROOT_DIR/infrastructure/bootstrap-local.sh"
 require_pattern 'mesh\.hy-home/sidecar-config:\s*"otlp-tracing-proxy-500m"$' "$ADMINER_ROLLOUT"
 require_pattern 'mesh\.hy-home/sidecar-config:\s*"otlp-tracing-proxy-500m"$' "$TRAEFIK_APP"
+require_pattern 'readOnlyRootFilesystem:\s*true$' "$ADMINER_ROLLOUT"
+require_pattern 'name:\s*init-webroot$' "$ADMINER_ROLLOUT"
+require_pattern 'mountPath:\s*/tmp$' "$ADMINER_ROLLOUT"
 
 echo "[PASS] static contract verification passed"
