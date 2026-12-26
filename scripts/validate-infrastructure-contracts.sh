@@ -587,14 +587,14 @@ require_multiline_pattern 'seccompProfile:\n\s+type:\s*RuntimeDefault' "$ROOT_DI
 require_pattern 'startupProbe:' "$ALLOY_K8S"
 require_pattern 'startupProbe:' "$ROOT_DIR/gitops/platform/monitoring/kube-state-metrics.yaml"
 
-echo "[INFO] verify workload zero-trust, Kine revisionHistoryLimit, Alloy v1.22.0, and live guardrail verifier"
+echo "[INFO] verify workload zero-trust, Kine revisionHistoryLimit, Alloy v1.23.0, and live guardrail verifier"
 for app_rollout in \
   "$ADMINER_ROLLOUT" \
   "$ROOT_DIR/examples/sample-app/rollout.yaml"; do
   require_pattern 'automountServiceAccountToken:\s*false$' "$app_rollout"
   require_pattern 'revisionHistoryLimit:\s*3$' "$app_rollout"
 done
-require_pattern 'image:\s*grafana/alloy:v1\.22\.0$' "$ALLOY_K8S"
+require_pattern 'image:\s*grafana/alloy:v1\.23\.0$' "$ALLOY_K8S"
 require_pattern 'revisionHistoryLimit:\s*3$' "$ALLOY_K8S"
 require_pattern 'revisionHistoryLimit:\s*3$' "$ROOT_DIR/gitops/platform/monitoring/kube-state-metrics.yaml"
 require_pattern 'revisionHistoryLimit:\s*3$' "$ROOT_DIR/gitops/clusters/local/root-application.yaml"
