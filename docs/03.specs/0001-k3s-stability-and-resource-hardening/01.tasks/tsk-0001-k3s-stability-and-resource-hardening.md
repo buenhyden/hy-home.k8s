@@ -65,16 +65,15 @@ Execute `WORK-001` through `WORK-004` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | ready | none |
-| WORK-002 | WORK-002 | platform | ready | none |
-| WORK-003 | WORK-003 | platform | ready | none |
-| WORK-004 | WORK-004 | platform | ready | none |
+| WORK-001 | WORK-001 | platform | in-progress | none |
+| WORK-002 | WORK-002 | platform | in-progress | none |
+| WORK-003 | WORK-003 | platform | in-progress | none |
+| WORK-004 | WORK-004 | platform | in-progress | none |
 
 Completed `WORK-001` (`7890a48`), `WORK-002` (`c79d92e`), `WORK-003`
 (`bb10b73`), and `WORK-004`, merged PR #612 (`b2c455a4`) after Hosted CI
-(`EVD-008`), and verified live in-place rollout (`EVD-009`). With `SPEC-0001`
-and `SPEC-0001-PLAN-0001` approved on `main` (`d498c3e0`), Task rows advance
-along the declared `draft -> ready` lifecycle edge while `t1` datastore
+(`EVD-008`), and verified live in-place rollout (`EVD-009`). Task rows advance
+along the declared `ready -> in-progress` lifecycle edge while `t1` datastore
 evaluation and 72-hour stability remain open operator conditions.
 
 ##### Blockers and Decisions
@@ -89,10 +88,10 @@ evaluation and 72-hour stability remain open operator conditions.
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | EVD-004 |
-| WORK-002 | [AC-0002](../spec.md#criteria) | NOT_RUN | EVD-005 |
-| WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-006 |
-| WORK-004 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-007, EVD-008, EVD-009 |
+| WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-004 |
+| WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-005 |
+| WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | PASS | EVD-006 |
+| WORK-004 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | PASS | EVD-007, EVD-008, EVD-009 |
 
 #### Verification Evidence
 

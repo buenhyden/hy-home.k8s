@@ -63,15 +63,15 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
-| WORK-003 | WORK-003 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
+| WORK-003 | WORK-003 | platform | completed | none |
 
 Completed `WORK-001` (`fcdbcdf`), `WORK-002` (`6d20c6f`), and `WORK-003`
 (`495d57e`), passed Hosted CI on PR #613, merged to `main` (`d4b47155`), and
 verified live Argo CD 22/22 `Synced/Healthy` plus `run-all.sh` 6/6 PASS.
-Task rows advance along the declared `ready -> in-progress` lifecycle edge;
-the next change advances `in-progress -> completed` with operator acceptance.
+Task rows advance along the declared `in-progress -> completed` lifecycle edge
+with explicit operator criterion acceptance recorded below.
 
 ##### Blockers and Decisions
 
@@ -112,27 +112,28 @@ the next change advances `in-progress -> completed` with operator acceptance.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-004 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-005 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-005, EVD-006 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-005, EVD-006 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
 
 ##### Remaining Conditions
 
-Operator approved `SPEC-0002` during the `2026-12-26` `/grill-me` review;
-remaining lifecycle step advances this Task `in-progress -> completed` with
-recorded operator criterion acceptance before package exit removal.
+None — all work items are `completed` and all criteria (`AC-0001` through
+`AC-0004`) are `accepted` by the operator; package records remain in the tree
+as completed history per operator choice.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The Plan promotes no durable contract (`none`).
+The Plan promotes no durable contract (`none`); durable PSA and architecture
+state is reflected in `PROD-ADR-0009` and `AD-0003`.
 
 ##### Next Owner
 
-- **Snapshot**: PR #613 merged to `main` (`d4b47155`), live verified `2026-12-26 12:04 KST`, `SPEC-0002` and `SPEC-0002-PLAN-0001` approved, Task `in-progress`.
-- **Next owner**: `platform` to advance `in-progress -> completed` with operator criterion acceptance and exit the completed package.
+- **Snapshot**: PR #613 merged to `main` (`d4b47155`), live verified `2026-12-26 12:04 KST`, all work items `completed` and all criteria `accepted`.
+- **Next owner**: `none` (completed; optional package exit remains with `platform` when desired).
 
 ## 적용과 확인
 

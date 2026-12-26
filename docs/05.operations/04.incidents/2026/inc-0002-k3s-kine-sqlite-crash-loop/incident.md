@@ -1,6 +1,6 @@
 ---
 title: "K3s Control Plane Repeated Crash Loop Due to Kine SQLite Transaction Failure"
-version: "0.3.1"
+version: "0.3.2"
 type: "operation/incident"
 status: "mitigated"
 owner: "platform"
@@ -99,6 +99,7 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 | 2026-12-26T10:39~11:10+09:00 | 운영자 승인 하에 PR #612 `main` 병합(`b2c455a4`), `server-0` `NoSchedule` taint 적용(operator-approved), Argo CD rev 2 / MetalLB L2-only rev 4 적용(operator-approved), 일반 워크로드 `agent-0..2` 이전 및 Argo CD 플랫폼 리소스 동기화 완료. 롤아웃 중 `server-0`가 HDD I/O 경합으로 2회 재기동(`01:58:45Z`, `02:10:55Z`)되었으나 워커 이전 워크로드는 무중단(0 restarts) 유지 확인. | operator, platform |
 | 2026-12-26T11:31+09:00 | 라이브 재확인: Argo CD 22/22 `Synced/Healthy`, 비정상 파드 0개, `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS, `K3sContainerRestartingHourly` 22건 → 13건 감소. 호스트 Swap `14Gi/15Gi`(`celeryd` 3.29GiB + `airflow` 0.77GiB) 및 `/srv/k3d-hyhome/server-db` 미마운트 확인. | agent observation |
 | 2026-12-26T12:00~13:12+09:00 | 후속 보안·리소스 하드닝 병합 및 라이브 검증 완료: PR #613(`d4b47155`, `SPEC-0002`), PR #614(`f6d8369e`, `SPEC-0003`), PR #615(`d498c3e0`, 순수 GitOps 사이드카 재주입 + 부트스트랩 `PriorityClass`). `apps-resource-quota` 실사용량 `2200m/1152Mi → 700m/384Mi` 축소, 호스트 Swap `14Gi → 7.6Gi/15Gi` 완화, `k3d-hyhome-server-0` 2시간+ 연속 가동(추가 재시작 0회), `run-all.sh` 6/6 PASS 및 Argo CD 22/22 `Synced/Healthy` 확인. PR #614 동시 롤아웃(`12:36~12:43 KST`) 직후 발생한 `headlamp`/`alloy-k8s-logs`/`kube-state-metrics` 일시 재시작의 1시간 이동창 잔여분 5건 외 `12:44 KST` 이후 재시작 0건. | operator, platform |
+| 2026-12-26T13:30~13:47+09:00 | PR #616(`c6a4e4f8`, `adminer` `readOnlyRootFilesystem: true` + `RUN-0001` 정본화) 병합 및 라이브 카나리 승격 완료(`https=200`, `css=200`, `apps-resource-quota` `700m/384Mi`). `k3d-hyhome-server-0` 3시간+ 연속 가동(`Slow SQL` 및 `Transaction commit failed` 0건), `K3sContainerRestartingHourly` 발화 0건(완전 해소) 확인. | operator, platform |
 
 ###### Decisions
 
