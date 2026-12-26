@@ -58,3 +58,48 @@ if [ "${CHECK_CONTROL_PLANE_ISOLATION:-false}" = "true" ]; then
   fi
   echo "[PASS] control-plane isolation and L2-only MetalLB checks passed"
 fi
+
+if [ "${CHECK_PLATFORM_GUARDRAILS:-false}" = "true" ]; then
+  echo "[INFO] Checking platform guardrails (PSA, quotas, PriorityClasses, sidecar limits, probes)"
+  for ns in apps traefik; do
+    psa_enforce="$(kubectl get ns "$ns" \
+      -o jsonpath='{.metadata.labels.pod-security\.kubernetes\.io/enforce}' 2>/dev/null || true)"
+    [ "$psa_enforce" = "restricted" ] ||
+      fail "namespace ${ns} expected PSA enforce=restricted, got '${psa_enforce:-none}'"
+  done
+
+  kubectl -n apps get limitrange apps-default-limits >/dev/null 2>&1 ||
+    fail "apps namespace missing LimitRange/apps-default-limits"
+  kubectl -n apps get resourcequota apps-resource-quota >/dev/null 2>&1 ||
+    fail "apps namespace missing ResourceQuota/apps-resource-quota"
+
+  for pc in platform-critical platform-standard apps-default; do
+    kubectl get priorityclass "$pc" >/dev/null 2>&1 ||
+      fail "cluster missing PriorityClass/${pc}"
+  done
+
+  for dep in alloy-k8s-logs kube-state-metrics; do
+    dep_state="$(kubectl -n monitoring get deployment "$dep" \
+      -o jsonpath='{.spec.revisionHistoryLimit}:{.spec.template.spec.containers[0].startupProbe.httpGet.path}' 2>/dev/null || true)"
+    case "$dep_state" in
+    3:/*) ;;
+    *) fail "monitoring/${dep} expected revisionHistoryLimit=3 and startupProbe path, got '${dep_state:-none}'" ;;
+    esac
+  done
+
+  adminer_spec="$(kubectl -n apps get rollout adminer \
+    -o jsonpath='{.spec.revisionHistoryLimit}:{.spec.template.spec.automountServiceAccountToken}:{.spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem}' 2>/dev/null || true)"
+  [ "$adminer_spec" = "3:false:true" ] ||
+    fail "apps/adminer expected revisionHistoryLimit=3, automountServiceAccountToken=false, readOnlyRootFilesystem=true, got '${adminer_spec:-none}'"
+
+  for target in "traefik:app.kubernetes.io/name=traefik" "apps:app.kubernetes.io/name=adminer"; do
+    ns="${target%%:*}"
+    sel="${target#*:}"
+    proxy_limits="$(kubectl -n "$ns" get pods -l "$sel" --field-selector=status.phase=Running \
+      -o jsonpath='{.items[0].spec.initContainers[?(@.name=="istio-proxy")].resources.limits.cpu}:{.items[0].spec.initContainers[?(@.name=="istio-proxy")].resources.limits.memory}' 2>/dev/null || true)"
+    [ "$proxy_limits" = "500m:256Mi" ] ||
+      fail "${ns} (${sel}) expected istio-proxy limits 500m:256Mi, got '${proxy_limits:-none}'"
+  done
+
+  echo "[PASS] platform guardrail checks passed"
+fi

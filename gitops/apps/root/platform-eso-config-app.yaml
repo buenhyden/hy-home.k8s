@@ -7,6 +7,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   project: platform
+  revisionHistoryLimit: 3
   source:
     repoURL: https://github.com/buenhyden/hy-home.k8s.git
     targetRevision: main

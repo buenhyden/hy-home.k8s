@@ -10,6 +10,7 @@ metadata:
     argocd.argoproj.io/compare-options: ServerSideDiff=true
 spec:
   project: platform
+  revisionHistoryLimit: 3
   source:
     repoURL: https://github.com/buenhyden/hy-home.k8s.git
     targetRevision: main

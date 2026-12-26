@@ -7,6 +7,7 @@ metadata:
     argocd.argoproj.io/sync-wave: '2'
 spec:
   project: platform
+  revisionHistoryLimit: 3
   source:
     repoURL: https://blob.istio.io/istio-release/charts
     chart: istiod
