@@ -60,11 +60,11 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | draft | none |
-| WORK-002 | WORK-002 | platform | draft | none |
-| WORK-003 | WORK-003 | platform | draft | none |
+| WORK-001 | WORK-001 | platform | ready | none |
+| WORK-002 | WORK-002 | platform | ready | none |
+| WORK-003 | WORK-003 | platform | ready | none |
 
-Initial Task scaffold created in `draft` state alongside `SPEC-0006` (`draft`).
+`SPEC-0006` and `SPEC-0006-PLAN-0001` are `approved` on `main` (`4fb49434`); Task rows advance along the declared `draft -> ready` lifecycle edge with PR #630 (`5b8a3e97`) verification evidence (`EVD-004` through `EVD-006`) recorded.
 
 ##### Blockers and Decisions
 
