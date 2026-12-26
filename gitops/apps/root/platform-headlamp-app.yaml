@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: https://kubernetes-sigs.github.io/headlamp/
     chart: headlamp
-    targetRevision: 0.41.0
+    targetRevision: 0.47.0
     helm:
       releaseName: headlamp
       values: |
@@ -45,21 +45,16 @@ spec:
               - ALL
           seccompProfile:
             type: RuntimeDefault
-        # Headlamp v0.41.0 writes a static asset temp dir under /tmp and plugin
-        # config dirs under /home/headlamp/.config on startup; mount bounded
-        # emptyDir volumes so readOnlyRootFilesystem: true stays enforced.
+        # Headlamp >=0.47 writes XDG config/cache/data under /tmp (XDG_CONFIG_HOME=/tmp/.config)
+        # and rejects legacy /home/headlamp/.config mounts when readOnlyRootFilesystem: true.
+        # Mount a bounded /tmp emptyDir so the chart skips its unbounded default emptyDir.
         volumes:
           - name: tmp
             emptyDir:
               sizeLimit: 64Mi
-          - name: headlamp-config
-            emptyDir:
-              sizeLimit: 16Mi
         volumeMounts:
           - name: tmp
             mountPath: /tmp
-          - name: headlamp-config
-            mountPath: /home/headlamp/.config
         initContainers: []
         env: []
         podAnnotations: {}
