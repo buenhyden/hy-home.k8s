@@ -597,6 +597,17 @@ require_pattern 'revisionHistoryLimit:\s*3$' "$ROOT_DIR/gitops/clusters/local/ap
 for platform_app in "$ROOT_DIR"/gitops/apps/root/platform-*-app.yaml; do
   require_pattern 'revisionHistoryLimit:\s*3$' "$platform_app"
 done
+for helm_rev_app in \
+  "$TRAEFIK_APP" \
+  "$ROOT_DIR/gitops/apps/root/platform-cert-manager-app.yaml" \
+  "$ROOT_DIR/gitops/apps/root/platform-external-secrets-operator-app.yaml" \
+  "$ROLLOUTS_APP"; do
+  [ "$(grep -cE '^\s{8,}revisionHistoryLimit:\s*3$' "$helm_rev_app")" -ge 1 ] ||
+    fail "${helm_rev_app} must set Helm values revisionHistoryLimit: 3"
+done
+require_multiline_pattern 'webhook:\n\s+priorityClassName:\s*platform-critical\n\s+revisionHistoryLimit:\s*3\n\s+resources:\n\s+requests:\n\s+cpu:\s*25m\n\s+memory:\s*64Mi\n\s+limits:\n\s+cpu:\s*200m\n\s+memory:\s*256Mi' "$ROOT_DIR/gitops/apps/root/platform-external-secrets-operator-app.yaml"
+require_pattern 'timeout:\s*30s$' "$ADMINER_VS"
+require_pattern 'attempts:\s*2$' "$ADMINER_VS"
 require_pattern 'CHECK_PLATFORM_GUARDRAILS' "$ROOT_DIR/infrastructure/verify/verify-cluster.sh"
 
 echo "[PASS] static contract verification passed"

@@ -505,4 +505,4 @@ taint를 해제하고 `argocd`·`metallb` 릴리스를 이전 revision으로 되
 
    - 기존 클러스터 삭제 → 본 런북 4단계의 재구축 사전 점검(`docker ps/network/volume` 잔여물 0 확인) → `./infrastructure/bootstrap-local.sh` 실행 → [RUN-0011 클러스터 재구축](./0011-openbao-cluster-integration-runbook.md#cluster-rebuild) OpenBao CA 재등록 → `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS 확인.
 3. **재구축 없이 현 클러스터를 유지할 경우**:
-   - `t1` 이후 위 `Control-Plane Isolation and MetalLB L2-Only In-Place Update`의 `argocd`·`metallb` operator-approved `helm upgrade` 2건을 실행해 라이브 `argocd`/`metallb` 10개 파드에도 `platform-critical` `PriorityClass`를 적용한다.
+   - 위 `Control-Plane Isolation and MetalLB L2-Only In-Place Update`의 `argocd`·`metallb` operator-approved `helm upgrade` 2건을 적용해 라이브 `argocd`/`metallb` 10개 파드에도 `platform-critical` `PriorityClass`를 유지하고, `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_PLATFORM_GUARDRAILS=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh`로 100% 라이브 반영을 검증한다.

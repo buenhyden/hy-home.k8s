@@ -19,6 +19,7 @@ spec:
           enabled: true
         global:
           priorityClassName: platform-critical
+          revisionHistoryLimit: 3
           leaderElection:
             namespace: cert-manager
         resources:
