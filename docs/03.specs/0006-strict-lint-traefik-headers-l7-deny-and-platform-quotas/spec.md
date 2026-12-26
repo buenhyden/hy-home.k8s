@@ -1,8 +1,8 @@
 ---
 title: "Strict Kube-Linter Enforcement, Traefik TLS and Security Headers, Istio L7 Default-Deny, and Platform Namespace Quotas"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/spec"
-status: "draft"
+status: "approved"
 owner: "platform"
 updated: "2026-12-26"
 artifact_id: "SPEC-0006"
