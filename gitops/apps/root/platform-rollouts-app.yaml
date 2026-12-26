@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: https://argoproj.github.io/argo-helm
     chart: argo-rollouts
-    targetRevision: 2.40.9
+    targetRevision: 2.43.12
     helm:
       releaseName: argo-rollouts
       values: | # pragma: allowlist secret
@@ -57,14 +57,14 @@ spec:
           # seccompProfile은 같은 저장소·같은 base image·같은 USER를 쓰는 controller가
           # 이미 RuntimeDefault로 동작한다.
           #
-          # readOnlyRootFilesystem은 의도적으로 제외했다. controller 템플릿은 그 항목을
-          # 켜면서 /tmp와 /home/argo-rollouts/plugin-bin에 emptyDir을 함께 마운트하는데,
-          # 대시보드에는 볼륨이 없다. 켜려면 dashboard.volumes/volumeMounts로 쓰기 경로를
-          # 먼저 확보해야 하고, 어느 경로가 필요한지는 관측이 선행되어야 한다.
+          # readOnlyRootFilesystem은 chart 2.43.12(app v1.10.2)부터 업스트림
+          # 기본값으로 켜지며, 이 저장소도 명시 블록에 함께 고정해 하드닝 회귀를
+          # 막는다.
           containerSecurityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
+            readOnlyRootFilesystem: true
             seccompProfile:
               type: RuntimeDefault
           ingress:
