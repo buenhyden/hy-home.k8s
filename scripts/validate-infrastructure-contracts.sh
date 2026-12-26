@@ -485,4 +485,22 @@ fi
 require_pattern '^ensure_injected_sidecars\(\)' "$ROOT_DIR/infrastructure/bootstrap-local.sh"
 require_pattern '^echo "\[10\.5/11\] ' "$ROOT_DIR/infrastructure/bootstrap-local.sh"
 
+echo "[INFO] verify k3s control-plane isolation and platform resource contracts"
+require_pattern 'arg:\s*--node-taint=node-role\.kubernetes\.io/control-plane=true:NoSchedule$' "$K3D_CONFIG"
+require_pattern '^\s*timeout\.reconciliation:\s*180s$' "$ROOT_DIR/infrastructure/argocd/values-local.yaml"
+for component in server notifications controller repoServer applicationSet; do
+  require_multiline_pattern "(?:^|\n)${component}:\n(?:  .*\n)*?  resources:\n    requests:\n" "$ROOT_DIR/infrastructure/argocd/values-local.yaml"
+done
+require_pattern '--set frrk8s\.enabled=false' "$ROOT_DIR/infrastructure/bootstrap-local.sh"
+require_pattern '--set speaker\.frr\.enabled=false' "$ROOT_DIR/infrastructure/bootstrap-local.sh"
+for app_file in \
+  "$ROOT_DIR/gitops/apps/root/platform-cert-manager-app.yaml" \
+  "$ROOT_DIR/gitops/apps/root/platform-external-secrets-operator-app.yaml" \
+  "$ROOT_DIR/gitops/apps/root/platform-traefik-app.yaml" \
+  "$ROOT_DIR/gitops/apps/root/platform-istio-cni-app.yaml" \
+  "$ROOT_DIR/gitops/apps/root/platform-kiali-app.yaml"; do
+  require_pattern '^\s+resources:$' "$app_file"
+  require_pattern '^\s+limits:$' "$app_file"
+done
+
 echo "[PASS] static contract verification passed"
