@@ -63,11 +63,11 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | draft | none |
-| WORK-002 | WORK-002 | platform | draft | none |
-| WORK-003 | WORK-003 | platform | draft | none |
+| WORK-001 | WORK-001 | platform | ready | none |
+| WORK-002 | WORK-002 | platform | ready | none |
+| WORK-003 | WORK-003 | platform | ready | none |
 
-`SPEC-0005` and `SPEC-0005-PLAN-0001` promoted to `approved` (`v0.2.0`); Task rows remain `draft` in this approval PR with PR #624 (`1e044245`) and PR #625 (`fa625ddd`) static, Hosted CI, and live verification evidence appended below.
+`SPEC-0005` and `SPEC-0005-PLAN-0001` are `approved` on `main` (`48b8ca1d`); Task rows advance along the declared `draft -> ready` lifecycle edge with PR #624 (`1e044245`) and PR #625 (`fa625ddd`) verification evidence (`EVD-004` through `EVD-006`) recorded.
 
 ##### Blockers and Decisions
 
