@@ -60,11 +60,11 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | ready | none |
-| WORK-002 | WORK-002 | platform | ready | none |
-| WORK-003 | WORK-003 | platform | ready | none |
+| WORK-001 | WORK-001 | platform | in-progress | none |
+| WORK-002 | WORK-002 | platform | in-progress | none |
+| WORK-003 | WORK-003 | platform | in-progress | none |
 
-`SPEC-0006` and `SPEC-0006-PLAN-0001` are `approved` on `main` (`4fb49434`); Task rows advance along the declared `draft -> ready` lifecycle edge with PR #630 (`5b8a3e97`) verification evidence (`EVD-004` through `EVD-006`) recorded.
+Completed `WORK-001` through `WORK-003` in PR #630 (`5b8a3e97`) with full live verification (`EVD-004` through `EVD-006`); Task rows advance along `ready -> in-progress` ahead of final completion closure.
 
 ##### Blockers and Decisions
 
@@ -77,9 +77,9 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | EVD-001 |
-| WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | NOT_RUN | EVD-002 |
-| WORK-003 | [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-003 |
+| WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-004 |
+| WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | PASS | EVD-005 |
+| WORK-003 | [AC-0004](../spec.md#criteria) | PASS | EVD-006 |
 
 #### Verification Evidence
 
