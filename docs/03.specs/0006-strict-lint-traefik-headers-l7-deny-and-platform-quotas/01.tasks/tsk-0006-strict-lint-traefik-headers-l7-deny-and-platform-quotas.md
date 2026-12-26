@@ -60,11 +60,17 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
-| WORK-003 | WORK-003 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
+| WORK-003 | WORK-003 | platform | completed | none |
 
-Completed `WORK-001` through `WORK-003` in PR #630 (`5b8a3e97`) with full live verification (`EVD-004` through `EVD-006`); Task rows advance along `ready -> in-progress` ahead of final completion closure.
+Completed `WORK-001` through `WORK-003`, merged PR #630 (`5b8a3e97`), PR #631
+(`4fb49434`), PR #632 (`af1288c2`), and PR #633 (`7aed726c`), and verified
+strict `kube-linter` (0 findings), Traefik `VersionTLS12` + 4 security response
+headers, `apps/AuthorizationPolicy/deny-all`, 7-namespace
+`ResourceQuota`/`LimitRange`, 5/5 HTTPS `200`, Argo CD 22/22 `Synced/Healthy`,
+and `run-all.sh` 6/6 PASS. Task rows advance along `in-progress -> completed`
+with explicit operator criterion acceptance recorded below.
 
 ##### Blockers and Decisions
 
@@ -104,28 +110,31 @@ Completed `WORK-001` through `WORK-003` in PR #630 (`5b8a3e97`) with full live v
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | EVD-001 | Pending verification | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | EVD-002 | Pending verification | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | EVD-002 | Pending verification | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | EVD-003 | Pending verification | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-004 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-005 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-005 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-006 | Accepted by operator during 2026-12-26 /grill-me review | operator | platform | none |
 
 ##### Remaining Conditions
 
-Execute `WORK-001` through `WORK-003`, verify strict `kube-linter`, Hosted CI,
-and live post-merge reconciliation, then advance `SPEC-0006` through `approved`
-and `completed`.
+None — all work items are `completed` and all criteria (`AC-0001` through
+`AC-0004`) are `accepted` by the operator; durable owners (`POL-0005`,
+`AD-0003`, `gitops/platform/README.md`, `infrastructure/verify/README.md`) hold
+all ongoing obligations, and the operator authorized `WS-ADR-0019` package exit
+in the next cleanup PR.
 
 #### Handoff
 
 ##### Promotion Receipt
 
 The Plan promotes no new durable contract (`none`); durable owners (`POL-0005`,
-`AD-0003`, READMEs) are updated in place.
+`AD-0003`, `gitops/platform/README.md`, `infrastructure/verify/README.md`) are
+updated in place.
 
 ##### Next Owner
 
-- **Snapshot**: Initial `SPEC-0006` scaffold created on `2026-12-26` from `main` `9e438e8b`.
-- **Next owner**: `platform` (implement PR 1, verify live, complete `SPEC-0006`, then exit completed `SPEC-0002`–`SPEC-0006`).
+- **Snapshot**: PR #630 (`5b8a3e97`), PR #631 (`4fb49434`), PR #632 (`af1288c2`), and PR #633 (`7aed726c`) merged to `main` and live-verified `2026-12-26 21:05 KST`; all work items `completed` and all criteria `accepted`.
+- **Next owner**: `none` (completed; ready for `WS-ADR-0019` package exit).
 
 ## 적용과 확인
 
