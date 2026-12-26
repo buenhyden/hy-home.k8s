@@ -1,8 +1,8 @@
 ---
 title: "K3s Stability and Platform Resource Hardening"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/spec"
-status: "draft"
+status: "approved"
 owner: "platform"
 updated: "2026-12-26"
 artifact_id: "SPEC-0001"
@@ -120,17 +120,18 @@ gate and a separate ADR if selected.
 
 ##### Out of Scope
 
-- Live cluster mutation (operator-approved `kubectl taint`, operator-approved `helm upgrade`, or cluster rebuild)
-  before the operator's 25-hour `t1` measurement finishes.
-- Enabling `--cluster-init` (embedded etcd) or adding an external PostgreSQL
-  Kine datastore (external PG is excluded under `PROD-ADR-0015`; SQLite vs
-  embedded etcd is deferred to the `t1` decision gate).
-- Disabling `local-path-provisioner`, promoting Pod Security Admission
-  `enforce` labels, adding new NetworkPolicies, or adding
-  `LimitRange`/`ResourceQuota`/`PriorityClass`.
+- Enabling `--cluster-init` (embedded etcd), rebuilding `k3d-hyhome`, or
+  adding an external PostgreSQL Kine datastore before the `t1`
+  (`2026-12-27T10:03:58+09:00`) decision gate (external PG is excluded under
+  `PROD-ADR-0015`; SQLite + SSD vs embedded etcd is decided at `t1`).
+- Disabling `local-path-provisioner` (`--disable=local-storage`, deferred to
+  the future cluster-rebuild bundle in `RUN-0001`).
+- Promoting Pod Security Admission `enforce` labels, adding new
+  NetworkPolicies, or adding `LimitRange`/`ResourceQuota`/`PriorityClass`
+  (delivered separately in `SPEC-0002` and `SPEC-0003`).
 - `hy-home.docker` host tuning and Prometheus/Alertmanager rule changes (owned
   by the external Docker workspace).
-- Git push, pull request creation, merge to `main`, or reading secret values.
+- Reading or committing secret values.
 
 #### Behavior Contract
 
@@ -161,6 +162,10 @@ gate and a separate ADR if selected.
   `webhook.resources` (`25m/64Mi` req, `200m/128Mi` lim).
 - `gitops/apps/root/platform-traefik-app.yaml`: adds top-level `resources`
   (`50m/64Mi` req, `300m/256Mi` lim).
+- `gitops/apps/root/platform-istio-cni-app.yaml`: adds top-level `resources`
+  (`50m/64Mi` req, `200m/256Mi` lim).
+- `gitops/apps/root/platform-kiali-app.yaml`: adds `cr.spec.deployment.resources`
+  (`25m/64Mi` req, `300m/512Mi` lim).
 
 ##### Failure Behavior
 
@@ -219,11 +224,12 @@ until after the operator's `t1` measurement and explicit approval.
 
 ### 적용 방법
 
-Implement the changes on feature branch `fix/k3s-stability-and-resource-hardening`
-under [SPEC-0001-PLAN-0001](plan.md). Hold merge to `main` and live cluster
-application until the operator completes the 25-hour `k3s-db` measurement
-(`t1`) and decides between retaining SQLite or rebuilding with embedded etcd
-(`--cluster-init`).
+Changes from `WORK-001` through `WORK-004` were merged via PR #612 (`b2c455a4`)
+and applied in-place on `k3d-hyhome` with operator approval (`EVD-008`,
+`EVD-009`). Hold cluster rebuild, `--disable=local-storage`, and the SQLite vs
+embedded etcd (`--cluster-init`) decision until the operator completes the
+25-hour `k3s-db` measurement (`t1 = 2026-12-27T10:03:58+09:00`) and confirms
+72-hour stability.
 
 ### 확인 기준
 

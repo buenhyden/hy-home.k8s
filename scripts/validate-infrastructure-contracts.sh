@@ -569,5 +569,11 @@ for app_rollout in \
   "$ROOT_DIR/examples/sample-app/rollout.yaml"; do
   require_pattern 'priorityClassName:\s*apps-default$' "$app_rollout"
 done
+require_pattern 'priorityClassName:\s*platform-critical$' "$ROOT_DIR/infrastructure/argocd/values-local.yaml"
+require_pattern 'priority-classes\.yaml' "$ROOT_DIR/infrastructure/bootstrap-local.sh"
+require_pattern '--set controller\.priorityClassName=platform-critical' "$ROOT_DIR/infrastructure/bootstrap-local.sh"
+require_pattern '--set speaker\.priorityClassName=platform-critical' "$ROOT_DIR/infrastructure/bootstrap-local.sh"
+require_pattern 'mesh\.hy-home/sidecar-config:\s*"otlp-tracing-proxy-500m"$' "$ADMINER_ROLLOUT"
+require_pattern 'mesh\.hy-home/sidecar-config:\s*"otlp-tracing-proxy-500m"$' "$TRAEFIK_APP"
 
 echo "[PASS] static contract verification passed"

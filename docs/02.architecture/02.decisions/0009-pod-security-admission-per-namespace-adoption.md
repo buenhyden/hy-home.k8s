@@ -1,10 +1,10 @@
 ---
 title: "Pod Security Admission Per-namespace Adoption"
-version: "2.0.5"
+version: "2.0.6"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-26"
 artifact_id: "PROD-ADR-0009"
 scope:
   subject: "hy-home.k8s"
@@ -222,6 +222,17 @@ which has no pods.
 ## 관계와 출처
 
 ### 관련 문서
+
+**Current-state clarification (2026-12-26).** Live Istio CNI verification on
+`k3d-hyhome` completed with all four `istio-cni-node` DaemonSet pods ready and
+every container (including `istio-validation` and `istio-proxy`) in `apps` and
+`traefik` passing Restricted. Both namespaces (`namespace-apps.yaml`,
+`namespace-traefik.yaml`) are now promoted to `enforce: restricted` pinned to
+`v1.36` with unpinned `audit: restricted` and `warn: restricted` (PR #613,
+`d4b47155`, live-verified via `run-all.sh`). The five Helm-owned namespaces
+(`cert-manager`, `external-secrets`, `headlamp`, `argo-rollouts`, and `argocd`
+with `Prune=false`) intentionally remain `audit`/`warn: restricted` without
+`enforce`, and `istio-system` remains `privileged`.
 
 **Current-state clarification (2026-11-05).** The injected namespaces are `apps`
 and `traefik`, both `baseline` at `audit` and `warn` with Istio injection. The

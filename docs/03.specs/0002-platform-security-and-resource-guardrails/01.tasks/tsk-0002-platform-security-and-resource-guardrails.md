@@ -63,15 +63,15 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | draft | none |
-| WORK-002 | WORK-002 | platform | draft | none |
-| WORK-003 | WORK-003 | platform | draft | none |
+| WORK-001 | WORK-001 | platform | ready | none |
+| WORK-002 | WORK-002 | platform | ready | none |
+| WORK-003 | WORK-003 | platform | ready | none |
 
 Completed `WORK-001` (`fcdbcdf`), `WORK-002` (`6d20c6f`), and `WORK-003`
 (`495d57e`), passed Hosted CI on PR #613, merged to `main` (`d4b47155`), and
 verified live Argo CD 22/22 `Synced/Healthy` plus `run-all.sh` 6/6 PASS.
-`SPEC-0002` and `SPEC-0002-PLAN-0001` enter `approved` in this PR; Task rows
-advance once those approved parents land on `main`.
+With `SPEC-0002` and `SPEC-0002-PLAN-0001` approved on `main` (`f6d8369e`),
+Task rows advance along the declared `draft -> ready` lifecycle edge.
 
 ##### Blockers and Decisions
 

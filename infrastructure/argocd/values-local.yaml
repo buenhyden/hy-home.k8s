@@ -1,5 +1,6 @@
 global:
   domain: argo.hy-k8s.home.arpa
+  priorityClassName: platform-critical
 
 configs:
   cm:
