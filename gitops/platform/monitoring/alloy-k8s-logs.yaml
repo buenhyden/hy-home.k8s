@@ -525,18 +525,27 @@ spec:
           # Alloy HTTP reference says it is not suited to a liveness probe: a
           # restart does not mend an unhealthy component and stops the healthy
           # pipelines. /-/ready reports that the configuration loaded.
+          startupProbe:
+            httpGet:
+              path: /-/ready
+              port: 12345
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
           livenessProbe:
             httpGet:
               path: /-/ready
               port: 12345
             initialDelaySeconds: 15
             periodSeconds: 20
+            timeoutSeconds: 3
           readinessProbe:
             httpGet:
               path: /-/ready
               port: 12345
             initialDelaySeconds: 10
             periodSeconds: 10
+            timeoutSeconds: 3
       volumes:
         - name: config
           configMap:
