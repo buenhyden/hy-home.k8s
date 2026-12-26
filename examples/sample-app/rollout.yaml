@@ -25,6 +25,7 @@ metadata:
     app.kubernetes.io/component: web
 spec:
   replicas: 2
+  revisionHistoryLimit: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: <appname>
@@ -35,6 +36,9 @@ spec:
         app.kubernetes.io/component: web
     spec:
       priorityClassName: apps-default
+      # 앱이 Kubernetes API를 호출하지 않으면 기본 SA 토큰 자동 마운트를 끈다.
+      # Istio 사이드카는 자체 projected istio-token 볼륨을 별도로 주입한다.
+      automountServiceAccountToken: false
       # 플랫폼 워크로드와 동일한 하드닝 기준선이다.
       #
       # runAsNonRoot와 runAsUser는 반드시 함께 설정한다. 이미지가 USER를 이름으로만

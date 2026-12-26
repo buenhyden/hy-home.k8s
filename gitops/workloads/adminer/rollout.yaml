@@ -8,6 +8,7 @@ metadata:
     app.kubernetes.io/component: db-admin
 spec:
   replicas: 1
+  revisionHistoryLimit: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: adminer
@@ -24,6 +25,10 @@ spec:
         rollouts.hy-home/canary-check: "spec-0121-traefik"
     spec:
       priorityClassName: apps-default
+      # adminer는 Kubernetes API를 호출하지 않으므로 기본 SA 토큰 자동 마운트를
+      # 끈다. istio-proxy는 istio-sidecar-injector가 별도 projected istio-token
+      # 볼륨으로 주입하므로 STRICT mTLS에 영향이 없다.
+      automountServiceAccountToken: false
       # UID 100은 추측이 아니라 이미지에서 직접 읽은 값이다:
       # `/etc/passwd`에 `adminer:x:100:101::/home/adminer:/sbin/nologin`.
       # 이미지 config의 USER는 이름(`adminer`)이라 runAsUser 없이 runAsNonRoot만

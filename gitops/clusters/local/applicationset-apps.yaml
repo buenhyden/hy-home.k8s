@@ -15,6 +15,7 @@ spec:
       name: '{{path.basename}}'
     spec:
       project: apps
+      revisionHistoryLimit: 3
       source:
         repoURL: https://github.com/buenhyden/hy-home.k8s.git
         targetRevision: main
