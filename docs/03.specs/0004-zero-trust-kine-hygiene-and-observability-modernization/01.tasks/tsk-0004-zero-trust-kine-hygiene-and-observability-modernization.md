@@ -61,24 +61,23 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
-| WORK-003 | WORK-003 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
+| WORK-003 | WORK-003 | platform | completed | none |
 
 Completed `WORK-001` (`da6d0dc`), `WORK-002` (`c267071`), and `WORK-003`
-(`4872fa2`), merged PR #619 (`dd21c091`), PR #620 (`615daeeb`), and PR #621
-(`fba2fb06`), applied operator-approved `argocd` rev 3 and `metallb` rev 5
-`platform-critical` upgrades live, and added `apps`/`headlamp`/`monitoring`
-Ingress NetworkPolicies plus `apps` Istio `AuthorizationPolicy` and `Sidecar`.
-Task rows advance along the declared `ready -> in-progress` lifecycle edge;
-the immediate follow-up PR advances `in-progress -> completed` with operator
-criterion acceptance.
+(`4872fa2`), merged PR #619 (`dd21c091`), PR #620 (`615daeeb`), PR #621
+(`fba2fb06`), and PR #622 (`0bf9ded0`), applied operator-approved `argocd`
+rev 3 and `metallb` rev 5 `platform-critical` upgrades live, and verified live
+`apps`/`headlamp`/`monitoring` Ingress NetworkPolicies plus `apps` Istio
+`AuthorizationPolicy` and `Sidecar`. Task rows advance along the declared
+`in-progress -> completed` lifecycle edge with explicit operator criterion
+acceptance recorded below.
 
 ##### Blockers and Decisions
 
-- `infrastructure/k3d/k3d-cluster.yaml` and operator-approved `helm upgrade`
-  for Argo CD/MetalLB remain deferred until `t1`
-  (`2026-12-27T10:03:58+09:00`, `RUN-0001`).
+- `infrastructure/k3d/k3d-cluster.yaml` and cluster rebuild remain deferred
+  until `t1` (`2026-12-27T10:03:58+09:00`, `RUN-0001`).
 - Multi-replica `PodDisruptionBudget` manifests remain deferred until workloads
   scale to `replicas >= 2`.
 
@@ -88,7 +87,7 @@ criterion acceptance.
 | --- | --- | --- | --- |
 | WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-004 |
 | WORK-002 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | PASS | EVD-005 |
-| WORK-003 | [AC-0004](../spec.md#criteria) | PASS | EVD-006, EVD-007 |
+| WORK-003 | [AC-0004](../spec.md#criteria) | PASS | EVD-006, EVD-007, EVD-008 |
 
 #### Verification Evidence
 
@@ -103,10 +102,11 @@ criterion acceptance.
 | EVD-005 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria) | WORK-002 | automated | Commit `c267071` (27 files: `automountServiceAccountToken: false` on `adminer`/`sample-app`, `revisionHistoryLimit: 3` across owned Deployments/Rollouts/Argo CD Applications, `grafana/alloy:v1.22.0`, `gitops/README.md`) | `grafana/alloy:v1.22.0`, `hyhome-validation` venv (`staged-qa`) | `alloy validate`, `qa.py staged`, `validate-infrastructure-contracts.sh` | 0 | PASS | Local output, 2026-12-26: `alloy validate` on `grafana/alloy:v1.22.0` PASS, `staged-qa` PASS on `c267071`, `validate-infrastructure-contracts.sh` PASS | true | EVD-002 |
 | EVD-006 | [AC-0004](../spec.md#criteria) | WORK-003 | automated | Commit `4872fa2`, PR #619 Hosted CI (`style-pr` run `51903432460`, `ci-summary` run `51903432541`, `label` run `51903432404`, GitGuardian), merge `dd21c091`, and live `k3d-hyhome` post-sync verification | `cluster-gate` (108 tests), GitHub Actions, `infrastructure/verify/run-all.sh` | `run-contract-tests.py --suite cluster-gate`, `gh pr checks`, `run-all.sh` | 0 | PASS | 2026-12-26 14:40 KST: `cluster-gate` 108/108 PASS, PR #619 Hosted CI 4/4 PASS, merged `dd21c091`, `alloy-k8s-logs` running `grafana/alloy:v1.22.0` (0 restarts), `adminer-847b496469-n79bd` `Healthy` (`automountServiceAccountToken=false`, `has_k8s_sa_mount=false`, `has_istio_token=true`, `ro=true`, `https=200 css=200`), Argo CD 22/22 `Synced/Healthy`, `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_PLATFORM_GUARDRAILS=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS | true | EVD-003 |
 | EVD-007 | [AC-0004](../spec.md#criteria) | WORK-003 | automated | PR #621 (`head=f341d56`, merge `fba2fb06`), Hosted CI (`style-pr` run `51905612630`, `ci-summary` run `51905612660`, `label` run `51905612606`, GitGuardian), and operator-approved live `argocd` rev 3 + `metallb` rev 5 `platform-critical` upgrades | `cluster-gate` (109 tests), GitHub Actions, `helm`, `infrastructure/verify/run-all.sh` | `gh pr checks 621`, `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_PLATFORM_GUARDRAILS=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` | 0 | PASS | 2026-12-26 15:06 KST: PR #621 Hosted CI 4/4 PASS, merged `fba2fb06`, 0 non-`kube-system` pods missing `PriorityClass` (100%), `external-secrets-webhook` `256Mi`, 4 Helm charts (9 Deployments) `revLimit=3`, `VirtualService/adminer` `timeout=30s`/`retries`, Argo CD 22/22 `Synced/Healthy`, 0 non-ready pods, `run-all.sh` 6/6 PASS | true | none |
+| EVD-008 | [AC-0004](../spec.md#criteria) | WORK-003 | automated | PR #622 (`head=3c04729`, merge `0bf9ded0`), Hosted CI (`style-pr` run `51908591647`, `ci-summary` run `51908591628`, `label` run `51908591698`, GitGuardian), and live `k3d-hyhome` Ingress NetworkPolicy + Istio `AuthorizationPolicy`/`Sidecar` verification | `cluster-gate` (110 tests), GitHub Actions, `curl`, `infrastructure/verify/run-all.sh` | `gh pr checks 622`, `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_PLATFORM_GUARDRAILS=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` | 0 | PASS | 2026-12-26 15:29 KST: PR #622 Hosted CI 4/4 PASS, merged `0bf9ded0`, live `allow-ingress-apps`/`allow-ingress-headlamp`/`allow-ingress-monitoring`, `AuthorizationPolicy/adminer-allow-traefik`, `Sidecar/default`, `adminer_https=200`, `adminer_css=200`, `headlamp_https=200`, Argo CD 22/22 `Synced/Healthy`, 0 non-ready pods, `run-all.sh` 6/6 PASS | true | none |
 
 ##### Resolution Links
 
-`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. `EVD-007` records PR #621 Hosted CI and 100% live PriorityClass / ESO / VirtualService verification. No earlier failure is open.
+`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. `EVD-007` and `EVD-008` record PR #621 and PR #622 Hosted CI and live runtime verification. No earlier failure is open.
 
 #### Acceptance Decision
 
@@ -114,29 +114,31 @@ criterion acceptance.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-004 | Accepted by operator during 2026-12-26 review | operator | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-005 | Accepted by operator during 2026-12-26 review | operator | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-005 | Accepted by operator during 2026-12-26 review | operator | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-006, EVD-007, EVD-008 | Accepted by operator during 2026-12-26 review | operator | platform | none |
 
 ##### Remaining Conditions
 
-- Advance Task lifecycle `draft -> ready -> in-progress -> completed` in
-  follow-up changes with recorded operator criterion acceptance when closing
-  the package.
+None — all work items are `completed` and all criteria (`AC-0001` through
+`AC-0004`) are `accepted` by the operator; package records remain in the tree
+as completed history.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The Plan promotes no durable contract (`none`); `gitops/README.md` and
-`infrastructure/verify/README.md` reflect the current Alloy pin and live
-guardrail verification surface.
+The Plan promotes no durable contract (`none`); `POL-0005`, `AD-0003`,
+`gitops/README.md`, `gitops/platform/README.md`, and
+`infrastructure/verify/README.md` reflect the current Alloy pin, Ingress
+NetworkPolicies, Istio `AuthorizationPolicy`/`Sidecar`, and live guardrail
+verification surface.
 
 ##### Next Owner
 
-- **Snapshot**: PR #619 (`dd21c091`) merged to `main` and live-verified `2026-12-26 14:40 KST`; `SPEC-0004` and `SPEC-0004-PLAN-0001` approved.
-- **Next owner**: `platform` to advance Task lifecycle when closing the package.
+- **Snapshot**: PR #619 (`dd21c091`), PR #620 (`615daeeb`), PR #621 (`fba2fb06`), and PR #622 (`0bf9ded0`) merged to `main` and live-verified `2026-12-26 15:29 KST`; all work items `completed` and all criteria `accepted`.
+- **Next owner**: `none` (completed; optional package exit remains with `platform` when desired).
 
 ## 적용과 확인
 
