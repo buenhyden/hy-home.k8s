@@ -3,7 +3,9 @@ global:
 
 configs:
   cm:
-    timeout.reconciliation: 30s
+    # Default 180s interval reduces periodic Kine/SQLite application-status
+    # write pressure on the single-host k3d control plane (inc-2026-0002).
+    timeout.reconciliation: 180s
     # Chart 10.4.0 default list, except that EndpointSlice (and its
     # discovery.k8s.io group) is no longer excluded: the default made Argo CD
     # ignore the Git EndpointSlices in gitops/platform/external-services, so
@@ -89,20 +91,56 @@ server:
       - hosts:
           - argo.hy-k8s.home.arpa
         secretName: argocd-local-tls # pragma: allowlist secret
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
 
 notifications:
   enabled: true
   metrics:
     enabled: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
 
 controller:
   metrics:
     enabled: true
+  # Observed 353Mi steady usage and an OOMKill on 2026-12-24 while BestEffort.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
 
 repoServer:
   metrics:
     enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
 
 applicationSet:
   metrics:
     enabled: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi

@@ -45,3 +45,16 @@ ip_pool="$(kubectl get ipaddresspool -n metallb-system local-services \
 [ -n "$ip_pool" ] || fail "MetalLB IPAddressPool 'local-services' not found"
 
 echo "[PASS] MetalLB ready (pool=$ip_pool)"
+
+if [ "${CHECK_CONTROL_PLANE_ISOLATION:-false}" = "true" ]; then
+  echo "[INFO] Checking control-plane NoSchedule taint and L2-only MetalLB contract"
+  cp_taints="$(kubectl get nodes -l node-role.kubernetes.io/control-plane \
+    -o jsonpath='{range .items[*]}{.metadata.name}={.spec.taints[*].key}:{.spec.taints[*].effect}{"\n"}{end}' 2>/dev/null || true)"
+  printf '%s\n' "$cp_taints" | grep -q 'node-role\.kubernetes\.io/control-plane.*:NoSchedule' ||
+    fail "control-plane node lacks node-role.kubernetes.io/control-plane:NoSchedule taint (got: ${cp_taints:-none})"
+
+  if kubectl -n metallb-system get daemonset metallb-frr-k8s >/dev/null 2>&1; then
+    fail "unexpected metallb-frr-k8s DaemonSet present; local cluster expects L2-only MetalLB"
+  fi
+  echo "[PASS] control-plane isolation and L2-only MetalLB checks passed"
+fi

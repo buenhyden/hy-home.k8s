@@ -118,7 +118,17 @@ elif tool == "kubectl" and "version" not in args:
     get_index = args.index("get")
     kind = args[get_index + 1]
     if kind == "nodes":
-        print(os.environ.get("STUB_NODES", "\n".join(["node Ready control-plane 1d v1"] * 4)))
+        if "-l" in args:
+            print(
+                os.environ.get(
+                    "STUB_CP_TAINTS",
+                    "k3d-hyhome-server-0=node-role.kubernetes.io/control-plane:NoSchedule",
+                )
+            )
+        else:
+            print(os.environ.get("STUB_NODES", "\n".join(["node Ready control-plane 1d v1"] * 4)))
+    elif kind == "daemonset":
+        sys.exit(0 if os.environ.get("STUB_FRR_PRESENT") == "1" else 1)
     elif kind == "deploy":
         print("1", end="")
     elif kind == "ipaddresspool":
@@ -408,6 +418,62 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn("expected at least 4 Ready nodes", result.stderr)
+
+    def test_cluster_isolation_passes_with_taint_and_no_frr(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-isolation-pass"
+        tmpdir.mkdir()
+        log = self.root / "cluster-isolation-pass.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_CONTROL_PLANE_ISOLATION="true",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            "control-plane isolation and L2-only MetalLB checks passed",
+            result.stdout,
+        )
+
+    def test_cluster_isolation_rejects_missing_control_plane_taint(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-isolation-no-taint"
+        tmpdir.mkdir()
+        log = self.root / "cluster-isolation-no-taint.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_CONTROL_PLANE_ISOLATION="true",
+            STUB_CP_TAINTS="k3d-hyhome-server-0=:",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(
+            "lacks node-role.kubernetes.io/control-plane:NoSchedule taint",
+            result.stderr,
+        )
+
+    def test_cluster_isolation_rejects_present_metallb_frr_daemonset(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-isolation-frr"
+        tmpdir.mkdir()
+        log = self.root / "cluster-isolation-frr.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_CONTROL_PLANE_ISOLATION="true",
+            STUB_FRR_PRESENT="1",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("unexpected metallb-frr-k8s DaemonSet present", result.stderr)
 
     def test_gitops_requires_healthy_and_synced_apps(self) -> None:
         script = ROOT / "infrastructure/verify/verify-gitops.sh"
