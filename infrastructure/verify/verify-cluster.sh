@@ -101,6 +101,11 @@ if [ "${CHECK_PLATFORM_GUARDRAILS:-false}" = "true" ]; then
   [ "$adminer_spec" = "3:false:true" ] ||
     fail "apps/adminer expected revisionHistoryLimit=3, automountServiceAccountToken=false, readOnlyRootFilesystem=true, got '${adminer_spec:-none}'"
 
+  kubectl -n apps get authorizationpolicy adminer-allow-traefik >/dev/null 2>&1 ||
+    fail "apps namespace missing AuthorizationPolicy/adminer-allow-traefik"
+  kubectl -n apps get sidecar default >/dev/null 2>&1 ||
+    fail "apps namespace missing Sidecar/default"
+
   for target in "traefik:app.kubernetes.io/name=traefik" "apps:app.kubernetes.io/name=adminer"; do
     ns="${target%%:*}"
     sel="${target#*:}"

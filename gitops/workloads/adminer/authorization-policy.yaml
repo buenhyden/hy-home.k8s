@@ -1,0 +1,23 @@
+# adminer L7 Zero-Trust AuthorizationPolicy
+# Istio STRICT mTLS 환경에서 Traefik 인그레스 컨트롤러 SA 주체만
+# adminer:8080 호출을 허용한다. pilot-agent의 15020 메트릭·프로브 경로는
+# Envoy 인바운드 리스너 밖에서 처리되므로 영향받지 않는다.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: adminer-allow-traefik
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: adminer
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/traefik/sa/traefik
+      to:
+        - operation:
+            ports:
+              - "8080"

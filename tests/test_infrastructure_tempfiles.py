@@ -133,7 +133,7 @@ elif tool == "kubectl" and "version" not in args:
         print("1", end="")
     elif kind == "ns":
         print(os.environ.get("STUB_PSA_ENFORCE", "restricted"), end="")
-    elif kind in ("limitrange", "resourcequota", "priorityclass"):
+    elif kind in ("limitrange", "resourcequota", "priorityclass", "authorizationpolicy", "sidecar"):
         if os.environ.get(f"STUB_MISSING_{kind.upper()}") == "1":
             sys.exit(1)
         print("ok", end="")
@@ -556,6 +556,25 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn("expected priorityClassName=platform-critical", result.stderr)
+
+    def test_cluster_guardrails_rejects_missing_adminer_authz_policy(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-authz"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-authz.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_MISSING_AUTHORIZATIONPOLICY="1",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(
+            "missing AuthorizationPolicy/adminer-allow-traefik", result.stderr
+        )
 
     def test_gitops_requires_healthy_and_synced_apps(self) -> None:
         script = ROOT / "infrastructure/verify/verify-gitops.sh"

@@ -1,0 +1,39 @@
+# apps namespace Ingress NetworkPolicy
+# 허용 인그레스:
+#   1. traefik 네임스페이스의 Traefik 파드 (TCP 8080, mTLS 경유)
+#   2. monitoring 네임스페이스의 Alloy 파드 (TCP 15020/15090, Istio 메트릭 스크랩)
+#   3. 동일 apps 네임스페이스 내부 파드 간 통신
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-apps
+  namespace: apps
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 8080
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy-k8s-logs
+      ports:
+        - protocol: TCP
+          port: 15020
+        - protocol: TCP
+          port: 15090
+    - from:
+        - podSelector: {}

@@ -610,4 +610,24 @@ require_pattern 'timeout:\s*30s$' "$ADMINER_VS"
 require_pattern 'attempts:\s*2$' "$ADMINER_VS"
 require_pattern 'CHECK_PLATFORM_GUARDRAILS' "$ROOT_DIR/infrastructure/verify/verify-cluster.sh"
 
+echo "[INFO] verify Ingress NetworkPolicies and Istio L7 AuthorizationPolicy / Sidecar contracts"
+for ingress_np in \
+  "$ROOT_DIR/gitops/platform/network-policies/apps-ingress.yaml" \
+  "$ROOT_DIR/gitops/platform/network-policies/headlamp-ingress.yaml" \
+  "$ROOT_DIR/gitops/platform/network-policies/monitoring-ingress.yaml"; do
+  require_file "$ingress_np"
+  require_pattern '^\s+-\s+Ingress$' "$ingress_np"
+done
+ADMINER_AUTHZ="$ROOT_DIR/gitops/workloads/adminer/authorization-policy.yaml"
+ADMINER_SIDECAR="$ROOT_DIR/gitops/workloads/adminer/sidecar.yaml"
+require_file "$ADMINER_AUTHZ"
+require_file "$ADMINER_SIDECAR"
+require_file "$ROOT_DIR/examples/sample-app/authorization-policy.yaml"
+require_pattern 'kind:\s*AuthorizationPolicy$' "$ADMINER_AUTHZ"
+require_pattern 'cluster\.local/ns/traefik/sa/traefik$' "$ADMINER_AUTHZ"
+require_pattern 'kind:\s*Sidecar$' "$ADMINER_SIDECAR"
+for apps_wl_kind in AuthorizationPolicy Sidecar; do
+  require_pattern "kind:\\s*${apps_wl_kind}$" "$ROOT_DIR/gitops/clusters/local/appproject-apps.yaml"
+done
+
 echo "[PASS] static contract verification passed"
