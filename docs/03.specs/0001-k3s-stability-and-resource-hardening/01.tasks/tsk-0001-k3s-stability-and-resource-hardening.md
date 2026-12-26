@@ -15,28 +15,28 @@ parent_ids: ["SPEC-0001-PLAN-0001"]
 ### 목적과 독자
 
 This Task tracks execution, verification evidence, criterion decisions, and
-handoff for `WORK-001`, `WORK-002`, and `WORK-003` of
+handoff for `WORK-001` through `WORK-004` of
 [SPEC-0001-PLAN-0001](../plan.md).
 
 ### 책임과 적용 범위
 
-This Task owns execution state, observed repository-static evidence, and live
-deferral records for [SPEC-0001](../spec.md). The change contract stays in
-[SPEC-0001](../spec.md) and the work order stays in
-[SPEC-0001-PLAN-0001](../plan.md).
+This Task owns execution state, observed repository-static and live
+verification evidence, and `t1` deferral records for [SPEC-0001](../spec.md).
+The change contract stays in [SPEC-0001](../spec.md) and the work order stays
+in [SPEC-0001-PLAN-0001](../plan.md).
 
 ## 내용 계약
 
 ### 입력과 전제
 
-Branch `fix/k3s-stability-and-resource-hardening` starts from `main` at
-`26762f46`. On `2026-12-26` (request `8f1d264490b0922e`), the operator
-completed an interactive `/grill-me` alignment and authorized implementing
-`inc-2026-0002`, Stage 03 documentation, `infrastructure/` stabilization
-changes, and `gitops/apps/root/` resource hardening on this local feature
-branch with logical commits, while deferring live cluster mutation,
-`--cluster-init`, push, PR creation, and merge until the 25-hour `k3s-db`
-measurement (`t1`) completes.
+Branch `fix/k3s-stability-and-resource-hardening` started from `main` at
+`26762f46`. On `2026-12-26`, following operator `/grill-me` review and explicit
+live-rollout authorization, PR #612 (`b2c455a4`) merged to `main` after Hosted
+CI passed, in-place control-plane isolation and resource hardening were applied
+and verified live on `k3d-hyhome` (`EVD-008`, `EVD-009`), and `SPEC-0001` /
+`SPEC-0001-PLAN-0001` entered `approved` in PR #615 (`d498c3e0`). Datastore
+selection (`SQLite` vs `--cluster-init`) and cluster rebuild remain deferred
+until `t1` (`2026-12-27T10:03:58+09:00`).
 
 ### 본문과 규칙
 
@@ -44,19 +44,19 @@ measurement (`t1`) completes.
 
 ##### Objective and Parent
 
-Execute `WORK-001`, `WORK-002`, and `WORK-003` of
+Execute `WORK-001` through `WORK-004` of
 [SPEC-0001-PLAN-0001](../plan.md) for criteria `AC-0001` through `AC-0004` of
 [SPEC-0001](../spec.md).
 
 ##### Inputs and Authority
 
-- **Allowed Paths**: `docs/03.specs/0001-k3s-stability-and-resource-hardening/`, `docs/03.specs/README.md`, `docs/05.operations/04.incidents/2026/inc-0002-k3s-kine-sqlite-crash-loop/incident.md`, `docs/05.operations/04.incidents/README.md`, `infrastructure/k3d/k3d-cluster.yaml`, `infrastructure/argocd/values-local.yaml`, `infrastructure/bootstrap-local.sh`, `gitops/apps/root/platform-cert-manager-app.yaml`, `gitops/apps/root/platform-external-secrets-operator-app.yaml`, `gitops/apps/root/platform-traefik-app.yaml`
-- **Forbidden Paths**: `secrets/`, `docs/98.archive/`, `.github/`, `.agents/hooks.json`, `policy/`, and live cluster state
-- **Approval Required**: operator request `8f1d264490b0922e` (`2026-12-26`, Antigravity `/grill-me` session) authorizes feature-branch authoring, local static QA, and local logical commits. Push, PR creation, merge to `main`, live operator-approved `kubectl taint`, operator-approved `helm upgrade`, and cluster rebuild remain unapproved and deferred until `t1` completes.
-- **Static Validation**: `scripts/qa.py quick`, commit-hook `scripts/qa.py staged`, `bash scripts/validate-infrastructure-contracts.sh`, `bash scripts/validate-gitops-structure.sh`, `bash scripts/validate-k8s-manifests.sh .`, `bash scripts/check-secret-handling.sh .`, `bash scripts/validate-policy-gates.sh .`, `bash -n infrastructure/bootstrap-local.sh`, offline `helm template`
-- **Live Validation**: DEFER until operator completes 25-hour `k3s-db` write-rate baseline (`t1`) and approves live rollout
+- **Allowed Paths**: `docs/03.specs/0001-k3s-stability-and-resource-hardening/`, `docs/03.specs/README.md`, `docs/05.operations/04.incidents/2026/inc-0002-k3s-kine-sqlite-crash-loop/incident.md`, `docs/05.operations/04.incidents/README.md`, `docs/05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md`, `infrastructure/k3d/k3d-cluster.yaml`, `infrastructure/argocd/values-local.yaml`, `infrastructure/bootstrap-local.sh`, `infrastructure/verify/verify-cluster.sh`, `gitops/apps/root/`, `scripts/validate-infrastructure-contracts.sh`, `tests/`
+- **Forbidden Paths**: `secrets/`, `docs/98.archive/`, `.github/`, `.agents/hooks.json`, `policy/`, and any workspace outside `hy-home.k8s`
+- **Approval Required**: operator `/grill-me` authorizations (`2026-12-26`) covered feature-branch authoring, PR #612 merge (`b2c455a4`), in-place `kubectl taint`, `argocd` rev 2 / `metallb` rev 4 `helm upgrade`, and live `run-all.sh` verification. Cluster rebuild and `--cluster-init` remain deferred until `t1` completes.
+- **Static Validation**: `scripts/qa.py quick`, commit-hook `scripts/qa.py staged`, `bash scripts/validate-infrastructure-contracts.sh`, `bash scripts/validate-gitops-structure.sh`, `bash scripts/validate-k8s-manifests.sh .`, `bash scripts/check-secret-handling.sh .`, `bash scripts/validate-policy-gates.sh .`, `bash -n infrastructure/bootstrap-local.sh`, offline `helm template`, `cluster-gate`
+- **Live Validation**: completed for PR #612 in-place rollout (`EVD-009`, `run-all.sh` 6/6 PASS); 72-hour post-SSD stability and `t1` datastore decision remain open with operator
 - **Secret / Vault Handling**: no secret value, token, or kubeconfig content is read or written
-- **Rollback Plan**: revert feature-branch commits; if later applied live, untaint `k3d-hyhome-server-0` and run `helm rollback`
+- **Rollback Plan**: untaint `k3d-hyhome-server-0`, roll back `argocd` / `metallb` Helm releases, and revert `b2c455a4`
 - **Evidence Location**: this Task
 
 #### Execution Log
@@ -65,34 +65,34 @@ Execute `WORK-001`, `WORK-002`, and `WORK-003` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | draft | none |
-| WORK-002 | WORK-002 | platform | draft | none |
-| WORK-003 | WORK-003 | platform | draft | none |
-| WORK-004 | WORK-004 | platform | draft | none |
+| WORK-001 | WORK-001 | platform | ready | none |
+| WORK-002 | WORK-002 | platform | ready | none |
+| WORK-003 | WORK-003 | platform | ready | none |
+| WORK-004 | WORK-004 | platform | ready | none |
 
-Prepared `inc-2026-0002`, `SPEC-0001`, `SPEC-0001-PLAN-0001`, `SPEC-0001-TSK-0001`,
-and README navigation updates (`7890a48`), applied `infrastructure/`
-stabilization and resource bounds (`c79d92e`), and applied `gitops/apps/root/`
-platform resource bounds (`bb10b73`) on branch
-`fix/k3s-stability-and-resource-hardening` (base `main` `26762f46`). Work item
-rows remain `draft` pending operator Spec/Plan approval and `t1` datastore
-decision.
+Completed `WORK-001` (`7890a48`), `WORK-002` (`c79d92e`), `WORK-003`
+(`bb10b73`), and `WORK-004`, merged PR #612 (`b2c455a4`) after Hosted CI
+(`EVD-008`), and verified live in-place rollout (`EVD-009`). With `SPEC-0001`
+and `SPEC-0001-PLAN-0001` approved on `main` (`d498c3e0`), Task rows advance
+along the declared `draft -> ready` lifecycle edge while `t1` datastore
+evaluation and 72-hour stability remain open operator conditions.
 
 ##### Blockers and Decisions
 
-- Live cluster mutation (operator-approved `kubectl taint`, operator-approved `helm upgrade`, or rebuild) and
-  datastore selection (SQLite vs embedded etcd `--cluster-init`) are deferred
-  until the operator's 25-hour `k3s-db` write-rate measurement (`t1`) finishes.
+- Cluster rebuild and datastore selection (`SQLite` vs embedded etcd
+  `--cluster-init`) remain deferred until the operator's 25-hour `k3s-db`
+  write-rate measurement (`t1 = 2026-12-27T10:03:58+09:00`) finishes; canonical
+  decision criteria and operator commands live in `RUN-0001`.
 - External PostgreSQL Kine backend is excluded under `PROD-ADR-0015`.
 
 ##### Lifecycle Traceability
 
 | Item | Upstream criterion | Result | Evidence |
 | --- | --- | --- | --- |
-| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | Pending static QA |
-| WORK-002 | [AC-0002](../spec.md#criteria) | NOT_RUN | Pending infrastructure edits and static QA |
-| WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | Pending GitOps edits and static QA |
-| WORK-004 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | Pending static QA |
+| WORK-001 | [AC-0001](../spec.md#criteria) | NOT_RUN | EVD-004 |
+| WORK-002 | [AC-0002](../spec.md#criteria) | NOT_RUN | EVD-005 |
+| WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-006 |
+| WORK-004 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | NOT_RUN | EVD-007, EVD-008, EVD-009 |
 
 #### Verification Evidence
 
@@ -150,13 +150,18 @@ The Plan promotes no durable contract (`none`); `inc-2026-0002` is tracked separ
 
 ### 적용 방법
 
-Update this Task as `WORK-001` through `WORK-003` execute and record exact
-static QA evidence rows while keeping live validation `DEFER` until `t1`.
+PR #612 (`b2c455a4`) static and live in-place rollout evidence is recorded in
+`EVD-004` through `EVD-009`. Advance this Task (`ready -> in-progress ->
+completed`) after the operator completes the `t1` datastore decision
+(`RUN-0001`), host SSD bind mount (`/srv/k3d-hyhome/server-db`), and 72-hour
+`k3d-hyhome-server-0` stability confirmation.
 
 ### 확인 기준
 
-Static checks verify repository files and staged commits only; live cluster
-taint, Helm upgrade, and 72-hour stability remain `DEFER` until after `t1`.
+Static checks verify repository files and staged commits; Hosted CI verifies
+PR #612 checks (`EVD-008`); live `run-all.sh` verifies in-place isolation and
+reconciliation (`EVD-009`); `t1` datastore decision and 72-hour stability
+remain open with the operator.
 
 ## 관계와 출처
 

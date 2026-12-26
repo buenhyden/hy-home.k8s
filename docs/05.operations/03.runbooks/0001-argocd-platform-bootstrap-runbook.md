@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.3.9"
+version: "2.4.0"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-26"
 artifact_id: "RUN-0001"
 ---
 
@@ -438,23 +438,29 @@ reconciliation이다.
 
 ###### Control-Plane Isolation and MetalLB L2-Only In-Place Update
 
-재구축 없이 기존 클러스터에 `k3d-hyhome-server-0` control-plane taint, Argo CD
-`180s` reconciliation·리소스 상한, MetalLB L2 전용(`frrk8s.enabled=false`)을
-반영할 때는 승인된 운영 창구에서 아래 순서로 실행한다. 반영 후
-`CHECK_CONTROL_PLANE_ISOLATION=true bash infrastructure/verify/verify-cluster.sh`와
-`bash infrastructure/verify/run-all.sh`로 검증한다.
+재구축 없이 기존 클러스터에 `k3d-hyhome-server-0` control-plane taint,
+`PriorityClass` 선적용, Argo CD `180s` reconciliation·리소스 상한·`platform-critical`,
+MetalLB L2 전용(`frrk8s.enabled=false`)·`platform-critical`을 반영할 때는
+승인된 운영 창구에서 아래 순서로 실행한다. 반영 후
+`CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh`로
+검증한다.
 
 ```bash
 # operator-approved: isolate regular workloads from k3d-hyhome-server-0
 kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane=true:NoSchedule
 
-# operator-approved: apply Argo CD 180s reconciliation and resource bounds
+# operator-approved: ensure cluster PriorityClasses exist before Helm upgrades
+kubectl apply -f gitops/platform/namespaces/priority-classes.yaml
+
+# operator-approved: apply Argo CD 180s reconciliation, resource bounds, and platform-critical
 helm upgrade --install argocd argo/argo-cd --version 10.4.0 -n argocd \
   -f infrastructure/argocd/values-local.yaml
 
-# operator-approved: switch MetalLB to L2-only (disable unused frr-k8s) and bound resources
+# operator-approved: switch MetalLB to L2-only (disable unused frr-k8s), bound resources, and set platform-critical
 helm upgrade --install metallb metallb/metallb --version 0.16.1 -n metallb-system \
   --set frrk8s.enabled=false --set speaker.frr.enabled=false \
+  --set controller.priorityClassName=platform-critical \
+  --set speaker.priorityClassName=platform-critical \
   --set controller.resources.requests.cpu=25m --set controller.resources.requests.memory=64Mi \
   --set controller.resources.limits.cpu=200m --set controller.resources.limits.memory=256Mi \
   --set speaker.resources.requests.cpu=25m --set speaker.resources.requests.memory=64Mi \
@@ -468,16 +474,35 @@ taint를 해제하고 `argocd`·`metallb` 릴리스를 이전 revision으로 되
 ###### Datastore Decision Gate (`t1`) and Cluster Rebuild Bundle
 
 25시간 `k3s-db` 쓰기량 기준선(`t0 = 2026-12-26T09:03:58+09:00` → `t1 = 2026-12-27T10:03:58+09:00`)
-수집이 완료되면 운영자는 아래 기준으로 `k3d-hyhome-server-0` 데이터스토어와
-차기 재구축 번들을 판정한다.
+수집이 완료되면 운영자는 아래 판정표와 절차에 따라 `k3d-hyhome-server-0`
+데이터스토어와 차기 재구축 번들을 판정한다.
 
 | 조건 (`t1` 실측 및 SSD 이전 후 관측) | 권장 선택 | 근거 및 주의사항 |
 | --- | --- | --- |
 | SSD(`/srv/k3d-hyhome/server-db`) 적용 후 72시간 `k3d-hyhome-server-0` 무재시작 + Kine `Transaction commit failed` 0건 | **SQLite + SSD 유지** (`8ab00bb3`) | 단일 컨트롤 플레인(256GB SATA SSD)에서 embedded etcd 대비 SSD 쓰기량(TBW)과 RAM(~200MiB) 부담이 현저히 낮음. |
 | SSD 이전 후에도 SQLite 단일 writer 잠금 충돌(`Transaction commit failed`) 재발 + `t1` 일일 SSD 쓰기 여유 충분 | **`--cluster-init` (embedded etcd) 전환** | 별도 ADR 승인 후 `k3d-cluster.yaml`에 `--cluster-init`을 추가하고 `bootstrap-local.sh`로 재구축(재구축 전후 `RUN-0011` OpenBao CA 재등록 필수). |
 
-차기 클러스터 재구축을 수행할 때는 아래 항목을 함께 번들링해 검토한다:
+1. **`t1` 관측 수집(읽기 전용)**: 호스트의 `storage-write-rate.py` 25시간 리포트,
+   `k3d-hyhome-server-0` 가동 시간·재시작 횟수, Kine `Transaction commit failed`
+   재발 여부를 수집한다.
 
-- `--disable=local-storage`: 클러스터 내 PVC/PV 0개(`PROD-ADR-0015` 외부 상태 저장소 원칙)이므로 유일한 잔존 `BestEffort` 파드이자 `server-0` 격리 예외인 `local-path-provisioner`를 제거.
-- kubelet 이미지 GC 임계값(`--kubelet-arg=image-gc-high-threshold=70`, `--kubelet-arg=image-gc-low-threshold=60`): HDD Docker 볼륨의 컨테이너 이미지 누적 완화.
-- `/srv/k3d-hyhome/server-db` 호스트 SSD 디렉터리 사전 생성 및 소유권 확인(`8ab00bb3`).
+   ```bash
+   docker ps --filter name=k3d-hyhome-server-0 --format '{{.Names}} {{.Status}}'
+   docker inspect k3d-hyhome-server-0 --format 'RestartCount={{.RestartCount}} StartedAt={{.State.StartedAt}}'
+   docker logs --since 25h k3d-hyhome-server-0 2>&1 | rg -c 'Transaction commit failed|Slow SQL' || true
+   ```
+
+2. **클러스터 재구축 시 번들링 절차(운영자 승인 필요)**:
+   - 재구축 전 `k3d-cluster.yaml`에 함께 반영할 후보를 검토한다:
+     - `--disable=local-storage`: 클러스터 내 PVC/PV 0개(`PROD-ADR-0015` 외부 상태 저장소 원칙)이므로 유일한 잔존 `BestEffort` 파드이자 `server-0` 격리 예외인 `local-path-provisioner`를 제거.
+     - kubelet 이미지 GC 임계값(`--kubelet-arg=image-gc-high-threshold=70`, `--kubelet-arg=image-gc-low-threshold=60`): HDD Docker 볼륨의 컨테이너 이미지 누적 완화.
+   - 호스트 SSD 바인드 마운트 경로(`/srv/k3d-hyhome/server-db`, `8ab00bb3`) 존재와 소유권을 확인한다.
+
+   ```bash
+   sudo install -d -m 0755 /srv/k3d-hyhome/server-db
+   df -Th /srv/k3d-hyhome/server-db
+   ```
+
+   - 기존 클러스터 삭제 → 본 런북 4단계의 재구축 사전 점검(`docker ps/network/volume` 잔여물 0 확인) → `./infrastructure/bootstrap-local.sh` 실행 → [RUN-0011 클러스터 재구축](./0011-openbao-cluster-integration-runbook.md#cluster-rebuild) OpenBao CA 재등록 → `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS 확인.
+3. **재구축 없이 현 클러스터를 유지할 경우**:
+   - `t1` 이후 위 `Control-Plane Isolation and MetalLB L2-Only In-Place Update`의 `argocd`·`metallb` `helm upgrade` 2건을 실행해 라이브 `argocd`/`metallb` 10개 파드에도 `platform-critical` `PriorityClass`를 적용한다.
