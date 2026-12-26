@@ -199,7 +199,11 @@ warn_tcp_dependency "tempo" "$EXTERNAL_HOST_IP" "3200"
 warn_tcp_dependency "alloy" "$EXTERNAL_HOST_IP" "4322"
 # Prometheus API and Grafana are reached through the external Traefik on 443.
 
-echo "[5/11] Install MetalLB and configure IP pool"
+echo "[5/11] Install PriorityClasses, MetalLB and configure IP pool"
+# Apply PriorityClass tiers before MetalLB and Argo CD so pods referencing
+# platform-critical pass admission during initial bootstrap; platform-namespaces
+# adopts these objects declaratively once Argo CD reconciles.
+kubectl apply -f "$ROOT_DIR/gitops/platform/namespaces/priority-classes.yaml"
 helm repo add metallb https://metallb.github.io/metallb
 helm repo update metallb
 # 이 --version 값이 bootstrap용 MetalLB chart pin의 직접 소유자다.
@@ -210,6 +214,8 @@ helm upgrade --install metallb metallb/metallb \
   -n metallb-system --create-namespace \
   --set frrk8s.enabled=false \
   --set speaker.frr.enabled=false \
+  --set controller.priorityClassName=platform-critical \
+  --set speaker.priorityClassName=platform-critical \
   --set controller.resources.requests.cpu=25m \
   --set controller.resources.requests.memory=64Mi \
   --set controller.resources.limits.cpu=200m \

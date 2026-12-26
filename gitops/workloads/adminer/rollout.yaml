@@ -19,7 +19,7 @@ spec:
       # sidecar는 mesh 설정을 기동 시에만 읽는다. mesh 설정이 바뀌면 이 값을
       # 바꿔 canary로 pod를 교체한다.
       annotations:
-        mesh.hy-home/sidecar-config: "otlp-tracing"
+        mesh.hy-home/sidecar-config: "otlp-tracing-proxy-500m"
         # One canary step through the Traefik router.
         rollouts.hy-home/canary-check: "spec-0121-traefik"
     spec:
