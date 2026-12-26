@@ -1,6 +1,6 @@
 ---
 title: "Pod Security Admission Per-namespace Adoption"
-version: "2.0.6"
+version: "2.0.7"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -223,16 +223,19 @@ which has no pods.
 
 ### 관련 문서
 
-**Current-state clarification (2026-12-26).** Live Istio CNI verification on
-`k3d-hyhome` completed with all four `istio-cni-node` DaemonSet pods ready and
-every container (including `istio-validation` and `istio-proxy`) in `apps` and
-`traefik` passing Restricted. Both namespaces (`namespace-apps.yaml`,
-`namespace-traefik.yaml`) are now promoted to `enforce: restricted` pinned to
-`v1.36` with unpinned `audit: restricted` and `warn: restricted` (PR #613,
-`d4b47155`, live-verified via `run-all.sh`). The five Helm-owned namespaces
-(`cert-manager`, `external-secrets`, `headlamp`, `argo-rollouts`, and `argocd`
-with `Prune=false`) intentionally remain `audit`/`warn: restricted` without
-`enforce`, and `istio-system` remains `privileged`.
+**Current-state clarification (2026-12-26, updated under SPEC-0005).** Live
+Istio CNI verification on `k3d-hyhome` completed with all four `istio-cni-node`
+DaemonSet pods ready and every container in `apps` and `traefik` passing
+Restricted (`PR #613`, `d4b47155`). Server-side `kubectl label --dry-run=server`
+verification (`2026-12-26`) further confirmed zero Restricted violations across
+`argo-rollouts`, `cert-manager`, `external-secrets`, and `headlamp`. All eight
+non-exempt namespaces (`monitoring`, `platform`, `apps`, `traefik`,
+`argo-rollouts`, `cert-manager`, `external-secrets`, and `headlamp`) now enforce
+`restricted` pinned to `v1.36` with unpinned `audit: restricted` and
+`warn: restricted`. Only `argocd` (`Prune=false`, kept on `audit`/`warn:
+restricted` without `enforce` to prevent GitOps bootstrap self-lockout per
+`POL-0001 GITOPS-R022`) and `istio-system` (`privileged` for `istio-cni-node`)
+remain outside `enforce: restricted`.
 
 **Current-state clarification (2026-11-05).** The injected namespaces are `apps`
 and `traefik`, both `baseline` at `audit` and `warn` with Istio injection. The

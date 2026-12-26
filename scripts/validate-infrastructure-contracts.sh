@@ -506,7 +506,11 @@ done
 echo "[INFO] verify PSA enforce, expanded NetworkPolicies, apps guardrails, and PriorityClasses"
 for ns_file in \
   "$ROOT_DIR/gitops/platform/namespaces/namespace-apps.yaml" \
-  "$ROOT_DIR/gitops/platform/namespaces/namespace-traefik.yaml"; do
+  "$ROOT_DIR/gitops/platform/namespaces/namespace-traefik.yaml" \
+  "$ROOT_DIR/gitops/platform/namespaces/namespace-argo-rollouts.yaml" \
+  "$ROOT_DIR/gitops/platform/namespaces/namespace-cert-manager.yaml" \
+  "$ROOT_DIR/gitops/platform/namespaces/namespace-external-secrets.yaml" \
+  "$ROOT_DIR/gitops/platform/namespaces/namespace-headlamp.yaml"; do
   require_pattern 'pod-security\.kubernetes\.io/enforce:\s*restricted$' "$ns_file"
   require_pattern "pod-security\\.kubernetes\\.io/enforce-version:\\s*${K8S_MINOR}$" "$ns_file"
 done
@@ -610,22 +614,35 @@ require_pattern 'timeout:\s*30s$' "$ADMINER_VS"
 require_pattern 'attempts:\s*2$' "$ADMINER_VS"
 require_pattern 'CHECK_PLATFORM_GUARDRAILS' "$ROOT_DIR/infrastructure/verify/verify-cluster.sh"
 
-echo "[INFO] verify Ingress NetworkPolicies and Istio L7 AuthorizationPolicy / Sidecar contracts"
+echo "[INFO] verify Ingress NetworkPolicies and Istio L7 AuthorizationPolicy / Sidecar / GA v1 contracts"
 for ingress_np in \
   "$ROOT_DIR/gitops/platform/network-policies/apps-ingress.yaml" \
+  "$ROOT_DIR/gitops/platform/network-policies/argo-rollouts-ingress.yaml" \
+  "$ROOT_DIR/gitops/platform/network-policies/cert-manager-ingress.yaml" \
+  "$ROOT_DIR/gitops/platform/network-policies/external-secrets-ingress.yaml" \
   "$ROOT_DIR/gitops/platform/network-policies/headlamp-ingress.yaml" \
-  "$ROOT_DIR/gitops/platform/network-policies/monitoring-ingress.yaml"; do
+  "$ROOT_DIR/gitops/platform/network-policies/monitoring-ingress.yaml" \
+  "$ROOT_DIR/gitops/platform/network-policies/platform-ingress.yaml" \
+  "$ROOT_DIR/gitops/platform/network-policies/traefik-ingress.yaml"; do
   require_file "$ingress_np"
   require_pattern '^\s+-\s+Ingress$' "$ingress_np"
 done
 ADMINER_AUTHZ="$ROOT_DIR/gitops/workloads/adminer/authorization-policy.yaml"
 ADMINER_SIDECAR="$ROOT_DIR/gitops/workloads/adminer/sidecar.yaml"
+ADMINER_DR="$ROOT_DIR/gitops/workloads/adminer/destination-rule.yaml"
+ADMINER_PA="$ROOT_DIR/gitops/workloads/adminer/peer-authentication.yaml"
 require_file "$ADMINER_AUTHZ"
 require_file "$ADMINER_SIDECAR"
 require_file "$ROOT_DIR/examples/sample-app/authorization-policy.yaml"
 require_pattern 'kind:\s*AuthorizationPolicy$' "$ADMINER_AUTHZ"
 require_pattern 'cluster\.local/ns/traefik/sa/traefik$' "$ADMINER_AUTHZ"
 require_pattern 'kind:\s*Sidecar$' "$ADMINER_SIDECAR"
+require_pattern '^apiVersion:\s*networking\.istio\.io/v1$' "$ADMINER_VS"
+require_pattern '^apiVersion:\s*networking\.istio\.io/v1$' "$ADMINER_DR"
+require_pattern '^apiVersion:\s*security\.istio\.io/v1$' "$ADMINER_PA"
+require_pattern 'kind:\s*Sidecar$' "$TRAEFIK_APP"
+require_pattern 'kind:\s*Sidecar$' "$APPPROJECT_PLATFORM"
+require_pattern 'readOnlyRootFilesystem:\s*true$' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
 for apps_wl_kind in AuthorizationPolicy Sidecar; do
   require_pattern "kind:\\s*${apps_wl_kind}$" "$ROOT_DIR/gitops/clusters/local/appproject-apps.yaml"
 done

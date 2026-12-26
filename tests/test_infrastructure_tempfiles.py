@@ -140,6 +140,8 @@ elif tool == "kubectl" and "version" not in args:
     elif kind == "deployment":
         if any("priorityClassName" in arg for arg in args):
             print(os.environ.get("STUB_CRITICAL_PRIORITY", "platform-critical"), end="")
+        elif any("readOnlyRootFilesystem" in arg for arg in args):
+            print(os.environ.get("STUB_HEADLAMP_RO", "true"), end="")
         else:
             print(os.environ.get("STUB_MONITORING_DEP", "3:/healthz"), end="")
     elif kind == "rollout":
@@ -574,6 +576,42 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn(
             "missing AuthorizationPolicy/adminer-allow-traefik", result.stderr
+        )
+
+    def test_cluster_guardrails_rejects_missing_sidecar(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-sidecar"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-sidecar.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_MISSING_SIDECAR="1",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("missing Sidecar/default", result.stderr)
+
+    def test_cluster_guardrails_rejects_writable_headlamp_rootfs(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-headlamp-ro"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-headlamp-ro.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_HEADLAMP_RO="",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(
+            "headlamp/headlamp expected readOnlyRootFilesystem=true", result.stderr
         )
 
     def test_gitops_requires_healthy_and_synced_apps(self) -> None:

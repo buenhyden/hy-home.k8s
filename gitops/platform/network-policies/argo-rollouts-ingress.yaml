@@ -1,0 +1,43 @@
+# argo-rollouts namespace Ingress NetworkPolicy
+# 허용 인그레스:
+#   1. traefik 네임스페이스의 Traefik 파드 (TCP 3100, argo-rollouts-dashboard HTTPS 백엔드)
+#   2. monitoring 네임스페이스의 Alloy 파드 (TCP 8090, controller 메트릭 스크랩)
+#   3. 노드/파드 CIDR (TCP 8080, controller healthz 프로브)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-argo-rollouts
+  namespace: argo-rollouts
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 3100
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy-k8s-logs
+      ports:
+        - protocol: TCP
+          port: 8090
+    - from:
+        - ipBlock:
+            cidr: 10.250.0.0/24
+        - ipBlock:
+            cidr: 10.42.0.0/16
+      ports:
+        - protocol: TCP
+          port: 8080

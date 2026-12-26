@@ -1,0 +1,13 @@
+# platform namespace Ingress NetworkPolicy (default-deny)
+# platform 네임스페이스는 외부 서비스용 헤드리스 Service/EndpointSlice만 선언하며
+# 파드를 실행하지 않으므로 기본 인그레스 차단을 명시한다.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-ingress-platform
+  namespace: platform
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress: []

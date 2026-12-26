@@ -1,10 +1,10 @@
 ---
 title: "Current Local GitOps Platform Architecture Description"
-version: "4.0.4"
+version: "4.0.5"
 type: "product/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-26"
 artifact_id: "PROD-AD-0003"
 scope:
   subject: "hy-home.k8s"
@@ -203,7 +203,7 @@ This AD inherits that description's boundaries for platform validation, interfac
 | Surface or flow | Current source / implementation owner | Evidence boundary |
 | --- | --- | --- |
 | Desired-state tree | [root Application](../../../gitops/clusters/local/root-application.yaml), [root kustomization](../../../gitops/apps/root/kustomization.yaml) | The static structure of root → platform Applications / workload ApplicationSet, not live reconciliation evidence |
-| Local runtime and namespace policy | [k3d config](../../../infrastructure/k3d/k3d-cluster.yaml), [namespace declarations](../../../gitops/platform/namespaces/), [network policies](../../../gitops/platform/network-policies/) | Enforce `restricted` (`v1.36`) on `monitoring`, `platform`, `apps`, and `traefik` (post-CNI live verification); keep five Helm-owned namespaces (`cert-manager`, ESO, `headlamp`, `argo-rollouts`, `argocd` with prune disabled) on `audit`/`warn` restricted and `istio-system` on `privileged`; enforce `apps` `LimitRange`/`ResourceQuota`, cluster `PriorityClass` tiers, 10-namespace egress plus `apps`/`headlamp`/`monitoring` ingress NetworkPolicies, and `apps` Istio `AuthorizationPolicy`/`Sidecar` |
+| Local runtime and namespace policy | [k3d config](../../../infrastructure/k3d/k3d-cluster.yaml), [namespace declarations](../../../gitops/platform/namespaces/), [network policies](../../../gitops/platform/network-policies/) | Enforce `restricted` (`v1.36`) on 8 namespaces (`monitoring`, `platform`, `apps`, `traefik`, `argo-rollouts`, `cert-manager`, ESO, `headlamp`); keep `argocd` (prune disabled) on `audit`/`warn` restricted for bootstrap self-lockout protection and `istio-system` on `privileged`; enforce `apps` `LimitRange`/`ResourceQuota`, cluster `PriorityClass` tiers, 10-namespace egress plus 8 explicit ingress NetworkPolicies (`argocd` uses 5 chart policies, `istio-system` retains `kiali`), Istio GA `v1` workload policies, `apps` `AuthorizationPolicy`, and `apps`/`traefik` `Sidecar/default` |
 | Dispatch and GitHub projections | [Validation Registry](../../../scripts/validation/registry.json), [.github](../../../.github/) | The Registry owns lanes and argv; labels/CODEOWNERS projection parity remains an unassigned assurance residual after its withdrawn Spec left the tree |
 | Platform verification | [Validation Registry](../../../scripts/validation/registry.json), [platform assurance](../../../scripts/validation/platform/assurance.py), [static contract checks](../../../scripts/validate-infrastructure-contracts.sh) | Affected-path and exact-index staged selection compose syntax, structure, policy and product checks with the offline render/schema purpose gate. Per-target evidence identifies depth, tool/version, fallback and result; the runner owns the execution lane. Live observation remains separate. |
 | Cloud examples | [AWS](../../../examples/aws/README.md), [Azure](../../../examples/azure/README.md) | Terraform/Bicep format/validate/lint/build; provider credentials, apply, or deploy need separate approval |
