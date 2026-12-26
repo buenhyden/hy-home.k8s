@@ -15,6 +15,7 @@ spec:
       releaseName: argo-rollouts
       values: | # pragma: allowlist secret
         controller:
+          priorityClassName: platform-standard
           replicas: 1
           resources:
             requests:
@@ -42,6 +43,7 @@ spec:
               readOnly: true
         dashboard:
           enabled: true
+          priorityClassName: platform-standard
           # 이 차트에서 대시보드는 upstream 기본값이 enabled: false 이므로 차트 기본값
           # 그대로면 하드닝 공백이 드러나지 않는다. 이 저장소가 켰으므로 이 저장소가
           # 하드닝한다. 같은 차트의 controller는 아래 세 항목을 기본으로 갖는다.

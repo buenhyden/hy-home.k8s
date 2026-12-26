@@ -18,6 +18,18 @@ spec:
         # 이 단일 키가 istiod를 Restricted로 올리는 유일한 잔여 항목이다.
         seccompProfile:
           type: RuntimeDefault
+        global:
+          priorityClassName: platform-critical
+          # Single-host resource right-sizing (POL-0001 GITOPS-R020): observed
+          # istio-proxy usage is ~3m/56Mi vs upstream defaults of 2000m/1024Mi.
+          proxy:
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
         pilot:
           # istio-cni(sync-wave 1)가 노드에 CNI 플러그인을 설치하므로, 주입되는
           # init container가 istio-init(NET_ADMIN+NET_RAW, runAsUser 0)에서

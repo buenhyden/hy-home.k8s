@@ -26,6 +26,10 @@ spec:
         # IngressClass and publishes Ingress status from this Service. The
         # chart's pod securityContext already sets seccompProfile
         # RuntimeDefault, which covers the injected sidecars.
+        global:
+          checkNewVersion: false
+          sendAnonymousUsage: false
+        priorityClassName: platform-critical
         ingressClass:
           enabled: false
         providers:

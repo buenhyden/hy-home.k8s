@@ -23,6 +23,7 @@ spec:
         # One canary step through the Traefik router.
         rollouts.hy-home/canary-check: "spec-0121-traefik"
     spec:
+      priorityClassName: apps-default
       # UID 100은 추측이 아니라 이미지에서 직접 읽은 값이다:
       # `/etc/passwd`에 `adminer:x:100:101::/home/adminer:/sbin/nologin`.
       # 이미지 config의 USER는 이름(`adminer`)이라 runAsUser 없이 runAsNonRoot만

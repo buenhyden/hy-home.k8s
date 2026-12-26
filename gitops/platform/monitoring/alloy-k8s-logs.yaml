@@ -467,6 +467,7 @@ spec:
         # infrastructure contract checks that it matches.
         checksum/config: 72ff19868c358b9de3aa4f49bd14614fc60891787730c8abd6b9adea9fb67468
     spec:
+      priorityClassName: platform-standard
       serviceAccountName: alloy-k8s-logs
       automountServiceAccountToken: true
       securityContext:

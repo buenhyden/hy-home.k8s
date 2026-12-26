@@ -34,6 +34,7 @@ spec:
         app.kubernetes.io/name: <appname>
         app.kubernetes.io/component: web
     spec:
+      priorityClassName: apps-default
       # 플랫폼 워크로드와 동일한 하드닝 기준선이다.
       #
       # runAsNonRoot와 runAsUser는 반드시 함께 설정한다. 이미지가 USER를 이름으로만

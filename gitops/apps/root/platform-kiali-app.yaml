@@ -14,10 +14,12 @@ spec:
     helm:
       releaseName: kiali
       values: | # pragma: allowlist secret
+        priorityClassName: platform-standard
         cr:
           create: true
           spec:
             deployment:
+              priority_class_name: platform-standard
               resources:
                 requests:
                   cpu: 25m
