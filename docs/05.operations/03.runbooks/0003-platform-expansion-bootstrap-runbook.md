@@ -1,6 +1,6 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.1.14"
+version: "2.1.15"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -194,6 +194,7 @@ curl --fail --silent --show-error --cacert secrets/certs/rootCA.pem \
 - **Observed 2026-12-03 (operator-run live read-only, `k3d-hyhome`, 그날의 `main`, 약 01:55Z)**: node 4개 `Ready`(v1.35.0+k3s1); ArgoCD Application 22개 모두 Synced/Healthy(Git 경로는 그날의 `main`, chart는 ESO 0.17.0·Istio 1.31.4·Kiali 2.10.0·Rollouts 2.40.9·Traefik 42.1.3·cert-manager v1.17.2·Headlamp 0.41.0); 재시작 3회 초과 pod 없음; `vault-backend` Valid와 ExternalSecret 8개 모두 `SecretSynced`(인증 OTLP 전환이 더한 monitoring 항목 포함); adminer Rollout 1/1; `istiod`, `istio-cni-node` 4개, Kiali `Running`, sidecar 주입 namespace는 `apps`·`traefik`; `platform`의 Service와 EndpointSlice port가 Git과 같음(`alloy-external` 4322, `tempo-external` 3200, `valkey-external` 6379→26379); `alloy-k8s-logs` 10분 동안 전송 오류 0. 정상 상태 밖은 인증 OTLP 전환 확인에서 남은 `otlp-probe-*` pod 3개뿐이고, 약 54분 전 `istio-cni-node` 2개의 readiness 503 경고는 전환 시간대의 일시 상태로 지금은 재시작 없이 `1/1 Running`이다.
 - **Observed 2026-12-03 (read-only, 재구축 뒤 `k3d-hyhome`, 약 09:16Z)**: 노드 4개 Ready(v1.36.6+k3s1); Application 22개 Synced/Healthy; cert-manager 1.21.3, ESO 2.15.0, Kiali 2.35.0; `vault-backend` Valid와 ExternalSecret 8개 `SecretSynced`; Kiali의 Prometheus 연결; adminer와 Traefik의 `istio-proxy` sidecar.
 - **Observed 2026-12-27 (read-only, Phase 2 최신화 뒤 `k3d-hyhome`, `553ec1a8`)**: 노드 4개 Ready(v1.36.6+k3s1); Application 22개 Synced/Healthy(cert-manager `v1.22.0`, ESO `3.0.0`, Istio `1.32.2`, Kiali `2.36.1`, Rollouts `2.43.12`, Headlamp `0.47.0`, Traefik `43.4.0`; Bootstrap MetalLB `0.16.2`, Argo CD `10.20.4`/`v3.6.4`); ESO 핵심 CRD `storedVersions=["v1"]`, `vault-backend` Valid, ExternalSecret 8개 `SecretSynced`; `adminer:6.3.2` + `proxyv2:1.32.2` 네이티브 사이드카 카나리 `AnalysisRun` `Successful`·`Healthy`; `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_PLATFORM_GUARDRAILS=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS. <!-- pragma: allowlist secret -->
+- **Observed 2026-12-27 (read-only, SSD 바인드 마운트 재구축 뒤 `k3d-hyhome`, 약 06:20Z)**: 노드 4개 Ready(`v1.36.8+k3s1`, `rancher/k3s:v1.36.8-k3s1`), `/srv/k3d-hyhome/server-db` 바인드 마운트, `local-path-provisioner` 부재, `BestEffort` 파드 0개, Application 22개 Synced/Healthy, `vault-backend` Valid, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready, `run-all.sh` 6/6 PASS, `argo`·`adminer`·`headlamp`·`kiali` HTTPS `200`과 `rollouts` `302`. 재구축 직후 첫 수 분 동안은 이미지 풀과 ESO·cert-manager webhook 준비 순서 때문에 일부 Application이 일시 `OutOfSync`/`Progressing`이었고 Argo CD 재시도로 스스로 수렴했다.
 - **Not applicable**: 반영 전 백업은 ESO 0.17.0이 이미 반영돼 있어 실행하지 않았다.
 - **Unobserved until run**: 클러스터 밖의 `v1beta1` client가 없다는 증명은 관측되지 않은 상태다(계수기 제한). 서버 B의 Tempo·Alloy 쪽 사항은 `hy-home.docker`로 넘겼으며 이 저장소에서 관측하지 않았다. 2026-12-03 점검이 다루지 않은 것: 외부 chart render(마지막 실행 2026-12-02). 2026-12-03 지표 확인에서 traefik에서 adminer로 가는 요청의 `istio_requests_total`이 `connection_security_policy="mutual_tls"`로 관측됐고, 같은 확인에서 이 cluster의 `istio_requests_total`이 HOME Prometheus에 들어왔다.
 - **Evidence to Capture**: static contract output, relevant Kubernetes events, cert-manager logs, Kiali Prometheus connection logs.

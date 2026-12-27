@@ -1,6 +1,6 @@
 ---
 title: "K3s Control Plane Repeated Crash Loop Due to Kine SQLite Transaction Failure"
-version: "0.3.4"
+version: "0.3.5"
 type: "operation/incident"
 status: "mitigated"
 owner: "platform"
@@ -70,7 +70,7 @@ SSD 바인드 마운트 미적용), `server-0` 자체의 HDD I/O 경합 재시�
 | Severity | SEV-3 |
 | Started / detected | 2026-12-24 (dockerd 재시작 기록 기준, 최초 시각 미상) / 2026-12-26T09:25+09:00 |
 | Current state | `mitigated` |
-| Next checkpoint | `/srv/k3d-hyhome/server-db` SSD 바인드 마운트 클러스터 재구축(`RUN-0001` + `RUN-0011`) 완료 후 72시간 무재시작 판정 |
+| Next checkpoint | SSD 바인드 마운트 재구축(2026-12-27 완료, `server-0` 기동 `14:58+09:00`) 후 72시간 무재시작 판정(`2026-12-30T14:58+09:00` 이후) |
 
 ###### Current Status
 
@@ -103,6 +103,7 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 | 2026-12-26T13:55~15:36+09:00 | 후속 하드닝·최신화 완료 및 라이브 검증: PR #617(`b5dd78e1`, `SPEC-0002` 완료 + 모니터링 `startupProbe`), PR #618(`a3d0a811`, `SPEC-0003` 완료), PR #619~#623(`dd21c091`~`ee98a2eb`, `SPEC-0004` 완료: 워크로드 `automountServiceAccountToken: false`, `revisionHistoryLimit: 3`, `grafana/alloy:v1.22.0`, `external-secrets-webhook` `256Mi`, `argocd` rev 3 / `metallb` rev 5 operator-approved `platform-critical` 승격으로 비-`kube-system` 파드 100% `PriorityClass` 적용, `apps`/`headlamp`/`monitoring` Ingress NP 및 `apps` `AuthorizationPolicy`/`Sidecar` 라이브 반영). | operator, platform |
 | 2026-12-26T18:42~18:59+09:00 | 운영자 의도 호스트/Docker 작업으로 `k3d-hyhome-server-0` 정상 종료(`ExitCode=0`, `18:59:40 KST`) 및 재기동(`18:59:45 KST`, `RestartCount=0`) 관측. 재기동 직후 `19:19 KST` 기준 4/4 노드 `Ready`, Argo CD 22/22 `Synced/Healthy`, Prometheus 발화 알림 0건, Kine compaction 정상(`52~139ms`, Slow SQL 0건) 복구 확인. 운영자 확인에 따라 의도된 재기동 주석으로만 기록하고 기존 `t1`(`2026-12-27T10:03:58+09:00`) 판정 일정을 유지한다. | operator |
 | 2026-12-27T12:04+09:00 | `t1`(`10:03:58 KST`) 경과 후 라이브 실측 완료: `k3d-hyhome-server-0` `RestartCount=0`(17시간+ 연속 가동, PR #612 이후 28시간 비정상 종료 0건), 최근 28시간 `Slow SQL`/`Transaction commit failed` 0건, `state.db` `48MB`(`wal` `22MB`), `/proc/1/io` `write_bytes=633 MiB`(약 `0.85 GiB/일`). 운영자 판정으로 **SQLite + SSD(`/srv/k3d-hyhome/server-db`) 유지**를 최종 확정하고 차기 재구축 번들(`--disable=local-storage`, kubelet GC `70%/60%`)을 `k3d-cluster.yaml`에 선언했다. `SPEC-0001`은 인수·완료 정리하며, 호스트 `/srv/k3d-hyhome/server-db` 생성·재구축 및 72시간 안정성 최종 종결(`mitigated → resolved`)은 이 인시던트가 단독 추적한다. | operator, platform |
+| 2026-12-27T14:58~15:21+09:00 | 운영자가 `RUN-0001` + `RUN-0011` 절차로 SSD 바인드 마운트 클러스터 재구축을 실행했다(`k3d-hyhome-server-0` `StartedAt=2026-12-27T05:58:50Z`, `rancher/k3s:v1.36.8-k3s1`, `/srv/k3d-hyhome/server-db` 마운트, `state.db` `31MB`). 15:21 KST 읽기 전용 관측: 노드 4/4 `Ready`(`v1.36.8+k3s1`), `local-path-provisioner` 부재, `BestEffort` 파드 0개, Argo CD 22/22 `Synced/Healthy`, `vault-backend` `Valid`, ExternalSecret 8/8 `SecretSynced`, 인증서 5/5 `Ready`, `run-all.sh` 6/6 PASS, 5개 HTTPS 엔드포인트 응답(`200`/`302`), Kine `Slow SQL`/`Transaction commit failed` 0건. OpenBao bootstrap 토큰 폐기와 snapshot 이동은 운영자가 완료했다고 보고했다. 72시간 무재시작 판정은 `2026-12-30T14:58+09:00` 이후다. | operator, agent observation |
 
 ###### Decisions
 
@@ -122,7 +123,7 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 | --- | --- | --- | --- |
 | control-plane taint, Argo CD 180s, MetalLB L2-only, BestEffort 파드 리소스 하드닝을 `main`에 병합하고 인플레이스 라이브 반영·검증 | platform / operator | PR #612 병합(`b2c455a4`), Hosted CI PASS, `run-all.sh` 6/6 PASS | `SPEC-0001-TSK-0001` (`EVD-008`, `EVD-009`), 2026-12-26 11:31 KST `run-all.sh` PASS |
 | 25시간 `k3s-db` 쓰기량 기준선(`t0 → t1`) 실측 및 데이터스토어 최종 판정(SQLite + SSD 확정) + 차기 재구축 번들(`--disable=local-storage`, kubelet GC `70%/60%`) 선언 | operator / platform | `t1` 이후 28시간 `Slow SQL`/`Transaction commit failed` 0건 및 쓰기량 실측 완료 | 2026-12-27 12:04 KST 읽기 전용 실측(`RestartCount=0`, `0.85 GiB/일`) 및 `RUN-0001` v2.4.2 |
-| 실행 중 `k3d-hyhome-server-0`의 SQLite DB를 SSD(`/srv/k3d-hyhome/server-db`)로 바인드 마운트하는 클러스터 재구축(`RUN-0001` + `RUN-0011`) 및 재구축 후 72시간 `server-0` 무재시작 확인 | operator | `/srv/k3d-hyhome/server-db` 마운트 확인 및 72시간 `k3d-hyhome-server-0` 무재시작 후 `resolved` 전이 | none |
+| `k3d-hyhome-server-0`의 SQLite DB를 SSD(`/srv/k3d-hyhome/server-db`)로 바인드 마운트하는 클러스터 재구축(`RUN-0001` + `RUN-0011`) 실행 및 재구축 후 72시간 `server-0` 무재시작 확인 | operator | 재구축은 `2026-12-27` 완료. 72시간 `k3d-hyhome-server-0` 무재시작(`2026-12-30T14:58+09:00` 이후) 확인 후 `resolved` 전이 | 2026-12-27 15:21 KST 읽기 전용 관측(재구축 직후 `run-all.sh` 6/6 PASS, `RestartCount=0`, Kine 오류 0건) |
 | `hy-home.docker` 호스트 Swap(`14Gi/15Gi`, Airflow/Celeryd 4.06GiB) 완화 및 Prometheus `K3dControlPlaneRestarting` 알림·inhibit 보강 | operator | `hy-home.docker` 측 호스트 부하 완화 및 알림 규칙 반영 | none |
 
 #### Resolution
@@ -139,12 +140,14 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 
 ##### Remaining Work
 
-1. 호스트 `/srv/k3d-hyhome/server-db` 생성 및 `RUN-0001`·`RUN-0011` 절차에 따른
-   SSD 바인드 마운트 클러스터 재구축(재구축 시 `k3d-cluster.yaml`의
-   `--disable=local-storage` 및 kubelet GC `70%/60%` 자동 적용) + `hy-home.docker`
-   호스트 부하·Prometheus control-plane 알림 보강 (owner: operator).
-2. SSD 재구축 후 72시간 `k3d-hyhome-server-0` 무재시작 및 Kine 오류 0건 확인 뒤
-   이 인시던트를 `mitigated → resolved`로 전이 (owner: operator).
+1. (완료 2026-12-27) 호스트 `/srv/k3d-hyhome/server-db` 생성 및 `RUN-0001`·`RUN-0011`
+   절차에 따른 SSD 바인드 마운트 클러스터 재구축. `--disable=local-storage`,
+   kubelet GC `70%/60%`, `rancher/k3s:v1.36.8-k3s1`이 함께 적용됐다.
+2. `hy-home.docker` 호스트 부하·Prometheus control-plane 알림 보강
+   (owner: operator, 별도 워크스페이스).
+3. `2026-12-30T14:58+09:00` 이후 `k3d-hyhome-server-0` 72시간 무재시작 및 Kine
+   오류 0건을 확인한 뒤 이 인시던트를 `mitigated → resolved`로 전이
+   (owner: operator).
 
 ###### Evidence Sources
 

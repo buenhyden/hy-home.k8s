@@ -1,10 +1,10 @@
 ---
 title: "OpenBao Cluster Integration Runbook"
-version: "1.1.2"
+version: "1.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-27"
 artifact_id: "RUN-0011"
 ---
 
@@ -312,6 +312,7 @@ kubectl --context k3d-hyhome -n monitoring rollout restart deployment/alloy-k8s-
 ##### Unverified Conditions
 
 - **Observed 2026-12-03 (`k3d-hyhome`, Kubernetes 1.36.6)**: 클러스터 재구축을 이 순서로 실행했다. 노드 4개 Ready, Application 22개 Synced/Healthy, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready였다. bootstrap 토큰 폐기는 운영자가 완료했다고 보고했다.
+- **Observed 2026-12-27 (`k3d-hyhome`, Kubernetes 1.36.8)**: SSD 바인드 마운트 재구축에서 이 순서(삭제, 생성, CA 추출, snapshot 뒤 CA 등록, bootstrap 토큰 확인, bootstrap, 동기화 확인, 토큰 폐기)를 실행했다. 노드 4개 Ready, `vault-backend` Valid, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready, Application 22개 Synced/Healthy였다. bootstrap 토큰 폐기와 snapshot 이동은 운영자가 완료했다고 보고했다. 재구축 직후 수 분 동안은 ESO webhook 준비 전이라 일부 Application이 일시 `OutOfSync`였고 Argo CD 재시도로 수렴했다.
 - **Unobserved**: 2026-12-03 검토 뒤 고친 명령(CA 등록, 토큰 확인과 폐기, 클립보드 복사)은 아직 실행하지 않았다. Kiali Grafana, Slack, OTLP 토큰 절차는 hy-home.docker RUN-0096(2.1.0)에서 옮겼고 아직 실행하지 않았다.
 
 ##### Lifecycle Traceability
