@@ -1,10 +1,10 @@
 ---
 title: "03.specs"
-version: "1.0.14"
+version: "1.0.15"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-26"
+updated: "2026-12-27"
 ---
 
 # 03.specs
@@ -79,18 +79,18 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 
 ```text
 03.specs/
-├── 0001-k3s-stability-and-resource-hardening/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
 └── work-residue-ledger.json
 ```
 
-현재 package는 다음과 같다. 상태와 인수 여부는 각 문서가 소유한다.
+현재 열려 있는 Stage 03 변경 패키지는 없다(`SPEC-0001`은 인수·완료 후
+`WS-ADR-0019`에 따라 트리를 떠났으며, 지속 운영 추적은 `inc-2026-0002`와
+`RUN-0001`이 소유한다).
 
 | Path | Purpose |
 | --- | --- |
-| [0001-k3s-stability-and-resource-hardening/](./0001-k3s-stability-and-resource-hardening/) | `k3d-hyhome` control-plane 격리, Kine 부하 감축 및 플랫폼 파드 리소스 하드닝 변경 패키지 (`SPEC-0001`). |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
