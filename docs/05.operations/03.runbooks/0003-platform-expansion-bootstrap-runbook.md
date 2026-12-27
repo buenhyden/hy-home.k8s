@@ -1,10 +1,10 @@
 ---
 title: "Platform Expansion Bootstrap Runbook"
-version: "2.1.13"
+version: "2.1.14"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-27"
 artifact_id: "RUN-0003"
 ---
 
@@ -27,7 +27,7 @@ artifact_id: "RUN-0003"
 
 ##### Targets
 
-Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 Application manifest가 선언한 판본으로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 2026-12-02 `k3d-hyhome` 읽기 전용 관측에서 `istiod`와 `istio-cni`는 1.31.4로 실행 중이었고 세 Istio Application은 Synced/Healthy였다. 클러스터 재생성은 운영자 승인으로 실행하며, 이후 Istio 판본을 올릴 때도 Istio가 지원하는 minor 단계만 넘는다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali chart는 Application manifest가 선언한 판본이며 설치된 Istio가 요구하는 Kiali 최소 판본 이상이어야 한다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 1.31.4 재구축 점검"을 따른다.
+Ingress controller는 Traefik이다(Istio IngressGateway는 gateway를 선언하지 않아 비활성). Istio는 `base`, `cni`, `istiod` chart를 `https://blob.istio.io/istio-release/charts`에서 Application manifest가 선언한 판본으로 설치하도록 Git에 선언돼 있고, 플랫폼 호스트는 단일 Linux 서버(WSL2 자원 예산이 아니다)이다. 2026-12-02 `k3d-hyhome` 읽기 전용 관측에서 `istiod`와 `istio-cni`는 1.31.4로 실행 중이었고 세 Istio Application은 Synced/Healthy였다. 클러스터 재생성은 운영자 승인으로 실행하며, 이후 Istio 판본을 올릴 때도 Istio가 지원하는 minor 단계만 넘는다. Sidecar 주입은 namespace opt-in이며 `apps`와 `traefik`이 주입 대상, `monitoring`은 명시적 비주입이다. Kiali chart는 Application manifest가 선언한 판본이며 설치된 Istio가 요구하는 Kiali 최소 판본 이상이어야 한다. chart 저장소 `blob.istio.io`는 `istio-release.r2.istio.io`로 redirect하므로 Argo CD repo-server가 두 host 모두에 도달해야 한다. 재생성 뒤 확인은 아래 Steps의 "Istio 재구축 점검"을 따른다.
 
 External Secrets Operator는 Application manifest가 선언한 chart와 `external-secrets.io/v1` 문서로 선언돼 있다. 1.x부터 ExternalSecret에 `externalsecrets.external-secrets.io/externalsecret-cleanup` finalizer가 붙는다. 1.0 미만으로 되돌리면 이 finalizer를 처리할 controller가 없어, ExternalSecret을 삭제할 때 finalizer를 직접 지워야 한다. chart 판본을 바꾸기 전후에는 아래 Steps의 "ESO chart 반영 점검"을 따른다.
 
@@ -146,11 +146,11 @@ Ready가 아니면 중단하고 Escalation의 Next Owner를 따른다.
 - 반영 전 백업: 해당 없음. ESO 0.17.0이 이미 반영돼 있었다.
 - CRD conversion: 관측됨. `externalsecrets`, `secretstores`, `clustersecretstores`, `clusterexternalsecrets`의 `external-secrets.io` CRD 네 개 모두 `spec.conversion.strategy`가 `None`이었다.
 
-###### Istio 1.31.4 재구축 점검
+###### Istio 재구축 점검
 
 모든 항목은 클러스터 재생성 뒤 운영자가 실행하는 관측이며, 실행하기 전에는 미관측이다.
 
-1. `istio-base`, `istio-cni`, `istiod` 세 Application이 1.31.4로 Synced/Healthy인지, `istiod`가 CNI redirection으로 동작하는지 확인한다.
+1. `istio-base`, `istio-cni`, `istiod` 세 Application이 `gitops/apps/root/platform-istio-*-app.yaml`에 고정된 `targetRevision`(현행 `1.32.2`, PROD-ADR-0025)으로 Synced/Healthy인지, `istiod`가 CNI redirection으로 동작하는지 확인한다.
 2. STRICT mTLS가 선언대로 적용되는지 확인한다(주입된 workload 간 plaintext 요청이 거부되는지 포함).
 3. `adminer` canary: 1.31의 native sidecar 주입으로 pod 모양이 바뀌어도 Rollout이 정상 진행되는지 확인한다.
 4. Kiali가 Prometheus·Grafana에 연결되는지, telemetry 지표가 수집되는지, tracing provider(Tempo, Alloy OTLP)로 trace가 도달하는지 확인한다. 연결 복구는 [RUN-0005](./0005-kiali-observability-connectivity-runbook.md)을 따른다.
@@ -193,6 +193,7 @@ curl --fail --silent --show-error --cacert secrets/certs/rootCA.pem \
 - **Observed 2026-12-02 (operator-run live, `k3d-hyhome`, 약 12:40-13:30Z)**: ESO CRD conversion `None`(네 CRD), 저장소 밖 `v1beta1` client는 API 서버 계수기 출력 없음(계수기가 약 하루분이고 미제공 version의 label이 다를 수 있어 제한적), adminer canary Rollout Healthy(ready 1, want 1), `istiod` CNI redirection(`istio-init` 없음, `istio-cni-node` 4개), unmeshed pod의 plaintext 거부(`Connection reset by peer`, exit 56), Kiali 그래프와 24시간 무오류 로그, tracing end to end(Alloy OTLP `rq_success 4`, Tempo trace `9b0bb30bf745e97dbd1c71da25faf07c`). 세부는 Steps의 각 관측 상태 목록에 있다.
 - **Observed 2026-12-03 (operator-run live read-only, `k3d-hyhome`, 그날의 `main`, 약 01:55Z)**: node 4개 `Ready`(v1.35.0+k3s1); ArgoCD Application 22개 모두 Synced/Healthy(Git 경로는 그날의 `main`, chart는 ESO 0.17.0·Istio 1.31.4·Kiali 2.10.0·Rollouts 2.40.9·Traefik 42.1.3·cert-manager v1.17.2·Headlamp 0.41.0); 재시작 3회 초과 pod 없음; `vault-backend` Valid와 ExternalSecret 8개 모두 `SecretSynced`(인증 OTLP 전환이 더한 monitoring 항목 포함); adminer Rollout 1/1; `istiod`, `istio-cni-node` 4개, Kiali `Running`, sidecar 주입 namespace는 `apps`·`traefik`; `platform`의 Service와 EndpointSlice port가 Git과 같음(`alloy-external` 4322, `tempo-external` 3200, `valkey-external` 6379→26379); `alloy-k8s-logs` 10분 동안 전송 오류 0. 정상 상태 밖은 인증 OTLP 전환 확인에서 남은 `otlp-probe-*` pod 3개뿐이고, 약 54분 전 `istio-cni-node` 2개의 readiness 503 경고는 전환 시간대의 일시 상태로 지금은 재시작 없이 `1/1 Running`이다.
 - **Observed 2026-12-03 (read-only, 재구축 뒤 `k3d-hyhome`, 약 09:16Z)**: 노드 4개 Ready(v1.36.6+k3s1); Application 22개 Synced/Healthy; cert-manager 1.21.3, ESO 2.15.0, Kiali 2.35.0; `vault-backend` Valid와 ExternalSecret 8개 `SecretSynced`; Kiali의 Prometheus 연결; adminer와 Traefik의 `istio-proxy` sidecar.
+- **Observed 2026-12-27 (read-only, Phase 2 최신화 뒤 `k3d-hyhome`, `553ec1a8`)**: 노드 4개 Ready(v1.36.6+k3s1); Application 22개 Synced/Healthy(cert-manager `v1.22.0`, ESO `3.0.0`, Istio `1.32.2`, Kiali `2.36.1`, Rollouts `2.43.12`, Headlamp `0.47.0`, Traefik `43.4.0`; Bootstrap MetalLB `0.16.2`, Argo CD `10.20.4`/`v3.6.4`); ESO 핵심 CRD `storedVersions=["v1"]`, `vault-backend` Valid, ExternalSecret 8개 `SecretSynced`; `adminer:6.3.2` + `proxyv2:1.32.2` 네이티브 사이드카 카나리 `AnalysisRun` `Successful`·`Healthy`; `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_PLATFORM_GUARDRAILS=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS. <!-- pragma: allowlist secret -->
 - **Not applicable**: 반영 전 백업은 ESO 0.17.0이 이미 반영돼 있어 실행하지 않았다.
 - **Unobserved until run**: 클러스터 밖의 `v1beta1` client가 없다는 증명은 관측되지 않은 상태다(계수기 제한). 서버 B의 Tempo·Alloy 쪽 사항은 `hy-home.docker`로 넘겼으며 이 저장소에서 관측하지 않았다. 2026-12-03 점검이 다루지 않은 것: 외부 chart render(마지막 실행 2026-12-02). 2026-12-03 지표 확인에서 traefik에서 adminer로 가는 요청의 `istio_requests_total`이 `connection_security_policy="mutual_tls"`로 관측됐고, 같은 확인에서 이 cluster의 `istio_requests_total`이 HOME Prometheus에 들어왔다.
 - **Evidence to Capture**: static contract output, relevant Kubernetes events, cert-manager logs, Kiali Prometheus connection logs.
