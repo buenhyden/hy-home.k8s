@@ -25,7 +25,10 @@ test_application_create_namespace_is_denied if {
 	count(deny) == 1 with input as {
 		"kind": "Application",
 		"metadata": {"name": "adminer"},
-		"spec": {"syncPolicy": {"syncOptions": ["CreateNamespace=true"]}},
+		"spec": {
+			"revisionHistoryLimit": 3,
+			"syncPolicy": {"syncOptions": ["CreateNamespace=true"]},
+		},
 	}
 }
 
@@ -33,7 +36,10 @@ test_application_without_create_namespace_is_allowed if {
 	count(deny) == 0 with input as {
 		"kind": "Application",
 		"metadata": {"name": "adminer"},
-		"spec": {"syncPolicy": {"syncOptions": ["ServerSideApply=true"]}},
+		"spec": {
+			"revisionHistoryLimit": 3,
+			"syncPolicy": {"syncOptions": ["ServerSideApply=true"]},
+		},
 	}
 }
 
@@ -41,7 +47,10 @@ test_application_set_create_namespace_is_denied if {
 	count(deny) == 1 with input as {
 		"kind": "ApplicationSet",
 		"metadata": {"name": "workloads"},
-		"spec": {"template": {"spec": {"syncPolicy": {"syncOptions": ["CreateNamespace=true"]}}}},
+		"spec": {"template": {"spec": {
+			"revisionHistoryLimit": 3,
+			"syncPolicy": {"syncOptions": ["CreateNamespace=true"]},
+		}}},
 	}
 }
 
@@ -73,7 +82,10 @@ test_latest_container_tag_is_denied if {
 	count(deny) == 1 with input as {
 		"kind": "Deployment",
 		"metadata": {"name": "adminer"},
-		"spec": {"template": {"spec": {"containers": [{"image": "adminer:latest"}]}}},
+		"spec": {
+			"revisionHistoryLimit": 3,
+			"template": {"spec": {"containers": [{"image": "adminer:latest"}]}},
+		},
 	}
 }
 
@@ -81,7 +93,10 @@ test_latest_init_container_tag_is_denied if {
 	count(deny) == 1 with input as {
 		"kind": "Deployment",
 		"metadata": {"name": "adminer"},
-		"spec": {"template": {"spec": {"initContainers": [{"image": "busybox:latest"}]}}},
+		"spec": {
+			"revisionHistoryLimit": 3,
+			"template": {"spec": {"initContainers": [{"image": "busybox:latest"}]}},
+		},
 	}
 }
 
@@ -107,7 +122,10 @@ test_untagged_container_image_is_denied if {
 	count(deny) == 1 with input as {
 		"kind": "Deployment",
 		"metadata": {"name": "adminer"},
-		"spec": {"template": {"spec": {"containers": [{"image": "registry.local:5000/adminer"}]}}},
+		"spec": {
+			"revisionHistoryLimit": 3,
+			"template": {"spec": {"containers": [{"image": "registry.local:5000/adminer"}]}},
+		},
 	}
 }
 
@@ -115,7 +133,10 @@ test_empty_container_image_is_denied if {
 	count(deny) == 1 with input as {
 		"kind": "Deployment",
 		"metadata": {"name": "adminer"},
-		"spec": {"template": {"spec": {"containers": [{"image": ""}]}}},
+		"spec": {
+			"revisionHistoryLimit": 3,
+			"template": {"spec": {"containers": [{"image": ""}]}},
+		},
 	}
 }
 
@@ -123,7 +144,10 @@ test_digest_pinned_container_image_is_allowed if {
 	count(deny) == 0 with input as {
 		"kind": "Deployment",
 		"metadata": {"name": "adminer"},
-		"spec": {"template": {"spec": {"containers": [{"image": "adminer@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}]}}},
+		"spec": {
+			"revisionHistoryLimit": 3,
+			"template": {"spec": {"containers": [{"image": "adminer@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}]}},
+		},
 	}
 }
 
@@ -131,7 +155,10 @@ test_pinned_container_tag_is_allowed if {
 	count(deny) == 0 with input as {
 		"kind": "Deployment",
 		"metadata": {"name": "adminer"},
-		"spec": {"template": {"spec": {"containers": [{"image": "adminer:5.4.1"}]}}},
+		"spec": {
+			"revisionHistoryLimit": 3,
+			"template": {"spec": {"containers": [{"image": "adminer:5.4.1"}]}},
+		},
 	}
 }
 
@@ -265,5 +292,68 @@ test_analysis_condition_with_number_is_allowed if {
 			"successCondition": "result[0] == 0",
 			"failureCondition": "result[0] != 0",
 		}]},
+	}
+}
+
+test_eso_v1beta1_is_denied if {
+	count(deny) == 1 with input as {
+		"apiVersion": "external-secrets.io/v1beta1",
+		"kind": "ExternalSecret",
+		"metadata": {"name": "legacy-secret"},
+	}
+}
+
+test_legacy_istio_api_is_denied if {
+	count(deny) == 1 with input as {
+		"apiVersion": "networking.istio.io/v1beta1",
+		"kind": "VirtualService",
+		"metadata": {"name": "legacy-vs"},
+	}
+}
+
+test_ga_istio_v1_api_is_allowed if {
+	count(deny) == 0 with input as {
+		"apiVersion": "security.istio.io/v1",
+		"kind": "AuthorizationPolicy",
+		"metadata": {"name": "deny-all"},
+		"spec": {},
+	}
+}
+
+test_deployment_missing_revision_history_limit_is_denied if {
+	count(deny) == 1 with input as {
+		"kind": "Deployment",
+		"metadata": {"name": "unbounded"},
+		"spec": {"template": {"spec": {"containers": [{"image": "nginx:1.27"}]}}},
+	}
+}
+
+test_rollout_excessive_revision_history_limit_is_denied if {
+	count(deny) == 1 with input as {
+		"kind": "Rollout",
+		"metadata": {"name": "unbounded-rollout"},
+		"spec": {
+			"revisionHistoryLimit": 10,
+			"template": {"spec": {"containers": [{"image": "adminer:6.3.2"}]}},
+		},
+	}
+}
+
+test_application_set_missing_revision_history_limit_is_denied if {
+	count(deny) == 1 with input as {
+		"kind": "ApplicationSet",
+		"metadata": {"name": "workloads"},
+		"spec": {"template": {"spec": {"syncPolicy": {"syncOptions": ["ServerSideApply=true"]}}}},
+	}
+}
+
+test_application_set_with_valid_revision_history_limit_is_allowed if {
+	count(deny) == 0 with input as {
+		"kind": "ApplicationSet",
+		"metadata": {"name": "workloads"},
+		"spec": {"template": {"spec": {
+			"revisionHistoryLimit": 3,
+			"syncPolicy": {"syncOptions": ["ServerSideApply=true"]},
+		}}},
 	}
 }

@@ -141,9 +141,22 @@ elif tool == "kubectl" and "version" not in args:
         if any("priorityClassName" in arg for arg in args):
             print(os.environ.get("STUB_CRITICAL_PRIORITY", "platform-critical"), end="")
         elif any("readOnlyRootFilesystem" in arg for arg in args):
-            print(os.environ.get("STUB_HEADLAMP_RO", "true"), end="")
+            if "argo-rollouts-dashboard" in args:
+                print(os.environ.get("STUB_ROLLOUTS_DASHBOARD_RO", "true"), end="")
+            else:
+                print(os.environ.get("STUB_HEADLAMP_RO", "true"), end="")
         else:
             print(os.environ.get("STUB_MONITORING_DEP", "3:/healthz"), end="")
+    elif kind == "configmap":
+        print(
+            os.environ.get(
+                "STUB_TRAEFIK_FILE_PROVIDER",
+                "minVersion: VersionTLS12\nsecurity-headers:\n",
+            ),
+            end="",
+        )
+    elif kind == "crd":
+        print(os.environ.get("STUB_ESO_CRD_STORED_VERSIONS", '["v1"]'), end="")
     elif kind == "rollout":
         print(os.environ.get("STUB_ADMINER_ROLLOUT", "3:false:true"), end="")
     elif kind == "pods":
@@ -628,6 +641,67 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn("missing ResourceQuota/", result.stderr)
+
+    def test_cluster_guardrails_rejects_writable_rollouts_dashboard_rootfs(
+        self,
+    ) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-rollouts-ro"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-rollouts-ro.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_ROLLOUTS_DASHBOARD_RO="false",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(
+            "argo-rollouts/argo-rollouts-dashboard expected readOnlyRootFilesystem=true",
+            result.stderr,
+        )
+
+    def test_cluster_guardrails_rejects_missing_traefik_tls_or_security_headers(
+        self,
+    ) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-traefik-fp"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-traefik-fp.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_TRAEFIK_FILE_PROVIDER="hsts: {}\n",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(
+            "traefik/traefik-file-provider missing VersionTLS12 or security-headers",
+            result.stderr,
+        )
+
+    def test_cluster_guardrails_rejects_eso_v1beta1_stored_crd_version(self) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-eso-crd"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-eso-crd.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_ESO_CRD_STORED_VERSIONS='["v1","v1beta1"]',
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('expected storedVersions=["v1"]', result.stderr)
 
     def test_gitops_requires_healthy_and_synced_apps(self) -> None:
         script = ROOT / "infrastructure/verify/verify-gitops.sh"

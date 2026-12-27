@@ -112,10 +112,28 @@ if [ "${CHECK_PLATFORM_GUARDRAILS:-false}" = "true" ]; then
       fail "${sc_ns} namespace missing Sidecar/default"
   done
 
-  headlamp_ro="$(kubectl -n headlamp get deployment headlamp \
-    -o jsonpath='{.spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem}' 2>/dev/null || true)"
-  [ "$headlamp_ro" = "true" ] ||
-    fail "headlamp/headlamp expected readOnlyRootFilesystem=true, got '${headlamp_ro:-none}'"
+  for ro_dep in "headlamp:headlamp" "argo-rollouts:argo-rollouts-dashboard"; do
+    ro_ns="${ro_dep%%:*}"
+    ro_name="${ro_dep#*:}"
+    ro_val="$(kubectl -n "$ro_ns" get deployment "$ro_name" \
+      -o jsonpath='{.spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem}' 2>/dev/null || true)"
+    [ "$ro_val" = "true" ] ||
+      fail "${ro_ns}/${ro_name} expected readOnlyRootFilesystem=true, got '${ro_val:-none}'"
+  done
+
+  traefik_fp="$(kubectl -n traefik get configmap traefik-file-provider \
+    -o jsonpath='{.data.config\.yml}' 2>/dev/null || true)"
+  case "$traefik_fp" in
+  *VersionTLS12*security-headers* | *security-headers*VersionTLS12*) ;;
+  *) fail "traefik/traefik-file-provider missing VersionTLS12 or security-headers" ;;
+  esac
+
+  for eso_crd in externalsecrets.external-secrets.io clustersecretstores.external-secrets.io; do
+    eso_stored="$(kubectl get crd "$eso_crd" \
+      -o jsonpath='{.status.storedVersions}' 2>/dev/null || true)"
+    [ "$eso_stored" = '["v1"]' ] ||
+      fail "CRD/${eso_crd} expected storedVersions=[\"v1\"], got '${eso_stored:-none}'"
+  done
 
   for target in "traefik:app.kubernetes.io/name=traefik" "apps:app.kubernetes.io/name=adminer"; do
     ns="${target%%:*}"

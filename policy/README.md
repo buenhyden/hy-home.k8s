@@ -1,10 +1,10 @@
 ---
 title: "policy"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-27"
 ---
 # policy
 
@@ -42,6 +42,9 @@ updated: "2026-12-22"
 | 컨테이너 이미지 | `containers`, `initContainers`, `ephemeralContainers`의 빈/비문자열 `image`, `latest` 태그, 또는 명시적 태그·`@sha256:` digest 미지정 |
 | `NetworkPolicy` | 은퇴한 PG HA 포트(`15432`, `15433`) 직접·범위 허용 또는 클러스터 외부 전 포트/프로토콜 전체 개방 |
 | `AnalysisTemplate` | 메트릭 `count` 누락 또는 `successCondition`/`failureCondition`의 문자열 리터럴 비교 |
+| External Secrets (`external-secrets.io/*`) | ESO v3.0.0에서 제거된 `external-secrets.io/v1beta1` API 사용 |
+| Istio 정책 (`*.istio.io/*`) | 구버전 `networking.istio.io/{v1alpha3,v1beta1}` 또는 `security.istio.io/v1beta1` API 사용(GA `v1` 필수) |
+| `Deployment`, `Rollout`, `Application`, `ApplicationSet` | Kine/SQLite 이력 비대화 방지를 위한 `revisionHistoryLimit`(1~3) 누락 또는 범위 초과 |
 
 - [GitOps](../gitops/README.md)
 - [Infrastructure](../infrastructure/README.md)
