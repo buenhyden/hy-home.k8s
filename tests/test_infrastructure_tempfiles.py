@@ -145,6 +145,8 @@ elif tool == "kubectl" and "version" not in args:
                 print(os.environ.get("STUB_ROLLOUTS_DASHBOARD_RO", "true"), end="")
             else:
                 print(os.environ.get("STUB_HEADLAMP_RO", "true"), end="")
+        elif any("GOMEMLIMIT" in arg for arg in args):
+            print(os.environ.get("STUB_ALLOY_BOUNDS", "768MiB:1Gi"), end="")
         else:
             print(os.environ.get("STUB_MONITORING_DEP", "3:/healthz"), end="")
     elif kind == "configmap":
@@ -702,6 +704,28 @@ class InfrastructureTemporaryFileTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn('expected storedVersions=["v1"]', result.stderr)
+
+    def test_cluster_guardrails_rejects_missing_alloy_gomemlimit_or_storage_limit(
+        self,
+    ) -> None:
+        script = ROOT / "infrastructure/verify/verify-cluster.sh"
+        tmpdir = self.root / "cluster-guardrails-alloy-bounds"
+        tmpdir.mkdir()
+        log = self.root / "cluster-guardrails-alloy-bounds.log"
+
+        result = self.run_script(
+            script,
+            tmpdir,
+            log,
+            CHECK_PLATFORM_GUARDRAILS="true",
+            STUB_ALLOY_BOUNDS=":",
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(
+            "monitoring/alloy-k8s-logs expected GOMEMLIMIT and storage emptyDir.sizeLimit",
+            result.stderr,
+        )
 
     def test_gitops_requires_healthy_and_synced_apps(self) -> None:
         script = ROOT / "infrastructure/verify/verify-gitops.sh"

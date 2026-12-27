@@ -38,7 +38,7 @@ OWNED_SUBNET, OWNED_GATEWAY = "172.30.0.0/24", "172.30.0.1"
 WORKLOAD_KINDS = frozenset(
     {"Pod", "Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob", "ReplicaSet"}
 )
-K3S_IMAGE = "rancher/k3s:v1.36.6-k3s1"
+K3S_IMAGE = "rancher/k3s:v1.36.8-k3s1"
 PAUSE_IMAGE = "rancher/mirrored-pause:3.10.2"
 PROBE_IMAGE = "busybox:1.37"
 

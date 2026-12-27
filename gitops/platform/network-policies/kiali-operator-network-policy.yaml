@@ -1,0 +1,54 @@
+# istio-system kiali-operator Ingress & Egress NetworkPolicy
+# 대상: kiali-operator 파드만 선택 (istio-cni-node, istiod, kiali는 별도 정책 유지)
+# 허용 인그레스:
+#   1. monitoring(alloy-k8s-logs) 및 클러스터 노드·파드 CIDR → 메트릭/프로브 (TCP 8080)
+# 허용 이그레스:
+#   1. kube-dns (kube-system UDP/TCP 53)
+#   2. Kubernetes API 서버 (10.250.0.0/24 TCP 6443)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-kiali-operator-traffic
+  namespace: istio-system
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: kiali
+      app.kubernetes.io/name: kiali-operator
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy-k8s-logs
+        - ipBlock:
+            cidr: 10.250.0.0/24
+        - ipBlock:
+            cidr: 10.42.0.0/16
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 10.250.0.0/24
+      ports:
+        - protocol: TCP
+          port: 6443

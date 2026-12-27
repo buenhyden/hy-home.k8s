@@ -98,6 +98,13 @@ if [ "${CHECK_PLATFORM_GUARDRAILS:-false}" = "true" ]; then
     esac
   done
 
+  alloy_bounds="$(kubectl -n monitoring get deployment alloy-k8s-logs \
+    -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="GOMEMLIMIT")].value}:{.spec.template.spec.volumes[?(@.name=="storage")].emptyDir.sizeLimit}' 2>/dev/null || true)"
+  case "$alloy_bounds" in
+  ?*MiB:?*Gi | ?*MiB:?*Mi) ;;
+  *) fail "monitoring/alloy-k8s-logs expected GOMEMLIMIT and storage emptyDir.sizeLimit, got '${alloy_bounds:-none}'" ;;
+  esac
+
   adminer_spec="$(kubectl -n apps get rollout adminer \
     -o jsonpath='{.spec.revisionHistoryLimit}:{.spec.template.spec.automountServiceAccountToken}:{.spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem}' 2>/dev/null || true)"
   [ "$adminer_spec" = "3:false:true" ] ||

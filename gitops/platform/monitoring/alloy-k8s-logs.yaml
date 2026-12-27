@@ -482,6 +482,11 @@ spec:
       containers:
         - name: alloy
           image: grafana/alloy:v1.23.0
+          env:
+            # Soft memory cap (~75% of 1Gi container limit) to trigger Go GC
+            # before log/WAL bursts approach OOMKilled.
+            - name: GOMEMLIMIT
+              value: 768MiB
           args:
             - run
             - --server.http.listen-addr=0.0.0.0:12345
@@ -552,7 +557,8 @@ spec:
           configMap:
             name: alloy-k8s-logs-config
         - name: storage
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 1Gi
         - name: prometheus-api-auth
           secret:
             secretName: prometheus-api-auth # pragma: allowlist secret
