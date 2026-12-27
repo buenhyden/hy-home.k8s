@@ -5,6 +5,8 @@ resources:
   - external-secrets-egress-to-vault.yaml
   - argocd-egress-to-external-valkey.yaml
   - kiali-egress-to-observability.yaml
+  - istiod-network-policy.yaml
+  - kiali-operator-network-policy.yaml
   - apps-egress.yaml
   - monitoring-egress.yaml
   - traefik-egress.yaml

@@ -675,4 +675,21 @@ for q_ns in monitoring headlamp argo-rollouts traefik cert-manager external-secr
   require_pattern "name:\\s*${q_ns}-default-limits$" "$PLATFORM_QUOTAS"
 done
 
+echo "[INFO] verify istio-system control-plane/operator NetworkPolicies, Alloy GOMEMLIMIT/storage cap, and k3s image alignment"
+for istio_np_file in \
+  "$ROOT_DIR/gitops/platform/network-policies/istiod-network-policy.yaml" \
+  "$ROOT_DIR/gitops/platform/network-policies/kiali-operator-network-policy.yaml"; do
+  require_file "$istio_np_file"
+  require_pattern '^\s+-\s+Ingress$' "$istio_np_file"
+  require_pattern '^\s+-\s+Egress$' "$istio_np_file"
+  require_pattern '10\.250\.0\.0/24' "$istio_np_file"
+  require_pattern 'port:\s*6443' "$istio_np_file"
+  require_pattern 'port:\s*53' "$istio_np_file"
+done
+require_pattern 'port:\s*15012' "$ROOT_DIR/gitops/platform/network-policies/istiod-network-policy.yaml"
+require_pattern 'port:\s*15017' "$ROOT_DIR/gitops/platform/network-policies/istiod-network-policy.yaml"
+require_multiline_pattern 'name:\s*GOMEMLIMIT\n\s+value:\s*768MiB' "$ALLOY_K8S"
+require_multiline_pattern 'name:\s*storage\n\s+emptyDir:\n\s+sizeLimit:\s*1Gi' "$ALLOY_K8S"
+require_pattern '^image:\s*rancher/k3s:v1\.36\.8-k3s1$' "$K3D_CONFIG"
+
 echo "[PASS] static contract verification passed"

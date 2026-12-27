@@ -1,0 +1,82 @@
+# istio-system istiod Ingress & Egress NetworkPolicy
+# 대상: istiod 컨트롤 플레인 파드만 선택 (istio-cni-node DaemonSet과 kiali 파드는 별도 정책 유지)
+# 허용 인그레스:
+#   1. 사이드카 주입 네임스페이스(apps, traefik) 및 istio-system(kiali) → xDS/CA (TCP 15010, 15012)
+#   2. monitoring(alloy-k8s-logs) 및 istio-system(kiali) → 메트릭/상태 (TCP 15014)
+#   3. kube-apiserver / 클러스터 노드·파드 CIDR → 웹훅·헬스 프로브 (TCP 15017, 15014, 8080)
+# 허용 이그레스:
+#   1. kube-dns (kube-system UDP/TCP 53)
+#   2. Kubernetes API 서버 (10.250.0.0/24 TCP 6443)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-istiod-traffic
+  namespace: istio-system
+spec:
+  podSelector:
+    matchLabels:
+      app: istiod
+      istio: pilot
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: apps
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+      ports:
+        - protocol: TCP
+          port: 15010
+        - protocol: TCP
+          port: 15012
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy-k8s-logs
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+      ports:
+        - protocol: TCP
+          port: 15014
+    - from:
+        - ipBlock:
+            cidr: 10.250.0.0/24
+        - ipBlock:
+            cidr: 10.42.0.0/16
+      ports:
+        - protocol: TCP
+          port: 15017
+        - protocol: TCP
+          port: 15014
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 10.250.0.0/24
+      ports:
+        - protocol: TCP
+          port: 6443
