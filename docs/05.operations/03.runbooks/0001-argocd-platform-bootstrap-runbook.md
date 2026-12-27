@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.4.0"
+version: "2.4.1"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-26"
+updated: "2026-12-27"
 artifact_id: "RUN-0001"
 ---
 
@@ -251,8 +251,8 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    ```
 
 10. ArgoCD 접속 후 프로젝트 경계와 앱 상태를 확인한다. 로컬 `argocd` CLI는
-    서버(chart 10.4.0, Argo CD v3.5.1)와 호환되는 버전을 쓴다(2026-12-03
-    v3.6.4 CLI로 접속 확인). 서버 로그인만 쓴다: 이 Argo CD는 외부 Valkey를
+    서버(chart 10.20.4, Argo CD v3.6.4)와 호환되는 버전을 쓴다(2026-12-27
+    chart 10.20.4 / v3.6.4 업그레이드 완료). 서버 로그인만 쓴다: 이 Argo CD는 외부 Valkey를
     cache로 쓰고 cluster 안 `argocd-redis` pod가 없어서 `argocd login --core`
     뒤의 `app diff`가 `cannot find ready pod with selector ... argocd-redis`로
     실패한다. admin 비밀번호는 화면에 출력하지 않고 입력 프롬프트로 넣는다.
@@ -261,7 +261,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
     # CLI 설치(사용자 경로)
     # operator-approved
     curl -sSfL -o ~/.local/bin/argocd \
-      https://github.com/argoproj/argo-cd/releases/download/v3.5.1/argocd-linux-amd64
+      https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-linux-amd64
     chmod +x ~/.local/bin/argocd
     argocd version --client --short
 
@@ -433,7 +433,7 @@ reconciliation이다.
 
    ```bash
    # bootstrap-only (operator-approved Argo CD values upgrade)
-   helm upgrade --install argocd argo/argo-cd --version 10.4.0 -n argocd -f infrastructure/argocd/values-local.yaml
+   helm upgrade --install argocd argo/argo-cd --version 10.20.4 -n argocd -f infrastructure/argocd/values-local.yaml
    ```
 
 ###### Control-Plane Isolation and MetalLB L2-Only In-Place Update
@@ -453,11 +453,11 @@ kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane=tr
 kubectl apply -f gitops/platform/namespaces/priority-classes.yaml
 
 # operator-approved: apply Argo CD 180s reconciliation, resource bounds, and platform-critical
-helm upgrade --install argocd argo/argo-cd --version 10.4.0 -n argocd \
+helm upgrade --install argocd argo/argo-cd --version 10.20.4 -n argocd \
   -f infrastructure/argocd/values-local.yaml
 
 # operator-approved: switch MetalLB to L2-only (disable unused frr-k8s), bound resources, and set platform-critical
-helm upgrade --install metallb metallb/metallb --version 0.16.1 -n metallb-system \
+helm upgrade --install metallb metallb/metallb --version 0.16.2 -n metallb-system \
   --set frrk8s.enabled=false --set speaker.frr.enabled=false \
   --set controller.priorityClassName=platform-critical \
   --set speaker.priorityClassName=platform-critical \
