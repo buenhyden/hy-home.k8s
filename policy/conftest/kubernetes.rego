@@ -179,3 +179,44 @@ deny contains msg if {
 	regex.match(`(==|!=|<|>)\s*"`, metric[field])
 	msg := sprintf("AnalysisTemplate %s must compare with a number: %s/%s", [field, resource_name, metric.name])
 }
+
+# External Secrets Operator v3.0.0 removed external-secrets.io/v1beta1 CRDs.
+deny contains msg if {
+	startswith(object.get(input, "apiVersion", ""), "external-secrets.io/v1beta1")
+	msg := sprintf("external-secrets.io/v1beta1 was removed in ESO v3.0.0; use external-secrets.io/v1: %s", [resource_name])
+}
+
+# Tracked Istio workload policies must use GA v1 APIs.
+legacy_istio_apis := {
+	"networking.istio.io/v1alpha3",
+	"networking.istio.io/v1beta1",
+	"security.istio.io/v1beta1",
+}
+
+deny contains msg if {
+	object.get(input, "apiVersion", "") in legacy_istio_apis
+	msg := sprintf("deprecated Istio API %s is not allowed; use GA v1: %s", [input.apiVersion, resource_name])
+}
+
+# Cap ReplicaSet/Application history to 1..3 to avoid Kine/SQLite object bloat (POL-0001).
+revision_capped_kinds := {"Deployment", "Rollout", "Application"}
+
+valid_revision_limit(limit) if {
+	is_number(limit)
+	limit >= 1
+	limit <= 3
+}
+
+deny contains msg if {
+	input.kind in revision_capped_kinds
+	limit := object.get(object.get(input, "spec", {}), "revisionHistoryLimit", -1)
+	not valid_revision_limit(limit)
+	msg := sprintf("%s must set spec.revisionHistoryLimit between 1 and 3: %s", [input.kind, resource_name])
+}
+
+deny contains msg if {
+	input.kind == "ApplicationSet"
+	limit := object.get(object.get(object.get(object.get(input, "spec", {}), "template", {}), "spec", {}), "revisionHistoryLimit", -1)
+	not valid_revision_limit(limit)
+	msg := sprintf("ApplicationSet must set spec.template.spec.revisionHistoryLimit between 1 and 3: %s", [resource_name])
+}
