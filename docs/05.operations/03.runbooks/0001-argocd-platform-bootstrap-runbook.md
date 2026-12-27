@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.4.1"
+version: "2.4.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -474,17 +474,17 @@ taint를 해제하고 `argocd`·`metallb` 릴리스를 이전 revision으로 되
 ###### Datastore Decision Gate (`t1`) and Cluster Rebuild Bundle
 
 25시간 `k3s-db` 쓰기량 기준선(`t0 = 2026-12-26T09:03:58+09:00` → `t1 = 2026-12-27T10:03:58+09:00`)
-수집이 완료되면 운영자는 아래 판정표와 절차에 따라 `k3d-hyhome-server-0`
-데이터스토어와 차기 재구축 번들을 판정한다.
+실측 완료(`2026-12-27 12:04 KST` 관측: 최근 28시간 `Slow SQL`/`Transaction commit failed` 0건,
+`k3d-hyhome-server-0` `RestartCount=0`, `state.db` `48MB`, 실측 쓰기량 약 `0.85 GiB/일`)에 따라
+운영자는 **SQLite + SSD (`/srv/k3d-hyhome/server-db`) 유지**를 최종 확정했다.
 
 | 조건 (`t1` 실측 및 SSD 이전 후 관측) | 권장 선택 | 근거 및 주의사항 |
 | --- | --- | --- |
-| SSD(`/srv/k3d-hyhome/server-db`) 적용 후 72시간 `k3d-hyhome-server-0` 무재시작 + Kine `Transaction commit failed` 0건 | **SQLite + SSD 유지** (`8ab00bb3`) | 단일 컨트롤 플레인(256GB SATA SSD)에서 embedded etcd 대비 SSD 쓰기량(TBW)과 RAM(~200MiB) 부담이 현저히 낮음. |
+| SSD(`/srv/k3d-hyhome/server-db`) 적용 후 72시간 `k3d-hyhome-server-0` 무재시작 + Kine `Transaction commit failed` 0건 | **SQLite + SSD 유지** (`8ab00bb3`, `t1` 확정) | 단일 컨트롤 플레인(256GB SATA SSD, 90GiB 여유)에서 실측 쓰기량 약 `0.85 GiB/일`로 embedded etcd 대비 SSD 쓰기량(TBW)과 RAM(~200MiB) 부담이 현저히 낮음. |
 | SSD 이전 후에도 SQLite 단일 writer 잠금 충돌(`Transaction commit failed`) 재발 + `t1` 일일 SSD 쓰기 여유 충분 | **`--cluster-init` (embedded etcd) 전환** | 별도 ADR 승인 후 `k3d-cluster.yaml`에 `--cluster-init`을 추가하고 `bootstrap-local.sh`로 재구축(재구축 전후 `RUN-0011` OpenBao CA 재등록 필수). |
 
-1. **`t1` 관측 수집(읽기 전용)**: 호스트의 `storage-write-rate.py` 25시간 리포트,
-   `k3d-hyhome-server-0` 가동 시간·재시작 횟수, Kine `Transaction commit failed`
-   재발 여부를 수집한다.
+1. **`t1` 관측 수집(읽기 전용)**: `k3d-hyhome-server-0` 가동 시간·재시작 횟수,
+   Kine `Transaction commit failed` 재발 여부 및 `/proc/1/io` 쓰기량을 수집한다.
 
    ```bash
    docker ps --filter name=k3d-hyhome-server-0 --format '{{.Names}} {{.Status}}'
@@ -493,12 +493,14 @@ taint를 해제하고 `argocd`·`metallb` 릴리스를 이전 revision으로 되
    ```
 
 2. **클러스터 재구축 시 번들링 절차(운영자 승인 필요)**:
-   - 재구축 전 `k3d-cluster.yaml`에 함께 반영할 후보를 검토한다:
-     - `--disable=local-storage`: 클러스터 내 PVC/PV 0개(`PROD-ADR-0015` 외부 상태 저장소 원칙)이므로 유일한 잔존 `BestEffort` 파드이자 `server-0` 격리 예외인 `local-path-provisioner`를 제거.
-     - kubelet 이미지 GC 임계값(`--kubelet-arg=image-gc-high-threshold=70`, `--kubelet-arg=image-gc-low-threshold=60`): HDD Docker 볼륨의 컨테이너 이미지 누적 완화.
+   - `infrastructure/k3d/k3d-cluster.yaml`에 차기 재구축 번들이 선언되어 있다:
+     - `/srv/k3d-hyhome/server-db:/var/lib/rancher/k3s/server/db` (`server:0` SSD 바인드 마운트, `8ab00bb3`).
+     - `--disable=local-storage` (`server:*`): 클러스터 내 PVC/PV 0개(`PROD-ADR-0015`)이므로 미사용 `local-path-provisioner`를 제거.
+     - `--kubelet-arg=image-gc-high-threshold=70` / `--kubelet-arg=image-gc-low-threshold=60` (`all`): HDD Docker 볼륨의 컨테이너 이미지 누적 완화.
    - 호스트 SSD 바인드 마운트 경로(`/srv/k3d-hyhome/server-db`, `8ab00bb3`) 존재와 소유권을 확인한다.
 
    ```bash
+   # operator-approved host SSD directory creation before cluster rebuild
    sudo install -d -m 0755 /srv/k3d-hyhome/server-db
    df -Th /srv/k3d-hyhome/server-db
    ```
