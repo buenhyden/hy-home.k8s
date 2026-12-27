@@ -1,8 +1,8 @@
 ---
 title: "Platform Component Version Ownership Amendment"
-version: "0.1.0"
+version: "1.0.0"
 type: "product/architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "platform"
 updated: "2026-12-27"
 artifact_id: "PROD-ADR-0025"
@@ -106,10 +106,10 @@ Everything else in the amended decisions stays accepted.
 
 ##### 권한과 효력
 
-Proposed on 2026-12-27 following operator `/grill-me` authorization; enters
-`accepted` in a dedicated promotion commit. Compliance is confirmed by comparing
-each clause with the referenced `gitops/apps/root/platform-*-app.yaml`
-Applications.
+The operator accepted this record on 2026-12-27 during the `/grill-me` review
+session (following proposal PR #646, `74144662`). Compliance is confirmed by
+comparing each clause with the referenced
+`gitops/apps/root/platform-*-app.yaml` Applications.
 
 **Sources**
 
