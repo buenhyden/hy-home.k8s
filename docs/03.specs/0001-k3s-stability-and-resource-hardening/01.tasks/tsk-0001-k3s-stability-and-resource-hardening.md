@@ -1,9 +1,9 @@
 ---
 title: "K3s Stability and Platform Resource Hardening Execution"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 owner: "platform"
-updated: "2026-12-26"
+updated: "2026-12-27"
 artifact_id: "SPEC-0001-TSK-0001"
 parent_ids: ["SPEC-0001-PLAN-0001"]
 ---
@@ -65,24 +65,30 @@ Execute `WORK-001` through `WORK-004` of
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | in-progress | none |
-| WORK-002 | WORK-002 | platform | in-progress | none |
-| WORK-003 | WORK-003 | platform | in-progress | none |
-| WORK-004 | WORK-004 | platform | in-progress | none |
+| WORK-001 | WORK-001 | platform | completed | none |
+| WORK-002 | WORK-002 | platform | completed | none |
+| WORK-003 | WORK-003 | platform | completed | none |
+| WORK-004 | WORK-004 | platform | completed | none |
 
 Completed `WORK-001` (`7890a48`), `WORK-002` (`c79d92e`), `WORK-003`
 (`bb10b73`), and `WORK-004`, merged PR #612 (`b2c455a4`) after Hosted CI
-(`EVD-008`), and verified live in-place rollout (`EVD-009`). Task rows advance
-along the declared `ready -> in-progress` lifecycle edge while `t1` datastore
-evaluation and 72-hour stability remain open operator conditions.
+(`EVD-008`), verified live in-place rollout (`EVD-009`), and completed the `t1`
+datastore decision (`EVD-010`, SQLite + SSD `/srv/k3d-hyhome/server-db`
+selected by operator on `2026-12-27`) with operator acceptance of `AC-0001`
+through `AC-0004`. Host SSD cluster rebuild and 72-hour post-SSD stability
+verification hand off to `inc-2026-0002` (`mitigated`) and `RUN-0001`.
 
 ##### Blockers and Decisions
 
-- Cluster rebuild and datastore selection (`SQLite` vs embedded etcd
-  `--cluster-init`) remain deferred until the operator's 25-hour `k3s-db`
-  write-rate measurement (`t1 = 2026-12-27T10:03:58+09:00`) finishes; canonical
-  decision criteria and operator commands live in `RUN-0001`.
-- External PostgreSQL Kine backend is excluded under `PROD-ADR-0015`.
+- On `2026-12-27 12:04 KST` (2 hours past `t1 = 2026-12-27T10:03:58+09:00`),
+  read-only observation confirmed `k3d-hyhome-server-0` `RestartCount=0`, 0
+  `Slow SQL` / `Transaction commit failed` logs over 28 hours, and `state.db`
+  write rate `~0.85 GiB/day`. Operator selected **SQLite + SSD
+  (`/srv/k3d-hyhome/server-db`)** and approved bundling `--disable=local-storage`
+  and kubelet image GC (`70%/60%`) into `infrastructure/k3d/k3d-cluster.yaml`,
+  accepting `SPEC-0001` (`AC-0001`–`AC-0004`) for package exit while keeping
+  post-SSD rebuild and 72-hour `resolved` verification in `inc-2026-0002`.
+- External PostgreSQL Kine backend remains excluded under `PROD-ADR-0015`.
 
 ##### Lifecycle Traceability
 
@@ -91,7 +97,7 @@ evaluation and 72-hour stability remain open operator conditions.
 | WORK-001 | [AC-0001](../spec.md#criteria) | PASS | EVD-004 |
 | WORK-002 | [AC-0002](../spec.md#criteria) | PASS | EVD-005 |
 | WORK-003 | [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | PASS | EVD-006 |
-| WORK-004 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | PASS | EVD-007, EVD-008, EVD-009 |
+| WORK-004 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | PASS | EVD-007, EVD-008, EVD-009, EVD-010 |
 
 #### Verification Evidence
 
@@ -108,10 +114,11 @@ evaluation and 72-hour stability remain open operator conditions.
 | EVD-007 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-004 | automated | Working tree of 12 `WORK-004` paths (`istio-cni`, `kiali`, `validate-infrastructure-contracts.sh`, `verify-cluster.sh`, `test_infrastructure_tempfiles.py`, `inc-2026-0002`, `RUN-0001`, READMEs, `SPEC-0001` package) | `hyhome-validation` venv (`qa.py quick`, 21 gates; `cluster-gate`, 105 tests) | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick` | 0 | PASS | Local output, 2026-12-26: 21/21 affected gates PASS (`validate-infrastructure-contracts.sh`, `cluster-gate` 8 modules / 105 tests, `document-lifecycle`, `repository-quality`, `policy-gates`, `links-and-owners`, `markdown-profiles`) | true | none |
 | EVD-008 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-004 | automated | PR #612 (`head=673762bd`, merged to `main` as `b2c455a4`) | GitHub Actions hosted runners and GitGuardian | `gh pr checks 612` and `gh pr merge 612 --merge` | 0 | PASS | Hosted CI 2026-12-26: `ci-summary` PASS (run `51878570856` / job `160392289351`), `style-pr` PASS (run `51878570837` / job `160392289142`), `label` PASS (run `51878570862` / job `160392289422`), `GitGuardian Security Checks` PASS | true | none |
 | EVD-009 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-004 | automated | Live `k3d-hyhome` cluster after operator-approved `kubectl taint`, operator-approved `helm upgrade` (`argocd` rev 2, `metallb` rev 4), workload migration, and Argo CD sync of `b2c455a4` | `kubectl`, `helm`, `infrastructure/verify/run-all.sh` | `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` | 0 | PASS | Live output, 2026-12-26 11:31 KST: 4/4 nodes Ready, 22/22 Argo CD Applications `Synced/Healthy`, 0 non-ready pods, `metallb-frr-k8s` absent, all platform pods `Burstable`, 6/6 verify scripts PASS (`[PASS] all verification scripts completed`) | true | none |
+| EVD-010 | [AC-0002](../spec.md#criteria), [AC-0003](../spec.md#criteria), [AC-0004](../spec.md#criteria) | WORK-004 | observation | Live `k3d-hyhome` cluster after `t1` (`2026-12-27T12:04+09:00`, `main=c72e1a7e`) and operator `/grill-me` datastore/acceptance review | `docker inspect`, `docker logs`, `docker exec /proc/1/io`, `kubectl` | Read-only `t1` observation (`RestartCount=0`, 28h `Slow SQL`/`Transaction commit failed`=0, `write_bytes=633 MiB`/17.1h ~`0.85 GiB/day`) | 0 | PASS | Live output, 2026-12-27 12:04 KST: SQLite + SSD (`/srv/k3d-hyhome/server-db`) confirmed by operator, rebuild bundle (`--disable=local-storage`, kubelet GC `70%/60%`) added to `k3d-cluster.yaml`, `AC-0001`–`AC-0004` accepted by operator for package exit | true | none |
 
 ##### Resolution Links
 
-`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. `EVD-008` and `EVD-009` record Hosted CI and live in-place rollout verification after PR #612 merge (`b2c455a4`). No earlier failure is open.
+`EVD-004` closes `EVD-001`, `EVD-005` closes `EVD-002`, and `EVD-006` closes `EVD-003`. `EVD-008`, `EVD-009`, and `EVD-010` record Hosted CI, live in-place rollout, and `t1` datastore confirmation + operator acceptance. No earlier failure is open.
 
 #### Acceptance Decision
 
@@ -119,48 +126,43 @@ evaluation and 72-hour stability remain open operator conditions.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-004 | accepted on 2026-12-27 `/grill-me` after `t1` confirmation | operator | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-005, EVD-007, EVD-008, EVD-009, EVD-010 | accepted on 2026-12-27 `/grill-me` after `t1` confirmation | operator | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-006, EVD-007, EVD-008, EVD-009, EVD-010 | accepted on 2026-12-27 `/grill-me` after `t1` confirmation | operator | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-006, EVD-007, EVD-008, EVD-009, EVD-010 | accepted on 2026-12-27 `/grill-me` after `t1` confirmation | operator | platform | none |
 
 ##### Remaining Conditions
 
-- Operator completion of 25-hour `k3s-db` write-rate baseline (`t1`), host SSD
-  bind mount (`/srv/k3d-hyhome/server-db`), and final datastore decision
-  (SQLite vs embedded etcd `--cluster-init`).
-- Operator criterion acceptance and 72-hour `k3d-hyhome-server-0` stability
-  verification before closing `inc-2026-0002` (`mitigated` → `resolved`) and
-  exiting `SPEC-0001`.
+None for `SPEC-0001` acceptance or package exit (`WS-ADR-0019`). Ongoing operational follow-up — host SSD directory creation (`/srv/k3d-hyhome/server-db`), future operator-scheduled cluster rebuild (`RUN-0001` + `RUN-0011`), and 72-hour post-SSD stability verification before closing `inc-2026-0002` (`mitigated` → `resolved`) — is tracked solely in `inc-2026-0002`.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The Plan promotes no durable contract (`none`); `inc-2026-0002` is tracked separately as an operational incident record (`mitigated`).
+The Plan promotes no durable contract (`none`); `inc-2026-0002` (`v0.3.4`) and `RUN-0001` (`v2.4.2`) own the ongoing operational tracking and rebuild procedure.
 
 ##### Next Owner
 
-- **Snapshot**: PR #612 merged to `main` (`b2c455a4`); live in-place rollout verified on `k3d-hyhome` (`2026-12-26 11:31 KST`).
-- **Lane results**: local repo-static (`EVD-004`–`EVD-007` PASS); hosted CI (`EVD-008` PASS); live runtime (`EVD-009` PASS, `run-all.sh` 6/6 PASS, 22/22 `Synced/Healthy`).
-- **Next owner**: `operator` to complete `t1` datastore decision, host SSD bind mount (`/srv/k3d-hyhome/server-db`), 72-hour stability confirmation, and final criterion acceptance.
+- **Snapshot**: PR #612 merged to `main` (`b2c455a4`); `t1` datastore confirmation (`SQLite + SSD`) and operator acceptance recorded on `2026-12-27` (`EVD-010`).
+- **Lane results**: local repo-static (`EVD-004`–`EVD-007` PASS); hosted CI (`EVD-008` PASS); live runtime (`EVD-009`, `EVD-010` PASS, `run-all.sh` 6/6 PASS, 22/22 `Synced/Healthy`).
+- **Next owner**: `platform` to exit this completed Stage 03 package per `WS-ADR-0019`; `operator` owns the future SSD rebuild window (`RUN-0001` + `RUN-0011`) and 72-hour `inc-2026-0002` closure.
 
 ## 적용과 확인
 
 ### 적용 방법
 
 PR #612 (`b2c455a4`) static and live in-place rollout evidence is recorded in
-`EVD-004` through `EVD-009`. Advance this Task (`ready -> in-progress ->
-completed`) after the operator completes the `t1` datastore decision
-(`RUN-0001`), host SSD bind mount (`/srv/k3d-hyhome/server-db`), and 72-hour
-`k3d-hyhome-server-0` stability confirmation.
+`EVD-004` through `EVD-009`, and the `t1` datastore confirmation (`SQLite +
+SSD`) plus operator acceptance are recorded in `EVD-010`. All work units are
+`completed` and ready for Stage 03 package exit per `WS-ADR-0019`.
 
 ### 확인 기준
 
 Static checks verify repository files and staged commits; Hosted CI verifies
 PR #612 checks (`EVD-008`); live `run-all.sh` verifies in-place isolation and
-reconciliation (`EVD-009`); `t1` datastore decision and 72-hour stability
-remain open with the operator.
+reconciliation (`EVD-009`); `EVD-010` records `t1` observation and operator
+acceptance. Ongoing post-SSD rebuild and 72-hour stability verification stay
+in `inc-2026-0002`.
 
 ## 관계와 출처
 

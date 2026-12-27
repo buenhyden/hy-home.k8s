@@ -488,6 +488,9 @@ require_pattern '^echo "\[10\.5/11\] ' "$ROOT_DIR/infrastructure/bootstrap-local
 
 echo "[INFO] verify k3s control-plane isolation and platform resource contracts"
 require_pattern 'arg:\s*--node-taint=node-role\.kubernetes\.io/control-plane=true:NoSchedule$' "$K3D_CONFIG"
+require_pattern 'arg:\s*--disable=local-storage$' "$K3D_CONFIG"
+require_pattern 'arg:\s*--kubelet-arg=image-gc-high-threshold=70$' "$K3D_CONFIG"
+require_pattern 'arg:\s*--kubelet-arg=image-gc-low-threshold=60$' "$K3D_CONFIG"
 require_pattern '^\s*timeout\.reconciliation:\s*180s$' "$ROOT_DIR/infrastructure/argocd/values-local.yaml"
 for component in server notifications controller repoServer applicationSet; do
   require_multiline_pattern "(?:^|\n)${component}:\n(?:  .*\n)*?  resources:\n    requests:\n" "$ROOT_DIR/infrastructure/argocd/values-local.yaml"

@@ -44,6 +44,19 @@ options:
       - arg: --disable=servicelb
         nodeFilters:
           - server:*
+      # Cluster PVC/PV count is 0 (PROD-ADR-0015 keeps stateful data external);
+      # disable local-path-provisioner on next rebuild to remove the last
+      # BestEffort system pod.
+      - arg: --disable=local-storage
+        nodeFilters:
+          - server:*
+      # Bound container image accumulation on the HDD Docker root volume.
+      - arg: --kubelet-arg=image-gc-high-threshold=70
+        nodeFilters:
+          - all
+      - arg: --kubelet-arg=image-gc-low-threshold=60
+        nodeFilters:
+          - all
       # Isolate regular workloads to agent nodes so control-plane restarts do
       # not take down ingress and controllers; required DaemonSets already carry
       # control-plane NoSchedule tolerations.
