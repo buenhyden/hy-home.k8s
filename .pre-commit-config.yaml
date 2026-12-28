@@ -5,7 +5,7 @@ default_stages: [manual]
 # A release of the major in .node-version; nodeenv installs only an exact one.
 # Without it a Node hook runs on whatever Node the machine has.
 default_language_version:
-  node: 26.13.1
+  node: 26.15.1
 
 repos:
   # --- 0. 커밋 메시지 검사 ---
