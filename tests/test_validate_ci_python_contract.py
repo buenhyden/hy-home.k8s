@@ -53,7 +53,7 @@ PRE_COMMIT_REPOS = {
 
 def make_lock() -> str:
     lines = [
-        "# Generated for the Linux CPython 3.12 CI lane.",
+        "# Generated for the Linux CPython 3.14 CI lane.",
         "--only-binary :all:",
         "",
     ]

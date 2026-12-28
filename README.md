@@ -1,10 +1,10 @@
 ---
 title: "hy-home.k8s"
-version: "1.0.9"
+version: "1.0.10"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-25"
+updated: "2026-12-28"
 ---
 # hy-home.k8s
 
@@ -231,8 +231,8 @@ hy-home.k8s/
 
 | Category       | Technology                                                                                      | Notes                                                                                           |
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Language       | Python 3.12, Bash, Markdown, YAML, Rego                                                         | 검증기/부트스트랩/문서/매니페스트/정책 중심                                                     |
-| Platform       | Linux server (Ubuntu 24.04 LTS), native Docker Engine                                           | 로컬 실행 환경 기준                                                                             |
+| Language       | Python 3.14, Bash, Markdown, YAML, Rego                                                         | 검증기/부트스트랩/문서/매니페스트/정책 중심                                                     |
+| Platform       | Linux server (Ubuntu 26.04 LTS), native Docker Engine                                           | 로컬 실행 환경 기준                                                                             |
 | Kubernetes     | k3d, k3s, kubectl, Helm                                                                         | 로컬 멀티노드 클러스터와 패키징                                                                 |
 | GitOps         | ArgoCD, ApplicationSet                                                                          | App-of-Apps 선언형 배포                                                                         |
 | Ingress        | Traefik(Ingress-NGINX provider), k8s 전용 router(k3d serverlb)                                  | 로컬 k3d 유지. Ingress NGINX upstream retirement 이후 cloud target은 Gateway API/ALB/AGC로 분리 |

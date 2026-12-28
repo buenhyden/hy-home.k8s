@@ -1058,6 +1058,10 @@
         },
         {
           "kind": "exact",
+          "value": ".python-version"
+        },
+        {
+          "kind": "exact",
           "value": ".ruff.toml"
         },
         {

@@ -1,10 +1,10 @@
 ---
 title: "로컬 검증 환경 준비 가이드"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-28"
 artifact_id: "WS-ENV-0001"
 scope:
   subject: "hy-home.k8s"
@@ -43,7 +43,8 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
 #### 지원 OS 및 툴체인 매트릭스
 
 - 현재 checkout의 [검토된 hash lock](../../../.github/requirements/ci-validation.txt).
-  헤더는 Python 3.12에서 생성되었다고 명시한다. 선택한 Python의 버전과
+  헤더는 Python 3.14에서 생성되었다고 명시한다. 기준 버전은 루트의
+  [`.python-version`](../../../.python-version)이 소유한다. 선택한 Python의 버전과
   실제 경로를 확인하고, lock과 대상 플랫폼에서 설치 가능한 wheel인지
   준비 단계에서 확인한다.
 - 계정이 소유하고 group·other가 쓸 수 없는 checkout 바깥의 환경 경로.
@@ -67,7 +68,9 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
 2. 해당 경로에 환경을 만들고 hash lock을 설치한다. `umask`는 새 파일의
    group·other 쓰기를 막는다. `pip`가 제공되지 않는 Python이라면 이미 설치된
    `uv`의 `uv venv`와 `uv pip install --require-hashes`로 같은 lock을 설치할 수
-   있다. 둘 중 실제 선택한 도구와 판본을 기록한다.
+   있다. 둘 중 실제 선택한 도구와 판본을 기록한다. `uv venv`가 만든 환경 루트의
+   `.lock`은 group·other가 쓸 수 있으므로 `chmod 644`로 고친다. 그대로 두면 hook이
+   `HOOK-ENV`로 거부한다.
 
    ```bash
    python3 --version
@@ -102,6 +105,8 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
 
 - `ensurepip` 또는 `pip`가 없다면 이미 설치된 `uv`의 동일 hash lock 설치
   경로를 사용하거나 환경 담당에게 도구 준비를 요청한다.
+- 환경의 `bin/python`이 가리키는 시스템 Python의 minor 버전이 바뀌면(예: OS
+  업그레이드) 설치된 패키지를 불러오지 못한다. 환경을 새로 만든다.
 - hash 또는 wheel 설치가 실패하면 lock·Python·플랫폼의 조합을 확인한다.
   hash 검사를 끄거나 다른 미고정 의존성을 섞지 않는다.
 - `HOOK-ENV`는 Git option 누락, checkout 안의 환경, 실행 파일 누락,
