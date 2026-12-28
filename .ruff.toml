@@ -10,6 +10,10 @@
 # widening the selection: each added family needs its findings measured and
 # resolved, not suppressed.
 
+# The baseline in .python-version. CI and the validation environment run it, so
+# the formatter may emit syntax that older interpreters reject.
+target-version = "py314"
+
 [lint]
 # Pyflakes plus the pycodestyle errors that indicate a real defect rather
 # than a layout preference. The formatter below owns layout.
