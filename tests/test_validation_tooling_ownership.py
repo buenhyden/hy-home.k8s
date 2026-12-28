@@ -66,6 +66,29 @@ def production_sources() -> tuple[Path, ...]:
 
 
 class ValidationToolingOwnershipTests(unittest.TestCase):
+    def test_ci_and_local_runs_share_the_runtime_baselines(self) -> None:
+        def text(path):
+            return (ROOT / path).read_text(encoding="utf-8")
+
+        python = text(".python-version").strip()
+        self.assertRegex(python, r"\A3\.\d+\Z")
+        for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            for found in re.findall(r"python-version: '([^']*)'", path.read_text()):
+                self.assertEqual(found, python, path.name)
+        self.assertIn(
+            f"pip-compile with Python {python}\n",
+            text(".github/requirements/ci-validation.txt"),
+        )
+        self.assertIn(
+            f'target-version = "py{python.replace(".", "")}"\n', text(".ruff.toml")
+        )
+
+        node = text(".node-version").strip()
+        self.assertEqual(text(".nvmrc").strip(), node)
+        config = yaml.safe_load(text(".pre-commit-config.yaml"))
+        pinned = config["default_language_version"]["node"]
+        self.assertRegex(pinned, rf"\A{re.escape(node)}\.\d+\.\d+\Z")
+
     def test_native_shell_hooks_share_existing_shell_validation(self) -> None:
         config = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text())
         hooks = {hook["id"]: hook for repo in config["repos"] for hook in repo["hooks"]}

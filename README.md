@@ -231,7 +231,7 @@ hy-home.k8s/
 
 | Category       | Technology                                                                                      | Notes                                                                                           |
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Language       | Python 3.14.11, Bash, Markdown, YAML, Rego; hook runtime Node 26.13.1                           | 검증기/부트스트랩/문서/매니페스트/정책 중심                                                     |
+| Language       | Python 3.14, Bash, Markdown, YAML, Rego; hook runtime Node 26                                   | 검증기/부트스트랩/문서/매니페스트/정책 중심                                                     |
 | Platform       | Linux server (Ubuntu 26.04 LTS), native Docker Engine                                           | 로컬 실행 환경 기준                                                                             |
 | Kubernetes     | k3d, k3s, kubectl, Helm                                                                         | 로컬 멀티노드 클러스터와 패키징                                                                 |
 | GitOps         | ArgoCD, ApplicationSet                                                                          | App-of-Apps 선언형 배포                                                                         |

@@ -46,13 +46,14 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
   헤더는 Python 3.14에서 생성되었다고 명시한다. 선택한 Python의 버전과
   실제 경로를 확인하고, lock과 대상 플랫폼에서 설치 가능한 wheel인지
   준비 단계에서 확인한다.
-- 런타임 기준 버전. 새 패치나 버전이 설치되면 올릴 수 있고, 올릴 때는 표의 적용
-  위치를 같은 변경에서 모두 바꾼다.
+- 런타임 기준 버전. CI와 로컬이 같은 기준을 쓰며, 패치는 고정하지 않고 설치된
+  최신을 쓴다. 기준을 올릴 때는 표의 적용 위치를 같은 변경에서 모두 바꾼다.
+  `tests/test_validation_tooling_ownership.py`가 README를 뺀 위치의 일치를 검사한다.
 
   | 대상 | 기준 | 적용 위치 |
   | --- | --- | --- |
-  | Python | 3.14.11 | [`.python-version`](../../../.python-version), CI 워크플로 3개, CI 계약 검사, 루트 README. minor가 바뀌면 Ruff 대상과 lock도 바꾼다. |
-  | Node | 26.13.1 | [`.node-version`](../../../.node-version), [`.nvmrc`](../../../.nvmrc), [pre-commit 설정](../../../.pre-commit-config.yaml), 루트 README. Node hook(markdownlint)이 사용한다. |
+  | Python | 3.14 | [`.python-version`](../../../.python-version), CI 워크플로 3개, CI 계약 검사, Ruff 대상, lock, 루트 README. |
+  | Node | 26 | [`.node-version`](../../../.node-version), [`.nvmrc`](../../../.nvmrc), [pre-commit 설정](../../../.pre-commit-config.yaml)(nodeenv 제약으로 26 계열의 정확한 버전), 루트 README. Node hook(markdownlint)이 사용한다. |
   | ECMAScript | ES2025 | 현재 JavaScript·TypeScript 파일이 없어 설정 파일도 없다. 처음 추가할 때 `target`과 lint의 언어 버전을 ES2025로 정한다. |
 
 - 계정이 소유하고 group·other가 쓸 수 없는 checkout 바깥의 환경 경로.
@@ -73,8 +74,8 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
 1. checkout에서 lock과 Python을 확인하고, checkout 바깥의 계정 소유
    환경 경로를 정한다. 다음 예시는 환경을 `$HOME/.venvs/hyhome-validation`에
    둔다. 이 경로의 기존 환경과 사용자 설정은 덮어쓰지 말고 먼저 확인한다.
-2. 해당 경로에 환경을 만들고 hash lock을 설치한다. 먼저 `python3 --version`이
-   `.python-version`과 같은지 확인하고, 다르면 그 버전의 Python을 직접 지정한다
+2. 해당 경로에 환경을 만들고 hash lock을 설치한다. 먼저 `python3 --version`의
+   minor가 `.python-version`과 같은지 확인하고, 다르면 그 버전의 Python을 직접 지정한다
    (예: `uv venv --python "$(cat .python-version)" "$HOME/.venvs/hyhome-validation"`). `umask`는 새 파일의
    group·other 쓰기를 막는다. `pip`가 제공되지 않는 Python이라면 이미 설치된
    `uv`의 `uv venv`와 `uv pip install --require-hashes`로 같은 lock을 설치할 수
