@@ -43,11 +43,18 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
 #### 지원 OS 및 툴체인 매트릭스
 
 - 현재 checkout의 [검토된 hash lock](../../../.github/requirements/ci-validation.txt).
-  헤더는 Python 3.14에서 생성되었다고 명시한다. 기준 버전은 루트의
-  [`.python-version`](../../../.python-version)에 적는다. 기준을 올릴 때는 CI 워크플로,
-  CI 계약 검사, Ruff 대상과 lock도 함께 바꾼다. 선택한 Python의 버전과
+  헤더는 Python 3.14에서 생성되었다고 명시한다. 선택한 Python의 버전과
   실제 경로를 확인하고, lock과 대상 플랫폼에서 설치 가능한 wheel인지
   준비 단계에서 확인한다.
+- 런타임 기준 버전. 새 패치나 버전이 설치되면 올릴 수 있고, 올릴 때는 표의 적용
+  위치를 같은 변경에서 모두 바꾼다.
+
+  | 대상 | 기준 | 적용 위치 |
+  | --- | --- | --- |
+  | Python | 3.14.11 | [`.python-version`](../../../.python-version), CI 워크플로 3개, CI 계약 검사. minor가 바뀌면 Ruff 대상과 lock도 바꾼다. |
+  | Node | 26.13.1 | [`.node-version`](../../../.node-version), [`.nvmrc`](../../../.nvmrc), [pre-commit 설정](../../../.pre-commit-config.yaml). Node hook(markdownlint)이 사용한다. |
+  | ECMAScript | ES2025 | 현재 JavaScript·TypeScript 파일이 없어 설정 파일도 없다. 처음 추가할 때 `target`과 lint의 언어 버전을 ES2025로 정한다. |
+
 - 계정이 소유하고 group·other가 쓸 수 없는 checkout 바깥의 환경 경로.
   사용 가능한 `python3`, `pip` 또는 이미 설치된 `uv`가 필요하다.
 - 필요한 도구 cache는 계정 소유 경로에 둔다. hook과 QA가 다른 Python이나

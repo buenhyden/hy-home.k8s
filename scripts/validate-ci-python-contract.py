@@ -1378,7 +1378,7 @@ def _validate_style_pr_job(
             "id": "python",
             "uses": setup_python_action,
             "with": {
-                "python-version": "3.14",
+                "python-version": "3.14.11",
                 "cache": "pip",
                 "cache-dependency-path": "trusted-base/.github/requirements/ci-validation.txt",
             },
@@ -1843,7 +1843,7 @@ def validate_metadata_workflow(
         },
         {
             "uses": setup_python_action,
-            "with": {"python-version": "3.14"},
+            "with": {"python-version": "3.14.11"},
         },
         {
             "env": {

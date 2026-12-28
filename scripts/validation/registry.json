@@ -1054,6 +1054,14 @@
         },
         {
           "kind": "exact",
+          "value": ".node-version"
+        },
+        {
+          "kind": "exact",
+          "value": ".nvmrc"
+        },
+        {
+          "kind": "exact",
           "value": ".pre-commit-config.yaml"
         },
         {
