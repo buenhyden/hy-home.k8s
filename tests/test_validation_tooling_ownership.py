@@ -72,9 +72,15 @@ class ValidationToolingOwnershipTests(unittest.TestCase):
 
         python = text(".python-version").strip()
         self.assertRegex(python, r"\A3\.\d+\Z")
-        for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
-            for found in re.findall(r"python-version: '([^']*)'", path.read_text()):
-                self.assertEqual(found, python, path.name)
+        for name in ("cache-warm", "ci", "pr-metadata"):
+            workflow = yaml.safe_load(text(f".github/workflows/{name}.yml"))
+            found = [
+                step.get("with", {}).get("python-version")
+                for job in workflow["jobs"].values()
+                for step in job["steps"]
+                if step.get("uses", "").startswith("actions/setup-python@")
+            ]
+            self.assertEqual(found, [python], name)
         self.assertIn(
             f"pip-compile with Python {python}\n",
             text(".github/requirements/ci-validation.txt"),

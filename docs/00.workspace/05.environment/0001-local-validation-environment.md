@@ -48,7 +48,8 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
   준비 단계에서 확인한다.
 - 런타임 기준 버전. CI와 로컬이 같은 기준을 쓰며, 패치는 고정하지 않고 설치된
   최신을 쓴다. 기준을 올릴 때는 표의 적용 위치를 같은 변경에서 모두 바꾼다.
-  `tests/test_validation_tooling_ownership.py`가 README를 뺀 위치의 일치를 검사한다.
+  `tests/test_validation_tooling_ownership.py`가 README와 CI 계약 검사를 뺀
+  위치의 일치를 검사하고, CI 계약 검사는 워크플로와의 일치를 스스로 검사한다.
 
   | 대상 | 기준 | 적용 위치 |
   | --- | --- | --- |
