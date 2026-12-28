@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts Progressive Delivery Requirement Package"
-version: "4.0.2"
+version: "4.0.3"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-28"
+updated: "2026-12-29"
 artifact_id: "REQ-0001"
 ---
 
@@ -112,7 +112,7 @@ This package declares no quality requirement member; every member above is a fun
 - **Acceptance criterion 01**: An operator can check the Rollouts controller state. Evidence: the Rollouts controller Deployment (`argo-rollouts`) is `Available=True`.
 - **Acceptance criterion 02**: An operator can see rollout progress in the Dashboard. Evidence: HTTPS access to the approved Dashboard local path succeeds.
 - **Acceptance criterion 03**: An application team can track Rollout resources in the ArgoCD state model. Evidence: ArgoCD shows the `Rollout` resource as `Healthy` or `Progressing`.
-- **Acceptance criterion 04**: Hosted CI must block Rollouts static contract regressions when a pull request changes the affected contract. Local quality and static contract results establish the local check only. An observed hosted verdict needs its actual input revision and run. One job pass is observed: the affected purpose checks of the `style-pr` job in run 51948007869 on revision `a08db7f2` (PR #636, Argo Rollouts chart 2.43.12). Its log is no longer available, so the run of the Rollouts check itself is not confirmed, and a hosted run that blocks a Rollouts regression is not yet observed.
+- **Acceptance criterion 04**: Hosted CI must block Rollouts static contract regressions when a pull request changes the affected contract. Local quality and static contract results establish the local check only. An observed hosted verdict needs its actual input revision and run. Both verdicts are observed. Block: run 52320771451 on revision `fe047bed` (PR #659, a deliberate removal of the Rollouts abort subscription that is not to be merged) failed the required `style-pr` job on `infrastructure-contracts` alone, with the missing `on-rollout-aborted` subscription as its error. Pass: the affected purpose checks of the `style-pr` job in run 51948007869 on revision `a08db7f2` (PR #636, Argo Rollouts chart 2.43.12); its log is no longer available, so the single gates of that run are not confirmed.
 
 ###### Verification Method
 
