@@ -136,7 +136,6 @@ spec:
                 - slack:hy-home-alerts
               triggers:
                 - on-rollout-completed
-                - on-rollout-aborted
         serviceAccount:
           create: true
           name: argo-rollouts
