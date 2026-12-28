@@ -7,6 +7,7 @@ only after its own resource probe confirms absence.
 
 from __future__ import annotations
 
+import contextlib
 import fcntl
 import hashlib
 import json
@@ -186,7 +187,7 @@ class Admission:
         _private_db(self.db)
         self.workspace_id, self.binding_id = _binding(self.root)
         try:
-            with self._connect() as connection:
+            with contextlib.closing(self._connect()) as connection, connection:
                 connection.execute(
                     "CREATE TABLE IF NOT EXISTS leases (token TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, binding_id TEXT NOT NULL, run_id TEXT NOT NULL, kind TEXT NOT NULL, closure TEXT NOT NULL, budget TEXT NOT NULL, intent TEXT NOT NULL, pid INTEGER, start_ticks INTEGER, created_at INTEGER NOT NULL)"
                 )
@@ -362,7 +363,7 @@ class Admission:
             or start_ticks <= 0
         ):
             raise _fail("ENV_STATE", "invalid process identity")
-        with self._connect() as connection:
+        with contextlib.closing(self._connect()) as connection, connection:
             self._get(connection, token)
             connection.execute(
                 "UPDATE leases SET pid=?,start_ticks=? WHERE token=?",
@@ -372,7 +373,7 @@ class Admission:
     def active_for_run(self, run_id: str) -> list[dict[str, Any]]:
         if not isinstance(run_id, str) or not ID.fullmatch(run_id):
             raise _fail("ENV_BINDING", "invalid run ID")
-        with self._connect() as connection:
+        with contextlib.closing(self._connect()) as connection, connection:
             tokens = [
                 row[0]
                 for row in connection.execute(
@@ -387,7 +388,7 @@ class Admission:
     def active_for_binding(self) -> list[dict[str, Any]]:
         """Snapshot only leases for this exact Git common directory and worktree."""
         try:
-            with self._connect() as connection:
+            with contextlib.closing(self._connect()) as connection, connection:
                 rows = connection.execute(
                     "SELECT token FROM leases WHERE workspace_id=? AND binding_id=? LIMIT ?",
                     (self.workspace_id, self.binding_id, ROW_LIMIT + 1),
@@ -442,7 +443,7 @@ class Admission:
         try:
             if gate is not None:
                 fcntl.flock(gate, fcntl.LOCK_EX)
-            with self._connect() as connection:
+            with contextlib.closing(self._connect()) as connection, connection:
                 connection.execute("BEGIN IMMEDIATE")
                 value = self._get(connection, token)
                 if (
@@ -465,7 +466,7 @@ class Admission:
                 os.close(gate)
 
     def recover(self, absent: Callable[[dict[str, Any]], bool | None]) -> list[str]:
-        with self._connect() as connection:
+        with contextlib.closing(self._connect()) as connection, connection:
             tokens = [
                 row[0]
                 for row in connection.execute(
