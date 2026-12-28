@@ -649,7 +649,7 @@ require_pattern 'kind:\s*Sidecar$' "$APPPROJECT_PLATFORM"
 require_pattern 'readOnlyRootFilesystem:\s*true$' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
 require_pattern 'mountPath:\s*/tmp$' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
 require_pattern 'sizeLimit:\s*256Mi$' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
-require_multiline_pattern 'livenessProbe:\n\s+timeoutSeconds:\s*5\n\s+failureThreshold:\s*12' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
+require_multiline_pattern 'livenessProbe:\n\s+timeoutSeconds:\s*5\n\s+failureThreshold:\s*12\n' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
 for apps_wl_kind in AuthorizationPolicy Sidecar; do
   require_pattern "kind:\\s*${apps_wl_kind}$" "$ROOT_DIR/gitops/clusters/local/appproject-apps.yaml"
 done
