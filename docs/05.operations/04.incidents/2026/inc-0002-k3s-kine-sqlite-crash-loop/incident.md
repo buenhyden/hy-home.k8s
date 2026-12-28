@@ -69,7 +69,7 @@ artifact_id: "inc-2026-0002"
 | Severity | SEV-3 |
 | Started / detected | 2026-12-24 (dockerd 재시작 기록 기준, 최초 시각 미상) / 2026-12-26T09:25+09:00 |
 | Current state | `mitigated` |
-| Next checkpoint | 마지막 `k3d-hyhome-server-0` 재시작 또는 `Slow SQL` 뒤 72시간 판정. 현재 기준 시각은 `2026-12-28T22:27+09:00`이므로 `2026-12-31T22:27+09:00` 이후이며, 그 전에 둘 중 하나가 다시 나오면 그 시각부터 다시 잰다. |
+| Next checkpoint | 마지막 `k3d-hyhome-server-0` 재시작, `Slow SQL` 또는 Kine 오류 뒤 72시간 판정. 현재 기준 시각은 `2026-12-28T22:27+09:00`이므로 `2026-12-31T22:27+09:00` 이후이며, 그 전에 셋 중 하나가 다시 나오면 그 시각부터 다시 잰다. |
 
 ###### Current Status
 
@@ -126,7 +126,7 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 | --- | --- | --- | --- |
 | control-plane taint, Argo CD 180s, MetalLB L2-only, BestEffort 파드 리소스 하드닝을 `main`에 병합하고 인플레이스 라이브 반영·검증 | platform / operator | PR #612 병합(`b2c455a4`), Hosted CI PASS, `run-all.sh` 6/6 PASS | `SPEC-0001-TSK-0001` (`EVD-008`, `EVD-009`), 2026-12-26 11:31 KST `run-all.sh` PASS |
 | 25시간 `k3s-db` 쓰기량 기준선(`t0 → t1`) 실측 및 데이터스토어 최종 판정(SQLite + SSD 확정) + 차기 재구축 번들(`--disable=local-storage`, kubelet GC `70%/60%`) 선언 | operator / platform | `t1` 이후 28시간 `Slow SQL`/`Transaction commit failed` 0건 및 쓰기량 실측 완료 | 2026-12-27 12:04 KST 읽기 전용 실측(`RestartCount=0`, `0.85 GiB/일`) 및 `RUN-0001` v2.4.2 |
-| `k3d-hyhome-server-0`의 SQLite DB를 SSD(`/srv/k3d-hyhome/server-db`)로 바인드 마운트하는 클러스터 재구축(`RUN-0001` + `RUN-0011`) 실행 및 재구축 후 72시간 `server-0` 무재시작 확인 | operator | 재구축은 `2026-12-27` 완료. 마지막 `k3d-hyhome-server-0` 재시작 또는 `Slow SQL` 뒤 72시간(현재 `2026-12-31T22:27+09:00` 이후) 확인 후 `resolved` 전이 | 2026-12-27 15:21 KST 읽기 전용 관측(재구축 직후 `run-all.sh` 6/6 PASS, `RestartCount=0`, Kine 오류 0건) |
+| `k3d-hyhome-server-0`의 SQLite DB를 SSD(`/srv/k3d-hyhome/server-db`)로 바인드 마운트하는 클러스터 재구축(`RUN-0001` + `RUN-0011`) 실행 및 재구축 후 72시간 `server-0` 무재시작 확인 | operator | 재구축은 `2026-12-27` 완료. 마지막 `k3d-hyhome-server-0` 재시작, `Slow SQL` 또는 Kine 오류 뒤 72시간(현재 `2026-12-31T22:27+09:00` 이후)과 아래 호스트 부하 완화를 확인한 후 `resolved` 전이 | 2026-12-27 15:21 KST 읽기 전용 관측(재구축 직후 `run-all.sh` 6/6 PASS, `RestartCount=0`, Kine 오류 0건) |
 | `hy-home.docker` 호스트 Swap(`14Gi/15Gi`, Airflow/Celeryd 4.06GiB) 완화 및 Prometheus `K3dControlPlaneRestarting` 알림·inhibit 보강 | operator | `hy-home.docker` 측 호스트 부하 완화 및 알림 규칙 반영 | none |
 
 #### Resolution
@@ -150,9 +150,9 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 2. `hy-home.docker` 호스트 부하·Prometheus control-plane 알림 보강
    (owner: operator, 별도 워크스페이스).
 3. `2026-12-31T22:27+09:00` 이후 `k3d-hyhome-server-0` 72시간 무재시작 및
-   `Slow SQL`·Kine 오류 0건을 확인한 뒤 이 인시던트를 `mitigated → resolved`로
-   전이(owner: operator). 그 전에 재시작이나 `Slow SQL`이 나오면 그 시각부터 다시
-   잰다.
+   `Slow SQL`·Kine 오류 0건과 위 2번의 완료를 확인한 뒤 이 인시던트를
+   `mitigated → resolved`로 전이(owner: operator). 그 전에 재시작, `Slow SQL`이나
+   Kine 오류가 나오면 그 시각부터 다시 잰다.
 4. Docker daemon 재시작 뒤 `serverlb`가 `server-0` 주소를 먼저 받는 문제는 다시
    날 수 있다. 복구는 [RUN-0001](../../../03.runbooks/0001-argocd-platform-bootstrap-runbook.md)의
    Troubleshooting Matrix를 따른다(owner: operator).
@@ -178,8 +178,8 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 
 ### 적용 방법
 
-마지막 `k3d-hyhome-server-0` 재시작 또는 `Slow SQL` 뒤 72시간 동안 재시작,
-`Slow SQL`, Kine 오류가 모두 없음이 확인되면 이 문서의 Actions 표와 Verified State를 갱신하고 `mitigated →
+72시간 동안 `k3d-hyhome-server-0` 재시작, `Slow SQL`, Kine 오류가 모두 없고
+호스트 Swap/Airflow 부하 완화가 확인되면 이 문서의 Actions 표와 Verified State를 갱신하고 `mitigated →
 resolved`로 전이한다.
 
 ### 확인 기준
