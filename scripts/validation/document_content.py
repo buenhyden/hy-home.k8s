@@ -12,7 +12,7 @@ import re
 import stat
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
 
 from validation.repository.bounded_io import (
     BoundedInputError,

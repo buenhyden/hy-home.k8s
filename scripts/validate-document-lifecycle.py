@@ -20,7 +20,8 @@ from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType, ModuleType
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
+from collections.abc import Callable, Mapping, Sequence
 from urllib.parse import unquote
 
 from document_contracts import (
@@ -1260,7 +1261,7 @@ def _receipt_object(value: str, keys: frozenset[str]) -> dict[str, object] | Non
 
     try:
         parsed = json.loads(value, object_pairs_hook=unique)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
     return parsed if isinstance(parsed, dict) and parsed.keys() == keys else None
 
@@ -1503,7 +1504,7 @@ def _approved_initial_paths(
         try:
             spec_metadata = frontmatter_mapping(proposed_texts[spec_path])
             plan_metadata = frontmatter_mapping(proposed_texts[plan_path])
-        except (KeyError, ValueError, TypeError):
+        except KeyError, ValueError, TypeError:
             continue
         if (
             spec_metadata.get("artifact_id") != spec_id
@@ -1530,7 +1531,7 @@ def _approved_initial_paths(
                 continue
             try:
                 task_metadata = frontmatter_mapping(proposed_texts[task_path])
-            except (KeyError, ValueError, TypeError):
+            except KeyError, ValueError, TypeError:
                 continue
             if task_metadata.get("parent_ids") != [plan_id]:
                 continue
@@ -1554,7 +1555,7 @@ def _supersession_ids(text: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
 
     try:
         data = frontmatter_mapping(text)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return (), ()
 
     def identifiers(key: str) -> tuple[str, ...]:
@@ -1676,7 +1677,7 @@ def _evidence_context(
             continue
         try:
             metadata = frontmatter_mapping(proposed_texts[path])
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             metadata = {}
         criteria = {
             criterion
@@ -1729,7 +1730,7 @@ def _evidence_context(
         spec = proposed_documents.get(spec_path)
         try:
             spec_metadata = frontmatter_mapping(proposed_texts[spec_path])
-        except (KeyError, ValueError, TypeError):
+        except KeyError, ValueError, TypeError:
             spec_metadata = {}
         spec_cancellation = spec_metadata.get("cancellation")
 
@@ -2326,7 +2327,7 @@ def _matching_seed_registry_oid(root: Path, base_commit: str) -> str | None:
             root / CURRENT_REGISTRY_PATH, max_bytes=REGISTRY_MAX_BYTES
         )
         historical_bytes = _blob_bytes(root, oid, max_bytes=REGISTRY_MAX_BYTES)
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
     return oid if current_bytes == historical_bytes else None
 
@@ -2641,7 +2642,7 @@ def _committed_task_binding(root: Path, commit: str) -> bool:
     text = _blob_text(root, oid, CURRENT_REGISTRY_PATH, max_bytes=REGISTRY_MAX_BYTES)
     try:
         raw = json.loads(text) if text is not None else None
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return False
     if not isinstance(raw, dict) or not isinstance(raw.get("profiles"), list):
         return False
@@ -2889,7 +2890,7 @@ def _history_proves_cumulative_create(
             prior_blob = current_blob
             parent = commit
         return appeared and prior_blob == final_blob
-    except (DocumentContractError, InvocationError, UnicodeDecodeError, ValueError):
+    except DocumentContractError, InvocationError, UnicodeDecodeError, ValueError:
         return False
 
 
@@ -2998,7 +2999,7 @@ def _admit_cumulative_create_diagnostics(
             history_base, history_tip = base_commit, proposed_commit
         assert history_tip is not None
         history = _first_parent_history(root, history_base, history_tip)
-    except (InvocationError, UnicodeDecodeError, ValueError):
+    except InvocationError, UnicodeDecodeError, ValueError:
         return tuple(diagnostics)
     if len(candidate_paths) * len(history) > CUMULATIVE_HISTORY_MAX_CANDIDATE_EVENTS:
         return tuple(diagnostics)
@@ -3319,7 +3320,7 @@ def _relocations(
 def _artifact_identity(text: str | None) -> object:
     try:
         return frontmatter_mapping(text or "").get("artifact_id")
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
 
 

@@ -14,7 +14,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath
-from typing import Any, Iterator, Sequence
+from typing import Any
+from collections.abc import Iterator, Sequence
 
 import yaml
 
@@ -143,7 +144,7 @@ def _detect_secrets_relocated(output: bytes, before: bytes, after: bytes) -> boo
         return _baseline_without_locations(
             before, ".secrets.baseline"
         ) == _baseline_without_locations(after, TRUSTED_SECRETS_BASELINE)
-    except (AttributeError, KeyError, TypeError, ValueError):
+    except AttributeError, KeyError, TypeError, ValueError:
         return False
 
 

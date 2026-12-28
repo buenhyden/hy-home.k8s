@@ -222,7 +222,7 @@ def _current_documents(root: Path, registry: Registry) -> list:
                         read_repository_text(root, path),
                     )
                 )
-            except (DocumentContractError, ValueError):
+            except DocumentContractError, ValueError:
                 continue
     return documents
 

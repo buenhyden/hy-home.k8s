@@ -13,7 +13,8 @@ import json
 import re
 import os
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, Sequence
+from typing import Any
+from collections.abc import Mapping, Sequence
 import stat
 import sys
 import tempfile
@@ -618,7 +619,7 @@ class LocalEvidenceStore:
             ):
                 return {}
             return passes
-        except (OSError, ValueError, TypeError, KeyError):
+        except OSError, ValueError, TypeError, KeyError:
             return {}
 
     def matching_pass(self, gate_id: str, identity: str) -> bool:

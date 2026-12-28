@@ -264,7 +264,7 @@ class ReferencePackRouteTest(unittest.TestCase):
                 "docs/90.references/01.research/0001-beta/README.md",
             )
             stdout = b"".join(
-                f"100644 {'0' * 40} 0\t{relative}\0".encode("utf-8")
+                f"100644 {'0' * 40} 0\t{relative}\0".encode()
                 for relative in staged_paths
             )
             completed = subprocess.CompletedProcess(["git", "ls-files"], 0, stdout, b"")
@@ -296,7 +296,7 @@ class ReferencePackRouteTest(unittest.TestCase):
                 "docs/90.references/01.research/0001-alpha/README.md": b"invalid\n",
             }
             stdout = b"".join(
-                (f"100644 {git_blob_id(content)} 0\t{relative}\0").encode("utf-8")
+                (f"100644 {git_blob_id(content)} 0\t{relative}\0").encode()
                 for relative, content in staged_contents.items()
             )
             completed = subprocess.CompletedProcess(["git", "ls-files"], 0, stdout, b"")
@@ -327,7 +327,7 @@ class PublishedMemberFreezeTest(unittest.TestCase):
             f'---\ntitle: "Example"\nversion: "0.1.0"\ntype: "reference/audit"\n'
             f'status: "{status}"\nowner: "platform"\nupdated: "2026-11-01"\n---\n'
             f"\n# Reference: Example\n\n{body}\n"
-        ).encode("utf-8")
+        ).encode()
 
     def errors(self, base: bytes | None, staged: bytes, path=MEMBER) -> list[str]:
         bases = {} if base is None else {path: base}

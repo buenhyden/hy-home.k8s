@@ -791,8 +791,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 ["git", "diff", "--no-renames", "--name-only", "-z", base, head],
                 cwd=root,
                 check=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
+                capture_output=True,
                 timeout=10,
             )
             self.assertTrue(completed.stdout.endswith(b"\0"))

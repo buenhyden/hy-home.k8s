@@ -45,7 +45,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import fmean
-from typing import Any, Callable, Iterator
+from typing import Any
+from collections.abc import Callable, Iterator
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -160,7 +161,7 @@ class ForecastError(ValueError):
 
 
 def _utc_now() -> dt.datetime:
-    return dt.datetime.now(dt.timezone.utc)
+    return dt.datetime.now(dt.UTC)
 
 
 def _digest(*parts: object) -> str:
@@ -259,7 +260,7 @@ class Forecasts:
             return None
         try:
             return str(rows["workspace_id"]), int(rows["generation"])
-        except (KeyError, ValueError, TypeError):
+        except KeyError, ValueError, TypeError:
             raise ForecastError("FORECAST_STORE: the binding is unreadable") from None
 
     def _admit(self, connection: sqlite3.Connection) -> None:
@@ -298,7 +299,7 @@ class Forecasts:
         if now.utcoffset() is None:
             raise ForecastError("FORECAST_CLOCK: the clock has no time zone")
         # One zone and one precision keep stored times ordered as text.
-        stamp = now.astimezone(dt.timezone.utc).isoformat(timespec="microseconds")
+        stamp = now.astimezone(dt.UTC).isoformat(timespec="microseconds")
         with self._connect() as connection:
             connection.execute("begin immediate")
             try:

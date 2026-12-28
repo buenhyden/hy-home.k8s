@@ -13,7 +13,8 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, Sequence
+from typing import Any
+from collections.abc import Mapping, Sequence
 
 
 REGISTRY_PATH = PurePosixPath("docs/99.templates/registry.json")
@@ -361,7 +362,7 @@ def run_bounded_process(
         if remaining <= 0:
             raise AuthorityError("AUTHORITY_TIMEOUT: subprocess exceeded deadline")
         returncode = process.wait(timeout=remaining)
-    except (AuthorityError, subprocess.TimeoutExpired):
+    except AuthorityError, subprocess.TimeoutExpired:
         process.kill()
         process.wait()
         if isinstance(sys.exc_info()[1], subprocess.TimeoutExpired):

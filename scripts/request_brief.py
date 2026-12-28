@@ -34,7 +34,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 try:  # POSIX lock; Windows uses msvcrt below. Neither changes the contract.
@@ -84,7 +84,7 @@ class Refusal(Exception):
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _git(root: str, *arguments: str) -> str:
@@ -175,7 +175,7 @@ def _load(path: Path) -> dict | None:
         if path.stat().st_size > BYTE_LIMIT:
             return None
         value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
     return value if isinstance(value, dict) else None
 
@@ -188,7 +188,7 @@ def _load_strict(path: Path, limit: int = BYTE_LIMIT) -> dict | None:
     try:
         if path.stat().st_size <= limit:
             value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except OSError, ValueError:
         value = None
     if not isinstance(value, dict):
         raise Refusal("BRIEF-STORE", f"{path.name} is unreadable; it is never reset")
@@ -449,7 +449,7 @@ def _interaction_policy(root: str) -> int:
             and type(ceiling) is int
             and ceiling >= 0
         )
-    except (OSError, ValueError, KeyError, TypeError):
+    except OSError, ValueError, KeyError, TypeError:
         valid = False
     if not valid:
         raise Refusal("BRIEF-POLICY", f"{path.name} is missing or malformed")
@@ -742,7 +742,7 @@ def _blocked_by_question(
         try:
             path = (path if path.is_absolute() else base / path).resolve()
             path = path.relative_to(base)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             continue
         name = _workspace_path(path.as_posix())
         if name is not None:

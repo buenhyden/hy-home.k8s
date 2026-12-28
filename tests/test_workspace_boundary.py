@@ -127,8 +127,7 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
             ["/usr/bin/git", "init", "--quiet"],
             cwd=root,
             env=self.validator.CLOSED_GIT_ENVIRONMENT,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             check=False,
         )
         self.assertEqual(initialized.returncode, 0, initialized.stderr)
@@ -139,8 +138,7 @@ class WorkspaceBoundaryContractTests(unittest.TestCase):
             ["/usr/bin/git", "add", "-f", "--", ".gitignore"],
             cwd=root,
             env=self.validator.CLOSED_GIT_ENVIRONMENT,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             check=False,
         )
         self.assertEqual(added.returncode, 0, added.stderr)

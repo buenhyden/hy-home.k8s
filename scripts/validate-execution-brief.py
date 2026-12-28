@@ -313,7 +313,7 @@ def main(argv=None):
     except BriefError as exc:
         print(f"FAIL BRIEF: {exc}", file=sys.stderr)
         return 1
-    except (ValueError, OSError, RecursionError, subprocess.SubprocessError):
+    except ValueError, OSError, RecursionError, subprocess.SubprocessError:
         print("FAIL BRIEF: invalid or unavailable input", file=sys.stderr)
         return 1
     print("PASS BRIEF: current request and scope match; authorization is separate")

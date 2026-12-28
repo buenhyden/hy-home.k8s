@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote
-from typing import Sequence
+from collections.abc import Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from semver_grammar import SEMVER_PATTERN, precedence  # noqa: E402
@@ -157,7 +157,7 @@ def _trusted_runner():
 def _trusted_executable(root: Path, name: str) -> str | None:
     try:
         return _trusted_runner().secure_tool_executable(root, name)
-    except (OSError, ImportError, RuntimeError):
+    except OSError, ImportError, RuntimeError:
         return None
 
 
@@ -546,7 +546,7 @@ def _verify_release(
             and names == {item.name for item in assets}
             and len(body["assets"]) == len(assets)
         )
-    except (ValueError, KeyError, TypeError):
+    except ValueError, KeyError, TypeError:
         valid = False
     if not valid:
         raise ReleaseError(
@@ -569,7 +569,7 @@ def _verify_release(
                 for item in assets
             }
             valid = len(remote_assets) == len(assets) and observed == expected
-        except (ValueError, KeyError, TypeError, OSError):
+        except ValueError, KeyError, TypeError, OSError:
             valid = False
         if not valid:
             raise ReleaseError("RELEASE-ASSET-VERIFY", version.tag)

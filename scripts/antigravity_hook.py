@@ -167,7 +167,7 @@ def pre_tool(event: dict) -> dict:
             timeout=GUARD_TIMEOUT_SECONDS,
             cwd=project,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return _deny("HOOK-ADAPTER: the write guard did not finish")
     if completed.returncode != 0:
         return _deny(completed.stderr.strip()[-2000:] or "HOOK-ADAPTER: refused")

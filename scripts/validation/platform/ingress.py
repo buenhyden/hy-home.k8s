@@ -96,7 +96,7 @@ def _load(root: Path, relative: str):
         if not path.is_file() or path.stat().st_size > 131072:
             return None
         value = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, yaml.YAMLError):
+    except OSError, UnicodeError, yaml.YAMLError:
         return None
     return value if isinstance(value, Mapping) else None
 
@@ -120,7 +120,7 @@ def _chart(root, name, chart, repo, namespace, release=None):
         return None
     try:
         values = yaml.safe_load(_get(source, "helm", "values"))
-    except (TypeError, yaml.YAMLError):
+    except TypeError, yaml.YAMLError:
         return None
     return values if isinstance(values, Mapping) else None
 

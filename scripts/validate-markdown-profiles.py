@@ -17,7 +17,8 @@ from functools import lru_cache
 from html import unescape
 from pathlib import Path, PurePosixPath
 from types import ModuleType
-from typing import Any, Iterator, Mapping, Sequence
+from typing import Any
+from collections.abc import Iterator, Mapping, Sequence
 from zoneinfo import ZoneInfo
 
 from frontmatter_yaml import FrontmatterError, load_frontmatter
@@ -518,7 +519,7 @@ def expected_artifact_id(
     if profile_id in {"sdlc/spec", "sdlc/plan", "sdlc/task"}:
         try:
             package_number = path.parts[path.parts.index("03.specs") + 1][:4]
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             return None
         if profile_id == "sdlc/spec":
             return f"SPEC-{package_number}"
@@ -3186,7 +3187,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 prior_task = _run_git(
                     root, ("show", f"HEAD:{task_path.as_posix()}")
                 ).decode("utf-8")
-            except (AuthorityError, subprocess.SubprocessError, UnicodeError):
+            except AuthorityError, subprocess.SubprocessError, UnicodeError:
                 prior_task = ""
             completed_package_tasks.setdefault(task_path.parent.parent, []).append(
                 _accepted_completed_task(current_task, task_profile)

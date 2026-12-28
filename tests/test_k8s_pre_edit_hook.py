@@ -133,18 +133,11 @@ def run_hook_without_project_dir(payload: str, cwd: Path):
 
 
 def scalar_payload(path: str) -> str:
-    return '{"tool_input":{"file_path":%s}}' % _json_string(path)
+    return json.dumps({"tool_input": {"file_path": path}})
 
 
 def collection_payload(paths: tuple[str, ...]) -> str:
-    joined = ",".join(_json_string(path) for path in paths)
-    return '{"tool_input":{"files":[%s]}}' % joined
-
-
-def _json_string(value: str) -> str:
-    import json
-
-    return json.dumps(value)
+    return json.dumps({"tool_input": {"files": list(paths)}})
 
 
 _LINKED_FIXTURE = None
@@ -870,7 +863,7 @@ class PreEditTrustBoundaryTest(unittest.TestCase):
 
 
 def shell_payload(command: str) -> str:
-    return '{"tool_name":"Bash","tool_input":{"command":%s}}' % _json_string(command)
+    return json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
 
 
 class ShellWriteObservationTests(unittest.TestCase):
@@ -1344,9 +1337,12 @@ class FolderAgentRulesTests(unittest.TestCase):
         (state,) = Path(self.state.name).rglob("*.json")
         state.write_text("[" * 100000, encoding="utf-8")
         self.assertIn(self.CHAIN_MARKERS[1], self.call("session-f"))
-        payload = (
-            '{"tool_name":"Edit","session_id":"\\ud800x","tool_input":{"file_path":"%s"}}'
-            % self.TARGET
+        payload = json.dumps(
+            {
+                "tool_name": "Edit",
+                "session_id": "\ud800x",
+                "tool_input": {"file_path": self.TARGET},
+            }
         )
         result = run_hook(payload, ROOT, {"TMPDIR": self.state.name})
         self.assertEqual(result.returncode, 0, result.stderr)

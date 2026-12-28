@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import importlib.util
 import json
@@ -31,7 +32,7 @@ CAPTURE = _load("session_capture", "scripts/session_capture.py")
 ANALYSIS = _load("session_analysis", "scripts/session_analysis.py")
 SEOUL = dt.timezone(dt.timedelta(hours=9))
 PRIVATE_TEXT = "private words that must never reach a candidate"
-UTC = dt.timezone.utc
+UTC = dt.UTC
 # A fixed clock for the fixtures, so no test depends on the date it runs.
 CLOCK = dt.datetime(2026, 11, 18, 5, 0, tzinfo=SEOUL)
 # D10 boundary tests: the Seoul day is 2026-12-01, so the 90-day limit is 2026-09-02.
@@ -112,7 +113,7 @@ class SessionAnalysisTest(unittest.TestCase):
         ]
         path.write_text("".join(json.dumps(x) + "\n" for x in lines), encoding="utf-8")
         events = ["SessionStart", "Stop"] + (["SessionEnd"] if end else [])
-        stamp = at(day, 12).astimezone(dt.timezone.utc).isoformat(timespec="seconds")
+        stamp = at(day, 12).astimezone(dt.UTC).isoformat(timespec="seconds")
         with mock.patch.object(CAPTURE, "_now", return_value=stamp):
             for event in events:
                 self.capture.hook(
@@ -519,7 +520,12 @@ class SessionAnalysisTest(unittest.TestCase):
         return identifier
 
     def memories(self):
-        with sqlite3.connect(MEMORY.Store.open(self.root).path) as connection:
+        with (
+            contextlib.closing(
+                sqlite3.connect(MEMORY.Store.open(self.root).path)
+            ) as connection,
+            connection,
+        ):
             return connection.execute("select count(*) from memory_records").fetchone()[
                 0
             ]
@@ -558,7 +564,7 @@ class SessionAnalysisTest(unittest.TestCase):
             with self.assertRaises(OSError):
                 self.analysis.promote(identifier, to="memory", owner="platform")
         store = MEMORY.Store.open(self.root)
-        with sqlite3.connect(store.path) as connection:
+        with contextlib.closing(sqlite3.connect(store.path)) as connection, connection:
             (memory_id,) = connection.execute(
                 "select id from memory_records"
             ).fetchone()
@@ -591,7 +597,7 @@ class SessionAnalysisTest(unittest.TestCase):
         path.write_text(
             "".join(json.dumps(line) + "\n" for _ in range(count)), encoding="utf-8"
         )
-        stamp = at(day, 12).astimezone(dt.timezone.utc).isoformat(timespec="seconds")
+        stamp = at(day, 12).astimezone(dt.UTC).isoformat(timespec="seconds")
         with mock.patch.object(CAPTURE, "_now", return_value=stamp):
             for event in ("SessionStart", "Stop", "SessionEnd"):
                 self.capture.hook(
@@ -792,14 +798,20 @@ class SessionAnalysisTest(unittest.TestCase):
     def foreign(self, tables: str, meta: dict[str, str] | None = None) -> bytes:
         """Replace the analysis file with another shape; return its bytes."""
         self.analysis.path.unlink()
-        with sqlite3.connect(self.analysis.path) as connection:
+        with (
+            contextlib.closing(sqlite3.connect(self.analysis.path)) as connection,
+            connection,
+        ):
             connection.executescript(tables)
             for item in (meta or {}).items():
                 connection.execute("insert into meta values (?, ?)", item)
         return self.analysis.path.read_bytes()
 
     def tables(self) -> set[str]:
-        with sqlite3.connect(self.analysis.path) as connection:
+        with (
+            contextlib.closing(sqlite3.connect(self.analysis.path)) as connection,
+            connection,
+        ):
             return {
                 r[0]
                 for r in connection.execute(
@@ -842,7 +854,10 @@ class SessionAnalysisTest(unittest.TestCase):
     def test_a_new_analysis_store_is_private_and_bound_to_the_workspace(self) -> None:
         self.assertEqual(self.analysis.path.stat().st_mode & 0o777, 0o600)
         self.assertEqual(self.tables(), set(ANALYSIS.ANALYSIS_TABLES))
-        with sqlite3.connect(self.analysis.path) as connection:
+        with (
+            contextlib.closing(sqlite3.connect(self.analysis.path)) as connection,
+            connection,
+        ):
             meta = dict(connection.execute("select key, value from meta"))
         self.assertEqual(meta["store_purpose"], "session-analysis")
         self.assertEqual(
@@ -856,7 +871,10 @@ class SessionAnalysisTest(unittest.TestCase):
         self.analysis.path.write_bytes(b"")
         ANALYSIS.Analysis.open(self.root)
         self.assertEqual(self.tables(), set(ANALYSIS.ANALYSIS_TABLES))
-        with sqlite3.connect(self.analysis.path) as connection:
+        with (
+            contextlib.closing(sqlite3.connect(self.analysis.path)) as connection,
+            connection,
+        ):
             meta = dict(connection.execute("select key, value from meta"))
         self.assertEqual(meta["store_purpose"], "session-analysis")
 

@@ -227,8 +227,7 @@ class CommitContractTests(unittest.TestCase):
                     cwd=root,
                     env=environment,
                     text=True,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
+                    capture_output=True,
                     timeout=20,
                     check=False,
                 )

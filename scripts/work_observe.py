@@ -138,8 +138,8 @@ def _utc(value: Any) -> dt.datetime | None:
     except ValueError:
         return None
     if moment.tzinfo is None:
-        return moment.replace(tzinfo=dt.timezone.utc)
-    return moment.astimezone(dt.timezone.utc)
+        return moment.replace(tzinfo=dt.UTC)
+    return moment.astimezone(dt.UTC)
 
 
 def _seconds_ms(value: Any) -> int | None:
@@ -325,7 +325,7 @@ def _parallel(root: Path, key: str) -> list[dict[str, Any]] | None:
         try:
             with report_path.open("rb") as handle:
                 report = json.loads(handle.read(REPORT_LIMIT))
-        except (OSError, ValueError):
+        except OSError, ValueError:
             continue  # unreadable or partial: not a fact
         if not isinstance(report, dict) or not matches(report.get("task_ref"), key):
             continue

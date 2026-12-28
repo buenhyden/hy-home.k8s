@@ -22,7 +22,8 @@ from functools import cached_property, lru_cache
 from pathlib import Path
 from pathlib import PurePosixPath
 from types import MappingProxyType
-from typing import Any, Callable, Iterable, Mapping, Sequence
+from typing import Any
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from urllib.parse import unquote, urlsplit
 
 from frontmatter_yaml import FrontmatterError, load_frontmatter
@@ -137,7 +138,7 @@ class Context:
     reference_binding: Mapping[str, Any] | None = None
 
     @cached_property
-    def reference_scan(self) -> "ReferenceScan":
+    def reference_scan(self) -> ReferenceScan:
         return _reference_scan(self)
 
     @cached_property
@@ -1037,7 +1038,7 @@ class OpaqueMarkdown(str):
         *,
         opaque_tokens: tuple[tuple[int, int, str], ...] = (),
         lazy_lines: frozenset[int] = frozenset(),
-    ) -> "OpaqueMarkdown":
+    ) -> OpaqueMarkdown:
         instance = super().__new__(cls, value)
         instance.source_offsets = source_offsets
         instance.opaque_tokens = tuple(
@@ -2119,7 +2120,7 @@ def _path_exists_without_dereference(
         relative = relative / part
         try:
             mode = current.lstat().st_mode
-        except (FileNotFoundError, OSError):
+        except FileNotFoundError, OSError:
             return False
         if stat.S_ISLNK(mode):
             if relative not in adapters:
@@ -2132,7 +2133,7 @@ def _path_exists_without_dereference(
 
 
 def _durable_ephemeral_diagnostic(
-    context: "Context", source: PurePosixPath, profile: str, target: PurePosixPath
+    context: Context, source: PurePosixPath, profile: str, target: PurePosixPath
 ) -> Diagnostic | None:
     if not any(source.is_relative_to(root) for root in DURABLE_SOURCE_ROOTS):
         return None
@@ -2460,7 +2461,7 @@ def _reference_binding_diagnostics(root: Path, binding: object) -> list[Diagnost
     try:
         contract = json.loads(data)
         _reference_stage_roots(contract)
-    except (ValueError, KeyError, TypeError):
+    except ValueError, KeyError, TypeError:
         return fault("contract file is not the reference contract")
     if binding["contract_id"] != contract.get("contract_id"):
         return fault(f"contract_id {binding['contract_id']!r}")
@@ -2816,7 +2817,7 @@ def _load_reference_binding(root: Path) -> object:
         return json.loads(read_repository_text(root, REFERENCE_REGISTRY)).get(
             "reference_contract"
         )
-    except (OSError, ValueError, DocumentContractError, AttributeError):
+    except OSError, ValueError, DocumentContractError, AttributeError:
         return None
 
 
@@ -4086,7 +4087,7 @@ class RenderedMarkdown(str):
         cls,
         value: str,
         lazy_lines: frozenset[int] = frozenset(),
-    ) -> "RenderedMarkdown":
+    ) -> RenderedMarkdown:
         instance = super().__new__(cls, value)
         instance.lazy_lines = lazy_lines
         return instance
@@ -4835,7 +4836,7 @@ class TrackedTree:
     folders: frozenset[PurePosixPath]
 
     @classmethod
-    def from_modes(cls, modes: Mapping[PurePosixPath, str]) -> "TrackedTree":
+    def from_modes(cls, modes: Mapping[PurePosixPath, str]) -> TrackedTree:
         folders = {
             parent
             for path in modes

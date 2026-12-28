@@ -1237,7 +1237,7 @@ class BoundedValidationCommandTest(unittest.TestCase):
             status_path = Path("/proc") / str(pid) / "status"
             try:
                 status = status_path.read_text(encoding="utf-8")
-            except (FileNotFoundError, ProcessLookupError):
+            except FileNotFoundError, ProcessLookupError:
                 return
             if "\nState:\tZ" in f"\n{status}":
                 return

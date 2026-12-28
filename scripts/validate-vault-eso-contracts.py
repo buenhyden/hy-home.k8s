@@ -728,7 +728,7 @@ def _read_exact_text(root_fd: int, relative_path: Path) -> tuple[str | None, lis
         try:
             with os.fdopen(input_fd, "r", encoding="utf-8") as stream:
                 return stream.read(), []
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             return None, ["input could not be read as UTF-8 text"]
     finally:
         os.close(directory_fd)

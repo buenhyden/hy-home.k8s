@@ -536,8 +536,7 @@ class ValidatorIntegrationTests(unittest.TestCase):
         subprocess.run(
             ["git", "clone", "--quiet", str(self.seed), str(self.root)],
             check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
         )
         self.git = GitFixture(self.root)
 

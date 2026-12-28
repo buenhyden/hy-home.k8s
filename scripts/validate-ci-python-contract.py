@@ -914,7 +914,7 @@ def _open_repository_root(root: Path) -> tuple[Path, int]:
         fail("CI-PYTHON-INPUT", "repository root is invalid")
     try:
         absolute_root = Path(os.path.abspath(os.fspath(raw_root)))
-    except (OSError, TypeError, ValueError):
+    except OSError, TypeError, ValueError:
         fail("CI-PYTHON-INPUT", "repository root is unavailable")
 
     root_descriptor = -1
@@ -973,7 +973,7 @@ def _open_repository_root(root: Path) -> tuple[Path, int]:
 
         try:
             real_root = Path(os.path.realpath(absolute_root, strict=True))
-        except (OSError, TypeError, ValueError):
+        except OSError, TypeError, ValueError:
             fail("CI-PYTHON-INPUT", "repository root is unavailable")
         if real_root != absolute_root:
             fail("CI-PYTHON-INPUT", "repository root path is not real")
@@ -1079,7 +1079,7 @@ def _read_regular_text(root: Path, relative: Path, rule_id: str) -> str:
             return stream.read()
     except ContractError:
         raise
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         fail(rule_id, "governed input cannot be read as UTF-8")
     finally:
         _close_descriptor(descriptor)

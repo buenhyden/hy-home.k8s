@@ -55,7 +55,8 @@ import tempfile
 import threading
 import time
 from pathlib import Path, PurePosixPath
-from typing import Any, Callable
+from typing import Any
+from collections.abc import Callable
 
 SCRIPTS = Path(__file__).resolve().parent
 RUNTIME = ".workspace-test/parallel"
@@ -493,7 +494,7 @@ def _live_members(pgid: int) -> bool:
     for stat_path in Path("/proc").glob("[0-9]*/stat"):
         try:
             fields = stat_path.read_text().rsplit(")", 1)[1].split()
-        except (OSError, IndexError):
+        except OSError, IndexError:
             continue
         if len(fields) > 2 and fields[2] == str(pgid) and fields[0] not in ("Z", "X"):
             return True
@@ -505,7 +506,7 @@ def _kill_group(pid: int, proc: subprocess.Popen | None = None) -> None:
     for sig in (signal.SIGTERM, signal.SIGKILL):
         try:
             os.killpg(pid, sig)
-        except (ProcessLookupError, PermissionError):  # gone, or not ours
+        except ProcessLookupError, PermissionError:  # gone, or not ours
             return
         deadline = time.monotonic() + GRACE
         while time.monotonic() < deadline:
@@ -802,7 +803,7 @@ class _Run:
                 try:
                     self.release(reservation)
                     released = True
-                except (ADMISSION.AdmissionError, OSError):
+                except ADMISSION.AdmissionError, OSError:
                     pass
             if released:
                 self.leases.release(tokens)
@@ -1090,7 +1091,7 @@ class _Run:
                 try:
                     self.release(reservation)
                     released = True
-                except (ADMISSION.AdmissionError, OSError):
+                except ADMISSION.AdmissionError, OSError:
                     pass
             if path is not None and (reservation is None or released):
                 _remove(self.dir, path)
@@ -1290,7 +1291,7 @@ def sweep(runtime: Path, *, root: Path | None = None, admission=None) -> list[st
                             admission, current, run_dir.name, kill=True
                         ),
                     )
-        except (ADMISSION.AdmissionError, OSError, ValueError, KeyError, TypeError):
+        except ADMISSION.AdmissionError, OSError, ValueError, KeyError, TypeError:
             continue  # gone, being swept, or unreadable: leave it for a person
         shutil.rmtree(run_dir, ignore_errors=True)
         if not run_dir.exists():

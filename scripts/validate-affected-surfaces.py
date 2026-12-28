@@ -12,7 +12,8 @@ import stat
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, NoReturn, Sequence
+from typing import Any, NoReturn
+from collections.abc import Mapping, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from validation.repository.bounded_io import (  # noqa: E402
@@ -559,7 +560,7 @@ def _tracked_at_head(root: Path, path: str) -> bool:
             stdout_limit=MAX_GIT_STDERR_BYTES,
             stderr_limit=MAX_GIT_STDERR_BYTES,
         )
-    except (BoundedOutputError, OSError, subprocess.SubprocessError, ValueError):
+    except BoundedOutputError, OSError, subprocess.SubprocessError, ValueError:
         return False
     return completed.returncode == 0
 
@@ -674,7 +675,7 @@ def tracked_paths(root: Path) -> list[str]:
             stdout_limit=MAX_GIT_STDOUT_BYTES,
             stderr_limit=MAX_GIT_STDERR_BYTES,
         )
-    except (BoundedOutputError, OSError, subprocess.SubprocessError, ValueError):
+    except BoundedOutputError, OSError, subprocess.SubprocessError, ValueError:
         fail("SURFACE-GIT-INVENTORY", "bounded Git inventory failed")
     if completed.returncode != 0:
         fail("SURFACE-GIT-INVENTORY", "Git inventory exited non-zero")

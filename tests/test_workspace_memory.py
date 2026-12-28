@@ -221,7 +221,10 @@ class WorkspaceMemoryTest(unittest.TestCase):
         self.assertEqual(len(source_refs[0]["sha256"]), 64)
 
     def test_store_of_an_older_schema_is_unavailable(self) -> None:
-        with sqlite3.connect(self.store.path) as connection:
+        with (
+            contextlib.closing(sqlite3.connect(self.store.path)) as connection,
+            connection,
+        ):
             connection.execute(
                 "update meta set value = '1' where key = 'schema_version'"
             )
@@ -348,7 +351,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
         with mock.patch.object(MEMORY.os, "replace", side_effect=OSError("disk full")):
             with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_BACKUP_FAILED"):
                 self.store.backup()
-        with sqlite3.connect(result["path"]) as copy:
+        with contextlib.closing(sqlite3.connect(result["path"])) as copy, copy:
             self.assertEqual(
                 copy.execute("select count(*) from memory_revisions").fetchone()[0], 2
             )
@@ -359,7 +362,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
     def test_backup_never_replaces_a_foreign_file_at_its_target(self) -> None:
         self.write()
         target = self.store.path.parent / MEMORY.BACKUP_NAME
-        with sqlite3.connect(target) as foreign:
+        with contextlib.closing(sqlite3.connect(target)) as foreign, foreign:
             foreign.execute("create table wiki_docs (body text)")
             foreign.execute("insert into wiki_docs values ('keep me')")
         before = target.read_bytes()
@@ -523,13 +526,18 @@ class WorkspaceMemoryTest(unittest.TestCase):
         result = MEMORY.restore(self.root, approval_ref="user 2026-12-02")
         snapshot = Path(result["pre_restore"])
         self.assertEqual(snapshot.name, MEMORY.PRE_RESTORE_NAME)
-        with sqlite3.connect(f"file:{snapshot}?mode=ro", uri=True) as copy:
+        with (
+            contextlib.closing(
+                sqlite3.connect(f"file:{snapshot}?mode=ro", uri=True)
+            ) as copy,
+            copy,
+        ):
             self.assertEqual(
                 copy.execute("select count(*) from memory_records").fetchone()[0], live
             )
         # A foreign file at the snapshot path is never replaced.
         snapshot.unlink()
-        with sqlite3.connect(snapshot) as foreign:
+        with contextlib.closing(sqlite3.connect(snapshot)) as foreign, foreign:
             foreign.execute("create table wiki_docs (body text)")
         before = snapshot.read_bytes()
         with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_RESTORE_REFUSED"):
@@ -587,7 +595,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
         foreign = MEMORY.Store.init(foreign_root)
         backup.write_bytes(foreign.path.read_bytes())
         refused("MEMORY_RESTORE_REFUSED: .*workspace")
-        with sqlite3.connect(backup) as connection:
+        with contextlib.closing(sqlite3.connect(backup)) as connection, connection:
             connection.execute(
                 "update meta set value = 'session-capture' where key = 'store_purpose'"
             )
@@ -610,7 +618,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
             leftover.unlink()
         (path.parent / MEMORY.IDENTITY_NAME).unlink()
         self.store = MEMORY.Store.init(self.root)
-        with sqlite3.connect(path) as connection:
+        with contextlib.closing(sqlite3.connect(path)) as connection, connection:
             connection.execute(
                 "update meta set value = 'session-analysis' where key = 'store_purpose'"
             )
@@ -709,7 +717,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
         foreign_store.path.rename(self.store.path)
         with self.assertRaisesRegex(MEMORY.MemoryError_, "MEMORY_BACKUP_FAILED"):
             self.store.backup()
-        with sqlite3.connect(backup) as copy:
+        with contextlib.closing(sqlite3.connect(backup)) as copy, copy:
             self.assertEqual(
                 copy.execute(
                     "select value from meta where key='workspace_id'"
@@ -724,7 +732,7 @@ class WorkspaceMemoryTest(unittest.TestCase):
         first = self.write()
         self.write(memory_id=first["memory_id"], expected_revision=0)
         result = self.store.backup()
-        with sqlite3.connect(result["path"]) as copy:
+        with contextlib.closing(sqlite3.connect(result["path"])) as copy, copy:
             self.assertEqual(
                 copy.execute("select count(*) from memory_conflicts").fetchone()[0], 1
             )
@@ -748,14 +756,22 @@ class WorkspaceMemoryTest(unittest.TestCase):
         ]
         results = [racer.communicate() for racer in racers]
         self.assertEqual([racer.returncode for racer in racers], [0] * 4, results)
-        with sqlite3.connect(self.store.path.parent / MEMORY.BACKUP_NAME) as copy:
+        with (
+            contextlib.closing(
+                sqlite3.connect(self.store.path.parent / MEMORY.BACKUP_NAME)
+            ) as copy,
+            copy,
+        ):
             self.assertEqual(copy.execute("pragma integrity_check").fetchone()[0], "ok")
             self.assertEqual(
                 copy.execute("select count(*) from memory_revisions").fetchone()[0], 1
             )
 
     def test_rollback_journal_is_used(self) -> None:
-        with sqlite3.connect(self.store.path) as connection:
+        with (
+            contextlib.closing(sqlite3.connect(self.store.path)) as connection,
+            connection,
+        ):
             self.assertEqual(
                 connection.execute("pragma journal_mode").fetchone()[0], "delete"
             )
@@ -1214,7 +1230,7 @@ GOOD = {"secret": PHRASE}
 class StoreStateTest(unittest.TestCase):
     """D16 admission and transitions over a disposable identity."""
 
-    NOW = dt.datetime(2026, 12, 11, tzinfo=dt.timezone.utc)
+    NOW = dt.datetime(2026, 12, 11, tzinfo=dt.UTC)
 
     def identity(self, state: str, **extra: Any) -> dict[str, Any]:
         return {"workspace_id": "w-1", "generation": 3, "state": state} | extra
@@ -1408,7 +1424,10 @@ class LayoutIdentityTest(unittest.TestCase):
         self.move("maintenance", "fenced")
         rotated = MEMORY.rotate_generation(self.directory)
         self.assertEqual((rotated["generation"], rotated["state"]), (2, "fenced"))
-        with sqlite3.connect(self.store.path) as connection:
+        with (
+            contextlib.closing(sqlite3.connect(self.store.path)) as connection,
+            connection,
+        ):
             meta = dict(connection.execute("select key, value from meta"))
         self.assertEqual(meta["generation"], "2")
         self.move("verify_only", "active")
@@ -1442,7 +1461,10 @@ class LayoutIdentityTest(unittest.TestCase):
         # The store moved, the identity did not; a rerun completes the move.
         self.assertEqual(MEMORY.load_identity(self.directory)["generation"], 1)
         self.assertEqual(MEMORY.rotate_generation(self.directory)["generation"], 2)
-        with sqlite3.connect(self.store.path) as connection:
+        with (
+            contextlib.closing(sqlite3.connect(self.store.path)) as connection,
+            connection,
+        ):
             meta = dict(connection.execute("select key, value from meta"))
         self.assertEqual(meta["generation"], "2")
 
@@ -1458,7 +1480,7 @@ class LayoutIdentityTest(unittest.TestCase):
     def test_a_store_of_another_generation_stops_the_whole_rotation(self):
         self.move("maintenance", "fenced")
         other = self.directory / "sessions.sqlite3"
-        with sqlite3.connect(other) as connection:
+        with contextlib.closing(sqlite3.connect(other)) as connection, connection:
             connection.execute("create table meta (key text primary key, value text)")
             connection.execute("insert into meta values ('workspace_id', 'elsewhere')")
             connection.execute("insert into meta values ('generation', '1')")
@@ -1510,7 +1532,10 @@ class LayoutIdentityTest(unittest.TestCase):
     def test_a_backup_of_an_earlier_generation_is_not_restored(self) -> None:
         self.write()
         self.store.backup()
-        with sqlite3.connect(self.store.path) as connection:
+        with (
+            contextlib.closing(sqlite3.connect(self.store.path)) as connection,
+            connection,
+        ):
             connection.execute("update meta set value = '2' where key = 'generation'")
         identity = MEMORY.load_identity(self.directory)
         MEMORY.write_identity(self.directory, dict(identity, generation=2))
@@ -1570,7 +1595,7 @@ class LayoutIdentityTest(unittest.TestCase):
         self.assertEqual(result["stores"]["memory.sqlite3"], "ok")
         self.assertNotIn(issued["token"], json.dumps(result))
         self.assertEqual(self.store.path.read_bytes(), before)
-        later = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=2)
+        later = dt.datetime.now(dt.UTC) + dt.timedelta(hours=2)
         for token, moment in ((issued["token"] + "x", None), (issued["token"], later)):
             with self.subTest(moment=moment):
                 with self.assertRaisesRegex(

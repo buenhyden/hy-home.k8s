@@ -181,7 +181,7 @@ def _receipt_inflight(path: Path) -> bool:
         except OSError:
             return True
         return True
-    except (OSError, ValueError, UnicodeError):
+    except OSError, ValueError, UnicodeError:
         return True
     finally:
         os.close(descriptor)

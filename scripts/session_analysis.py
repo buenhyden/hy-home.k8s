@@ -28,7 +28,8 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Callable, Iterator, Sequence
+from typing import Any
+from collections.abc import Callable, Iterator, Sequence
 from zoneinfo import ZoneInfo
 
 import session_capture as capture
@@ -187,11 +188,11 @@ class Cancelled(Exception):
 
 
 def _now() -> dt.datetime:
-    return dt.datetime.now(dt.timezone.utc)
+    return dt.datetime.now(dt.UTC)
 
 
 def _iso(moment: dt.datetime) -> str:
-    return moment.astimezone(dt.timezone.utc).isoformat(timespec="seconds")
+    return moment.astimezone(dt.UTC).isoformat(timespec="seconds")
 
 
 def _day(stamp: str) -> dt.date:
@@ -335,7 +336,7 @@ class Analysis:
         self.generation: int | None = None
 
     @classmethod
-    def open(cls, cwd: Path) -> "Analysis":
+    def open(cls, cwd: Path) -> Analysis:
         store = memory.Store.open(cwd)
         analysis = cls(store.path.parent / STATE_NAME, store.root)
         analysis.workspace_id = store.workspace_id
@@ -457,7 +458,7 @@ class Analysis:
             connection.execute(
                 "update lease set holder = '', expires_at = ?"
                 " where name = 'analysis' and token = ?",
-                (_iso(dt.datetime.fromtimestamp(0, dt.timezone.utc)), token),
+                (_iso(dt.datetime.fromtimestamp(0, dt.UTC)), token),
             )
 
     def run(self, *, trigger: str, now: dt.datetime | None = None) -> dict[str, Any]:

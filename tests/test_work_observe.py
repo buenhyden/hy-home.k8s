@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import importlib.util
 import json
@@ -30,7 +31,7 @@ ANALYSIS = _load("session_analysis_for_observe", "scripts/session_analysis.py")
 CAPTURE = _load("session_capture_for_observe", "scripts/session_capture.py")
 MEMORY = CAPTURE.memory
 PARENT = "parent-1"
-T0 = dt.datetime(2026, 11, 24, 3, 0, tzinfo=dt.timezone.utc)
+T0 = dt.datetime(2026, 11, 24, 3, 0, tzinfo=dt.UTC)
 
 
 class ObserveTest(unittest.TestCase):
@@ -92,7 +93,7 @@ class ObserveTest(unittest.TestCase):
         path = self.store / MEMORY.STORE_NAME
         if path.exists():
             return
-        with sqlite3.connect(path) as connection:
+        with contextlib.closing(sqlite3.connect(path)) as connection, connection:
             connection.executescript(MEMORY.SCHEMA)
             connection.executemany(
                 "insert into meta values (?, ?)",
@@ -116,7 +117,12 @@ class ObserveTest(unittest.TestCase):
 
     def candidate(self, promoted_ref: str) -> None:
         self.identity()
-        with sqlite3.connect(self.store / "analysis.sqlite3") as connection:
+        with (
+            contextlib.closing(
+                sqlite3.connect(self.store / "analysis.sqlite3")
+            ) as connection,
+            connection,
+        ):
             connection.executescript(ANALYSIS.SCHEMA)
             local = {
                 "window": "2026-11-18",
@@ -149,7 +155,12 @@ class ObserveTest(unittest.TestCase):
     def start(self, agent: str, when: str, parent: str = PARENT, size: int = 0) -> None:
         """One SubagentStart row, as the capture hook keeps it."""
 
-        with sqlite3.connect(self.store / "sessions.sqlite3") as connection:
+        with (
+            contextlib.closing(
+                sqlite3.connect(self.store / "sessions.sqlite3")
+            ) as connection,
+            connection,
+        ):
             connection.execute(
                 "insert into events (event_id, provider, session_key, agent_id,"
                 " native_kind, kind, parser_version, occurred_at, observed_at,"
@@ -169,8 +180,13 @@ class ObserveTest(unittest.TestCase):
         """children: id -> (ended, record times); real session_capture schema."""
 
         self.identity()
-        now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-        with sqlite3.connect(self.store / "sessions.sqlite3") as connection:
+        now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+        with (
+            contextlib.closing(
+                sqlite3.connect(self.store / "sessions.sqlite3")
+            ) as connection,
+            connection,
+        ):
             connection.executescript(CAPTURE.SCHEMA)
             connection.executemany(
                 "insert or replace into meta values (?, ?)",
@@ -326,7 +342,7 @@ class ObserveTest(unittest.TestCase):
 
     def test_a_started_child_without_a_stop_is_still_a_unit(self) -> None:
         self.capture({"b1": (1, ["2026-12-01T01:00:00Z"])})
-        launched = dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds")
+        launched = dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds")
         self.start("b2", launched)
         units = OBSERVE.report(self.root, "SPEC-0235", session=PARENT)["native_units"]
         started = next(unit for unit in units if unit["unit_id"] == "b2")
@@ -344,7 +360,12 @@ class ObserveTest(unittest.TestCase):
 
     def test_an_expired_child_is_not_shown(self) -> None:
         self.capture({"a4": (1, ["2026-12-01T01:00:00Z"])})
-        with sqlite3.connect(self.store / "sessions.sqlite3") as connection:
+        with (
+            contextlib.closing(
+                sqlite3.connect(self.store / "sessions.sqlite3")
+            ) as connection,
+            connection,
+        ):
             connection.execute(
                 "update sessions set metadata_expires_at = '2020-04-01T00:00:00+00:00'"
                 " where session_key like '%/agent/a4'"
@@ -367,7 +388,7 @@ class ObserveTest(unittest.TestCase):
     def test_a_capture_store_of_another_workspace_is_refused_unchanged(self) -> None:
         self.capture({"a": (1, [])})
         path = self.store / "sessions.sqlite3"
-        with sqlite3.connect(path) as connection:
+        with contextlib.closing(sqlite3.connect(path)) as connection, connection:
             connection.execute(
                 "update meta set value = 'workspace-2' where key = 'workspace_id'"
             )
@@ -475,7 +496,7 @@ class ObserveAnalysisBindTest(unittest.TestCase):
         root = Path(temporary.name)
         (root / ".workspace-memory" / "runtime").mkdir(parents=True)
         path = root / ".workspace-memory" / "runtime" / "forecast.sqlite3"
-        with sqlite3.connect(path) as foreign:
+        with contextlib.closing(sqlite3.connect(path)) as foreign, foreign:
             foreign.execute("create table wiki_docs (body text)")
         before = path.read_bytes()
         with self.assertRaisesRegex(Exception, "FORECAST_UNAVAILABLE"):
@@ -489,14 +510,19 @@ class ObserveAnalysisBindTest(unittest.TestCase):
         store = root / ".workspace-memory"
         store.mkdir()
         path = store / "analysis.sqlite3"
-        with sqlite3.connect(path) as foreign:
+        with contextlib.closing(sqlite3.connect(path)) as foreign, foreign:
             foreign.execute("pragma journal_mode=wal")
             foreign.execute("create table wiki_docs (body text)")
         before = path.read_bytes()
         with self.assertRaisesRegex(Exception, "ANALYSIS_UNAVAILABLE"):
             OBSERVE._candidates(root, "SPEC-0001")
         self.assertEqual(path.read_bytes(), before)
-        with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as reader:
+        with (
+            contextlib.closing(
+                sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+            ) as reader,
+            reader,
+        ):
             self.assertEqual(reader.execute("pragma journal_mode").fetchone()[0], "wal")
 
 

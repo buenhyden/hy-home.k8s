@@ -23,7 +23,8 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import Any, BinaryIO, MutableMapping, Mapping, Sequence
+from typing import Any, BinaryIO
+from collections.abc import MutableMapping, Mapping, Sequence
 
 
 LOCAL_LANES = ("affected", "staged")
@@ -532,7 +533,7 @@ def secure_tool_executable(root: Path, name: str) -> str | None:
 
     try:
         account = pwd.getpwuid(os.geteuid())
-    except (KeyError, OSError):
+    except KeyError, OSError:
         return None
     home = Path(account.pw_dir)
     candidate = home / ".local" / "bin" / name
@@ -964,7 +965,7 @@ def _discover_owned_pids(
 def _process_group_id(pid: int) -> int | None:
     try:
         return os.getpgid(pid)
-    except (ProcessLookupError, PermissionError, OSError):
+    except ProcessLookupError, PermissionError, OSError:
         return None
 
 
@@ -1083,7 +1084,7 @@ def _pidfds_exited(pidfds: dict[int, int]) -> bool:
         readable, _writable, _exceptional = select.select(
             list(pidfds.values()), (), (), 0.0
         )
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return False
     return len(readable) == len(pidfds)
 
@@ -1111,7 +1112,7 @@ def _get_subreaper_state() -> int | None:
         result = ctypes.CDLL(None, use_errno=True).prctl(
             PR_GET_CHILD_SUBREAPER, ctypes.byref(state), 0, 0, 0
         )
-    except (AttributeError, OSError):
+    except AttributeError, OSError:
         return None
     if result != 0:
         return None
@@ -1123,7 +1124,7 @@ def _set_subreaper_state(enabled: int) -> bool:
         result = ctypes.CDLL(None, use_errno=True).prctl(
             PR_SET_CHILD_SUBREAPER, int(bool(enabled)), 0, 0, 0
         )
-    except (AttributeError, OSError):
+    except AttributeError, OSError:
         return False
     return result == 0
 
@@ -1226,7 +1227,7 @@ def cleanup_process_group(
                     pidfds[pid] = os.pidfd_open(pid, 0)
                 except ProcessLookupError:
                     continue
-                except (AttributeError, OSError):
+                except AttributeError, OSError:
                     cleanup_complete = False
                 except BaseException as exc:
                     cleanup_complete = False
@@ -1351,7 +1352,7 @@ def cleanup_spawn_failure(
                     pidfds[pid] = os.pidfd_open(pid, 0)
                 except ProcessLookupError:
                     continue
-                except (AttributeError, OSError):
+                except AttributeError, OSError:
                     cleanup_complete = False
                 except BaseException:
                     cleanup_complete = False
@@ -1556,14 +1557,14 @@ def _run_bounded_command_locked(
                 break
             try:
                 selector.register(pipe, selectors.EVENT_READ, name)
-            except (OSError, ValueError):
+            except OSError, ValueError:
                 status = "pipe_failure"
                 break
 
         while status == "collecting":
             try:
                 active_streams = bool(selector.get_map())
-            except (OSError, ValueError):
+            except OSError, ValueError:
                 status = "pipe_failure"
                 break
             if not active_streams:
@@ -1578,7 +1579,7 @@ def _run_bounded_command_locked(
             except InterruptedError:
                 status = "collection_interrupted"
                 break
-            except (OSError, ValueError):
+            except OSError, ValueError:
                 status = "pipe_failure"
                 break
 
@@ -1588,7 +1589,7 @@ def _run_bounded_command_locked(
                 except InterruptedError:
                     status = "collection_interrupted"
                     break
-                except (ChildProcessError, OSError, ValueError):
+                except ChildProcessError, OSError, ValueError:
                     status = "pipe_failure"
                     break
                 if leader_exited:
@@ -1615,14 +1616,14 @@ def _run_bounded_command_locked(
                 except InterruptedError:
                     status = "collection_interrupted"
                     break
-                except (OSError, ValueError):
+                except OSError, ValueError:
                     status = "pipe_failure"
                     break
 
                 if not payload:
                     try:
                         selector.unregister(pipe)
-                    except (KeyError, OSError, ValueError):
+                    except KeyError, OSError, ValueError:
                         status = "pipe_failure"
                         break
                     if not _close_pipe(pipe):
@@ -1646,7 +1647,7 @@ def _run_bounded_command_locked(
                 except InterruptedError:
                     status = "collection_interrupted"
                     break
-                except (ChildProcessError, OSError, ValueError):
+                except ChildProcessError, OSError, ValueError:
                     status = "pipe_failure"
                     break
                 if leader_exited:
@@ -2007,7 +2008,7 @@ def document_leaf_results(completed: BoundedCommandResult) -> dict[str, str]:
         return {
             name: "PASS" if value == 0 else "FAIL" for name, value in results.items()
         }
-    except (ValueError, UnicodeError):
+    except ValueError, UnicodeError:
         return failed
 
 

@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from typing import Sequence
+from collections.abc import Sequence
 
 import yaml
 
@@ -248,7 +248,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not paths:
             raise ValueError("no contract inputs")
         errors = validate_documents(args.root, paths)
-    except (OSError, ValueError, BoundedOutputError, subprocess.TimeoutExpired):
+    except OSError, ValueError, BoundedOutputError, subprocess.TimeoutExpired:
         print("[FAIL] external-service-contracts: required input or tool unavailable")
         return 1
     for error in errors:

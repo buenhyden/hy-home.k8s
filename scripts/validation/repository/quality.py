@@ -86,7 +86,7 @@ def fail(message: str) -> None:
 def display_path(path: pathlib.Path) -> str:
     try:
         return path.resolve(strict=False).relative_to(root).as_posix()
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return path.name
 
 
@@ -133,7 +133,7 @@ def bounded_process(
             stdout_limit=MAX_PROCESS_STDOUT_BYTES,
             stderr_limit=MAX_PROCESS_STDERR_BYTES,
         )
-    except (BoundedOutputError, subprocess.TimeoutExpired, OSError, ValueError):
+    except BoundedOutputError, subprocess.TimeoutExpired, OSError, ValueError:
         fail(f"bounded subprocess failed: {pathlib.Path(argv[0]).name}")
         empty = "" if text else b""
         return subprocess.CompletedProcess(argv, 125, empty, empty)
@@ -169,7 +169,7 @@ def load_yaml_documents(path: pathlib.Path) -> list:
 def load_json(path: pathlib.Path):
     try:
         return json.loads(read_text(path))
-    except (json.JSONDecodeError, ValueError):
+    except json.JSONDecodeError, ValueError:
         fail(f"{display_path(path)} is not valid JSON")
         return {}
 
