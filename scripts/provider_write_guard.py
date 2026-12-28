@@ -117,7 +117,7 @@ def git_value(directory: str, *arguments: str) -> str:
             check=True,
             timeout=GIT_TIMEOUT_SECONDS,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         # subprocess.TimeoutExpired is a SubprocessError, so a hung or missing
         # git degrades to the same fail-closed path as any other failure.
         _git_cache[key] = ""
@@ -642,7 +642,7 @@ def _read_agents_file(root: str, relative: PurePosixPath) -> str | None:
         if len(data) > AGENTS_CONTEXT_MAX_BYTES:
             return None
         return data.decode("utf-8")
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         return None
 
 
@@ -841,7 +841,7 @@ def main(argv: list[str] | None = None) -> int:
     raw = read_payload(arguments.provider)
     try:
         data = json.loads(raw) if raw else {}
-    except (TypeError, json.JSONDecodeError):
+    except TypeError, json.JSONDecodeError:
         reject("HOOK-PAYLOAD-JSON")
     if not isinstance(data, dict):
         reject("HOOK-PAYLOAD-SHAPE")

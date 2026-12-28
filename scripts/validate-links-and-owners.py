@@ -2119,7 +2119,7 @@ def _path_exists_without_dereference(
         relative = relative / part
         try:
             mode = current.lstat().st_mode
-        except (FileNotFoundError, OSError):
+        except FileNotFoundError, OSError:
             return False
         if stat.S_ISLNK(mode):
             if relative not in adapters:
@@ -2460,7 +2460,7 @@ def _reference_binding_diagnostics(root: Path, binding: object) -> list[Diagnost
     try:
         contract = json.loads(data)
         _reference_stage_roots(contract)
-    except (ValueError, KeyError, TypeError):
+    except ValueError, KeyError, TypeError:
         return fault("contract file is not the reference contract")
     if binding["contract_id"] != contract.get("contract_id"):
         return fault(f"contract_id {binding['contract_id']!r}")
@@ -2816,7 +2816,7 @@ def _load_reference_binding(root: Path) -> object:
         return json.loads(read_repository_text(root, REFERENCE_REGISTRY)).get(
             "reference_contract"
         )
-    except (OSError, ValueError, DocumentContractError, AttributeError):
+    except OSError, ValueError, DocumentContractError, AttributeError:
         return None
 
 

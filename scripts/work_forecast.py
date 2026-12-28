@@ -259,7 +259,7 @@ class Forecasts:
             return None
         try:
             return str(rows["workspace_id"]), int(rows["generation"])
-        except (KeyError, ValueError, TypeError):
+        except KeyError, ValueError, TypeError:
             raise ForecastError("FORECAST_STORE: the binding is unreadable") from None
 
     def _admit(self, connection: sqlite3.Connection) -> None:

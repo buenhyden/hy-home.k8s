@@ -559,7 +559,7 @@ def _tracked_at_head(root: Path, path: str) -> bool:
             stdout_limit=MAX_GIT_STDERR_BYTES,
             stderr_limit=MAX_GIT_STDERR_BYTES,
         )
-    except (BoundedOutputError, OSError, subprocess.SubprocessError, ValueError):
+    except BoundedOutputError, OSError, subprocess.SubprocessError, ValueError:
         return False
     return completed.returncode == 0
 
@@ -674,7 +674,7 @@ def tracked_paths(root: Path) -> list[str]:
             stdout_limit=MAX_GIT_STDOUT_BYTES,
             stderr_limit=MAX_GIT_STDERR_BYTES,
         )
-    except (BoundedOutputError, OSError, subprocess.SubprocessError, ValueError):
+    except BoundedOutputError, OSError, subprocess.SubprocessError, ValueError:
         fail("SURFACE-GIT-INVENTORY", "bounded Git inventory failed")
     if completed.returncode != 0:
         fail("SURFACE-GIT-INVENTORY", "Git inventory exited non-zero")

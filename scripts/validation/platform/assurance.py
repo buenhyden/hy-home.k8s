@@ -721,7 +721,7 @@ def _tool_is_pinned(binary: Path) -> bool:
             process.returncode == 0
             and process.stdout.strip() == KUSTOMIZE_VERSION.encode()
         )
-    except (AssuranceError, OSError, subprocess.TimeoutExpired):
+    except AssuranceError, OSError, subprocess.TimeoutExpired:
         return False
 
 
@@ -899,7 +899,7 @@ def validate_project_scope(
                     if name in projects and projects[name] != pair:
                         raise AssuranceError("conflicting AppProject whitelist")
                     projects[name] = pair
-                except (AttributeError, KeyError, TypeError, AssuranceError):
+                except AttributeError, KeyError, TypeError, AssuranceError:
                     failed.add(root)
             if (
                 doc.get("apiVersion") != "argoproj.io/v1alpha1"
@@ -948,7 +948,7 @@ def validate_project_scope(
                 previous = assignments.setdefault(path, project)
                 if previous != project:
                     failed.add(path)
-            except (AttributeError, KeyError, TypeError, AssuranceError):
+            except AttributeError, KeyError, TypeError, AssuranceError:
                 failed.add(root)
 
     for root, documents in rendered.items():
@@ -995,7 +995,7 @@ def validate_project_scope(
                         previous = assignments.setdefault(path, project)
                         if previous != project:
                             failed.add(path)
-            except (AttributeError, KeyError, TypeError, IndexError, AssuranceError):
+            except AttributeError, KeyError, TypeError, IndexError, AssuranceError:
                 failed.add(root)
 
     for root, documents in rendered.items():
@@ -1055,7 +1055,7 @@ def run(
             continue
         try:
             documents = _render(root, relative, binary)
-        except (AssuranceError, OSError, subprocess.TimeoutExpired):
+        except AssuranceError, OSError, subprocess.TimeoutExpired:
             rows.append(
                 _row(target, "render", "kustomize", KUSTOMIZE_VERSION, "none", "FAIL")
             )
@@ -1141,7 +1141,7 @@ def run(
         for control in sorted(PROJECT_CONTROL_ROOTS & set(all_roots) - set(roots)):
             try:
                 rendered_by_root[control.as_posix()] = _render(root, control, binary)
-            except (AssuranceError, OSError, subprocess.TimeoutExpired):
+            except AssuranceError, OSError, subprocess.TimeoutExpired:
                 all_rendered = False
     if all_rendered:
         project_failed = validate_project_scope(

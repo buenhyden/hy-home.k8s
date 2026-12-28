@@ -1184,7 +1184,7 @@ def _validate_skill_packages(
         text = _read_text(root, f"{package}/agents/openai.yaml", code)
         try:
             metadata = yaml.load(text, Loader=UniqueMetadataLoader)
-        except (ValueError, yaml.YAMLError):
+        except ValueError, yaml.YAMLError:
             fail(code, "invalid Codex skill policy")
         if (
             not isinstance(metadata, dict)
@@ -1448,7 +1448,7 @@ def load_provider_bindings(
                 "$ref": f"#/$defs/{provider}Bindings",
             }
             errors = schema_errors(native_schema, data)
-        except (SchemaEvaluationError, KeyError, TypeError):
+        except SchemaEvaluationError, KeyError, TypeError:
             fail(code, "invalid provider binding schema")
         if errors:
             fail(code, "provider binding data differs from its schema")
@@ -2148,7 +2148,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except HarnessError as exc:
         print(f"ERR {exc.code} {exc.detail}", file=sys.stderr)
         return exc.exit_code
-    except (KeyError, TypeError, ValueError, OSError):
+    except KeyError, TypeError, ValueError, OSError:
         print("ERR AGENT-REGISTRY-INPUT invalid input", file=sys.stderr)
         return 2
 

@@ -151,7 +151,7 @@ def _process_start(pid: int) -> int | None:
             .split()
         )
         return int(fields[19])
-    except (OSError, ValueError, IndexError):
+    except OSError, ValueError, IndexError:
         return None
 
 

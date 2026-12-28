@@ -361,7 +361,7 @@ def run_bounded_process(
         if remaining <= 0:
             raise AuthorityError("AUTHORITY_TIMEOUT: subprocess exceeded deadline")
         returncode = process.wait(timeout=remaining)
-    except (AuthorityError, subprocess.TimeoutExpired):
+    except AuthorityError, subprocess.TimeoutExpired:
         process.kill()
         process.wait()
         if isinstance(sys.exc_info()[1], subprocess.TimeoutExpired):

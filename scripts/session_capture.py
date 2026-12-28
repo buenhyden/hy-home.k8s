@@ -315,7 +315,7 @@ def expired(expires_at: str, now: str | dt.datetime | None = None) -> bool:
 
     try:
         return _utc(now) >= _utc(expires_at)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return True  # an unreadable time is never kept
 
 
@@ -2243,7 +2243,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "hook":
         try:
             text = sys.stdin.read(HOOK_INPUT_LIMIT)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             return 0
         result = run_hook(args.provider, text, root=args.root)
         if result["outcome"] == "failed":

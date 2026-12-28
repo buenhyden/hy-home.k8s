@@ -409,7 +409,7 @@ def up(
 
     try:
         existing = {c.get("name") for c in list_clusters()}
-    except (ClusterError, OSError, ValueError):
+    except ClusterError, OSError, ValueError:
         admission.release(token, lambda _: True)  # only read-only discovery occurred
         raise
     if name in existing:
@@ -539,7 +539,7 @@ def up(
                         and _resources_absent(row["run_id"])
                     ),
                 )
-            except (AdmissionError, ClusterError, ValueError, OSError):
+            except AdmissionError, ClusterError, ValueError, OSError:
                 deleted = False
         if deleted:
             if (
@@ -769,7 +769,7 @@ def sweep(root: Path, *, admission: Admission | None = None) -> dict[str, list[s
                     lease["run_id"], tool_environment(_state_dir(root, lease["run_id"]))
                 ):
                     cleaned.add(lease["token"])
-            except (ClusterError, OSError, ValueError):
+            except ClusterError, OSError, ValueError:
                 continue
 
         def absent(lease):

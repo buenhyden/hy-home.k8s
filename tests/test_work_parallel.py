@@ -975,7 +975,7 @@ def wait_dead(pid: int, seconds: float = 5.0) -> bool:
         try:
             if Path(f"/proc/{pid}/stat").read_text().split(") ")[1][0] == "Z":
                 return True
-        except (OSError, IndexError):
+        except OSError, IndexError:
             return True
         time.sleep(0.05)
     return False

@@ -76,7 +76,7 @@ def backlinks(root: Path, target: str) -> list[str]:
             text = read_bytes(root / document, max_bytes=MAX_DOCUMENT_BYTES).decode(
                 "utf-8"
             )
-        except (BoundedInputError, UnicodeError):
+        except BoundedInputError, UnicodeError:
             continue
         for link in validator.rendered_local_links(text, source):
             if link.kind in {"local", "anchor"} and link.target == wanted:

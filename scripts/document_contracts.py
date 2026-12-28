@@ -2935,7 +2935,7 @@ def _test_reference_fault(
             module.as_posix(),
             (file_state.st_size, file_state.st_mtime_ns),
         )
-    except (OSError, ValueError, SyntaxError):
+    except OSError, ValueError, SyntaxError:
         return f"module {reference['module']!r} is not a readable test module"
     source = sources.get(reference["test"])
     if source is None:
@@ -5078,7 +5078,7 @@ def _contract_schema_errors(schema: dict[str, Any], payload: Any) -> list[Any]:
 
     try:
         text = repr((schema, payload))
-    except (RecursionError, ValueError):
+    except RecursionError, ValueError:
         # The evaluator owns the diagnostic for input it cannot be keyed by:
         # nested too deep, or an integer beyond the digit limit.
         return schema_errors(schema, payload)

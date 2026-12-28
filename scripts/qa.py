@@ -618,7 +618,7 @@ class LocalEvidenceStore:
             ):
                 return {}
             return passes
-        except (OSError, ValueError, TypeError, KeyError):
+        except OSError, ValueError, TypeError, KeyError:
             return {}
 
     def matching_pass(self, gate_id: str, identity: str) -> bool:

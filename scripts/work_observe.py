@@ -325,7 +325,7 @@ def _parallel(root: Path, key: str) -> list[dict[str, Any]] | None:
         try:
             with report_path.open("rb") as handle:
                 report = json.loads(handle.read(REPORT_LIMIT))
-        except (OSError, ValueError):
+        except OSError, ValueError:
             continue  # unreadable or partial: not a fact
         if not isinstance(report, dict) or not matches(report.get("task_ref"), key):
             continue

@@ -341,7 +341,7 @@ def admit(
         expires = dt.datetime.fromisoformat(str(grant.get("expires_at")))
         # An unlimited token is refused: at most one day from now.
         fresh = moment < expires <= moment + VERIFY_LIFETIME
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         fresh = False
     if (
         not isinstance(expected, str)
@@ -419,7 +419,7 @@ def _check_identity(identity: Any) -> None:
 def _timestamp(value: Any) -> bool:
     try:
         return dt.datetime.fromisoformat(value).utcoffset() is not None
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return False
 
 
