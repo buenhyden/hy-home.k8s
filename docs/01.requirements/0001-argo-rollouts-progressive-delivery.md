@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts Progressive Delivery Requirement Package"
-version: "4.0.1"
+version: "4.0.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-28"
 artifact_id: "REQ-0001"
 ---
 
@@ -112,7 +112,7 @@ This package declares no quality requirement member; every member above is a fun
 - **Acceptance criterion 01**: An operator can check the Rollouts controller state. Evidence: the Rollouts controller Deployment (`argo-rollouts`) is `Available=True`.
 - **Acceptance criterion 02**: An operator can see rollout progress in the Dashboard. Evidence: HTTPS access to the approved Dashboard local path succeeds.
 - **Acceptance criterion 03**: An application team can track Rollout resources in the ArgoCD state model. Evidence: ArgoCD shows the `Rollout` resource as `Healthy` or `Progressing`.
-- **Acceptance criterion 04**: Hosted CI must block Rollouts static contract regressions when a pull request changes the affected contract. Local quality and static contract results establish the local check only. Affected Rollouts validation is not yet observed in a hosted check. An observed hosted verdict needs its actual input revision and run.
+- **Acceptance criterion 04**: Hosted CI must block Rollouts static contract regressions when a pull request changes the affected contract. Local quality and static contract results establish the local check only. An observed hosted verdict needs its actual input revision and run. One passing verdict is observed: the `style-pr` job of run 51948007869 on revision `a08db7f2` (PR #636, Argo Rollouts chart 2.43.12) completed its affected purpose checks. Its log no longer names the single gates, and a hosted run that blocks a Rollouts regression is not yet observed.
 
 ###### Verification Method
 

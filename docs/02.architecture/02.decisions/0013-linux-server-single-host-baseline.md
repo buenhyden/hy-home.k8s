@@ -1,10 +1,10 @@
 ---
 title: "Linux Server Single-Host Baseline"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-28"
 artifact_id: "PROD-ADR-0013"
 scope:
   subject: "hy-home.k8s"
@@ -122,6 +122,11 @@ without rewriting the clauses that still hold.
 ## 관계와 출처
 
 ### 관련 문서
+
+**Current-state clarification (2026-12-28).** The host now runs Ubuntu 26.04 LTS;
+the 24.04 in 문제와 동인 is the release at the time of the decision. It is still a
+single Linux server with a native Docker Engine and the Docker context `default`,
+so the decision itself is unchanged.
 
 **Current-state clarification (2026-12-01).** [PROD-ADR-0022](./0022-k3d-network-current-state-amendment.md)
 replaces the `172.18.0.240` address in 권한과 효력 and in the 2026-11-05
