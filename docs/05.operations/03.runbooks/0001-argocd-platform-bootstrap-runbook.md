@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.4.2"
+version: "2.4.3"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-27"
+updated: "2026-12-28"
 artifact_id: "RUN-0001"
 ---
 
@@ -317,6 +317,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 | Application이 `dial tcp 10.43.0.1:443: connect: connection refused`로 `Failed` | `docker network inspect k3d-hyhome`의 subnet이 NetworkPolicy API CIDR(`10.250.0.0/24`)과 다름 | cluster를 지우고 network가 사라진 것을 확인한 뒤, 고정값이 병합된 `main`에서 bootstrap 재실행(4단계 재구축 사전 점검) | Application Sync·Health와 network subnet 재확인 |
 | Traefik 경유 요청이 모두 502 | Traefik pod의 `initContainers`에 `istio-proxy`가 없음(istiod보다 먼저 시작) | `kubectl -n traefik rollout restart deployment/traefik`(4단계 sidecar 보정) | `INIT`에 `istio-validation,istio-proxy`, 요청이 200 |
 | `Node k3d-hyhome-agent-N failed to get ready ... context deadline exceeded` | host 부하로 노드 등록이 대기 시한 초과; k3d는 rollback함 | 한 번 재실행, 반복되면 `--timeout 600s --no-rollback`으로 직접 생성 후 bootstrap 재사용(4단계) | `kubectl get nodes` 4개 Ready |
+| Docker daemon 재시작 뒤(host 재부팅에서도 가능) API가 거부되고 `docker inspect k3d-hyhome-server-0`의 `State.Error`가 `Address already in use` | `docker network inspect k3d-hyhome`에서 `k3d-hyhome-serverlb`가 `server-0`의 고정 주소(`k3d.node.staticIP` label)를 가짐 | operator-approved: `docker stop k3d-hyhome-serverlb`, `docker start k3d-hyhome-server-0`, `docker exec k3d-hyhome-server-0 kubectl get nodes`가 응답하면 `docker start k3d-hyhome-serverlb`. host의 API 포트 `6550`은 serverlb가 열므로 그 전에는 host `kubectl`이 실패한다. 데이터는 지우지 않는다. 2026-12-28의 주소 충돌에서 도출한 순서이며 이 절차 그대로 실행해 확인한 적은 없다 | `kubectl get nodes` 4개 Ready, 모든 pod Ready, HTTPS 엔드포인트 응답. Application 상태는 멈추기 전 값일 수 있으므로 `reconciledAt`이 갱신됐는지 확인 |
 | `app path does not exist` (`root-platform`)                                        | `spec.source.path`와 원격 브랜치 구조 불일치 | `gitops/apps/root` 경로 확인 후 앱 재동기화                    | 절차 6의 `spec.source.path`·`spec.source.targetRevision` 정확한 값 비교 재실행              |
 
 ##### Unverified Conditions
@@ -480,7 +481,7 @@ taint를 해제하고 `argocd`·`metallb` 릴리스를 이전 revision으로 되
 
 | 조건 (`t1` 실측 및 SSD 이전 후 관측) | 권장 선택 | 근거 및 주의사항 |
 | --- | --- | --- |
-| SSD(`/srv/k3d-hyhome/server-db`) 적용 후 72시간 `k3d-hyhome-server-0` 무재시작 + Kine `Transaction commit failed` 0건 | **SQLite + SSD 유지** (`8ab00bb3`, `t1` 확정) | 단일 컨트롤 플레인(256GB SATA SSD, 90GiB 여유)에서 실측 쓰기량 약 `0.85 GiB/일`로 embedded etcd 대비 SSD 쓰기량(TBW)과 RAM(~200MiB) 부담이 현저히 낮음. |
+| SSD(`/srv/k3d-hyhome/server-db`) 적용 후 72시간 `k3d-hyhome-server-0` 무재시작 + Kine `Transaction commit failed` 0건(데이터스토어 선택 기준이며, 인시던트 종결 조건은 `inc-2026-0002`가 따로 정한다) | **SQLite + SSD 유지** (`8ab00bb3`, `t1` 확정) | 단일 컨트롤 플레인(256GB SATA SSD, 90GiB 여유)에서 실측 쓰기량 약 `0.85 GiB/일`로 embedded etcd 대비 SSD 쓰기량(TBW)과 RAM(~200MiB) 부담이 현저히 낮음. |
 | SSD 이전 후에도 SQLite 단일 writer 잠금 충돌(`Transaction commit failed`) 재발 + `t1` 일일 SSD 쓰기 여유 충분 | **`--cluster-init` (embedded etcd) 전환** | 별도 ADR 승인 후 `k3d-cluster.yaml`에 `--cluster-init`을 추가하고 `bootstrap-local.sh`로 재구축(재구축 전후 `RUN-0011` OpenBao CA 재등록 필수). |
 
 1. **`t1` 관측 수집(읽기 전용)**: `k3d-hyhome-server-0` 가동 시간·재시작 횟수,
