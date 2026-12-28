@@ -48,13 +48,21 @@ spec:
         # Headlamp >=0.47 writes XDG config/cache/data under /tmp (XDG_CONFIG_HOME=/tmp/.config)
         # and rejects legacy /home/headlamp/.config mounts when readOnlyRootFilesystem: true.
         # Mount a bounded /tmp emptyDir so the chart skips its unbounded default emptyDir.
+        # Each start writes a new copy of about 33Mi there, and a killed container leaves
+        # its copy behind, so 64Mi evicted the pod after one unclean restart.
         volumes:
           - name: tmp
             emptyDir:
-              sizeLimit: 64Mi
+              sizeLimit: 256Mi
         volumeMounts:
           - name: tmp
             mountPath: /tmp
+        # The chart has no startupProbe. Its default liveness probe (1s timeout, 3 failures)
+        # killed slow starts on a busy disk, so allow about 2 minutes.
+        probes:
+          livenessProbe:
+            timeoutSeconds: 5
+            failureThreshold: 12
         initContainers: []
         env: []
         podAnnotations: {}
