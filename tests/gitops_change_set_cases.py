@@ -6,7 +6,8 @@ import errno
 import os
 import tempfile
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
+from collections.abc import Callable
 
 
 FIFO_UNSUPPORTED_ERRNOS = frozenset(

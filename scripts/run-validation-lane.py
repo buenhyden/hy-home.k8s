@@ -23,7 +23,8 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import Any, BinaryIO, MutableMapping, Mapping, Sequence
+from typing import Any, BinaryIO
+from collections.abc import MutableMapping, Mapping, Sequence
 
 
 LOCAL_LANES = ("affected", "staged")

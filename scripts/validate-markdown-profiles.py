@@ -17,7 +17,8 @@ from functools import lru_cache
 from html import unescape
 from pathlib import Path, PurePosixPath
 from types import ModuleType
-from typing import Any, Iterator, Mapping, Sequence
+from typing import Any
+from collections.abc import Iterator, Mapping, Sequence
 from zoneinfo import ZoneInfo
 
 from frontmatter_yaml import FrontmatterError, load_frontmatter

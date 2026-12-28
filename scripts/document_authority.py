@@ -13,7 +13,8 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, Sequence
+from typing import Any
+from collections.abc import Mapping, Sequence
 
 
 REGISTRY_PATH = PurePosixPath("docs/99.templates/registry.json")

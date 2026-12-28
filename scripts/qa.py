@@ -13,7 +13,8 @@ import json
 import re
 import os
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, Sequence
+from typing import Any
+from collections.abc import Mapping, Sequence
 import stat
 import sys
 import tempfile

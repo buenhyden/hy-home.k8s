@@ -82,8 +82,7 @@ class ReleaseCliTest(unittest.TestCase):
             [sys.executable, str(CLI), "--root", str(self.root), *args],
             cwd=self.root,
             text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             timeout=30,
             check=False,
         )

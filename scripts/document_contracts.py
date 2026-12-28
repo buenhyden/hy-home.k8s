@@ -13,19 +13,15 @@ import subprocess
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field as dataclass_field, replace
-from functools import lru_cache
+from functools import lru_cache, cache
 from types import MappingProxyType
 from pathlib import Path, PurePosixPath
 from typing import (
     Any,
-    Callable,
-    Iterator,
     Literal,
-    Mapping,
     NoReturn,
-    Sequence,
-    TypeVar,
 )
+from collections.abc import Callable, Iterator, Mapping, Sequence
 
 import yaml
 
@@ -101,7 +97,6 @@ COMMON_DOCUMENT_CONTRACT_PATH = PurePosixPath(
 SCHEMA_PATH = PROFILE_SCHEMA_PATH
 _UNSET = object()
 
-_T = TypeVar("_T")
 _INVOCATION: ContextVar[dict[object, object] | None] = ContextVar(
     "document_invocation", default=None
 )
@@ -121,7 +116,7 @@ def document_invocation() -> Iterator[None]:
         _INVOCATION.reset(token)
 
 
-def invocation_cached(key: object, produce: Callable[[], _T]) -> _T:
+def invocation_cached[T](key: object, produce: Callable[[], T]) -> T:
     """Memoize an immutable value for the active invocation, if any."""
 
     cache = _INVOCATION.get()
@@ -290,9 +285,7 @@ class TaskTables:
     issues: tuple[tuple[str, str], ...] = ()
 
 
-def core_cell_faults(
-    table: "TableContract", rows: Sequence[Sequence[str]]
-) -> list[str]:
+def core_cell_faults(table: TableContract, rows: Sequence[Sequence[str]]) -> list[str]:
     """The cells of a core table's rows that break their core column.
 
     Only what the core states without further meaning is checked: a required
@@ -339,7 +332,7 @@ def core_cell_faults(
 
 
 def _task_core_cell_issues(
-    name: str, rows: Sequence[Mapping[str, str]], tables: Sequence["TableContract"]
+    name: str, rows: Sequence[Mapping[str, str]], tables: Sequence[TableContract]
 ) -> list[tuple[str, str]]:
     """A core cell outside its allowed values or integer type, or a required core
     cell left empty."""
@@ -363,7 +356,7 @@ def _task_core_cell_issues(
 
 
 def read_task_tables(
-    profile: "DocumentProfile",
+    profile: DocumentProfile,
     *,
     traceability: TaskTable | None,
     work_items: TaskTable | None,
@@ -824,7 +817,7 @@ def _plain_table(lines: Sequence[str], start: int) -> list[list[str]]:
     return table
 
 
-def _task_row_states(text: str, contract: "BodyContract") -> list[str] | None:
+def _task_row_states(text: str, contract: BodyContract) -> list[str] | None:
     """Status cells of the core work item table of a Task."""
 
     binding = contract.task_execution
@@ -854,7 +847,7 @@ def _task_row_states(text: str, contract: "BodyContract") -> list[str] | None:
 
 
 def task_status(
-    metadata: Mapping[str, Any], text: str, profile: "DocumentProfile"
+    metadata: Mapping[str, Any], text: str, profile: DocumentProfile
 ) -> str:
     """Frontmatter status, else the summary a multi-row Task's rows derive, else ''."""
 
@@ -1214,7 +1207,7 @@ class FormSection:
     condition: str
     empty_policy: Literal["explain_none_or_not_applicable", "omit_when_condition_false"]
     link_only: bool
-    children: tuple["FormSection", ...]
+    children: tuple[FormSection, ...]
     applicable_source_profiles: tuple[str, ...] = ()
     required_if_applicable: bool = False
     artifact_ids: tuple[str, ...] = ()
@@ -2141,7 +2134,7 @@ def shared_edition_mismatches(
     return tuple(found)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _compile_route(value: str) -> re.Pattern[str]:
     return re.compile(value)
 

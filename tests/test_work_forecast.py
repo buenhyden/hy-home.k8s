@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import importlib.util
 import sqlite3
@@ -23,7 +24,7 @@ def _load(name: str, path: str):
 
 
 FORECAST = _load("work_forecast", "scripts/work_forecast.py")
-T0 = dt.datetime(2026, 11, 19, 6, 0, tzinfo=dt.timezone.utc)
+T0 = dt.datetime(2026, 11, 19, 6, 0, tzinfo=dt.UTC)
 
 
 class Clock:
@@ -335,7 +336,10 @@ class WorkForecastTest(unittest.TestCase):
         self.assertEqual(unbound.read_bytes(), before)
 
     def test_an_unreadable_binding_is_a_named_refusal(self) -> None:
-        with FORECAST.sqlite3.connect(self.store.path) as connection:
+        with (
+            contextlib.closing(FORECAST.sqlite3.connect(self.store.path)) as connection,
+            connection,
+        ):
             connection.execute("delete from meta where key = 'generation'")
         with self.assertRaisesRegex(FORECAST.ForecastError, "FORECAST_STORE"):
             self.make()

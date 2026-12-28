@@ -16,7 +16,8 @@ import shutil
 import stat
 import subprocess
 import sys
-from typing import Any, Sequence
+from typing import Any
+from collections.abc import Sequence
 
 import yaml
 

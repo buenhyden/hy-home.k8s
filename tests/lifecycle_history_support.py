@@ -84,8 +84,7 @@ class LifecycleHistoryTestCase(unittest.TestCase):
         subprocess.run(
             ["git", "clone", "--quiet", str(self.seed_root), str(self.root)],
             check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
         )
         self.git = GitFixture(self.root)
         self.base = self.oid("HEAD")

@@ -55,7 +55,8 @@ import tempfile
 import threading
 import time
 from pathlib import Path, PurePosixPath
-from typing import Any, Callable
+from typing import Any
+from collections.abc import Callable
 
 SCRIPTS = Path(__file__).resolve().parent
 RUNTIME = ".workspace-test/parallel"

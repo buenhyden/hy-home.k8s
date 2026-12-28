@@ -31,7 +31,8 @@ import sqlite3
 import stat
 import sys
 from pathlib import Path
-from typing import Any, Iterator, Sequence
+from typing import Any
+from collections.abc import Iterator, Sequence
 
 import workspace_memory as memory
 
@@ -297,17 +298,15 @@ CAPTURE_TABLES = frozenset(re.findall(r"create table if not exists (\w+)", SCHEM
 
 
 def _now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
 
 def _utc(value: str | dt.datetime | None) -> dt.datetime:
     """A stored or given time as an aware UTC time; naive means UTC."""
 
     stamp = dt.datetime.fromisoformat(value) if isinstance(value, str) else value
-    stamp = stamp or dt.datetime.now(dt.timezone.utc)
-    return (
-        stamp if stamp.tzinfo else stamp.replace(tzinfo=dt.timezone.utc)
-    ).astimezone(dt.timezone.utc)
+    stamp = stamp or dt.datetime.now(dt.UTC)
+    return (stamp if stamp.tzinfo else stamp.replace(tzinfo=dt.UTC)).astimezone(dt.UTC)
 
 
 def expired(expires_at: str, now: str | dt.datetime | None = None) -> bool:
@@ -613,12 +612,12 @@ def _event_time(occurred_at: str | None, now: str) -> dt.datetime:
     def parse(value: str | None) -> dt.datetime | None:
         with contextlib.suppress(TypeError, ValueError):
             stamp = dt.datetime.fromisoformat(value)  # type: ignore[arg-type]
-            return (
-                stamp if stamp.tzinfo else stamp.replace(tzinfo=dt.timezone.utc)
-            ).astimezone(dt.timezone.utc)
+            return (stamp if stamp.tzinfo else stamp.replace(tzinfo=dt.UTC)).astimezone(
+                dt.UTC
+            )
         return None
 
-    current = parse(now) or dt.datetime.now(dt.timezone.utc)
+    current = parse(now) or dt.datetime.now(dt.UTC)
     stamp = parse(occurred_at)
     # D04: a future or unreadable source time never extends a retention limit.
     return stamp if stamp is not None and stamp <= current else current
@@ -892,7 +891,7 @@ class Capture:
         self.generation = generation
 
     @classmethod
-    def open(cls, cwd: Path, *, busy_ms: int = SCAN_BUSY_TIMEOUT_MS) -> "Capture":
+    def open(cls, cwd: Path, *, busy_ms: int = SCAN_BUSY_TIMEOUT_MS) -> Capture:
         store = memory.Store.open(cwd)
         capture = cls(
             store.path.parent / CAPTURE_NAME,
@@ -1091,7 +1090,7 @@ class Capture:
                 "kind": "lifecycle",
                 "parser_version": PARSER_VERSION,
                 # A start keeps milliseconds so setup time is not inflated.
-                "occurred_at": dt.datetime.now(dt.timezone.utc).isoformat(
+                "occurred_at": dt.datetime.now(dt.UTC).isoformat(
                     timespec="milliseconds"
                 )
                 if start
@@ -1910,7 +1909,7 @@ class Capture:
         the expired lines again.
         """
 
-        now = now or dt.datetime.now(dt.timezone.utc)
+        now = now or dt.datetime.now(dt.UTC)
         stamp = now.isoformat(timespec="seconds")
         with self._write() as connection:
             removed = {"content": self._sweep(connection, stamp)}
@@ -1960,7 +1959,7 @@ class Capture:
         oversized, linked, unreadable or not the adapter's shape is `invalid`.
         """
 
-        now = now or dt.datetime.now(dt.timezone.utc)
+        now = now or dt.datetime.now(dt.UTC)
         folder = self.root / memory.STORE_DIR / SPOOL_DIR
         summary: dict[str, Any] = {
             "depth": 0,

@@ -19,7 +19,8 @@ import tomllib
 
 import yaml
 from pathlib import Path, PurePosixPath
-from typing import Any, NoReturn, Sequence
+from typing import Any, NoReturn
+from collections.abc import Sequence
 
 from frontmatter_yaml import FrontmatterError, load_frontmatter
 from json_schema_validation import SchemaEvaluationError, schema_errors

@@ -35,7 +35,8 @@ import sys
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
+from collections.abc import Sequence
 
 import yaml
 from environment_admission import RUN_BUDGET, Admission, AdmissionError, _process_start
@@ -382,7 +383,7 @@ def up(
         "pid": os.getpid(),
         "pid_start_ticks": _process_start(os.getpid()),
         "status": "creating",
-        "created_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "created_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "expires_at": time.time() + profile["seconds"],
     }
     deadline = time.monotonic() + profile["seconds"]

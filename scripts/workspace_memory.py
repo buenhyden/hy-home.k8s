@@ -26,7 +26,8 @@ import sys
 import tempfile
 import uuid
 from pathlib import Path
-from typing import Any, Iterator, Sequence
+from typing import Any
+from collections.abc import Iterator, Sequence
 
 SCHEMA_VERSION = 3
 STORE_DIR = ".workspace-memory"
@@ -336,7 +337,7 @@ def admit(
     expected = grant.get("fingerprint")
     operations = grant.get("operations")
     run_id = grant.get("run_id")
-    moment = now or dt.datetime.now(dt.timezone.utc)
+    moment = now or dt.datetime.now(dt.UTC)
     try:
         expires = dt.datetime.fromisoformat(str(grant.get("expires_at")))
         # An unlimited token is refused: at most one day from now.
@@ -579,7 +580,7 @@ def grant_verification(
         raise MemoryError_(
             "VERIFY_TOKEN_INVALID: the lifetime must be above zero and at most 24 hours"
         )
-    moment = now or dt.datetime.now(dt.timezone.utc)
+    moment = now or dt.datetime.now(dt.UTC)
     token = secrets.token_urlsafe(32)
     grant = {
         "run_id": uuid.uuid4().hex,
@@ -755,7 +756,7 @@ def bind_store(
 
 
 def _now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
 
 def _kind(body: dict[str, Any]) -> str | None:
@@ -846,7 +847,7 @@ class Store:
         )["workspace_id"]
 
     @classmethod
-    def init(cls, cwd: Path) -> "Store":
+    def init(cls, cwd: Path) -> Store:
         root = representative_root(cwd)
         source_root = caller_root(cwd)
         path = root / STORE_DIR / STORE_NAME
@@ -889,7 +890,7 @@ class Store:
         return cls(path, root, source_root)
 
     @classmethod
-    def open(cls, cwd: Path) -> "Store":
+    def open(cls, cwd: Path) -> Store:
         root = representative_root(cwd)
         path = root / STORE_DIR / STORE_NAME
         if path.parent.is_symlink() or path.is_symlink() or not path.is_file():
