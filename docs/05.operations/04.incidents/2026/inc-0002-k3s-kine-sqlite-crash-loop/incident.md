@@ -58,10 +58,9 @@ artifact_id: "inc-2026-0002"
 2026-12-26 10:39~11:31 KST 사이 PR #612(`b2c455a4`) 병합과 운영자 승인
 라이브 롤아웃으로 control-plane 격리(`NoSchedule` taint), Argo CD `180s`
 조정, MetalLB L2 전용화(`frr-k8s` 21개 컨테이너 제거), 전 플랫폼 파드
-`Burstable` 전환이 완료되었고 `run-all.sh` 6/6 및 Argo CD 22/22 `Synced/Healthy`를 확인했다. 다만 `k3d-hyhome-server-0`의 `/var/lib/rancher/k3s`
-볼륨이 아직 호스트 HDD에 남아 있어(`8ab00bb3`의 `/srv/k3d-hyhome/server-db`
-SSD 바인드 마운트 미적용), `server-0` 자체의 HDD I/O 경합 재시작 가능성은
-잔존한다.
+`Burstable` 전환이 완료되었고 `run-all.sh` 6/6 및 Argo CD 22/22 `Synced/Healthy`를 확인했다. 당시 호스트 HDD에
+남아 있던 `k3d-hyhome-server-0`의 데이터스토어는 2026-12-27 재구축에서 SSD
+바인드 마운트(`/srv/k3d-hyhome/server-db`)로 옮겼다.
 
 ###### Event
 
@@ -81,8 +80,8 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 워크로드(`traefik`, `argocd`, `argo-rollouts-dashboard`, `cert-manager-webhook`,
 `metallb-controller`)가 연쇄 종료되지 않음이 실증되었다. `t1` 실측(`2026-12-27
 12:04 KST`)으로 SQLite + SSD 유지를 확정했으며, 근본 해소(`resolved`)는
-호스트 SSD 바인드 마운트(`8ab00bb3`)·호스트 Swap/Airflow 부하 완화 및 72시간
-`server-0` 무재시작 확인 후 진행한다. 2026-12-28 host OS 업그레이드와 Docker
+호스트 Swap/Airflow 부하 완화와 72시간 조건 확인 후 진행한다(SSD 바인드
+마운트는 2026-12-27 완료). 2026-12-28 host OS 업그레이드와 Docker
 패키지 교체로 `server-0`가 두 번 멈췄고 `Slow SQL`이 다시 나와, 72시간은
 `2026-12-28T22:27+09:00`부터 다시 잰다.
 
@@ -107,7 +106,7 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 | 2026-12-27T12:04+09:00 | `t1`(`10:03:58 KST`) 경과 후 라이브 실측 완료: `k3d-hyhome-server-0` `RestartCount=0`(17시간+ 연속 가동, PR #612 이후 28시간 비정상 종료 0건), 최근 28시간 `Slow SQL`/`Transaction commit failed` 0건, `state.db` `48MB`(`wal` `22MB`), `/proc/1/io` `write_bytes=633 MiB`(약 `0.85 GiB/일`). 운영자 판정으로 **SQLite + SSD(`/srv/k3d-hyhome/server-db`) 유지**를 최종 확정하고 차기 재구축 번들(`--disable=local-storage`, kubelet GC `70%/60%`)을 `k3d-cluster.yaml`에 선언했다. `SPEC-0001`은 인수·완료 정리하며, 호스트 `/srv/k3d-hyhome/server-db` 생성·재구축 및 72시간 안정성 최종 종결(`mitigated → resolved`)은 이 인시던트가 단독 추적한다. | operator, platform |
 | 2026-12-27T14:58~15:21+09:00 | 운영자가 `RUN-0001` + `RUN-0011` 절차로 SSD 바인드 마운트 클러스터 재구축을 실행했다(`k3d-hyhome-server-0` `StartedAt=2026-12-27T05:58:50Z`, `rancher/k3s:v1.36.8-k3s1`, `/srv/k3d-hyhome/server-db` 마운트, `state.db` `31MB`). 15:21 KST 읽기 전용 관측: 노드 4/4 `Ready`(`v1.36.8+k3s1`), `local-path-provisioner` 부재, `BestEffort` 파드 0개, Argo CD 22/22 `Synced/Healthy`, `vault-backend` `Valid`, ExternalSecret 8/8 `SecretSynced`, 인증서 5/5 `Ready`, `run-all.sh` 6/6 PASS, 5개 HTTPS 엔드포인트 응답(`200`/`302`), Kine `Slow SQL`/`Transaction commit failed` 0건. OpenBao bootstrap 토큰 폐기와 snapshot 이동은 운영자가 완료했다고 보고했다. 72시간 무재시작 판정은 `2026-12-30T14:58+09:00` 이후다. | operator, agent observation |
 | 2026-12-28T11:50~21:59+09:00 | host를 Ubuntu 24.04에서 26.04로 올리며 `k3d-hyhome-server-0`가 `11:50`에 정상 종료(`ExitCode=0`)되고 `14:28`에 다시 시작됐다. 재구축 뒤 연속 가동은 약 20시간 51분이고 그 구간의 `Slow SQL`은 0건이다. 재시작 뒤 `20:56~21:59`에 `Slow SQL` 70건(최대 30.8초)이 나왔고 `Transaction commit failed`·`level=fatal`은 0건, 비정상 종료도 0회다. 이 구간의 일부(`21:58` 전후)에 이 저장소의 로컬 QA가 같은 SSD에서 실행 중이었으나 인과는 확인하지 않았다. | operator, agent observation |
-| 2026-12-28T22:12~22:40+09:00 | Docker 패키지를 26.04용(`29.10.2`)으로 교체하는 동안 `server-0`가 제한 시간 안에 멈추지 않아 강제 종료(`ExitCode=137`)됐다. daemon이 다시 시작될 때 `k3d-hyhome-serverlb`가 `server-0`의 고정 주소 `10.250.0.3`을 먼저 받아 `server-0`가 `failed to set up container networking: Address already in use`로 시작하지 못했고 API와 k8s 접속이 모두 끊겼다. `22:27:14`에 `server-0`, 이어서 `serverlb`가 다시 시작됐고(실행자는 관측하지 않음), `22:40`에 노드 4/4 `Ready`, Argo CD 22/22 `Synced/Healthy`, ExternalSecret 8/8 `SecretSynced`, 5개 HTTPS 엔드포인트 응답(`200`/`302`)을 확인했다. 재시작 뒤 `22:41`까지 host I/O 대기(PSI `some`)가 90%를 넘는 동안에도 `Slow SQL`과 Kine 오류는 0건이다. | operator, agent observation |
+| 2026-12-28T22:12~22:40+09:00 | Docker 패키지를 26.04용(`29.10.2`)으로 교체하는 동안 `server-0`가 강제 종료(`ExitCode=137`, dockerd 로그 `Container failed to exit within 10s of signal 15 - using the force`)됐다. daemon이 다시 시작될 때 `k3d-hyhome-serverlb`가 `server-0`의 고정 주소 `10.250.0.3`을 먼저 받아 `server-0`가 `failed to set up container networking: Address already in use`로 시작하지 못했고 API와 k8s 접속이 모두 끊겼다. `22:27:14`에 `server-0`, 이어서 `serverlb`가 다시 시작됐고(실행자는 관측하지 않음), `22:40`에 노드 4/4 `Ready`, Argo CD 22/22 `Synced/Healthy`, ExternalSecret 8/8 `SecretSynced`, 5개 HTTPS 엔드포인트 응답(`200`/`302`)을 확인했다. 재시작 뒤 `22:41`까지 host I/O 대기(PSI `some`)가 90%를 넘는 동안 `Slow SQL`과 Kine 오류는 0건이나, 약 14분 구간이라 안정성의 근거로는 약하다. | operator, agent observation |
 
 ###### Decisions
 
@@ -139,8 +138,8 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 `k3d-hyhome-server-0` 28시간 비정상 종료 0건·`Slow SQL`/`Transaction commit failed`
 0건이며, Phase 2 업스트림 차트 4개 티어 전체와 `SPEC-0001`~`SPEC-0006` 구현이
 모두 완료되었다. `t1` 데이터스토어 판정은 **SQLite + SSD(`/srv/k3d-hyhome/server-db`)
-유지**로 확정되었으며, 차기 SSD 재구축(`RUN-0001` + `RUN-0011`) 및 72시간
-안정성 확인 후 `resolved` 전이 owner는 operator다. 2026-12-28 22:40 KST 관측에서
+유지**로 확정되었고 SSD 재구축은 2026-12-27에 끝났다. 72시간 안정성 확인 후
+`resolved` 전이 owner는 operator다. 2026-12-28 22:40 KST 관측에서
 노드, Argo CD, ExternalSecret은 모두 정상이나 72시간 조건은 아직 충족되지 않았다.
 
 ##### Remaining Work
@@ -164,6 +163,8 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
   `kubectl`, `vmstat`, `/proc/*/status` swap 집계, Prometheus/Alertmanager API)
 - PR #612(`b2c455a4`, Hosted CI `673762bd` 4/4 PASS) 및 라이브
   `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS
+- 2026-12-28 21:40~22:41 KST 읽기 전용 관측 (`docker inspect/logs/network inspect`,
+  `journalctl -u docker`, `kubectl`, HTTPS 응답, `/proc/pressure/io`)
 - 변경 추적: `SPEC-0001` / `SPEC-0001-TSK-0001`
 
 ##### Lifecycle Traceability
@@ -177,8 +178,8 @@ Argo CD rev 2 / MetalLB rev 4 `helm upgrade` operator-approved, Argo CD
 
 ### 적용 방법
 
-호스트 SSD 이전(`8ab00bb3`) 및 72시간 `k3d-hyhome-server-0` 무재시작이
-확인되면 이 문서의 Actions 표와 Verified State를 갱신하고 `mitigated →
+마지막 `k3d-hyhome-server-0` 재시작 또는 `Slow SQL` 뒤 72시간 동안 재시작,
+`Slow SQL`, Kine 오류가 모두 없음이 확인되면 이 문서의 Actions 표와 Verified State를 갱신하고 `mitigated →
 resolved`로 전이한다.
 
 ### 확인 기준
