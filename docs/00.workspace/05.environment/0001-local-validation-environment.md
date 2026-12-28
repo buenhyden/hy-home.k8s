@@ -44,7 +44,8 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
 
 - 현재 checkout의 [검토된 hash lock](../../../.github/requirements/ci-validation.txt).
   헤더는 Python 3.14에서 생성되었다고 명시한다. 기준 버전은 루트의
-  [`.python-version`](../../../.python-version)이 소유한다. 선택한 Python의 버전과
+  [`.python-version`](../../../.python-version)에 적는다. 기준을 올릴 때는 CI 워크플로,
+  CI 계약 검사, Ruff 대상과 lock도 함께 바꾼다. 선택한 Python의 버전과
   실제 경로를 확인하고, lock과 대상 플랫폼에서 설치 가능한 wheel인지
   준비 단계에서 확인한다.
 - 계정이 소유하고 group·other가 쓸 수 없는 checkout 바깥의 환경 경로.
@@ -69,7 +70,7 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
    group·other 쓰기를 막는다. `pip`가 제공되지 않는 Python이라면 이미 설치된
    `uv`의 `uv venv`와 `uv pip install --require-hashes`로 같은 lock을 설치할 수
    있다. 둘 중 실제 선택한 도구와 판본을 기록한다. `uv venv`가 만든 환경 루트의
-   `.lock`은 group·other가 쓸 수 있으므로 `chmod 644`로 고친다. 그대로 두면 hook이
+   `.lock`은 group·other가 쓸 수 있으므로 설치를 마친 뒤 `chmod 644`로 고친다. 그대로 두면 hook이
    `HOOK-ENV`로 거부한다.
 
    ```bash
