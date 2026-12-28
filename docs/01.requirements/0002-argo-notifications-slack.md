@@ -29,7 +29,7 @@ The repository has notification settings, but their presence alone does not guar
 This package is backfilled against the current contract; the operator approved it on 2026-11-05 as current requirement authority.
 The ArgoCD Notifications values, ConfigMap, ExternalSecret, and operations documents already exist in the repository.
 The credential comes from the OpenBao runtime secret backend (PROD-ADR-0012) through ESO.
-The Rollouts chart configures completion and abort notifications in its own controller because the ArgoCD Notifications controller evaluates Applications only (PROD-ADR-0006). The operator observed a Rollouts completion message on 2026-11-06. An abort message of 2026-12-26 was read in the channel on 2026-12-28 (acceptance criterion 05).
+The Rollouts chart configures completion and abort notifications in its own controller because the ArgoCD Notifications controller evaluates Applications only (PROD-ADR-0006). The operator observed a Rollouts completion message on 2026-11-06. An abort message of 2026-12-26 was read in the channel by an agent, with the owner's approval, on 2026-12-28 (acceptance criterion 05).
 This document owns the user value and security boundary of notifications; the linked downstream documents and operations runbooks own the Secret creation procedure and the manifest contract.
 
 ##### Stakeholders
@@ -75,7 +75,7 @@ This document owns the user value and security boundary of notifications; the li
 - **Evaluation Expectation**: Verify controller status, ExternalSecret readiness, and Slack notification receipt in a downstream validation stage.
 
 The linked AD/Spec/operations owners own the concrete manifests, hostnames, annotations, resource state, and validation commands.
-This update adds no runtime observation.
+Runtime evidence here is limited to the Slack messages stated in the acceptance conditions.
 
 #### Requirements
 
@@ -114,7 +114,7 @@ This update adds no runtime observation.
 - **Acceptance criterion 01**: An operator can check the Notifications controller state. Evidence: `argocd-notifications-controller` Pod `Running`.
 - **Acceptance criterion 02**: An operator can check the sync state of the notification credential held in the runtime secret backend. Evidence: `argocd-notifications-secret` ExternalSecret `Ready=True`, synced from the OpenBao backend.
 - **Acceptance criterion 03**: An operator can notice a sync failure in Slack. Evidence: receipt of a sync failure event in Slack is confirmed. Observed in the channel: `platform-kiali-config sync failed`, 2026-12-20T14:55:40+09:00.
-- **Acceptance criterion 04**: An operator can notice health degradation in Slack. Evidence: receipt of a health degraded event in Slack is confirmed. Observed in the channel: nine messages during the outages of 2026-12-28, the first at 20:48:37+09:00.
+- **Acceptance criterion 04**: An operator can notice health degradation in Slack. Evidence: receipt of a health degraded event in Slack is confirmed. Observed in the channel: nine messages on 2026-12-28, the first at 20:48:37+09:00.
 - **Acceptance criterion 05**: An operator can notice a Rollouts abort in the approved Slack channel. Evidence: receipt of an abort notification is confirmed. Observed in the channel: `Rollout adminer has been aborted.`, 2026-12-26T13:37:14+09:00. PROD-AD-0002 (Argo Notifications Slack) owns the controller and routing mechanism.
 
 ###### Verification Method
