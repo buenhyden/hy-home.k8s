@@ -1,10 +1,10 @@
 ---
 title: "infrastructure"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-28"
 ---
 # infrastructure
 
@@ -129,7 +129,7 @@ boundary를 확인하지만, kubeconfig repair나 live cluster mutation을 자�
 
 | Prerequisite | Repository SSoT | Owner / responsibility | Validation / evidence | Failure boundary |
 | --- | --- | --- | --- | --- |
-| `Host shell and Docker context` | Linux server (Ubuntu 24.04 LTS) shell with the native Docker Engine; the Docker context is checked on the host. | Operator owns the host Docker daemon/context and external runtime startup. | Run `docker context show` and confirm Docker commands work on the host before bootstrap. | A wrong or remote Docker context blocks bootstrap; this repository records the blocker and does not switch contexts automatically. |
+| `Host shell and Docker context` | Linux server (Ubuntu 26.04 LTS) shell with the native Docker Engine; the Docker context is checked on the host. | Operator owns the host Docker daemon/context and external runtime startup. | Run `docker context show` and confirm Docker commands work on the host before bootstrap. | A wrong or remote Docker context blocks bootstrap; this repository records the blocker and does not switch contexts automatically. |
 | `kubectl and k3d context` | Local cluster name and kubectl context are `k3d-hyhome`; cluster shape lives in `k3d/k3d-cluster.yaml`. | Operator owns cluster creation/reuse through `bootstrap-local.sh` and k3d. | Run `k3d cluster list` and `kubectl config current-context`; live proof uses `infrastructure/verify/verify-cluster.sh`. | Missing cluster or wrong context blocks live validation; static gates remain valid. |
 | `kubeconfig and TLS trust` | Default kubeconfig is `~/.kube/config` unless `KUBECONFIG` is intentionally set for a temporary check. | Operator owns kubeconfig CA trust and context repair. | `kubectl version --request-timeout=5s` must reach the API server; `x509: certificate signed by unknown authority` is a TLS trust blocker. | TLS trust repair is an operator action, not an automatic doc/static-gate side effect. |
 | `Port and network contracts` | Current local contracts are Traefik LoadBalancer `10.250.0.240:443`, required management Valkey `192.168.0.13:26379`, and OpenBao through external Traefik `192.168.0.13:443`. Management/development PostgreSQL publish only to host loopback `127.0.0.1:25432/25433`; development Valkey has only its Docker-network `6379`. No current K8s PostgreSQL or development Valkey endpoint is declared. Current PROD-AD-0003 (Current Local GitOps Platform) is reached through the architecture stage router (`docs/02.architecture/`). | External service workspace owns service containers and addresses; this repository owns the declared K8s interface. | Static proof comes from `scripts/validate-infrastructure-contracts.sh`; live proof uses selected, authorized runtime checks after bootstrap. | Port conflicts or stale addresses block runtime checks and require external-service or bootstrap follow-up; host-loopback TCP does not prove K8s DB reachability. |
