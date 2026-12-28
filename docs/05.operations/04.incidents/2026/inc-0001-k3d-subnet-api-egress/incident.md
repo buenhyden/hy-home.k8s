@@ -1,10 +1,10 @@
 ---
 title: "Argo CD Lost API Access After the K3d Rebuild"
-version: "1.0.2"
+version: "1.0.3"
 type: "operation/incident"
 status: "resolved"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-28"
 artifact_id: "inc-2026-0001"
 resolved_at: "2026-12-01T18:09:14+09:00"
 ---
@@ -112,7 +112,7 @@ token은 2026-12-01T18:00:06+09:00에 최대 수명으로 만료됐다.
 | OpenBao Kubernetes auth CA를 재등록한다 | operator | hy-home.docker RUN-0096 재구축 행 완료, ESO 인증 성공 | 5.5 write 성공과 `kubernetes_host` `https://192.168.0.13:6550`; store Valid, ExternalSecret 7/7(17:02 KST). 새 cluster CA SHA-256 `70:5C:…:F9:16`. 직전 snapshot은 보관되지 않았다 |
 | Argo CD 수렴과 Istio 1.31.4, ESO 0.17.0 live 점검을 기록한다 | platform | 모든 Application Synced/Healthy, 점검 결과 기록 | 17:18 KST: 22/22 Synced/Healthy. Istio: istiod·CNI `1.31.4`(CNI 4/4), `apps` PeerAuthentication STRICT, adminer의 `istio-proxy` 1.31.4가 native sidecar(`restartPolicy: Always`), `apps`·`traefik` 주입과 `monitoring` 비주입, Kiali Ready, `otel-tracing` provider가 `alloy-external:4317`. ESO: controller `v0.17.0`, 세 CRD가 `v1`만 저장·제공하고 `v1beta1` 미제공, conversion `None`, ExternalSecret 7/7 Ready. trace 도착과 Kiali UI는 관측하지 않았다 |
 | bootstrap token과 채팅에 노출된 operator token을 회수한다 | operator | 각 token의 `bao token lookup`이 실패하거나 최대 수명이 지남 | bootstrap token은 2026-12-01 운영자가 `revoke -self`(Success). 채팅에 노출된 operator token은 14:00:06 KST 발급, 문서상 최대 수명 4시간(hy-home.docker GDE-0085, hy-home.docker RUN-0085)이므로 18:00:06 KST에 만료. 18:09 KST 기준 만료 확인. live role 값은 읽기 권한이 없어 관측하지 못함 |
-| `.env`와 `.env.example`에서 `VAULT_TOKEN`과 `VAULT_SKIP_VERIFY`를 지우고 `.env.example`은 `VAULT_ADDR` 예시만 남긴다. bootstrap은 이 두 값을 쓰지 않는다 | operator | `grep -nE '^(VAULT_TOKEN\|VAULT_SKIP_VERIFY)=' .env .env.example` 결과 없음 | `.env.example`은 PR #389에서 정리됨. 운영자 `.env`는 확인되지 않음 |
+| `.env`와 `.env.example`에서 `VAULT_TOKEN`과 `VAULT_SKIP_VERIFY`를 지우고 `.env.example`은 `VAULT_ADDR` 예시만 남긴다. bootstrap은 이 두 값을 쓰지 않는다 | operator | `grep -cE '^(VAULT_TOKEN\|VAULT_SKIP_VERIFY)=' .env .env.example` 결과가 두 파일 모두 `0`(값을 출력하지 않도록 개수만 센다) | `.env.example`은 PR #389에서 정리됨. 운영자 `.env`는 확인되지 않음 |
 | `.env.example`의 `172.18` 주소를 현행 계약으로 고친다 | operator | `grep -n '172\.18\.' .env.example` 결과 없음 | PR #389에서 정리됨 |
 | PROD-ADR-0013, PROD-ADR-0014, PROD-ADR-0018의 현재 상태 `172.18.0.240` 문장을 고치는 보완 ADR을 쓴다 | platform | 보완 ADR 승인과 병합 | PROD-ADR-0022, 운영자가 2026-12-01 수용(PR #388) |
 
