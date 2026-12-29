@@ -497,7 +497,7 @@ for component in server notifications controller repoServer applicationSet; do
 done
 # Host stalls restarted working Argo CD and MetalLB pods (inc-2026-0002).
 for component in server repoServer; do
-  require_multiline_pattern "(?:^|\n)${component}:\n(?:  .*\n)*?  livenessProbe:\n    timeoutSeconds: 5\n    failureThreshold: 12\n" "$ROOT_DIR/infrastructure/argocd/values-local.yaml"
+  require_multiline_pattern "(?:^|\n)${component}:\n(?:  .*\n)*?  livenessProbe:\n    timeoutSeconds: 5\n    failureThreshold: 12\n  \w" "$ROOT_DIR/infrastructure/argocd/values-local.yaml"
 done
 for metallb_component in controller speaker; do
   for metallb_doc in infrastructure/bootstrap-local.sh docs/05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md; do
@@ -507,7 +507,7 @@ for metallb_component in controller speaker; do
 done
 # The runbook repeats the chart pin that bootstrap-local.sh owns.
 argocd_chart="$(grep -Po '^  --version \K10\.[0-9.]+(?= \\$)' "$ROOT_DIR/infrastructure/bootstrap-local.sh")" || fail "Argo CD chart pin not found in bootstrap-local.sh"
-argocd_runbook_charts="$(grep -Po 'argo/argo-cd --version \K[0-9.]+' "$ROOT_DIR/docs/05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md" | sort -u)"
+argocd_runbook_charts="$(grep -Po 'argo/argo-cd --version \K[0-9.]+' "$ROOT_DIR/docs/05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md" | sort -u || true)"
 [ "$argocd_runbook_charts" = "$argocd_chart" ] || fail "RUN-0001 Argo CD chart (${argocd_runbook_charts}) differs from bootstrap-local.sh (${argocd_chart})"
 require_pattern '--set frrk8s\.enabled=false' "$ROOT_DIR/infrastructure/bootstrap-local.sh"
 require_pattern '--set speaker\.frr\.enabled=false' "$ROOT_DIR/infrastructure/bootstrap-local.sh"

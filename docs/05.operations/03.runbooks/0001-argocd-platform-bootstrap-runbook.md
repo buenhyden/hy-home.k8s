@@ -251,7 +251,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    ```
 
 10. ArgoCD 접속 후 프로젝트 경계와 앱 상태를 확인한다. 로컬 `argocd` CLI는
-    서버(chart 10.20.13, Argo CD v3.6.7)와 호환되는 버전을 쓴다. 서버 로그인만 쓴다: 이 Argo CD는 외부 Valkey를
+    `bootstrap-local.sh`가 고정한 버전(chart 10.20.13, Argo CD v3.6.7)과 호환되는 것을 쓴다. 서버 로그인만 쓴다: 이 Argo CD는 외부 Valkey를
     cache로 쓰고 cluster 안 `argocd-redis` pod가 없어서 `argocd login --core`
     뒤의 `app diff`가 `cannot find ready pod with selector ... argocd-redis`로
     실패한다. admin 비밀번호는 화면에 출력하지 않고 입력 프롬프트로 넣는다.
@@ -452,10 +452,6 @@ kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane=tr
 # operator-approved: ensure cluster PriorityClasses exist before Helm upgrades
 kubectl apply -f gitops/platform/namespaces/priority-classes.yaml
 
-# operator-approved: apply Argo CD 180s reconciliation, resource bounds, platform-critical, and stall-tolerant liveness
-helm upgrade --install argocd argo/argo-cd --version 10.20.13 -n argocd \
-  -f infrastructure/argocd/values-local.yaml
-
 # operator-approved: switch MetalLB to L2-only (disable unused frr-k8s), bound resources, set platform-critical, and tolerate host stalls in liveness
 helm upgrade --install metallb metallb/metallb --version 0.16.2 -n metallb-system \
   --set frrk8s.enabled=false --set speaker.frr.enabled=false \
@@ -468,10 +464,41 @@ helm upgrade --install metallb metallb/metallb --version 0.16.2 -n metallb-syste
   --set controller.livenessProbe.timeoutSeconds=5 --set controller.livenessProbe.failureThreshold=12 \
   --set speaker.livenessProbe.timeoutSeconds=5 --set speaker.livenessProbe.failureThreshold=12 \
   --wait --timeout=300s
+kubectl -n metallb-system rollout status ds/metallb-speaker --timeout=300s
+kubectl -n metallb-system rollout status deploy/metallb-controller --timeout=300s
+
+# operator-approved: apply Argo CD 180s reconciliation, resource bounds, platform-critical, and stall-tolerant liveness
+helm upgrade --install argocd argo/argo-cd --version 10.20.13 -n argocd \
+  -f infrastructure/argocd/values-local.yaml \
+  --wait --timeout=600s
 ```
 
-롤백이 필요하면 운영자 승인 하에 `kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane:NoSchedule-`로
-taint를 해제하고 `argocd`·`metallb` 릴리스를 이전 revision으로 되돌린다.
+MetalLB의 두 `rollout status`가 성공한 뒤에만 Argo CD를 올린다. Argo CD 이미지를
+받는 동안 speaker가 함께 교체되면 느린 디스크에서 시간 초과가 나기 쉽다. host I/O
+대기가 낮고(`/proc/pressure/io`의 `some avg300` 20 미만) 모든 파드가 Ready일 때
+시작한다. Argo CD가 교체되는 동안에는 동기화가 멈춘다.
+
+`--wait`가 시간 초과로 끝나면 릴리스는 `failed`로 표시되지만 파드 교체는 계속되고
+자동으로 되돌아가지 않는다. `kubectl -n <namespace> get pods`로 상태를 확인하고, 정체가
+풀린 뒤 같은 명령을 다시 실행한다.
+
+릴리스를 되돌릴 때 control-plane taint는 그대로 둔다. `helm history`로 되돌릴
+revision을 확인하고 문제가 있는 릴리스만 되돌린다.
+
+```bash
+helm history argocd -n argocd
+helm history metallb -n metallb-system
+
+# operator-approved: return one release to the revision chosen above
+helm rollback argocd <revision> -n argocd --wait --timeout=600s
+helm rollback metallb <revision> -n metallb-system --wait --timeout=300s
+```
+
+되돌리면 그 revision의 프로브 값도 함께 돌아온다. 되돌린 상태를 유지하려면 Git의
+변경도 되돌려야 다음 bootstrap이 새 버전을 다시 설치하지 않는다. taint 자체가
+문제일 때만 운영자 승인 하에
+`kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane:NoSchedule-`로
+해제한다.
 
 ###### Datastore Decision Gate (`t1`) and Cluster Rebuild Bundle
 
