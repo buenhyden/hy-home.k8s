@@ -23,7 +23,19 @@ spec:
       destination:
         server: https://kubernetes.default.svc
         namespace: apps
+      # Argo Rollouts owns the canary weights. Without this, self-heal resets a
+      # 20/80 split to the Git values within seconds.
+      ignoreDifferences:
+        - group: networking.istio.io
+          kind: VirtualService
+          jqPathExpressions:
+            - .spec.http[]?.route[]?.weight
       syncPolicy:
         automated:
           prune: true
           selfHeal: true
+        # Leave an already synced VirtualService alone when another resource
+        # syncs. Do not add RespectIgnoreDifferences: Argo CD 3.6.4 treats a list
+        # as one value, so the whole live `http` list would replace the Git one.
+        syncOptions:
+          - ApplyOutOfSyncOnly=true
