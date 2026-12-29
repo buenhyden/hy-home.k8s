@@ -31,8 +31,9 @@ spec:
             enabled: true
           # A stalled host failed the 10s lease renewal and the 60s liveness
           # window, so the controller kept restarting (inc-2026-0002). A 64s
-          # stall then beat a 40s renewal too. Accepted cost: after an unclean
-          # stop the new process may wait up to 120s for the old lease.
+          # stall then beat a 40s renewal too. Accepted cost: the controller
+          # never releases its lease, so every restart, a sync included, may
+          # wait about 2 to 3 minutes before it leads.
           livenessProbe:
             failureThreshold: 6
           extraArgs:
