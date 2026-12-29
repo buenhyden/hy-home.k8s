@@ -654,7 +654,7 @@ require_multiline_pattern 'livenessProbe:\n\s+timeoutSeconds:\s*5\n\s+failureThr
 # minutes and leader election tolerates longer renewal delays.
 require_multiline_pattern 'livenessProbe:\n\s+timeoutSeconds:\s*5\n\s+failureThreshold:\s*12\n' "$TRAEFIK_APP"
 require_multiline_pattern 'livenessProbe:\n\s+failureThreshold:\s*6\n' "$ROLLOUTS_APP"
-require_multiline_pattern '--leader-election-lease-duration=60s\n\s+- --leader-election-renew-deadline=40s\n\s+- --leader-election-retry-period=15s\n' "$ROLLOUTS_APP"
+require_multiline_pattern '--leader-election-lease-duration=120s\n\s+- --leader-election-renew-deadline=90s\n\s+- --leader-election-retry-period=30s\n' "$ROLLOUTS_APP"
 require_multiline_pattern 'leaseDuration:\s*120s\n\s+renewDeadline:\s*90s\n\s+retryPeriod:\s*30s\n' "$ROOT_DIR/gitops/apps/root/platform-cert-manager-app.yaml"
 require_multiline_pattern 'livenessProbe:\n\s+failureThreshold:\s*12\n' "$ROOT_DIR/gitops/apps/root/platform-cert-manager-app.yaml"
 require_multiline_pattern 'webhook:\n\s+livenessProbe:\n\s+timeoutSeconds:\s*5\n\s+failureThreshold:\s*12\n' "$ROOT_DIR/gitops/apps/root/platform-cert-manager-app.yaml"
