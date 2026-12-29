@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.4.3"
+version: "2.4.4"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-28"
+updated: "2026-12-29"
 artifact_id: "RUN-0001"
 ---
 
@@ -251,8 +251,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    ```
 
 10. ArgoCD 접속 후 프로젝트 경계와 앱 상태를 확인한다. 로컬 `argocd` CLI는
-    서버(chart 10.20.4, Argo CD v3.6.4)와 호환되는 버전을 쓴다(2026-12-27
-    chart 10.20.4 / v3.6.4 업그레이드 완료). 서버 로그인만 쓴다: 이 Argo CD는 외부 Valkey를
+    `bootstrap-local.sh`가 고정한 버전(chart 10.20.13, Argo CD v3.6.7)과 호환되는 것을 쓴다. 서버 로그인만 쓴다: 이 Argo CD는 외부 Valkey를
     cache로 쓰고 cluster 안 `argocd-redis` pod가 없어서 `argocd login --core`
     뒤의 `app diff`가 `cannot find ready pod with selector ... argocd-redis`로
     실패한다. admin 비밀번호는 화면에 출력하지 않고 입력 프롬프트로 넣는다.
@@ -261,7 +260,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
     # CLI 설치(사용자 경로)
     # operator-approved
     curl -sSfL -o ~/.local/bin/argocd \
-      https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-linux-amd64
+      https://github.com/argoproj/argo-cd/releases/download/v3.6.7/argocd-linux-amd64
     chmod +x ~/.local/bin/argocd
     argocd version --client --short
 
@@ -434,7 +433,7 @@ reconciliation이다.
 
    ```bash
    # bootstrap-only (operator-approved Argo CD values upgrade)
-   helm upgrade --install argocd argo/argo-cd --version 10.20.4 -n argocd -f infrastructure/argocd/values-local.yaml
+   helm upgrade --install argocd argo/argo-cd --version 10.20.13 -n argocd -f infrastructure/argocd/values-local.yaml
    ```
 
 ###### Control-Plane Isolation and MetalLB L2-Only In-Place Update
@@ -446,18 +445,24 @@ MetalLB L2 전용(`frrk8s.enabled=false`)·`platform-critical`을 반영할 때�
 `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh`로
 검증한다.
 
+host I/O 대기가 낮고(`/proc/pressure/io`의 `some avg300` 20 미만) 모든 파드가 Ready일
+때 시작한다. 단계마다 결과를 확인하고 다음 블록을 실행한다. 이미 taint와
+`PriorityClass`가 적용된 클러스터에서 버전이나 프로브만 바꿀 때는 1단계를 건너뛴다.
+
+1단계: 격리와 `PriorityClass`.
+
 ```bash
 # operator-approved: isolate regular workloads from k3d-hyhome-server-0
 kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane=true:NoSchedule
 
 # operator-approved: ensure cluster PriorityClasses exist before Helm upgrades
 kubectl apply -f gitops/platform/namespaces/priority-classes.yaml
+```
 
-# operator-approved: apply Argo CD 180s reconciliation, resource bounds, and platform-critical
-helm upgrade --install argocd argo/argo-cd --version 10.20.4 -n argocd \
-  -f infrastructure/argocd/values-local.yaml
+2단계: MetalLB.
 
-# operator-approved: switch MetalLB to L2-only (disable unused frr-k8s), bound resources, and set platform-critical
+```bash
+# operator-approved: switch MetalLB to L2-only (disable unused frr-k8s), bound resources, set platform-critical, and tolerate host stalls in liveness
 helm upgrade --install metallb metallb/metallb --version 0.16.2 -n metallb-system \
   --set frrk8s.enabled=false --set speaker.frr.enabled=false \
   --set controller.priorityClassName=platform-critical \
@@ -466,11 +471,48 @@ helm upgrade --install metallb metallb/metallb --version 0.16.2 -n metallb-syste
   --set controller.resources.limits.cpu=200m --set controller.resources.limits.memory=256Mi \
   --set speaker.resources.requests.cpu=25m --set speaker.resources.requests.memory=64Mi \
   --set speaker.resources.limits.cpu=200m --set speaker.resources.limits.memory=128Mi \
+  --set controller.livenessProbe.timeoutSeconds=5 --set controller.livenessProbe.failureThreshold=12 \
+  --set speaker.livenessProbe.timeoutSeconds=5 --set speaker.livenessProbe.failureThreshold=12 \
   --wait --timeout=300s
+kubectl -n metallb-system rollout status ds/metallb-speaker --timeout=300s
+kubectl -n metallb-system rollout status deploy/metallb-controller --timeout=300s
 ```
 
-롤백이 필요하면 운영자 승인 하에 `kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane:NoSchedule-`로
-taint를 해제하고 `argocd`·`metallb` 릴리스를 이전 revision으로 되돌린다.
+3단계: Argo CD. 2단계의 업그레이드와 두 `rollout status`가 모두 성공한 뒤에만
+실행한다. Argo CD 이미지를 받는 동안 speaker가 함께 교체되면 느린 디스크에서 시간
+초과가 나기 쉽다. Argo CD가 교체되는 동안에는 동기화가 멈춘다.
+
+```bash
+# operator-approved: apply Argo CD 180s reconciliation, resource bounds, platform-critical, and stall-tolerant liveness
+helm upgrade --install argocd argo/argo-cd --version 10.20.13 -n argocd \
+  -f infrastructure/argocd/values-local.yaml \
+  --wait --timeout=600s
+```
+
+`--wait`가 시간 초과로 끝나면 릴리스는 `failed`로 표시되지만 파드 교체는 계속되고
+자동으로 되돌아가지 않는다. `kubectl -n <namespace> get pods`로 상태를 확인하고, 정체가
+풀린 뒤 같은 명령을 다시 실행한다. `helm`이 도중에 끊겨 릴리스가 `pending-upgrade`에
+남으면 재실행이 `another operation ... is in progress`로 거부된다. 이때는 아래 방법으로
+마지막 정상 revision으로 되돌린 뒤 다시 올린다.
+
+릴리스를 되돌릴 때 control-plane taint는 그대로 둔다. `helm history`로 되돌릴
+revision을 확인하고 문제가 있는 릴리스만 되돌린다. `failed`가 아니라 전에 정상
+동작한 revision을 고른다.
+
+```bash
+helm history argocd -n argocd
+helm history metallb -n metallb-system
+
+# operator-approved: return one release to the revision chosen above
+helm rollback argocd <revision> -n argocd --wait --timeout=600s
+helm rollback metallb <revision> -n metallb-system --wait --timeout=300s
+```
+
+되돌리면 그 revision의 프로브 값도 함께 돌아온다. 되돌린 상태를 유지하려면 Git의
+변경도 되돌려야 다음 bootstrap이 새 버전을 다시 설치하지 않는다. taint 자체가
+문제일 때만 운영자 승인 하에
+`kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane:NoSchedule-`로
+해제한다.
 
 ###### Datastore Decision Gate (`t1`) and Cluster Rebuild Bundle
 
