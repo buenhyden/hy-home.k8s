@@ -21,8 +21,8 @@ spec:
       # 바꿔 canary로 pod를 교체한다.
       annotations:
         mesh.hy-home/sidecar-config: "otlp-tracing-proxy-500m"
-        # One canary step through the Traefik router.
-        rollouts.hy-home/canary-check: "spec-0121-traefik"
+        # Change this value to run one canary, for example after a controller upgrade.
+        rollouts.hy-home/canary-check: "argo-rollouts-1.11.0"
     spec:
       priorityClassName: apps-default
       # adminer는 Kubernetes API를 호출하지 않으므로 기본 SA 토큰 자동 마운트를
