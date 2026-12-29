@@ -224,6 +224,10 @@ helm upgrade --install metallb metallb/metallb \
   --set speaker.resources.requests.memory=64Mi \
   --set speaker.resources.limits.cpu=200m \
   --set speaker.resources.limits.memory=128Mi \
+  --set controller.livenessProbe.timeoutSeconds=5 \
+  --set controller.livenessProbe.failureThreshold=12 \
+  --set speaker.livenessProbe.timeoutSeconds=5 \
+  --set speaker.livenessProbe.failureThreshold=12 \
   --wait --timeout=300s
 kubectl apply -f "$ROOT_DIR/infrastructure/ipaddresspool.yaml"
 kubectl apply -f "$ROOT_DIR/infrastructure/l2advertisement.yaml"
@@ -279,7 +283,7 @@ helm repo add argo https://argoproj.github.io/argo-helm
 helm repo update argo
 # 이 --version 값이 bootstrap용 Argo CD chart pin의 직접 소유자다.
 helm upgrade --install argocd argo/argo-cd \
-  --version 10.20.4 \
+  --version 10.20.13 \
   -n argocd \
   -f "$ROOT_DIR/infrastructure/argocd/values-local.yaml"
 
