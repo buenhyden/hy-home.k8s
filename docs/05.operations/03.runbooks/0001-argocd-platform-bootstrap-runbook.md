@@ -445,13 +445,23 @@ MetalLB L2 전용(`frrk8s.enabled=false`)·`platform-critical`을 반영할 때�
 `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh`로
 검증한다.
 
+host I/O 대기가 낮고(`/proc/pressure/io`의 `some avg300` 20 미만) 모든 파드가 Ready일
+때 시작한다. 단계마다 결과를 확인하고 다음 블록을 실행한다. 이미 taint와
+`PriorityClass`가 적용된 클러스터에서 버전이나 프로브만 바꿀 때는 1단계를 건너뛴다.
+
+1단계: 격리와 `PriorityClass`.
+
 ```bash
 # operator-approved: isolate regular workloads from k3d-hyhome-server-0
 kubectl taint nodes k3d-hyhome-server-0 node-role.kubernetes.io/control-plane=true:NoSchedule
 
 # operator-approved: ensure cluster PriorityClasses exist before Helm upgrades
 kubectl apply -f gitops/platform/namespaces/priority-classes.yaml
+```
 
+2단계: MetalLB.
+
+```bash
 # operator-approved: switch MetalLB to L2-only (disable unused frr-k8s), bound resources, set platform-critical, and tolerate host stalls in liveness
 helm upgrade --install metallb metallb/metallb --version 0.16.2 -n metallb-system \
   --set frrk8s.enabled=false --set speaker.frr.enabled=false \
@@ -466,24 +476,28 @@ helm upgrade --install metallb metallb/metallb --version 0.16.2 -n metallb-syste
   --wait --timeout=300s
 kubectl -n metallb-system rollout status ds/metallb-speaker --timeout=300s
 kubectl -n metallb-system rollout status deploy/metallb-controller --timeout=300s
+```
 
+3단계: Argo CD. 2단계의 `helm upgrade`와 두 `rollout status`가 모두 성공한 뒤에만
+실행한다. Argo CD 이미지를 받는 동안 speaker가 함께 교체되면 느린 디스크에서 시간
+초과가 나기 쉽다. Argo CD가 교체되는 동안에는 동기화가 멈춘다.
+
+```bash
 # operator-approved: apply Argo CD 180s reconciliation, resource bounds, platform-critical, and stall-tolerant liveness
 helm upgrade --install argocd argo/argo-cd --version 10.20.13 -n argocd \
   -f infrastructure/argocd/values-local.yaml \
   --wait --timeout=600s
 ```
 
-MetalLB의 두 `rollout status`가 성공한 뒤에만 Argo CD를 올린다. Argo CD 이미지를
-받는 동안 speaker가 함께 교체되면 느린 디스크에서 시간 초과가 나기 쉽다. host I/O
-대기가 낮고(`/proc/pressure/io`의 `some avg300` 20 미만) 모든 파드가 Ready일 때
-시작한다. Argo CD가 교체되는 동안에는 동기화가 멈춘다.
-
 `--wait`가 시간 초과로 끝나면 릴리스는 `failed`로 표시되지만 파드 교체는 계속되고
 자동으로 되돌아가지 않는다. `kubectl -n <namespace> get pods`로 상태를 확인하고, 정체가
-풀린 뒤 같은 명령을 다시 실행한다.
+풀린 뒤 같은 명령을 다시 실행한다. `helm`이 도중에 끊겨 릴리스가 `pending-upgrade`에
+남으면 재실행이 `another operation ... is in progress`로 거부된다. 이때는 아래 방법으로
+마지막 정상 revision으로 되돌린 뒤 다시 올린다.
 
 릴리스를 되돌릴 때 control-plane taint는 그대로 둔다. `helm history`로 되돌릴
-revision을 확인하고 문제가 있는 릴리스만 되돌린다.
+revision을 확인하고 문제가 있는 릴리스만 되돌린다. `failed`가 아니라 전에 정상
+동작한 revision을 고른다.
 
 ```bash
 helm history argocd -n argocd
