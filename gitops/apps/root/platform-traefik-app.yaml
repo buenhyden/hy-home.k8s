@@ -31,6 +31,11 @@ spec:
           checkNewVersion: false
           sendAnonymousUsage: false
         priorityClassName: platform-critical
+        # Restart only after about 2 minutes without an answer: the 30s default
+        # killed a slow but working Traefik in host stalls (inc-2026-0002).
+        livenessProbe:
+          timeoutSeconds: 5
+          failureThreshold: 12
         deployment:
           revisionHistoryLimit: 3
           podAnnotations:

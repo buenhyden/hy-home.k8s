@@ -29,6 +29,16 @@ spec:
               memory: 256Mi
           metrics:
             enabled: true
+          # A stalled host failed the 10s lease renewal and the 60s liveness
+          # window, so the controller kept restarting (inc-2026-0002). Accepted
+          # cost: after an unclean stop the new process may wait up to 60s for
+          # the old lease.
+          livenessProbe:
+            failureThreshold: 6
+          extraArgs:
+            - --leader-election-lease-duration=60s
+            - --leader-election-renew-deadline=40s
+            - --leader-election-retry-period=15s
           # AnalysisTemplates query https://prometheus.hy.home.arpa. Go loads
           # every certificate under SSL_CERT_DIR in addition to its default
           # bundle, so the gateway CA from argo-rollouts/hy-home-root-ca is

@@ -650,6 +650,17 @@ require_pattern 'readOnlyRootFilesystem:\s*true$' "$ROOT_DIR/gitops/apps/root/pl
 require_pattern 'mountPath:\s*/tmp$' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
 require_pattern 'sizeLimit:\s*256Mi$' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
 require_multiline_pattern 'livenessProbe:\n\s+timeoutSeconds:\s*5\n\s+failureThreshold:\s*12\n' "$ROOT_DIR/gitops/apps/root/platform-headlamp-app.yaml"
+# Host stalls restarted working pods (inc-2026-0002): liveness waits about two
+# minutes and leader election tolerates longer renewal delays.
+require_multiline_pattern 'livenessProbe:\n\s+timeoutSeconds:\s*5\n\s+failureThreshold:\s*12\n' "$TRAEFIK_APP"
+require_multiline_pattern 'livenessProbe:\n\s+failureThreshold:\s*6\n' "$ROLLOUTS_APP"
+require_multiline_pattern '--leader-election-lease-duration=60s\n\s+- --leader-election-renew-deadline=40s\n\s+- --leader-election-retry-period=15s\n' "$ROLLOUTS_APP"
+require_multiline_pattern 'leaseDuration:\s*120s\n\s+renewDeadline:\s*90s\n\s+retryPeriod:\s*30s\n' "$ROOT_DIR/gitops/apps/root/platform-cert-manager-app.yaml"
+require_multiline_pattern 'livenessProbe:\n\s+failureThreshold:\s*12\n' "$ROOT_DIR/gitops/apps/root/platform-cert-manager-app.yaml"
+require_multiline_pattern 'webhook:\n\s+livenessProbe:\n\s+timeoutSeconds:\s*5\n\s+failureThreshold:\s*12\n' "$ROOT_DIR/gitops/apps/root/platform-cert-manager-app.yaml"
+require_multiline_pattern 'livenessProbe:\n(?:(?!\s*\w+Probe:).*\n)*?\s+periodSeconds:\s*20\n\s+timeoutSeconds:\s*5\n\s+failureThreshold:\s*6\n' "$ROOT_DIR/gitops/platform/monitoring/alloy-k8s-logs.yaml"
+require_multiline_pattern 'livenessProbe:\n(?:(?!\s*\w+Probe:).*\n)*?\s+failureThreshold:\s*12\n' "$ROOT_DIR/gitops/platform/monitoring/kube-state-metrics.yaml"
+require_multiline_pattern 'livenessProbe:\n(?:(?!\s*\w+Probe:).*\n)*?\s+periodSeconds:\s*20\n\s+timeoutSeconds:\s*5\n\s+failureThreshold:\s*6\n' "$ADMINER_ROLLOUT"
 for apps_wl_kind in AuthorizationPolicy Sidecar; do
   require_pattern "kind:\\s*${apps_wl_kind}$" "$ROOT_DIR/gitops/clusters/local/appproject-apps.yaml"
 done
