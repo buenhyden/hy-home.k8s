@@ -602,6 +602,12 @@ require_pattern 'revisionHistoryLimit:\s*3$' "$ALLOY_K8S"
 require_pattern 'revisionHistoryLimit:\s*3$' "$ROOT_DIR/gitops/platform/monitoring/kube-state-metrics.yaml"
 require_pattern 'revisionHistoryLimit:\s*3$' "$ROOT_DIR/gitops/clusters/local/root-application.yaml"
 require_pattern 'revisionHistoryLimit:\s*3$' "$ROOT_DIR/gitops/clusters/local/applicationset-apps.yaml"
+# Canary weights belong to Argo Rollouts; self-heal must not reset them.
+require_multiline_pattern '\n      ignoreDifferences:\n        - group: networking\.istio\.io\n          kind: VirtualService\n          jqPathExpressions:\n            - \.spec\.http\[\]\?\.route\[\]\?\.weight\n' "$ROOT_DIR/gitops/clusters/local/applicationset-apps.yaml"
+require_multiline_pattern '\n        syncOptions:\n          - ApplyOutOfSyncOnly=true\n' "$ROOT_DIR/gitops/clusters/local/applicationset-apps.yaml"
+if grep -Pq '^\s+- .?RespectIgnoreDifferences=true' "$ROOT_DIR/gitops/clusters/local/applicationset-apps.yaml"; then
+  fail "applicationset-apps.yaml must not set RespectIgnoreDifferences: it freezes the live VirtualService http list"
+fi
 for platform_app in "$ROOT_DIR"/gitops/apps/root/platform-*-app.yaml; do
   require_pattern 'revisionHistoryLimit:\s*3$' "$platform_app"
 done
