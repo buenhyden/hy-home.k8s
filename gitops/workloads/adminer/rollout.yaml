@@ -116,7 +116,10 @@ spec:
               path: /
               port: 8080
             initialDelaySeconds: 10
+            # About 2 minutes, so a host I/O stall does not restart the pod.
             periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
       volumes:
         - name: webroot
           emptyDir:

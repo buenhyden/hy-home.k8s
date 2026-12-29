@@ -153,6 +153,8 @@ spec:
               port: 8080
             initialDelaySeconds: 5
             timeoutSeconds: 5
+            # About 2 minutes, so a host I/O stall does not restart the pod.
+            failureThreshold: 12
           readinessProbe:
             httpGet:
               path: /

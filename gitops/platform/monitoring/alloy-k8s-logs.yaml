@@ -543,8 +543,10 @@ spec:
               path: /-/ready
               port: 12345
             initialDelaySeconds: 15
+            # About 2 minutes, so a host I/O stall does not restart the pod.
             periodSeconds: 20
-            timeoutSeconds: 3
+            timeoutSeconds: 5
+            failureThreshold: 6
           readinessProbe:
             httpGet:
               path: /-/ready
