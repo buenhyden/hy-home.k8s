@@ -478,7 +478,7 @@ kubectl -n metallb-system rollout status ds/metallb-speaker --timeout=300s
 kubectl -n metallb-system rollout status deploy/metallb-controller --timeout=300s
 ```
 
-3단계: Argo CD. 2단계의 `helm upgrade`와 두 `rollout status`가 모두 성공한 뒤에만
+3단계: Argo CD. 2단계의 업그레이드와 두 `rollout status`가 모두 성공한 뒤에만
 실행한다. Argo CD 이미지를 받는 동안 speaker가 함께 교체되면 느린 디스크에서 시간
 초과가 나기 쉽다. Argo CD가 교체되는 동안에는 동기화가 멈춘다.
 
