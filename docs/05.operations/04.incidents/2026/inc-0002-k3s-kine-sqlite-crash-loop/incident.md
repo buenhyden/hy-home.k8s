@@ -135,7 +135,7 @@ Remaining Work 2번 완료와 3번의 72시간 조건 확인 후 진행한다(SS
 | --- | --- | --- | --- |
 | control-plane taint, Argo CD 180s, MetalLB L2-only, BestEffort 파드 리소스 하드닝을 `main`에 병합하고 인플레이스 라이브 반영·검증 | platform / operator | PR #612 병합(`b2c455a4`), Hosted CI PASS, `run-all.sh` 6/6 PASS | `SPEC-0001-TSK-0001` (`EVD-008`, `EVD-009`), 2026-12-26 11:31 KST `run-all.sh` PASS |
 | 25시간 `k3s-db` 쓰기량 기준선(`t0 → t1`) 실측 및 데이터스토어 최종 판정(SQLite + SSD 확정) + 차기 재구축 번들(`--disable=local-storage`, kubelet GC `70%/60%`) 선언 | operator / platform | `t1` 이후 28시간 `Slow SQL`/`Transaction commit failed` 0건 및 쓰기량 실측 완료 | 2026-12-27 12:04 KST 읽기 전용 실측(`RestartCount=0`, `0.85 GiB/일`) 및 `RUN-0001` v2.4.2 |
-| `k3d-hyhome-server-0`의 SQLite DB를 SSD(`/srv/k3d-hyhome/server-db`)로 바인드 마운트하는 클러스터 재구축(`RUN-0001` + `RUN-0011`) 실행 및 재구축 후 72시간 `server-0` 무재시작 확인 | operator | 재구축은 `2026-12-27` 완료. 마지막 `k3d-hyhome-server-0` 재시작, `Slow SQL` 또는 Kine 오류 뒤 72시간(현재 `2027-01-01T16:42:18+09:00` 이후)과 아래 호스트 부하 완화를 확인한 후 `resolved` 전이 | 2026-12-27 15:21 KST 읽기 전용 관측(재구축 직후 `run-all.sh` 6/6 PASS, `RestartCount=0`, Kine 오류 0건) |
+| `k3d-hyhome-server-0`의 SQLite DB를 SSD(`/srv/k3d-hyhome/server-db`)로 바인드 마운트하는 클러스터 재구축(`RUN-0001` + `RUN-0011`) 실행 및 재구축 후 72시간 `server-0` 무재시작 확인 | operator | 재구축은 `2026-12-27` 완료. 마지막 `k3d-hyhome-server-0` 재시작, `Slow SQL` 또는 Kine 오류 뒤 72시간(현재 `2027-01-01T16:42:18+09:00` 이후)과 Remaining Work 2번의 완료를 확인한 후 `resolved` 전이 | 2026-12-27 15:21 KST 읽기 전용 관측(재구축 직후 `run-all.sh` 6/6 PASS, `RestartCount=0`, Kine 오류 0건) |
 | `hy-home.docker` 호스트 Swap(`14Gi/15Gi`, Airflow/Celeryd 4.06GiB) 완화 및 Prometheus `K3dControlPlaneRestarting` 알림·inhibit 보강 | operator | `hy-home.docker` 측 호스트 부하 완화 및 알림 규칙 반영 | none |
 | HDD(`sdb`) 동기 쓰기 감소: 개발·시험용 DB의 fsync 제거와 운영 DB의 커밋 방식을 데이터별로 검토 | operator | `hy-home.docker`와 `hy-home.llm-wiki`에서 결정·반영하고 flush 횟수와 수집 끊김 횟수를 전후 비교 | 2026-12-29 `hy-home.docker` 세션에 분석 결과 전달 |
 | host I/O 지연이 파드 연쇄 재시작으로 번지지 않도록 GitOps 워크로드의 liveness 프로브와 leader election 시간을 늘림(`traefik`, `cert-manager`, `argo-rollouts`, `adminer`, `alloy`, `kube-state-metrics`) | platform | PR 병합, Argo CD 동기화와 다음 I/O 지연 구간의 재시작 관측 | PR #661(`91723e41`). `15:47` 구간에서 `argo-rollouts`가 다시 종료돼 PR #663(`ccf265fc`)으로 lease를 120초로 늘림. `alloy`는 늘린 프로브로도 `16:09:33`에 재시작(`exitCode=137`) |
@@ -172,7 +172,8 @@ Remaining Work 2번 완료와 3번의 72시간 조건 확인 후 진행한다(SS
 5. 2번의 HDD 동기 쓰기 감소 뒤 `Slow SQL`과 정체 횟수를 다시 측정하고, 72시간 종결
    기준의 유지 여부를 검토한다(owner: operator).
 6. Actions 표에 남은 `argocd`·`metallb` 프로브 완화와 `coredns`·`metrics-server`·
-   `kiali`·`kiali-operator` 처리 방법 결정(owner: operator, platform).
+   `kiali`·`kiali-operator` 처리 방법 결정(owner: operator, platform). 늘린 프로브로도
+   재시작한 `alloy`는 다음 정체 구간에서 다시 관측한다(owner: platform).
 
 ###### Evidence Sources
 
