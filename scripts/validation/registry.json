@@ -816,6 +816,25 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "python-types",
+      "argv": [
+        "python3",
+        "scripts/validate-python-types.py",
+        "--root",
+        "."
+      ],
+      "lanes": [
+        "affected",
+        "staged"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Python type validation is required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "repository-quality",
       "reuse": {
         "mode": "change-scoped"
@@ -1082,6 +1101,39 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "python-type-contract",
+      "routes": [
+        {
+          "kind": "exact",
+          "value": "ty.toml"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/validate-python-types.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_validate_python_types.py"
+        }
+      ],
+      "validators": [
+        "affected-surface-contract",
+        "agent-governance",
+        "python-types",
+        "repository-quality",
+        "secret-handling",
+        "tooling-ownership-tests",
+        "tooling-tests",
+        "workspace-boundary"
+      ],
+      "protectedLevel": "protected",
+      "fallback": {
+        "status": "FAIL",
+        "reason": "The type contract, its check and its regressions run together."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "provider-gateways",
       "routes": [
         {
@@ -1125,6 +1177,7 @@
         "knowledge-surface",
         "links-and-owners",
         "markdown-profiles",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests"
       ],
@@ -1314,6 +1367,7 @@
         "ci-python-contract",
         "github-actions-security",
         "markdown-profiles",
+        "python-types",
         "repository-quality"
       ],
       "protectedLevel": "protected",
@@ -1812,6 +1866,7 @@
         "document-tasks-tests",
         "links-and-owners",
         "markdown-profiles",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests",
         "work-parallel-regressions"
@@ -1908,6 +1963,7 @@
         "links-and-owners",
         "markdown-profiles",
         "release-tests",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests",
         "tooling-tests",
@@ -2140,6 +2196,7 @@
         "links-and-owners",
         "markdown-profiles",
         "release-tests",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests",
         "tooling-tests",
@@ -2177,6 +2234,7 @@
         "markdown-profiles",
         "platform-assurance",
         "qa-runner-tests",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests",
         "tooling-tests",
@@ -2228,6 +2286,7 @@
       "validators": [
         "affected-surface-contract",
         "document-tasks-tests",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests",
         "work-residue-ledger"
@@ -2269,6 +2328,7 @@
         "agent-governance-tests",
         "document-contract-registry",
         "document-readers-tests",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests"
       ],
@@ -2364,6 +2424,7 @@
         "affected-surface-contract",
         "document-readers-tests",
         "release-tests",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests"
       ],
@@ -2385,6 +2446,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "session-analysis-regressions",
@@ -2414,6 +2476,7 @@
         "affected-surface-contract",
         "agent-governance",
         "agent-governance-tests",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "session-analysis-regressions",
@@ -2440,6 +2503,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "session-analysis-regressions",
@@ -2465,6 +2529,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "test-cluster-regressions",
@@ -2489,6 +2554,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "test-cluster-regressions",
@@ -2513,6 +2579,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
@@ -2537,6 +2604,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
@@ -2561,6 +2629,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
@@ -2584,6 +2653,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
@@ -2607,6 +2677,7 @@
       "validators": [
         "affected-surface-contract",
         "agent-governance",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
@@ -2906,6 +2977,7 @@
         "ci-python-contract",
         "document-contract-registry",
         "github-actions-security",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests"
       ],
@@ -3005,6 +3077,7 @@
         "infrastructure-contracts",
         "platform-assurance",
         "policy-gates",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
@@ -3126,6 +3199,7 @@
         "document-readers-tests",
         "knowledge-surface",
         "release-tests",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests",
         "tooling-tests",
@@ -3161,6 +3235,7 @@
         "markdown-profiles",
         "policy-gates",
         "qa-runner-tests",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "test-cluster-regressions",
@@ -3203,6 +3278,7 @@
         "gitops-structure",
         "infrastructure-contracts",
         "policy-gates",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "test-cluster-regressions",
@@ -3232,6 +3308,7 @@
       "validators": [
         "affected-surface-contract",
         "qa-runner-tests",
+        "python-types",
         "repository-quality",
         "tooling-ownership-tests",
         "tooling-tests",
@@ -3261,6 +3338,7 @@
         "policy-gates",
         "qa-runner-tests",
         "release-tests",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests",
@@ -3294,6 +3372,7 @@
         "document-tasks-tests",
         "qa-runner-tests",
         "release-tests",
+        "python-types",
         "repository-quality",
         "test-cluster-regressions",
         "tooling-ownership-tests",
@@ -3618,7 +3697,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!scripts/validation/contract-suites/)(?!scripts/(?:validation/registry\\.json|validation/dependency_release_age\\.py|validation/document_content\\.py|document_authority\\.py|document_contracts\\.py|common_document_contract\\.py|governance_ownership\\.py|frontmatter_yaml\\.py|semver_grammar\\.py|document-backlinks\\.py|document-generator\\.py|document_language\\.py|document_lifecycle\\.py|qa\\.py|release\\.py|validate-(?:document-contract-registry|markdown-profiles|links-and-owners|document-lifecycle|execution-brief|pr-metadata|ci-python-contract)\\.py)$)(?!scripts/validate-agent-governance\\.py$)(?!scripts/(?:validate-work-residue-ledger|work-residue-ledger)\\.py$)(?!scripts/workspace_memory\\.py$)(?!scripts/session_capture\\.py$)(?!scripts/session_analysis\\.py$)(?!scripts/test_cluster\\.py$)(?!scripts/environment_admission\\.py$)(?!scripts/test_cluster_environment\\.py$)(?!scripts/work_forecast\\.py$)(?!scripts/work_observe\\.py$)(?!scripts/work_parallel\\.py$)(?!scripts/review_delta\\.py$)(?!scripts/githooks/(?:pre-commit|commit-msg|pre-push|chained-hook\\.sh)$)(?!scripts/(?:check-secret-handling|render-platform-chart-kinds|validate-(?:gitops-structure|infrastructure-contracts|policy-gates))\\.sh$)(?!scripts/validate-(?:gitops-change-set|vault-eso-contracts)\\.py$)(?!scripts/validation/platform/)(?!scripts/json_schema_validation\\.py$)(?!scripts/(?:commit-message-exceptions|prompt-input|provider_write_guard|antigravity_hook|request_brief|validate-selected-nonstyle)\\.py$)(?!scripts/validation/(?:archive_metadata|current_executable_references|repository/(?:form_contracts|sample_app_contract))\\.py$)(?!scripts/(?:run-contract-tests|run-validation-lane|select-affected-surfaces|validate-affected-surfaces|validate-selected-style|validate-workspace-boundary|validate-knowledge-surface)\\.py$)(?!scripts/validation/repository/(?:bounded_io|quality)\\.py$)(?!scripts/validate-github-actions-security\\.py$)(?!scripts/check-upstream-versions\\.py$)scripts/.*$"
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!scripts/validation/contract-suites/)(?!scripts/(?:validation/registry\\.json|validation/dependency_release_age\\.py|validation/document_content\\.py|document_authority\\.py|document_contracts\\.py|common_document_contract\\.py|governance_ownership\\.py|frontmatter_yaml\\.py|semver_grammar\\.py|document-backlinks\\.py|document-generator\\.py|document_language\\.py|document_lifecycle\\.py|qa\\.py|release\\.py|validate-(?:document-contract-registry|markdown-profiles|links-and-owners|document-lifecycle|execution-brief|pr-metadata|ci-python-contract)\\.py)$)(?!scripts/validate-agent-governance\\.py$)(?!scripts/(?:validate-work-residue-ledger|work-residue-ledger)\\.py$)(?!scripts/workspace_memory\\.py$)(?!scripts/session_capture\\.py$)(?!scripts/session_analysis\\.py$)(?!scripts/test_cluster\\.py$)(?!scripts/environment_admission\\.py$)(?!scripts/test_cluster_environment\\.py$)(?!scripts/work_forecast\\.py$)(?!scripts/work_observe\\.py$)(?!scripts/work_parallel\\.py$)(?!scripts/review_delta\\.py$)(?!scripts/githooks/(?:pre-commit|commit-msg|pre-push|chained-hook\\.sh)$)(?!scripts/(?:check-secret-handling|render-platform-chart-kinds|validate-(?:gitops-structure|infrastructure-contracts|policy-gates))\\.sh$)(?!scripts/validate-(?:gitops-change-set|vault-eso-contracts)\\.py$)(?!scripts/validation/platform/)(?!scripts/json_schema_validation\\.py$)(?!scripts/(?:commit-message-exceptions|prompt-input|provider_write_guard|antigravity_hook|request_brief|validate-selected-nonstyle|validate-python-types)\\.py$)(?!scripts/validation/(?:archive_metadata|current_executable_references|repository/(?:form_contracts|sample_app_contract))\\.py$)(?!scripts/(?:run-contract-tests|run-validation-lane|select-affected-surfaces|validate-affected-surfaces|validate-selected-style|validate-workspace-boundary|validate-knowledge-surface)\\.py$)(?!scripts/validation/repository/(?:bounded_io|quality)\\.py$)(?!scripts/validate-github-actions-security\\.py$)(?!scripts/check-upstream-versions\\.py$)scripts/.*$"
         }
       ],
       "validators": [
@@ -3627,6 +3706,7 @@
         "gitops-structure",
         "infrastructure-contracts",
         "policy-gates",
+        "python-types",
         "repository-quality",
         "secret-handling",
         "tooling-ownership-tests"
@@ -3775,6 +3855,7 @@
       "markdown-profiles",
       "platform-assurance",
       "policy-gates",
+      "python-types",
       "repository-quality",
       "secret-handling",
       "vault-eso-contracts",
@@ -3806,6 +3887,7 @@
       "markdown-profiles",
       "platform-assurance",
       "policy-gates",
+      "python-types",
       "repository-quality",
       "secret-handling",
       "selected-nonstyle",
@@ -3843,6 +3925,7 @@
       "markdown-profiles",
       "platform-assurance",
       "policy-gates",
+      "python-types",
       "repository-quality",
       "secret-handling",
       "vault-eso-contracts",

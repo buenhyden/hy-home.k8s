@@ -65,6 +65,7 @@ which runs none of them. Focused checks:
 
 - `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-affected-surfaces.py --root .`
 - `ruff check scripts tests`
+- `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-python-types.py --root .`
 - `"$HOME/.venvs/hyhome-validation/bin/python" scripts/run-contract-tests.py --root . --suite <suite>`
 
 ### Reporting

@@ -88,6 +88,7 @@ class ValidationToolingOwnershipTests(unittest.TestCase):
         self.assertIn(
             f'target-version = "py{python.replace(".", "")}"\n', text(".ruff.toml")
         )
+        self.assertIn(f'python-version = "{python}"\n', text("ty.toml"))
 
         node = text(".node-version").strip()
         self.assertEqual(text(".nvmrc").strip(), node)

@@ -73,6 +73,7 @@ class DocumentRouteTests(unittest.TestCase):
             "document-readers-tests",
             "document-lifecycle-tests",
             "document-tasks-tests",
+            "python-types",
             "release-tests",
             "tooling-ownership-tests",
             "tooling-tests",
@@ -84,7 +85,12 @@ class DocumentRouteTests(unittest.TestCase):
         self.assertEqual(
             set(staged["validators"]),
             DOCUMENT_GATES
-            | {"agent-governance", "selected-nonstyle", "selected-style"},
+            | {
+                "agent-governance",
+                "python-types",
+                "selected-nonstyle",
+                "selected-style",
+            },
         )
 
     def test_acceptance_record_only_change_selects_document_checks_only(self) -> None:
@@ -123,6 +129,7 @@ class DocumentRouteTests(unittest.TestCase):
                         "document-readers-tests",
                         "document-tasks-tests",
                         "document-lifecycle-tests",
+                        "python-types",
                         "release-tests",
                         "tooling-ownership-tests",
                         "tooling-tests",

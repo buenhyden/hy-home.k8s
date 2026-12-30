@@ -39,6 +39,7 @@ area/scripts:
           - ".ruff.toml"
           - ".secrets.baseline"
           - "cliff.toml"
+          - "ty.toml"
 
 area/documentation:
   - changed-files:
