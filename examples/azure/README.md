@@ -1,10 +1,10 @@
 ---
 title: "Azure Executable Examples"
-version: "1.0.6"
+version: "1.0.7"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 # Azure Executable Examples
 
@@ -70,14 +70,17 @@ Kubernetes 파일이 직접 소유한다. 매개변수는 검토된 인터페이
 먼저 구성 요소별 진입점과 저장소 정적 검사를 사용한다.
 
 ```bash
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-cloud-examples.py --root .
 bash scripts/validate-k8s-manifests.sh .
 bash scripts/check-secret-handling.sh .
 "$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick
 ```
 
-이 예시에 `az bicep build`나 다른 Bicep 명령을 실행하는 저장소 gate는 없다.
-그 검증기를 추가하려던 SPEC-0050은 validation registry에 Bicep 검증기가
-선언되어 있지 않아 2026-09-24에 철회되었다.
+`scripts/validate-cloud-examples.py`(`cloud-examples` 게이트, `REQ-0004-FR-0009`)가
+자격 증명이나 `deploy` 없이 `examples/azure/infrastructure/*.bicep`의 오프라인
+구문·모듈 파라미터·출력·리소스 API 버전·시크릿 계약을 검증하고, 호스트 `bicep`/`az`
+또는 로컬에 캐시된 digest-pinned Azure CLI 컨테이너가 있으면 네이티브 빌드 검사도
+함께 실행한다.
 
 위 명령은 live 구독, AKS, Managed Identity, Key Vault, 네트워크, 비용, secret,
 provider 준비 상태를 증명하지 않는다.
