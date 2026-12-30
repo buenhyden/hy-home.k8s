@@ -1,8 +1,8 @@
 ---
 title: "에이전트 거버넌스·제공자·런타임 아키텍처"
-version: "0.2.0"
+version: "1.0.0"
 type: "workspace/architecture-description"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-30"
 artifact_id: "WS-AD-0003"
