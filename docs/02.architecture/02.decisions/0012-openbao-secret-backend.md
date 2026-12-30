@@ -132,7 +132,7 @@ change to the endpoint and avoids a cutover that could interrupt secret sync.
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0003, REQ-0004-NFR-0002)
-- **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [`../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md`](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
 - **Related ADR**: [`./0007-current-local-gitops-platform-contract.md`](./0007-current-local-gitops-platform-contract.md)
 - **Operations Policy**: [`../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md`](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md)

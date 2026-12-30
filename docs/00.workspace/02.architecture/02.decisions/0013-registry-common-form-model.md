@@ -1,10 +1,10 @@
 ---
 title: "Registry Common Form Model"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0013"
 scope:
   subject: "hy-home.k8s"
@@ -111,11 +111,12 @@ registry, and the record that lists its keys has to change with them.
 
 ##### 권한과 효력
 
-**Current-state clarification (2026-12-15).**
-A02B retired the retained ADR form, so Decision 5's bounded coexistence no
-longer applies to the ADR role: every ADR uses the core decision form, and the
-H2 lists of profiles whose role has no form yet still leave with the change that
-moves the last role. Every other clause of this record stays.
+**Current-state clarification (2026-12-30).**
+All profiles have moved to `common_forms` (zero legacy H2 lists remain), A02B
+retired the retained ADR form so every ADR uses the core decision form, and
+[WS-ADR-0015](./0015-registry-schema-version-semver.md) moved `schema_version`
+to SemVer (currently `22.x` in `docs/99.templates/registry.json`). Every other
+clause of this record stays.
 
 **Current-state clarification (2026-12-23).**
 The local Rule Levels table that the policy definitions carry under this record states
@@ -150,9 +151,7 @@ a table of exceptions only is not enough.
 
 ##### 후속 조치
 
-- **Follow-up:** each role's form arrives with the change that moves its
-  documents; the ADR family keeps its current form for accepted ADRs until each
-  is replaced.
+Completed: every document role has migrated to `common_forms` (zero legacy H2 lists remain) and the retained ADR form was retired under A02B.
 
 ## 관계와 출처
 

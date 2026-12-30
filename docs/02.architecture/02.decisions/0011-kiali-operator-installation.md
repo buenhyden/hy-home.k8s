@@ -84,7 +84,7 @@ replaces the chart version named above; the Application owns it.
   boundary unchanged.
 
 - **Requirement**: [REQ-0004-FR-0004 and REQ-0004-NFR-0001](../../01.requirements/0004-current-local-gitops-platform.md)
-- **Current architecture**: [PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md)
+- **Current architecture**: [PROD-AD-0003](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)
 - **Implementation source**: [Kiali Application](../../../gitops/apps/root/platform-kiali-app.yaml)
 
 ##### Lifecycle Traceability

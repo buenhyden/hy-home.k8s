@@ -1,10 +1,10 @@
 ---
 title: "Authority-First SDLC and Agent Governance Convergence"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0001"
 scope:
   subject: "hy-home.k8s"
@@ -142,36 +142,39 @@ For each concern, implementation proceeds in this order:
 
 **Terminal document topology and ownership**
 
-- Stage 00 contains human workspace governance only. Common agent policy,
-  roles and skills live under `.agents/governance/`, `.agents/roles/` and
-  `.agents/skills/`.
+- Stage 00 (`docs/00.workspace/`) contains workspace governance shared by people
+  and agents (W layer, `SDLC-R036`), the workspace work-system ADs
+  (`WS-AD-0001`~`0004`), the implemented local k3d GitOps platform baseline AD
+  (`WS-AD-0005`), and workspace ADRs (`WS-ADR-*`). Common agent execution
+  policy, roles and skills live under `.agents/governance/`, `.agents/roles/`
+  and `.agents/skills/`.
 - Stage 01 contains one flat `####-<slug>.md` Requirement Package per durable,
   solution-independent requirement set. It replaces separate PRD, SRS, and
   human Interface Requirement documents.
-- Stage 02 contains prefix-free `descriptions/####-<slug>.md` and
-  `decisions/####-<slug>.md` for transient product design; the work-system
-  counterpart is `00.workspace/02.architecture/`. Stable frontmatter IDs remain `AD-####` and
-  `ADR-####`. The retired `02.architecture/requirements/` route has no active
-  owner and is not restored.
-- Stage 03 packages contain a thin `README.md`, `spec.md`, `plan.md`, and
-  append-only `tasks/tsk-####-<slug>.md` records. There is no permanent
-  `design.md`, `tests.md`, `agent-design.md`, `data-model.md`, or monolithic
-  `tasks.md` family.
+- Stage 02 (`docs/02.architecture/`) contains numbered
+  `01.descriptions/####-<slug>.md` (`PROD-AD-####`) for transient product design
+  and `02.decisions/####-<slug>.md` (`PROD-ADR-####`) for product platform
+  decisions; the workspace counterpart is `00.workspace/02.architecture/`
+  (`WS-AD-####`, `WS-ADR-####`). The retired `02.architecture/requirements/`
+  route has no active owner and is not restored.
+- Stage 03 packages contain `spec.md`, `plan.md`, and append-only
+  `01.tasks/tsk-####-<slug>.md` records (no package-level `README.md`, per
+  `AUTHOR-R010`). There is no permanent `design.md`, `tests.md`,
+  `agent-design.md`, `data-model.md`, or monolithic `tasks.md` family.
 - Stage 05 contains Guide, Policy, Runbook, Incident, and Postmortem families.
   There is no local Release family; deployments use Spec Tasks or Runbooks and
   publication uses Git tags and GitHub Releases.
 - Stage 90 contains only Research, Audit, and Data packages, with learning
   material routed to a Stage 05 Guide or Research. References cannot override
   active policy.
-- Stage 98 is the unvalidated archive: it keeps its README and disposition
-  structure, and Git alone recovers a document that left a stage
-  ([WS-ADR-0008](./0008-unvalidated-archive.md)).
-- Stage 99 is the sole document-contract machine authority through
-  `registry.json` and its two schemas; its templates are copyable projections,
-  not parallel rule owners.
-
-The root `DESIGN.md` remains the UI/design-system authority and is not a Stage
-03 technical-design artifact.
+- Stage 98 (`docs/98.archive/`) is outside the document inventory for body
+  validation, keeps its `README.md` and formally deprecated durable records
+  directly under that directory with mandatory `ARCHIVE-METADATA` and secret
+  scanning (`DOCLIFE-R020`, [WS-ADR-0008](./0008-unvalidated-archive.md)).
+- Stage 99 (`docs/99.templates/`) is the sole document-contract machine
+  authority through `registry.json` and the schemas under `01.contracts/`; its
+  templates under `02.templates/` are copyable projections, not parallel rule
+  owners.
 
 **Stable identity and lifecycle**
 
@@ -196,11 +199,12 @@ and Template/Profile each use their own transition domain
 in the document registry. The document registry maps statuses to internal mutable/current/
 terminal validation classes; documents do not repeat that class. Router
 READMEs have no artifact identity or lifecycle. Replacement is recorded by `supersedes`
-where the profile permits it; the registry has no `superseded` state, and the
-replaced ADR is summarized in the owning AD's Archived Lineage table.
+where the profile permits it; the registry has no `superseded` state, and
+Archived Lineage tables were retired by [WS-ADR-0019](./0019-package-exit-and-current-namespace-identity.md)
+(removed at P17 on 2026-12-12).
 
 Dates remain in frontmatter or evidence metadata. The only path partition
-exception is `incidents/<year>/inc-####-<slug>/` with fixed `incident.md` and
+exception is `04.incidents/<year>/inc-####-<slug>/` with fixed `incident.md` and
 `postmortem.md` siblings.
 
 **Spec-driven content boundary**
@@ -233,9 +237,10 @@ Claude, Codex and Antigravity are the three supported providers; the runtime
 provider ID is `antigravity`, and a Gemini model name is separate metadata.
 Each native surface is a thin projection holding only the metadata and
 configuration its runtime requires, and none duplicates common policy.
-`.claude/` and `.codex/` exist now; the Antigravity native surface is added by
-its implementing change and is not claimed as configured or observed before
-then. Gemini CLI is a different product and is not a target. Unsupported hook graphs are not kept as compatibility
+`.claude/`, `.codex/`, and Antigravity's native surface (`.agents/hooks.json`,
+`.agents/agents/`, `.agents/providers/antigravity/`) are the three tracked
+provider surfaces; runtime capabilities and observations stay in each
+provider's note. Gemini CLI is a different product and is not a target. Unsupported hook graphs are not kept as compatibility
 policy.
 
 Permanent static validation has three responsibilities: agent registry/schema,
@@ -279,17 +284,20 @@ use semantic validation rather than byte pins.
 
 **Archive and migration boundary**
 
-Git is the default full-content archive. Stage 98 is unvalidated
-([WS-ADR-0008](./0008-unvalidated-archive.md)): no archive validator, Migration,
-Tombstone or recovery identity exists, and a document that left its stage is
-recovered from Git. Routine moves and merges create no redundant full-body
-copies. Secret-bearing history is excluded from ordinary preservation and
-follows incident handling, credential rotation, and approved secret-removal
-procedure.
+Git is the default full-content archive. Stage 98 is outside document-inventory
+body validation and enforces only secret scanning plus `ARCHIVE-METADATA` on
+formally deprecated durable records ([WS-ADR-0008](./0008-unvalidated-archive.md),
+`DOCLIFE-R020`); no Migration, Tombstone or recovery catalog exists, and a
+document that left its stage is recovered from Git. Routine moves and merges
+create no redundant full-body copies. Secret-bearing history is excluded from
+ordinary preservation and follows incident handling, credential rotation, and
+approved secret-removal procedure.
 
-A superseded or withdrawn ADR is summarized in the owning AD's Archived Lineage
-table and deleted in the same change; the successor names it in `supersedes`
-and Traceability. Active documents link a current owner, not an archived file.
+A superseded or withdrawn ADR is deleted in the same change once manual
+disposition review (`DOCLIFE-R014`/`R015`) is satisfied; the successor names it
+in `supersedes` and Traceability, and Archived Lineage tables are no longer
+used ([WS-ADR-0019](./0019-package-exit-and-current-namespace-identity.md)).
+Active documents link a current owner, not an archived file.
 Deletion remains atomic with consumer-zero proof.
 
 ##### 권한과 효력
@@ -322,8 +330,8 @@ This record names no separate approver or approval date; its lineage is recorded
 - Retaining a dormant adapter that is not maintained as a supported provider, or targeting Gemini CLI, which is a different product.
 - Treating exact script, role, adapter, Archive, fixture, or document counts as
   permanent policy.
-- Replacing root `DESIGN.md` or changing live infrastructure, credentials,
-  provider accounts, hosted settings, or external services.
+- Changing live infrastructure, credentials, provider accounts, hosted
+  settings, or external services.
 
 **Positive**
 
@@ -345,8 +353,9 @@ This record names no separate approver or approval date; its lineage is recorded
   script changes require multiple independently green commits rather than one
   mechanical rename.
 - Dropping the dormant adapters and Gemini CLI reduces provider breadth
-  deliberately; Antigravity stays a supported provider whose native surface its
-  implementing change adds.
+  deliberately; Antigravity is the third supported provider with its tracked
+  native surface under `.agents/hooks.json`, `.agents/agents/` and
+  `.agents/providers/antigravity/`.
 
 ##### 후속 조치
 

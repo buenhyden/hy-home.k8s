@@ -1,10 +1,10 @@
 ---
 title: "Shared Vocabulary and Workspace Ownership"
-version: "2.0.2"
+version: "2.1.0"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0018"
 scope:
   subject: "hy-home.k8s"
@@ -86,22 +86,24 @@ authorization:
    to tool, lock, sandbox and resource owners without secrets or runtime claims.
 4. `.agents/` retains common agent execution, roles, skills and procedures that
    read workspace policy. Claude, Codex and Antigravity are the three supported
-   providers: `.claude/` and `.codex/` retain native settings and thin adapters,
-   and the Antigravity native surface is added by its implementing change. The same
+   providers: `.claude/`, `.codex/`, and Antigravity's native surface
+   (`.agents/hooks.json`, `.agents/agents/`, `.agents/providers/antigravity/`)
+   retain native settings and thin adapters. The same
    policy is never copied into `.agents/` or a native folder. SAFE and GIT keep their existing W/A rule lists and one owner per
    Rule ID. Provider projections have no independent policy authority.
-5. Work-system architecture describes development, validation, memory and harness
-   structure under `docs/00.workspace/02.architecture/`. The GitOps product and
-   deployment interfaces stay under `docs/02.architecture/` as transient design
-   for the change in progress. Both use `01.descriptions/` and `02.decisions/`
-   for actual descriptions and decisions. A product fact that stays true after
-   the change is promoted to its current operating owner under
-   `docs/05.operations/`, and the durable work-system architecture stays under
-   `docs/00.workspace/02.architecture/`. Correctly placed architecture is
-   retained.
-6. Two-digit numbered `docs/` categories, the shared AD/ADR sequence, document IDs and rule
-   IDs stay unchanged. Moves preserve identities and historical bodies under
-   DOCLIFE-R023. Final renumbering and history disposition remain later work.
+5. `docs/00.workspace/02.architecture/01.descriptions/` owns both the durable
+   work-system baseline architecture (`WS-AD-0001`~`0004`: overview, document
+   governance, agent/provider/runtime, QA/CI/release/environment) and the
+   implemented local k3d GitOps platform baseline architecture (`WS-AD-0005`),
+   while `docs/00.workspace/02.architecture/02.decisions/` owns work-system
+   ADRs (`WS-ADR-*`). `docs/02.architecture/` retains transient in-progress
+   product design (`01.descriptions/`, empty when no product redesign is open)
+   and individual product platform decision records (`02.decisions/`,
+   `PROD-ADR-*`). Operational controls, procedures and the operator ownership
+   map stay under `docs/05.operations/` (`POL-*`, `RUN-*`, `GDE-0005`).
+6. Two-digit numbered `docs/` categories, separate `WS-` and `PROD-` numbering
+   families from `0001` (A02B), document IDs and rule IDs stay preserved across
+   moves under DOCLIFE-R023.
 
 ##### 권한과 효력
 
@@ -124,9 +126,11 @@ holds; each family numbers separately. Every other clause stays.
 
 - [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md)
   requires one owner for shared meanings and separate policy rules.
-- [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) owns the
-  work-system view; PROD-AD-0003 (Current Local GitOps Platform)
-  owns the product view.
+- [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md)
+  (with `WS-AD-0002`~`0004`) owns the work-system view, and
+  [WS-AD-0005](../01.descriptions/0005-local-k3d-gitops-platform.md) owns the
+  implemented local k3d GitOps platform baseline view (promoted from the retired
+  temporary Stage 02 product ADs on 2026-12-30).
 - [WS-ADR-0012](0012-repository-vocabulary-in-knowledge-surface.md) admits the common
   glossary and stable IDs without turning knowledge into policy.
 
@@ -148,15 +152,15 @@ No approval or native-runtime result is inferred from replacement.
 
 ##### 영향
 
-Common readers and both provider gateways reach one meaning owner. Local terms
-remain beside the workspace. The additional navigation boundary is checked by
-existing document and knowledge consumers. Native settings, cluster runtime and
-completed P00/P01/P02 behavior are retained.
+Common readers and all three supported providers (through root `AGENTS.md` and
+`CLAUDE.md`) reach one meaning owner. Local terms remain beside the workspace.
+The additional navigation boundary is checked by existing document and
+knowledge consumers. Native settings, cluster runtime and completed
+P00/P01/P02 behavior are retained.
 
 ##### 후속 조치
 
-The current Task records checks, review, delivery and pending decision acceptance.
-A failed change is recovered through a normal corrective PR, with predecessor
-bytes retained in Git. P04 owns later common-form work, the runtime prompts own
-native observations, and P17 owns final renumbering and approved history
-handling. None is performed by this ADR.
+Completed: the operator accepted this decision on 2026-12-02, P04 common-form
+work and P17 final renumbering/history reset finished on 2026-12-12, and the
+2026-12-30 operator-approved revision aligned clause 5 so `WS-AD-0005` owns the
+implemented k8s platform baseline view under `docs/00.workspace/02.architecture/01.descriptions/`.

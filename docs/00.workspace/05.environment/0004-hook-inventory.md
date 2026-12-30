@@ -1,10 +1,10 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "2.0.7"
+version: "2.0.8"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-25"
+updated: "2026-12-30"
 artifact_id: "WS-ENV-0004"
 scope:
   subject: "hy-home.k8s"
@@ -42,8 +42,10 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/0004-git.md)가 소
 
 #### 지원 OS 및 툴체인 매트릭스
 
-- 현재 checkout의 `.claude/settings.json`, `.codex/hooks.json`,
-  `.agents/hooks.json`, `scripts/githooks/`, `.github/workflows/`.
+- 현재 checkout의 [`.claude/settings.json`](../../../.claude/settings.json),
+  [`.codex/hooks.json`](../../../.codex/hooks.json),
+  [`.agents/hooks.json`](../../../.agents/hooks.json), `scripts/githooks/`,
+  `.github/workflows/`.
 - 공급자 client가 실제로 로드한 구성을 보여 주는 화면이나 기록.
 
 #### AI Agent 샌드박스 및 권한 경계
@@ -63,13 +65,13 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/0004-git.md)가 소
    | Claude | `PreToolUse` (`Bash\|Write\|Edit\|MultiEdit\|NotebookEdit`) | `.claude/hooks/k8s-pre-edit.sh` → `scripts/provider_write_guard.py` | yes: exit 2, `onFailure: block` | 30 s | write guard, request brief |
    | Claude | `UserPromptSubmit` | `.claude/hooks/request-intake.sh` → `scripts/request_brief.py intake` | no | 10 s | request receipt |
    | Claude | `SessionStart` (`compact\|resume\|fork`) | `.claude/hooks/session-start.sh` | no | 10 s | reading instruction |
-   | Claude | `SessionStart` (`startup\|resume\|clear\|compact\|fork`), `Stop`, `PreCompact`, `SubagentStart`, `SubagentStop`, `SessionEnd` | `.claude/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 10 s | session capture |
+   | Claude | `SessionStart` (`startup\|resume\|clear\|compact\|fork`), `Stop`, `PreCompact` (`manual\|auto`), `SubagentStart`, `SubagentStop`, `SessionEnd` | `.claude/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 10 s | session capture |
    | Codex | `PreToolUse` (`Bash\|apply_patch`) | `.codex/hooks/pre-tool-use.sh` → `scripts/provider_write_guard.py` | yes: exit 2 | 30 s | write guard, request brief |
-   | Codex | `UserPromptSubmit` | `.codex/hooks/request-intake.sh` | no | 10 s | request receipt |
-   | Codex | `SessionStart`, `Stop`, `PreCompact`, `SubagentStop` | `.codex/hooks/session-capture.sh` | no | 10 s | session capture |
-   | Codex | `SessionEnd` | `.codex/hooks/session-capture.sh` | no | 3 s | session capture |
+   | Codex | `UserPromptSubmit` | `.codex/hooks/request-intake.sh` → `scripts/request_brief.py intake` | no | 10 s | request receipt |
+   | Codex | `SessionStart`, `Stop`, `PreCompact` (`manual\|auto`), `SubagentStop` | `.codex/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 10 s | session capture |
+   | Codex | `SessionEnd` | `.codex/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 3 s | session capture |
    | Antigravity | `PreToolUse` (`write_file\|edit_file\|run_command`) | `scripts/antigravity_hook.py pre-tool` → `scripts/provider_write_guard.py` | yes: `decision: deny` when the launcher starts | 25 s | write guard, request brief |
-   | Antigravity | `PreInvocation` | `scripts/antigravity_hook.py intake` | no | 10 s | request receipt |
+   | Antigravity | `PreInvocation` | `scripts/antigravity_hook.py intake` → `scripts/request_brief.py intake` | no | 10 s | request receipt |
    | Antigravity | `SessionStart`, `PostInvocation`, `Stop` | `scripts/session_capture.py hook --provider antigravity` | no | 5 s | session capture |
    | Git | `pre-commit`, `commit-msg`, `pre-push` | `scripts/githooks/<name>` → `chained-hook.sh` | yes: nonzero exit | none | staged QA, commit-message checks; no repository check on `pre-push` |
    | GitHub Actions | `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) | `.github/workflows/pr-metadata.yml` | yes: required check `ci-summary` | job limits | PR branch, title and commit messages |
@@ -80,8 +82,18 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/0004-git.md)가 소
    표에 없는 공통 값은 다음과 같다. 공급자 handler의 입력은 stdin의 JSON
    한 건이며 모두 동기로 실행되고 재시도하지 않는다. 실행 기록은 stdout이
    아니라 capture 저장소와 request receipt에 남는다. 설정 owner는 각 등록
-   파일의 provider note다. 실측 실행 시간은 아직 측정하지 않았다(`NOT_RUN`).
-   등록 수는 Claude 9개, Codex 7개, Antigravity 5개다.
+   파일의 provider note다. 등록 수는 Claude 9개, Codex 7개, Antigravity
+   5개다.
+
+   로컬 handler 실측 실행 시간(2026-12-30, 격리된 임시 DB·receipt 경로에서
+   합성 JSON stdin 5회 반복 중앙값, 모두 종료 코드 0):
+   - Claude: `k8s-pre-edit.sh`(읽기 전용 Bash) `91.6 ms`, `request-intake.sh` `112.7 ms`, `session-start.sh` `6.9 ms`, `session-capture.sh`(`Stop`) `131.5 ms`.
+   - Codex: `pre-tool-use.sh`(읽기 전용 Bash) `90.7 ms`, `request-intake.sh` `109.9 ms`, `session-capture.sh`(`Stop`) `129.2 ms`.
+   - Antigravity: `antigravity_hook.py pre-tool`(읽기 전용 `run_command`) `46.7 ms`, `antigravity_hook.py intake` `50.2 ms`, `session_capture.py hook` (`Stop`) `110.7 ms`.
+
+   위 수치는 각 handler 스크립트의 로컬 실행 지연만 확인한 것이며, 각
+   공급자 클라이언트의 native 훅 로딩·실제 도구 차단 여부는 별도 공급자
+   관측으로 판정한다.
 
 2. 같은 event에 같은 handler를 두 번 등록하지 않는다. 한 event에 필요한
    검사는 한 adapter가 합성한다. 공급자마다 등록 파일은 하나이며 같은 기능을
@@ -97,8 +109,7 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/0004-git.md)가 소
 4. 사용자 범위 설정(`~/.claude/settings.json`, `~/.codex/hooks.json` 등)에
    등록된 후크도 같은 세션에서 실행될 수 있다. 그 후크는 사용자가 소유하며
    이 표와 저장소 경계에 포함되지 않는다. 같은 event에 여러 범위의 후크가 있으면
-   각 client의 우선순위 규칙에 따라 모두 실행될 수 있다. `gitdml`이라는 이름의 도구는
-   이 host에 설치되어 있지 않다(2026-12-12 확인).
+   각 client의 우선순위 규칙에 따라 모두 실행될 수 있다.
 
 #### 미지원·미관측 경계
 
@@ -116,7 +127,7 @@ native 관측이 없으면 해당 행의 로딩은 `NOT_RUN`으로 남긴다.
 
 ### 확인 기준
 
-표의 각 행이 등록 파일과 일치하고 `scripts/validate-agent-governance.py`가
+표의 각 행이 등록 파일과 일치하고 [`scripts/validate-agent-governance.py`](../../../scripts/validate-agent-governance.py)가
 세 공급자의 등록을 통과한다. 등록 일치는 native 로딩·차단의 실행 PASS가
 아니다. 실제 로딩과 거절은 공급자별 관측으로 따로 기록한다.
 
@@ -126,7 +137,7 @@ native 관측이 없으면 해당 행의 로딩은 `NOT_RUN`으로 남긴다.
 
 | Promoted owner | Audience outcome | Operating surface |
 | --- | --- | --- |
-| N/A — no promoted owner | A06-HOOKS 요청에 따라 개발자와 검토자가 세 공급자, Git과 GitHub Actions의 후크를 한 표에서 찾고 등록 파일과 대조한다. | 이 checkout의 공급자 후크 등록, Git 후크 연결과 hosted CI |
+| N/A — no promoted owner | 개발자와 검토자가 세 공급자, Git과 GitHub Actions의 후크를 한 표에서 찾고 등록 파일과 대조한다. | 이 checkout의 공급자 후크 등록, Git 후크 연결과 hosted CI |
 
 ### 외부 근거
 

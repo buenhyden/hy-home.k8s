@@ -81,7 +81,7 @@ This record names no separate approver or approval date; its lineage is recorded
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [Architecture owner](../01.descriptions/0003-current-local-gitops-platform.md) | [PROD-ADR-0011](0011-kiali-operator-installation.md) replaces the install-mode/version clauses and operator non-goal; no whole-document supersession, and scoped current-state clarifications above remain preserved | N/A — no affected Spec |
+| [Architecture owner](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) | [PROD-ADR-0011](0011-kiali-operator-installation.md) replaces the install-mode/version clauses and operator non-goal; no whole-document supersession, and scoped current-state clarifications above remain preserved | N/A — no affected Spec |
 
 #### 결정의 결과
 
@@ -145,7 +145,7 @@ external-observability boundary itself is unchanged.
 [PROD-ADR-0011](0011-kiali-operator-installation.md) proposes the successor decision.
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0003, REQ-0004-FR-0004, REQ-0004-NFR-0001
-- **ARD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **ARD**: [`../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md`](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
 - **Related ADR**: [`./0003-istio-install-and-ingress-coexist.md`](./0003-istio-install-and-ingress-coexist.md)
 - **Related ADR**: [`./0007-current-local-gitops-platform-contract.md`](./0007-current-local-gitops-platform-contract.md)

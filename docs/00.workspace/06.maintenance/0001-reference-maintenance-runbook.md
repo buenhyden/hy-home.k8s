@@ -1,10 +1,10 @@
 ---
 title: "Reference Maintenance Runbook"
-version: "3.0.4"
+version: "3.0.5"
 type: "workspace/maintenance-guide"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 artifact_id: "WS-MNT-0001"
 scope:
   subject: "hy-home.k8s"
@@ -65,49 +65,22 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
 
 #### 정기 점검 및 분석 절차
 
-1. 자료의 semantic owner를 분류한다.
-   - Agent governance는 공통 거버넌스(`.agents/`)에, 사람과 agent가 함께 따르는 workspace 규칙은 `docs/00.workspace/`에 둔다.
-   - 현재 요구와 아키텍처는 Stage 01/02에 둔다.
-   - 구현 Spec/Plan/Task는 Stage 03에 둔다.
-   - 운영 Guide/Policy/Runbook/Incident/Postmortem은 Stage 05에 둔다.
-   - 출처 기반 비권위 Audit/Research/Data만 Stage 90에 둔다.
-2. pack 경로와 template을 함께 선택한다.
-   - Audit은 `02.audits/####-<slug>/`와
-     [Audit Pack Template](../../99.templates/02.templates/90.references/audit-pack.template.md)을 사용한다.
-   - Data는 `03.data/####-<slug>/`와
-     [Data Pack Template](../../99.templates/02.templates/90.references/data-pack.template.md)을 사용한다.
-   - Research는 `01.research/####-<slug>/`와
-     [Research Pack Template](../../99.templates/02.templates/90.references/research-pack.template.md)을 사용한다.
-   - 네 자리 번호는 category 안에서 고유해야 하고 slug는 날짜가 아닌 의미
-     기반 kebab-case여야 한다. 관찰일은 본문 metadata에 둔다.
-   pack은 router `####-<slug>/README.md`와 member `m####-<slug>.md`로 구성한다.
-3. 현재 동작 또는 버전 사실을 매니페스트, 설정, workflow, lock, 코드에서
-   확인하고, 어긋난 Stage 01/02 설명은 그 owner에서 바로잡는다. 확인되지 않은
-   사실을 Reference의 현재 주장으로 게시하지 않는다. 현재 소비자가 특정
-   출처·버전·적용 범위·한계를 요구하면 해당 출처만 날짜를 붙여 재확인한다.
-   과거 게시 자료의 빈칸을 일괄 소급 보완할 의무로 삼지 않는다. Reference를
-   실행 입력이나 mirror로 만들지 않는다.
-4. pack 내부의 새 authored report는 category와 일치하는
-   [Audit Reference](../../99.templates/02.templates/90.references/audit.template.md),
-   [Data Reference](../../99.templates/02.templates/90.references/data.template.md),
-   [Research Reference](../../99.templates/02.templates/90.references/research.template.md)
-   template을 사용하고 provenance, observation date, authority boundary,
-   freshness trigger를 작성한다. 각 주장에 출처, 관찰일, 검증 상태를 남기고
-   공식·1차 출처를 우선한다. 게시된 member는 이후 이름·형식 변경에 맞춰
-   고치지 않고 새 member나 날짜가 있는 addendum으로 보완한다.
-5. pack router가 member를 정확히 나열하게 하고, category router와
-   `docs/90.references/README.md`를 같은 변경에서 갱신한다. pack README는 member
-   변경과 함께 stage한다(registry 검사가 staged와 worktree의 pack 집합을 비교한다).
-   Stage 90 주장을 요구·결정·정책으로 제시하지 않고, 채택하는 Stage 01/02/05
-   owner를 링크한다. 빈 category나 redirect 문서는 만들지 않는다.
+각 단계의 세부 규칙은 아래와 같으며, 기대 결과와 실패 시 조치는 이어지는
+절차 표를 따른다.
+
+- **1단계(Owner 분류)**: Agent governance는 `.agents/`에, 사람과 agent가 함께 따르는 workspace 규칙과 기준 아키텍처(`WS-AD-0001`~`0005`)는 `docs/00.workspace/`에, 현재 요구는 Stage 01에, 제품 설계 결정(`PROD-ADR`)은 Stage 02에, 구현 Spec/Plan/Task는 Stage 03에, 운영 Guide/Policy/Runbook/Incident/Postmortem은 Stage 05에 둔다. 출처 기반 비권위 Audit/Research/Data만 Stage 90에 둔다.
+- **2단계(Pack 경로·템플릿)**: Audit은 `02.audits/####-<slug>/`와 [Audit Pack Template](../../99.templates/02.templates/90.references/audit-pack.template.md), Data는 `03.data/####-<slug>/`와 [Data Pack Template](../../99.templates/02.templates/90.references/data-pack.template.md), Research는 `01.research/####-<slug>/`와 [Research Pack Template](../../99.templates/02.templates/90.references/research-pack.template.md)을 사용한다. 네 자리 번호는 category 안에서 고유하고 slug는 날짜가 아닌 의미 기반 kebab-case이며(관찰일은 본문 metadata), pack은 router `####-<slug>/README.md`와 member `m####-<slug>.md`로 구성한다.
+- **3단계(직접 소스 대조)**: 현재 동작 또는 버전 사실은 매니페스트, 설정, workflow, lock, 코드에서 확인하고, 어긋난 Stage 00/01/02/05 설명은 각 owner에서 바로잡는다. 현재 소비자가 특정 출처·버전·적용 범위·한계의 재확인을 요구할 때만 날짜를 붙여 재확인하며 과거 자료의 빈칸을 일괄 소급 보완하지 않는다. Reference를 실행 입력이나 mirror로 만들지 않는다.
+- **4단계(Member 작성)**: pack 내부의 새 authored report는 category와 일치하는 [Audit Reference](../../99.templates/02.templates/90.references/audit.template.md), [Data Reference](../../99.templates/02.templates/90.references/data.template.md), [Research Reference](../../99.templates/02.templates/90.references/research.template.md) template을 사용하고 provenance, observation date, authority boundary, freshness trigger를 작성한다. 공식·1차 출처를 우선하며, 게시된 member는 이후 이름·형식 변경에 맞춰 고치지 않고 새 member나 날짜가 있는 addendum으로 보완한다.
+- **5단계(Router 갱신)**: pack router가 member를 정확히 나열하게 하고, category router와 [`docs/90.references/README.md`](../../90.references/README.md)를 같은 변경에서 갱신한다. pack README는 member 변경과 함께 stage한다(registry 검사가 staged와 worktree의 pack 집합을 비교한다). Stage 90 주장을 요구·결정·정책으로 제시하지 않고 채택하는 Stage 00/01/05 owner를 링크하며, 빈 category나 redirect 문서는 만들지 않는다.
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 자료의 semantic owner를 분류한다. | Reference가 공통 거버넌스나 현재 Stage 01/02/03/05 owner를 대체하지 않는다. | 잘못된 분류는 redirect를 만들지 않고 동일 변경을 revert하거나 canonical owner에 새 수정으로 바로잡는다. |
+| 1 | 자료의 semantic owner를 분류한다. | Reference가 공통 거버넌스나 현재 Stage 00/01/02/03/05 owner를 대체하지 않는다. | 잘못된 분류는 redirect를 만들지 않고 동일 변경을 revert하거나 canonical owner에 새 수정으로 바로잡는다. |
 | 2 | pack 경로와 template을 함께 선택한다. | 모든 pack 경로가 category별 `####-<slug>/` 규칙과 일치하는 template을 사용한다. | profile 또는 경로가 둘 이상에 맞거나 맞는 것이 없으면 생성을 멈추고 Stage 99 Registry와 category router의 owner를 확인한다. 임의의 새 경로나 template으로 우회하지 않는다. |
-| 3 | 현재 동작 또는 버전 사실을 직접 구현 소스에서 확인하고 어긋난 Stage 01/02 설명은 그 owner에서 바로잡는다. | 현재 동작과 버전은 Stage 01/02 및 직접 구현 소스와 일치한다. | 직접 소스와 설명이 다르거나 원본을 확인할 수 없으면 현재 주장 게시를 멈추고 소스·설명 owner에게 정정 또는 관측을 넘긴다. 과거 Reference 본문은 현재 구현 근거로 대체하지 않는다. |
-| 4 | pack 내부의 새 authored report는 category와 일치하는 template을 사용하고 provenance, observation date, authority boundary, freshness trigger를 작성한다. | 보존 자료의 출처, 확인일, freshness trigger가 명시되어 있다. | 출처·확인일·권위 경계가 누락되면 해당 report 게시를 멈추고 자료 owner가 원출처를 확인해 보완한다. 검증하지 않은 주장은 미관측으로 표시한다. |
-| 5 | pack router가 member를 정확히 나열하게 하고 category router와 `docs/90.references/README.md`를 같은 변경에서 갱신한다. | pack, category, Stage router와 구성원 집합이 대조된다(Verification > Expected Results). | validator 실패 시 실패한 owner, router, link만 수정하고 무관한 문서를 일괄 재생성하지 않는다. |
+| 3 | 현재 동작 또는 버전 사실을 직접 구현 소스에서 확인하고 어긋난 Stage 00/01/02/05 설명은 그 owner에서 바로잡는다. | 현재 동작과 버전은 현행 owner 문서 및 직접 구현 소스와 일치한다. | 직접 소스와 설명이 다르거나 원본을 확인할 수 없으면 현재 주장 게시를 멈추고 소스·설명 owner에게 정정 또는 관측을 넘긴다. 과거 Reference 본문은 현재 구현 근거로 대체하지 않는다. |
+| 4 | pack 내부의 새 authored report를 category template으로 작성하고 provenance·관찰일·권위 경계·freshness trigger를 남긴다. | 보존 자료의 출처, 확인일, freshness trigger가 명시되어 있다. | 출처·확인일·권위 경계가 누락되면 해당 report 게시를 멈추고 자료 owner가 원출처를 확인해 보완한다. 검증하지 않은 주장은 미관측으로 표시한다. |
+| 5 | pack router, category router, `docs/90.references/README.md`를 같은 변경에서 갱신·stage한다. | pack, category, Stage router와 구성원 집합이 대조된다(적용과 확인 > 확인 기준). | validator 실패 시 실패한 owner, router, link만 수정하고 무관한 문서를 일괄 재생성하지 않는다. |
 
 #### 장애 복구 및 롤백 절차
 
@@ -124,7 +97,7 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
    완료된 Stage 03 package의 종료는 이 절차가 아니라
    [Document Lifecycle Policy](../03.process/0003-document-lifecycle.md)의 package
    exit을 따른다. 지속 의무가 현재 owner에 있고 Stage 03 README가 같은 변경에서
-   갱신되면 `commit:path` 복구 증거가 필요 없다(WS-ADR-0019).
+   갱신되면 `commit:path` 복구 증거가 필요 없다([WS-ADR-0019](../02.architecture/02.decisions/0019-package-exit-and-current-namespace-identity.md)).
    하나라도 미해결이면 그 처분만 보류하고 원형은 그대로 둔다. archive 본문은
    검증 대상이 아니며, 현재 문서는 archive 파일 대신 현재 owner를 링크한다.
 
@@ -171,14 +144,8 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
 | --- | --- | --- | --- |
 | 6 | 종료 대상의 current consumer를 canonical owner 또는 직접 저장소 소스로 전환하고 소비자, 보존 가치, hold, 처분 권한을 확인한다. | Git-history-only 처분이면 현재 원형과 일치하는 정확한 `commit:path`의 도달성과 임시 복구 bytes 일치를 기록했다. | 하나라도 미해결이면 그 처분만 보류하고 원형은 그대로 둔다. 객체·ref 부재, 접근 오류, 차이, 미확인 hold 또는 권한은 해당 처분 `DEFER`이며, 도달성이나 bytes 일치가 확인되지 않으면 처분하지 않고 문서 소유자에게 넘긴다. |
 
-- 잘못된 분류는 redirect를 만들지 않고, 동일 변경을 revert하거나 canonical
-  owner에 새 수정으로 바로잡는다.
 - 종료된 본문은 Git에서 정확한 경로와 commit을 확인해 복구하며,
   현재 Stage에 되살리기 전 고유 목적과 consumer를 다시 검토한다.
-
-- validator 실패 시 실패한 owner/router/link만 수정하고 무관한 문서를
-  일괄 재생성하지 않는다.
-
 - Git 원문 도달성이나 bytes 일치가 확인되지 않으면 처분하지 않고 문서
   소유자에게 넘긴다. 운영 연락 담당자는
   [Stage 05 운영 담당자](../../05.operations/README.md#owners)를 따른다.
@@ -186,9 +153,9 @@ platform이 이 절차를 유지한다. 참고 자료 내용의 사실과 출처
 
 #### 중단 조건(Stop Conditions)
 
-Steps 표의 On Failure에 따라 경로·profile 불명확, 직접 출처와 설명의 충돌,
+정기 점검 및 분석 절차 표의 On Failure에 따라 경로·profile 불명확, 직접 출처와 설명의 충돌,
 출처·확인일·권위 경계 누락 시 해당 작성·게시를 멈춘다. 처분의 미확인 소비자·hold·
-권한·복구 증거는 6단계에 따라 해당 처분만 보류한다.
+권한·복구 증거는 장애 복구 및 롤백 절차의 6단계에 따라 해당 처분만 보류한다.
 
 ## 적용과 확인
 
@@ -215,14 +182,14 @@ git diff --check
 최종 Git index를 대상으로 `staged` 검사를 한 번 실행한다. 변경 경로와
 함께 선택된 검사 결과를 기록한다.
 
-- [ ] Reference가 공통 거버넌스나 현재 Stage 01/02/03/05 owner를 대체하지 않는다.
+- [ ] Reference가 공통 거버넌스나 현재 Stage 00/01/02/03/05 owner를 대체하지 않는다.
 - [ ] 모든 pack 경로가 category별 `####-<slug>/` 규칙과 일치하는 template을 사용한다.
 - [ ] 종료 대상의 현재·역사·감사·복구 소비자, 보존 가치, hold와 처분 권한을 판정하고 현재 의미를 넘겼다.
 - [ ] Git-history-only 처분이면 현재 원형과 일치하는 정확한 `commit:path`의 도달성과 임시 복구 bytes 일치를 기록했다. 미충족이면 처분을 보류했다.
 - [ ] 보존 자료의 출처·확인일·freshness trigger가 명시되어 있다.
-- [ ] 현재 동작과 버전은 Stage 01/02 및 직접 구현 소스와 일치한다.
+- [ ] 현재 동작과 버전은 현행 Stage 00/01/02/05 owner 및 직접 구현 소스와 일치한다.
 
-확인하지 못한 조건은 다음과 같다.
+확인 및 기록해야 할 필수 증적은 다음과 같다.
 
 - changed-path 목록과 reviewed diff
 - category 및 Stage router
@@ -240,7 +207,7 @@ git diff --check
 - [Document Lifecycle Policy](../03.process/0003-document-lifecycle.md)
 - [Document Authoring Policy](../03.process/0002-document-authoring.md)
 - [Context and Memory](../../../.agents/governance/context-and-memory.md)
-- Stage 90 router: `docs/90.references/README.md`
+- Stage 90 router: [`docs/90.references/README.md`](../../90.references/README.md)
 
 ### 외부 근거
 

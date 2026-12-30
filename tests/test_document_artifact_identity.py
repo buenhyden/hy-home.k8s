@@ -270,12 +270,12 @@ class PathArtifactIdentityTest(unittest.TestCase):
                         target.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copyfile(ROOT / named, target)
             source = (
-                ROOT / "docs/02.architecture/01.descriptions/"
-                "0001-argo-rollouts-progressive-delivery.md"
+                ROOT / "docs/00.workspace/02.architecture/01.descriptions/"
+                "0005-local-k3d-gitops-platform.md"
             ).read_text(encoding="utf-8")
             paths = (
-                "docs/02.architecture/01.descriptions/0004-alpha.md",
-                "docs/02.architecture/01.descriptions/0004-beta.md",
+                "docs/00.workspace/02.architecture/01.descriptions/0005-alpha.md",
+                "docs/00.workspace/02.architecture/01.descriptions/0005-beta.md",
             )
             for path in paths:
                 target = root / path

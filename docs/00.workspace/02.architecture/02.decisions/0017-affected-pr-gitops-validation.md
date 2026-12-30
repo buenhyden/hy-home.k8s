@@ -1,10 +1,10 @@
 ---
 title: "Affected Pull Request GitOps Validation"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-25"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0017"
 scope:
   subject: "hy-home.k8s"
@@ -86,12 +86,14 @@ records implementation, review and hosted results.
 The operator accepted this decision on 2026-11-18, on the basis of the
 implemented workflow and the observed aggregate runs. The workflow is
 implemented in `.github/workflows/ci.yml` on `main` with read-only repository
-permission and without persistent checkout credentials. The hosted aggregate
-was observed on PR runs with the CI lock and GitOps leaves skipped for absent
-affected paths. A hosted run
-in which the CI lock or GitOps leaf is selected and executes remains
-unobserved, and the first PR that changes `gitops/` or the CI lock owns that
-observation. The workflow definition itself remains editable by a PR.
+permission and without persistent checkout credentials, and aggregates the
+selected `style`, `nonstyle` (13 security/syntax hooks), and affected `purpose`
+(including CI lock and static GitOps) leaves. Hosted runs selecting and
+executing those leaves were subsequently observed for their own inputs (as
+recorded in [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md)):
+the CI lock check in PR #558 (2026-12-15) and the static GitOps checks in
+PR #542 (2026-12-14) and PR #577 (2026-12-22). The workflow definition itself
+remains editable by a PR.
 
 **Sources**
 
@@ -116,7 +118,8 @@ only `ci-summary`.
 
 ##### 후속 조치
 
-The topology update reached `main` before any change to the CI dependency
-lock, and the GitOps leaf was inapplicable on that candidate. A hosted run in which the
-CI lock or GitOps leaf is selected and executes remains unobserved; the first
-PR that changes `gitops/` or the CI lock owns that observation.
+Observed: hosted runs selecting and executing the CI lock leaf (PR #558,
+2026-12-15) and static GitOps leaves (PR #542, 2026-12-14; PR #577, 2026-12-22)
+have been recorded in `REQ-0003` for their respective inputs. Each future PR
+retains its own SHA/run evidence without promoting an earlier hosted run to
+other inputs or operator acceptance.

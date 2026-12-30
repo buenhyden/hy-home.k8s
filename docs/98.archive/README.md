@@ -5,11 +5,10 @@
 ## Overview
 
 `98.archive/`는 더 이상 현재가 아닌 문서를 둘 수 있는 자리다.
-[WS-ADR-0008](../00.workspace/02.architecture/02.decisions/0008-unvalidated-archive.md)에 따라 보관
-본문은 문서 검증 대상이 아니다. profile, lifecycle, 링크, catalog, 보존 단위,
-인용 규칙, migration 기록이 없으며, 본문 변경 시에는 secret 검사만 실행된다.
+[WS-ADR-0008](../00.workspace/02.architecture/02.decisions/0008-unvalidated-archive.md)와 [DOCLIFE-R020](../00.workspace/03.process/0003-document-lifecycle.md#requirements)에 따라 보관
+본문은 일반 문서 프로필·링크·수명주기 검증 대상이 아니며, 본문 변경 시 secret 검사와 필수 메타데이터(`ARCHIVE-METADATA`) 검사만 적용된다.
 보관 본문은 formatter와 Markdown lint에서 제외하지만, 이 README는 stage
-안내로서 둘 다 적용된다([WS-ADR-0009](../00.workspace/02.architecture/02.decisions/0009-governance-decision-current-state-amendment.md)).
+안내로서 둘 다 적용된다([FMT-R012](../00.workspace/04.quality/0003-formatting-and-linting.md#requirements)).
 
 예전에 보관하던 본문, tombstone, migration 원장과 Retention Catalog는
 삭제했고, 이 저장소는 그 내용을 다시 보관하지 않는다.

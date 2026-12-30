@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/03.process"
-version: "1.1.2"
+version: "1.1.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 
 # 00.workspace/03.process
@@ -53,7 +53,7 @@ updated: "2026-12-22"
 
 ##### Owners
 
-규칙 ID는 문서마다 한 owner를 가진다. GIT-R011~R013은 `.agents/governance/git.md`가 소유한다.
+규칙 ID는 문서마다 한 owner를 가진다. `GIT-R011`~`R013`은 [agent delivery policy](../../../.agents/governance/git.md)가 소유한다.
 
 #### Usage
 

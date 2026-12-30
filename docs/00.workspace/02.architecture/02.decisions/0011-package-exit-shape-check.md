@@ -1,10 +1,10 @@
 ---
 title: "Package Exit Shape Check"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0011"
 scope:
   subject: "hy-home.k8s"
@@ -28,7 +28,9 @@ validation failure. The rest of WS-ADR-0010 is unchanged: recovery proof, hold
 review, consumer transfer and disposition authority stay a manual procedure
 with independent review, and no archive-content or historical-cutover gate is
 introduced. WS-ADR-0010 keeps its body; this decision amends it, as WS-ADR-0010
-amended WS-ADR-0008 and WS-ADR-0009.
+amended WS-ADR-0008. (Note: R3's Archived Lineage requirement below was later
+superseded by [WS-ADR-0019](./0019-package-exit-and-current-namespace-identity.md);
+R1, R2, R4 and Decisions 2 and 3 remain active.)
 
 The current user accepted this decision on 2026-11-11, after an independent
 code review of the implementing change passed. The acceptance is recorded in
@@ -122,7 +124,7 @@ This section records no separate approval; the lineage of this decision and its 
 
 **Explicit Non-goals**
 
-- Editing WS-ADR-0010, WS-ADR-0008 or WS-ADR-0009.
+- Editing WS-ADR-0010 or WS-ADR-0008.
 - A presence, age or deferral-marker check, or a new field on any profile.
 - Authenticating authority, verifying recovery bytes, or reading the archive.
 - Coverage in CI or explicit-ref modes; per-commit replay is separate follow-up

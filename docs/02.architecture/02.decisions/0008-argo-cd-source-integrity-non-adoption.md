@@ -190,7 +190,7 @@ is additive and breaks nothing until configured.
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-NFR-0003, REQ-0004-FR-0013)
-- **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [`../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md`](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)
 
 Reversal condition: reopen this decision when Source Integrity covers Helm chart
 provenance or OCI image signatures, when a warn-only or audit mode is documented,

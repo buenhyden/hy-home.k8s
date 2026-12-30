@@ -1,10 +1,10 @@
 ---
 title: "Local GitOps Platform and Delivery Assurance Requirements"
-version: "4.3.2"
+version: "4.3.3"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "REQ-0004"
 ---
 
@@ -19,7 +19,7 @@ artifact_id: "REQ-0004"
 ##### Problem and Outcome
 
 This document owns the user value, operating boundaries, and delivery assurance requirements of the local GitOps platform.
-The concrete topology is the desired state under `gitops/` and `infrastructure/` (navigation: PROD-AD-0003),
+The concrete topology is the desired state under `gitops/` and `infrastructure/` (navigation: [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)),
 and [REQ-0003](./0003-workspace-agent-governance-platform.md) owns the common governance, validation, and approval requirements.
 
 Users must be able to reproduce the local platform and change it safely from the repository's desired state and from evidence whose depth is kept distinct.
@@ -208,8 +208,8 @@ or failover claim. This scenario refines REQ-0004-FR-0001 and NFR-0001.
 
 REQ-0004-FR-0009 also inherits the requirement of a former member of a requirement merged into REQ-0003 that examples sit beside their executable sources.
 
-- Current architecture: PROD-AD-0003 (Current Local GitOps Platform).
-- Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by PROD-AD-0003 (Current Local GitOps Platform).
+- Current architecture: [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) (Local k3d GitOps Platform Architecture).
+- Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md).
 - Shared architecture: [WS-AD-0001](../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md).
 - Current self-source and namespace decisions remain in the decision log.
 
@@ -221,7 +221,7 @@ No downstream link is listed here: the architecture description or Spec that own
 
 The current desired-state structure, Kubernetes syntax, and product static contract must pass their validators.
 Delivery assurance must leave a classification, validation depth, result, and limits for every in-scope surface,
-and does not substitute a static PASS for unobserved remote or runtime state. The per-member trace below states each acceptance condition and routes current architecture to PROD-AD-0003.
+and does not substitute a static PASS for unobserved remote or runtime state. The per-member trace below states each acceptance condition and routes current architecture to [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md).
 
 - **Acceptance criterion 01**: Validate the current platform product static contract.
 - **Acceptance criterion 02**: Validate the GitOps ownership and reconciliation boundaries of root, platform, and workload.

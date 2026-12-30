@@ -1,10 +1,10 @@
 ---
-title: "Agent and Document Governance Architecture Description (AD)"
-version: "5.0.5"
+title: "워크스페이스 작업 시스템 통합 아키텍처"
+version: "6.0.0"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-25"
+updated: "2026-12-30"
 artifact_id: "WS-AD-0001"
 scope:
   subject: "hy-home.k8s"
@@ -12,7 +12,7 @@ scope:
 created: "2026-12-14"
 ---
 
-# Agent and Document Governance Architecture Description (AD)
+# 워크스페이스 작업 시스템 통합 아키텍처
 
 ## 내용 계약
 
@@ -20,497 +20,188 @@ created: "2026-12-14"
 
 #### 이해관계자와 관심사
 
-**Decisions**
+이 문서는 `hy-home.k8s` 저장소의 작업 시스템(문서·에이전트·QA·CI/CD·릴리스·환경)과 현재 구현된 로컬 k8s 플랫폼 기준선을 아우르는 최상위 아키텍처 개요다. 세부 서브시스템 구조는 아래 4개 하위 아키텍처 설명서가 각각 정본으로 소유하며, 본 문서는 상위 제어 평면 경계, 증거 등급 분리, `REQ-0003` 추적 허브 역할만 유지하고 정책·결정 본문을 중복 서술하지 않는다.
 
-- **Current decision**: [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md)
-- **Local QA and release decision**: [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md)
-- **Current-state amendment**: [WS-ADR-0009](../02.decisions/0009-governance-decision-current-state-amendment.md) replaces the governance ADR clauses that no longer match the repository
-- **Accepted manual disposition amendment**: [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) qualifies the no-proof disposition and unconditional Git-recovery clauses and records the bounded local first-record approval exception; the acceptance record predates the 2026-12-12 history reset, which kept no recovery copy; there is no current Spec package
-- **Accepted package exit shape amendment**: [WS-ADR-0011](../02.decisions/0011-package-exit-shape-check.md) narrows only WS-ADR-0010 Decision 6: in `staged` mode the lifecycle validator refuses a Stage 03 package exit in the wrong shape (`LIFECYCLE-PACKAGE-EXIT`), while recovery proof, holds, consumers and authority stay manual
-- **Work residue ledger amendment**: [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) narrows the no-ledger clauses of WS-ADR-0002, WS-ADR-0004, WS-ADR-0005 and WS-ADR-0006 to no competing progress ledger of execution state; the work residue ledger holds residue only
-- **Accepted affected PR validation amendment**: [WS-ADR-0017](../02.decisions/0017-affected-pr-gitops-validation.md) amends only WS-ADR-0006's hosted validation clause: the required `style-pr` job reports the selected style, CI lock and static GitOps identity checks of the cumulative PR change as one fail-closed aggregate; the operator accepted it on 2026-11-18
-- **Accepted package exit and identity amendment**: [WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md) amends only the lineage clauses it names in WS-ADR-0010 and WS-ADR-0011, and the same lineage-summary wording in WS-ADR-0001, WS-ADR-0002 and WS-ADR-0009: a finished Stage 03 package exits without an Archived Lineage entry or recovery proof, a new identifier is checked against the current namespace, and the Archived Lineage tables were removed at P17, which finished on 2026-12-12
-- **Historical decisions**: [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md); ADRs removed before the 2026-12-12 history reset have no recovery copy
+- **유지보수자(Maintainer)**: 중복 없는 단일 정본 소유권, 복구 가능한 문서 처분, 결정 이력의 일관성을 요구한다.
+- **에이전트 운영자·구현자(Operator / Implementer)**: 역할·스킬·승인·중단·인계 경계 안에서 재현 가능하게 변경을 수행한다.
+- **검토자·품질 엔지니어(Reviewer / QE)**: 저장소 정적 검사, 제공자 런타임 관측, 호스티드 CI, 라이브 클러스터 관측을 서로 승격하지 않고 분리 판정한다.
 
-**Requirement Mapping**
+**하위 아키텍처 설명서 라우팅**
 
-- **Requirement Package**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md)
-
-**Adoption Boundaries**
-
-- **Local QA and release implementation**: `scripts/qa.py` and `scripts/release.py`
-- **Manual disposition and approval reader**: The existing validator and tests own them; they add no new decision authority.
-
-The retired providers, fixed retry counts, synthetic runtime records, and
-separate agent CI topology of earlier descriptions are not current contracts.
-
-**Architecture responsibility transfer**
-
-| Original description | Retained current responsibility | Consumer transfer |
+| 아키텍처 ID | 문서 | 담당 범위 |
 | --- | --- | --- |
-| A former description of the document machine owner | This AD: document machine owner, form parity, purpose-specific README, affected routing, CI/security and review boundaries | REQ-0003 member-ID map; terminal ADRs retain original decision citations |
-| A former description of lifecycle and profile evidence | This AD: lifecycle/profile evidence, legal recovery, package-local lineage, Reference/scratch and non-promotable evidence | REQ-0003 member-ID map; original follow-up and supersession chronology unchanged |
-| A former description of authority planes and identity | This AD: authority planes, stable identity, current taxonomy, validator ownership, consumer-zero and lifecycle/body separation | REQ-0003; Spec history from before the 2026-12-12 history reset has no recovery copy |
-| A former description of the shared assurance boundary | This AD: validation routing, CI/QA, approval and direct negative tests; PROD-AD-0003 retains platform-specific design | REQ-0003/0004 explicit member transfer |
+| `WS-AD-0002` | [문서 거버넌스·계약·수명주기 아키텍처](./0002-document-governance-and-lifecycle-architecture.md) | `docs/` 단계 경계, Stage 99 `registry.json`·공통 양식, 생성기/역링크, work residue ledger, `docs/98.archive/`, `REF-001` 링크 경계 |
+| `WS-AD-0003` | [에이전트 거버넌스·제공자·런타임 아키텍처](./0003-agent-governance-provider-and-runtime-architecture.md) | `.agents/` 역할·스킬·지식·프롬프트·평가, Claude/Codex/Antigravity 바인딩·프로젝션·훅 가드, `.workspace-memory/` 런타임 저장소 |
+| `WS-AD-0004` | [품질 검증·CI/CD·릴리스·환경 아키텍처](./0004-quality-ci-release-and-environment-architecture.md) | `scripts/qa.py`, 검증 레지스트리, `githooks`/pre-commit, `.github/workflows/`, `scripts/release.py`, `05.environment/` |
+| `WS-AD-0005` | [로컬 k3d GitOps 플랫폼 아키텍처](./0005-local-k3d-gitops-platform.md) | 구현된 k3d 클러스터, Argo CD App-of-Apps/ApplicationSet, Traefik·cert-manager·Istio·ESO/OpenBao·Rollouts·Notifications·Alloy·외부 `hy-home.docker` 연계 |
 
-The replacement record and this responsibility table express semantic succession, not a new claim that historical
-ADRs originally served this AD. Superseded ADR bodies are deleted (WS-ADR-0019).
-The existing requirement IDs retain their identity. WS-ADR-0006 owns the selected local QA and release transition; predecessor decisions remain
-historical evidence rather than parallel operating instructions.
+**핵심 결정 및 요구사항 연결**
+
+- **상위 요구사항**: [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) (작업 시스템), [REQ-0001](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md)·[REQ-0002](../../../01.requirements/0002-argo-notifications-slack.md)·[REQ-0004](../../../01.requirements/0004-current-local-gitops-platform.md) (구현된 플랫폼, `WS-AD-0005` 담당)
+- **작업 시스템 ADR 전체 목록**: [작업 시스템 결정 기록](../02.decisions/README.md) (`WS-ADR-0001`~`0008`, `0010`~`0015`, `0017`~`0019`; `WS-ADR-0009`는 유효 조항 이관 완료 후 처분, `WS-ADR-0016`은 `docs/98.archive/` 보관)
 
 ##### Lifecycle Traceability
 
 | Upstream requirement | Quality attribute or boundary | ADR / Spec |
 | --- | --- | --- |
-| [REQ-0003-FR-0001](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Agent Registry, common governance prose, and Stage 99 document-contract authority planes | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| [REQ-0003-FR-0002](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Thin provider projections with native syntax isolated from shared policy | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
-| [REQ-0003-FR-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Skill-source provenance and unavailable-capability boundary | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
-| [REQ-0003-FR-0004](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Package-local scope and approval handoff into domain owners | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0007](../02.decisions/0007-single-main-trunk-branch-strategy.md) |
-| [REQ-0003-FR-0005](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Task-owned durable evidence and ignored transient checkpoint separation | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| [REQ-0003-FR-0006](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Repository form owner separated from external reference formats | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md) |
-| [REQ-0003-FR-0007](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Common governance approval gates around secret, external, and live execution | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
-| [REQ-0003-FR-0008](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Registry-derived provider projection admission | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
-| [REQ-0003-FR-0009](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Static provider metadata versus authenticated runtime evidence | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
-| [REQ-0003-FR-0010](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Agent Registry ownership of permission, stop and handoff semantics | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
-| [REQ-0003-FR-0011](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Loop contract as bounded retry, no-progress and resume owner | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
-| [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Stage 99 machine contract versus common governance authoring policy, including the bounded local first-record approval extension | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) |
-| [REQ-0003-FR-0013](../../../01.requirements/0003-workspace-agent-governance-platform.md) | One form route per document profile with schema/template parity | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md) |
-| [REQ-0003-FR-0014](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Stage-specific purpose boundaries and no parallel Release family | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
-| [REQ-0003-FR-0015](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Consumer succession and accepted manual pre-disposition review; evidence of packages completed after the 2026-12-12 history reset is held by Git history; no current Spec package | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) |
-| [REQ-0003-FR-0016](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Local Registry dispatch, proportional selection and independent failure meanings | [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| [REQ-0003-FR-0017](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Local QA, hosted metadata and the hosted PR aggregate of selected style and affected purpose checks use separate evidence; the aggregate binds the exact PR merge and both parents, retains reviewed-base style configuration and runs candidate purpose regressions with a read-only token. | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0017](../02.decisions/0017-affected-pr-gitops-validation.md) |
-| [REQ-0003-FR-0018](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Exact-index delivery, no repeated identical leaf, and risk-based review routing | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0007](../02.decisions/0007-single-main-trunk-branch-strategy.md) |
-| [REQ-0003-FR-0019](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Package-local sequencing with unchanged historical program lineage | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) |
-| [REQ-0003-FR-0020](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Ordinary manual hold, authority and exact-source recovery checks. The final removal scope was executed at P17 on 2026-12-12. | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0008](../02.decisions/0008-unvalidated-archive.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md), [WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md) |
-| [REQ-0003-FR-0021](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Reference provenance separated from current execution authority | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
-| [REQ-0003-FR-0022](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Ignored checkpoint state and the shared memory store versus Task-owned durable execution evidence | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) |
-| [REQ-0003-FR-0023](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Profile-owned stable identity and source-preserving migration mapping | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md) |
-| [REQ-0003-FR-0024](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Consumer-zero removal of compatibility surfaces after semantic transfer | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| [REQ-0003-FR-0025](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Current Agent Registry and common governance risk, trust, and approval owners | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
-| [REQ-0003-FR-0026](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Separate repository-static, provider-runtime, hosted-CI and live evidence | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| [REQ-0003-FR-0027](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Lifecycle edges separated from ordinary body edits; first-record approval fails closed without same-package reviewed-byte receipt context | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) |
-| [REQ-0003-FR-0028](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Direct negative fixtures with explicit tool-failure and fallback diagnostics | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
-| [REQ-0003-FR-0029](../../../01.requirements/0003-workspace-agent-governance-platform.md) | One SemVer tag and GitHub Release producer prepared from a reviewed main release-preparation PR | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| [REQ-0003-FR-0030](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Retirement of CI/QA scripts, tests and `.github/` surfaces only after consumer and coverage transfer | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| [REQ-0003-FR-0031](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Paired Skill observations and one aggregate owner, with Stage 99 form and separate runtime authority | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md) | One vocabulary owns term meanings with stable IDs; the common and local ownership split | [WS-ADR-0012](../02.decisions/0012-repository-vocabulary-in-knowledge-surface.md), [WS-ADR-0018](../02.decisions/0018-shared-vocabulary-and-workspace-ownership.md) |
-| [REQ-0003-NFR-0001](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Registry-derived admission rather than a frozen role/provider census | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
-| [REQ-0003-NFR-0002](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Exact-input local validation, budget preflight and bounded reuse | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| [REQ-0003-NFR-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Primary-source traceability with repository conventions labeled separately | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
-| [REQ-0003-NFR-0004](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Explicit baseline-failure and environment-limit reporting | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
-| [REQ-0003-IF-0001](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Atomic owner/consumer migration with single-write links and a derived reverse view | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| [REQ-0003-IF-0002](../../../01.requirements/0003-workspace-agent-governance-platform.md) | External catalog provenance without policy or permission authority | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
-| N/A — [Acceptance criterion 01](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Owner graph consistency | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
-| N/A — [Acceptance criterion 02](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Single-write lifecycle chain with a derived reverse view | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
-| N/A — [Acceptance criterion 03](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Gateway/evidence-class separation | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
-| N/A — [Acceptance criterion 04](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Repository static gate | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
-| N/A — [Acceptance criterion 05](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Template form authority | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
-| N/A — [Acceptance criterion 06](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Registry-derived role/provider parity | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
-| N/A — [Acceptance criterion 07](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Admitted-provider independent canary classification and readiness evidence | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
-| N/A — [Acceptance criterion 08](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Contract/schema/provider parity | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
-| N/A — [Acceptance criterion 09](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Recovery fixture and safe resume | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
-| N/A — [Acceptance criterion 10](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Eval/model-fitness evidence | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
-| N/A — [Acceptance criterion 11](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Selected local validation with separate remote observations | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| N/A — [Acceptance criterion 12](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Zero stale legacy/orphan reference | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
-| N/A — [Acceptance criterion 13](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | Main release-preparation PR with one SemVer tag/Release producer | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
-| N/A — [Acceptance criterion 14](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | No proven one-off or duplicate script, test or `.github/` execution after consumer succession | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-FR-0001](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 단일 정본 소유권 평면(문서·역할·정책·검증; `WS-AD-0002`, `WS-AD-0003`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-FR-0002](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 얇은 제공자 게이트웨이·프로젝션과 공통 정책 분리 (`WS-AD-0003`) | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
+| [REQ-0003-FR-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 스킬 출처 구분 및 미보유 스킬 실행 불가 경계 (`WS-AD-0003`) | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
+| [REQ-0003-FR-0004](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 작업 범위·승인 소유자 라우팅 (`WS-AD-0003`, `WS-AD-0004`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0007](../02.decisions/0007-single-main-trunk-branch-strategy.md) |
+| [REQ-0003-FR-0005](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Task 지속 증거와 무시되는 임시 체크포인트 분리 (`WS-AD-0003`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-FR-0006](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 저장소 양식 정본과 외부 참조 형식 분리 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md) |
+| [REQ-0003-FR-0007](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 최소 권한·시크릿 비노출·GitOps 우선·보호 행위 승인 경계 (`WS-AD-0003`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
+| [REQ-0003-FR-0008](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 레지스트리 승인 제공자 표면 프로젝션 한정 (`WS-AD-0003`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
+| [REQ-0003-FR-0009](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 정적 제공자 메타데이터와 인증 런타임 관측 분리 (`WS-AD-0003`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
+| [REQ-0003-FR-0010](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 역할·스킬 기계 레지스트리의 권한·중단·인계 소유 (`WS-AD-0003`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0015](../02.decisions/0015-registry-schema-version-semver.md) |
+| [REQ-0003-FR-0011](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 유한 재시도·무진전 중단·체크포인트·압축·재개 경계 (`WS-AD-0003`, `WS-AD-0004`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
+| [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Stage 99 문서 기계 계약과 정책 분리, 최초 기록 승인 예외 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md), [WS-ADR-0013](../02.decisions/0013-registry-common-form-model.md) |
+| [REQ-0003-FR-0013](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 물리 문서 양식 1:1 프로필 매핑 및 템플릿·검증기 일치 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0013](../02.decisions/0013-registry-common-form-model.md), [WS-ADR-0015](../02.decisions/0015-registry-schema-version-semver.md) |
+| [REQ-0003-FR-0014](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 단계별 목적 경계 유지 및 병렬 Release 계열 금지 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0018](../02.decisions/0018-shared-vocabulary-and-workspace-ownership.md) |
+| [REQ-0003-FR-0015](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 처분 전 의미 승계 및 수동 소비자·보존·보류·권한 검토 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md), [WS-ADR-0011](../02.decisions/0011-package-exit-shape-check.md) |
+| [REQ-0003-FR-0016](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 단일 검증 레지스트리 디스패치, 비례 선택, 독립 실패 의미 (`WS-AD-0004`) | [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-FR-0017](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 로컬 QA, 호스티드 PR 메타데이터, `style-pr` 3대 리프(style·nonstyle·purpose) 분리 (`WS-AD-0004`) | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0017](../02.decisions/0017-affected-pr-gitops-validation.md) |
+| [REQ-0003-FR-0018](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 정확한 인덱스 검증, 논리 커밋, 위험 등급별 검토 및 중복 실행 배제 (`WS-AD-0004`) | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0007](../02.decisions/0007-single-main-trunk-branch-strategy.md) |
+| [REQ-0003-FR-0019](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 패키지 로컬 Plan/Task 실행 소유 및 work residue ledger 분리 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) |
+| [REQ-0003-FR-0020](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 비현행 문서 처분·Stage 03 종료 형태·Git 복구 증명·Stage 98 메타데이터 경계 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0008](../02.decisions/0008-unvalidated-archive.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md), [WS-ADR-0011](../02.decisions/0011-package-exit-shape-check.md), [WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md) |
+| [REQ-0003-FR-0021](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 참고·감사·생성 산출물 출처/관측시각/소유자 명시 및 비권위 분리 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
+| [REQ-0003-FR-0022](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 임시 체크포인트·공유 메모리 저장소와 Task 지속 증거 분리 (`WS-AD-0003`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) |
+| [REQ-0003-FR-0023](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 안정 문서 식별자·단조 증가 규칙·경로 대응 검증 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md) |
+| [REQ-0003-FR-0024](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 소비자 0건 호환 래퍼·스크립트 제거 원칙 (`WS-AD-0004`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0002](../02.decisions/0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-FR-0025](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 에이전트 위험·신뢰·감독·승인·추적 의무의 현행 소유자 검증 (`WS-AD-0003`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
+| [REQ-0003-FR-0026](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 저장소 정적·제공자 런타임·호스티드 CI·라이브 증거 4계층 분리 (`WS-AD-0003`, `WS-AD-0004`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-FR-0027](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 수명주기 상태 전이 검증과 일반 본문 의미·링크 검증 분리 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md) |
+| [REQ-0003-FR-0028](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 부정 픽스처 직접 테스트 및 필수 도구 부재 fail-closed (`WS-AD-0004`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md) |
+| [REQ-0003-FR-0029](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 단일 SemVer 태그·GitHub Release 프로듀서 및 `CHANGELOG.md` 정본 (`WS-AD-0004`) | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-FR-0030](../../../01.requirements/0003-workspace-agent-governance-platform.md) | CI/QA 스크립트·테스트·`.github/` 퇴역 전 커버리지 승계 (`WS-AD-0004`) | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-FR-0031](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 스킬 페어 관측(`noSkill`/`withSkill`) 및 단일 집계 정본 (`WS-AD-0003`) | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-FR-0032](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 단일 공통 용어집과 로컬 K8s 용어집 분리 (`WS-AD-0002`, `WS-AD-0003`) | [WS-ADR-0012](../02.decisions/0012-repository-vocabulary-in-knowledge-surface.md), [WS-ADR-0018](../02.decisions/0018-shared-vocabulary-and-workspace-ownership.md) |
+| [REQ-0003-NFR-0001](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 레지스트리 파생 역할·제공자 수 및 평가 기반 채택 (`WS-AD-0003`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
+| [REQ-0003-NFR-0002](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 정확한 입력 기반 로컬 검증과 신뢰 레인 간 재사용 금지 (`WS-AD-0004`) | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-NFR-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 날짜가 명시된 공식 1차 출처 추적 및 로컬 채택 구분 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
+| [REQ-0003-NFR-0004](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 계약 약화 없는 기준선 결함 수리 및 환경 한계 명시 (`WS-AD-0004`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
+| [REQ-0003-IF-0001](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 동일 검토 단위 내 소유자 전환·단방향 링크·소비자 정리 (`WS-AD-0002`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0005](../02.decisions/0005-agent-contract-and-resource-ownership.md), [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| [REQ-0003-IF-0002](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 외부 역할 카탈로그의 비권위 출처 경계 (`WS-AD-0003`) | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
+| N/A — [Acceptance criterion 01](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 소유자 그래프 무모순 연결 | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
+| N/A — [Acceptance criterion 02](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 단방향 수명주기 추적 및 파생 역링크 | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
+| N/A — [Acceptance criterion 03](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 얇은 게이트웨이와 증거 등급 분리 | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
+| N/A — [Acceptance criterion 04](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 저장소 정적 품질 게이트 통과 | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
+| N/A — [Acceptance criterion 05](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 저장소 템플릿 계약의 단일 양식 권위 | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
+| N/A — [Acceptance criterion 06](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 레지스트리 파생 역할·제공자 정합성 | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
+| N/A — [Acceptance criterion 07](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 제공자 런타임 준비 상태의 별도 원격/라이브 관측 경계 | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md) |
+| N/A — [Acceptance criterion 08](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 계약·스키마·제공자 메타데이터 정합성 | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
+| N/A — [Acceptance criterion 09](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 유한 실패 처리와 안전한 재개 | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
+| N/A — [Acceptance criterion 10](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 스킬 평가·모델 적합성 증거 및 미측정 갭 보고 | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
+| N/A — [Acceptance criterion 11](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 로컬 선택 검증과 호스티드 결과 분리 및 중복 실행 방지 | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| N/A — [Acceptance criterion 12](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 낡은 레거시·고아 참조 0건 | [WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) |
+| N/A — [Acceptance criterion 13](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | `main` 릴리스 준비 PR과 단일 SemVer 태그·Release 프로듀서 | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
+| N/A — [Acceptance criterion 14](../../../01.requirements/0003-workspace-agent-governance-platform.md) remains package-owned | 소비자 승계 후 일회성·중복 스크립트/테스트/`.github/` 퇴역 | [WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md) |
 
 #### 제어 평면 및 시스템 경계
 
 <a id="system-boundary"></a>
 
-**System Boundary**
+`hy-home.k8s` 워크스페이스는 네 개의 제어 평면과 하나의 구현 플랫폼 계층으로 구성된다. 각 평면은 단 하나의 기계 정본 또는 정책 정본을 가지며, 정적 선언은 결코 제공자 런타임, 호스티드 CI, 라이브 클러스터 관측을 대체하지 않는다.
 
-- Common governance owns the meaning of common policy, roles, and skills, and role metadata.
-- Stage 99 owns document profiles and forms and defines neither role permissions nor execution success.
-- The execution registry and scripts own check selection, execution limits, and failure handling.
-- The repository does not own provider accounts, authentication, model access, or global installs. External accounts,
-  credentials, provider capabilities, and the live runtime are not implementation evidence for this document.
-- GitOps desired state, Kubernetes policy, and external service interfaces stay in their existing domains.
-- No separate governance registry, per-provider policy fork, Release family, or shared progress ledger is created; the work residue ledger of [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) holds residue only and is not one.
-- The manual disposition policy and bounded first-record Spec/Plan approval
-  are owned by the lifecycle policy and accepted WS-ADR-0010.
+```mermaid
+flowchart TB
+  subgraph Entry["진입 게이트웨이"]
+    G1["AGENTS.md / CLAUDE.md"]
+  end
+  subgraph Planes["워크스페이스 제어 평면"]
+    P1["문서 거버넌스·수명주기<br/>WS-AD-0002<br/>docs/00.workspace · 99.templates"]
+    P2["에이전트·제공자·런타임<br/>WS-AD-0003<br/>.agents · .claude · .codex · .workspace-memory"]
+    P3["품질 검증·CI/CD·릴리스·환경<br/>WS-AD-0004<br/>scripts/qa.py · .github · 05.environment"]
+  end
+  subgraph Platform["구현 플랫폼 기준선"]
+    K1["로컬 k3d GitOps 플랫폼<br/>WS-AD-0005<br/>gitops/ · infrastructure/ · policy/"]
+  end
+  subgraph External["외부·라이브 경계 (별도 승인·관측)"]
+    E1["GitHub 호스티드 CI / Releases"]
+    E2["제공자 계정·런타임 (Claude / Codex / Antigravity)"]
+    E3["k3d 클러스터 · hy-home.docker · Slack"]
+  end
+  G1 --> P1
+  G1 --> P2
+  P2 -->|"요청 브리프·권한 가드"| P3
+  P1 -->|"프로필·링크·수명주기 계약"| P3
+  P3 -->|"정적·렌더·정책 검증"| K1
+  P3 -.->|"별도 PR/릴리스 관측"| E1
+  P2 -.->|"별도 인증 세션 관측"| E2
+  K1 -.->|"별도 운영자 승인·관측"| E3
+```
 
-**Purpose and Readers**
-
-This Architecture describes the current owner boundaries of agent, document, validation, and execution evidence.
-[WS-ADR-0004](../02.decisions/0004-common-knowledge-and-prompt-surfaces.md) owns the common governance design. The earlier
-Spec packages are deleted.
-
-The selected local delivery design is recorded in
-[WS-ADR-0006](../02.decisions/0006-local-qa-and-semver-release-ownership.md);
-That decision replaces
-recurring hosted QA and per-main-push tagging with local validation and explicit
-SemVer releases. The implementation is `scripts/qa.py` and `scripts/release.py`; earlier
-cutover evidence does not establish completion of other changes.
-
-This document owns ownership boundaries, flows, evidence classes, and quality attributes. Machine routes, schemas, state enums,
-the role roster, validator argv, and task state are referenced at their canonical owners below and not copied.
-The manifests under `gitops/` own the desired state and the platform interfaces, and Stage 05 owns the durable product facts; PROD-AD-0003 (Current Local GitOps Platform) is temporary design.
-The existence of a file does not prove the installed runtime's discovery or permission enforcement, nor hosted CI success;
-actual validation state is confirmed in the relevant Task.
-
-**Context**
-
-<a id="consumer-and-validation-flow"></a>
-
-**Consumer and validation flow**
-
-1. A task sets its scope, role, skill, and approval boundaries in common governance and links to a package-local Plan/Task.
-2. The current domain owner and registries select the change's profile, affected paths, and required local lanes; actual tools, resources and execution authority are resolved before implementation without a business/session deadline gate.
-3. Each validator checks its independent contract and records its result, fallback, and limits under the matching evidence class.
-4. The reviewer confirms consumer succession and negative fixtures and validates a stable staged snapshot.
-5. The Task records commands, results, and unfinished owners. No external execution happens without separate approval and observation.
-
-The aggregate selects the Registry's applicable local checks rather than owning
-another copy of argv or policy. Ordinary document content selects profile,
-relationship, link and state checks. Implementation regressions follow changes
-to their responsible implementation or declared inputs. A global QA-contract
-change or explicit bounded audit selects named affected purpose and unit checks;
-the long full/ci sweep and blanket unit discovery are retired from completion.
-Distinct document, platform and
-security rules retain their failure meanings when their orchestration is shared.
-
-<a id="constraints"></a>
-
-**Constraints**
-
-No constraint is recorded separately in this description; the boundaries and non-goals it states are under [System Boundary](#system-boundary).
+| Architecture ID | Constraint | Affected Components |
+| --- | --- | --- |
+| WS-ARCH-001 | 하나의 책임과 규칙 ID는 단 하나의 정본만 소유하며, 정책 본문을 게이트웨이·프로젝션·템플릿·타 문서에 복사하지 않는다 (`SDLC-R036`, `AUTHOR-R020`). | `docs/00.workspace/`, `.agents/`, `.claude/`, `.codex/`, `docs/99.templates/` |
+| WS-ARCH-002 | 저장소 정적 검증, 제공자 런타임, 호스티드 CI, 라이브 클러스터의 4개 증거 등급은 상호 승격할 수 없다 (`REQ-0003-FR-0026`). | `scripts/qa.py`, `.github/workflows/`, `docs/03.specs/`, `docs/05.operations/` |
+| WS-ARCH-003 | 지속 소유 문서(`00.workspace`, `05.operations`, `.agents`)는 임시 설계(`docs/02.architecture`), 변경 패키지(`docs/03.specs`), 아카이브 본문(`docs/98.archive/<file>`)으로 Markdown 링크를 걸지 않는다 (`REF-001`, `DOCLIFE-R020`/`R024`). | `docs/00.workspace/`, `docs/05.operations/`, `.agents/`, `scripts/validate-links-and-owners.py` |
+| WS-ARCH-004 | 시크릿 값, 인증 파일, 원문 대화 로그는 Git·문서·체크포인트에 기록하지 않는다 (`SAFE-R014`). | 전체 저장소, `.workspace-memory/`, `scripts/check-secret-handling.sh` |
+| WS-ARCH-005 | `docs/00.workspace/02.architecture/01.descriptions/`는 작업 시스템 기준선(`WS-AD-0001`~`0004`)과 구현 완료된 로컬 k8s 플랫폼 기준선(`WS-AD-0005`)을 함께 소유하며, 플랫폼 개별 결정 이력은 `docs/02.architecture/02.decisions/`(`PROD-ADR-*`)가 유지한다. | `docs/00.workspace/02.architecture/`, `docs/02.architecture/02.decisions/`, `docs/05.operations/01.guides/0005-local-gitops-platform.md` |
 
 #### 구성 요소와 인터페이스
 
 <a id="structure"></a>
 
-**Building Blocks**
-
-| Component | Canonical owner | Responsibility |
+| Plane | 정본 소유자 | 하위 상세 AD |
 | --- | --- | --- |
-| Entry | Root `AGENTS.md` and `CLAUDE.md` | Explicitly select common policy and relevant procedures |
-| Workspace policy (W) | `docs/00.workspace/` (`03.process/`, `04.quality/`) | SDLC, document, Git, quality, formatting and approval meaning shared by people and agents |
-| Agent policy (A) | `.agents/governance/` | Agent execution, context and memory, model selection, and the agent halves of approval and Git (SAFE-R011, SAFE-R012, SAFE-R017 to SAFE-R019, GIT-R011 to GIT-R013) |
-| Common vocabulary | `.agents/knowledge/glossary.md` | Shared meanings with stable TERM IDs, scope and consumer/policy-owner links; rules stay in their policies |
-| Local vocabulary | `docs/00.workspace/01.project/0001-glossary.md` | Kubernetes/GitOps meanings scoped to this workspace and links to common definitions |
-| Workspace environment | [Environment preparation](../../05.environment/README.md) | Reproducible tool and validation preparation, linking actual lock, sandbox and resource owners without claiming runtime evidence |
-| Role metadata | `.agents/roles/registry.json` and adjacent schema | Stable IDs, neutral permission classes, handoffs, skills and provider binding paths |
-| Role bodies and procedures | `.agents/roles/` and `.agents/skills/` | Neutral responsibilities and reusable work steps |
-| Provider contract | `.claude/provider.md`, `.codex/provider.md` and `.agents/providers/antigravity/provider.md` | Supported native syntax, loading route, and evidence limits for the three supported providers (Claude, Codex, Antigravity) |
-| Native adapters | `.claude/bindings.json`, `.codex/bindings.json`, `.agents/providers/antigravity/bindings.json` and their projections | Provider-specific values and explicit common references; projections are checked consumers, not generators |
-| QA execution | `scripts/qa.py`, validation registry and bounded runner | Profile selection, one execution per gate/input, fail-closed results |
-| Release production | `scripts/release.py`, `.cz.toml`, `cliff.toml` and main `CHANGELOG.md` | Local preparation and one SemVer tag/Release producer; publication remains an authorized external operation |
-| Change evidence | Stage 03 Task and Git | Actual commands, scope, failures, limitations and handoff |
-| Skill comparison evidence | `.agents/evaluations/` | Actual task, paired raw outputs, scoped score and one aggregate results owner; no recurring grader or runtime authority |
+| 작업 시스템 정책 (W 계층) | [03.process](../../03.process/README.md), [04.quality](../../04.quality/README.md) | `WS-AD-0002`, `WS-AD-0004` |
+| 에이전트 정책·역할·스킬·지식 (A 계층) | [.agents](../../../../.agents/README.md), [역할 레지스트리](../../../../.agents/roles/registry.json), [공통 용어집](../../../../.agents/knowledge/glossary.md) | `WS-AD-0003` |
+| 로컬 K8s 용어·환경·유지보수 | [01.project](../../01.project/README.md), [05.environment](../../05.environment/README.md), [06.maintenance](../../06.maintenance/README.md) | `WS-AD-0002`, `WS-AD-0004` |
+| 문서 기계 계약·양식 | [Stage 99 레지스트리](../../../99.templates/registry.json), [양식 안내](../../../99.templates/README.md) | `WS-AD-0002` |
+| 제공자 바인딩·프로젝션·훅 | `.claude/`, `.codex/`, [Antigravity 제공자 노트](../../../../.agents/providers/antigravity/provider.md), `.agents/hooks.json`, `.agents/agents/` | `WS-AD-0003` |
+| 검증 디스패치·CI·릴리스 | [검증 레지스트리](../../../../scripts/validation/registry.json), [scripts README](../../../../scripts/README.md), [.github](../../../../.github/repository-surface.md) | `WS-AD-0004` |
+| 변경 계약·증거·잔여 포인터 | Stage 03 변경 패키지 (`docs/03.specs/`) 및 `work-residue-ledger.json` | `WS-AD-0002` |
+| 구현 플랫폼 선언·운영 | `gitops/`, `infrastructure/`, `policy/`, [Stage 05 운영](../../../05.operations/README.md) | `WS-AD-0005` |
 
-The tracked Claude configuration routes common `SKILL.md` packages through one
-relative link per skill. The tracked Codex configuration uses `.agents/skills/`, as Antigravity does.
-Claude and Codex configure explicit invocation natively; for Antigravity it is repository policy. Runtime discovery and enforcement need an
-authenticated provider observation. Root instructions also require reading the selected role
-and its common procedures. No provider generator or compatibility skill copy
-is needed. A native hook is registered only for an actual supported event;
-routine tool completion does not invoke whole-repository QA. WS-ADR-0004 owns the
-current authority location and carries forward the QA and CD boundary
-its deleted predecessors decided.
-
-[WS-ADR-0018](../02.decisions/0018-shared-vocabulary-and-workspace-ownership.md)
-records the common/local vocabulary and environment ownership correction under
-the current authorization. It retains the workspace/product subject
-split and the W/A policy split. The decision is accepted; the Task records
-implementation and verification separately from the decision acceptance.
-
-**Authority planes**
-
-| Plane | Canonical owner | Consumers and limits |
-| --- | --- | --- |
-| Agent role/skill machine truth | [Common governance role registry](../../../../.agents/roles/registry.json) and adjacent schema | Neutral IDs, classes, handoffs, skills and provider binding paths; no concrete native value authored here |
-| Provider-native binding | [Claude bindings](../../../../.claude/bindings.json), [Codex bindings](../../../../.codex/bindings.json) and [Antigravity bindings](../../../../.agents/providers/antigravity/bindings.json) | One concrete model/effort/scope/skill table per provider; checked role projections consume it under independent neutral permission ceilings, while discovery and runtime enforcement remain separate evidence |
-| Workspace policy | [Workspace stage](../../README.md) | SDLC, document authoring and lifecycle, Git, quality, formatting, approval and safety (W layer, SDLC-R036); each rule ID has one owner, and a split code lists its rule IDs per policy in the Stage 99 `policy_rule_ids` records |
-| Agent execution policy | [Common governance](../../../../.agents/README.md) | Root/provider gateways, role responsibilities, agent execution, context, model selection and the agent halves of approval and Git; copying the machine schema is forbidden |
-| Document machine contract and forms | [Stage 99 Registry](../../../99.templates/registry.json) and [forms](../../../99.templates/README.md) | Profile, route, metadata, identity, lifecycle, and template consumers |
-| Validation dispatch | [Validation Registry](../../../../scripts/validation/registry.json) | Local affected-path, lane, and argv; each validator keeps its own failure meaning |
-| Execution | Stage 03 | Package-local Spec/Plan/Tasks; state, order, and validation evidence are not copied into a central roster, except residue pointers held in the work residue ledger |
-| Skill evaluation evidence | [Evaluation router](../../../../.agents/evaluations/README.md) | Same-task noSkill/withSkill observations and their scoring; evidence form belongs to Stage 99, Skill membership and runtime contracts remain with their existing owners |
-| Operations and reference | [Stage 05](../../../05.operations/README.md), [Stage 90](../../../90.references/README.md) | Operating procedures kept apart from observed evidence; a Reference does not substitute for approval or current policy |
-| Historical recovery | Reachable Git, the owning Task and profile-specific lineage owners | The [accepted manual-review decision](../02.decisions/0010-manual-document-disposition-review.md) keeps evidence in every owning Task and existing profile relationships; [WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md) retired Archived Lineage, which P17 removed on 2026-12-12, for other types; [Stage 98](../../../98.archive/README.md) remains unvalidated history under WS-ADR-0008 and is not current authority or a reactivation path |
-
-The number of roles and surfaces is derived from the common governance registry. Claude, Codex and Antigravity are the three supported providers, with the runtime provider ID `antigravity`; a Gemini model name is separate metadata and does not make the provider `gemini`. Gemini CLI is a different product and is not a target, and local adapters are not supported. Antigravity's tracked native surface is `.agents/hooks.json`, `.agents/agents/` and its [provider note](../../../../.agents/providers/antigravity/provider.md), which also records what was observed. `.agents/roles/` owns the current machine truth of common roles and skills,
-`docs/00.workspace/` owns the workspace policy and `.agents/governance/` the agent execution policy. The current provider projection files are repository-static configuration,
-not evidence of an observed authenticated discovery or run.
-
-**Interfaces**
-
-Role metadata references canonical role bodies, skill IDs and provider binding
-paths; it does not copy native values or policy prose. Each provider binding
-table owns its native model, effort, skill and scope mapping; checked role
-projections retain the supported client format. Independent neutral class
-ceilings reject a coordinated table/projection permission widening. Static
-metadata validation cannot prove account availability, native permission
-enforcement or authenticated execution.
-
-QA profiles contain gate IDs. The execution registry alone owns commands and
-selection configuration; the runner owns bounded process handling. Quick checks
-working-tree changes and staged validation checks the real index in an isolated
-snapshot. Named purpose gates and focused units check only their declared
-scope. The retired local full/ci sweep is not a completion profile or proof of
-hosted execution.
-Snapshot preparation keeps the user's index and working files unchanged.
-
-Evidence reuse requires identical declared bytes, configuration, tool identity,
-scope, mode, trust and relevant base/history. An index, working tree and merged
-tree are not interchangeable merely because their path lists match. A changed
-input invalidates its dependent result. Within a run, parsing and Git reads may
-be shared without merging independent failure meanings or persisting a second
-source of document state.
-
-Retirement of a past cutover's fixed census and completion proof transfers any unique ongoing protection
-before removing its caller, registration and dedicated helper, fixture or test. Historical facts remain in Git alone. Active policy, provider loading, and command selection do not consume a retired proposal as
-current authority. Test fixtures are bounded synthetic inputs, never production
-configuration or runtime admission evidence.
-
-**State, identity and evidence**
-
-The common governance registry owns role/skill identity, Stage 99 owns document identity/profile/state, and the
-Validation Registry owns lanes and argv. A body change to an ordinary current document is judged by semantic/profile and link
-validation, and an ordinary body is not fixed with a permanent SHA pin. The lifecycle validator judges
-Registry-classified profiles, states, and allowed edges.
-
-The local first-record approval extension in the
-[Stage 99 Registry](../../../99.templates/registry.json), described by
-[WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md), retains
-`draft` as the ordinary initial state of a Spec or Plan. Only a new Spec/Plan
-pair in the same package can be admitted as `approved` through contextual
-validation of the owning Task's actual batch-review and user-approval receipt.
-The existing lifecycle reader verifies the pair's identity and relationships,
-reviewed byte hashes, approval and review references, scope, and recorded
-validity/revocation checks. The receipt's exact format stays with
-the current [document lifecycle policy](../../03.process/0003-document-lifecycle.md),
-Stage 99 Registry and lifecycle reader. A standalone comparison without that context, or an
-incomplete or mismatched receipt, remains a creation failure.
-
-This machine check validates recorded structure and candidate bytes; the
-trusted approval route owns verification of the actual user and authorization.
-The exception neither turns past authoring into retroactive execution
-authority nor changes Task PASS/completion, criterion acceptance, ADR
-acceptance, protected operations or the shared-contract edition.
-
-Risk, tool/data trust, oversight, stop, approval, trace, evaluation, and provenance link to
-the current Registry and common governance responsibilities. The past `agentSystems`/`evidenceOwnerPolicies`
-proposal is not claimed as an implemented parallel contract. A static declaration of high-risk execution or runtime
-enforcement is not evidence of successful execution or policy enforcement.
-
-**Terminal disposition and historical lineage**
-
-Before a disposition, source → current semantic owner → every current consumer
-is proven. [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md)
-records the accepted manual-review amendment. Its canonical
-procedure belongs to [document lifecycle](../../03.process/0003-document-lifecycle.md):
-review current and historical consumers, preservation needs, holds and valid
-disposition authority; Git-only removal also needs a reachable exact
-source and temporary recovery with byte comparison. The Task owns those
-findings and any disposition deferral. Until an unmet condition is resolved,
-the source remains in place without regaining current authority. Candidate
-implementation, acceptance and a later actual disposition remain distinct.
-
-A path move is not a disposition. On 2026-11-19 the Q07 path cutover moved
-the W policies, the glossary, this description, WS-ADR-0012, the CI/CD QA reference guide (WS-QUA-0004), WS-MNT-0001
-and the main release preparation runbook (WS-PRC-0005) to `docs/00.workspace/` and numbered the category folders of
-`docs/`, keeping every document ID, rule ID and historical body. The lifecycle
-comparison follows a moved document to its new path when its profile and
-artifact ID are unchanged (DOCLIFE-R023).
-
-These are ordinary disposition controls. The explicitly approved final
-transition (P17) kept no recovery copy for its accepted removal targets and
-finished on 2026-12-12; it left no reusable exception, and ordinary
-disposition still checks reachable history.
-
-Once its applicable conditions are met, a non-current document follows its
-existing type-specific route. Stage 01-03 documents have no superseded,
-retired or withdrawn state: their durable obligations move to the current
-semantic owner and Git history keeps the source. A finished Stage 03 package
-exits without an Archived Lineage entry or recovery proof, and the Archived
-Lineage tables were removed by the final cutover (P17, 2026-12-12)
-([WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md)).
-Other document types retain their profile's existing reciprocal lifecycle or
-disposition relationships without adding an Archived Lineage table. The owning
-Task records manual-review evidence for every type.
-A wholly replaced ADR's successor keeps the predecessor ID in `supersedes`
-and Traceability. A scoped amendment instead identifies the replaced clauses
-while retaining the other accepted decisions, as WS-ADR-0010 does.
-[WS-ADR-0008](../02.decisions/0008-unvalidated-archive.md) keeps Stage 98 outside
-document-content validation and retains the README lint exception.
-The accepted manual-review decision adds no recovery ledger, catalog or automatic
-archive-disposition/content check and does not reopen historical removals.
-The first-record approval exception above changes only the separate
-Spec/Plan creation-evidence contract.
-
-The chain of former requirements that merged into REQ-0003 is the original supersession lineage (those requirements left the tree). REQ-0003 is the transitive
-current semantic successor of this convergence and does not rewrite the original decision target.
-
-**Skill comparison records**
-
-The [evaluation router](../../../../.agents/evaluations/README.md) leads to
-representative harness evidence. Each evaluation's `task.md` owns the workload,
-comparison conditions and criteria; `baseline.md` and `with-skill.md` retain
-the actual noSkill and withSkill outputs. `score.md` owns the evidence
-granularity, trial count, result signals, grader and criterion IDs, reasons for
-partial scores and human-calibration state. The root `results.md` owns the
-representative scores, status, reviewer and date without a second README score
-table. Actual evaluation cycles alone update those records; an aggregate entry
-requires the corresponding task, complete output pair and score.
-
-Stage 99 owns the bounded task, score, results and opaque-output profiles and
-canonical forms. The local templates router links to those forms rather than
-copying them. Existing document checks cover authored evidence structure;
-they neither rescore an evaluation nor certify its accuracy. Raw outputs retain
-their observed bytes instead of acquiring frontmatter, formatter edits or
-executable instructions through document normalization. Secret and safe-path
-controls still apply, and new cycles use distinct evidence so that earlier
-observations are not overwritten.
-
-The common Skill index owns active membership, while common governance owns
-evaluation authority and stop conditions. Imported Skill descriptions or
-synthetic responses establish neither local Skill admission nor native
-selection, actual command execution or permission enforcement. Missing paired
-outputs stay unobserved; retired historical grading criteria are not silently
-reapplied to a changed contract. Retiring a fixed recurring grader leaves this
-evidence capacity available without adding a new QA gate.
+| Interface | Producer | Consumer | Contract | Failure |
+| --- | --- | --- | --- | --- |
+| 루트·폴더 에이전트 진입 계약 | `AGENTS.md`, `CLAUDE.md`, 폴더 `AGENTS.md` | Claude, Codex, Antigravity 세션 | [Agent Execution](../../../../.agents/governance/agent-execution.md) (`EXEC-R003`, `EXEC-R004`) | 누락되거나 정책을 복사한 게이트웨이는 `agent-governance` 및 `repository-quality`에서 실패한다. |
+| 문서 프로필·링크·수명주기 계약 | [Stage 99 레지스트리](../../../99.templates/registry.json) | 문서 검증기(`validate-markdown-profiles.py`, `validate-links-and-owners.py`, `validate-document-lifecycle.py`) | [문서 작성 정책](../../03.process/0002-document-authoring.md), [문서 수명주기 정책](../../03.process/0003-document-lifecycle.md) | 프로필 불일치, 깨진 링크, `REF-001` 위반, 미커버 요구사항, 불법 상태 전이는 strict 검증에서 fail-closed로 거절된다. |
+| 요청 브리프·쓰기 경계 훅 | `scripts/request_brief.py`, `scripts/provider_write_guard.py` | Claude, Codex, Antigravity 도구 호출 | [작업 수명주기](../../../../.agents/workflows/work-lifecycle.md), [후크 인벤토리](../../05.environment/0004-hook-inventory.md) | 브리프 미기록·브랜치/정책 변경(`BRIEF-STALE`)·허용 외 인자 호출은 쓰기 가드가 거절한다. |
+| 영향 경로 기반 로컬·PR 검증 디스패치 | [검증 레지스트리](../../../../scripts/validation/registry.json) | `scripts/qa.py`, `scripts/githooks/`, `.github/workflows/ci.yml` | [품질 정책](../../04.quality/0001-quality.md) (`QUAL-R006`, `QUAL-R016`) | 필수 도구 부재, 스냅샷 불일치, 선택 게이트 실패는 `SKIP`으로 숨기지 않고 실패 종료한다. |
+| 선언 상태 ↔ 운영·검증 경계 | `gitops/`, `infrastructure/`, `policy/` | `scripts/validation/platform/assurance.py`, Argo CD | [WS-AD-0005](./0005-local-k3d-gitops-platform.md), [POL-0001](../../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md) | 정적 검증 실패는 통합을 차단하며, 정적 PASS만으로 라이브 조정이나 외부 서비스 가용성을 주장하지 않는다. |
 
 #### 실행·수명주기 관점
 
 <a id="runtime-behavior"></a>
 
-**Normal Flow**
+<a id="consumer-and-validation-flow"></a>
 
-Tracked provider configuration and projections are secret-free repository configuration. The user's credential store is
-neither read nor migrated. Native parsers and canaries are handled in the provider owner's independent evidence lane,
-and no provider credential is added to hosted CI.
+1. **착수(Intake)**: 에이전트 또는 작업자는 루트 게이트웨이와 대상 폴더 `AGENTS.md`를 읽고, 요청 브리프를 기록한 뒤 [작업 수명주기](../../../../.agents/workflows/work-lifecycle.md)에 따라 역할·스킬·승인 경계와 Stage 03 변경 패키지를 확정한다.
+2. **구현 및 정적 검증**: 최소 변경 단위를 적용하고 [검증 레지스트리](../../../../scripts/validation/registry.json)가 선택한 로컬 검증(`scripts/qa.py quick`, 계약 단위 테스트)으로 동작과 문서 정합성을 확인한다.
+3. **커밋 및 전달**: `scripts/githooks/`가 정확한 Git 인덱스에 대해 `staged` 검증과 Commitizen 메시지 검사를 수행한다. 원격 `push`, PR 생성, 릴리스 발행, 라이브 클러스터 변경은 별도 운영자 승인이 필요하다([승인 및 안전 정책](../../04.quality/0002-approval-and-safety.md)).
+4. **승격 및 종료**: 변경으로 확정된 지속 규칙·아키텍처·운영 사실은 정본 소유자(`00.workspace`, `05.operations`, `.agents`)로 승격하고, 완료된 Stage 03 패키지는 [문서 수명주기 정책](../../03.process/0003-document-lifecycle.md)에 따라 트리를 떠난다.
 
-Provider permission and hook hardening is recorded in the provider notes;
-native configuration parsing and operator-relayed hook delivery are separate
-observations. The recorded host `bwrap` startup failure does not establish operating-system
-sandbox isolation; a command subsequently approved outside that sandbox
-supplies no workspace-isolation evidence. Native syntax and loading remain
-with the [provider notes](../../../../.codex/provider.md), while current
-findings and follow-up verification belong to the provider owner's evidence.
-
-The implementation validation owners are [document contracts](../../../../scripts/document_contracts.py),
-[lifecycle](../../../../scripts/document_lifecycle.py), and the lanes the Validation Registry points to.
-Exact commands and tool versions are read from their execution owners and not copied into this Architecture.
-
-**Local delivery stages**
-
-| Stage | Execution owner and boundary |
-| --- | --- |
-| Editing | Focused behavior regressions and affected content checks selected from the current local registry |
-| Logical commit | Exact-index staged validation and the actual Commitizen message check; an active hook's identical leaf is not repeated manually |
-| Feature push | Git transport preserves commit evidence and adds no repeated QA requirement |
-| PR and main integration | Review local evidence and check inputs changed by integration; refresh only invalidated results |
-| After merge | Verify delivered identity and state; a merge resolution that changes validated inputs selects the affected checks |
-| Global QA-contract change or bounded audit | Resolve tools, time, output and native execution approval for affected purpose gates and named behavior and security units; do not run a blanket sweep |
-| Release | Validate release inputs and publish through one producer; tag or Release publication does not repeat QA |
-
-GitHub Actions retains `ci-summary`, which validates branch and PR commit
-metadata, and a separate PR-only `style-pr` job. `ci-summary` reports the
-branch-policy verdict itself. Its canonical Python producer is projected as
-matching inline workflow logic: it reads candidate commit objects as data,
-uses trusted-base message grammar, checks the actual merge identity and parents,
-and validates the complete base-to-head commit range. The workflow separately
-checks its PR branch-prefix policy. Missing metadata, an
-invalid PR base or source branch, or a failed commit identity/range check
-fails that job. It runs in `.github/workflows/pr-metadata.yml` when a pull
-request is opened, updated, reopened or edited; neither job runs on a main push.
-The workflow and its inline projection remain PR-editable, so independent
-protected workflow control requires separate remote evidence. Historical hosted
-full QA `NOT_RUN` records remain historical evidence. The `style-pr` job in
-`.github/workflows/ci.yml` binds the exact PR merge commit and both of its
-parents to the reviewed base and head. From the cumulative base-to-merge change
-it selects style and affected purpose checks through the validation registry.
-One immutable invocation plan covers every cumulative changed path, including
-both sides of a move and deleted paths. Purpose code runs from the candidate
-with a read-only token, no secrets and no persisted credentials; style config
-and the hashed Python dependency lock come from the reviewed base. Shared
-invocation caches let the link and profile leaves reuse registry, index,
-text, frontmatter and heading parsing. Manifest rendering follows selected
-roots and their dependencies, with unsupported CRD schema kept separate from
-PASS. The final aggregate requires successful selected leaves and explicit
-nonselection for N/A. [WS-ADR-0017](../02.decisions/0017-affected-pr-gitops-validation.md)
-records the affected-scope clarification;
-QUAL-R006 owns the current evidence boundary. Actual remote
-protections, settings and execution require separate observation. [QUAL-R015](../../04.quality/0001-quality.md#requirements) owns the
-review routing target for high-risk independent review and low-risk author
-review.
-
-**Release and work-tracking boundaries**
-
-One local release producer prepares the committed main release history in
-`CHANGELOG.md` through a release-preparation PR, then binds a SemVer tag and
-GitHub Release to an exact reviewed main commit. Development pushes do not
-generate release notes or publish versions. Required assets are attached to a
-draft before publication; repository configuration cannot prove GitHub's
-immutable-release setting.
-
-Version compatibility covers supported CLI commands and options, machine JSON
-schemas, governed document profiles and frontmatter, GitOps desired state and
-external-service interfaces. For released 1.0-or-later contracts, incompatible
-changes raise major, compatible additions raise minor and compatible fixes
-raise patch. The operator selects the initial 0.y version and compatibility
-promise from the reviewed release scope. A release version certifies neither
-deployment nor provider or live runtime acceptance.
-
-Issues own requests and priorities, Specs own contracts, Tasks own execution
-and evidence, and Projects display work. Links and one-way metadata connect
-them without copying complete Spec/Task bodies or overwriting their state in
-both directions. Project activation is remote state, not a consequence of this
-architecture description.
-
-Argo CD reconciles `gitops/` desired state within the existing operating boundary.
-`infrastructure/` supplies bootstrap support and `examples/` contains
-examples. `policy/` is Kubernetes
-Conftest/Rego policy, separate from common agent policy. External OpenBao
-(PROD-ADR-0012), PostgreSQL, and Valkey remain interface contracts, not services operated by QA.
-
-A local commit does not authorize push, PR creation, workflow dispatch, release,
-cluster mutation, or external service changes. Hosted, native provider, and live
-verification require their own actual evidence and applicable authorization.
-
-**Failure and Recovery**
-
-**Loop and checkpoint**
-
-The [bounded validation runner](../../../../scripts/run-validation-lane.py) owns
-the timeout, output, and child cleanup limits, and the Task owns the no-progress stop and handoff evidence.
-A checkpoint is ignored transient recovery state and replaces neither policy, the Task, nor a credential store.
-Compaction and resume keep only finished and unfinished work, validation results, and the next action, and exclude sensitive data and full transcripts.
-Reusable decision context may live in the shared workspace memory store
-(`scripts/workspace_memory.py`, Git-ignored `.workspace-memory/`), and the
-session capture (`scripts/session_capture.py`) and analysis
-(`scripts/session_analysis.py`) stores sit beside it as `sessions.sqlite3` and
-`analysis.sqlite3`; [context and memory](../../../../.agents/governance/context-and-memory.md)
-(CTX-R009, CTX-R022) owns what each keeps. The context
-policy and provider notes direct use of this store. Project configuration
-disables native memory.
-Actual read/write use requires an observed session. CTX-R022 owns
-session capture. The store is never Task status, evidence, approval or acceptance, and
-it is not the retired shared progress ledger. The work residue ledger of [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) is the separate repository file `docs/03.specs/work-residue-ledger.json`, holding residue only. The shared store belongs to the
-representative worktree; source references are checked against the caller
-worktree without following symlinks. Request-bound retries, a capacity bound
-on every store connection, and verified atomic backup replacement protect
-context integrity. The store grants no authority to the stored context.
+세부 흐름과 장애 복구 절차는 각 영역의 하위 AD(`WS-AD-0002`~`0005`)와 정책 정본이 소유한다.
 
 #### 품질 속성 및 제약
 
-**Scenarios**
-
 | Quality attribute | Stimulus | Environment | Response | Measure |
 | --- | --- | --- | --- | --- |
-| Consistency (REQ-0003-FR-0001, REQ-0003-FR-0010) | A role, skill, profile or gateway states a responsibility | Repository tree with thin provider projections | One machine owner and one prose owner per responsibility; projections stay thin | Registry/schema, profile, owner and adapter parity checks PASS |
-| Verifiability (REQ-0003-FR-0026) | A result is reported as evidence | Static, provider-runtime, hosted-CI and remote/live classes | The classes stay apart; an unobserved class gets an owner and a retry trigger | Direct observation recorded per class in the Task |
-| Reliability (REQ-0003-FR-0011, REQ-0003-FR-0028) | A command hangs, overflows or leaves descendants | Bounded validation runner | Finite time and output limits, descendant cleanup, bounded retry, a no-progress stop and safe resume | Bounded-runner timeout, overflow, cancellation, pipe and recovery regressions PASS |
-| Security (REQ-0003-FR-0007) | A native permission widens, or an external mutation is requested | Provider projections and approval boundaries | Native permissions stay within registered scope; secrets, auth and full transcripts are excluded; external mutation needs separate approval | Independent permission/path rejection tests and independent review |
-| Recoverability (REQ-0003-FR-0015, REQ-0003-FR-0020) | A current document is proposed for deletion or an archive move | Git and the owning Task | The accepted manual-review decision requires consumer, preservation, hold and authority review; Git-only disposition also requires exact-source recovery and byte comparison; unmet conditions defer that disposition | Task records each manual result and current owner; static lifecycle checks do not enforce these prerequisites or prove acceptance |
-| Reproducibility (REQ-0003-FR-0016, REQ-0003-NFR-0002) | A local result is reused | Exact-index isolation | A result names its input bytes, configuration, tool, scope, mode, trust and relevant history, and is refused after a relevant input changes | Dependency identity and reuse-refusal fixtures |
-| Proportional cost (REQ-0003-FR-0016, REQ-0003-NFR-0002) | An ordinary document edit or an identical later stage | Local registry selection | Each selected leaf runs once per identical input; implementation regression discovery is not invoked for ordinary edits | Registry selection and actual invocation evidence in the owning Task |
-| Maintainability (REQ-0003-FR-0024, REQ-0003-NFR-0001) | A wrapper, script or census outlives its consumer | The actual consumer graph | Targeted/affected/staged selection and purpose-specific gates replace fixed censuses and duplicate wrappers | Direct negative fixtures; aggregate all-files retirement stays with the owning Task |
-| Legibility (REQ-0003-FR-0002) | A gateway or provider note is added | Root and provider gateways | Gateways point to common owners without copied policy bodies | Native syntax parse and canonical-reference tests PASS |
+| 일관성 (`REQ-0003-FR-0001`, `FR-0010`) | 역할·스킬·프로필·정책·아키텍처가 변경됨 | 단일 정본 평면과 얇은 제공자 프로젝션 | 기계·정책·링크 정본 간 중복·모순 없이 동기화됨 | `agent-governance`, `markdown-profiles`, `links-and-owners`, `knowledge-surface` PASS |
+| 검증 가능성 (`REQ-0003-FR-0026`) | 검증 결과가 Task에 기록됨 | 정적·제공자 런타임·호스티드 CI·라이브 4계층 | 증거 등급을 분리 기록하고 미관측 항목에 소유자·재시도 조건을 명시함 | Task `Results` 표의 `Method`/`Input`/`Result` 분리 기록 및 리뷰 확인 |
+| 신뢰성 (`REQ-0003-FR-0011`, `FR-0028`) | 검증 명령이 지연·출력 초과·도구 부재를 만남 | `scripts/run-validation-lane.py` 유한 실행기 | 시간·출력 상한 적용, 자식 프로세스 정리, 필수 도구 부재 시 fail-closed | 유한 실행기 및 부정 픽스처 단위 테스트 PASS |
+| 보안 (`REQ-0003-FR-0007`) | 권한 확장 또는 외부·라이브 변경 시도 | 제공자 프로젝션, 쓰기 가드, 승인 경계 | 등록된 권한 상한 유지, 시크릿·원문 로그 배제, 보호 행위는 운영자 승인 전 중단 | 권한/경로 거절 단위 테스트, `secret-handling`, 고위험 독립 검토 |
+| 복구 가능성 (`REQ-0003-FR-0015`, `FR-0020`) | 현행 문서 삭제 또는 아카이브 이동 요청 | Git 이력과 소유 Task | 소비자·보존·보류·권한 수동 검토와(Stage 03 정상 종료 제외) `commit:path` 바이트 복구 증명 후 처분 | Task 처분 기록, `LIFECYCLE-PACKAGE-EXIT`, `ARCHIVE-METADATA` PASS |
+| 비례 비용 (`REQ-0003-FR-0016`, `NFR-0002`) | 일반 문서 편집 또는 동일 스냅샷 후속 단계 | 영향 경로 기반 로컬·PR 디스패치 | 영향 대상 게이트만 1회 실행하고 전면 스윕·동일 리프 반복을 배제 | `validate-affected-surfaces.py` 및 `qa.py` 선택 결과 일치 |
 
-**Trade-offs**
+**트레이드오프**: 정본을 5개 기준선 AD와 영역별 정책으로 분리하면 단일 파일 검색보다 탐색 단계가 늘어나지만, 정책 복사·드리프트·자기모순을 방지하고 변경 영향 범위만 비례 검증할 수 있다.
 
-Each selected leaf runs once per identical input, and ordinary document edits do not invoke implementation regression discovery, so registry selection replaces a full sweep on every Git event. Static, provider-runtime, hosted-CI and remote or live evidence stay separate classes, so an unobserved class keeps an owner and a retry trigger instead of passing on another class's result.
+## 관계와 출처
+
+### 관련 문서
+
+- [00.workspace README](../../README.md)
+- [02.architecture README](../README.md)
+- [WS-AD-0002 문서 거버넌스·계약·수명주기 아키텍처](./0002-document-governance-and-lifecycle-architecture.md)
+- [WS-AD-0003 에이전트 거버넌스·제공자·런타임 아키텍처](./0003-agent-governance-provider-and-runtime-architecture.md)
+- [WS-AD-0004 품질 검증·CI/CD·릴리스·환경 아키텍처](./0004-quality-ci-release-and-environment-architecture.md)
+- [WS-AD-0005 로컬 k3d GitOps 플랫폼 아키텍처](./0005-local-k3d-gitops-platform.md)
+- [작업 시스템 결정 기록](../02.decisions/README.md)
+- [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md)
+
+### 외부 근거
+
+- [arc42 Architecture Template Overview](https://arc42.org/overview/) — 아키텍처 관점 점검 기준(필수 레이아웃이 아닌 내용 점검 참고).
+- [C4 model](https://c4model.com/) — 상위 시스템 컨텍스트 및 경계 시각화 참고.

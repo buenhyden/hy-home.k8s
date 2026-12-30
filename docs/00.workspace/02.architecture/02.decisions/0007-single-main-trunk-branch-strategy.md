@@ -1,10 +1,10 @@
 ---
 title: "Single Main Trunk Branch Strategy"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0007"
 scope:
   subject: "hy-home.k8s"
@@ -44,9 +44,10 @@ agents as additional concurrent writers.
 
 Three facts bound the choice:
 
-- **Deployment follows `main`.** Thirteen declarations, including the ApplicationSet's generator
-  revision, track `main` with automated sync, so a merge to `main` is the
-  deployment (PROD-ADR-0010). A
+- **Deployment follows `main`.** Fourteen declarations in `gitops/` (root
+  Application, eleven platform Applications, and the ApplicationSet's generator
+  and template revisions) track `main` with automated sync, so a merge to `main`
+  is the deployment (PROD-ADR-0010). A
   separate integration branch would either deploy nothing or need its own
   cluster.
 - **Releases are tags on reviewed `main` commits.** `scripts/release.py` is

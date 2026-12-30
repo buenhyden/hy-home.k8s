@@ -179,7 +179,7 @@ history. The operator reviewed this decision on 2026-11-05: it replaces only PRO
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0012, REQ-0004-FR-0013)
-- **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [`../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md`](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)
 
 Reversal condition: reopen this decision when a second operator or a second
 environment is added, when any workflow that can rewrite `main` is introduced,
@@ -190,4 +190,4 @@ deployed.
 **Related Documents**
 
 - [PROD-ADR-0008 — Argo CD source integrity non-adoption](0008-argo-cd-source-integrity-non-adoption.md)
-- [Current local GitOps platform](../01.descriptions/0003-current-local-gitops-platform.md)
+- [Current local GitOps platform](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)

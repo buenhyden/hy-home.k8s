@@ -73,14 +73,14 @@ Valkey are the current `Service` and `EndpointSlice` resources.
 
 **Agent decision application**
 
-- Agents must prefer this ADR and the active Requirement, Architecture Description and Spec chain for current platform work. The authority chain is [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) → [PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md) → executable desired state and validators in [gitops](../../../gitops/), [infrastructure](../../../infrastructure/) and [scripts](../../../scripts/). PROD-AD-0003 names the current operating owners.
+- Agents must prefer this ADR and the active Requirement, Architecture Description and Spec chain for current platform work. The authority chain is [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) → [PROD-AD-0003](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) → executable desired state and validators in [gitops](../../../gitops/), [infrastructure](../../../infrastructure/) and [scripts](../../../scripts/). PROD-AD-0003 names the current operating owners.
 - Agents must not use deleted or archived documents as design input.
 
 ##### Lifecycle Traceability
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [Architecture owner](../01.descriptions/0003-current-local-gitops-platform.md) | N/A — no whole-document supersession | N/A — no active Spec package |
+| [Architecture owner](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) | N/A — no whole-document supersession | N/A — no active Spec package |
 
 #### 결정의 결과
 
@@ -107,5 +107,5 @@ Valkey are the current `Service` and `EndpointSlice` resources.
 ### 관련 문서
 
 - **Requirement**: [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md) — REQ-0004-FR-0001, REQ-0004-FR-0002, REQ-0004-IF-0001
-- **AD**: [../01.descriptions/0003-current-local-gitops-platform.md](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)
 - **Spec**: N/A — no active Spec package

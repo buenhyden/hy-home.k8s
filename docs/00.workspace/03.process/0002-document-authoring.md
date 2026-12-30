@@ -1,10 +1,10 @@
 ---
 title: "Document Authoring Policy"
-version: "6.1.2"
+version: "6.1.3"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0002"
 scope:
   subject: "hy-home.k8s"
@@ -29,11 +29,11 @@ Use [SDLC flow](0001-sdlc.md) to distinguish durable requirements, current
 architecture, change-specific behavior, and operating knowledge. Stage numbers
 express ownership, not a one-way waterfall.
 
-- Stage 99 Author Guide (`docs/99.templates/README.md`)
-- Archive Index (`docs/98.archive/README.md`)
+- [Stage 99 Author Guide](../../99.templates/README.md)
+- [Archive Index](../../98.archive/README.md)
 
-Stage 99 README (`docs/99.templates/README.md`) is the human authoring guide.
-Its registry (`docs/99.templates/registry.json`) alone owns exact paths,
+[Stage 99 README](../../99.templates/README.md) is the human authoring guide.
+Its [registry](../../99.templates/registry.json) alone owns exact paths,
 profiles, IDs, sections, metadata, lifecycle, and relationships. This policy
 owns agent procedure, not a second machine contract.
 
@@ -109,7 +109,8 @@ It holds no policy text or values.
      subtree. It states the folder's purpose for agents; names the
      responsibilities that work there with their common role and skills under
      `.agents/` and the matching `.claude/agents/`, `.claude/skills/`,
-     `.claude/commands/` and `.codex/agents/` projections and provider notes;
+     `.claude/commands/`, `.codex/agents/`, and `.agents/agents/` projections
+     and provider notes (including `.agents/providers/antigravity/provider.md`);
      and lists only the rules and checks specific to that folder. It links
      common policy instead of copying it, and a child refers to its parent
      instead of repeating it.

@@ -186,7 +186,7 @@ The amendment applies only to the clauses named in 결정 내용, which the amen
   FR-0002, FR-0003, NFR-0001 and IF-0001;
   [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md)
   FR-0003, FR-0010, FR-0013 and NFR-0002.
-- **Architecture**: [PROD-AD-0001](../01.descriptions/0001-argo-rollouts-progressive-delivery.md),
-  [PROD-AD-0002](../01.descriptions/0002-argo-notifications-slack.md),
-  [PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md).
+- **Architecture**: [PROD-AD-0001](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md),
+  [PROD-AD-0002](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md),
+  [PROD-AD-0003](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md).
 - **Specification**: N/A — no active Spec package; the implementation already exists.

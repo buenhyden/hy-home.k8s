@@ -1,10 +1,10 @@
 ---
 title: "Argo Notifications Slack Requirement Package"
-version: "4.0.3"
+version: "4.0.4"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-28"
+updated: "2026-12-30"
 artifact_id: "REQ-0002"
 ---
 
@@ -83,17 +83,17 @@ Runtime evidence here is limited to the Slack messages stated in the acceptance 
 
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
-| REQ-0002-FR-0001 | The platform must deliver GitOps events to the operators' Slack channel. The downstream Spec owns the controller and the concrete settings. | Serves the ownership boundary of the Notifications controller inside the ArgoCD release (PROD-AD-0002 Lifecycle Traceability). | Acceptance criteria 01, 03 and 04. | must |
-| REQ-0002-FR-0002 | Slack credential material must be consumed only through an approved external secret source and a bounded sync boundary, and must not appear in plaintext in the Requirement Package, manifests, or logs. | Serves the one-way OpenBao → ESO → Kubernetes Secret credential boundary (PROD-AD-0002 Lifecycle Traceability). | Acceptance criterion 02, and secret scanning finds no token in Git. | must |
-| REQ-0002-FR-0003 | Notification templates and triggers must express deployment completion, health degradation, sync failure, Rollouts completion, and Rollouts abort events. | Serves the separation between ArgoCD application notifications and the Rollouts controller's notification engine (PROD-AD-0002 Lifecycle Traceability). | Both event owners declare their respective templates and triggers. Acceptance criterion 05 requires an observed abort notification. | must |
-| REQ-0002-IF-0001 | An application team must be able to subscribe per app to an additional Slack channel for deployment completion notifications. The AD/Spec owns the native annotation syntax. | Serves the optional annotation-based per-app opt-in boundary (the implemented default is the shared `subscriptions` block) (PROD-AD-0002 Lifecycle Traceability).; interface_refs: REQ-0002-FR-0001, REQ-0002-NFR-0001 | A per-app subscription can be declared without changing the platform default. | must |
-| REQ-0002-IF-0002 | Notification credential bootstrap must be performed only as a human-approved external task. | Serves the approval boundary that separates Slack/OpenBao bootstrap from repository changes (PROD-AD-0002 Lifecycle Traceability).; interface_refs: REQ-0002-FR-0002 | No repository change or agent action writes the credential to the secret backend. | must |
+| REQ-0002-FR-0001 | The platform must deliver GitOps events to the operators' Slack channel. The downstream Spec owns the controller and the concrete settings. | Serves the ownership boundary of the Notifications controller inside the ArgoCD release (WS-AD-0005 Lifecycle Traceability). | Acceptance criteria 01, 03 and 04. | must |
+| REQ-0002-FR-0002 | Slack credential material must be consumed only through an approved external secret source and a bounded sync boundary, and must not appear in plaintext in the Requirement Package, manifests, or logs. | Serves the one-way OpenBao → ESO → Kubernetes Secret credential boundary (WS-AD-0005 Lifecycle Traceability). | Acceptance criterion 02, and secret scanning finds no token in Git. | must |
+| REQ-0002-FR-0003 | Notification templates and triggers must express deployment completion, health degradation, sync failure, Rollouts completion, and Rollouts abort events. | Serves the separation between ArgoCD application notifications and the Rollouts controller's notification engine (WS-AD-0005 Lifecycle Traceability). | Both event owners declare their respective templates and triggers. Acceptance criterion 05 requires an observed abort notification. | must |
+| REQ-0002-IF-0001 | An application team must be able to subscribe per app to an additional Slack channel for deployment completion notifications. The AD/Spec owns the native annotation syntax. | Serves the optional annotation-based per-app opt-in boundary (the implemented default is the shared `subscriptions` block) (WS-AD-0005 Lifecycle Traceability).; interface_refs: REQ-0002-FR-0001, REQ-0002-NFR-0001 | A per-app subscription can be declared without changing the platform default. | must |
+| REQ-0002-IF-0002 | Notification credential bootstrap must be performed only as a human-approved external task. | Serves the approval boundary that separates Slack/OpenBao bootstrap from repository changes (WS-AD-0005 Lifecycle Traceability).; interface_refs: REQ-0002-FR-0002 | No repository change or agent action writes the credential to the secret backend. | must |
 
 ##### Quality Requirements
 
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
-| REQ-0002-NFR-0001 | The common default notification policy must apply health degradation and sync failure to every app. Deployment completion may be part of the same default. The presence of the current settings does not prove an all-app subscription or actual receipt. | Serves the shared-channel default subscription boundary for common health/sync failures and deployments (PROD-AD-0002 Lifecycle Traceability). | The default subscription names both triggers; receipt is proven by acceptance criteria 03 and 04. | must |
+| REQ-0002-NFR-0001 | The common default notification policy must apply health degradation and sync failure to every app. Deployment completion may be part of the same default. The presence of the current settings does not prove an all-app subscription or actual receipt. | Serves the shared-channel default subscription boundary for common health/sync failures and deployments (WS-AD-0005 Lifecycle Traceability). | The default subscription names both triggers; receipt is proven by acceptance criteria 03 and 04. | must |
 
 #### Traceability
 
@@ -104,7 +104,7 @@ Runtime evidence here is limited to the Slack messages stated in the acceptance 
 
 ##### Verification Links
 
-- **AD**: PROD-AD-0002 (Argo Notifications Slack)
+- **AD**: [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) (Local k3d GitOps Platform Architecture)
 - **Spec**: N/A — no active Spec package
 - **ADR**: PROD-ADR-0006 (Argo Notifications with Slack)
 - **ADR**: PROD-ADR-0012 (OpenBao as the Runtime Secret Backend)
@@ -115,7 +115,7 @@ Runtime evidence here is limited to the Slack messages stated in the acceptance 
 - **Acceptance criterion 02**: An operator can check the sync state of the notification credential held in the runtime secret backend. Evidence: `argocd-notifications-secret` ExternalSecret `Ready=True`, synced from the OpenBao backend.
 - **Acceptance criterion 03**: An operator can notice a sync failure in Slack. Evidence: receipt of a sync failure event in Slack is confirmed. Observed in the channel: `platform-kiali-config sync failed`, 2026-12-20T14:55:40+09:00.
 - **Acceptance criterion 04**: An operator can notice health degradation in Slack. Evidence: receipt of a health degraded event in Slack is confirmed. Observed in the channel: nine messages on 2026-12-28, the first at 20:48:37+09:00.
-- **Acceptance criterion 05**: An operator can notice a Rollouts abort in the approved Slack channel. Evidence: receipt of an abort notification is confirmed. Observed in the channel: `Rollout adminer has been aborted.`, 2026-12-26T13:37:14+09:00. PROD-AD-0002 (Argo Notifications Slack) owns the controller and routing mechanism.
+- **Acceptance criterion 05**: An operator can notice a Rollouts abort in the approved Slack channel. Evidence: receipt of an abort notification is confirmed. Observed in the channel: `Rollout adminer has been aborted.`, 2026-12-26T13:37:14+09:00. [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) owns the controller and routing mechanism.
 
 ###### Verification Method
 

@@ -77,7 +77,7 @@ Accepted — 2026-03-30
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [Architecture owner](../01.descriptions/0001-argo-rollouts-progressive-delivery.md) | N/A — no whole-document supersession | N/A — no active Spec package |
+| [Architecture owner](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) | N/A — no whole-document supersession | N/A — no active Spec package |
 
 #### 결정의 결과
 
@@ -103,5 +103,5 @@ Accepted — 2026-03-30
 - [PROD-ADR-0001](./0001-argocd-helm-install-with-app-of-apps.md) — ArgoCD GitOps model
 - [PROD-ADR-0006](./0006-argo-notifications-slack.md) — Rollouts event notifications
 - **Requirement**: [REQ-0001](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) — REQ-0001-FR-0001, REQ-0001-FR-0002, REQ-0001-FR-0003, REQ-0001-IF-0001, REQ-0001-IF-0002, REQ-0001-IF-0003
-- [ARD](../01.descriptions/0001-argo-rollouts-progressive-delivery.md)
+- [ARD](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)
 - **Spec**: N/A — no active Spec package

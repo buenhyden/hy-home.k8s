@@ -1,10 +1,10 @@
 ---
 title: "Manual Document Disposition Review"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0010"
 scope:
   subject: "hy-home.k8s"
@@ -128,20 +128,18 @@ evidence without the archive sweeps.
 4. **Existing evidence owners.** Record consumer and hold findings,
    disposition authority, source identity and recovery results in the owning
    Task's existing Inputs, Approval and Safety Boundaries, and Evidence
-   sections for every document type. For Stage 01-03 documents, record a
-   completed disposition in the current semantic owner's existing Archived
-   Lineage. Other types keep their profile's existing reciprocal lifecycle or
-   disposition relationships; this amendment does not require them to add an
-   Archived Lineage table. A routine disposition belongs to its existing
+   sections for every document type. Under
+   [WS-ADR-0019](./0019-package-exit-and-current-namespace-identity.md), the
+   Archived Lineage tables were retired (removed at P17 on 2026-12-12) and
+   finished Stage 03 packages exit without `commit:path` recovery proof once
+   their durable obligations live in current owners; every other
+   Git-history-only disposition retains Decision 3's recovery proof in the
+   owning Task. Other types keep their profile's existing reciprocal lifecycle
+   or disposition relationships. A routine disposition belongs to its existing
    work item and does not require a new Spec or a separate retention ledger.
    When a completed Stage 03 package includes its own evidence-owning Task,
    freeze the package's consumer, hold, authority and method decision in that
-   Task before its final source commit. After that commit and before deleting
-   any package file, record the actual reachable source and temporary byte
-   comparison for each retired Spec, Plan and Task file in the surviving
-   requirement owner's existing Archived Lineage, linked to the Task decision.
-   Recording a file's final-byte proof inside itself would change the bytes
-   being proved. This owner-location rule preserves every recovery condition.
+   Task before its final source commit.
 5. **Local deferral.** Missing evidence, unknown or unresolved holds,
    unsatisfied consumers, or unavailable authority defer only the affected
    disposition. Preserve the source in place, name the missing condition and

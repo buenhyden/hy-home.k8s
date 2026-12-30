@@ -171,7 +171,7 @@ no live cluster state by itself.
 | --- | --- |
 | requires | [Argo Rollouts progressive delivery requirements](../../01.requirements/0001-argo-rollouts-progressive-delivery.md) |
 | requires | [Current local GitOps platform requirements](../../01.requirements/0004-current-local-gitops-platform.md) |
-| designs | [PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md) |
+| designs | [PROD-AD-0003](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) |
 | cites | [PROD-ADR-0024](./0024-component-version-clause-amendment.md) |
 
 ### 외부 근거

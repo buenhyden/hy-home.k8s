@@ -1,10 +1,10 @@
 ---
 title: "Formatting and Linting Policy"
-version: "3.0.5"
+version: "3.0.6"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0003"
 scope:
   subject: "hy-home.k8s"
@@ -72,7 +72,7 @@ Exclusions of files from formatters and linters are stated under [Requirements](
 | FMT-R007 | Always | Scope a rule by capability, not by exclusion. Prefer configuring a checker to understand a file shape over excluding the tree that has that shape. | Semantic review | none |
 | FMT-R008 | Always | State a cause for every suppression and classify it as a deliberate authoring convention, a rule blocked by documents the lifecycle policy forbids editing, or living debt to be retired by fixing the documents. A bare disabled rule hides which of the three it is. | Semantic review | none |
 | FMT-R009 | Always | Linters report. Shfmt, Ruff format and whitespace hooks rewrite their input files. QA runs them inside an isolated snapshot, detects changed bytes and fails without modifying the source tree/index. An explicitly approved fix uses the same pinned hooks with `--files` naming only reviewed source paths; inspect the diff, restage and refresh the affected evidence afterward. | `selected-style` | none |
-| FMT-R010 | Always | ShellCheck and shfmt cover shell scripts under `scripts/`, `infrastructure/` and both provider hook directories, plus the extensionless `scripts/githooks/` entries (`pre-commit`, `commit-msg`, `pre-push`). Ruff's explicit Python type restriction keeps Markdown with its own reporting linter. | `.pre-commit-config.yaml` | none |
+| FMT-R010 | Always | ShellCheck and shfmt cover shell scripts under `scripts/`, `infrastructure/`, `.claude/hooks/`, and `.codex/hooks/`, plus the extensionless `scripts/githooks/` entries (`pre-commit`, `commit-msg`, `pre-push`); Antigravity's hook adapter is Python (`scripts/antigravity_hook.py`) and covered by Ruff. Ruff's explicit Python type restriction keeps Markdown with its own reporting linter. | `.pre-commit-config.yaml` | none |
 | FMT-R011 | Always | Never suppress a rule for a whole file when the conflict is one rule. A whole-file exemption silently drops every other rule on that file. | Semantic review | none |
 | FMT-R012 | Always | Exclude `docs/98.archive/` from every auto-fixing formatter and from Markdown lint: it is unvalidated history. The three whitespace hooks share one hook-local exclusion for it, which also covers the raw paired-trial outputs `.agents/evaluations/harnesses/*/baseline.md` and `with-skill.md` (Markdown lint ignores the same files). Secret scanners are not excluded. | `.markdownlint-cli2.yaml` | none |
 

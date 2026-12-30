@@ -1,10 +1,10 @@
 ---
 title: "로컬 검증 환경 준비 가이드"
-version: "2.0.5"
+version: "2.0.6"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-28"
+updated: "2026-12-30"
 artifact_id: "WS-ENV-0001"
 scope:
   subject: "hy-home.k8s"
@@ -48,13 +48,13 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
   준비 단계에서 확인한다.
 - 런타임 기준 버전. CI와 로컬이 같은 기준을 쓰며, 패치는 고정하지 않고 설치된
   최신을 쓴다. 기준을 올릴 때는 표의 적용 위치를 같은 변경에서 모두 바꾼다.
-  `tests/test_validation_tooling_ownership.py`가 README와 CI 계약 검사를 뺀
-  위치의 일치를 검사하고, CI 계약 검사는 워크플로와의 일치를 스스로 검사한다.
+  [`tests/test_validation_tooling_ownership.py`](../../../tests/test_validation_tooling_ownership.py)가 README와 CI 계약 검사를 뺀
+  위치의 일치를 검사하고, [CI 계약 검사](../../../scripts/validate-ci-python-contract.py)는 워크플로와의 일치를 스스로 검사한다.
 
   | 대상 | 기준 | 적용 위치 |
   | --- | --- | --- |
-  | Python | 3.14 | [`.python-version`](../../../.python-version), CI 워크플로 3개, CI 계약 검사, Ruff 대상, lock, 루트 README. |
-  | Node | 26 | [`.node-version`](../../../.node-version), [`.nvmrc`](../../../.nvmrc), [pre-commit 설정](../../../.pre-commit-config.yaml)(nodeenv 제약으로 26 계열의 정확한 버전), 루트 README. Node hook(markdownlint)이 사용한다. |
+  | Python | 3.14 | [`.python-version`](../../../.python-version), CI 워크플로 3개([`ci.yml`](../../../.github/workflows/ci.yml)·[`pr-metadata.yml`](../../../.github/workflows/pr-metadata.yml)·[`cache-warm.yml`](../../../.github/workflows/cache-warm.yml)), [CI 계약 검사](../../../scripts/validate-ci-python-contract.py), [Ruff 대상](../../../.ruff.toml), [lock](../../../.github/requirements/ci-validation.txt), [루트 README](../../../README.md). |
+  | Node | 26 | [`.node-version`](../../../.node-version), [`.nvmrc`](../../../.nvmrc), [pre-commit 설정](../../../.pre-commit-config.yaml)(nodeenv 제약으로 26 계열의 정확한 버전), [루트 README](../../../README.md). Node hook(markdownlint)이 사용한다. |
   | ECMAScript | ES2025 | 현재 JavaScript·TypeScript 파일이 없어 설정 파일도 없다. 처음 추가할 때 `target`과 lint의 언어 버전을 ES2025로 정한다. |
 
 - 계정이 소유하고 group·other가 쓸 수 없는 checkout 바깥의 환경 경로.
@@ -94,17 +94,21 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
      --requirement .github/requirements/ci-validation.txt
    ```
 
-3. 검증에 쓸 Python과 `pre-commit`의 실제 경로·판본, 환경 내부 파일의 소유자와
-   쓰기 권한을 확인한다. 선택한 환경의 경로, lock revision, interpreter와 도구 identity를
-   소유 Task에 기록한다. QA의 Python gate는 호출한 interpreter를 사용하지만
-   shell validator는 닫힌 시스템 `PATH`를 사용하므로 두 identity를 구분한다.
+3. 검증에 쓸 Python과 `pre-commit`의 실제 경로·판본, 환경 내부 파일과
+   해석된 `python3` 실체(`$python_target`)의 소유자(실행 계정 또는 root)와
+   쓰기 권한을 확인한다([`chained-hook.sh`](../../../scripts/githooks/chained-hook.sh)의
+   검사 조건과 동일하게 symlink 자체는 제외한다). 선택한 환경의 경로,
+   lock revision, interpreter와 도구 identity를 소유 Task에 기록한다. QA의
+   Python gate는 호출한 interpreter를 사용하지만 shell validator는 닫힌
+   시스템 `PATH`를 사용하므로 두 identity를 구분한다.
 
    ```bash
    "$HOME/.venvs/hyhome-validation/bin/python" -c 'import sys; print(sys.executable)'
    "$HOME/.venvs/hyhome-validation/bin/python" --version
    "$HOME/.venvs/hyhome-validation/bin/pre-commit" --version
    stat -c '%U %a %n' "$HOME/.venvs/hyhome-validation"
-   find "$HOME/.venvs/hyhome-validation" \( ! -user "$(id -un)" -o -perm /022 \) -print
+   python_target="$(realpath -e -- "$HOME/.venvs/hyhome-validation/bin/python3")"
+   find "$HOME/.venvs/hyhome-validation" "$python_target" ! -type l \( -perm /022 -o \( ! -uid "$(id -u)" ! -uid 0 \) \) -print
    ```
 
 4. hook에서 이 환경을 쓸 때는 [Git Policy](../03.process/0004-git.md)의

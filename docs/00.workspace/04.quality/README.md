@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/04.quality"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 
 # 00.workspace/04.quality
@@ -53,13 +53,13 @@ updated: "2026-12-22"
 
 ##### Owners
 
-SAFE-R011, R012, R017~R019는 `.agents/governance/approval-and-safety.md`가 소유한다.
+`SAFE-R011`, `R012`, `R017`~`R019`는 [agent safety execution policy](../../../.agents/governance/approval-and-safety.md)가 소유한다.
 
 #### Usage
 
 ##### Entry Points
 
-1. 검사 의무는 quality 정책과 `scripts/validation/registry.json`이 소유하며 WS-QUA-0004은 그 안내만 한다.
+1. 검사 의무는 [품질 정책](./0001-quality.md)과 [검증 레지스트리](../../../scripts/validation/registry.json)가 소유하며 `WS-QUA-0004`는 그 안내만 한다.
 
 ###### Upstream and Downstream
 

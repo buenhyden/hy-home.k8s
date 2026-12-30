@@ -1,10 +1,10 @@
 ---
 title: "독립 검토 읽기 전용 환경 가이드"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ENV-0002"
 scope:
   subject: "hy-home.k8s"
@@ -42,11 +42,15 @@ CLI 성공은 이전 Desktop→SSH workspace-write/null-profile 실패를 고치
 #### 지원 OS 및 툴체인 매트릭스
 
 `command -v codex`, `codex --version`, `codex sandbox --help`,
-`command -v claude`, `claude --version`, `claude --help`로 사용될 binary와
-기능을 확인한다. 마지막 조사 시 PATH Codex CLI는 0.169.0, Desktop daemon은
-0.171.0, Claude는 2.1.328이었다. 다음 실행은 그때의 실제 판본을 다시
-기록한다. Codex ChatGPT login과 Claude claude.ai firstParty Max는
-인증 메타데이터이며 무료 호출이나 정확한 청구액의 증거가 아니다.
+`command -v claude`, `claude --version`, `claude --help`, `command -v agy`,
+`agy --version`으로 사용될 binary와 기능을 확인한다.
+2026-12-30 호스트 CLI 조회 시 PATH 기준 설치 판본은 `codex-cli 0.179.0`,
+`claude 2.1.358 (Claude Code)`, `agy 1.6.2`다. 아래 과거 독립 검토
+실측 기록은 2026-11-20 당시 판본(`Codex CLI 0.169.0`, Desktop daemon
+`0.171.0`, `Claude 2.1.328`)에서 수행된 것이며, 현재 판본에 자동 승계하지
+않는다. 다음 실제 독립 검토 실행 시 그 시점의 설치 판본과 권한 경계를
+다시 관측해 기록한다. Codex ChatGPT login과 Claude claude.ai firstParty
+Max는 인증 메타데이터이며 무료 호출이나 정확한 청구액의 증거가 아니다.
 
 계정 소유 임시 경로에 작은 dummy source와 가짜 secret sentinel을 만든다.
 실제 비밀이나 개인 원문은 복사하지 않는다. 임시 source, 검토용 diff
@@ -182,5 +186,8 @@ workspace-write/null-profile은 아직 읽기 전용 증거가 아니다.
 
 ### 외부 근거
 
-동봉 D06/D07의 공식 Codex·Claude 자료 요약을 설계 입력으로 사용했다.
-설치 판본의 실제 동작은 provider note와 Task의 한정된 관측으로 판정한다.
+공식 Codex·Claude·Antigravity 문서 참조는 [Claude provider note](../../../.claude/provider.md),
+[Codex provider note](../../../.codex/provider.md),
+[Antigravity provider note](../../../.agents/providers/antigravity/provider.md)가
+소유한다. 설치 판본의 실제 동작은 각 provider note와 Task의 한정된 관측으로
+판정한다.
