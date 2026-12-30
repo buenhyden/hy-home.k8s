@@ -1,10 +1,10 @@
 ---
 title: "hy-home.k8s"
-version: "1.0.10"
+version: "1.0.11"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-28"
+updated: "2026-12-30"
 ---
 # hy-home.k8s
 
