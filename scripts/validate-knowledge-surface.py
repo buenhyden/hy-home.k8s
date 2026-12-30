@@ -372,9 +372,11 @@ def _check_document(
             continue
         try:
             owner = _read_document(target, candidate)
-            owners[candidate] = tuple(
-                _spans(_words(text), DUPLICATE_SPAN_WORDS)
-                for text in (_body(owner), FRONTMATTER.sub("", owner, count=1))
+            owners[candidate] = (
+                _spans(_words(_body(owner)), DUPLICATE_SPAN_WORDS),
+                _spans(
+                    _words(FRONTMATTER.sub("", owner, count=1)), DUPLICATE_SPAN_WORDS
+                ),
             )
         except KnowledgeSurfaceError:
             continue

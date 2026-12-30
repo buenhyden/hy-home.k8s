@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 import yaml
+import yaml.constructor
+import yaml.resolver
 
 
 DIRECT_REQUIREMENTS_PATH = Path(".github/requirements/ci-validation.in")
@@ -1272,14 +1274,13 @@ def _validate_pre_commit_revisions(
     lines = text.splitlines()
     for repo, revision in observed.items():
         rev_node = repo_nodes.get(repo)
-        if rev_node is None or rev_node.start_mark.line >= len(lines):
+        mark = rev_node.start_mark if rev_node is not None else None
+        if mark is None or mark.line >= len(lines):
             fail(
                 "CI-PRECOMMIT-REV",
                 "every pre-commit repository must retain its semantic rev node",
             )
-        if not re.fullmatch(
-            rf"    rev: {revision} # frozen: \S+", lines[rev_node.start_mark.line]
-        ):
+        if not re.fullmatch(rf"    rev: {revision} # frozen: \S+", lines[mark.line]):
             fail(
                 "CI-PRECOMMIT-REV",
                 "every pre-commit rev node must retain a frozen source-tag comment",

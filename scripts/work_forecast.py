@@ -46,7 +46,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import fmean
 from typing import Any
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -274,7 +274,7 @@ class Forecasts:
             raise ForecastError(f"FORECAST_IDENTITY: {exc}") from None
 
     @contextlib.contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
+    def _connect(self) -> Generator[sqlite3.Connection]:
         connection = (
             sqlite3.connect(
                 f"{self.path.resolve().as_uri()}?mode=ro",
@@ -293,7 +293,7 @@ class Forecasts:
             connection.close()
 
     @contextlib.contextmanager
-    def _write(self) -> Iterator[tuple[sqlite3.Connection, str]]:
+    def _write(self) -> Generator[tuple[sqlite3.Connection, str]]:
         """One immediate transaction whose clock reading is not behind the store."""
         now = self.clock()
         if now.utcoffset() is None:
@@ -354,9 +354,8 @@ class Forecasts:
             _amount(name, value, "FORECAST_QUANTILES")
             for name, value in (("p30", p30), ("p50", p50), ("p80", p80))
         ]
-        if any(value is None for value in values) or not (
-            values[0] <= values[1] <= values[2]
-        ):
+        low, middle, high = values
+        if low is None or middle is None or high is None or not low <= middle <= high:
             raise ForecastError("FORECAST_QUANTILES: need p30 <= p50 <= p80")
         with self._write() as (connection, now):
             live = connection.execute(

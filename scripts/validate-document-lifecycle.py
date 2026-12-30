@@ -15,12 +15,12 @@ import re
 import subprocess
 import sys
 from collections import OrderedDict
-from collections.abc import Iterator
+from collections.abc import Generator
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType, ModuleType
-from typing import Any
+from typing import Any, cast
 from collections.abc import Callable, Mapping, Sequence
 from urllib.parse import unquote
 
@@ -214,7 +214,7 @@ def _load_canonical_markdown_module() -> ModuleType:
 
 
 @contextlib.contextmanager
-def _git_environment_scope() -> Iterator[None]:
+def _git_environment_scope() -> Generator[None]:
     original = {
         key: value for key, value in os.environ.items() if key.startswith("GIT_")
     }
@@ -1006,7 +1006,8 @@ def _local_plan_task_contract_issues(
         promotion_heading = plan_headings(plan)[0] if plan is not None else None
         receipt_heading = _form_heading(registry, "task", "task.handoff.1")
         if (
-            plan_path not in proposed_texts
+            plan_path is None
+            or plan_path not in proposed_texts
             or promotion_heading is None
             or receipt_heading is None
         ):
@@ -1140,7 +1141,7 @@ def _local_plan_task_contract_issues(
         task_metadata = frontmatter_mapping(proposed_texts[path])
         plan_metadata = (
             frontmatter_mapping(proposed_texts[plan_path])
-            if plan_path in proposed_texts
+            if plan_path is not None and plan_path in proposed_texts
             else {}
         )
         prior_task = base_documents.get(path)
@@ -2517,7 +2518,7 @@ class _CumulativeHistoryCache:
             {
                 path: oid
                 for path, oid in blobs.items()
-                if reference_blobs.get(path) != oid
+                if cast(Mapping[PurePosixPath, str], reference_blobs).get(path) != oid
             }
             if prior_snapshot is not None or reuse_seed
             else blobs
@@ -2571,18 +2572,26 @@ class _CumulativeHistoryCache:
                     self.seed_documents,
                     self.seed_texts,
                 )
-            snapshot = (
-                MappingProxyType(
-                    {
-                        path: changed_documents.get(path, reference_documents.get(path))
-                        for path in blobs
-                    }
-                ),
-                MappingProxyType(
-                    {
-                        path: changed_texts.get(path, reference_texts.get(path))
-                        for path in blobs
-                    }
+            snapshot = cast(
+                tuple[
+                    Mapping[PurePosixPath, LifecycleDocument],
+                    Mapping[PurePosixPath, str],
+                ],
+                (
+                    MappingProxyType(
+                        {
+                            path: changed_documents.get(
+                                path, reference_documents.get(path)
+                            )
+                            for path in blobs
+                        }
+                    ),
+                    MappingProxyType(
+                        {
+                            path: changed_texts.get(path, reference_texts.get(path))
+                            for path in blobs
+                        }
+                    ),
                 ),
             )
             if any(value is None for mapping in snapshot for value in mapping.values()):
@@ -3044,7 +3053,7 @@ def _admit_cumulative_create_diagnostics(
 
 
 def _policy_code_section(
-    registry_blob: Mapping[str, object],
+    registry_blob: Mapping[str, Any],
 ) -> PolicyCodeSection | None:
     """The code records and reserved codes of one registry blob.
 
@@ -3335,7 +3344,11 @@ def _relocate_changes(
     targets = frozenset(relocations.values())
     out: list[Change] = []
     for change in changes:
-        if change.kind == "R" and change.old_path in relocations:
+        if (
+            change.kind == "R"
+            and change.old_path is not None
+            and change.old_path in relocations
+        ):
             if relocations[change.old_path] != change.path:
                 out.append(change)
             elif base_blobs.get(change.path) != proposed_blobs.get(change.path):
@@ -3808,7 +3821,7 @@ def _completion_document_diagnostics(
                 profile=documents[path].profile_id if path in documents else "",
                 expected_transition="complete Spec criterion -> Plan assignment -> Task PASS evidence",
                 observed_transition=detail,
-                base_mode=base_mode,
+                base_mode=cast(Any, base_mode),
                 evidence_gap=(
                     "exact Git index package traceability"
                     if base_mode == "completion"
@@ -3933,10 +3946,10 @@ def _completion_document_diagnostics(
         plan_contract = profiles["sdlc/plan"].body_contract
         assert plan_contract is not None
         for entry in plan_rows:
-            source = entry[plan_contract.source_link_column]
+            source = entry[cast(str, plan_contract.source_link_column)]
             criteria = task_criterion_ids(source)
             task_path = linked_target(
-                plan_path, entry[plan_contract.target_link_column]
+                plan_path, entry[cast(str, plan_contract.target_link_column)]
             )
             source_links = adapter._extract_links(
                 source, definitions_text=texts[plan_path]
@@ -3982,7 +3995,7 @@ def _completion_document_diagnostics(
                 except InvocationError:  # An unborn fixture has no comparison base.
                     prior_oid = None
                 if prior_oid is not None:
-                    prior_text = _blob_text(root, prior_oid, current_path)
+                    prior_text = cast(str, _blob_text(root, prior_oid, current_path))
                     baseline_texts[current_path] = prior_text
                     baseline_documents[current_path] = document_from_text(
                         registry, current_path, prior_text
@@ -4044,7 +4057,7 @@ def _completion_document_diagnostics(
                         "direct indexed parent identity differs from the package path",
                     )
             entries = rows(task_path)
-            binding = profiles["sdlc/task"].body_contract.task_execution  # type: ignore[union-attr]
+            binding = cast(Any, profiles["sdlc/task"].body_contract).task_execution
             if not entries or binding is None:
                 fail(task_path, "COMPLETION-TASK", "bound Task rows missing")
                 continue

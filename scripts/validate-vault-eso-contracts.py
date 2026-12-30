@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+import yaml.constructor
+import yaml.resolver
 
 
 EXPECTED_KIND = "ClusterSecretStore"

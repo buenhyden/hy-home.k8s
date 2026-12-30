@@ -161,7 +161,7 @@ def chart_applications(root: Path) -> list[tuple[Path, dict[str, Any]]]:
             or not all(
                 source.get(key) for key in ("chart", "repoURL", "targetRevision")
             )
-            or "sources" in spec
+            or "sources" in (spec or {})
         ):
             raise AssuranceError(f"chart source in a form that is not read: {name}")
         found.append((path, document))

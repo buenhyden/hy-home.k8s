@@ -10,6 +10,7 @@ import subprocess
 import time
 from pathlib import Path
 from collections.abc import Mapping, Sequence
+from typing import IO, cast
 
 
 class BoundedInputError(ValueError):
@@ -206,7 +207,7 @@ def run(
             if not events:
                 raise subprocess.TimeoutExpired(list(argv), timeout)
             for key, _mask in events:
-                stream = key.fileobj
+                stream = cast(IO[bytes], key.fileobj)
                 name = key.data
                 if name == "stdin":
                     try:

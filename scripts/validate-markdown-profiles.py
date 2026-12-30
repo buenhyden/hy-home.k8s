@@ -17,7 +17,7 @@ from functools import lru_cache
 from html import unescape
 from pathlib import Path, PurePosixPath
 from types import ModuleType
-from typing import Any
+from typing import Any, cast
 from collections.abc import Iterator, Mapping, Sequence
 from zoneinfo import ZoneInfo
 
@@ -1465,6 +1465,8 @@ def _policy_rule_diagnostics(
     )
     if heading is None or profile.mode != "authored":
         return []
+    # A heading exists only when all three were found above.
+    assert ids is not None and core is not None and level is not None
     section = _exact_heading_section(body, "#" * heading[0] + " " + heading[1])
     if section is None:
         return []
@@ -1488,7 +1490,7 @@ def _policy_rule_diagnostics(
             for token in scan.tokens
             if policy or token.rsplit("-R", 1)[0] not in registered
         ]
-        if (scan.units if policy else ()) or tokens or carried:
+        if (policy and scan.units) or tokens or carried:
             return [
                 found(
                     "POLICY-RULE-CODE",
@@ -2636,7 +2638,9 @@ def document_language_diagnostics(
                 language_payload(text, "english-only"), "english-only", contract
             )
         )
-    for pending in sorted(contract.pending_paths - checked, key=PurePosixPath.as_posix):
+    for pending in sorted(
+        contract.pending_paths - checked, key=lambda item: item.as_posix()
+    ):
         diagnostics.append(
             Diagnostic(
                 "LANG-PENDING",
@@ -2738,7 +2742,7 @@ def validate_document_text(
     frontmatter_schema: Mapping[str, Any] | None = None,
     include_body: bool = True,
     historical_completed: bool = False,
-    common_binding: object | None = None,
+    common_binding: Any = None,
 ) -> list[Diagnostic]:
     """Validate exact caller-supplied text without consulting filesystem bytes."""
 
@@ -2835,7 +2839,7 @@ def validate_document_text(
                 metadata if "status" in metadata else {**metadata, "status": status},
                 profile_id=profile.profile_id,
                 binding=common_binding,
-                scope_subject=scope_subject,
+                scope_subject=cast(str, scope_subject),
                 scope_layer=scope_layer,
             )
         except CommonDocumentError as exc:

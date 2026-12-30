@@ -13,7 +13,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Generator, Mapping, Sequence
+from typing import Any
 
 import yaml
 
@@ -161,7 +162,7 @@ def _selected_regular_files(
 
 def _style_repositories(
     config: bytes,
-) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     try:
         parsed = yaml.safe_load(config)
     except yaml.YAMLError as exc:
@@ -171,9 +172,9 @@ def _style_repositories(
     default_stages = parsed.get("default_stages", ["pre-commit"])
     if not isinstance(default_stages, list) or "manual" not in default_stages:
         raise StyleError("STYLE-CONFIG: manual stage is required")
-    whitespace: list[dict[str, object]] = []
-    language: list[dict[str, object]] = []
-    markdown: list[dict[str, object]] = []
+    whitespace: list[dict[str, Any]] = []
+    language: list[dict[str, Any]] = []
+    markdown: list[dict[str, Any]] = []
     seen: set[str] = set()
     for repo in parsed["repos"]:
         if not isinstance(repo, dict) or not isinstance(repo.get("hooks"), list):
@@ -225,7 +226,7 @@ def _style_repositories(
 
 
 def _language_files(
-    selected: dict[str, bytes], language: dict[str, object]
+    selected: dict[str, bytes], language: dict[str, Any]
 ) -> dict[str, bytes]:
     shell_patterns = [
         re.compile(hook["files"])
@@ -242,7 +243,7 @@ def _language_files(
 
 
 @contextmanager
-def _hook_cache_environment(root: Path) -> Iterator[dict[str, str]]:
+def _hook_cache_environment(root: Path) -> Generator[dict[str, str]]:
     """Use the runner's trusted cache or one private cache for all style phases."""
 
     existing = os.environ.get("PRE_COMMIT_HOME")
@@ -273,7 +274,7 @@ def _cache_paths(cache: Path) -> dict[str, str]:
 
 def _private_check(
     files: dict[str, bytes],
-    config: dict[str, object],
+    config: dict[str, Any],
     trusted_files: dict[str, bytes],
     cache_environment: Mapping[str, str],
 ) -> None:

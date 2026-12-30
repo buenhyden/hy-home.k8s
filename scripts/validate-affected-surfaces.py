@@ -219,7 +219,7 @@ def _validate_direct_script_argv(identifier: str, argv: Sequence[str]) -> str | 
             "SURFACE-VALIDATOR-ARGV-SCRIPT",
             f"{identifier} script operand must be a normalized repository path",
         )
-    if not normalized_script.endswith(interpreter["scriptSuffixes"]):
+    if not normalized_script.endswith(tuple(interpreter["scriptSuffixes"])):
         fail(
             "SURFACE-VALIDATOR-ARGV-SCRIPT",
             f"{identifier} script {normalized_script!r} does not match {executable}",

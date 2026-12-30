@@ -23,7 +23,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, IO, cast
 from collections.abc import MutableMapping, Mapping, Sequence
 
 
@@ -790,7 +790,7 @@ def exact_success_marker_count(stdout: str | bytes, marker: str) -> int:
     return sum(line == marker for line in stdout.splitlines())
 
 
-def _close_pipe(pipe: BinaryIO | None) -> bool:
+def _close_pipe(pipe: IO[bytes] | None) -> bool:
     """Close one pipe without letting an ordinary close failure escape."""
 
     if pipe is None:
@@ -1194,7 +1194,7 @@ def cleanup_process_group(
     leader_pidfd = getattr(process, "_validation_leader_pidfd", None)
     if isinstance(leader_pidfd, int):
         pidfds[process.pid] = leader_pidfd
-        process._validation_leader_pidfd = None
+        setattr(process, "_validation_leader_pidfd", None)
     try:
         try:
             previous_mask = _block_interrupt_signals()
@@ -1486,7 +1486,7 @@ def _run_bounded_command_locked(
             process.stderr = stderr_read
             # Pin the leader identity before unmasking.  Cleanup assumes
             # ownership of this descriptor and closes it exactly once.
-            process._validation_leader_pidfd = os.pidfd_open(process.pid, 0)
+            setattr(process, "_validation_leader_pidfd", os.pidfd_open(process.pid, 0))
         except BaseException as exc:
             spawn_exception = exc
 
@@ -1520,6 +1520,7 @@ def _run_bounded_command_locked(
                 stderr=accumulators["stderr"].result(complete=False),
                 cleanup_complete=selector_ok and spawn_cleanup,
             )
+        assert process is not None  # The branch above returned or raised.
         if spawn_exception is not None:
             if cleanup_deadline is None:
                 cleanup_deadline = time.monotonic() + max(0.0, cleanup_seconds)
@@ -1603,7 +1604,7 @@ def _run_bounded_command_locked(
 
             for key, _mask in events:
                 name = key.data
-                pipe = key.fileobj
+                pipe = cast(IO[bytes], key.fileobj)
                 accumulator = accumulators[name]
                 unread_capacity = max(
                     1, accumulator.limit_bytes - accumulator.observed_bytes + 1
@@ -1716,7 +1717,7 @@ def _run_bounded_command_locked(
             leader_pidfd = getattr(process, "_validation_leader_pidfd", None)
             if isinstance(leader_pidfd, int):
                 _close_fd(leader_pidfd)
-                process._validation_leader_pidfd = None
+                setattr(process, "_validation_leader_pidfd", None)
         _close_pipe(stdout_read)
         _close_pipe(stderr_read)
         _close_fd(stdout_read_fd)
@@ -2339,6 +2340,7 @@ def run_selected(
         if observed_results is not None:
             observed_results[identifier] = status
         if document_pair and identifier == "links-and-owners":
+            assert leaf_results is not None  # Read above for the document pair.
             print(
                 result_line(
                     leaf_results["markdown-profiles"],

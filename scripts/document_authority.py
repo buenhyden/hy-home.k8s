@@ -13,7 +13,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, IO, cast
 from collections.abc import Mapping, Sequence
 
 
@@ -347,7 +347,8 @@ def run_bounded_process(
             for key, _ in events:
                 name, limit = key.data
                 chunk = os.read(
-                    key.fileobj.fileno(), min(64 * 1024, limit - sizes[name] + 1)
+                    cast(IO[bytes], key.fileobj).fileno(),
+                    min(64 * 1024, limit - sizes[name] + 1),
                 )
                 if not chunk:
                     streams.unregister(key.fileobj)

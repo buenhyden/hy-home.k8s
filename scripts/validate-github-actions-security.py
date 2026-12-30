@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
+import yaml.constructor
+import yaml.resolver
 
 
 REMOTE_REF = re.compile(r"^[^\s/@]+/[^\s@]+(?:/[^\s@]+)*@([0-9a-f]{40})$")

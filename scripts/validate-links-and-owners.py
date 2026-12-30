@@ -8,6 +8,7 @@ import bisect
 import collections
 import hashlib
 import html
+import html.entities
 import importlib.util
 import json
 import os
@@ -550,7 +551,7 @@ def _build_context(
             continue
         text = read_repository_text(root, path)
         texts[path] = text
-        metadata[path] = frontmatter_mapping(text)
+        metadata[path] = dict(frontmatter_mapping(text))
     adapters: dict[PurePosixPath, PurePosixPath] = {}
     for adapter in inventory.current_symlink_paths:
         raw_target = os.readlink(root / adapter)
@@ -4556,7 +4557,11 @@ def _body_contract_link_diagnostics(
                     continue
                 for raw_link in raw_links:
                     kind, target = _local_destination(path, raw_link)
-                    if kind == "local" and target.is_relative_to(ARCHIVE_ROOT):
+                    if (
+                        kind == "local"
+                        and target
+                        and target.is_relative_to(ARCHIVE_ROOT)
+                    ):
                         continue  # WS-ADR-0008: links into the archive are unchecked.
                     if kind not in {"local", "anchor"} or target not in known_paths:
                         diagnostics.append(
@@ -5102,7 +5107,7 @@ def readme_navigation_diagnostics(
                 )
             continue
         diagnostics.extend(found)
-    for exempt in sorted(navigation.exempt_paths, key=PurePosixPath.as_posix):
+    for exempt in sorted(navigation.exempt_paths, key=lambda item: item.as_posix()):
         if tree.kind(exempt) is None:
             diagnostics.append(
                 _diag(
@@ -5113,7 +5118,7 @@ def readme_navigation_diagnostics(
                     "exempt path is not tracked",
                 )
             )
-    for pending in sorted(navigation.pending_paths, key=PurePosixPath.as_posix):
+    for pending in sorted(navigation.pending_paths, key=lambda item: item.as_posix()):
         if tree.kind(pending) is None:
             diagnostics.append(
                 _diag(
@@ -5130,11 +5135,7 @@ def readme_navigation_diagnostics(
 def _readme_navigation_diagnostics(context: Context) -> list[Diagnostic]:
     navigation = getattr(context, "readme_navigation", None)
     if navigation is None:
-        registry = (
-            context.document_registry
-            or context.current_registry
-            or load_registry(context.root)
-        )
+        registry = context.current_registry or load_registry(context.root)
         navigation = registry.readme_navigation
     readmes = {
         path: ReadmeSource(context.profiles[path].profile_id, context.texts[path])

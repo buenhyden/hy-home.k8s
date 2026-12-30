@@ -15,7 +15,7 @@ import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any
-from collections.abc import Iterator, Sequence
+from collections.abc import Generator, Sequence
 
 import yaml
 
@@ -182,7 +182,7 @@ def _git(root: Path, *args: str, index: Path | None = None) -> bytes:
 
 
 @contextmanager
-def _disposable_index(root: Path) -> Iterator[tuple[Path, bytes]]:
+def _disposable_index(root: Path) -> Generator[tuple[Path, bytes]]:
     """Project the full index into an exclusive file for Git's stat refreshes."""
     index_path = root / ".git/index"
     index_before = read_bytes(index_path, max_bytes=MAX_INDEX_BYTES)

@@ -35,7 +35,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from collections.abc import Sequence
 
 import yaml
@@ -390,10 +390,13 @@ def up(
             run_id,
             "cluster",
             ordered,
-            {
-                key: profile[key]
-                for key in ("cpu", "memory_mib", "disk_mib", "seconds", "instances")
-            },
+            cast(
+                dict[str, int],
+                {
+                    key: profile[key]
+                    for key in ("cpu", "memory_mib", "disk_mib", "seconds", "instances")
+                },
+            ),
             {
                 "cluster": name,
                 "network": network,
@@ -626,6 +629,7 @@ def down(
     )
     if lease is None:
         raise ClusterError("CLUSTER_NOT_OWNED: exact cluster lease is unavailable")
+    assert isinstance(token, str)  # Only a string token finds a lease.
     if not CLUSTER_ENV.await_create_quiescent(admission, token):
         raise ClusterError(
             "CLUSTER_CLEANUP: exact cluster create is still active or unverified"
@@ -672,10 +676,11 @@ def expire(
     )
     if lease is None:
         return {"kept": run_id}
-    if time.time() < (
+    if time.time() < cast(
+        float,
         record.get("expires_at")
         if record
-        else lease["created_at"] + lease["budget"]["seconds"]
+        else lease["created_at"] + lease["budget"]["seconds"],
     ):
         return {"kept": run_id}
     if (not record or record.get("status") != "up") and not CLUSTER_ENV.creator_gone(
@@ -693,7 +698,7 @@ def expire(
         lambda row: (
             _cluster_owned(root, admission, row, run_id, token, PREFIX + run_id)
             and (
-                (record and record.get("status") == "up")
+                bool(record and record.get("status") == "up")
                 or CLUSTER_ENV.creator_gone(
                     row["intent"].get("pid"), row["intent"].get("start_ticks")
                 )
@@ -812,6 +817,7 @@ def sweep(root: Path, *, admission: Admission | None = None) -> dict[str, list[s
             record = _read_state(root, run_id) if run_id else None
             if (
                 lease
+                and run_id
                 and record
                 and _cluster_owned(
                     root, admission, lease, run_id, token, PREFIX + run_id

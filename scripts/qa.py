@@ -13,7 +13,7 @@ import json
 import re
 import os
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Literal, overload
 from collections.abc import Mapping, Sequence
 import stat
 import sys
@@ -23,6 +23,7 @@ from zoneinfo import ZoneInfo
 _spec = importlib.util.spec_from_file_location(
     "qa_validation_runner", Path(__file__).with_name("run-validation-lane.py")
 )
+assert _spec is not None and _spec.loader is not None
 runner = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = runner
 _spec.loader.exec_module(runner)
@@ -41,6 +42,10 @@ SNAPSHOT_FILE_LIMIT_BYTES = 8 * 1024 * 1024
 GIT_INDEX_LIMIT_BYTES = 16 * 1024 * 1024
 
 
+@overload
+def git(root: Path, *args: str, optional: Literal[False] = False) -> bytes: ...
+@overload
+def git(root: Path, *args: str, optional: bool) -> bytes | None: ...
 def git(root: Path, *args: str, optional: bool = False) -> bytes | None:
     environment = runner.closed_subprocess_environment()
     environment.update(
@@ -319,6 +324,7 @@ def repository_snapshot(root: Path, *, staged: bool = False):
             tree_identity(snapshot)  # Reject escaping index symlinks as well.
         else:
             git(snapshot, "read-tree", "HEAD")
+            assert before is not None  # Only a staged run skips the tree identity.
             for path, identity in before.items():
                 if identity is None:
                     continue
@@ -433,7 +439,10 @@ def base_revision(root: Path, profile: str, value: str | None) -> str:
                 " pass --base-ref with an all-zero base for an intentional new root"
             )
         return common.decode().strip()
-    return head_commit(root).decode().strip()
+    commit = head_commit(root)
+    if commit is None:
+        raise ValueError("QA-BASE: HEAD has no commit to compare with")
+    return commit.decode().strip()
 
 
 def changed_paths(root: Path, *, staged: bool) -> list[str]:

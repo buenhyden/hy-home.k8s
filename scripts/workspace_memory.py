@@ -27,7 +27,7 @@ import tempfile
 import uuid
 from pathlib import Path
 from typing import Any
-from collections.abc import Iterator, Sequence
+from collections.abc import Generator, Sequence
 
 SCHEMA_VERSION = 3
 STORE_DIR = ".workspace-memory"
@@ -898,7 +898,7 @@ class Store:
         return cls(path, root, caller_root(cwd))
 
     @contextlib.contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
+    def _connect(self) -> Generator[sqlite3.Connection]:
         if self.path.parent.is_symlink() or self.path.is_symlink():
             raise MemoryError_("MEMORY_UNAVAILABLE: store path is linked")
         connection = sqlite3.connect(
@@ -930,7 +930,7 @@ class Store:
             connection.close()
 
     @contextlib.contextmanager
-    def _write(self) -> Iterator[sqlite3.Connection]:
+    def _write(self) -> Generator[sqlite3.Connection]:
         with self._connect() as connection:
             connection.execute("begin immediate")
             try:
