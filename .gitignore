@@ -26,6 +26,8 @@ tests/_tmp_*
 # IDE
 .vscode/
 .idea/
+# Editor history can hold copies of local environment files.
+.history/
 .DS_Store
 *.swp
 *.swo
