@@ -31,6 +31,9 @@ SCHEMA_SOURCE_COMMIT = "e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1"
 SOURCE_REPO = "https://github.com/buenhyden/hy-home.k8s.git"
 SOURCE_REVISION = "main"
 SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
+CRD_SCHEMA_DIR = SCHEMA_DIR / "crds"
+CRD_SCHEMA_SOURCE = "installed-cluster-crds-2026-12-30"
+CRD_SCHEMA_NORMALIZATION = "openapi-v3-to-json-schema-draft202012-compact"
 KNOWN_CR = {
     "argoproj.io/v1alpha1:AnalysisTemplate",
     "argoproj.io/v1alpha1:AppProject",
@@ -637,17 +640,39 @@ def _schema_manifest(corpus: Path) -> dict[str, Any]:
     return data["schemas"]
 
 
+def _crd_schema_manifest(corpus: Path) -> dict[str, Any]:
+    manifest_path = corpus / "manifest.json"
+    if not manifest_path.exists():
+        return {}
+    try:
+        data = json.loads(_read_regular(manifest_path, 32768))
+    except (ValueError, UnicodeError) as exc:
+        raise AssuranceError("invalid pinned CRD schema manifest") from exc
+    if not isinstance(data, dict) or (
+        data.get("source") != CRD_SCHEMA_SOURCE
+        or data.get("normalization") != CRD_SCHEMA_NORMALIZATION
+        or not isinstance(data.get("schemas"), dict)
+    ):
+        raise AssuranceError("unexpected pinned CRD schema source")
+    return data["schemas"]
+
+
 def schema_class(gvk: str) -> str:
-    """PASS with a pinned schema; SKIPPED for a known CRD without one; else UNSUPPORTED."""
+    """PASS with a pinned built-in or CRD schema; SKIPPED for an unvendored KNOWN_CR; else UNSUPPORTED."""
+    if gvk in _schema_manifest(SCHEMA_DIR) or gvk in _crd_schema_manifest(
+        CRD_SCHEMA_DIR
+    ):
+        return "PASS"
     if gvk in KNOWN_CR:
         return "SKIPPED"
-    return "PASS" if gvk in _schema_manifest(SCHEMA_DIR) else "UNSUPPORTED"
+    return "UNSUPPORTED"
 
 
-def load_schema(corpus: Path, gvk: str) -> dict[str, Any]:
-    record = _schema_manifest(corpus).get(gvk)
-    if not isinstance(record, dict) or set(record) != {"file", "sha256"}:
-        raise AssuranceError("unknown built-in schema")
+def _load_verified_schema(
+    corpus: Path, gvk: str, record: Any, *, required_keys: set[str]
+) -> dict[str, Any]:
+    if not isinstance(record, dict) or set(record) != required_keys:
+        raise AssuranceError("unknown pinned schema")
     name, digest = record["file"], record["sha256"]
     if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9-]+\.json", name):
         raise AssuranceError("invalid pinned schema path")
@@ -674,6 +699,38 @@ def load_schema(corpus: Path, gvk: str) -> dict[str, Any]:
     ]:
         raise AssuranceError("pinned schema identity mismatch")
     return schema
+
+
+def load_schema(corpus: Path, gvk: str) -> dict[str, Any]:
+    return _load_verified_schema(
+        corpus, gvk, _schema_manifest(corpus).get(gvk), required_keys={"file", "sha256"}
+    )
+
+
+def load_crd_schema(corpus: Path, gvk: str) -> dict[str, Any]:
+    return _load_verified_schema(
+        corpus,
+        gvk,
+        _crd_schema_manifest(corpus).get(gvk),
+        required_keys={"crd", "file", "sha256"},
+    )
+
+
+def _normalize_example_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    """Substitute documented integer-only template placeholders in examples/ scaffolds."""
+    if entry.get("kind") != "Rollout":
+        return entry
+    cloned = json.loads(json.dumps(entry))
+    containers = (
+        cloned.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
+    )
+    if isinstance(containers, list):
+        for container in containers:
+            if isinstance(container, dict) and isinstance(container.get("ports"), list):
+                for port in container["ports"]:
+                    if isinstance(port, dict) and port.get("containerPort") == "<port>":
+                        port["containerPort"] = 8080
+    return cloned
 
 
 def schema_findings(schema: dict[str, Any], document: dict[str, Any]) -> bool:
@@ -1107,9 +1164,19 @@ def run(
                     )
                 )
             else:
+                is_builtin = gvk in _schema_manifest(SCHEMA_DIR)
                 try:
-                    schema = load_schema(SCHEMA_DIR, gvk)
-                    failed = any(schema_findings(schema, entry) for entry in entries)
+                    schema = (
+                        load_schema(SCHEMA_DIR, gvk)
+                        if is_builtin
+                        else load_crd_schema(CRD_SCHEMA_DIR, gvk)
+                    )
+                    candidates = (
+                        [_normalize_example_entry(entry) for entry in entries]
+                        if relative.parts[0] == "examples"
+                        else entries
+                    )
+                    failed = any(schema_findings(schema, entry) for entry in candidates)
                 except AssuranceError:
                     failed = True
                 rows.append(
@@ -1117,7 +1184,7 @@ def run(
                         row_target,
                         "schema-policy",
                         "jsonschema",
-                        f"{version('jsonschema')}+k8s1.36.6",
+                        f"{version('jsonschema')}+{'k8s1.36.6' if is_builtin else 'crd-vendored'}",
                         "none",
                         "FAIL" if failed else "PASS",
                     )

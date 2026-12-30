@@ -461,10 +461,16 @@ class PlatformAssuranceTests(unittest.TestCase):
 
     def test_unknown_gvk_cannot_become_schema_pass(self):
         self.assertEqual(ASSURANCE.schema_class("example.io/v1:Gadget"), "UNSUPPORTED")
-        self.assertEqual(
-            ASSURANCE.schema_class("argoproj.io/v1alpha1:Rollout"), "SKIPPED"
-        )
+        for gvk in sorted(ASSURANCE.KNOWN_CR):
+            with self.subTest(gvk=gvk):
+                self.assertEqual(ASSURANCE.schema_class(gvk), "PASS")
         self.assertEqual(ASSURANCE.schema_class("v1:Service"), "PASS")
+        with mock.patch.object(
+            ASSURANCE, "KNOWN_CR", ASSURANCE.KNOWN_CR | {"example.io/v1:PendingCR"}
+        ):
+            self.assertEqual(
+                ASSURANCE.schema_class("example.io/v1:PendingCR"), "SKIPPED"
+            )
 
     def _argo_tree(self, root: Path, helm: str = "") -> None:
         for name, body in {
@@ -750,14 +756,40 @@ class PlatformAssuranceTests(unittest.TestCase):
             rows = ASSURANCE.run(ROOT, Path("/tmp/kustomize"))
         return [row for row in rows if row["depth"] == "schema-policy"]
 
-    def test_known_crd_without_schema_is_skipped_and_not_blocking(self):
-        (row,) = self._schema_rows(
+    def test_known_crd_with_vendored_schema_passes_valid_and_fails_invalid(self):
+        (valid_row,) = self._schema_rows(
             {
                 "apiVersion": "argoproj.io/v1alpha1",
                 "kind": "Rollout",
                 "metadata": {"name": "r"},
+                "spec": {"replicas": 1},
             }
         )
+        self.assertEqual(valid_row["result"], "PASS")
+        self.assertEqual(valid_row["fallback"], "none")
+        self.assertIn("crd-vendored", valid_row["toolVersion"])
+
+        (invalid_row,) = self._schema_rows(
+            {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "metadata": {"name": "r"},
+                "spec": {"replicas": "not-an-integer"},
+            }
+        )
+        self.assertEqual(invalid_row["result"], "FAIL")
+
+    def test_known_crd_without_schema_is_skipped_and_not_blocking(self):
+        with mock.patch.object(
+            ASSURANCE, "KNOWN_CR", ASSURANCE.KNOWN_CR | {"example.io/v1:PendingCR"}
+        ):
+            (row,) = self._schema_rows(
+                {
+                    "apiVersion": "example.io/v1",
+                    "kind": "PendingCR",
+                    "metadata": {"name": "p"},
+                }
+            )
         self.assertEqual(row["result"], "SKIPPED")
         self.assertEqual(row["fallback"], "external-crd-schema-unavailable")
         self.assertNotIn(row["result"], ASSURANCE.BLOCKING_RESULTS)
