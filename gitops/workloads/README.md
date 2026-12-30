@@ -1,10 +1,10 @@
 ---
 title: "workloads"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 # workloads
 
@@ -81,7 +81,6 @@ GitOps 계약에 문서화된 승인된 ExternalSecret과 외부 저장소 경�
 
 - 플랫폼 공통 controller 설치
 - 외부 데이터베이스/캐시/Vault 런타임 생성
-- cloud target 전용 Terraform/Bicep 코드
 - live cluster에 직접 적용하는 운영 절차
 
 ##### Selected Start

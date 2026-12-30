@@ -461,7 +461,6 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         for folder in (
             ".github",
             "examples",
-            "examples/azure",
             "gitops",
             "infrastructure",
             "policy",

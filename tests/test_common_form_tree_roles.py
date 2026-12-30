@@ -804,7 +804,7 @@ class AgentsFormTests(RoleFormBody):
             "AGENTS.md",
             "scripts/AGENTS.md",
             "docs/03.specs/AGENTS.md",
-            "examples/azure/AGENTS.md",
+            "examples/AGENTS.md",
         ):
             with self.subTest(path=path):
                 profile = CONTRACTS.classify_path(registry, PurePosixPath(path))

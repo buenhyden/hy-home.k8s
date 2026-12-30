@@ -1,10 +1,10 @@
 ---
 title: "examples"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 # examples
 
@@ -17,25 +17,21 @@ updated: "2026-12-22"
 
 ##### Purpose
 
-> `hy-home.k8s` 플랫폼의 앱 온보딩 예시와 cloud target 참조 구현을 관리한다.
+> `hy-home.k8s` 플랫폼의 앱 온보딩 예시를 관리한다.
 
-이 경로는 실제 운영 manifest의 복제본이 아니라, 새 앱 또는 cloud target을 설계할 때 참고하는 예시를 담는다. `sample-app/`은 로컬 k3d GitOps 최소 온보딩 템플릿이고, `aws/`, `azure/`의 실행 자산과 인접 README는 provider별 참조 구현의 공동 소유자다.
+이 경로는 실제 운영 manifest의 복제본이 아니라, 새 앱을 설계할 때 참고하는 예시를 담는다. `sample-app/`은 로컬 k3d GitOps 최소 온보딩 템플릿이다.
 
-AWS/Azure 예시는 계정이나 live cluster를 변경하지 않는다. 기존 `examples/<provider>/docs/**` 문서는 retired 상태이며 Git history에서 복구할 수 있다. 실제 배포를 계획할 때는 현재 provider 공식 자료와 승인된 runtime 검증으로 비용, IAM/RBAC, 네트워크 경계를 다시 확인해야 한다.
+쓰지 않던 AWS·Azure 참조 예시는 2026-12-30에 삭제했으며 Git history에서 복구할 수 있다.
 
 활성 desired state의 정본은 `gitops/`이며, `examples/`는 복사하거나 비교하기 위한 reference-only 영역이다.
 
 ```text
 examples/
-├── aws/             # EKS 1.35 target + Terraform AWS provider 6.x 참조 예시
-├── azure/           # AKS 1.35 target + Bicep/AGC 참조 예시
 ├── sample-app/      # GitOps 앱 온보딩 예시
 ├── AGENTS.md        # 폴더 에이전트 지시
 └── README.md        # This file
 ```
 
-- [AWS executable example](aws/README.md)
-- [Azure executable example](azure/README.md)
 - [Docs README](../docs/README.md)
 
 ###### Audience
@@ -44,7 +40,6 @@ examples/
 
 - Developers
 - Operators
-- Cloud Architects
 - Documentation Writers
 
 ###### 예시 목록
@@ -52,16 +47,12 @@ examples/
 | 디렉토리 | 설명 | 관련 문서 |
 | --- | --- | --- |
 | [`sample-app`](sample-app) | Rollout + AnalysisTemplate + Ingress + ESO 패턴 최소 앱 온보딩 템플릿 | Policy (`docs/05.operations/02.policies/README.md`) · Runbook (`docs/05.operations/03.runbooks/README.md`) |
-| [`aws`](aws) | EKS 1.35 target, Terraform AWS provider 6.x 기반 AWS migration 참조 예시 | [AWS example boundary](./aws/README.md) |
-| [`azure`](azure) | AKS 1.35 target, Bicep, AGC/Gateway API 기반 Azure migration 참조 예시 | [Azure example boundary](./azure/README.md) |
 
 ###### Example Role Matrix
 
 | Example path | Role | Active source of truth | Validation |
 | --- | --- | --- | --- |
 | `sample-app/` | Minimal local k3d GitOps onboarding template with placeholders. | Compare with `../gitops/workloads/adminer/` before copying patterns beyond Rollout, Service, Ingress, AnalysisTemplate, and ExternalSecret; it becomes active desired state only after copy to `../gitops/workloads/<appname>/`, placeholder replacement, and validation. | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`; `bash scripts/validate-k8s-manifests.sh .`; `bash scripts/check-secret-handling.sh .` |
-| `aws/` | Cloud migration reference implementation for AWS. | [`aws/README.md`](aws/README.md) and adjacent executable assets; not live provider-latest guidance. | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`; `bash scripts/validate-k8s-manifests.sh .`; `bash scripts/check-secret-handling.sh .` |
-| `azure/` | Cloud migration reference implementation for Azure. | [`azure/README.md`](azure/README.md) and adjacent executable assets; not live provider-latest guidance. | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`; `bash scripts/validate-k8s-manifests.sh .`; `bash scripts/check-secret-handling.sh .` |
 
 ##### Interfaces
 
@@ -85,14 +76,10 @@ provider credential, secret material, live 계정이나 클러스터 변경은 �
 **In Scope**
 
 - GitOps 앱 온보딩 예시와 placeholder 치환 흐름
-- AWS EKS 1.35 target Terraform 참조 구현
-- AKS 1.35 target Bicep/Kubernetes 참조 구현
-- provider별 실행 자산과 인접 운영 경계
 
 <a id="out-of-scope"></a>
 **Out of Scope**
 
-- 실제 AWS/Azure 계정 배포
 - live Kubernetes 클러스터 변경
 - production-grade 비용 산정과 SLA 보장
 - secret material 또는 provider credential 저장
@@ -102,9 +89,8 @@ provider credential, secret material, live 계정이나 클러스터 변경은 �
 ###### Working Procedure
 
 1. 로컬 앱 온보딩은 [sample-app](sample-app/README.md)을 복사해 시작한다.
-2. AWS/Azure 예시는 각 provider README와 현재 공식 자료를 함께 검토한다.
-3. provider module, Kubernetes version, ingress/gateway 선택이 바뀌면 관련 README와 실행 자산을 같은 변경에서 갱신한다.
-4. 변경 후 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`을 실행한다.
+2. Kubernetes version이나 ingress 선택이 바뀌면 관련 README와 예시를 같은 변경에서 갱신한다.
+3. 변경 후 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`을 실행한다.
 
 ###### Link Basis
 

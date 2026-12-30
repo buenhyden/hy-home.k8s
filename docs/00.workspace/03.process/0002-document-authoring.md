@@ -1,6 +1,6 @@
 ---
 title: "Document Authoring Policy"
-version: "6.2.1"
+version: "6.2.2"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -93,11 +93,11 @@ It holds no policy text or values.
      `common/folder-agents-guide` governs every such file and the root `AGENTS.md`; list the current
      set with `git ls-files '*/AGENTS.md'` rather than keeping a copy here. A
      folder `AGENTS.md` also carries the rules of subfolders that have none
-     of their own, as `examples/azure/` does.
+     of their own.
    - **README.md only** when the folder is navigation or a collection inside
      an area whose parent `AGENTS.md` already covers it (the collections
      inside a `docs/` stage, the unvalidated `docs/98.archive/`,
-     `gitops/platform/`, `examples/aws/`, the `examples/azure/` subfolders), when it is a governance or provider
+     `gitops/platform/`), when it is a governance or provider
      surface whose gateway and provider notes are the agent instructions
      (`.agents/`, `.claude/`, `.codex/`), when its tracked files are fixed by
      a validator (`secrets/`), or when its agent rules would

@@ -486,7 +486,6 @@
         "validators": [
           "affected-surface-contract",
           "agent-governance",
-          "cloud-examples",
           "cluster-gate-tests",
           "gitops-change-set",
           "gitops-structure",
