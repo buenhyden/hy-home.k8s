@@ -757,6 +757,43 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         stale_gaps = parity(labeler, stale_codeowners, registry, tracked)
         self.assertTrue(any("/nonexistent/" in item for item in stale_gaps))
 
+        for extra, expected in (
+            ("/scripts/ @other\n", "repeats an earlier path: /scripts/"),
+            ("/docs/ @other\n", "/docs/ hides the earlier /docs/00.workspace/"),
+            ("/docs/** @other\n", "/docs/** hides the earlier /docs/99.templates/"),
+            ("* @other\n", "repeats an earlier path: *"),
+            ("/scripts @other\n", "/scripts hides the earlier /scripts/"),
+        ):
+            with self.subTest(codeowners=extra):
+                gaps = parity(labeler, codeowners + extra, registry, tracked)
+                self.assertTrue(any(expected in item for item in gaps), gaps)
+        # A narrower rule after a broader one is the normal order.
+        self.assertEqual(
+            parity(labeler, codeowners + "/scripts/qa.py @other\n", registry, tracked),
+            [],
+        )
+
+        def label(*globs):
+            return [{"changed-files": [{"any-glob-to-any-file": list(globs)}]}]
+
+        for changed, expected in (
+            (
+                {"area/scripts": label("scripts/**", "scripts/**")},
+                "area/scripts repeats a glob: scripts/**",
+            ),
+            (
+                {"area/scripts": label("scripts/**", "{policy,scripts}/**")},
+                "area/scripts repeats a glob: scripts/**",
+            ),
+            (
+                {"area/scripts": label("scripts/**", "tests/**")},
+                "tests/** is in both area/tests and area/scripts",
+            ),
+        ):
+            with self.subTest(labeler=expected):
+                gaps = parity({**labeler, **changed}, codeowners, registry, tracked)
+                self.assertTrue(any(expected in item for item in gaps), gaps)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1124,7 +1124,8 @@ def labeler_codeowners_registry_parity_gaps(
     tracked: set[str],
 ) -> list[str]:
     """Verify .github/labeler.yml and .github/CODEOWNERS stay aligned with
-    tracked top-level surfaces and scripts/validation/registry.json."""
+    tracked top-level surfaces and scripts/validation/registry.json, and that
+    neither names a path twice or hides one rule behind another."""
 
     def _strings(node) -> list[str]:
         if isinstance(node, str):
@@ -1140,6 +1141,33 @@ def labeler_codeowners_registry_parity_gaps(
                 out.extend(_strings(value))
             return out
         return []
+
+    def _any_globs(node) -> list[str]:
+        if isinstance(node, list):
+            return [glob for item in node for glob in _any_globs(item)]
+        if isinstance(node, dict):
+            return [
+                glob
+                for key, value in node.items()
+                for glob in (
+                    _strings(value)
+                    if key == "any-glob-to-any-file"
+                    else _any_globs(value)
+                )
+            ]
+        return []
+
+    def _hides(later: str, earlier: str) -> bool:
+        """The last matching CODEOWNERS rule wins, so a later rule that covers
+        an earlier one leaves the earlier one without effect."""
+        # ponytail: only "*" and plain directories; add globs when one is used.
+        if later in ("*", "**", "/**"):
+            return True
+        base = later.removesuffix("/**").strip("/")
+        path = earlier.strip("/")
+        return not re.search(r"[*?\[]", base) and (
+            path == base or path.startswith(f"{base}/")
+        )
 
     def _expand_braces(pattern: str) -> list[str]:
         match = re.search(r"\{([^{}]+)\}", pattern)
@@ -1173,6 +1201,25 @@ def labeler_codeowners_registry_parity_gaps(
         gaps.append(
             f".github/labeler.yml area/* labels do not cover tracked top directory: {top}/"
         )
+
+    # An intended overlap (infrastructure/verify/** is also a test) uses two
+    # different globs, so only the same glob twice is a mistake.
+    area_of_glob: dict[str, str] = {}
+    for label, config in (labeler_data or {}).items():
+        seen: set[str] = set()
+        for raw_glob in _any_globs(config):
+            for glob in _expand_braces(raw_glob):
+                if glob in seen:
+                    gaps.append(f".github/labeler.yml {label} repeats a glob: {glob}")
+                    continue
+                seen.add(glob)
+                if not str(label).startswith("area/"):
+                    continue
+                first = area_of_glob.setdefault(glob, label)
+                if first != label:
+                    gaps.append(
+                        f".github/labeler.yml {glob} is in both {first} and {label}"
+                    )
 
     high_risk_globs: set[str] = set()
     for raw_glob in _strings((labeler_data or {}).get("review/high-risk") or []):
@@ -1217,6 +1264,16 @@ def labeler_codeowners_registry_parity_gaps(
             if not owner_re.fullmatch(owner):
                 gaps.append(
                     f".github/CODEOWNERS line {lineno} has invalid owner token: {owner}"
+                )
+        if pattern in codeowners_rules:
+            gaps.append(
+                f".github/CODEOWNERS line {lineno} repeats an earlier path: {pattern}"
+            )
+        for earlier in codeowners_rules:
+            if earlier != pattern and _hides(pattern, earlier):
+                gaps.append(
+                    f".github/CODEOWNERS line {lineno} {pattern} "
+                    f"hides the earlier {earlier}"
                 )
         codeowners_rules[pattern] = owners
 
