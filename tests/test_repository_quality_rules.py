@@ -33,6 +33,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             "rel",
             "agents_router_gaps",
             "folder_claude_import_gaps",
+            "labeler_codeowners_registry_parity_gaps",
         }
         nodes = [
             node
@@ -649,6 +650,50 @@ class RepositoryQualityRuleTests(unittest.TestCase):
                 self.assertIsNotNone(pattern.search(f"git push origin {prefix}/sample"))
         self.assertIsNone(pattern.search("git push origin main"))
         self.assertIsNone(pattern.search("git push origin renovate/sample"))
+
+    def test_labeler_codeowners_registry_parity_gaps(self):
+        import json
+        import yaml
+
+        parity = self.rules["labeler_codeowners_registry_parity_gaps"]
+        labeler = yaml.safe_load((ROOT / ".github/labeler.yml").read_text())
+        codeowners = (ROOT / ".github/CODEOWNERS").read_text()
+        registry = json.loads((ROOT / "scripts/validation/registry.json").read_text())
+        tracked = {
+            ".agents/README.md",
+            ".claude/settings.json",
+            ".codex/hooks.json",
+            ".github/CODEOWNERS",
+            ".rtk/filters.toml",
+            "docs/00.workspace/README.md",
+            "docs/99.templates/registry.json",
+            "examples/README.md",
+            "gitops/README.md",
+            "infrastructure/README.md",
+            "policy/README.md",
+            "scripts/qa.py",
+            "secrets/README.md",
+            "tests/test_repository_quality_rules.py",
+        }
+        self.assertEqual(parity(labeler, codeowners, registry, tracked), [])
+
+        uncovered = parity(labeler, codeowners, registry, {*tracked, "newdir/a.txt"})
+        self.assertTrue(any("newdir/" in item for item in uncovered))
+
+        broken_labeler = {**labeler, "review/high-risk": []}
+        high_risk_gaps = parity(broken_labeler, codeowners, registry, tracked)
+        self.assertTrue(any(".github/CODEOWNERS" in item for item in high_risk_gaps))
+        self.assertTrue(
+            any("scripts/antigravity_hook.py" in item for item in high_risk_gaps)
+        )
+
+        broken_codeowners = codeowners.replace("/scripts/ @buenhyden\n", "")
+        co_gaps = parity(labeler, broken_codeowners, registry, tracked)
+        self.assertTrue(any("/scripts/" in item for item in co_gaps))
+
+        stale_codeowners = codeowners + "\n/nonexistent/ @buenhyden\n"
+        stale_gaps = parity(labeler, stale_codeowners, registry, tracked)
+        self.assertTrue(any("/nonexistent/" in item for item in stale_gaps))
 
 
 if __name__ == "__main__":

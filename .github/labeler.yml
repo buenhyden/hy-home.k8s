@@ -37,6 +37,7 @@ area/agent:
           - "AGENTS.md"
           - "CLAUDE.md"
           - ".agents/**"
+          - ".rtk/**"
 
 area/github:
   - changed-files:
@@ -59,6 +60,7 @@ review/high-risk:
           - ".github/rulesets/**"
           - ".github/requirements/**"
           - ".github/labeler.yml"
+          - ".github/CODEOWNERS"
           - ".pre-commit-config.yaml"
           - ".cz.toml"
           - ".gitleaks.toml"
@@ -78,7 +80,7 @@ review/high-risk:
           - "gitops/clusters/local/appproject-*.yaml"
           - "docs/99.templates/registry.json"
           - "scripts/githooks/**"
-          - "scripts/{qa,release,run-validation-lane,run-contract-tests,provider_write_guard,request_brief}.py"
+          - "scripts/{qa,release,run-validation-lane,run-contract-tests,provider_write_guard,request_brief,antigravity_hook}.py"
           - "scripts/validate-{affected-surfaces,agent-governance,ci-python-contract,github-actions-security,pr-metadata}.py"
           - "scripts/validate-{selected-nonstyle,selected-style,vault-eso-contracts}.py"
           - "scripts/{check-secret-handling,validate-policy-gates}.sh"
