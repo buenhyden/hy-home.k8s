@@ -759,29 +759,43 @@ class RepositoryQualityRuleTests(unittest.TestCase):
 
         for extra, expected in (
             ("/scripts/ @other\n", "repeats an earlier path: /scripts/"),
-            ("/docs/ @other\n", "/docs/ hides the earlier /docs/00.workspace/"),
-            ("/docs/** @other\n", "/docs/** hides the earlier /docs/99.templates/"),
             ("* @other\n", "repeats an earlier path: *"),
-            ("/scripts @other\n", "/scripts hides the earlier /scripts/"),
-            ("** @other\n", "** hides the earlier *"),
-            ("**/* @other\n", "**/* hides the earlier /scripts/"),
-            (
-                "/scripts/qa.py @a\nqa.py @b\n",
-                "qa.py hides the earlier /scripts/qa.py",
-            ),
+            ("/docs/ @other\n", "/docs/00.workspace/ decides no tracked file"),
+            ("/docs/** @other\n", "/docs/99.templates/ decides no tracked file"),
+            ("docs/ @a\n/docs/ @b\n", "docs/ decides no tracked file"),
+            ("/scripts @other\n", "/scripts/ decides no tracked file"),
+            ("** @other\n", "/scripts/ decides no tracked file"),
+            ("**/* @other\n", "/scripts/ decides no tracked file"),
+            ("/scripts/qa.py @a\nqa.py @b\n", "/scripts/qa.py decides no tracked file"),
+            ("/scripts/qa.py @a\n*.py @b\n", "/scripts/qa.py decides no tracked file"),
+            ("/scripts-old/ @other\n", "/scripts-old/ decides no tracked file"),
         ):
             with self.subTest(codeowners=extra):
                 gaps = parity(labeler, codeowners + extra, registry, tracked)
                 self.assertTrue(any(expected in item for item in gaps), gaps)
+        siblings = {
+            *tracked,
+            "README.md",
+            "docs/index.md",
+            *(f"{path.rsplit('/', 1)[0]}/sibling.txt" for path in tracked),
+        }
         for extra in (
             # A narrower rule after a broader one is the normal order.
             "/scripts/qa.py @other\n",
             # The first rule still owns every nested README.
             "README.md @a\n/README.md @b\n",
+            # "/docs/*" does not reach a nested file.
+            "/docs/* @other\n",
         ):
             with self.subTest(allowed=extra):
                 self.assertEqual(
-                    parity(labeler, codeowners + extra, registry, tracked), []
+                    parity(
+                        labeler,
+                        codeowners + extra,
+                        registry,
+                        siblings,
+                    ),
+                    [],
                 )
 
         def label(*globs):
@@ -802,13 +816,36 @@ class RepositoryQualityRuleTests(unittest.TestCase):
                 "area/scripts and area/tests",
             ),
             (
+                {"area/scripts": label("scripts/**", "infrastructure/verify/**")},
+                "gives infrastructure/verify/verify.sh both area/infrastructure "
+                "and area/scripts and area/tests",
+            ),
+            (
+                {"area/scripts": label("scripts/**", "!tests/**")},
+                "area/scripts uses more than plain any-glob-to-any-file globs",
+            ),
+            (
+                {
+                    "area/scripts": [
+                        *label("scripts/**"),
+                        {"changed-files": [{"all-globs-to-any-file": ["tests/**"]}]},
+                    ]
+                },
+                "area/scripts uses more than plain any-glob-to-any-file globs",
+            ),
+            (
                 {"area/scripts": label("scripts/**", "tests/test_*.py")},
                 "gives tests/test_repository_quality_rules.py both "
                 "area/scripts and area/tests",
             ),
         ):
             with self.subTest(labeler=expected):
-                gaps = parity({**labeler, **changed}, codeowners, registry, tracked)
+                gaps = parity(
+                    {**labeler, **changed},
+                    codeowners,
+                    registry,
+                    {*tracked, "infrastructure/verify/verify.sh"},
+                )
                 self.assertTrue(any(expected in item for item in gaps), gaps)
         # The verify scripts are infrastructure and tests on purpose, and a
         # label outside area/* may share a glob with an area.

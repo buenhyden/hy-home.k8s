@@ -1157,22 +1157,17 @@ def labeler_codeowners_registry_parity_gaps(
             ]
         return []
 
-    def _hides(later: str, earlier: str) -> bool:
-        """The last matching CODEOWNERS rule wins, so a later rule that covers
-        an earlier one leaves the earlier one without effect."""
-        # ponytail: a wildcard inside a path is not compared; add it when used.
-        if later in ("*", "**", "/**", "**/*"):
+    def _owns(pattern: str, path: str) -> bool:
+        """Whether a CODEOWNERS pattern matches a file."""
+        body = pattern.strip("/")
+        # A pattern without a slash inside applies at any depth.
+        if "/" not in pattern.rstrip("/"):
+            body = f"**/{body}"
+        file = pathlib.PurePosixPath(path)
+        if not pattern.endswith("/") and file.full_match(body):
             return True
-        base = later.removesuffix("/**").strip("/")
-        path = earlier.strip("/")
-        if re.search(r"[*?\[]", base):
-            return False
-        # A rule without a slash inside applies at any depth.
-        if "/" not in later.rstrip("/"):
-            return base in path.split("/")
-        if "/" not in earlier.rstrip("/"):
-            return False
-        return path == base or path.startswith(f"{base}/")
+        # "docs/*" stops at the direct children; "docs" and "docs/" do not.
+        return "*" not in body.rsplit("/", 1)[-1] and file.full_match(f"{body}/**")
 
     def _expand_braces(pattern: str) -> list[str]:
         match = re.search(r"\{([^{}]+)\}", pattern)
@@ -1217,16 +1212,25 @@ def labeler_codeowners_registry_parity_gaps(
                 seen.add(glob)
         if str(label).startswith("area/"):
             areas[label] = seen
+            if _any_globs(config) != [
+                glob for glob in _strings(config) if not glob.startswith("!")
+            ]:
+                gaps.append(
+                    f".github/labeler.yml {label} uses more than plain "
+                    "any-glob-to-any-file globs"
+                )
     shared: dict[tuple[str, ...], str] = {}
     for path in sorted(tracked):
-        # These scripts are infrastructure and tests on purpose.
-        if path.startswith("infrastructure/verify/"):
-            continue
         labels = tuple(
             label
             for label in sorted(areas)
             if any(pathlib.PurePosixPath(path).full_match(g) for g in areas[label])
         )
+        # The verify scripts are infrastructure and tests on purpose.
+        if labels == ("area/infrastructure", "area/tests") and path.startswith(
+            "infrastructure/verify/"
+        ):
+            continue
         if len(labels) > 1:
             shared.setdefault(labels, path)
     for labels, path in shared.items():
@@ -1280,26 +1284,20 @@ def labeler_codeowners_registry_parity_gaps(
             gaps.append(
                 f".github/CODEOWNERS line {lineno} repeats an earlier path: {pattern}"
             )
-        for earlier in codeowners_rules:
-            if earlier != pattern and _hides(pattern, earlier):
-                gaps.append(
-                    f".github/CODEOWNERS line {lineno} {pattern} "
-                    f"hides the earlier {earlier}"
-                )
+        codeowners_rules.pop(pattern, None)
         codeowners_rules[pattern] = owners
 
     if "*" not in codeowners_rules:
         gaps.append(".github/CODEOWNERS missing default '*' fallback owner")
 
-    for pattern in sorted(codeowners_rules):
-        if pattern == "*":
-            continue
-        normalized = pattern.lstrip("/")
-        if normalized.endswith("/"):
-            if not any(path.startswith(normalized) for path in tracked):
-                gaps.append(
-                    f".github/CODEOWNERS references absent tracked directory: {pattern}"
-                )
+    # The last matching rule wins, so a rule can match files and decide none.
+    deciding = {
+        next((rule for rule in reversed(codeowners_rules) if _owns(rule, path)), None)
+        for path in tracked
+    }
+    for pattern in codeowners_rules:
+        if pattern != "*" and pattern not in deciding:
+            gaps.append(f".github/CODEOWNERS {pattern} decides no tracked file")
 
     required_codeowners_dirs = {
         "/docs/00.workspace/",
