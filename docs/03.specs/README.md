@@ -1,6 +1,6 @@
 ---
 title: "03.specs"
-version: "1.0.15"
+version: "1.0.16"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -79,18 +79,16 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 
 ```text
 03.specs/
-├── 0002-workspace-docs-refresh/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
 └── work-residue-ledger.json
 ```
 
-현재 열려 있는 변경 패키지는 `0002-workspace-docs-refresh/`(`SPEC-0002`)다(`SPEC-0001`은 인수·완료 후 `WS-ADR-0019`에 따라 트리를 떠났으며, 지속 운영 추적은 `inc-2026-0002`와 `RUN-0001`이 소유한다).
+현재 열려 있는 변경 패키지는 없다(`SPEC-0001`과 `SPEC-0002`는 인수·완료 후 `WS-ADR-0019`에 따라 트리를 떠났으며, 지속 운영·기준선 계약은 `docs/00.workspace/`(`WS-AD-0001`~`0005`)와 `docs/05.operations/`(`inc-2026-0002`, `RUN-0001`)가 소유한다).
 
 | Path | Purpose |
 | --- | --- |
-| [0002-workspace-docs-refresh/](./0002-workspace-docs-refresh/) | `docs/00.workspace/` 전 하위 폴더 최신화, 5대 기준선 아키텍처(`WS-AD-0001`~`0005`) 체계화 및 `docs/98.archive/` 설정 정합화 패키지(`SPEC-0002`) |
 | [work-residue-ledger.json](./work-residue-ledger.json) | 열린 인계·충돌·채택·조사 잔여 항목을 포인터로만 담는 work residue ledger다. 실행 상태, 증거, 수용은 담지 않고 Task가 소유한다. 종결된 항목은 그 Task가 속한 package의 종료 commit까지 삭제한다. |
 | [AGENTS.md](./AGENTS.md) | 이 stage에 적용되는 AI 에이전트 지시다. |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 그 지시를 불러오게 하는 한 줄 `@AGENTS.md` import다. |
