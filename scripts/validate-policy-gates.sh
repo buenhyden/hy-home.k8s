@@ -61,6 +61,14 @@ fi
 
 # The validation runner resolves and validates the executable, then names it
 # here. A direct invocation falls back to the caller's search path.
+# Conftest splits documents at a bare "---" only. After any other separator it
+# reads no further document, so a broken one or a Secret there would pass.
+if unread=$(cd "$ROOT_DIR" && grep -nHE '^(---.+|\.\.\.)' -- "${relative_targets[@]}"); then
+  printf '%s\n' "$unread" | cut -d: -f1,2 >&2
+  echo 'ERR separate YAML documents with a bare --- line; Conftest does not read past any other form' >&2
+  exit 1
+fi
+
 CONFTEST="${HY_HOME_K8S_CONFTEST_EXECUTABLE:-}"
 if [[ -z "$CONFTEST" ]]; then
   CONFTEST="$(command -v conftest || true)"

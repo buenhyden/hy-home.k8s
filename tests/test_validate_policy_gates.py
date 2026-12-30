@@ -44,6 +44,46 @@ class ValidatePolicyGatesTests(unittest.TestCase):
             self.assertIn("verify", result.stdout)
             self.assertIn("test", result.stdout)
 
+    def test_a_document_that_conftest_would_not_read_is_refused(self):
+        first = "kind: ConfigMap\n"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for folder in (
+                "gitops",
+                "infrastructure",
+                "examples",
+                "policy/conftest",
+                "bin",
+            ):
+                (root / folder).mkdir(parents=True)
+            tool = root / "bin/conftest"
+            tool.write_text("#!/bin/sh\nexit 0\n")
+            tool.chmod(0o755)
+            for text, refused in (
+                (f"{first}---\nkind: Secret\n", False),
+                (f"---\n{first}", False),
+                (f"{first}data: |\n  --- # text\n", False),
+                (f"{first}--- # second\nkind: Secret\n", True),
+                (f"{first}--- \nkind: Secret\n", True),
+                (f"{first}--- {{kind: Secret}}\n", True),
+                (f"{first}...\nkind: Secret\n", True),
+            ):
+                with self.subTest(text=text):
+                    (root / "infrastructure/a.yaml").write_text(text)
+                    result = subprocess.run(
+                        ["bash", str(ROOT / "scripts/validate-policy-gates.sh"), root],
+                        env={
+                            **os.environ,
+                            "HY_HOME_K8S_CONFTEST_EXECUTABLE": str(tool),
+                        },
+                        capture_output=True,
+                        text=True,
+                        timeout=10,
+                    )
+                    output = result.stdout + result.stderr
+                    self.assertEqual(result.returncode != 0, refused, output)
+                    self.assertEqual("infrastructure/a.yaml:" in output, refused)
+
 
 if __name__ == "__main__":
     unittest.main()
