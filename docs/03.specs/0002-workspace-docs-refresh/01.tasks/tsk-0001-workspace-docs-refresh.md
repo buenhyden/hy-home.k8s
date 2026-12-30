@@ -59,7 +59,7 @@ Execute work units `WORK-001` through `WORK-005` of [SPEC-0002-PLAN-0001](../pla
 | WORK-002 | WORK-002 | platform | completed | none |
 | WORK-003 | WORK-003 | platform | completed | none |
 | WORK-004 | WORK-004 | platform | completed | none |
-| WORK-005 | WORK-005 | platform | in-progress | awaiting operator Phase 1 checkpoint acceptance |
+| WORK-005 | WORK-005 | platform | completed | none |
 
 - 2026-12-30: Created branch `docs/workspace-refresh` from `main` (`bcd0c1d4`), recorded request brief `6f6f0a699c8bfc31`, and initialized Stage 03 package `SPEC-0002`.
 - 2026-12-30 (`WORK-001`): Authored Korean + Mermaid baseline Architecture Descriptions `WS-AD-0001` through `WS-AD-0005` under `docs/00.workspace/02.architecture/01.descriptions/`, promoted durable architecture facts and `REQ-0001`/`0002`/`0004` traceability into `WS-AD-0005`, retired `PROD-AD-0001` through `PROD-AD-0003` with byte-identical `bcd0c1d4` recovery proofs, migrated consumer links in `REQ-0001`/`0002`/`0004`, `PROD-ADR-0001` through `PROD-ADR-0025`, and `02.architecture/01.descriptions/README.md`, slimmed `GDE-0005`, and updated test bindings (`test_a02b_forms.py`, `test_common_form_tree_bindings.py`, `test_document_artifact_identity.py`, `test_document_terminal_contract.py`).
@@ -103,6 +103,7 @@ Execute work units `WORK-001` through `WORK-005` of [SPEC-0002-PLAN-0001](../pla
 | EVD-007 | [AC-0002](../spec.md#criteria) | WORK-002 | automated | Updated lifecycle identity fixture and disposition rules | hyhome-validation venv Python | `run-contract-tests.py --root . --suite document-lifecycle` | 0 | PASS | `document-lifecycle` 50/50 PASS | true | none |
 | EVD-008 | [AC-0005](../spec.md#criteria) | WORK-005 | automated | Integrated branch `docs/workspace-refresh` working tree and exact-index staged QA | hyhome-validation venv Python + `scripts/githooks` | `scripts/qa.py quick` and exact-index `staged-qa` / `commit-msg` hooks | 0 | PASS | All affected quick gates and staged pre-commit hooks PASS prior to checkpoint handoff | true | none |
 | EVD-009 | [AC-0005](../spec.md#criteria) | WORK-005 | review | {"actor":"user","scope":["SPEC-0002","SPEC-0002-PLAN-0001","SPEC-0002-TSK-0001"],"reviewed_spec_sha256":"2e2d48f906386ccaf5ad97f775108c441cf97b576a331010d43f4b8e70542046","reviewed_plan_sha256":"a396e0f69c65cfcf9794d72d8cae61504122a9ad6081d8ef7821db0f05e23546","request_revision":"362263eaff6d1dc5c6ee9c9c06a25fccd7de1150f60948b8dd7a35edaa80364c","validity":"confirmed","revocation":"none","approval_ref":"conversation:cdafa767-1af7-43de-b9c8-7dc14662cbc6#operator-approval-2026-12-30"} | operator-chat | Scoped execution approval | 0 | PASS | Operator approval recorded on 2026-12-30 <!-- pragma: allowlist secret --> | true | none |
+| EVD-010 | [AC-0005](../spec.md#criteria) | WORK-005 | automated | PR #669 head `5c22d72b` merged to `main` at `60e3d5b6` | GitHub Actions hosted CI | `gh pr checks 669` (`ci-summary`, `style-pr`, `label`, GitGuardian) | 0 | PASS | PR #669 hosted CI 4/4 PASS and merge commit `60e3d5b6` on `main` | true | none |
 
 ##### Resolution Links
 
@@ -114,11 +115,11 @@ No earlier required failure is open; later PASS rows will reference any supersed
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AC-0001](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0002](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0003](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0004](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
-| [AC-0005](../spec.md#criteria) | undecided | pending | none | none | none | platform | none |
+| [AC-0001](../spec.md#criteria) | accept | accepted | EVD-002, EVD-006 | PR #669 merged at `60e3d5b6`; operator directed promotion and package exit | @buenhyden | platform | none |
+| [AC-0002](../spec.md#criteria) | accept | accepted | EVD-003, EVD-007 | PR #669 merged at `60e3d5b6`; operator directed promotion and package exit | @buenhyden | platform | none |
+| [AC-0003](../spec.md#criteria) | accept | accepted | EVD-004 | PR #669 merged at `60e3d5b6`; operator directed promotion and package exit | @buenhyden | platform | none |
+| [AC-0004](../spec.md#criteria) | accept | accepted | EVD-005 | PR #669 merged at `60e3d5b6`; operator directed promotion and package exit | @buenhyden | platform | none |
+| [AC-0005](../spec.md#criteria) | accept | accepted | EVD-001, EVD-008, EVD-009, EVD-010 | PR #669 merged at `60e3d5b6`; operator directed promotion and package exit | @buenhyden | platform | none |
 
 ##### Remaining Conditions
 
