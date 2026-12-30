@@ -154,11 +154,16 @@ class RepositoryQualityRuleTests(unittest.TestCase):
 
         self.assertEqual(check(), [])
         self.assertEqual(check("Prose names `DIAGRAM:START` only.\n"), [])
+        self.assertEqual(check(block.replace("<br/>", "<br>")), [])
+        chain = block.replace("| B\n", '| B ==>|"No"| C(["End"])\n')
+        more = svg.replace("</svg>", "<text>NO</text><text>End</text></svg>")
+        self.assertEqual(check(chain, more), [])
         self.assertEqual(check(tracked=(doc,)), [f"{doc}: a-flow has no {image}"])
         for text, picture in (
             (block.replace("Open?", "Closed?"), svg),
             (block, svg.replace("<text>YES</text>", "")),
             (block, svg.replace("</svg>", "<text>Old</text></svg>")),
+            (block, svg.replace("</svg>", "<text><tspan>Old</tspan></text></svg>")),
         ):
             with self.subTest(text=text, picture=picture):
                 self.assertEqual(
@@ -171,6 +176,9 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             ("<!-- DIAGRAM:END -->", ""),
             ("(./assets/a-flow.svg)", "(./assets/other.svg)"),
             ("![What it shows]", "![]"),
+            ('["Read<br/>R&D"]', "[Read<br/>R&D]"),
+            ('|"Yes"|', "|Yes|"),
+            ("<!-- DIAGRAM:START", "  <!-- DIAGRAM:START"),
         ):
             with self.subTest(new=new):
                 self.assertEqual(check(block.replace(old, new)), malformed)

@@ -277,6 +277,9 @@ def diagram_block_gaps(tracked, read) -> list[str]:
         r"!\[[^\]\n]+\]\(\./assets/\1\.svg\)\n<!-- DIAGRAM:END -->$",
         re.M | re.S,
     )
+    # Only a quoted label is compared, so a label outside quotes is an error.
+    quoted = re.compile(r'\|?"([^"\n]+)"\|?')
+    unquoted = re.compile(r"\||[\[({]\s*\w")
     gaps = []
     owners: dict[str, str] = {}
     for path in sorted(tracked):
@@ -284,8 +287,11 @@ def diagram_block_gaps(tracked, read) -> list[str]:
             continue
         text = read(path)
         blocks = block.findall(text)
-        starts = len(re.findall(r"^<!-- DIAGRAM:START", text, re.M))
-        if len(blocks) != starts or any("-->" in source for _, source in blocks):
+        starts = len(re.findall(r"^[ \t]*<!-- DIAGRAM:START", text, re.M))
+        if len(blocks) != starts or any(
+            "-->" in source or unquoted.search(quoted.sub("", source))
+            for _, source in blocks
+        ):
             gaps.append(f"{path}: a DIAGRAM block is malformed")
             continue
         for name, source in blocks:
@@ -299,10 +305,10 @@ def diagram_block_gaps(tracked, read) -> list[str]:
                 continue
             labels = [
                 line
-                for label in re.findall(r'"([^"\n]+)"', source)
-                for line in label.split("<br/>")
+                for label in quoted.findall(source)
+                for line in re.split(r"<br\s*/?>", label)
             ]
-            shown = re.findall(r"<text\b[^>]*>([^<]*)</text>", read(svg))
+            shown = re.findall(r"<text\b[^>]*>(.*?)</text>", read(svg), re.S)
             if sorted(line.casefold() for line in labels) != sorted(
                 html.unescape(line).casefold() for line in shown
             ):
