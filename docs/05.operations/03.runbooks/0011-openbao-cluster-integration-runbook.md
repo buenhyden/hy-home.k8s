@@ -303,13 +303,14 @@ kubectl --context k3d-hyhome -n monitoring rollout restart deployment/alloy-k8s-
 
 | 창 | 이 클러스터에서 할 일 | 완료 조건 |
 | --- | --- | --- |
-| snapshot·복원(RUN-0105 W3~W3a). server 업그레이드 창도 이 단계를 거친다 | Argo CD application controller, ApplicationSet controller, External Secrets를 이 순서로 정지하고, snapshot 직전에 정지 상태를 다시 확인한다. W3a가 `RESTORE_ACCEPTED`로 끝날 때까지 정지를 유지한 뒤 원래 replica로 되돌린다 | `ESO_GATE_PASS`가 출력되고, 모든 Application이 Synced/Healthy다(gate는 Application 3개만 본다) |
+| snapshot·복원(RUN-0105 W3~W3a). server 업그레이드 창도 이 단계를 거친다 | Argo CD application controller, ApplicationSet controller, External Secrets를 이 순서로 정지하고, snapshot 직전에 정지 상태를 다시 확인한다. W3a가 `RESTORE_ACCEPTED`로 끝날 때까지 정지를 유지한 뒤 원래 replica로 되돌린다. server 업그레이드 창에서는 RUN-0105 W7 뒤의 Finish에서 되돌린다 | `ESO_GATE_PASS`가 출력되고, 모든 Application이 Synced/Healthy다(gate는 Application 3개만 본다) |
 | 호스트 재부팅(hy-home.docker SPEC-0001 W4, 곧 RUN-0105 W8 Cold Boot). RUN-0105 W4는 server 업그레이드로 다른 단계다 | writer를 정지하지 않는다. 이 클러스터도 함께 다시 시작하므로 노드를 먼저 확인하고, API가 거부되면 [RUN-0001](./0001-argocd-platform-bootstrap-runbook.md)의 Docker daemon 재시작 복구를 따른다. unseal과 OpenBao Agent 재시작이 끝난 뒤 ExternalSecret과 Application을 확인한다 | 노드 4개가 Ready이고, `vault-backend`가 Ready이고, `vault-backend`를 쓰는 모든 ExternalSecret이 unseal 이후 시각에 `SecretSynced`이며, 모든 Application이 Synced/Healthy다 |
 
-- **실행 방법:** RUN-0105의 window driver를 쓰면 `writers`와 `resume` 단계가 정지와 복구를 하므로 `k8s-writers.sh`를 따로 실행하지 않는다. driver 없이 할 때만 K8s Writer Stop 절과 Finish 절을 따른다.
+- **실행 방법:** server 업그레이드가 없는 창에서 RUN-0105의 window driver를 쓰면 `writers`와 `resume` 단계가 정지와 복구를 하므로 `k8s-writers.sh`를 따로 실행하지 않는다. 업그레이드 창에는 driver를 쓰지 않는다. driver 없이 할 때는 K8s Writer Stop 절과 Finish 절을 따른다.
 - **정지 중 영향:** GitOps 조정과 비밀 갱신이 멈춘다. 기존 Kubernetes Secret은 남는다. `main`에 병합해도 클러스터에 반영되지 않는다.
 - **상태 보존:** 정지할 때 출력된 `P01_K8S_STATE` 디렉터리에 원래 replica가 있다. tmpfs에 있어 마지막 로그인 세션이 끝나거나 재부팅하면 사라진다. 창의 보호 기록에 보존하고, Linger나 별도 로그인 세션을 유지하며, 복구 전에는 재부팅하지 않는다.
-- **중단할 때:** 정지 확인이 실패하면 snapshot을 진행하지 않는다. 정지한 뒤 창을 일찍 끝내려면 driver를 `resume`부터 실행하고, 단계가 실패해 멈췄으면 RUN-0105의 Abort and Cleanup Rules와 driver가 출력한 복구 명령을 따른다. `WRITERS_RESTORED`는 replica 복구만 뜻하므로 ExternalSecret과 Application을 따로 확인한다. 복구가 실패하면 다시 정지하지 않고 원래 UID와 replica, 남은 pod, 담당자를 Task에 기록한다.
+- **중단할 때:** 정지 확인이 실패하면 snapshot을 진행하지 않는다. 정지한 뒤 창을 일찍 끝내려면 driver를 `resume`부터 실행하고, 단계가 실패해 멈췄으면 RUN-0105의 Abort and Cleanup Rules와 driver가 출력한 복구 명령을 따른다. driver 없이 진행한 창은 일찍 끝내든 실패로 멈추든 Abort and Cleanup Rules에 따라 `k8s-writers.sh restore`로 복구한다. `WRITERS_RESTORED`는 replica 복구만 뜻하므로 ExternalSecret과 Application을 따로 확인한다. 복구가 실패하면 다시 정지하지 않고 원래 UID와 replica, 남은 pod, 담당자를 Task에 기록한다.
+- **상태 확인:** Application의 Synced/Healthy와 ExternalSecret의 Ready는 멈추기 전 값일 수 있다. Application의 `.status.reconciledAt`은 writer 복구 또는 재부팅 이후인지, ExternalSecret의 `.status.refreshTime`은 writer 복구 또는 unseal 이후인지 함께 확인한다.
 - **강제 갱신:** 원인을 조사한 뒤 별도 승인을 받아 대상마다 한 번만 한다. snapshot·복원 창에서는 RUN-0105의 Forced Refresh Fallback을 따른다. 재부팅 창에서는 정지 단계의 상태가 없어 `k8s-writers.sh force-refresh`를 쓸 수 없다. 갱신 주기가 1시간이므로 오류가 없으면 그만큼 기다린 뒤 판단한다.
 - **대상 수:** `k8s-writers.sh`와 window driver는 `vault-backend`를 쓰는 ExternalSecret 수를 8개로 고정한다. 이 저장소에서 그 수를 바꾸면 다음 창 전에 hy-home.docker 담당자에게 알린다.
 
@@ -332,7 +333,7 @@ kubectl --context k3d-hyhome -n monitoring rollout restart deployment/alloy-k8s-
 
 - **Observed 2026-12-03 (`k3d-hyhome`, Kubernetes 1.36.6)**: 클러스터 재구축을 이 순서로 실행했다. 노드 4개 Ready, Application 22개 Synced/Healthy, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready였다. bootstrap 토큰 폐기는 운영자가 완료했다고 보고했다.
 - **Observed 2026-12-27 (`k3d-hyhome`, Kubernetes 1.36.8)**: SSD 바인드 마운트 재구축에서 이 순서(삭제, 생성, CA 추출, snapshot 뒤 CA 등록, bootstrap 토큰 확인, bootstrap, 동기화 확인, 토큰 폐기)를 실행했다. 노드 4개 Ready, `vault-backend` Valid, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready, Application 22개 Synced/Healthy였다. bootstrap 토큰 폐기와 snapshot 이동은 운영자가 완료했다고 보고했다. 재구축 직후 수 분 동안은 ESO webhook 준비 전이라 일부 Application이 일시 `OutOfSync`였고 Argo CD 재시도로 수렴했다.
-- **Unobserved**: [OpenBao 유지보수 창](#openbao-window) 절은 2026-12-30에 hy-home.docker `6657cf2`의 RUN-0105, `k8s-writers.sh`와 SPEC-0001 계획을 읽고 썼으며 이 절의 순서로 실행한 적은 없다. SPEC-0001 W4가 가리키는 RUN-0105 Finish는 정지 단계가 만든 상태를 요구하므로, 정지가 없는 재부팅 창에는 쓸 수 없다. hy-home.docker가 정리할 때까지는 절의 완료 조건을 [클러스터 재구축](#cluster-rebuild) 9번의 조회 명령으로 확인한다.
+- **Unobserved**: [OpenBao 유지보수 창](#openbao-window) 절은 2026-12-30에 hy-home.docker `6657cf2`의 RUN-0105, `k8s-writers.sh`와 SPEC-0001 계획을 읽고 썼으며 이 절의 순서로 실행한 적은 없다. SPEC-0001 W4가 가리키는 RUN-0105 Finish는 정지 단계가 만든 상태를 요구하므로, 정지가 없는 재부팅 창에는 쓸 수 없다. hy-home.docker가 정리할 때까지는 [클러스터 재구축](#cluster-rebuild) 9번의 조회 명령에 노드 상태와 위 상태 확인 항목의 두 시각을 더해 절의 완료 조건을 확인한다.
 - **Unobserved**: 2026-12-03 검토 뒤 고친 명령(CA 등록, 토큰 확인과 폐기, 클립보드 복사)은 아직 실행하지 않았다. Kiali Grafana, Slack, OTLP 토큰 절차는 hy-home.docker RUN-0096(2.1.0)에서 옮겼고 아직 실행하지 않았다.
 
 ##### Lifecycle Traceability
