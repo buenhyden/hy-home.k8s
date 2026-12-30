@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="336" viewBox="0 0 960 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="git-change-delivery-flow-title git-change-delivery-flow-desc" id="git-change-delivery-flow-root">
+        <title id="git-change-delivery-flow-title">Git change delivery flow</title>
+        <desc id="git-change-delivery-flow-desc">A short-lived branch goes through diff inspection, commit hooks, a push and pull request the user selects, two required hosted checks, semantic review and a merge commit the user selects; a failure or finding returns to a corrective commit</desc>
+        <defs>
+      <style>#git-change-delivery-flow-root { color: #2d3142; font-family: system-ui, sans-serif; }
+      #git-change-delivery-flow-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#git-change-delivery-flow-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="git-change-delivery-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <line x1="200" y1="72" x2="280" y2="72" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#git-change-delivery-flow-arrow)"/>
+        <line x1="440" y1="72" x2="520" y2="72" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#git-change-delivery-flow-arrow)"/>
+        <line x1="680" y1="72" x2="760" y2="72" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#git-change-delivery-flow-arrow)"/>
+        <line x1="868" y1="104" x2="868" y2="232" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#git-change-delivery-flow-arrow)"/>
+        <line x1="760" y1="264" x2="680" y2="264" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#git-change-delivery-flow-arrow)"/>
+        <line x1="520" y1="264" x2="440" y2="264" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#git-change-delivery-flow-arrow)"/>
+        <path d="M 280,264 L 128,264 Q 120,264 120,256 L 120,104" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#git-change-delivery-flow-arrow)"/>
+        <path d="M 812,232 L 812,152 Q 812,144 804,144 L 396,144 Q 388,144 388,136 L 388,104" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#git-change-delivery-flow-arrow)"/>
+        <path d="M 600,232 L 600,200 Q 600,192 592,192 L 340,192 Q 332,192 332,184 L 332,104" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#git-change-delivery-flow-arrow)"/>
+        <rect x="702" y="240" width="36" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="720" y="252" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">PASS</text>
+        <rect x="454" y="240" width="52" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="480" y="252" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">ACCEPT</text>
+        <rect x="128" y="176" width="88" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="172" y="188" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">NEXT CHANGE</text>
+        <rect x="570" y="120" width="60" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="600" y="132" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">FAILURE</text>
+        <rect x="436" y="168" width="60" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="466" y="180" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">FINDING</text>
+        <rect x="40" y="40" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="40" y="40" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="120" y="67" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Short branch</text>
+        <text x="120" y="85" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">From main</text>
+        <rect x="280" y="40" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="280" y="40" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="360" y="67" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Inspect and stage</text>
+        <text x="360" y="85" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">One change</text>
+        <rect x="520" y="40" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="520" y="40" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="600" y="67" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Commit hooks</text>
+        <text x="600" y="85" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Staged QA, message</text>
+        <rect x="760" y="40" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="760" y="40" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="840" y="67" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Push and PR</text>
+        <text x="840" y="85" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">User selects</text>
+        <rect x="760" y="232" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="760" y="232" width="160" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+        <text x="840" y="259" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Hosted checks</text>
+        <text x="840" y="277" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Both required</text>
+        <rect x="520" y="232" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="520" y="232" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="600" y="268" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Semantic review</text>
+        <rect x="280" y="232" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="280" y="232" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="360" y="259" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Merge commit</text>
+        <text x="360" y="277" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">User selects</text>
+        <!-- Generated from the DIAGRAM block "git-change-delivery-flow" in docs/00.workspace/03.process/0004-git.md. Edit that block, not this file. -->
+      </svg>

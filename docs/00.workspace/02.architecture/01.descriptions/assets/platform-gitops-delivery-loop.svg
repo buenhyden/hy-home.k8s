@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="328" viewBox="0 0 960 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="platform-gitops-delivery-loop-title platform-gitops-delivery-loop-desc" id="platform-gitops-delivery-loop-root">
+        <title id="platform-gitops-delivery-loop-title">매니페스트 변경과 배포 루프</title>
+        <desc id="platform-gitops-delivery-loop-desc">매니페스트 변경이 PR 리뷰와 필수 검사 2개, 승인된 main 병합, Argo CD 동기화를 거쳐 20% 카나리에서 분석되고, 통과하면 60%와 100%로 진행하고 실패하면 중단된 뒤 Slack 알림을 거쳐 다음 변경으로 돌아오는 배포 루프</desc>
+        <defs>
+      <style>#platform-gitops-delivery-loop-root { color: #2d3142; font-family: system-ui, sans-serif; }
+      #platform-gitops-delivery-loop-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#platform-gitops-delivery-loop-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="platform-gitops-delivery-loop-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <line x1="200" y1="112" x2="280" y2="112" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#platform-gitops-delivery-loop-arrow)"/>
+        <line x1="440" y1="112" x2="520" y2="112" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#platform-gitops-delivery-loop-arrow)"/>
+        <line x1="680" y1="112" x2="760" y2="112" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#platform-gitops-delivery-loop-arrow)"/>
+        <path d="M 816,80 L 816,48 Q 816,40 824,40 L 856,40 Q 864,40 864,48 L 864,80" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#platform-gitops-delivery-loop-arrow)"/>
+        <line x1="840" y1="144" x2="840" y2="216" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#platform-gitops-delivery-loop-arrow)"/>
+        <line x1="760" y1="248" x2="680" y2="248" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#platform-gitops-delivery-loop-arrow)"/>
+        <line x1="520" y1="248" x2="440" y2="248" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#platform-gitops-delivery-loop-arrow)"/>
+        <line x1="280" y1="248" x2="200" y2="248" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#platform-gitops-delivery-loop-arrow)"/>
+        <line x1="120" y1="216" x2="120" y2="144" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#platform-gitops-delivery-loop-arrow)"/>
+        <rect x="466" y="88" width="28" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="480" y="100" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">승인</text>
+        <rect x="706" y="88" width="28" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="720" y="100" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">감지</text>
+        <rect x="744" y="52" width="64" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="776" y="64" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">selfHeal</text>
+        <rect x="848" y="172" width="72" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="884" y="184" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">템플릿 변경</text>
+        <rect x="466" y="224" width="28" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="480" y="236" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">판정</text>
+        <rect x="128" y="172" width="60" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="158" y="184" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">다음 변경</text>
+        <rect x="40" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="40" y="80" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="120" y="107" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">매니페스트 변경</text>
+        <text x="120" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">이미지 태그 고정</text>
+        <rect x="280" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="280" y="80" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="360" y="107" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">PR 리뷰</text>
+        <text x="360" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">필수 검사 2개</text>
+        <rect x="520" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="520" y="80" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="600" y="116" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">main 병합</text>
+        <rect x="760" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="760" y="80" width="160" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+        <text x="840" y="107" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Argo CD</text>
+        <text x="840" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">자동 동기화</text>
+        <rect x="760" y="216" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="760" y="216" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="840" y="243" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Argo Rollouts</text>
+        <text x="840" y="261" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">20%에서 분석</text>
+        <rect x="520" y="216" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="520" y="216" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="600" y="243" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Prometheus 분석</text>
+        <text x="600" y="261" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">컨테이너 재시작</text>
+        <rect x="280" y="216" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="280" y="216" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="360" y="243" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">통과 시 60 · 100%</text>
+        <text x="360" y="261" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">실패 시 중단</text>
+        <rect x="40" y="216" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="40" y="216" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="120" y="243" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Slack 알림</text>
+        <text x="120" y="261" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">운영자 확인</text>
+        <!-- Generated from the DIAGRAM block "platform-gitops-delivery-loop" in docs/00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md. Edit that block, not this file. -->
+      </svg>

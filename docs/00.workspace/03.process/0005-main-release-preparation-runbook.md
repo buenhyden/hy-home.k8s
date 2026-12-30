@@ -1,6 +1,6 @@
 ---
 title: "Main Release Preparation"
-version: "3.0.9"
+version: "3.1.0"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -72,6 +72,32 @@ Python과 구현의 trusted resolver가 받아들이는 `git`, `git-cliff`, `gh`
 #### 상태 전이 및 승인 절차
 
 <a id="procedure"></a>
+
+번호는 아래 절차 표의 단계와 같다.
+
+<!-- DIAGRAM:START id="release-publication-flow" type="flowchart"
+mermaid:
+flowchart LR
+  SCOPE["1 범위 검토<br/>호환성 영향"]
+  PREPARE["2 준비 PR<br/>CHANGELOG"]
+  CHECK["3 검사와 리뷰<br/>main SHA 확정"]
+  REMOTE{"4 원격 상태와<br/>승인 일치"}
+  PUBLISH["5 게시<br/>운영자 승인 후"]
+  STOP["게시 중단<br/>원인 기록"]
+  VERIFY["6 원격 재조회<br/>Task 기록"]
+  NEXT["다음 버전에서<br/>정정"]
+  SCOPE ==> PREPARE
+  PREPARE ==> CHECK
+  CHECK ==> REMOTE
+  CHECK -.->|"실패 · 미실행"| STOP
+  REMOTE ==>|"예"| PUBLISH
+  REMOTE ==>|"아니오"| STOP
+  PUBLISH ==> VERIFY
+  VERIFY -.->|"오류 발견"| NEXT
+  VERIFY -.->|"불일치 · 결과 없음"| STOP
+-->
+![릴리스는 범위 검토, CHANGELOG 준비 PR, 검사와 리뷰, 원격 상태와 승인 확인을 거쳐 운영자 승인 후 게시하고 재조회한다. 검사가 실패하거나 실행되지 않은 경우, 원격 상태나 승인이 다른 경우, 게시 결과가 다르거나 관측되지 않는 경우에는 중단하고, 게시 뒤 오류는 다음 버전에서 정정한다](./assets/release-publication-flow.svg)
+<!-- DIAGRAM:END -->
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |

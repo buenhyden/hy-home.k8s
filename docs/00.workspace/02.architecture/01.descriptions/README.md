@@ -52,7 +52,8 @@ updated: "2026-12-30"
 | [0002-document-governance-and-lifecycle-architecture.md](./0002-document-governance-and-lifecycle-architecture.md) | `WS-AD-0002` — 문서 거버넌스·Stage 99 기계 계약·링크 경계·수명주기·아카이브 아키텍처 |
 | [0003-agent-governance-provider-and-runtime-architecture.md](./0003-agent-governance-provider-and-runtime-architecture.md) | `WS-AD-0003` — 중립 에이전트 거버넌스·3개 제공자(Claude/Codex/Antigravity) 어댑터·훅 가드·공유 런타임 저장소 아키텍처 |
 | [0004-quality-ci-release-and-environment-architecture.md](./0004-quality-ci-release-and-environment-architecture.md) | `WS-AD-0004` — 로컬 QA·Git 훅·GitHub Actions CI·SemVer 릴리스·검증 환경 아키텍처 |
-| [0005-local-k3d-gitops-platform.md](./0005-local-k3d-gitops-platform.md) | `WS-AD-0005` — 구현된 로컬 k3d GitOps 플랫폼(k8s) 통합 기준선 아키텍처(`REQ-0001`/`0002`/`0004` 추적) |
+| [0005-local-k3d-gitops-platform.md](./0005-local-k3d-gitops-platform.md) | `WS-AD-0005` — 구현된 로컬 k3d GitOps 플랫폼(k8s) 통합 기준선 아키텍처(`REQ-0001`/`0002`/`0004` 추적), 리소스 연결망·배포 루프 도식과 [도식 관리 규칙](./0005-local-k3d-gitops-platform.md#diagram-maintenance) |
+| [assets/](./assets/) | AD 본문의 Mermaid 원본에서 만든 SVG. 원본과 갱신 조건은 해당 AD가 소유한다 |
 
 ##### Owners
 

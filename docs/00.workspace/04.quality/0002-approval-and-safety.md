@@ -1,6 +1,6 @@
 ---
 title: "Approval and Safety Policy"
-version: "3.0.7"
+version: "3.1.0"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -120,6 +120,28 @@ general ban on force push and history rewrite stays under `GIT-R005` in the
 **Operator approval route**
 
 `SAFE-R008`
+
+<!-- DIAGRAM:START id="protected-action-approval-flow" type="flowchart"
+mermaid:
+flowchart LR
+  ACTION["Requested action"]
+  KIND{"Protected<br/>operation?"}
+  BIND["Bind the request<br/>Actor, operation,<br/>target, revision"]
+  LOCAL["Local work<br/>Within the scope"]
+  VERIFY{"Approval valid,<br/>not revoked?"}
+  RECORD["Record in Task<br/>Rollback, evidence"]
+  STOP["Stop at the draft<br/>Other work goes on"]
+  RUN["Run it<br/>Approval rechecked"]
+  ACTION ==> KIND
+  KIND ==>|"Yes"| BIND
+  KIND ==>|"No"| LOCAL
+  BIND ==> VERIFY
+  VERIFY ==>|"Yes"| RECORD
+  VERIFY ==>|"No or unknown"| STOP
+  RECORD ==> RUN
+-->
+![An action that is not protected stays scoped local work; a protected one binds actor, operation, target and revision, has its original approval verified, records rollback and evidence, and runs after the approval is rechecked, otherwise it stops at the local draft](./assets/protected-action-approval-flow.svg)
+<!-- DIAGRAM:END -->
 
 Before a protected operation, the owning Task or incident also records rollback
 or backup and required evidence.

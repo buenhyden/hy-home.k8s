@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="424" viewBox="0 0 960 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="selective-cluster-run-flow-title selective-cluster-run-flow-desc" id="selective-cluster-run-flow-root">
+        <title id="selective-cluster-run-flow-title">선택형 클러스터 실행 흐름</title>
+        <desc id="selective-cluster-run-flow-desc">선택형 클러스터는 대상 선택, 의존 확인, 자원 예약, 생산 LAN 격리와 디스크 상한 확인을 차례로 통과해야 기동하고, 금지 경로와 허용 경로의 실제 probe가 모두 통과해야 workload를 시작한다. probe가 통과하지 못하거나 실행이 끝나면 소유를 확인하고 정리한다</desc>
+        <defs>
+      <style>#selective-cluster-run-flow-root { color: #2d3142; font-family: system-ui, sans-serif; }
+      #selective-cluster-run-flow-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#selective-cluster-run-flow-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="selective-cluster-run-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <line x1="184" y1="88" x2="224" y2="88" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#selective-cluster-run-flow-arrow)"/>
+        <line x1="368" y1="88" x2="408" y2="88" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#selective-cluster-run-flow-arrow)"/>
+        <path d="M 296,120 L 296,232 Q 296,240 304,240 L 408,240" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#selective-cluster-run-flow-arrow)"/>
+        <line x1="552" y1="88" x2="592" y2="88" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#selective-cluster-run-flow-arrow)"/>
+        <line x1="480" y1="136" x2="480" y2="208" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#selective-cluster-run-flow-arrow)"/>
+        <line x1="736" y1="88" x2="776" y2="88" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#selective-cluster-run-flow-arrow)"/>
+        <path d="M 664,136 L 664,232 Q 664,240 656,240 L 552,240" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#selective-cluster-run-flow-arrow)"/>
+        <line x1="848" y1="136" x2="848" y2="208" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#selective-cluster-run-flow-arrow)"/>
+        <path d="M 920,88 L 932,88 Q 940,88 940,96 L 940,352 Q 940,360 932,360 L 920,360" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#selective-cluster-run-flow-arrow)"/>
+        <line x1="848" y1="272" x2="848" y2="328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#selective-cluster-run-flow-arrow)"/>
+        <rect x="304" y="172" width="60" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="334" y="184" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">전체 선택</text>
+        <rect x="564" y="64" width="16" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="572" y="76" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">예</text>
+        <rect x="488" y="164" width="40" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="508" y="176" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">아니오</text>
+        <rect x="748" y="64" width="16" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="756" y="76" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">예</text>
+        <rect x="672" y="180" width="40" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="692" y="192" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">아니오</text>
+        <rect x="856" y="164" width="16" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="864" y="176" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">예</text>
+        <rect x="892" y="156" width="40" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="912" y="168" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">아니오</text>
+        <rect x="40" y="56" width="144" height="64" rx="6" fill="#f5f5f5"/><rect x="40" y="56" width="144" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="112" y="83" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">1 대상 선택</text>
+        <text x="112" y="101" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">catalog 대조</text>
+        <rect x="224" y="56" width="144" height="64" rx="6" fill="#f5f5f5"/><rect x="224" y="56" width="144" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="296" y="83" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">2 의존 확인</text>
+        <text x="296" y="101" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">plan</text>
+        <polygon points="480,40 552,88 480,136 408,88" fill="#f5f5f5"/><polygon points="480,40 552,88 480,136 408,88" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="480" y="83" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">3 자원 예약</text>
+        <text x="480" y="101" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">한도 안인가</text>
+        <polygon points="664,40 736,88 664,136 592,88" fill="#f5f5f5"/><polygon points="664,40 736,88 664,136 592,88" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+        <text x="664" y="83" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">4 LAN 격리와</text>
+        <text x="664" y="101" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">디스크 상한 확인</text>
+        <polygon points="848,40 920,88 848,136 776,88" fill="#f5f5f5"/><polygon points="848,40 920,88 848,136 776,88" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="848" y="83" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">5 실제 probe</text>
+        <text x="848" y="101" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">두 경로 통과</text>
+        <rect x="408" y="208" width="144" height="64" rx="6" fill="#f5f5f5"/><rect x="408" y="208" width="144" height="64" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+        <text x="480" y="235" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">기동하지 않음</text>
+        <text x="480" y="253" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">사유 기록</text>
+        <rect x="776" y="208" width="144" height="64" rx="6" fill="#f5f5f5"/><rect x="776" y="208" width="144" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="848" y="235" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">6 workload 시작</text>
+        <text x="848" y="253" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">readiness 확인</text>
+        <rect x="776" y="328" width="144" height="64" rx="6" fill="#f5f5f5"/><rect x="776" y="328" width="144" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="848" y="355" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">7 소유 확인</text>
+        <text x="848" y="373" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">정리 · lease 해제</text>
+        <!-- Generated from the DIAGRAM block "selective-cluster-run-flow" in docs/00.workspace/05.environment/0003-selective-execution-environment.md. Edit that block, not this file. -->
+      </svg>

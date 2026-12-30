@@ -74,6 +74,9 @@ and in the rules under Local Obligations.
    relationship, link and lifecycle changes. Governance, Registry, form and
    executable changes select the focused checks registered for those surfaces.
    The staged delivery route checks the exact index.
+9. When a change alters a fact that a `DIAGRAM` block shows, update the Mermaid
+   source, the SVG and the alternative text in the same change (`AUTHOR-R024` in
+   [document authoring](00.workspace/03.process/0002-document-authoring.md#diagrams)).
 
 ### Execution
 
