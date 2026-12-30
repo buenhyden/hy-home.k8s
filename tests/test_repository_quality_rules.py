@@ -178,6 +178,8 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             ("![What it shows]", "![]"),
             ('["Read<br/>R&D"]', "[Read<br/>R&D]"),
             ('|"Yes"|', "|Yes|"),
+            ('==>|"Yes"|', "== Yes ==>"),
+            ('==>|"Yes"|', "-. Yes .->"),
             ("<!-- DIAGRAM:START", "  <!-- DIAGRAM:START"),
         ):
             with self.subTest(new=new):

@@ -279,7 +279,7 @@ def diagram_block_gaps(tracked, read) -> list[str]:
     )
     # Only a quoted label is compared, so a label outside quotes is an error.
     quoted = re.compile(r'\|?"([^"\n]+)"\|?')
-    unquoted = re.compile(r"\||[\[({]\s*\w")
+    unquoted = re.compile(r"\||[\[({]\s*\w|(?<![=.-])(?:==|-\.)\s+\w")
     gaps = []
     owners: dict[str, str] = {}
     for path in sorted(tracked):
