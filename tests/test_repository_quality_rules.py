@@ -769,6 +769,8 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             ("/scripts/qa.py @a\nqa.py @b\n", "/scripts/qa.py decides no tracked file"),
             ("/scripts/qa.py @a\n*.py @b\n", "/scripts/qa.py decides no tracked file"),
             ("/scripts-old/ @other\n", "/scripts-old/ decides no tracked file"),
+            ("/script[s]/ @other\n", "/script[s]/ is not a plain path"),
+            ("!/scripts/ @other\n", "!/scripts/ is not a plain path"),
         ):
             with self.subTest(codeowners=extra):
                 gaps = parity(labeler, codeowners + extra, registry, tracked)
@@ -777,6 +779,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             *tracked,
             "README.md",
             "docs/index.md",
+            "scripts/nested/a.py",
             *(f"{path.rsplit('/', 1)[0]}/sibling.txt" for path in tracked),
         }
         for extra in (
@@ -786,6 +789,11 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             "README.md @a\n/README.md @b\n",
             # "/docs/*" does not reach a nested file.
             "/docs/* @other\n",
+            # A wildcard directory rule covers what is below it.
+            "/scripts/n*/ @other\n",
+            "/scripts/n* @other\n",
+            # Every file of a required directory has a narrower rule.
+            "/policy/README.md @a\n/policy/sibling.txt @a\n",
         ):
             with self.subTest(allowed=extra):
                 self.assertEqual(
@@ -821,8 +829,46 @@ class RepositoryQualityRuleTests(unittest.TestCase):
                 "and area/scripts and area/tests",
             ),
             (
+                {
+                    "area/scripts": [
+                        {
+                            "all": [
+                                {
+                                    "changed-files": [
+                                        {"any-glob-to-any-file": "scripts/**"},
+                                        {"all-globs-to-all-files": "!scripts/x/**"},
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "area/scripts is not a plain any-glob-to-any-file list",
+            ),
+            (
+                {
+                    "area/scripts": [
+                        *label("scripts/**"),
+                        {"changed-files": [{"all-globs-to-any-file": ["!scripts/**"]}]},
+                    ]
+                },
+                "area/scripts is not a plain any-glob-to-any-file list",
+            ),
+            (
+                {"area/scripts": label("scripts/**", "infrastructure/@(vault|x)/**")},
+                "area/scripts is not a plain any-glob-to-any-file list",
+            ),
+            (
+                {
+                    "area/tests": label(
+                        "tests/**", "infrastructure/verify/**", "infrastructure/*.md"
+                    )
+                },
+                "gives infrastructure/README.md both area/infrastructure and area/tests",
+            ),
+            (
                 {"area/scripts": label("scripts/**", "!tests/**")},
-                "area/scripts uses more than plain any-glob-to-any-file globs",
+                "area/scripts is not a plain any-glob-to-any-file list",
             ),
             (
                 {
@@ -831,7 +877,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
                         {"changed-files": [{"all-globs-to-any-file": ["tests/**"]}]},
                     ]
                 },
-                "area/scripts uses more than plain any-glob-to-any-file globs",
+                "area/scripts is not a plain any-glob-to-any-file list",
             ),
             (
                 {"area/scripts": label("scripts/**", "tests/test_*.py")},

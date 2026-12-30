@@ -1166,8 +1166,31 @@ def labeler_codeowners_registry_parity_gaps(
         file = pathlib.PurePosixPath(path)
         if not pattern.endswith("/") and file.full_match(body):
             return True
-        # "docs/*" stops at the direct children; "docs" and "docs/" do not.
-        return "*" not in body.rsplit("/", 1)[-1] and file.full_match(f"{body}/**")
+        # "docs/*" stops at the direct children; "docs", "do*" and "docs/" do not.
+        if pattern.endswith("/*"):
+            return False
+        return file.full_match(f"{body}/**")
+
+    def _is_plain_area(config) -> bool:
+        """Whether this check can judge the label: one OR list of simple globs."""
+        return (
+            isinstance(config, list)
+            and all(
+                isinstance(rule, dict)
+                and list(rule) == ["changed-files"]
+                and isinstance(rule["changed-files"], list)
+                and all(
+                    isinstance(match, dict) and list(match) == ["any-glob-to-any-file"]
+                    for match in rule["changed-files"]
+                )
+                for rule in config
+            )
+            and all(
+                plain_path.fullmatch(glob)
+                for raw_glob in _strings(config)
+                for glob in _expand_braces(raw_glob)
+            )
+        )
 
     def _expand_braces(pattern: str) -> list[str]:
         match = re.search(r"\{([^{}]+)\}", pattern)
@@ -1180,6 +1203,8 @@ def labeler_codeowners_registry_parity_gaps(
         return expanded
 
     gaps: list[str] = []
+    # Other glob syntax is refused, because this check could misread it.
+    plain_path = re.compile(r"[A-Za-z0-9._/*-]+")
     tracked_top_dirs = {p.split("/", 1)[0] for p in tracked if "/" in p}
     area_globs: list[str] = []
     for label, config in (labeler_data or {}).items():
@@ -1212,12 +1237,10 @@ def labeler_codeowners_registry_parity_gaps(
                 seen.add(glob)
         if str(label).startswith("area/"):
             areas[label] = seen
-            if _any_globs(config) != [
-                glob for glob in _strings(config) if not glob.startswith("!")
-            ]:
+            if not _is_plain_area(config):
                 gaps.append(
-                    f".github/labeler.yml {label} uses more than plain "
-                    "any-glob-to-any-file globs"
+                    f".github/labeler.yml {label} is not a plain "
+                    "any-glob-to-any-file list"
                 )
     shared: dict[tuple[str, ...], str] = {}
     for path in sorted(tracked):
@@ -1280,6 +1303,8 @@ def labeler_codeowners_registry_parity_gaps(
                 gaps.append(
                     f".github/CODEOWNERS line {lineno} has invalid owner token: {owner}"
                 )
+        if not plain_path.fullmatch(pattern):
+            gaps.append(f".github/CODEOWNERS {pattern} is not a plain path")
         if pattern in codeowners_rules:
             gaps.append(
                 f".github/CODEOWNERS line {lineno} repeats an earlier path: {pattern}"
@@ -1291,12 +1316,21 @@ def labeler_codeowners_registry_parity_gaps(
         gaps.append(".github/CODEOWNERS missing default '*' fallback owner")
 
     # The last matching rule wins, so a rule can match files and decide none.
-    deciding = {
-        next((rule for rule in reversed(codeowners_rules) if _owns(rule, path)), None)
+    decider = {
+        path: next(
+            (rule for rule in reversed(codeowners_rules) if _owns(rule, path)), None
+        )
         for path in tracked
     }
     for pattern in codeowners_rules:
-        if pattern != "*" and pattern not in deciding:
+        winners = {rule for path, rule in decider.items() if _owns(pattern, path)}
+        base = pattern.rstrip("*/")
+        # Narrower rules for every file below a directory are not a mistake.
+        narrower = winners and all(
+            rule.startswith(f"{base}/") and rule.rstrip("*/") != base
+            for rule in winners
+        )
+        if pattern != "*" and pattern not in winners and not narrower:
             gaps.append(f".github/CODEOWNERS {pattern} decides no tracked file")
 
     required_codeowners_dirs = {
