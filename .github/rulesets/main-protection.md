@@ -130,7 +130,9 @@ has its own input and evidence. The workflow extends `style-pr` to aggregate sel
 purpose checks from the cumulative PR merge candidate. Style and non-style configurations and
 the hashed dependency lock use reviewed-base copies; purpose validators and
 their regressions execute candidate code with read-only permission and no
-secrets. Its job result remains separately required. Neither job runs on a
+secrets. A pull request that changes a platform chart or its permissions also
+renders the charts there, so an outage of a public chart repository can block
+that pull request. Its job result remains separately required. Neither job runs on a
 `main` push.
 
 GitHub treats a whole workflow skipped by a path or branch filter as an

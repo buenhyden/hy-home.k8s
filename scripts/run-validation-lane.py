@@ -1858,6 +1858,16 @@ def _git_revision(root: Path, reference: str) -> str:
     return value
 
 
+# A hosted-only leaf: it needs the network, so it is no registry gate.
+CHART_RENDER_PREFIXES = ("gitops/apps/root/", "scripts/validation/platform/")
+CHART_RENDER_INPUTS = {
+    ".github/workflows/ci.yml",
+    "gitops/clusters/local/appproject-platform.yaml",
+    "scripts/render-platform-chart-kinds.sh",
+    "scripts/json_schema_validation.py",
+}
+
+
 def build_pr_plan(root, paths, contract, contract_module, base_ref):
     """Select the existing purpose gates once for the cumulative PR input."""
     base = _git_revision(root, base_ref)
@@ -1886,7 +1896,15 @@ def build_pr_plan(root, paths, contract, contract_module, base_ref):
             raise ValueError("PR selector cannot exclude its own required regressions")
         selected_ids |= required
     validators = sorted(selected_ids & profile)
-    tools = {"kustomize": False, "conftest": False}
+    tools = {
+        "kustomize": False,
+        "conftest": False,
+        # The chart render needs the network, so only the hosted check runs it.
+        "helm": any(
+            path in CHART_RENDER_INPUTS or path.startswith(CHART_RENDER_PREFIXES)
+            for path in normalized
+        ),
+    }
     if {"platform-assurance", "policy-gates"}.intersection(validators):
         module = _platform_scope(root)
         if "platform-assurance" in validators:
@@ -1955,7 +1973,7 @@ def read_pr_plan(root, path, contract, contract_module):
     allowed = set(contract_module.profile_gate_ids(contract, "pull-request"))
     if (
         not isinstance(plan["tools"], dict)
-        or set(plan["tools"]) != {"kustomize", "conftest"}
+        or set(plan["tools"]) != {"kustomize", "conftest", "helm"}
         or any(type(value) is not bool for value in plan["tools"].values())
     ):
         raise ValueError("invalid PR tool requirements")

@@ -1,6 +1,6 @@
 ---
 title: "Workspace Agent and Document Governance Requirements"
-version: "7.1.6"
+version: "7.1.7"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
@@ -139,7 +139,7 @@ Current rules are stated in the requirements above. [WS-ADR-0017](../00.workspac
 
 ###### Unfinished execution and original lineage
 
-Withdrawn, completed and superseded packages are deleted; their retired designs are not current authority, and withdrawn work is not declared complete. Three former requirements were merged into this document; Git history keeps the table that maps their member IDs. Vendored offline CRD JSON schemas for the 16 `KNOWN_CR` platform CRDs and offline cloud-example static validation are in place; remote Helm chart generated-output rendering (`operator-chart-render`) and full live-cluster observations remain explicit DEFER under the owners in [REQ-0004](./0004-current-local-gitops-platform.md), which co-owns the platform-specific obligations.
+Withdrawn, completed and superseded packages are deleted; their retired designs are not current authority, and withdrawn work is not declared complete. Three former requirements were merged into this document; Git history keeps the table that maps their member IDs. Vendored offline CRD JSON schemas for the 16 `KNOWN_CR` platform CRDs and offline cloud-example static validation are in place; the generated output of remote Helm charts is checked in the hosted pull request only, and full live-cluster observations remain explicit DEFER under the owners in [REQ-0004](./0004-current-local-gitops-platform.md), which co-owns the platform-specific obligations.
 
 - Current architecture: [WS-AD-0001](../00.workspace/02.architecture/01.descriptions/0001-workspace-agent-governance-platform.md).
 - Current integration: none.

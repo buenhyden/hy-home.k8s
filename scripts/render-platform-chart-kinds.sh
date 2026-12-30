@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# render-platform-chart-kinds.sh — render platform Helm Applications and compare kinds with AppProject allow-lists
+# render-platform-chart-kinds.sh — render platform Helm Applications, compare kinds with the
+# AppProject allow-lists and check each kind that has a vendored schema
 # Usage: bash scripts/render-platform-chart-kinds.sh [repo-root]
 set -euo pipefail
 
@@ -56,13 +57,17 @@ fi
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-python3 - "$ROOT_DIR" "$TMP_DIR" <<'PY'
+python3 - "$ROOT_DIR" "$TMP_DIR" "$SCRIPT_DIR" <<'PY'
+import json
 import pathlib
 import os
 import subprocess
 import sys
 
 import yaml
+
+sys.path.insert(0, sys.argv[3])
+from validation.platform import assurance  # noqa: E402
 
 root = pathlib.Path(sys.argv[1]).resolve()
 tmp_dir = pathlib.Path(sys.argv[2]).resolve()
@@ -127,6 +132,9 @@ for path in sorted(apps_root.glob("*.yaml")):
         continue
     metadata = document.get("metadata") or {}
     helm = source.get("helm") or {}
+    unread = sorted(set(helm) - {"releaseName", "values", "skipCrds"})
+    if unread:
+        raise SystemExit(f"[FAIL] {path.name}: helm keys this check does not read: {', '.join(unread)}")
     destination = (document.get("spec") or {}).get("destination") or {}
     chart_apps.append(
         {
@@ -145,6 +153,13 @@ if not chart_apps:
 
 rows = []
 violations = []
+unchecked = set()
+schemas = {
+    **{gvk: assurance.load_schema(assurance.SCHEMA_DIR, gvk) for gvk in assurance._schema_manifest(assurance.SCHEMA_DIR)},
+    **{gvk: assurance.load_crd_schema(assurance.CRD_SCHEMA_DIR, gvk) for gvk in assurance._crd_schema_manifest(assurance.CRD_SCHEMA_DIR)},
+}
+# Render for the Kubernetes version the vendored schemas describe.
+kube_version = json.loads((assurance.SCHEMA_DIR / "manifest.json").read_text(encoding="utf-8"))["kubernetesVersion"]
 for app in chart_apps:
     values_path = None
     if app["values"]:
@@ -162,18 +177,34 @@ for app in chart_apps:
         str(app["version"]),
         "--namespace",
         str(app["namespace"]),
+        "--kube-version",
+        kube_version,
         "--include-crds",
     ]
     if values_path is not None:
         command.extend(["-f", str(values_path)])
 
-    result = subprocess.run(command, cwd=root, text=True, capture_output=True, check=False, env=helm_env)
-    if result.returncode != 0:
-        sys.stderr.write(result.stderr)
-        raise SystemExit(result.returncode)
+    # One retry: a chart repository that fails twice fails the check.
+    for attempt in (1, 2):
+        try:
+            result = subprocess.run(command, cwd=root, text=True, capture_output=True, check=False, env=helm_env, timeout=60)
+        except subprocess.TimeoutExpired:
+            error = "helm template timed out after 60 s"
+        else:
+            if result.returncode == 0:
+                break
+            error = result.stderr[-4000:]
+    else:
+        print(f"[FAIL] {app['name']}: chart render failed twice: {error}", file=sys.stderr)
+        raise SystemExit(1)
 
     rendered = []
-    for document in yaml.safe_load_all(result.stdout):
+    try:
+        documents = list(yaml.safe_load_all(result.stdout))
+    except yaml.YAMLError:
+        violations.append(f"{app['name']}: chart rendered invalid YAML")
+        documents = []
+    for document in documents:
         if not isinstance(document, dict):
             continue
         kind = document.get("kind")
@@ -184,7 +215,16 @@ for app in chart_apps:
         rendered.append((group, kind))
         allowed = cluster_allowed if kind in cluster_scoped_kinds else namespace_allowed
         if (group, kind) not in allowed:
-            violations.append(f"{app['name']}: {group or 'core'}/{kind}")
+            violations.append(f"{app['name']}: {group or 'core'}/{kind} is missing from the platform AppProject")
+        gvk = f"{api_version}:{kind}"
+        if gvk not in schemas:
+            unchecked.add(gvk)
+        elif assurance.schema_findings(schemas[gvk], document):
+            name = (document.get("metadata") or {}).get("name")
+            violations.append(f"{app['name']}: {kind}/{name} does not match its schema")
+
+    if not rendered:
+        violations.append(f"{app['name']}: chart rendered no object")
 
     rendered_kinds = ", ".join(
         f"{group + '/' if group else ''}{kind}" for group, kind in sorted(set(rendered))
@@ -206,11 +246,12 @@ for row in rows:
 
 if violations:
     print()
-    print("[FAIL] rendered chart kinds missing from platform AppProject:")
+    print("[FAIL] rendered platform charts:")
     for violation in violations:
         print(f"- {violation}")
     raise SystemExit(1)
 
 print()
-print("[PASS] rendered platform chart kinds are covered by the platform AppProject allow-lists")
+print("[INFO] kinds without a vendored schema, not checked: " + (", ".join(sorted(unchecked)) or "none"))
+print("[PASS] rendered platform chart kinds are covered by the AppProject and match their vendored schemas")
 PY

@@ -1096,6 +1096,7 @@ def _load_yaml(text: str, rule_id: str, source: Path) -> dict[str, Any]:
 
 
 BINARY_DIRECTIVE = "--only-binary :all:"
+HELM_ARCHIVE_SHA256 = "1e4ab49e429626cf6c6958d914248b78c9730803c2751b87627e171dc800e7bb"
 
 
 def _validate_direct_requirements(text: str, locked: dict[str, str]) -> None:
@@ -1434,6 +1435,7 @@ def _validate_style_pr_job(
             '        ("purpose", bool(selected)),\n'
             '        ("kustomize", plan["tools"]["kustomize"]),\n'
             '        ("conftest", plan["tools"]["conftest"]),\n'
+            '        ("helm", plan["tools"]["helm"]),\n'
             "    ):\n"
             "        stream.write(f\"{name}={'true' if enabled else 'false'}\\n\")\n"
             "PY",
@@ -1521,12 +1523,32 @@ def _validate_style_pr_job(
             '--plan-file "$RUNNER_TEMP/pr-plan.json" --combine-documents',
         },
         {
+            "if": "steps.plan.outputs.helm == 'true'",
+            "run": "set -euo pipefail\n"
+            'tool_dir=$(mktemp -d "$RUNNER_TEMP/helm.XXXXXX")\n'
+            "curl --fail --location --show-error --silent --max-time 90 --retry 1 \\\n"
+            "  'https://get.helm.sh/helm-v3.22.0-linux-amd64.tar.gz' \\\n"
+            '  --output "$tool_dir/helm.tar.gz"\n'
+            f"printf '%s  %s\\n' '{HELM_ARCHIVE_SHA256}' "
+            '"$tool_dir/helm.tar.gz" | sha256sum --check --status\n'
+            'tar -xzf "$tool_dir/helm.tar.gz" -C "$tool_dir" linux-amd64/helm\n'
+            'sudo install -m 0755 "$tool_dir/linux-amd64/helm" /usr/local/bin/helm',
+        },
+        {
+            "id": "charts",
+            "if": "steps.plan.outputs.helm == 'true'",
+            "working-directory": "candidate",
+            "run": "bash scripts/render-platform-chart-kinds.sh .",
+        },
+        {
             "if": "always()",
             "env": {
                 "PLAN_OUTCOME": "${{ steps.plan.outcome }}",
                 "STYLE_REQUIRED": "${{ steps.plan.outputs.style }}",
                 "STYLE_OUTCOME": "${{ steps.style.outcome }}",
                 "NONSTYLE_OUTCOME": "${{ steps.nonstyle.outcome }}",
+                "CHARTS_REQUIRED": "${{ steps.plan.outputs.helm }}",
+                "CHARTS_OUTCOME": "${{ steps.charts.outcome }}",
                 "PURPOSE_REQUIRED": "${{ steps.plan.outputs.purpose }}",
                 "PURPOSE_OUTCOME": "${{ steps.purpose.outcome }}",
             },
@@ -1541,6 +1563,7 @@ def _validate_style_pr_job(
             "}\n"
             'check style "$STYLE_REQUIRED" "$STYLE_OUTCOME"\n'
             'check nonstyle "$STYLE_REQUIRED" "$NONSTYLE_OUTCOME"\n'
+            'check charts "$CHARTS_REQUIRED" "$CHARTS_OUTCOME"\n'
             'check purpose "$PURPOSE_REQUIRED" "$PURPOSE_OUTCOME"',
         },
     )

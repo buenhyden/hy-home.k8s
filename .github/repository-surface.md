@@ -1,10 +1,10 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.12"
+version: "1.1.13"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-25"
+updated: "2026-12-30"
 ---
 # GitHub Configuration Hub
 
@@ -112,7 +112,7 @@ updated: "2026-12-25"
 
 | Workflow | Role | Trigger / scope | Required evidence | Boundary |
 | --- | --- | --- | --- | --- |
-| `ci.yml` | Selected style and affected purpose checks. | `style-pr` runs on `pull_request` `opened`, `synchronize` and `reopened`, which are the events that can change candidate bytes. | `style-pr` binds one cumulative PR plan, caches pip/`pre-commit` environments and `sha256sum`-verified `kustomize` with reviewed-base keys, and records selected style and purpose leaves at its exact merge SHA/run. | No blanket full QA; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
+| `ci.yml` | Selected style and affected purpose checks. | `style-pr` runs on `pull_request` `opened`, `synchronize` and `reopened`, which are the events that can change candidate bytes. | `style-pr` binds one cumulative PR plan, caches pip/`pre-commit` environments and `sha256sum`-verified `kustomize` with reviewed-base keys, renders every platform Helm chart with a `sha256sum`-verified Helm when a chart, the `platform` AppProject or the render itself changes, and records selected style, chart and purpose leaves at its exact merge SHA/run. | No blanket full QA; the chart render needs the public chart repositories and fails when one fails twice; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
 | `pr-metadata.yml` | PR branch, title and commit metadata. | `ci-summary` runs on `pull_request` `opened`, `synchronize`, `reopened` and `edited`. | `ci-summary` checks the inline PR base/source prefix policy and binds the actual merge SHA/parents; trusted-base `.cz.toml` supplies one-line title and complete new-commit message grammar. Generated Merge/Revert shapes apply only to commits. | Runs no candidate code; its own concurrency group never cancels `style-pr`. |
 | `cache-warm.yml` | Saves the `style-pr` hook environments. | `push` to `main`; installs only when the reviewed key has no cache. | Uses the same key and path as `style-pr`, because a pull request restores only its own caches and those of `main`. | Not a required check and no evidence; read-only token. |
 | `labeler.yml` | Repository maintenance labeling automation. | Runs on every opened or synchronized pull request; the action matches paths itself. | Applies `area/*` and `review/high-risk` labels from `.github/labeler.yml`. | Not a QA gate and must not replace CODEOWNERS or human/independent review. |

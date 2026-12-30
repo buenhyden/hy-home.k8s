@@ -1,6 +1,6 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "3.0.10"
+version: "3.0.11"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
@@ -101,7 +101,7 @@ source이며, job과 required check의 현재 구성은
 `main` 하나의 trunk와 짧은 feature branch 전략은
 [WS-ADR-0007](../02.architecture/02.decisions/0007-single-main-trunk-branch-strategy.md)가
 소유한다. 호스팅 workflow는 선택된 목적 검사를 별도 candidate 입력에서 실행하며 로컬 QA의 PASS로 대리하지 않는다.
-호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. `style-pr`은 후보 바이트가 바뀔 수 있는 PR 생성·갱신·재개에서만 실행되고, 제목·본문 수정(`edited`)에는 `ci-summary`만 다시 실행된다. 조건으로 skip된 job을 GitHub가 Success로 보고하므로 두 필수 job에는 실행 조건을 두지 않고 workflow의 이벤트로만 나눈다. 검토된 base의 해시 잠금·설정을 키로 pip·`pre-commit` 캐시를 재사용하고, 추출된 `kustomize` 바이너리 캐시는 고정된 버전·SHA-256 키로 재사용하며 설치 전 `sha256sum --check`로 아카이브를 검증한다. PR 캐시는 그 PR에서만 복원되므로 `cache-warm.yml`이 `main` push에서 훅 환경을 저장해 새 PR이 이어 쓴다. 이어서 `selected-style`·`selected-nonstyle`(13종 보안·구문 훅)과 영향 목적 검사(병렬 분할 Contract Suite 포함)를 실행한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽는다. `main` push에서는 필수 검사를 다시 실행하지 않는다.
+호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. `style-pr`은 후보 바이트가 바뀔 수 있는 PR 생성·갱신·재개에서만 실행되고, 제목·본문 수정(`edited`)에는 `ci-summary`만 다시 실행된다. 조건으로 skip된 job을 GitHub가 Success로 보고하므로 두 필수 job에는 실행 조건을 두지 않고 workflow의 이벤트로만 나눈다. 검토된 base의 해시 잠금·설정을 키로 pip·`pre-commit` 캐시를 재사용하고, 추출된 `kustomize` 바이너리 캐시는 고정된 버전·SHA-256 키로 재사용하며 설치 전 `sha256sum --check`로 아카이브를 검증한다. PR 캐시는 그 PR에서만 복원되므로 `cache-warm.yml`이 `main` push에서 훅 환경을 저장해 새 PR이 이어 쓴다. 이어서 `selected-style`·`selected-nonstyle`(13종 보안·구문 훅)과 영향 목적 검사(병렬 분할 Contract Suite 포함)를 실행한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽는다. `main` push에서는 필수 검사를 다시 실행하지 않는다. chart나 `platform` AppProject를 바꾸는 PR에서는 목적 검사 뒤에 체크섬으로 고정한 Helm으로 플랫폼 chart 전체를 렌더링하며, 이 단계만 공개 chart 저장소에 의존하므로 저장소가 두 번 응답하지 않으면 실패한다.
 이 문서는 job 목록을 복제하지 않는다. 로컬 성공은 호스팅 환경의
 권한·event·required-check 상태까지 증명하지 않는다.
 
