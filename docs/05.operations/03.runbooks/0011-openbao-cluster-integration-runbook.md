@@ -1,10 +1,10 @@
 ---
 title: "OpenBao Cluster Integration Runbook"
-version: "1.1.3"
+version: "1.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-27"
+updated: "2026-12-30"
 artifact_id: "RUN-0011"
 ---
 
@@ -38,6 +38,7 @@ artifact_id: "RUN-0011"
 | Kiali의 Grafana 토큰 만료(90일) | [Kiali Grafana 토큰 재발급](#kiali-grafana-token) |
 | Argo CD 알림용 Slack 토큰 설정 또는 교체 | [Slack 토큰](#slack-token) |
 | HOME Alloy의 k8s OTLP 토큰 교체 | [OTLP 토큰](#otlp-token) |
+| hy-home.docker가 OpenBao 유지보수 창을 연다(snapshot·복원 또는 호스트 재부팅) | [OpenBao 유지보수 창](#openbao-window) |
 | OpenBao auth mount, policy 또는 role 유실 | hy-home.docker RUN-0096 Phase 5 전체(root 세션이 필요하다) |
 | Prometheus API 비밀번호 교체 | hy-home.docker RUN-0096이 BLOCKED로 둔 상태다. 해소 전에는 실행하지 않는다 |
 
@@ -294,6 +295,22 @@ if resync; then echo "synced"; else echo "NOT SYNCED: 재시작하지 않는다"
 kubectl --context k3d-hyhome -n monitoring rollout restart deployment/alloy-k8s-logs
 ```
 
+<a id="openbao-window"></a>
+
+###### OpenBao 유지보수 창
+
+창의 순서와 명령은 hy-home.docker RUN-0105가 소유한다. 이 클러스터의 운영자는 그 창에 대한 승인을 받은 뒤 RUN-0105의 명령을 직접 실행하며, 여기에는 명령을 복사하지 않는다.
+
+| 창 | 이 클러스터에서 할 일 | 완료 조건 |
+| --- | --- | --- |
+| snapshot·복원(RUN-0105 W3) | RUN-0105의 K8s Writer Stop 절에 따라 `k8s-writers.sh`로 Argo CD application controller, ApplicationSet controller, External Secrets를 이 순서로 정지하고, snapshot 직전에 정지 상태를 다시 확인한다. 끝나면 Finish 절에 따라 원래 replica로 되돌린다 | `ESO_GATE_PASS`가 출력된다 |
+| 호스트 재부팅(hy-home.docker SPEC-0001 W4) | writer를 정지하지 않는다. unseal과 OpenBao Agent 재시작이 끝난 뒤 ExternalSecret과 Application을 확인한다 | `vault-backend`가 Ready이고, `vault-backend`를 쓰는 모든 ExternalSecret이 unseal 이후 시각에 `SecretSynced`이며, 모든 Application이 Synced/Healthy다 |
+
+- writer가 정지한 동안에는 GitOps 조정과 비밀 갱신이 멈춘다. 기존 Kubernetes Secret은 남는다. 이 동안에는 `main`에 병합해도 클러스터에 반영되지 않는다.
+- 정지할 때 출력된 `P01_K8S_STATE` 경로를 보존한다. 셸이 끊겨도 이 상태로 원래 replica를 복구한다.
+- 강제 갱신은 원인을 조사한 뒤 별도 승인을 받아 대상마다 한 번만 한다. snapshot·복원 창에서는 RUN-0105의 Forced Refresh Fallback을 따른다.
+- `k8s-writers.sh`는 `vault-backend`를 쓰는 ExternalSecret 수를 8개로 고정한다. 이 저장소에서 그 수를 바꾸면 다음 창 전에 hy-home.docker 담당자에게 알린다.
+
 ##### Stop Conditions
 
 - 새 CA 파일이 비어 있거나 다른 클러스터의 것이다.
@@ -313,6 +330,7 @@ kubectl --context k3d-hyhome -n monitoring rollout restart deployment/alloy-k8s-
 
 - **Observed 2026-12-03 (`k3d-hyhome`, Kubernetes 1.36.6)**: 클러스터 재구축을 이 순서로 실행했다. 노드 4개 Ready, Application 22개 Synced/Healthy, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready였다. bootstrap 토큰 폐기는 운영자가 완료했다고 보고했다.
 - **Observed 2026-12-27 (`k3d-hyhome`, Kubernetes 1.36.8)**: SSD 바인드 마운트 재구축에서 이 순서(삭제, 생성, CA 추출, snapshot 뒤 CA 등록, bootstrap 토큰 확인, bootstrap, 동기화 확인, 토큰 폐기)를 실행했다. 노드 4개 Ready, `vault-backend` Valid, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready, Application 22개 Synced/Healthy였다. bootstrap 토큰 폐기와 snapshot 이동은 운영자가 완료했다고 보고했다. 재구축 직후 수 분 동안은 ESO webhook 준비 전이라 일부 Application이 일시 `OutOfSync`였고 Argo CD 재시도로 수렴했다.
+- **Unobserved**: [OpenBao 유지보수 창](#openbao-window) 절은 2026-12-30에 hy-home.docker `6657cf2`의 RUN-0105, `k8s-writers.sh`와 SPEC-0001 계획을 읽고 썼으며 이 절의 순서로 실행한 적은 없다. SPEC-0001 W4가 가리키는 RUN-0105 Finish는 정지 단계가 만든 상태를 요구하므로, 정지가 없는 재부팅 창에서 쓸 확인 방법은 hy-home.docker의 정리를 기다린다.
 - **Unobserved**: 2026-12-03 검토 뒤 고친 명령(CA 등록, 토큰 확인과 폐기, 클립보드 복사)은 아직 실행하지 않았다. Kiali Grafana, Slack, OTLP 토큰 절차는 hy-home.docker RUN-0096(2.1.0)에서 옮겼고 아직 실행하지 않았다.
 
 ##### Lifecycle Traceability
@@ -351,4 +369,4 @@ Verification의 결과를 새 CA 등록 이후 시각으로 확인한다.
 
 ### 외부 근거
 
-hy-home.docker RUN-0096(hy-home.k8s Integration Runbook)이 OpenBao 쪽 원본 절차다. 그 저장소가 정책과 비밀 원본을 소유한다.
+hy-home.docker RUN-0096(hy-home.k8s Integration Runbook)이 OpenBao 쪽 원본 절차이고, RUN-0105(OpenBao 유지보수 창)가 창의 순서와 writer 정지 명령을 소유한다. 그 저장소가 정책과 비밀 원본을 소유한다.
