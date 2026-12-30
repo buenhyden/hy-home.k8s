@@ -110,7 +110,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `validate-vault-eso-contracts.py`, `check-secret-handling.sh` | Vault·ESO 참조 계약과, 값을 가린 secret 패턴 검사 |
 | `validate-github-actions-security.py`, `validate-ci-python-contract.py`, `validate-pr-metadata.py` | workflow 공급망과 Python 의존성 계약. `validate-pr-metadata.py`는 `ci-summary`가 신뢰된 base checkout에서 직접 실행하는 PR metadata 검사로, 신뢰된 base의 `.cz.toml` 문법에 따라 PR title과 새 commit 범위를 확인한다. hosted 결과는 로컬 QA를 대체하지 않는다. |
 | `validate-workspace-boundary.py` | staged workspace 경계와 ignore 경로 계약 |
-| `render-platform-chart-kinds.sh` | 운영자가 직접 실행하는 chart kind 리뷰 보조 도구 |
+| `render-platform-chart-kinds.sh` | 플랫폼 Helm chart 전체를 렌더링해 AppProject 허용 kind와 저장소에 있는 schema를 대조한다. chart 저장소 접속이 필요해 로컬 gate에는 없고, chart나 `platform` AppProject를 바꾸는 PR의 `style-pr`이 실행한다. 운영자가 직접 실행할 수도 있다. |
 | `release.py` | main changelog PR을 준비하고 SemVer GitHub Release 하나를 명시적으로 게시한다. 기본은 로컬 읽기 전용 미리보기이며 `publish --execute`는 운영자, 또는 version과 asset을 명시한 운영자의 현재 요청에 따른 agent가 실행하는 operator-approved 작업이다. |
 | `semver_grammar.py` | 문서·계약에는 ASCII 숫자 세 요소 판본 문법과 숫자 비교를 제공한다. `release.py`는 별도의 제품 SemVer 문법과 우선순위 비교로 태그 패턴과 순서를 정한다. |
 

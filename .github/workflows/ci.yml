@@ -89,6 +89,7 @@ jobs:
                   ("purpose", bool(selected)),
                   ("kustomize", plan["tools"]["kustomize"]),
                   ("conftest", plan["tools"]["conftest"]),
+                  ("helm", plan["tools"]["helm"]),
               ):
                   stream.write(f"{name}={'true' if enabled else 'false'}\n")
           PY
@@ -151,6 +152,22 @@ jobs:
       - name: Prepare selected Conftest image
         if: steps.plan.outputs.conftest == 'true'
         run: docker pull 'openpolicyagent/conftest:v0.69.0@sha256:a38ba21668929a00dce2fe6ee43d1312228340bce5fd243f47dd0ce90516e558'
+      - name: Prepare selected Helm renderer
+        if: steps.plan.outputs.helm == 'true'
+        run: | # pragma: allowlist secret
+          set -euo pipefail
+          tool_dir=$(mktemp -d "$RUNNER_TEMP/helm.XXXXXX")
+          curl --fail --location --show-error --silent --max-time 90 --retry 1 \
+            'https://get.helm.sh/helm-v3.22.0-linux-amd64.tar.gz' \
+            --output "$tool_dir/helm.tar.gz"
+          printf '%s  %s\n' '1e4ab49e429626cf6c6958d914248b78c9730803c2751b87627e171dc800e7bb' "$tool_dir/helm.tar.gz" | sha256sum --check --status
+          tar -xzf "$tool_dir/helm.tar.gz" -C "$tool_dir" linux-amd64/helm
+          sudo install -m 0755 "$tool_dir/linux-amd64/helm" /usr/local/bin/helm
+      - name: Render platform charts
+        id: charts
+        if: steps.plan.outputs.helm == 'true'
+        working-directory: candidate
+        run: bash scripts/render-platform-chart-kinds.sh .
       - name: Validate affected purpose contracts
         id: purpose
         if: steps.plan.outputs.purpose == 'true'
@@ -163,6 +180,8 @@ jobs:
           STYLE_REQUIRED: ${{ steps.plan.outputs.style }}
           STYLE_OUTCOME: ${{ steps.style.outcome }}
           NONSTYLE_OUTCOME: ${{ steps.nonstyle.outcome }}
+          CHARTS_REQUIRED: ${{ steps.plan.outputs.helm }}
+          CHARTS_OUTCOME: ${{ steps.charts.outcome }}
           PURPOSE_REQUIRED: ${{ steps.plan.outputs.purpose }}
           PURPOSE_OUTCOME: ${{ steps.purpose.outcome }}
         run: |
@@ -177,4 +196,5 @@ jobs:
           }
           check style "$STYLE_REQUIRED" "$STYLE_OUTCOME"
           check nonstyle "$STYLE_REQUIRED" "$NONSTYLE_OUTCOME"
+          check charts "$CHARTS_REQUIRED" "$CHARTS_OUTCOME"
           check purpose "$PURPOSE_REQUIRED" "$PURPOSE_OUTCOME"

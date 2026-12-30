@@ -1,6 +1,6 @@
 ---
 title: "로컬 k3d GitOps 플랫폼 아키텍처"
-version: "1.1.1"
+version: "1.1.2"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
@@ -113,7 +113,7 @@ flowchart LR
 | K8S-ARCH-002 | 상태 저장 데이터 계층과 시크릿 원본은 외부 `hy-home.docker`에 유지하며, Git에는 시크릿 값·토큰·개인키를 절대 기록하지 않는다 (PROD-ADR-0012, PROD-ADR-0015, PROD-ADR-0017). | `gitops/platform/eso/`, `gitops/platform/external-services/`, `scripts/check-secret-handling.sh` |
 | K8S-ARCH-003 | 브라우저 진입은 전용 k8s 라우터(`192.168.0.14:80/443` → Traefik NodePort `30080/30443`, MetalLB `10.250.0.240`, `<name>.hy-k8s.home.arpa`)로 격리하며 외부 Traefik에 k8s 경로를 두지 않는다 (PROD-ADR-0014, PROD-ADR-0018). | `infrastructure/k3d/k3d-cluster.yaml`, `infrastructure/ipaddresspool.yaml`, `gitops/apps/root/platform-traefik-app.yaml`, `gitops/platform/ingress-routes/` |
 | K8S-ARCH-004 | Pod Security Admission은 정적 검증된 8개 네임스페이스에 `restricted`(`v1.36`)를 강제하고, `argocd`(부트스트랩 자가 잠금 방지)는 `audit`/`warn`, `istio-system`은 `privileged`를 유지한다 (PROD-ADR-0009). | `gitops/platform/namespaces/`, `gitops/platform/network-policies/` |
-| K8S-ARCH-005 | 정적 선언·렌더·스키마·참조 검증 결과(`scripts/validation/platform/assurance.py`)는 라이브 클러스터 조정이나 외부 서비스 가용성을 증명하지 않으며, Helm 생성 출력과 라이브 관측은 명시적 `DEFER`로 구분한다. | `scripts/validation/platform/`, `docs/05.operations/` |
+| K8S-ARCH-005 | 정적 선언·렌더·스키마·참조 검증 결과(`scripts/validation/platform/assurance.py`)는 라이브 클러스터 조정이나 외부 서비스 가용성을 증명하지 않으며, 로컬 검사의 Helm 생성 출력과 라이브 관측은 명시적 `DEFER`로 구분한다. | `scripts/validation/platform/`, `docs/05.operations/` |
 
 #### 구성 요소와 인터페이스
 
@@ -261,7 +261,8 @@ flowchart LR
 
 - **정적 검증**: `scripts/validate-gitops-structure.sh`, `scripts/validate-k8s-manifests.sh`, `scripts/validate-infrastructure-contracts.sh`, `scripts/validate-policy-gates.sh`, `scripts/validate-vault-eso-contracts.py`, `scripts/check-secret-handling.sh`, 그리고 오프라인 Kustomize 렌더·내장 JSON 스키마·Ingress/AppProject 참조 무결성을 검사하는 [platform assurance](../../../../scripts/validation/platform/assurance.py)([스키마 매니페스트](../../../../scripts/validation/platform/schemas/manifest.json))가 로컬과 PR `style-pr`에서 fail-closed로 동작한다.
 - **구현된 정적 경계**: 커스텀 리소스 16종(`KNOWN_CR`)의 오프라인 스키마, `.github/labeler.yml`·`CODEOWNERS`의 최상위 디렉터리 누락과 필수 항목 검사(`REQ-0004-FR-0007`), AWS/Azure 예제의 자격 증명 없는 오프라인 정적 검사(`REQ-0004-FR-0009`).
-- **`DEFER` 경계**: 외부 Helm 차트의 렌더 결과, 라벨·CODEOWNERS의 중복·모호 지정 검출(`REQ-0004-FR-0007`), 클라우드 예제의 공급자 도구 검증(`REQ-0004-FR-0009`; CLI나 캐시된 이미지가 없으면 `DEFER`이고 Terraform은 `fmt -check`까지), 선택형 테스트 클러스터(`WS-ENV-0003`)의 원격 차트·CRD 의존 Application 14개, 시크릿·TLS 복구 시간과 단일 호스트 복구 시간의 실측, GitOps 재현성의 라이브 조정 관측. 외부 인터페이스, 워크로드 온보딩, 관측성의 측정 표본은 `RUN-0001`, `RUN-0004`, `RUN-0006`의 관측 기록이 소유한다.
+- **호스티드 전용 경계**: 외부 Helm 차트의 렌더 결과는 차트나 `platform` AppProject를 바꾸는 PR의 `style-pr`이 `scripts/render-platform-chart-kinds.sh`로 확인한다. 차트 저장소가 응답하지 않으면 실패하며, 로컬 오프라인 검사에서는 `DEFER`로 남는다.
+- **`DEFER` 경계**: 라벨·CODEOWNERS의 중복·모호 지정 검출(`REQ-0004-FR-0007`), 클라우드 예제의 공급자 도구 검증(`REQ-0004-FR-0009`; CLI나 캐시된 이미지가 없으면 `DEFER`이고 Terraform은 `fmt -check`까지), 선택형 테스트 클러스터(`WS-ENV-0003`)의 원격 차트·CRD 의존 Application 14개, 시크릿·TLS 복구 시간과 단일 호스트 복구 시간의 실측, GitOps 재현성의 라이브 조정 관측. 외부 인터페이스, 워크로드 온보딩, 관측성의 측정 표본은 `RUN-0001`, `RUN-0004`, `RUN-0006`의 관측 기록이 소유한다.
 - **운영 절차·복구**: 부트스트랩([RUN-0001](../../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md)), ESO/OpenBao 복구([RUN-0002](../../../05.operations/03.runbooks/0002-argocd-eso-vault-recovery-runbook.md)), 확장 부트스트랩([RUN-0003](../../../05.operations/03.runbooks/0003-platform-expansion-bootstrap-runbook.md)), Rollouts·알림·Headlamp([RUN-0004](../../../05.operations/03.runbooks/0004-rollouts-notifications-headlamp-runbook.md)), Kiali([RUN-0005](../../../05.operations/03.runbooks/0005-kiali-observability-connectivity-runbook.md)), 관측성([RUN-0006](../../../05.operations/03.runbooks/0006-argocd-metrics-prometheus-runbook.md), [RUN-0007](../../../05.operations/03.runbooks/0007-k8s-observability-runbook.md)), 앱 온보딩([RUN-0008](../../../05.operations/03.runbooks/0008-github-app-gitops-onboarding-runbook.md)), OpenBao 연동([RUN-0011](../../../05.operations/03.runbooks/0011-openbao-cluster-integration-runbook.md))이 승인된 라이브 검증과 복구를 소유한다.
 
 #### 품질 속성 및 제약

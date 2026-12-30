@@ -3012,12 +3012,25 @@ class PullRequestPlanTest(unittest.TestCase):
     def test_valid_empty_is_distinct_from_missing_base_and_unknown_path(self):
         self.assertEqual(self.plan([])["validators"], [])
         self.assertEqual(
-            self.plan([])["tools"], {"kustomize": False, "conftest": False}
+            self.plan([])["tools"],
+            {"kustomize": False, "conftest": False, "helm": False},
         )
         with self.assertRaises(ValueError):
             self.plan([], "refs/heads/p01-missing-fixture")
         with self.assertRaises(ValueError):
             self.plan(["unregistered-p01-fixture.xyz"])
+
+    def test_a_chart_or_its_permissions_require_the_render(self):
+        for path in (
+            "gitops/apps/root/platform-traefik-app.yaml",
+            "gitops/clusters/local/appproject-platform.yaml",
+            "scripts/render-platform-chart-kinds.sh",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(self.plan([path])["tools"]["helm"])
+        self.assertFalse(
+            self.plan(["gitops/workloads/adminer/rollout.yaml"])["tools"]["helm"]
+        )
 
     def test_deleted_manifests_do_not_require_unused_downloads(self):
         plan = self.plan(["gitops/p01-deleted-root/pod.yaml"])

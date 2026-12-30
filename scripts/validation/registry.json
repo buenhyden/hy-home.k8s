@@ -3037,6 +3037,10 @@
         {
           "kind": "exact",
           "value": "tests/test_validate_cloud_examples.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_render_platform_chart_kinds.py"
         }
       ],
       "validators": [

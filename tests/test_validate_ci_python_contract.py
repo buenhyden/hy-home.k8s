@@ -1685,6 +1685,9 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
             for index, step in enumerate(steps)
             if step.get("name") == "Prepare selected Kustomize renderer"
         )
+        charts = next(
+            index for index, step in enumerate(steps) if step.get("id") == "charts"
+        )
         conftest = next(
             index
             for index, step in enumerate(steps)
@@ -1733,6 +1736,8 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
                 ),
             ),
             (conftest, "run", "docker pull openpolicyagent/conftest:latest"),
+            (charts, "if", "false"),
+            (charts, "run", "true"),
             (
                 indexes["plan"],
                 "run",
@@ -1795,7 +1800,7 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
                 "args=sys.argv\n"
                 "assert '--profile' in args and args[args.index('--profile')+1]=='pull-request'\n"
                 "assert '--delimiter' in args and args[args.index('--delimiter')+1]=='nul'\n"
-                "Path(args[args.index('--plan-output')+1]).write_text(json.dumps({'validators':['platform-assurance','policy-gates'],'tools':{'kustomize':True,'conftest':True}}))\n",
+                "Path(args[args.index('--plan-output')+1]).write_text(json.dumps({'validators':['platform-assurance','policy-gates'],'tools':{'kustomize':True,'conftest':True,'helm':True}}))\n",
                 encoding="utf-8",
             )
             manifest = candidate / "gitops/sample.yml"
@@ -1850,7 +1855,7 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
                         self.assertFalse(output.exists())
             self.assertEqual(
                 output.read_text(),
-                "style=true\npurpose=true\nkustomize=true\nconftest=true\n",
+                "style=true\npurpose=true\nkustomize=true\nconftest=true\nhelm=true\n",
             )
             self.assertEqual(
                 (root / "pr-style-paths.z").read_bytes(),
@@ -1868,6 +1873,8 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
             "STYLE_REQUIRED": "true",
             "STYLE_OUTCOME": "success",
             "NONSTYLE_OUTCOME": "success",
+            "CHARTS_REQUIRED": "true",
+            "CHARTS_OUTCOME": "success",
             "PURPOSE_REQUIRED": "true",
             "PURPOSE_OUTCOME": "success",
         }
@@ -1879,6 +1886,8 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
                     "STYLE_REQUIRED": "false",
                     "STYLE_OUTCOME": "skipped",
                     "NONSTYLE_OUTCOME": "skipped",
+                    "CHARTS_REQUIRED": "false",
+                    "CHARTS_OUTCOME": "skipped",
                     "PURPOSE_REQUIRED": "false",
                     "PURPOSE_OUTCOME": "skipped",
                 },
@@ -1892,6 +1901,11 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
             ({"NONSTYLE_OUTCOME": "failure"}, 1),
             ({"NONSTYLE_OUTCOME": "cancelled"}, 1),
             ({"NONSTYLE_OUTCOME": ""}, 1),
+            ({"CHARTS_OUTCOME": "skipped"}, 1),
+            ({"CHARTS_OUTCOME": "failure"}, 1),
+            ({"CHARTS_OUTCOME": ""}, 1),
+            ({"CHARTS_REQUIRED": ""}, 1),
+            ({"CHARTS_REQUIRED": "false"}, 1),
             ({"PURPOSE_OUTCOME": "skipped"}, 1),
             ({"PURPOSE_OUTCOME": "failure"}, 1),
             ({"PURPOSE_OUTCOME": "cancelled"}, 1),
@@ -1913,11 +1927,12 @@ class HostedStyleJobBoundaryTests(unittest.TestCase):
                 if expected == 0:
                     self.assertEqual(
                         result.stdout.splitlines(),
-                        ["style PASS", "nonstyle PASS", "purpose PASS"]
+                        ["style PASS", "nonstyle PASS", "charts PASS", "purpose PASS"]
                         if not changed
                         else [
                             "style NOT_APPLICABLE",
                             "nonstyle NOT_APPLICABLE",
+                            "charts NOT_APPLICABLE",
                             "purpose NOT_APPLICABLE",
                         ],
                     )
