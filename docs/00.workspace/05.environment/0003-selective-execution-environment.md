@@ -1,10 +1,10 @@
 ---
 title: "선택형 제품 검증 환경 가이드"
-version: "1.0.2"
+version: "1.0.3"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ENV-0003"
 scope:
   subject: "hy-home.k8s"
@@ -149,6 +149,18 @@ Docker `size=32M` 실패는 그 경로의 현재 실패로 유지한다.
 확인했다. 선택 가능한 Application에는 pod가
 없으므로 제품 workload readiness는 아직 미관측이다. 관측 원문은
 해당 선택형 환경 Task에 남아 있다.
+
+2026-12-30 재관측(`doctor` `ready=true`, `docker 29.10.2`, `k3d v5.9.0`,
+`kubectl v1.36.4+k3s1`, `catalog` 5개 지원 앱, `plan platform-external-services
+platform-headlamp-config platform-ingress-routes` 4-app closure 확인)에서
+운영자 승인 하에 `up`을 실행했다. 첫 시도(`env0003a`)는 k3s 노드 등록 지연으로
+`kubectl wait`가 `no matching resources found`를 반환해 `_wait_for_ready_nodes`
+재시도를 보완했다. 재시도(`env0003b`)는 호스트의 타 Docker 네트워크(`wtel_ai`,
+`172.30.0.0/16`)가 소유 대역(`172.30.0.0/24`)과 겹쳐 소유 네트워크 생성 단계가
+거절되었고, 잔류 자원 없이 정리(`status=[]`)됨을 확인했다. 따라서 나머지 3개
+지원 앱(`platform-external-services`, `platform-headlamp-config`,
+`platform-ingress-routes`)의 live 적용은 `unobserved`로 유지하며, 호스트
+`172.30.0.0/24` 대역 충돌 해소 또는 비충돌 대역 결정 후 재실행한다.
 
 현재 root Application의 source 개요는 아래와 같다. 이 표의 `main`은
 움직이는 Git revision이며 pin이 아니다. 실제 검증에는 checkout HEAD를

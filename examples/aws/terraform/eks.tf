@@ -47,7 +47,7 @@ module "karpenter" {
 
   cluster_name = module.eks.cluster_name
 
-  enable_pod_identity = true
+  enable_pod_identity  = true
   create_node_iam_role = true
 
   node_iam_role_additional_policies = {

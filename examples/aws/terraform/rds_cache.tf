@@ -47,14 +47,14 @@ resource "aws_elasticache_serverless_cache" "redis" {
     }
   }
 
-  description = "Serverless Redis for hy-home.k8s"
-  subnet_ids  = module.vpc.intra_subnets
+  description        = "Serverless Redis for hy-home.k8s"
+  subnet_ids         = module.vpc.intra_subnets
   security_group_ids = [aws_security_group.redis_sg.id]
 }
 
 resource "aws_security_group" "redis_sg" {
-  name        = "${var.cluster_name}-redis-sg"
-  vpc_id      = module.vpc.vpc_id
+  name   = "${var.cluster_name}-redis-sg"
+  vpc_id = module.vpc.vpc_id
 
   ingress {
     from_port       = 6379

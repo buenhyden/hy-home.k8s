@@ -1,10 +1,10 @@
 ---
 title: "Azure Infrastructure (Bicep)"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 # Azure Infrastructure (Bicep)
 
@@ -105,9 +105,12 @@ what-if 증거를 얻으려면 승인된 Azure 구독과 운영자가 소유한 
 
 ##### Readiness
 
-`az bicep lint`와 문서에 적힌
+저장소 정적 검사는 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-cloud-examples.py --root .`
+(`cloud-examples` 게이트, `REQ-0004-FR-0009`)로 자격 증명과 배포 없이 Bicep 구문·모듈
+계약을 검증한다. 호스트 `bicep`/`az` 또는 캐시된 digest-pinned 컨테이너가 없으면
+네이티브 빌드는 `DEFER`로 보고되고 오프라인 정적 계약 검사가 강제된다. 문서에 적힌
 `az deployment group what-if --resource-group <rg-name> --template-file main.bicep`는
-승인된 provider 환경에서만 실행한다. 정적 문서 검증은 Azure 배포 준비 상태를
+승인된 provider 환경에서만 실행한다. 정적 검증은 Azure 배포 준비 상태를
 증명하지 않는다.
 
 ##### Failure Handling

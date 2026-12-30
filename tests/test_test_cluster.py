@@ -101,6 +101,24 @@ class StepDiagnosticTest(unittest.TestCase):
         self.assertNotIn("\x1b", message)
         self.assertLessEqual(len(message), 260)
 
+    def test_wait_for_ready_nodes_retries_empty_registration_race(self):
+        calls = 0
+
+        def fake_run(command, *, env=None):
+            nonlocal calls
+            calls += 1
+            if calls < 3:
+                raise CLUSTER.ClusterError(
+                    "CLUSTER_STEP_FAILED: docker exec: error: no matching resources found"
+                )
+            return "node/k3d-test-server-0 condition met"
+
+        with mock.patch.object(CLUSTER.time, "sleep"):
+            CLUSTER._wait_for_ready_nodes(
+                fake_run, {}, appearance_timeout=5.0, poll_interval=0.0
+            )
+        self.assertEqual(calls, 3)
+
 
 class K3sStartDiagnosticTest(unittest.TestCase):
     def test_failed_create_reports_the_k3s_fatal_message_first(self):

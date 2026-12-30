@@ -6,5 +6,6 @@
   "tests.test_platform_assurance",
   "tests.test_platform_ingress",
   "tests.test_infrastructure_tempfiles",
-  "tests.test_external_service_contracts"
+  "tests.test_external_service_contracts",
+  "tests.test_validate_cloud_examples"
 ]

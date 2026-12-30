@@ -255,6 +255,36 @@ def _write_kubeconfig(
         handle.write(text)
 
 
+def _wait_for_ready_nodes(
+    cluster_run: Any,
+    env: dict[str, str],
+    *,
+    appearance_timeout: float = 30.0,
+    poll_interval: float = 1.0,
+) -> None:
+    """Wait for k3s node registration (avoiding empty-list race) and Ready status."""
+    command = [
+        "kubectl",
+        "wait",
+        "--for=condition=Ready",
+        "node",
+        "--all",
+        "--timeout=120s",
+    ]
+    deadline = time.monotonic() + appearance_timeout
+    while True:
+        try:
+            cluster_run(command, env=env)
+            return
+        except ClusterError as exc:
+            if (
+                "no matching resources found" not in str(exc)
+                or time.monotonic() >= deadline
+            ):
+                raise
+            time.sleep(poll_interval)
+
+
 def _verify_unpublished(name: str, runner=None) -> None:
     """The server must publish no port at all."""
 
@@ -482,17 +512,7 @@ def up(
         _write_kubeconfig(
             name, state / "kubeconfig", env, limited, server=f"https://{address}:6443"
         )
-        cluster_run(
-            [
-                "kubectl",
-                "wait",
-                "--for=condition=Ready",
-                "node",
-                "--all",
-                "--timeout=120s",
-            ],
-            env=env,
-        )
+        _wait_for_ready_nodes(cluster_run, env)
         dummy = CLUSTER_ENV.start_host_dummy(
             profile["dummy_port"], profile["dummy_nonce"]
         )
