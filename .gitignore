@@ -1,14 +1,9 @@
 # Python
 __pycache__/
 *.py[cod]
-.pyre/
-.pyright/
 *.egg-info/
 .venv/
 venv/
-.mypy_cache/
-.pytype/
-.pyvenv
 .ruff_cache/
 
 # Dependencies, build output, logs and local environment files
@@ -21,10 +16,8 @@ build/
 !.env.example
 
 # Testing
-coverage/
 .pytest_cache/
 
-tests/.tmp_validate_docs/
 tests/.tmp*/
 tests/tmp*/
 tests/_tmp_*/
@@ -33,6 +26,8 @@ tests/_tmp_*
 # IDE
 .vscode/
 .idea/
+# Editor history can hold copies of local environment files.
+.history/
 .DS_Store
 *.swp
 *.swo
@@ -44,18 +39,11 @@ Thumbs.db
 .worktrees/
 .superpowers/
 
-# Project-specific
-uploads/
-examples/.generated/
-.history/
-# secrets
+# Secrets
 secrets/certs/*.pem
 secrets/certs/*.srl
 secrets/certs/*.crt
 secrets/certs/*.p12
-# opencode Skills
-.opencode/skills/
-!.opencode/skills/.gitkeep
 
 .claude/settings.local.json
 .claude/*.local.md
@@ -67,7 +55,6 @@ AGENTS.override.md
 .codex/config.local.toml
 .agent-work/
 /.workspace/
-kube-linter-linux.tar.gz
 .gstack/
 
 # Graphify is optional generated intelligence for local exploration.

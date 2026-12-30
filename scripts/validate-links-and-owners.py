@@ -105,7 +105,6 @@ OWNER_EXCLUSIONS = (
         r"^docs/90\.references/(?:audits|data|research)/"
         r"[0-9]{4}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*/"
     ),
-    re.compile(r"^examples/(?:aws|azure)/docs/"),
 )
 RETIRED_REFERENCE_ALIASES = {
     PurePosixPath(".github/README.md"): PurePosixPath(".github/repository-surface.md"),

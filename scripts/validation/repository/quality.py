@@ -998,8 +998,6 @@ for command_root in command_boundary_roots:
             ".yaml",
             ".yml",
             ".sh",
-            ".tf",
-            ".bicep",
         }:
             continue
         lines = read_text(path).splitlines()
@@ -1558,8 +1556,6 @@ executable_reference_source_suffixes = {
     ".yml",
     ".yaml",
     ".sh",
-    ".tf",
-    ".bicep",
     ".txt",
 }
 for diagnostic in archive_metadata_diagnostics(root, tracked):
