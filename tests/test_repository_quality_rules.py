@@ -757,6 +757,179 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         stale_gaps = parity(labeler, stale_codeowners, registry, tracked)
         self.assertTrue(any("/nonexistent/" in item for item in stale_gaps))
 
+        hidden = "CODEOWNERS {} hides the earlier {}"
+        absent = "CODEOWNERS {} matches no tracked file"
+        refused = "CODEOWNERS {} is not '*' or a plain path from the root"
+        for extra, expected in (
+            ("/scripts/ @other\n", "repeats an earlier path: /scripts/"),
+            ("* @other\n", "repeats an earlier path: *"),
+            ("/docs/ @other\n", hidden.format("/docs/", "/docs/00.workspace/")),
+            ("/scripts @other\n", hidden.format("/scripts", "/scripts/")),
+            ("* @other\n", hidden.format("*", "/scripts/")),
+            # A narrower rule for the only file must not cover up the repeat.
+            (
+                "/scripts @other\n/scripts/qa.py @third\n",
+                hidden.format("/scripts", "/scripts/"),
+            ),
+            ("/scripts-old/ @other\n", absent.format("/scripts-old/")),
+            ("/scripts/qa.py/ @other\n", absent.format("/scripts/qa.py/")),
+            *(
+                (f"{pattern} @other\n", refused.format(pattern))
+                for pattern in (
+                    "**",
+                    "/",
+                    "docs/",
+                    "qa.py",
+                    "*.py",
+                    "/docs/*",
+                    "/docs/**",
+                    "/script[s]/",
+                    "!/scripts/",
+                    "/scripts/./",
+                    "/scripts/../docs/",
+                    "/scripts//",
+                )
+            ),
+        ):
+            with self.subTest(codeowners=extra):
+                gaps = parity(labeler, codeowners + extra, registry, tracked)
+                self.assertTrue(
+                    any(item.endswith(expected) for item in gaps), (expected, gaps)
+                )
+        for extra in (
+            # A narrower rule after a broader one is the normal order, even when
+            # it covers the only file of a required directory.
+            "/scripts/qa.py @other\n",
+            "/scripts @first\n/scripts/qa.py @other\n",
+        ):
+            rules = codeowners.replace("/scripts/ @buenhyden\n", "")
+            text = rules + extra if "@first" in extra else codeowners + extra
+            with self.subTest(allowed=extra):
+                self.assertEqual(
+                    [
+                        item
+                        for item in parity(labeler, text, registry, tracked)
+                        if "missing registry-aligned" not in item
+                    ],
+                    [],
+                )
+
+        for hidden_text in (
+            "# note\u2028/scripts/ ",
+            "/scripts/\u2028",
+            "/scripts/\u00a0",
+            "\u00a0/scripts/ ",
+            "# note\r/scripts/ ",
+            "/scripts/\x0c",
+        ):
+            with self.subTest(hidden_text=hidden_text):
+                text = codeowners.replace("/scripts/ ", hidden_text)
+                self.assertIn(
+                    ".github/CODEOWNERS has a character other than ASCII text",
+                    parity(labeler, text, registry, tracked),
+                )
+
+        def label(globs):
+            return [{"changed-files": [{"any-glob-to-any-file": globs}]}]
+
+        both = "labeler.yml gives {} both {}"
+        for changed, expected in (
+            (
+                {"area/scripts": label(["scripts/**", "scripts/**"])},
+                "area/scripts repeats a glob: scripts/**",
+            ),
+            (
+                {"area/scripts": label(["scripts/**", "tests/**"])},
+                both.format(
+                    "tests/test_repository_quality_rules.py",
+                    "area/scripts and area/tests",
+                ),
+            ),
+            (
+                {"area/scripts": label(["scripts/**", "docs/00.workspace/README.md"])},
+                both.format(
+                    "docs/00.workspace/README.md", "area/documentation and area/scripts"
+                ),
+            ),
+            (
+                {"area/scripts": label(["scripts/**", "infrastructure/verify/**"])},
+                both.format(
+                    "infrastructure/verify/verify.sh",
+                    "area/infrastructure and area/scripts and area/tests",
+                ),
+            ),
+            (
+                {
+                    "area/tests": label(
+                        [
+                            "tests/**",
+                            "infrastructure/verify/**",
+                            "infrastructure/README.md",
+                        ]
+                    )
+                },
+                both.format(
+                    "infrastructure/README.md", "area/infrastructure and area/tests"
+                ),
+            ),
+        ):
+            with self.subTest(labeler=expected):
+                gaps = parity(
+                    {**labeler, **changed},
+                    codeowners,
+                    registry,
+                    {*tracked, "infrastructure/verify/verify.sh"},
+                )
+                self.assertTrue(any(item.endswith(expected) for item in gaps), gaps)
+        plain = label("scripts/**")
+        for config in (
+            [],
+            None,
+            [{"changed-files": []}],
+            label([]),
+            label([["scripts/**"]]),
+            label(["scripts/**", 123]),
+            [*plain, *plain],
+            [{"all": plain}],
+            [{"changed-files": [{"all-globs-to-all-files": "scripts/**"}]}],
+            [{"changed-files": plain[0]["changed-files"], "base-branch": "main"}],
+            *(
+                label(["scripts/**", glob])
+                for glob in (
+                    "**",
+                    "!tests/**",
+                    "tests/test_*.py",
+                    "{scripts}/**",
+                    "tests/{s..u}est.py",
+                    "infrastructure/@(vault|x)/**",
+                    "scripts/./**",
+                    "scripts/../tests/**",
+                    "scripts//**",
+                    "scripts/",
+                    "/scripts/**",
+                )
+            ),
+        ):
+            with self.subTest(refused=config):
+                gaps = parity(
+                    {**labeler, "area/scripts": config}, codeowners, registry, tracked
+                )
+                self.assertTrue(
+                    any("area/scripts is not one plain list" in item for item in gaps),
+                    gaps,
+                )
+        # The verify scripts are infrastructure and tests on purpose, and a
+        # label outside area/* may share a glob with an area.
+        self.assertEqual(
+            parity(
+                {**labeler, "review/extra": label(["scripts/**"])},
+                codeowners,
+                registry,
+                {*tracked, "infrastructure/verify/verify.sh"},
+            ),
+            [],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
