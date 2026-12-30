@@ -229,6 +229,34 @@ class EditFeedbackTests(unittest.TestCase):
             ):
                 self.assertEqual(MODULE.trusted_environment(), expected)
 
+    def test_the_output_of_the_installed_tools_is_recognised(self) -> None:
+        # Real pre-commit and ty; a local hook stands in for ruff, which
+        # pre-commit would have to fetch.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve() / "tree"
+            (root / "scripts/validation/platform").mkdir(parents=True)
+            for name in ("ty.toml", "scripts/validate-python-types.py"):
+                (root / name).write_bytes((ROOT / name).read_bytes())
+            lint = root / "lint.sh"
+            lint.write_text('#!/bin/sh\n! grep -Hn text "$@"\n')
+            lint.chmod(0o755)
+            (root / ".pre-commit-config.yaml").write_text(
+                "repos:\n- repo: local\n  hooks:\n"
+                "  - {id: ruff-check, name: lint, language: system,"
+                f" entry: {lint}, types: [python], stages: [manual]}}\n"
+            )
+            bad = root / "scripts/bad.py"
+            bad.write_text('value: int = "text"\n')
+            subprocess.run(["git", "init", "-q", str(root)], check=True, timeout=30)
+            with (
+                mock.patch.object(MODULE, "ROOT", root),
+                mock.patch.dict(os.environ, {"PRE_COMMIT_HOME": folder + "/cache"}),
+            ):
+                found = MODULE.findings(root, [str(bad)], Path(sys.prefix))
+            self.assertEqual(len(found), 2, found)
+            self.assertIn("scripts/bad.py:1:value", found[0])
+            self.assertIn("invalid-assignment", found[1])
+
     def test_one_slow_tool_keeps_the_other_findings(self) -> None:
         def run(command, **_options):
             if "ruff-check" in command:

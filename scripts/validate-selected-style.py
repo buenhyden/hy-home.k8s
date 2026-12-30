@@ -101,8 +101,7 @@ def _normalized_path(raw: str) -> str:
     path = PurePosixPath(raw)
     if (
         not raw
-        or raw.startswith("-")
-        or raw.startswith("./")
+        or raw.startswith(("-", "@", "./"))
         or path.is_absolute()
         or ".." in path.parts
         or "\\" in raw

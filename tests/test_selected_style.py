@@ -64,6 +64,16 @@ class SelectedStyleBoundaryTest(unittest.TestCase):
             with self.assertRaisesRegex(STYLE.StyleError, "STYLE-PATH"):
                 STYLE._selected_paths(Namespace(paths_file=listing, include_path=[]))
 
+    def test_a_name_that_a_linter_reads_as_arguments_is_refused(self) -> None:
+        # ruff takes "-x" as an option and reads options from the file "x" of "@x".
+        for name in ("--output-file=scripts/qa.py", "@options.py", "@folder/x.py"):
+            with (
+                self.subTest(name=name),
+                self.assertRaisesRegex(STYLE.StyleError, "STYLE-PATH"),
+            ):
+                STYLE._normalized_path(name)
+        self.assertEqual(STYLE._normalized_path("a/@b.py"), "a/@b.py")
+
     def test_symlink_leaf_is_skipped_without_reading_external_bytes(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
