@@ -1,6 +1,6 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.13"
+version: "1.1.14"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -97,6 +97,7 @@ updated: "2026-12-30"
   정적 구현 증거이며 현재 후보의 hosted 결과는 실제 SHA/run이 관측되기
   전까지 `NOT_RUN`이다. 배포 workflow는 없다.
 - `cache-warm.yml`은 `style-pr`의 두 훅 스크립트로 환경 캐시만 준비하며, 그 결과는 검사 증거가 아니다.
+- `upstream-versions.yml`은 새 upstream 버전을 이슈 하나로 알리기만 한다. 버전을 바꾸거나 PR을 만들지 않는다.
 - `labeler.yml`은 저장소 유지보수 자동화다.
   QA 통과나 사람의 리뷰 승인을 대체하지 않는다.
 - 과거 hosted verifier, SHA main tag publisher, 임시 changelog artifact와
@@ -115,6 +116,7 @@ updated: "2026-12-30"
 | `ci.yml` | Selected style and affected purpose checks. | `style-pr` runs on `pull_request` `opened`, `synchronize` and `reopened`, which are the events that can change candidate bytes. | `style-pr` binds one cumulative PR plan, caches pip/`pre-commit` environments and `sha256sum`-verified `kustomize` with reviewed-base keys, renders every platform Helm chart with a `sha256sum`-verified Helm when a chart, the `platform` AppProject or the render itself changes, and records selected style, chart and purpose leaves at its exact merge SHA/run. | No blanket full QA; the chart render needs the public chart repositories and fails when one fails twice; candidate purpose code has a read-only token and no secrets; No deploy CD; no direct Kubernetes mutation, external Vault mutation, container publish, or commit push. |
 | `pr-metadata.yml` | PR branch, title and commit metadata. | `ci-summary` runs on `pull_request` `opened`, `synchronize`, `reopened` and `edited`. | `ci-summary` checks the inline PR base/source prefix policy and binds the actual merge SHA/parents; trusted-base `.cz.toml` supplies one-line title and complete new-commit message grammar. Generated Merge/Revert shapes apply only to commits. | Runs no candidate code; its own concurrency group never cancels `style-pr`. |
 | `cache-warm.yml` | Saves the `style-pr` hook environments. | `push` to `main`; installs only when the reviewed key has no cache. | Uses the same key and path as `style-pr`, because a pull request restores only its own caches and those of `main`. | Not a required check and no evidence; read-only token. |
+| `upstream-versions.yml` | Reports newer chart, Argo CD, MetalLB and k3s versions. | Weekly schedule (Monday 00:17 UTC) and `workflow_dispatch`. | `check` runs `scripts/check-upstream-versions.py` from `main` with a read-only token; `notify` creates, updates, reopens or closes one issue. | Not a required check; `issues: write` belongs to `notify` only, which runs no repository code. |
 | `labeler.yml` | Repository maintenance labeling automation. | Runs on every opened or synchronized pull request; the action matches paths itself. | Applies `area/*` and `review/high-risk` labels from `.github/labeler.yml`. | Not a QA gate and must not replace CODEOWNERS or human/independent review. |
 
 ###### Bot Actors

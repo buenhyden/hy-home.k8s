@@ -72,7 +72,7 @@ class ValidationToolingOwnershipTests(unittest.TestCase):
 
         python = text(".python-version").strip()
         self.assertRegex(python, r"\A3\.\d+\Z")
-        for name in ("cache-warm", "ci", "pr-metadata"):
+        for name in ("cache-warm", "ci", "pr-metadata", "upstream-versions"):
             workflow = yaml.safe_load(text(f".github/workflows/{name}.yml"))
             found = [
                 step.get("with", {}).get("python-version")

@@ -1,0 +1,82 @@
+name: Upstream Versions
+
+# Reports newer chart, Argo CD, MetalLB and k3s versions in one issue. It is not
+# a required check, changes no version and opens no pull request.
+on:
+  schedule:
+    - cron: '17 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-versions
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      attention: ${{ steps.versions.outputs.attention }}
+      report: ${{ steps.versions.outputs.report }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: trusted-base
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+          cache: 'pip'
+          cache-dependency-path: trusted-base/.github/requirements/ci-validation.txt
+      - name: Install pinned validation runner
+        run: >-
+          python -I -m pip install --disable-pip-version-check --only-binary=:all:
+          --require-hashes -r trusted-base/.github/requirements/ci-validation.txt
+      - name: Compare pinned and released versions
+        id: versions
+        working-directory: trusted-base
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/check-upstream-versions.py --root .
+  # Holds the only write permission, so it runs no repository code.
+  notify:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Update the single version issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: 'chore(deps): 플랫폼 차트와 k3s의 새 버전'
+          ATTENTION: ${{ needs.check.outputs.attention }}
+          REPORT: ${{ needs.check.outputs.report }}
+        run: |
+          set -euo pipefail
+          # Only an issue this workflow opened counts, so nobody can plant one.
+          number=$(gh issue list --app github-actions --state all --limit 100 --json number,title |
+            jq -r --arg title "$TITLE" '[.[] | select(.title == $title)][0].number // empty')
+          case "$ATTENTION" in
+            true)
+              if [ -z "$number" ]; then
+                gh issue create --title "$TITLE" --label dependencies --body "$REPORT"
+              else
+                gh issue edit "$number" --body "$REPORT"
+                gh issue reopen "$number"
+              fi
+              ;;
+            false)
+              if [ -n "$number" ]; then gh issue close "$number"; fi
+              ;;
+            *) exit 1 ;;
+          esac

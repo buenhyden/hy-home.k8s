@@ -1,0 +1,142 @@
+"""The upstream version report with synthetic pins and release indexes."""
+
+import datetime as dt
+import importlib.util
+import json
+import pathlib
+import shutil
+import sys
+import tempfile
+import unittest
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+SPEC = importlib.util.spec_from_file_location(
+    "check_upstream_versions", ROOT / "scripts/check-upstream-versions.py"
+)
+CHECK = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(CHECK)
+NOW = dt.datetime(2026, 1, 31, tzinfo=dt.UTC)
+
+
+def index(**charts):
+    return yaml.safe_dump(
+        {
+            "entries": {
+                name.replace("_", "-"): [
+                    {"version": version, "created": created}
+                    for version, created in rows.items()
+                ]
+                for name, rows in charts.items()
+            }
+        }
+    ).encode()
+
+
+class UpstreamVersionsTest(unittest.TestCase):
+    def report(self, demo, k3s=(("v1.36.8+k3s1", "2026-01-01T00:00:00Z", False),)):
+        old = "2026-01-01T00:00:00Z"
+        pages = {
+            "https://charts.invalid/index.yaml": demo,
+            "https://argoproj.github.io/argo-helm/index.yaml": index(
+                argo_cd={"10.0.0": old}
+            ),
+            "https://metallb.github.io/metallb/index.yaml": index(
+                metallb={"0.16.2": old}
+            ),
+            CHECK.K3S_RELEASES: json.dumps(
+                [
+                    {
+                        "tag_name": tag,
+                        "published_at": published,
+                        "prerelease": early,
+                        "draft": False,
+                    }
+                    for tag, published, early in k3s
+                ]
+            ).encode(),
+        }
+
+        def read(url):
+            if pages[url] is None:
+                raise OSError("unreachable")
+            return pages[url]
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            for path, text in (
+                (
+                    "gitops/apps/root/demo.yaml",
+                    "spec: {source: {chart: demo, repoURL: 'https://charts.invalid/',"
+                    " targetRevision: v1.0.0}}\n",
+                ),
+                (
+                    "infrastructure/bootstrap-local.sh",
+                    "helm upgrade --install metallb metallb/metallb \\\n"
+                    "  --version 0.16.2 \\\n"
+                    "helm upgrade --install argocd argo/argo-cd \\\n"
+                    "  --version 10.0.0 \\\n",
+                ),
+                (
+                    "infrastructure/k3d/k3d-cluster.yaml",
+                    "image: rancher/k3s:v1.36.8-k3s1\n",
+                ),
+            ):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(text, encoding="utf-8")
+            (root / ".github").mkdir()
+            shutil.copy(ROOT / ".github/dependency-policy.json", root / ".github")
+            return CHECK.report(root, read, NOW)
+
+    def test_current_pins_need_no_attention(self):
+        text, attention = self.report(index(demo={"v1.0.0": "2026-01-01T00:00:00Z"}))
+        self.assertFalse(attention, text)
+        self.assertIn("`k3s` v1.36.8+k3s1", text)
+
+    def test_the_newest_and_the_ready_release_are_both_named(self):
+        text, attention = self.report(
+            index(
+                demo={
+                    "v1.0.0": "2026-01-01T00:00:00Z",
+                    "v1.10.0": "2026-01-20T00:00:00Z",
+                    "v1.9.0": "2026-01-10T00:00:00Z",
+                    "v2.0.0": "2026-01-20T00:00:00Z",
+                    "v3.0.0-rc.1": "2026-01-01T00:00:00Z",
+                }
+            )
+        )
+        self.assertTrue(attention)
+        self.assertIn(
+            "| `demo` | v1.0.0 | v2.0.0 | major | 2026-01-20 | v1.10.0 |", text
+        )
+        self.assertNotIn("rc.1", text)
+
+    def test_a_k3s_prerelease_is_ignored_and_a_release_reported(self):
+        demo = index(demo={"v1.0.0": "2026-01-01T00:00:00Z"})
+        old = ("v1.36.8+k3s1", "2026-01-01T00:00:00Z", False)
+        early = ("v1.38.0+k3s1", "2026-01-02T00:00:00Z", True)
+        self.assertFalse(self.report(demo, (old, early))[1])
+        text, attention = self.report(
+            demo, (old, early, ("v1.36.8+k3s2", "2026-01-30T00:00:00Z", False))
+        )
+        self.assertTrue(attention)
+        self.assertIn("| v1.36.8+k3s2 | patch | 2026-01-30 | 없음 |", text)
+
+    def test_an_unreadable_or_incomplete_index_is_never_current(self):
+        for demo in (
+            None,
+            b"not: [valid",
+            index(other={"v1.0.0": "2026-01-01T00:00:00Z"}),
+            index(demo={"v0.9.0": "2026-01-01T00:00:00Z"}),
+        ):
+            with self.subTest(demo=demo):
+                text, attention = self.report(demo)
+                self.assertTrue(attention)
+                self.assertIn("확인하지 못함(최신이라는 뜻이 아님):** `demo`", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
