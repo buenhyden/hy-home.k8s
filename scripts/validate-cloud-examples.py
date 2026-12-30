@@ -38,6 +38,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 from typing import Any
 
 MAX_FILE_BYTES = 1_000_000
@@ -688,20 +689,56 @@ def _docker_image_cached(image: str) -> bool:
         return False
 
 
+def _native_subprocess_env(tmpdir: str) -> dict[str, str]:
+    """Provide a writable scratch HOME so native CLIs work under HOME=/nonexistent."""
+    return {
+        **os.environ,
+        "HOME": tmpdir,
+        "XDG_CACHE_HOME": tmpdir,
+        "XDG_CONFIG_HOME": tmpdir,
+        "DOTNET_CLI_HOME": tmpdir,
+        "DOTNET_BUNDLE_EXTRACT_BASE_DIR": tmpdir,
+        "BICEP_CHECK_VERSION": "false",
+        "AZURE_CORE_COLLECT_TELEMETRY": "false",
+        "CHECKPOINT_DISABLE": "1",
+        "TF_IN_AUTOMATION": "1",
+    }
+
+
+def _find_offline_bicep_binary() -> str | None:
+    direct = shutil.which("bicep")
+    if direct:
+        return direct
+    for base_env in ("AZURE_CONFIG_DIR", "HOME"):
+        raw = os.environ.get(base_env)
+        if not raw or raw == "/nonexistent":
+            continue
+        candidate = (
+            Path(raw) / "bin" / "bicep"
+            if base_env == "AZURE_CONFIG_DIR"
+            else Path(raw) / ".azure" / "bin" / "bicep"
+        )
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
 def _run_native_terraform(root: Path, *, require_native: bool) -> dict[str, Any]:
     for binary in ("tofu", "terraform"):
         found = shutil.which(binary)
         if found:
             cmd = [found, "fmt", "-check", "-diff", "-recursive", AWS_TF_DIR.as_posix()]
             try:
-                proc = subprocess.run(
-                    cmd,
-                    cwd=root,
-                    capture_output=True,
-                    text=True,
-                    timeout=NATIVE_TIMEOUT_SECONDS,
-                    check=False,
-                )
+                with tempfile.TemporaryDirectory(prefix="cloud-tf-") as tmpdir:
+                    proc = subprocess.run(
+                        cmd,
+                        cwd=root,
+                        env=_native_subprocess_env(tmpdir),
+                        capture_output=True,
+                        text=True,
+                        timeout=NATIVE_TIMEOUT_SECONDS,
+                        check=False,
+                    )
             except (OSError, subprocess.TimeoutExpired) as exc:
                 return {
                     "target": AWS_TF_DIR.as_posix(),
@@ -794,71 +831,65 @@ def _run_native_terraform(root: Path, *, require_native: bool) -> dict[str, Any]
 
 def _run_native_bicep(root: Path, *, require_native: bool) -> dict[str, Any]:
     main_bicep = (AZURE_BICEP_DIR / "main.bicep").as_posix()
-    env = {**os.environ, "BICEP_CHECK_VERSION": "false"}
-    bicep = shutil.which("bicep")
+    bicep = _find_offline_bicep_binary()
     if bicep:
         cmd = [bicep, "build", "--stdout", main_bicep]
         mode = "binary"
         tool = "bicep"
+    elif _docker_available() and (
+        require_native or _docker_image_cached(AZURE_CLI_IMAGE)
+    ):
+        cmd = [
+            "docker",
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "--read-only",
+            "--tmpfs",
+            "/tmp",
+            "-e",
+            "BICEP_CHECK_VERSION=false",
+            "-v",
+            f"{root.resolve()}:/project:ro",
+            "-w",
+            "/project",
+            AZURE_CLI_IMAGE,
+            "az",
+            "bicep",
+            "build",
+            "--stdout",
+            "--file",
+            main_bicep,
+        ]
+        mode = "container"
+        tool = AZURE_CLI_IMAGE
     else:
-        az = shutil.which("az")
-        if az:
-            cmd = [az, "bicep", "build", "--stdout", "--file", main_bicep]
-            mode = "binary"
-            tool = "az-bicep"
-        elif _docker_available() and (
-            require_native or _docker_image_cached(AZURE_CLI_IMAGE)
-        ):
-            cmd = [
-                "docker",
-                "run",
-                "--rm",
-                "--network",
-                "none",
-                "--read-only",
-                "--tmpfs",
-                "/tmp",
-                "-e",
-                "BICEP_CHECK_VERSION=false",
-                "-v",
-                f"{root.resolve()}:/project:ro",
-                "-w",
-                "/project",
-                AZURE_CLI_IMAGE,
-                "az",
-                "bicep",
-                "build",
-                "--stdout",
-                "--file",
-                main_bicep,
-            ]
-            mode = "container"
-            tool = AZURE_CLI_IMAGE
-        else:
-            return {
-                "target": AZURE_BICEP_DIR.as_posix(),
-                "depth": "native-build",
-                "tool": "none",
-                "mode": "unavailable",
-                "fallback": "python-offline-static",
-                "lane": "repo-static",
-                "result": "FAIL" if require_native else "DEFER",
-                "detail": (
-                    "host bicep/az unavailable and pinned Azure CLI image not cached locally; "
-                    "offline static Bicep validation enforced"
-                ),
-            }
+        return {
+            "target": AZURE_BICEP_DIR.as_posix(),
+            "depth": "native-build",
+            "tool": "none",
+            "mode": "unavailable",
+            "fallback": "python-offline-static",
+            "lane": "repo-static",
+            "result": "FAIL" if require_native else "DEFER",
+            "detail": (
+                "host offline bicep binary unavailable and pinned Azure CLI image not cached locally; "
+                "offline static Bicep validation enforced"
+            ),
+        }
 
     try:
-        proc = subprocess.run(
-            cmd,
-            cwd=root,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=NATIVE_TIMEOUT_SECONDS,
-            check=False,
-        )
+        with tempfile.TemporaryDirectory(prefix="cloud-bicep-") as tmpdir:
+            proc = subprocess.run(
+                cmd,
+                cwd=root,
+                env=_native_subprocess_env(tmpdir),
+                capture_output=True,
+                text=True,
+                timeout=NATIVE_TIMEOUT_SECONDS,
+                check=False,
+            )
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {
             "target": AZURE_BICEP_DIR.as_posix(),
