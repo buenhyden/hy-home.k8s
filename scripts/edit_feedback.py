@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -24,8 +25,11 @@ MAX_INPUT = 8 * 1024 * 1024
 MAX_FILES = 20
 MAX_OUTPUT = 4_000
 # What a tool prints when it found something; any other failure is its own.
-LINT_MARK = "- hook id: "
-TYPE_MARK = "Found "
+LINT_MARK = re.compile(r"^- exit code: 1$", re.MULTILINE)
+TYPE_MARK = re.compile(r": (?:error|warning)\[")
+# pre-commit hands tools relative names, where "-x" is an option and "@x" a file
+# of options.
+PLAIN_NAME = re.compile(r"[A-Za-z0-9._]")
 PATCH_HEADERS = ("*** Add File:", "*** Update File:", "*** Move to:")
 
 
@@ -126,6 +130,7 @@ def findings(root: Path, files: list[str], venv: Path) -> list[str]:
         # A tool that is not installed yet fails here instead of being fetched.
         "GIT_ALLOW_PROTOCOL": "none",
         "PIP_NO_INDEX": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
         "RUFF_NO_CACHE": "true",
     }
     for name in ("PRE_COMMIT_HOME", "XDG_CACHE_HOME"):
@@ -145,7 +150,7 @@ def findings(root: Path, files: list[str], venv: Path) -> list[str]:
         except OSError, subprocess.TimeoutExpired:
             continue
         output = (result.stdout + result.stderr).strip()
-        if result.returncode == 1 and mark in output:
+        if result.returncode == 1 and mark.search(output):
             found.append(output)
     return found
 
@@ -159,8 +164,7 @@ def feedback(event: dict[str, Any]) -> str:
     checkouts: dict[Path, list[str]] = {}
     for path in paths[:MAX_FILES]:
         root = checkout_of(path)
-        # pre-commit passes relative names, so a leading dash becomes an option.
-        if root and not str(path.resolve().relative_to(root)).startswith("-"):
+        if root and PLAIN_NAME.match(str(path.resolve().relative_to(root))):
             checkouts.setdefault(root, []).append(str(path.resolve()))
     venv = trusted_environment() if checkouts else None
     if venv is None:

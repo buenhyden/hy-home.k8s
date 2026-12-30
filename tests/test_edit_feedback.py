@@ -27,10 +27,13 @@ class EditFeedbackTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.venv = Path(folder.name)
         (self.venv / "bin").mkdir()
+        (self.venv / "bin").chmod(0o755)
         # Stand-ins for the pinned tools: they print their arguments as a finding.
         for name in ("pre-commit", "python3"):
             tool = self.venv / "bin" / name
-            tool.write_text('#!/bin/sh\necho "- hook id: Found $0 $*"\nexit 1\n')
+            tool.write_text(
+                '#!/bin/sh\necho "- exit code: 1"\necho "$0 $*: error[x]"\nenv\nexit 1\n'
+            )
             tool.chmod(0o755)
 
     def run_hook(
@@ -95,12 +98,23 @@ class EditFeedbackTests(unittest.TestCase):
         for provider in ("claude", "codex"):
             with self.subTest(provider=provider):
                 text = self.run_hook(self.write("scripts/qa.py"), provider=provider)
-                self.assertIn(f"ruff-check --files {ROOT}/scripts/qa.py\n", text)
+                self.assertIn(f"ruff-check --files {ROOT}/scripts/qa.py: ", text)
                 self.assertIn(f"-- {ROOT}/scripts/qa.py", text)
                 self.assertNotIn("shellcheck", text)
         text = self.run_hook(self.write(".claude/hooks/request-intake.sh"))
         self.assertIn("shellcheck --files", text)
         self.assertNotIn("ruff-check", text)
+
+    def test_the_tools_cannot_fetch_or_leave_files(self) -> None:
+        text = self.run_hook(self.write("scripts/qa.py"))
+        for line in (
+            "GIT_ALLOW_PROTOCOL=none",
+            "PIP_NO_INDEX=1",
+            "PYTHONDONTWRITEBYTECODE=1",
+            "RUFF_NO_CACHE=true",
+        ):
+            self.assertIn(f"{line}\n", text)
+        self.assertNotIn("GIT_CONFIG_COUNT", text)
 
     def test_it_stays_silent_for_everything_else(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -131,6 +145,7 @@ class EditFeedbackTests(unittest.TestCase):
             ("clean", "exit 0"),
             ("tool failure", "echo 'An error has occurred'; exit 3"),
             ("no finding named", "echo 'Unmerged files'; exit 1"),
+            ("tool error", "echo '- hook id: x'; echo '- exit code: 2'; exit 1"),
         ):
             for tool in (self.venv / "bin").iterdir():
                 tool.write_text(f"#!/bin/sh\n{script}\n")
@@ -138,9 +153,16 @@ class EditFeedbackTests(unittest.TestCase):
                 self.assertEqual(self.run_hook(event), "")
 
     def test_a_name_that_reads_as_an_option_is_skipped(self) -> None:
-        # ruff would take --output-file=scripts/qa.py and overwrite that file.
+        # ruff would take --output-file=scripts/qa.py, or the same line read from
+        # options.py, and overwrite that file.
         root = self.venv
-        for name, checked in (("--output-file=scripts/qa.py", 0), ("a/-b.py", 1)):
+        for name, checked in (
+            ("--output-file=scripts/qa.py", 0),
+            ("@options.py", 0),
+            ("@folder/x.py", 0),
+            ("a/-b.py", 1),
+            (".claude/hooks/a.sh", 1),
+        ):
             with (
                 self.subTest(name=name),
                 mock.patch.object(MODULE, "checkout_of", return_value=root),
@@ -171,11 +193,11 @@ class EditFeedbackTests(unittest.TestCase):
         def run(command, **_options):
             if "ruff-check" in command:
                 raise subprocess.TimeoutExpired(command, 1)
-            return subprocess.CompletedProcess(command, 1, "Found 1 diagnostic", "")
+            return subprocess.CompletedProcess(command, 1, "a.py:1:1: error[x] y", "")
 
         with mock.patch.object(MODULE.subprocess, "run", run):
             self.assertEqual(
-                MODULE.findings(ROOT, ["a.py"], self.venv), ["Found 1 diagnostic"]
+                MODULE.findings(ROOT, ["a.py"], self.venv), ["a.py:1:1: error[x] y"]
             )
 
 
