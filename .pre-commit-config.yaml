@@ -123,8 +123,8 @@ repos:
         files: '^((scripts|infrastructure)/.*\.sh|scripts/githooks/(pre-commit|commit-msg|pre-push)|\.(claude|codex)/hooks/.*\.sh)$'
 
   # Python lane, mirroring the shell lane: the linter reports, the formatter
-  # rewrites. `ruff-check` runs without `--fix` so a validation run never
-  # edits outside the change under review.
+  # rewrites. `ruff-check` states both `--no-fix` options, because `fix` or
+  # `fix-only` in the `.ruff.toml` of a checked tree would rewrite its files.
   #
   # `types` is stated rather than inherited. The v0.16.5 hook definition
   # declares `types_or: [python, pyi, jupyter, markdown]` for `ruff-format`,
@@ -139,6 +139,7 @@ repos:
     hooks:
       - id: ruff-check
         stages: [manual]
+        args: [--no-fix, --no-fix-only]
         types: [python]
       - id: ruff-format
         stages: [manual]

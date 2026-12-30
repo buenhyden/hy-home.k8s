@@ -9,5 +9,6 @@ FEEDBACK="$ADAPTER_DIR/../../scripts/edit_feedback.py"
 [[ -f "$FEEDBACK" ]] || exit 0
 bound=()
 command -v timeout >/dev/null 2>&1 && bound=(timeout 25)
-"${bound[@]}" python3 "$FEEDBACK" 2>/dev/null || true
+# -I: a script named like a standard module must not replace that module.
+"${bound[@]}" python3 -I "$FEEDBACK" 2>/dev/null || true
 exit 0

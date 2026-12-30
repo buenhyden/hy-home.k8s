@@ -100,6 +100,7 @@ class EditFeedbackTests(unittest.TestCase):
                 text = self.run_hook(self.write("scripts/qa.py"), provider=provider)
                 self.assertIn(f"ruff-check --files {ROOT}/scripts/qa.py: ", text)
                 self.assertIn(f"-- {ROOT}/scripts/qa.py", text)
+                self.assertIn(f"-I {ROOT}/scripts/validate-python-types.py", text)
                 self.assertNotIn("shellcheck", text)
         text = self.run_hook(self.write(".claude/hooks/request-intake.sh"))
         self.assertIn("shellcheck --files", text)
@@ -146,11 +147,50 @@ class EditFeedbackTests(unittest.TestCase):
             ("tool failure", "echo 'An error has occurred'; exit 3"),
             ("no finding named", "echo 'Unmerged files'; exit 1"),
             ("tool error", "echo '- hook id: x'; echo '- exit code: 2'; exit 1"),
+            (
+                "linter that cannot start",
+                "echo '- exit code: 1'; echo 'Executable `ruff` not found'; exit 1",
+            ),
         ):
             for tool in (self.venv / "bin").iterdir():
                 tool.write_text(f"#!/bin/sh\n{script}\n")
             with self.subTest(name=name):
                 self.assertEqual(self.run_hook(event), "")
+
+    def test_a_link_inside_the_checkout_is_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            subprocess.run(["git", "init", "-q", str(root)], check=True, timeout=30)
+            (root / "a.py").write_text("")
+            (root / "link.py").symlink_to("a.py")
+            with mock.patch.object(MODULE, "ROOT", root):
+                self.assertEqual(MODULE.checkout_of(root / "a.py"), root)
+                self.assertIsNone(MODULE.checkout_of(root / "link.py"))
+
+    def test_a_script_named_like_a_module_is_not_run(self) -> None:
+        for provider in ("claude", "codex"):
+            with (
+                self.subTest(provider=provider),
+                tempfile.TemporaryDirectory() as folder,
+            ):
+                root = Path(folder)
+                adapter = root / f".{provider}/hooks/edit-feedback.sh"
+                adapter.parent.mkdir(parents=True)
+                adapter.write_bytes(
+                    (ROOT / f".{provider}/hooks/edit-feedback.sh").read_bytes()
+                )
+                (root / "scripts").mkdir()
+                program = root / "scripts/edit_feedback.py"
+                program.write_text("import json\nprint(json.dumps('ran'))\n")
+                (root / "scripts/json.py").write_text("print('planted')\n")
+                result = subprocess.run(
+                    ["bash", str(adapter)],
+                    input="{}",
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+                self.assertEqual(result.stdout, '"ran"\n')
 
     def test_a_name_that_reads_as_an_option_is_skipped(self) -> None:
         # ruff would take --output-file=scripts/qa.py, or the same line read from

@@ -117,7 +117,9 @@ def findings(root: Path, files: list[str], venv: Path) -> list[str]:
     shell = [name for name in files if not name.endswith(".py")]
     hook = [str(venv / "bin/pre-commit"), "run", "--hook-stage", "manual"]
     hook += ["--color", "never", "-c", str(ROOT / ".pre-commit-config.yaml")]
-    types = [str(venv / "bin/python3"), str(ROOT / "scripts/validate-python-types.py")]
+    # -I: a scripts/json.py must not replace the module of that name.
+    types = [str(venv / "bin/python3"), "-I"]
+    types.append(str(ROOT / "scripts/validate-python-types.py"))
     commands = []
     if python:
         commands.append((LINT_MARK, [*hook, "ruff-check", "--files", *python]))
@@ -150,7 +152,9 @@ def findings(root: Path, files: list[str], venv: Path) -> list[str]:
         except OSError, subprocess.TimeoutExpired:
             continue
         output = (result.stdout + result.stderr).strip()
-        if result.returncode == 1 and mark.search(output):
+        # A finding names its file; a linter that cannot start does not.
+        named = any(name.removeprefix(f"{root}/") in output for name in files)
+        if result.returncode == 1 and named and mark.search(output):
             found.append(output)
     return found
 
