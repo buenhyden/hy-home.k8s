@@ -86,7 +86,7 @@ updated: "2026-12-30"
 **In Scope**
 
 - 추적된 Kubernetes/ArgoCD 매니페스트에 대한 deny 규칙
-- YAML 문서 구분선은 `---`만 허용. 다른 형태 뒤의 문서는 Conftest가 읽지 않아 `scripts/validate-policy-gates.sh`가 먼저 거부한다
+- 읽을 수 없는 YAML, LF가 아닌 줄바꿈, `---`가 아닌 문서 구분선은 거부. Conftest가 그 뒤 문서를 읽지 않을 수 있어 `scripts/validate-policy-gates.sh`가 먼저 모든 문서를 읽는다
 - 평문 Secret, 와일드카드 AppProject 권한, `CreateNamespace=true`, 컨테이너(`containers`·`initContainers`·`ephemeralContainers`)의 빈 이미지·명시적 태그/digest 누락·`latest` 이미지 태그 금지
 
 <a id="out-of-scope"></a>

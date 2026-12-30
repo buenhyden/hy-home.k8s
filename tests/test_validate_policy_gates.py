@@ -67,9 +67,15 @@ class ValidatePolicyGatesTests(unittest.TestCase):
                 (f"{first}--- \nkind: Secret\n", True),
                 (f"{first}--- {{kind: Secret}}\n", True),
                 (f"{first}...\nkind: Secret\n", True),
+                ("kind: A\r\nmetadata: {}\n---\nkind: Secret\n", True),
+                ("kind: A\r---\rkind: Secret\r", True),
+                ("kind: A\x85---\x85kind: Secret\n", True),
+                ("kind: A\u2028---\u2028kind: Secret\n", True),
+                ("{kind: A}\nkind: Secret\n", True),
+                (f"{first}---\ndata: [\n", True),
             ):
                 with self.subTest(text=text):
-                    (root / "infrastructure/a.yaml").write_text(text)
+                    (root / "infrastructure/a.yaml").write_bytes(text.encode())
                     result = subprocess.run(
                         ["bash", str(ROOT / "scripts/validate-policy-gates.sh"), root],
                         env={
