@@ -165,7 +165,11 @@ class ValidationToolingOwnershipTests(unittest.TestCase):
         ]
         archive = re.compile(hooks["end-of-file-fixer"]["exclude"])
         self.assertTrue(archive.search("docs/98.archive/completed/x.md"))
+        self.assertTrue(
+            archive.search("docs/98.archive/0016-accepted-decision-retained-form.md")
+        )
         self.assertIsNone(archive.search("docs/98.archive/README.md"))
+        self.assertIn("docs/98.archive/!(README.md)", ignores)
         self.assertIn("docs/98.archive/*/**", ignores)
         harness = re.search(
             r"harnesses/.*?/\(\?:([a-z|-]+)\)\\\.md",

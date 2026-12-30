@@ -49,7 +49,9 @@ config:
   MD040: false # fenced code without a language
 
 ignores:
-  # Archive records are unvalidated history.
+  # Archive records are unvalidated history (both direct records and nested packs),
+  # while docs/98.archive/README.md remains a governed router and stays linted.
+  - "docs/98.archive/!(README.md)"
   - "docs/98.archive/*/**"
   # Only paired-trial raw outputs are data. Routers, task, score and results
   # remain linted as authored Markdown.
