@@ -1160,14 +1160,19 @@ def labeler_codeowners_registry_parity_gaps(
     def _hides(later: str, earlier: str) -> bool:
         """The last matching CODEOWNERS rule wins, so a later rule that covers
         an earlier one leaves the earlier one without effect."""
-        # ponytail: only "*" and plain directories; add globs when one is used.
-        if later in ("*", "**", "/**"):
+        # ponytail: a wildcard inside a path is not compared; add it when used.
+        if later in ("*", "**", "/**", "**/*"):
             return True
         base = later.removesuffix("/**").strip("/")
         path = earlier.strip("/")
-        return not re.search(r"[*?\[]", base) and (
-            path == base or path.startswith(f"{base}/")
-        )
+        if re.search(r"[*?\[]", base):
+            return False
+        # A rule without a slash inside applies at any depth.
+        if "/" not in later.rstrip("/"):
+            return base in path.split("/")
+        if "/" not in earlier.rstrip("/"):
+            return False
+        return path == base or path.startswith(f"{base}/")
 
     def _expand_braces(pattern: str) -> list[str]:
         match = re.search(r"\{([^{}]+)\}", pattern)
@@ -1202,24 +1207,30 @@ def labeler_codeowners_registry_parity_gaps(
             f".github/labeler.yml area/* labels do not cover tracked top directory: {top}/"
         )
 
-    # An intended overlap (infrastructure/verify/** is also a test) uses two
-    # different globs, so only the same glob twice is a mistake.
-    area_of_glob: dict[str, str] = {}
+    areas: dict[str, set[str]] = {}
     for label, config in (labeler_data or {}).items():
         seen: set[str] = set()
         for raw_glob in _any_globs(config):
             for glob in _expand_braces(raw_glob):
                 if glob in seen:
                     gaps.append(f".github/labeler.yml {label} repeats a glob: {glob}")
-                    continue
                 seen.add(glob)
-                if not str(label).startswith("area/"):
-                    continue
-                first = area_of_glob.setdefault(glob, label)
-                if first != label:
-                    gaps.append(
-                        f".github/labeler.yml {glob} is in both {first} and {label}"
-                    )
+        if str(label).startswith("area/"):
+            areas[label] = seen
+    shared: dict[tuple[str, ...], str] = {}
+    for path in sorted(tracked):
+        # These scripts are infrastructure and tests on purpose.
+        if path.startswith("infrastructure/verify/"):
+            continue
+        labels = tuple(
+            label
+            for label in sorted(areas)
+            if any(pathlib.PurePosixPath(path).full_match(g) for g in areas[label])
+        )
+        if len(labels) > 1:
+            shared.setdefault(labels, path)
+    for labels, path in shared.items():
+        gaps.append(f".github/labeler.yml gives {path} both {' and '.join(labels)}")
 
     high_risk_globs: set[str] = set()
     for raw_glob in _strings((labeler_data or {}).get("review/high-risk") or []):

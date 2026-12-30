@@ -763,15 +763,26 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             ("/docs/** @other\n", "/docs/** hides the earlier /docs/99.templates/"),
             ("* @other\n", "repeats an earlier path: *"),
             ("/scripts @other\n", "/scripts hides the earlier /scripts/"),
+            ("** @other\n", "** hides the earlier *"),
+            ("**/* @other\n", "**/* hides the earlier /scripts/"),
+            (
+                "/scripts/qa.py @a\nqa.py @b\n",
+                "qa.py hides the earlier /scripts/qa.py",
+            ),
         ):
             with self.subTest(codeowners=extra):
                 gaps = parity(labeler, codeowners + extra, registry, tracked)
                 self.assertTrue(any(expected in item for item in gaps), gaps)
-        # A narrower rule after a broader one is the normal order.
-        self.assertEqual(
-            parity(labeler, codeowners + "/scripts/qa.py @other\n", registry, tracked),
-            [],
-        )
+        for extra in (
+            # A narrower rule after a broader one is the normal order.
+            "/scripts/qa.py @other\n",
+            # The first rule still owns every nested README.
+            "README.md @a\n/README.md @b\n",
+        ):
+            with self.subTest(allowed=extra):
+                self.assertEqual(
+                    parity(labeler, codeowners + extra, registry, tracked), []
+                )
 
         def label(*globs):
             return [{"changed-files": [{"any-glob-to-any-file": list(globs)}]}]
@@ -787,12 +798,29 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             ),
             (
                 {"area/scripts": label("scripts/**", "tests/**")},
-                "tests/** is in both area/tests and area/scripts",
+                "gives tests/test_repository_quality_rules.py both "
+                "area/scripts and area/tests",
+            ),
+            (
+                {"area/scripts": label("scripts/**", "tests/test_*.py")},
+                "gives tests/test_repository_quality_rules.py both "
+                "area/scripts and area/tests",
             ),
         ):
             with self.subTest(labeler=expected):
                 gaps = parity({**labeler, **changed}, codeowners, registry, tracked)
                 self.assertTrue(any(expected in item for item in gaps), gaps)
+        # The verify scripts are infrastructure and tests on purpose, and a
+        # label outside area/* may share a glob with an area.
+        self.assertEqual(
+            parity(
+                {**labeler, "review/extra": label("scripts/**")},
+                codeowners,
+                registry,
+                {*tracked, "infrastructure/verify/verify.sh"},
+            ),
+            [],
+        )
 
 
 if __name__ == "__main__":
