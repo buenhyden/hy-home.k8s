@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.4.4"
+version: "2.4.5"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-29"
+updated: "2026-12-30"
 artifact_id: "RUN-0001"
 ---
 
@@ -322,6 +322,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 ##### Unverified Conditions
 
 - **Evidence to Capture**: 명령 출력, 이벤트 로그, 실패/복구 타임스탬프
+- **Observed 2026-12-30 15:15:14~15:30:15 KST, REQ-0004 외부 인터페이스 시나리오(목표 99% 이상): 미충족.** 단일 호스트에서 15초 간격으로 61회, 요청당 제한 5초로 조회했다. OpenBao `/v1/sys/health` 61/61(200), Grafana `/api/health` 57/61(93.4%), Prometheus `/-/healthy` 60/61(98.4%, 게이트웨이 로그인으로 넘기는 302), Valkey 26379와 Tempo 3200의 TCP 연결 61/61, Alloy 4322의 TCP 연결 59/61(96.7%)이다. 이 구간에 15:16 호스트 I/O 정체와 15:18:46~15:19:28의 계획된 Alloy 재생성이 들어 있고, 각 실패의 원인을 따로 확인하지는 않았다. 조회는 클러스터 pod가 아니라 호스트에서 했고, Prometheus는 인증 없이 게이트웨이까지만 확인했다. 다음 측정은 `inc-0002`의 호스트 정체가 해소된 뒤 한다.
 
 ##### Lifecycle Traceability
 
