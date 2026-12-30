@@ -89,6 +89,20 @@ class PythonTypesTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn(message, result.stdout)
 
+    def test_only_the_given_files_are_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "scripts/validation/platform").mkdir(parents=True)
+            (root / "ty.toml").write_bytes((ROOT / "ty.toml").read_bytes())
+            good, bad = root / "scripts/good.py", root / "scripts/bad.py"
+            good.write_text("value: int = 1\n")
+            bad.write_text('value: int = "text"\n')
+            result = check(root, str(good))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            result = check(root, str(bad))
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("scripts/bad.py", result.stderr)
+
     def test_every_checked_file_selects_the_check(self) -> None:
         registry = json.loads((ROOT / "scripts/validation/registry.json").read_text())
         paths = [
