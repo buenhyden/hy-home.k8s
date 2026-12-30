@@ -1,10 +1,10 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "2.1.1"
+version: "2.2.0"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ENV-0004"
 scope:
   subject: "hy-home.k8s"
@@ -64,7 +64,7 @@ flowchart LR
   PROMPT["요청 입력"]
   RECEIPT["접수 기록<br/>차단하지 않음"]
   GUARD["쓰기 가드<br/>도구 실행 전<br/>차단 지점 1"]
-  EDIT["파일 변경"]
+  EDIT["파일 변경<br/>직후 린트 알림"]
   COMMIT["Git 후크<br/>QA · 메시지<br/>차단 지점 2"]
   PR["PR 필수 검사<br/>두 검사 모두<br/>차단 지점 3"]
   MAIN["main 병합"]
@@ -88,10 +88,12 @@ flowchart LR
    | Provider | Event (matcher) | Handler | Blocks | Timeout | Consumer |
    | --- | --- | --- | --- | --- | --- |
    | Claude | `PreToolUse` (`Bash\|Write\|Edit\|MultiEdit\|NotebookEdit`) | `.claude/hooks/k8s-pre-edit.sh` → `scripts/provider_write_guard.py` | yes: exit 2, `onFailure: block` | 30 s | write guard, request brief |
+   | Claude | `PostToolUse` (`Bash\|Write\|Edit\|MultiEdit`) | `.claude/hooks/edit-feedback.sh` → `scripts/edit_feedback.py` | no | 30 s | linter feedback to the model |
    | Claude | `UserPromptSubmit` | `.claude/hooks/request-intake.sh` → `scripts/request_brief.py intake` | no | 10 s | request receipt |
    | Claude | `SessionStart` (`compact\|resume\|fork`) | `.claude/hooks/session-start.sh` | no | 10 s | reading instruction |
    | Claude | `SessionStart` (`startup\|resume\|clear\|compact\|fork`), `Stop`, `PreCompact` (`manual\|auto`), `SubagentStart`, `SubagentStop`, `SessionEnd` | `.claude/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 10 s | session capture |
    | Codex | `PreToolUse` (`Bash\|apply_patch`) | `.codex/hooks/pre-tool-use.sh` → `scripts/provider_write_guard.py` | yes: exit 2 | 30 s | write guard, request brief |
+   | Codex | `PostToolUse` (`apply_patch`) | `.codex/hooks/edit-feedback.sh` → `scripts/edit_feedback.py` | no | 30 s | linter feedback to the model |
    | Codex | `UserPromptSubmit` | `.codex/hooks/request-intake.sh` → `scripts/request_brief.py intake` | no | 10 s | request receipt |
    | Codex | `SessionStart`, `Stop`, `PreCompact` (`manual\|auto`), `SubagentStop` | `.codex/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 10 s | session capture |
    | Codex | `SessionEnd` | `.codex/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 3 s | session capture |
@@ -108,7 +110,7 @@ flowchart LR
    표에 없는 공통 값은 다음과 같다. 공급자 handler의 입력은 stdin의 JSON
    한 건이며 모두 동기로 실행되고 재시도하지 않는다. 실행 기록은 stdout이
    아니라 capture 저장소와 request receipt에 남는다. 설정 owner는 각 등록
-   파일의 provider note다. 등록 수는 Claude 9개, Codex 7개, Antigravity
+   파일의 provider note다. 등록 수는 Claude 10개, Codex 8개, Antigravity
    5개다.
 
    로컬 handler 실측 실행 시간(2026-12-30, 격리된 임시 DB·receipt 경로에서
@@ -141,6 +143,11 @@ flowchart LR
 
 - `AGENT-NATIVE-HOOK`은 등록된 event·matcher·handler·timeout 중 하나가
   계약과 다르다는 뜻이다. Antigravity의 timeout은 초 단위다.
+- `edit-feedback.sh`는 호출이 바꾼 Python·셸 파일만 고정 버전의 `ruff`, `ty`,
+  `shellcheck`로 검사해 모델에 알린다. 파일을 고치거나 작업을 막지 않으며,
+  실패하거나 검증 환경이 없으면 아무것도 출력하지 않는다. 출력이 없는 것은
+  통과 근거가 아니다. Claude의 셸 변경 목록은 client가 최선 노력으로 준다.
+  Codex의 셸 변경은 알 수 없고, Antigravity에는 등록하지 않는다.
 - capture 실패는 native 작업 실패가 아니다. capture handler는 항상 0으로
   끝나고 Antigravity에는 `{}`만 출력한다.
 - Antigravity `Stop`은 한 응답 흐름의 끝이다. 세션 종료나 writer drain으로

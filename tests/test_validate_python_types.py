@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/validate-python-types.py"
 
 
-def check(root: Path, **env: str) -> subprocess.CompletedProcess[str]:
+def check(root: Path, *paths: str, **env: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(SCRIPT), "--root", str(root)],
+        [sys.executable, str(SCRIPT), "--root", str(root), *paths],
         capture_output=True,
         text=True,
         timeout=150,
@@ -64,6 +64,8 @@ class PythonTypesTests(unittest.TestCase):
             (root / "scripts/sample.py").write_text('value: int = "text"\n')
             # A module of the checked tree must not stand in for ty.
             (root / "ty.py").write_text("pass\n")
+            (root / "scripts/good.py").write_text("value: int = 1\n")
+            (root / ".ignore").write_text("sample.py\n")
             user = Path(folder) / "ty/ty.toml"
             user.parent.mkdir()
             user.write_text('[rules]\nall = "ignore"\n')
@@ -76,6 +78,16 @@ class PythonTypesTests(unittest.TestCase):
                     result = check(root, **env)
                     self.assertEqual(result.returncode, 1, result.stdout)
                     self.assertIn("scripts/sample.py", result.stderr)
+
+    def test_given_files_are_checked_only_inside_the_scope(self) -> None:
+        for name, message in (
+            ("tests/test_release.py", "no given file is in the scope"),
+            ("scripts/qa.py", "ty reports no finding"),
+        ):
+            with self.subTest(name=name):
+                result = check(ROOT, str(ROOT / name))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(message, result.stdout)
 
     def test_every_checked_file_selects_the_check(self) -> None:
         registry = json.loads((ROOT / "scripts/validation/registry.json").read_text())

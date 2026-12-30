@@ -228,6 +228,13 @@ team document, not a special automatic entry filename.
   admitted edit, because Codex's own patch matching and approval settings stopped
   it. The user-level model `gpt-6.1-sol` was not available to the ChatGPT account,
   so those runs used `-m gpt-6-luna`.
+- `hooks.json` also registers `.codex/hooks/edit-feedback.sh` on `PostToolUse`
+  for `apply_patch` and forwards the payload to `scripts/edit_feedback.py`,
+  which returns linter findings of the patched Python and shell files as
+  `additionalContext`. It never blocks and its silence is not a PASS. Files that a
+  shell command changes are not in the payload
+  ([hooks](https://learn.chatgpt.com/docs/hooks), read 2026-12-31). The entry
+  runs only after the user trusts it in `/hooks`; delivery is not yet observed.
 - Observed on codex-cli 0.172.0 (2026-12-02, operator-run): an explicit
   `$k8s-validate` was discovered natively and ran. Repository checks run with
   the interpreter that

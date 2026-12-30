@@ -152,6 +152,15 @@ invocation. The common procedure retains the selected role and user scope.
   `systemMessage` on the first admitted change. The brief mechanics and the
   `BRIEF-*` refusals are owned by
   [request intake and questions](../docs/00.workspace/03.process/0001-sdlc.md#request-intake-and-questions).
+- Tracked settings also register `.claude/hooks/edit-feedback.sh` on
+  `PostToolUse` for `Bash|Write|Edit|MultiEdit`. It forwards the payload to
+  `scripts/edit_feedback.py`, which runs the pinned `ruff-check`, `shellcheck`
+  and ty over the Python and shell files of that one call and returns findings
+  as `additionalContext`. It never blocks, rewrites or runs whole QA, and its
+  silence is not a PASS. Files changed through Bash come from
+  `tool_response.bashEditDiff`, which the client fills on a best-effort basis
+  ([hook reference](https://code.claude.com/docs/en/hooks#posttooluse), read
+  2026-12-31); native delivery is not yet observed here.
 - Here the `read-only-evidence` permission class withholds the structured
   write tools while leaving `Bash` available for search. Its shell write
   prohibition and pre-edit observation are advisory, not a source-write

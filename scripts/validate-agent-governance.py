@@ -81,8 +81,11 @@ PROVIDER_LIFECYCLE_HOOK_EVENTS = {
 # UserPromptSubmit runs only the request intake adapter, which binds the
 # request for the brief the write guard admits.
 INTAKE_HOOK_EVENT = "UserPromptSubmit"
+# PostToolUse runs only the edit feedback adapter: linters over the files the
+# call changed, never whole QA and never a refusal.
+FEEDBACK_HOOK_EVENT = "PostToolUse"
 PROVIDER_HOOK_EVENTS = {
-    provider: frozenset({"PreToolUse", INTAKE_HOOK_EVENT}) | events
+    provider: frozenset({"PreToolUse", INTAKE_HOOK_EVENT, FEEDBACK_HOOK_EVENT}) | events
     for provider, events in PROVIDER_LIFECYCLE_HOOK_EVENTS.items()
 }
 INTAKE_HOOK_COMMANDS = {
@@ -92,6 +95,10 @@ INTAKE_HOOK_COMMANDS = {
         '/.codex/hooks/request-intake.sh" ; [ -f "$hook" ] || exit 0 ;'
         ' exec bash "$hook"'
     ),
+}
+FEEDBACK_HOOK_COMMANDS = {
+    provider: command.replace("request-intake.sh", "edit-feedback.sh")
+    for provider, command in INTAKE_HOOK_COMMANDS.items()
 }
 # Each lifecycle handler is exactly one of these commands, so nothing can be
 # chained after the adapter.
@@ -1217,18 +1224,22 @@ def validate_provider_hooks(root: Path, provider: str, hooks: Any) -> None:
 
     if not isinstance(hooks, dict) or set(hooks) != PROVIDER_HOOK_EVENTS[provider]:
         fail("AGENT-NATIVE-HOOK", f"{provider}: unregistered hook event set")
-    for group in hooks.get(INTAKE_HOOK_EVENT) or []:
-        handlers = group.get("hooks") if isinstance(group, dict) else None
-        if not isinstance(handlers, list) or any(
-            not isinstance(handler, dict)
-            or handler.get("command") != INTAKE_HOOK_COMMANDS[provider]
-            for handler in handlers
-        ):
-            fail(
-                "AGENT-NATIVE-HOOK",
-                f"{provider}: {INTAKE_HOOK_EVENT} runs something other than "
-                f"{INTAKE_HOOK_COMMANDS[provider]}",
-            )
+    for event, commands in (
+        (INTAKE_HOOK_EVENT, INTAKE_HOOK_COMMANDS),
+        (FEEDBACK_HOOK_EVENT, FEEDBACK_HOOK_COMMANDS),
+    ):
+        for group in hooks.get(event) or []:
+            handlers = group.get("hooks") if isinstance(group, dict) else None
+            if not isinstance(handlers, list) or any(
+                not isinstance(handler, dict)
+                or handler.get("command") != commands[provider]
+                for handler in handlers
+            ):
+                fail(
+                    "AGENT-NATIVE-HOOK",
+                    f"{provider}: {event} runs something other than "
+                    f"{commands[provider]}",
+                )
     for event in PROVIDER_LIFECYCLE_HOOK_EVENTS[provider]:
         for group in hooks.get(event) or []:
             handlers = group.get("hooks") if isinstance(group, dict) else None

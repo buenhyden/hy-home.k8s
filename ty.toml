@@ -14,3 +14,5 @@ root = [".", "scripts", "scripts/validation/platform"]
 # which ty cannot type, so 1198 findings there name no defect (measured
 # 2026-12-30, ty 1.5.0).
 include = ["scripts", ".agents/skills"]
+# An ignore file must not take a script out of the check.
+respect-ignore-files = false
