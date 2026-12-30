@@ -736,11 +736,31 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             "scripts/qa.py",
             "secrets/README.md",
             "tests/test_repository_quality_rules.py",
+            "infrastructure/verify/verify.sh",
+            # Every single file that a label names.
+            *re.findall(
+                r'"([A-Za-z0-9._-]+)"', (ROOT / ".github/labeler.yml").read_text()
+            ),
         }
         self.assertEqual(parity(labeler, codeowners, registry, tracked), [])
 
-        uncovered = parity(labeler, codeowners, registry, {*tracked, "newdir/a.txt"})
-        self.assertTrue(any("newdir/" in item for item in uncovered))
+        for path in ("newdir/a.txt", "new.toml", "gitops.txt"):
+            with self.subTest(without_area=path):
+                self.assertEqual(
+                    parity(labeler, codeowners, registry, {*tracked, path}),
+                    [f".github/labeler.yml gives no area label to {path}"],
+                )
+        # A directory narrowed to a part leaves the rest without a label.
+        narrowed = {
+            **labeler,
+            "area/gitops": [
+                {"changed-files": [{"any-glob-to-any-file": ["gitops/apps/**"]}]}
+            ],
+        }
+        self.assertIn(
+            ".github/labeler.yml gives no area label to gitops/README.md",
+            parity(narrowed, codeowners, registry, tracked),
+        )
 
         broken_labeler = {**labeler, "review/high-risk": []}
         high_risk_gaps = parity(broken_labeler, codeowners, registry, tracked)
@@ -840,6 +860,14 @@ class RepositoryQualityRuleTests(unittest.TestCase):
 
         both = "labeler.yml gives {} both {}"
         for changed, expected in (
+            (
+                {"area/scripts": label(["scripts/**", "gone.toml"])},
+                "area/scripts has an unused glob: gone.toml",
+            ),
+            (
+                {"area/scripts": label(["scripts/**", "gone/**"])},
+                "area/scripts has an unused glob: gone/**",
+            ),
             (
                 {"area/scripts": label(["scripts/**", "scripts/**"])},
                 "area/scripts repeats a glob: scripts/**",
