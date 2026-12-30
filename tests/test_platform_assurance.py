@@ -355,16 +355,52 @@ class PlatformAssuranceTests(unittest.TestCase):
     def test_a_chart_outside_the_platform_applications_is_refused(self):
         chart = (
             "kind: Application\n"
-            "spec: {source: {chart: demo, repoURL: https://charts.invalid}}\n"
+            "spec: {source: {chart: demo, repoURL: https://a.invalid, targetRevision: 1}}\n"
         )
         for path, text, cause in (
             ("gitops/apps/root/a.yaml", chart, None),
             ("gitops/workloads/a.yaml", chart, "chart source in a form"),
             ("gitops/apps/root/b.yaml", "kind: [broken\n", "not valid YAML"),
+            (
+                "gitops/apps/root/c.yaml",
+                chart.replace("repoURL", "repoUrl"),
+                "chart source in a form",
+            ),
+            (
+                "gitops/apps/root/d.yaml",
+                chart.replace("demo", "''"),
+                "chart source in a form",
+            ),
+            (
+                "gitops/apps/root/e.yaml",
+                f"{chart}---\n{chart}",
+                "chart source in a form",
+            ),
+            (
+                "gitops/apps/root/f.yaml",
+                "- {value: {chart: a, repoURL: b}}\n",
+                "chart source in a form",
+            ),
+            (
+                "gitops/apps/root/g.json",
+                '{"spec": {"source": {"chart": "a"}}}',
+                "chart source in a form",
+            ),
+            (
+                "gitops/platform/h.yaml",
+                "helmCharts: [{name: a}]\n",
+                "chart source in a form",
+            ),
+            (
+                "gitops/apps/root/i.yaml",
+                "spec: {source: {repoURL: 'oci://charts.invalid/a', path: .}}\n",
+                "chart source in a form",
+            ),
         ):
             with self.subTest(path=path), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 (root / "infrastructure").mkdir()
+                (root / "infrastructure/a.yaml").write_text("kind: ConfigMap\n")
                 target = root / path
                 target.parent.mkdir(parents=True)
                 target.write_text(text)
