@@ -1,8 +1,8 @@
 ---
 title: "문서 거버넌스·계약·수명주기 아키텍처"
-version: "0.2.0"
+version: "1.0.0"
 type: "workspace/architecture-description"
-status: "in-review"
+status: "active"
 owner: "platform"
 updated: "2026-12-30"
 artifact_id: "WS-AD-0002"
