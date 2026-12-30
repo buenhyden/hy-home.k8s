@@ -352,6 +352,34 @@ class PlatformAssuranceTests(unittest.TestCase):
             with self.assertRaises(ASSURANCE.AssuranceError):
                 ASSURANCE.validate_manifest_candidates(root)
 
+    def test_a_chart_outside_the_platform_applications_is_refused(self):
+        chart = "source: {chart: demo, repoURL: https://charts.invalid}"
+        for path, text, allowed in (
+            (
+                "gitops/apps/root/a.yaml",
+                f"kind: Application\nspec: {{{chart}}}\n",
+                True,
+            ),
+            (
+                "gitops/workloads/a.yaml",
+                f"kind: Application\nspec: {{{chart}}}\n",
+                False,
+            ),
+            ("gitops/apps/root/b.yaml", "kind: [broken\n", False),
+        ):
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root / "infrastructure").mkdir()
+                target = root / path
+                target.parent.mkdir(parents=True)
+                target.write_text(text)
+                call = (root, Path("/nonexistent/kustomize"), [path])
+                if allowed:
+                    ASSURANCE.run(*call)
+                    continue
+                with self.assertRaises(ASSURANCE.AssuranceError):
+                    ASSURANCE.run(*call)
+
     def test_nested_example_candidates_are_walked_once(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

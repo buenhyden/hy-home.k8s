@@ -49,12 +49,13 @@ cat "$FAKE_DIR/rendered"
 
 
 class RenderPlatformChartKindsTest(unittest.TestCase):
-    def render(self, *documents, failures=0, application=APPLICATION):
+    def render(self, *documents, failures=0, application=APPLICATION, extra=None):
         with tempfile.TemporaryDirectory() as directory:
             base = pathlib.Path(directory)
             for path, value in (
                 ("root/gitops/apps/root/platform-demo-app.yaml", application),
                 ("root/gitops/clusters/local/appproject-platform.yaml", PROJECT),
+                *((f"root/{path}", value) for path, value in (extra or {}).items()),
             ):
                 target = base / path
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -123,6 +124,35 @@ class RenderPlatformChartKindsTest(unittest.TestCase):
         code, output, runs = self.render(SERVICE, application=moved)
         self.assertEqual((code, runs), (1, 0), output)
         self.assertIn("does not read: valuesObject", output)
+
+    def test_a_chart_in_another_source_form_fails(self):
+        source = APPLICATION["spec"]["source"]
+        several = {**APPLICATION, "spec": {"sources": [source]}}
+        for path, document in (
+            ("gitops/apps/root/other.yaml", several),
+            ("gitops/apps/root/other.yml", APPLICATION),
+            ("gitops/apps/root/nested/other.yaml", APPLICATION),
+            (
+                "gitops/clusters/local/set.yaml",
+                {
+                    "kind": "ApplicationSet",
+                    "spec": {"template": {"spec": {"source": source}}},
+                },
+            ),
+        ):
+            with self.subTest(path=path, kind=document["kind"]):
+                code, output, runs = self.render(SERVICE, extra={path: document})
+                self.assertEqual((code, runs), (1, 0), output)
+                self.assertIn(f"{path}: chart source in a form", output)
+
+    def test_a_rendered_object_without_a_type_fails(self):
+        for broken in ({"kind": "Deployment"}, {"apiVersion": "v1"}, ["text"], "text"):
+            with self.subTest(broken=broken):
+                code, output, _ = self.render(SERVICE, broken)
+                self.assertEqual(code, 1, output)
+                self.assertIn("rendered an object without apiVersion or kind", output)
+        # Charts leave empty documents between their templates.
+        self.assertEqual(self.render(SERVICE, None)[0], 0)
 
     def test_one_repository_failure_is_retried_and_two_fail(self):
         code, output, runs = self.render(SERVICE, failures=1)

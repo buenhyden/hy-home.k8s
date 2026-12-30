@@ -821,6 +821,12 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             "\u00a0/scripts/ ",
             "# note\r/scripts/ ",
             "/scripts/\x0c",
+            *(
+                f"/scripts/{chr(code)}"
+                for code in range(0x10000)
+                if chr(code).isspace() and chr(code) not in " \t\n"
+            ),
+            *(f"/scripts/{char} " for char in "\x00\x7f\u200b\ufeff"),
         ):
             with self.subTest(hidden_text=hidden_text):
                 text = codeowners.replace("/scripts/ ", hidden_text)

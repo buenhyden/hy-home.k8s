@@ -119,6 +119,49 @@ def _read_regular(path: Path, limit: int) -> bytes:
     return path.read_bytes()
 
 
+def _has_chart_source(node: object) -> bool:
+    if isinstance(node, dict):
+        return {"chart", "repoURL"} <= set(node) or _has_chart_source(
+            list(node.values())
+        )
+    return isinstance(node, list) and any(map(_has_chart_source, node))
+
+
+def chart_applications(root: Path) -> list[tuple[Path, dict[str, Any]]]:
+    """The chart Applications of the platform.
+
+    Only one Application in a file directly below gitops/apps/root with one
+    spec.source is read. A chart source anywhere else in gitops is an error, so
+    no caller can skip a chart without notice.
+    """
+    apps_root = root / "gitops/apps/root"
+    found = []
+    for path in sorted((root / "gitops").rglob("*")):
+        if path.suffix not in {".yaml", ".yml"} or not path.is_file():
+            continue
+        name = path.relative_to(root)
+        try:
+            documents = list(yaml.safe_load_all(path.read_text(encoding="utf-8")))
+        except yaml.YAMLError as exc:
+            raise AssuranceError(f"{name}: invalid YAML") from exc
+        if not any(map(_has_chart_source, documents)):
+            continue
+        spec = documents[0].get("spec") if isinstance(documents[0], dict) else None
+        source = spec.get("source") if isinstance(spec, dict) else None
+        if (
+            path.parent != apps_root
+            or path.suffix != ".yaml"
+            or len(documents) != 1
+            or documents[0].get("kind") != "Application"
+            or not isinstance(source, dict)
+            or not source.get("chart")
+            or "sources" in spec
+        ):
+            raise AssuranceError(f"{name}: chart source in a form that is not read")
+        found.append((path, documents[0]))
+    return found
+
+
 def _walk_no_follow(directory: Path):
     """Yield tree entries without following linked directories or hiding read errors."""
     stack = [directory]
@@ -1080,6 +1123,7 @@ def run(
             raise AssuranceError("repository root unavailable")
         return []
     validate_manifest_candidates(root)
+    chart_applications(root)
     all_roots = discover_roots(root)
     roots = all_roots if changed_paths is None else affected_roots(root, changed_paths)
     scoped = len(roots) < len(all_roots)

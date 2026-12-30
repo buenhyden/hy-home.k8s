@@ -71,7 +71,6 @@ from validation.platform import assurance  # noqa: E402
 
 root = pathlib.Path(sys.argv[1]).resolve()
 tmp_dir = pathlib.Path(sys.argv[2]).resolve()
-apps_root = root / "gitops/apps/root"
 platform_project_path = root / "gitops/clusters/local/appproject-platform.yaml"
 helm_env = os.environ.copy()
 helm_env["HELM_CACHE_HOME"] = str(tmp_dir / "helm-cache")
@@ -122,14 +121,13 @@ namespace_allowed = {
 }
 
 chart_apps = []
-for path in sorted(apps_root.glob("*.yaml")):
-    document = load_yaml(path)
-    if not isinstance(document, dict) or document.get("kind") != "Application":
-        continue
-    source = (document.get("spec") or {}).get("source") or {}
-    chart = source.get("chart")
-    if not chart:
-        continue
+try:
+    applications = assurance.chart_applications(root)
+except ValueError as error:
+    raise SystemExit(f"[FAIL] {error}")
+for path, document in applications:
+    source = document["spec"]["source"]
+    chart = source["chart"]
     metadata = document.get("metadata") or {}
     helm = source.get("helm") or {}
     unread = sorted(set(helm) - {"releaseName", "values", "skipCrds"})
@@ -205,11 +203,12 @@ for app in chart_apps:
         violations.append(f"{app['name']}: chart rendered invalid YAML")
         documents = []
     for document in documents:
-        if not isinstance(document, dict):
+        if document is None:
             continue
-        kind = document.get("kind")
-        api_version = document.get("apiVersion")
+        kind = document.get("kind") if isinstance(document, dict) else None
+        api_version = document.get("apiVersion") if isinstance(document, dict) else None
         if not isinstance(kind, str) or not isinstance(api_version, str):
+            violations.append(f"{app['name']}: chart rendered an object without apiVersion or kind")
             continue
         group = api_group(api_version)
         rendered.append((group, kind))
