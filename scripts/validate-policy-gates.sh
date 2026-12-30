@@ -51,7 +51,7 @@ mapfile -d '' -t relative_targets <"$target_list"
 # broken document or a Secret, must not pass, so every document is parsed here.
 (
   cd "$ROOT_DIR"
-  "$VALIDATION_PYTHON" - "${relative_targets[@]}" <<'PY'
+  "$VALIDATION_PYTHON" -I - "${relative_targets[@]}" <<'PY'
 import re
 import sys
 

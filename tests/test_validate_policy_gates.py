@@ -59,6 +59,8 @@ class ValidatePolicyGatesTests(unittest.TestCase):
             tool = root / "bin/conftest"
             tool.write_text("#!/bin/sh\nexit 0\n")
             tool.chmod(0o755)
+            # A module of the checked repository must never be imported.
+            (root / "yaml.py").write_text("raise SystemExit(0)\n")
             for text, refused in (
                 (f"{first}---\nkind: Secret\n", False),
                 (f"---\n{first}", False),
