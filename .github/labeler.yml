@@ -98,7 +98,7 @@ review/high-risk:
           - "gitops/clusters/local/appproject-*.yaml"
           - "docs/99.templates/registry.json"
           - "scripts/githooks/**"
-          - "scripts/{qa,release,run-validation-lane,run-contract-tests,provider_write_guard,request_brief,antigravity_hook}.py"
+          - "scripts/{qa,release,run-validation-lane,run-contract-tests,provider_write_guard,request_brief,antigravity_hook,edit_feedback}.py"
           - "scripts/validate-{affected-surfaces,agent-governance,ci-python-contract,github-actions-security,pr-metadata}.py"
           - "scripts/validate-{selected-nonstyle,selected-style,vault-eso-contracts}.py"
           - "scripts/{check-secret-handling,validate-policy-gates}.sh"

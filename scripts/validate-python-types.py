@@ -11,6 +11,7 @@ import argparse
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 MAX_OUTPUT = 20_000
@@ -19,14 +20,25 @@ MAX_OUTPUT = 20_000
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("."))
-    root = parser.parse_args(argv).root.resolve()
+    parser.add_argument("paths", nargs="*", type=Path, help="check only these files")
+    options = parser.parse_args(argv)
+    root = options.root.resolve()
     if not (root / "ty.toml").is_file():
         print("[FAIL] python-types: ty.toml is missing", file=sys.stderr)
         return 1
+    scope = tomllib.loads((root / "ty.toml").read_text())["src"]["include"]
+    paths = [
+        str(path.resolve())
+        for path in options.paths
+        if any(path.resolve().is_relative_to(root / folder) for folder in scope)
+    ]
+    if options.paths and not paths:
+        print("[PASS] python-types: no given file is in the scope of ty.toml")
+        return 0
     # -I keeps a ty.py of the checked tree from replacing ty.
     command = [sys.executable, "-I", "-m", "ty", "check", "--error-on-warning"]
     command += ["--output-format", "concise", "--no-progress"]
-    command += ["--project", str(root), "--python", sys.prefix]
+    command += ["--project", str(root), "--python", sys.prefix, "--", *paths]
     try:
         result = subprocess.run(
             command,

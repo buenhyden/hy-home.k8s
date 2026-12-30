@@ -96,6 +96,17 @@ class ValidationToolingOwnershipTests(unittest.TestCase):
         pinned = config["default_language_version"]["node"]
         self.assertRegex(pinned, rf"\A{re.escape(node)}\.\d+\.\d+\Z")
 
+    def test_ruff_check_cannot_rewrite_under_any_ruff_configuration(self) -> None:
+        # `fix` or `fix-only` in the .ruff.toml of a checked tree rewrites files.
+        config = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text())
+        arguments = [
+            hook.get("args")
+            for repo in config["repos"]
+            for hook in repo["hooks"]
+            if hook["id"] == "ruff-check"
+        ]
+        self.assertEqual(arguments, [["--no-fix", "--no-fix-only"]])
+
     def test_native_shell_hooks_share_existing_shell_validation(self) -> None:
         config = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text())
         hooks = {hook["id"]: hook for repo in config["repos"] for hook in repo["hooks"]}

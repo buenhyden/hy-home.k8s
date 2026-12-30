@@ -93,6 +93,8 @@ class NativeBoundaryTests(unittest.TestCase):
             ".codex/hooks/session-capture.sh",
             ".claude/hooks/request-intake.sh",
             ".codex/hooks/request-intake.sh",
+            ".claude/hooks/edit-feedback.sh",
+            ".codex/hooks/edit-feedback.sh",
             "scripts/antigravity_hook.py",
             "scripts/session_capture.py",
             ".agents/governance/model-selection.md",
@@ -178,6 +180,22 @@ class NativeBoundaryTests(unittest.TestCase):
                     "SessionEnd",
                 )
             },
+            "PostToolUse": [
+                {
+                    "matcher": "apply_patch",
+                    "hooks": [
+                        {
+                            "type": "command",
+                            "command": (
+                                'hook="$(git rev-parse --show-toplevel 2>/dev/null)'
+                                '/.codex/hooks/edit-feedback.sh" ; [ -f "$hook" ]'
+                                ' || exit 0 ; exec bash "$hook"'
+                            ),
+                            "timeout": 30,
+                        }
+                    ],
+                }
+            ],
             "UserPromptSubmit": [
                 {
                     "matcher": "*",
@@ -1455,6 +1473,15 @@ class NativeBoundaryTests(unittest.TestCase):
                 del changed["hooks"]["UserPromptSubmit"]
                 path.write_text(json.dumps(changed))
                 self.assert_rejected("AGENT-NATIVE-HOOK")
+            for case in ("missing", "runs capture"):
+                with self.subTest(provider=provider, event="PostToolUse", case=case):
+                    changed = copy.deepcopy(original)
+                    if case == "missing":
+                        del changed["hooks"]["PostToolUse"]
+                    else:
+                        changed["hooks"]["PostToolUse"] = changed["hooks"]["Stop"]
+                    path.write_text(json.dumps(changed))
+                    self.assert_rejected("AGENT-NATIVE-HOOK")
             with self.subTest(provider=provider, case="intake runs capture"):
                 changed = copy.deepcopy(original)
                 changed["hooks"]["UserPromptSubmit"] = changed["hooks"]["Stop"]
