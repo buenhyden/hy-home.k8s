@@ -190,7 +190,7 @@ curl --fail --silent --show-error --cacert secrets/certs/rootCA.pem \
 ##### Unverified Conditions
 
 - **Evidence to Capture**: pod status output, Slack send/error log snippets, HTTP response codes, ArgoCD Application health.
-- **Observed 2026-12-29, REQ-0004 Workload onboarding scenario (zero failed analysis runs, Healthy within 10 minutes of promotion): met.** The `adminer` canary of PR #664 ran on Argo Rollouts 1.11.0. Analysis run `adminer-56865fbf58-3-1` took four samples from 17:13:18 to 17:14:48 KST with no failure. The canary reached 100% at about 17:15:50 KST, and the Rollout was Healthy at the 17:16 check. This is one sample of an existing workload, not of a newly onboarded one.
+- **Observed 2026-12-29, reference sample for the REQ-0004 Workload onboarding thresholds (zero failed analysis runs, Healthy within 10 minutes of promotion): within both; the scenario stays unmeasured until a new workload is onboarded.** On `k3d-hyhome` the existing `adminer` workload ran the canary of `main` `2b3988df` (PR #664) with Argo Rollouts 1.11.0, read with `kubectl`. Analysis run `adminer-56865fbf58-3-1` took four samples from 17:13:18 to 17:14:48 KST with no failure. The canary reached 100% at about 17:15:50 KST, and the Rollout was Healthy at the 17:16 check. Missing: a newly onboarded workload and an ingress and TLS check in the same window.
 
 ##### Lifecycle Traceability
 
