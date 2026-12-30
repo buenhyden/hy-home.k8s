@@ -9,6 +9,365 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Record changes awaiting a reviewed release here. Release preparation adds its
 versioned section below before the tag is created.
 
+## [0.2.0] - 2026-12-30
+
+### Added
+
+- Enforce the archive metadata and durable link direction
+- Move the maintenance runbook onto the workspace maintenance form
+- Move the environment guides onto the workspace environment form
+- Move the quality policies onto the workspace quality form
+- Move the process policies onto the workspace process form
+- Move the workspace glossary onto the workspace project forms
+- Move the workspace architecture documents onto the WS-AD and WS-ADR forms
+- Move the product architecture documents onto the PROD-AD and PROD-ADR forms
+- Give the workspace architecture forms the product table contracts
+- Bind the A02B decision forms to the core decision role
+- Issue and use verify_only verification tokens
+- Register Antigravity as the third agent-registry provider
+- **agents:** Deny every matchable forced branch deletion
+- **agents:** Record the Antigravity baseline model in its binding
+- **agents:** Bind every role to one grade and effort on all providers
+- **gitops:** Add resource requests and limits for cert-manager, ESO, and Traefik
+- **gitops:** Bound resource limits for istio-cni and kiali CR
+- **gitops:** Add PSA enforce, 4 egress NetworkPolicies, quotas, PriorityClasses, and Kiali operator tuning
+- **gitops:** Right-size Istio sidecars, assign PriorityClasses, and disable Traefik phone-home
+- **gitops:** Trigger 500m/256Mi sidecar rollout and add bootstrap PriorityClass
+- **workloads:** Harden adminer with readOnlyRootFilesystem and bounded emptyDir
+- **gitops:** Disable app SA automount, bound revisionHistoryLimit, and upgrade Alloy to v1.22.0
+- **platform:** Tune ESO webhook 256Mi, bound chart revLimits, harden adminer VS, and check critical PriorityClass
+- **security:** Add ingress NetworkPolicies, Istio AuthorizationPolicy/Sidecar, and advance SPEC-0004
+- **platform:** Expand PSA restricted 8/10, add 5 ingress NPs, Istio v1/Sidecar, Headlamp RO, and reconcile docs
+- **security:** Enforce strict kube-linter, Traefik TLS 1.2+/headers, apps L7 deny-all, and 6 platform quotas
+- **policy:** Enforce ESO v1, Istio v1, revisionHistoryLimit, and live guardrails
+- **infra:** Add k3d rebuild bundle and complete SPEC-0001 t1 decision
+- **platform:** Add istio-system NPs, tune Alloy bounds, and bump k3s patch
+- **lifecycle:** Replay LIFECYCLE-PACKAGE-EXIT across committed ranges
+- **validation:** Enforce labeler and CODEOWNERS parity with surface registry
+- **platform:** Vendor 16 KNOWN_CR offline JSON schemas in assurance
+- **agents:** Harden antigravity branch prefix and subagent static bindings
+- **examples:** Add offline cloud example validator and live observations
+
+### Changed
+
+- Retire the unused retained-form extension machinery
+- Retire deleted Spec citations and the integer registry generation
+- Require every registry section and drop the comparison-base fallbacks
+- Drop the dead sdlc architecture mappings and the bare AD/ADR grammar
+- Retire the finished cutover-candidate check
+- **policy:** Consolidate image and namespace safety rules into Conftest Rego
+- **tests:** Split document suite and test_common_form_tree into balanced modules with reuse
+- **tests:** Split test_task_execution_contract into two balanced modules with shared helper
+- **hooks:** Drop unreachable guard code and correct hook comments
+- **templates:** Merge sections the common envelope already holds
+- **templates:** Omit a common heading the role body already holds
+- **templates:** Keep one heading per meaning and drop pointer sections
+- **policies:** State rule levels as ranges of rules
+- **templates:** Repair form prompts and the audit table
+- **validation:** Give every listed route gap a reason
+- **tests:** Give the shared reader cases their own suite
+- Move the Python code to 3.14 syntax and names
+
+### Continuous Integration
+
+- **github:** Add caching, skip style-pr on metadata edits, and align dependabot/labeler
+- **github:** Add hosted CLI support to selected-nonstyle and remove greetings workflow
+- **github:** Run reviewed selected-nonstyle security and syntax hooks in hosted style-pr
+- **github:** Run style-pr on edits, share hook caches and gate PRs fully
+- **github:** Stop repeating content checks on a title or body edit
+- Move the Python baseline from 3.12 to 3.14
+- Pin Python 3.14.11 and Node 26.13.1 and set ES2025 as the script baseline
+- Follow Python 3.14 and Node 26 without pinning the patch
+
+### Documentation
+
+- Retire deleted Spec numbers from current documents and configs
+- Send WS-MNT-0001 to review
+- Activate WS-MNT-0001
+- Send WS-ENV-0002 and WS-ENV-0004 to review
+- Activate WS-ENV-0002 and WS-ENV-0004
+- Send WS-QUA-0001 to WS-QUA-0004 to review
+- Activate WS-QUA-0001 to WS-QUA-0004
+- Send WS-PRC-0001 to WS-PRC-0005 to review
+- Activate WS-PRC-0001 to WS-PRC-0005
+- Send WS-PRJ-0001 to review
+- Activate WS-PRJ-0001
+- Accept WS-ADR-0001 to WS-ADR-0019 and send WS-AD-0001 to review
+- Activate WS-AD-0001
+- Accept PROD-ADR-0001 to PROD-ADR-0024 and send PROD-AD-0001 to PROD-AD-0003 to review
+- Activate PROD-AD-0001 to PROD-AD-0003
+- Dispose of the Stage 90 packs and the forbidden archive placeholders
+- Retire deleted Spec references from the Stage 99 contract
+- Send WS-ENV-0001, WS-ENV-0003 and the Antigravity provider notes to review
+- Activate WS-ENV-0001, WS-ENV-0003 and the Antigravity provider notes
+- Bring docs/00.workspace up to date after A02B and the cutover
+- Bring the .agents layer up to date and remove its conflicts
+- Reconcile the Claude and Codex provider notes with their configuration
+- Retire the requirement Archived Lineage section and renew the Valkey knowledge fact
+- Set the REQ-0004 thresholds and retire finished transitional wording
+- Activate the agent evaluation results document
+- Move the agent knowledge and prompt documents to in-review
+- Activate the agent knowledge and prompt documents
+- **workspace:** Sync QA, CI/CD, policy, and environment docs with optimized workflow
+- **workspace:** Sync README, test, and script docs with suite split and parallel runner
+- **workspace:** Document hosted selected-nonstyle parity across README, Git, and quality docs
+- **workspace:** Align review boundaries, main-protection read-back, and README guides
+- **github:** Record 2026-12-19 four-pattern selected-actions read-back
+- **agents:** Correct stale and conflicting agent instructions
+- **examples:** Replace the retired full QA profile with quick
+- **governance:** Resolve conflicting and stale agent instructions
+- **specs:** Record the agent instruction conflict cleanup
+- **specs:** Record the independent review of the instruction cleanup
+- **ops:** Name the Linux host server A
+- **governance:** Correct the five review findings of the cleanup
+- **specs:** Record the second review of the instruction cleanup
+- **readme:** Run repository Python commands with the validation interpreter
+- **specs:** Correct the package text the second review named
+- **agents:** Fix stale commands and Stage 02 guidance the review named
+- **architecture:** Correct the ADR index rows and keep the release command form
+- **specs:** Complete the agent instruction conflict cleanup
+- **specs:** Remove the finished instruction cleanup package
+- **readme:** Use the validation interpreter in the last README commands
+- **codex:** State the model binding exception
+- **agents:** Bind Codex to released models and correct provider facts
+- **readme:** Match READMEs to the current tree
+- **governance:** Remove the finished cutover procedure and missing history claims
+- **operations:** Keep one OpenBao rebuild procedure and current ADR labels
+- **governance:** Settle Stage 02, language, archive and Loki rules
+- **operations:** Restore the runbook safeguards the review found missing
+- **governance:** Keep the rule strength the review found weakened
+- **operations:** Keep the token directory and back up before migration
+- **agents:** Follow current provider documents and model basis
+- **agents:** Route folder work to roles that may write it
+- **agents:** Settle role write scope and add session learnings
+- **governance:** Match the question budget, release and CI text to the code
+- **operations:** Mark onboarding prohibitions and align token rotation
+- **operations:** Wait for a new sync before a token restart
+- **agents:** Name the setting that selects the latest Antigravity model
+- **operations:** Stop the token sync check when a read fails
+- **agents:** State what Codex rules miss and when an erase keeps its backup
+- **examples:** Name the exact policy paths an app secret needs
+- **requirements:** State the finished cutover and observed hosted checks
+- **gitops:** Leave chart versions to the application manifests
+- **workspace:** Correct rules and routes that differ from the checks
+- **platform:** Align guides, policies and examples with the manifests
+- **workflows:** State how a background result renews the request ID
+- **agents:** Replace provider run logs with the current rule
+- **agents:** Drop author placeholders from instructions and READMEs
+- **agents:** Keep the limits and pointers the cleanup removed
+- **operations:** State that Argo CD manages the EndpointSlices
+- **operations:** Check the exclusion list before the values upgrade
+- **agents:** Correct skills, hand-offs and check guidance
+- **agents:** Apply the review and name the command traps
+- **agents:** Say what the repository holds and where owners are listed
+- **agents:** Name the owner of settings, hook scripts and bindings
+- **agents:** Close the gaps in the settings ownership
+- **templates:** State the omission rule the same way everywhere
+- **templates:** Use one prompt for an absent source or link
+- **templates:** Omit pointer-only headings from the last service README
+- **decisions:** Fill the options table of the other 32 decisions
+- **agents:** Trim the prompt contracts and show staged doc changes
+- **claude:** Name the command that edits a pull request body
+- **specs:** Complete the template heading cleanup
+- **specs:** Remove the finished template heading package
+- **specs:** Complete the rule level range change
+- **specs:** Remove the finished rule level package
+- **specs:** Complete the form prompt cleanup
+- **specs:** Remove the finished form prompt package
+- **decisions:** Correct the benefit cell of PROD-ADR-0006
+- **specs:** Complete the option cell correction
+- **specs:** Remove the finished option cell package
+- **github:** Cover missed high-risk paths and correct the entry guide
+- **github:** Repair the independent review findings
+- **decisions:** State that a title or body edit reruns only ci-summary
+- **tests:** State where route cases belong and how gaps are listed
+- **specs:** Add inc-2026-0002 and SPEC-0001 k3s stability hardening package
+- **specs:** Record static QA evidence in SPEC-0001-TSK-0001
+- **ops:** Advance inc-2026-0002 and sync runbook, READMEs, and SPEC-0001
+- **specs:** Advance inc-2026-0002 to mitigated and add SPEC-0002 package
+- **specs:** Approve SPEC-0002, add RUN-0001 t1 matrix, and author SPEC-0003
+- **specs:** Align SPEC-0001..0003, PROD-ADR-0009, AD-0003, and platform READMEs
+- **ops:** Advance SPEC-0001..0003 tasks, update inc-2026-0002, and align RUN-0001
+- **ops:** Mark helm upgrade references as operator-approved
+- **specs:** Complete SPEC-0002, advance SPEC-0001/0003, and update inc-2026-0002
+- **specs:** Complete SPEC-0003 with operator acceptance and PR ([#617](https://github.com/buenhyden/hy-home.k8s/issues/617)) live evidence
+- **specs:** Initialize SPEC-0004 zero-trust, Kine hygiene, Alloy v1.22, and live verify
+- **specs:** Approve SPEC-0004 and record PR ([#619](https://github.com/buenhyden/hy-home.k8s/issues/619)) live verification evidence
+- **specs:** Complete SPEC-0004 with operator acceptance and PR ([#622](https://github.com/buenhyden/hy-home.k8s/issues/622)) live evidence
+- **specs:** Approve SPEC-0005 and record PR ([#624](https://github.com/buenhyden/hy-home.k8s/issues/624))/([#625](https://github.com/buenhyden/hy-home.k8s/issues/625)) live verification evidence
+- **specs:** Advance SPEC-0005-TSK-0005 from draft to ready
+- **specs:** Advance SPEC-0005-TSK-0005 from ready to in-progress with PASS traceability
+- **specs:** Complete SPEC-0005 with operator acceptance and live evidence
+- **specs:** Approve SPEC-0006 and record PR ([#630](https://github.com/buenhyden/hy-home.k8s/issues/630)) live verification evidence
+- **specs:** Advance SPEC-0006-TSK-0006 from draft to ready
+- **specs:** Advance SPEC-0006-TSK-0006 from ready to in-progress with PASS traceability
+- **specs:** Complete SPEC-0006 with operator acceptance and live evidence
+- **specs:** Exit completed SPEC-0002 through SPEC-0006 packages per WS-ADR-0019
+- **adr:** Propose PROD-ADR-0025 component version ownership amendment
+- **adr:** Accept PROD-ADR-0025 component version ownership amendment
+- **runbooks:** Sync RUN-0001, RUN-0003, and gitops README to Phase 2 pins
+- **specs:** Exit completed SPEC-0001 package
+- **operations:** Record 2026-12-27 SSD rebuild evidence
+- **environment:** Name what moves with the Python baseline
+- **environment:** Build the validation environment on the pinned Python
+- **environment:** Keep the uv example outside the checkout
+- **operations:** Record the host upgrade restarts and the control-plane measurement
+- **operations:** Correct the address-conflict recovery and the closing rule
+- **operations:** State one closing rule for inc-2026-0002
+- **requirements:** Record the Slack notifications that arrived
+- **operations:** Count instead of print in the inc-2026-0001 check
+- **operations:** Restart the inc-2026-0002 clock at 22:55
+- Tighten the Slack, clock and check evidence
+- **operations:** Close the last action of inc-2026-0001
+- **requirements:** Record that hosted CI blocks a Rollouts regression
+- **rollouts:** Correct the lease wait and the 15:47 record
+- **operations:** Record the stall analysis in inc-2026-0002
+- **operations:** Align the inc-2026-0002 evidence and closing conditions
+- **operations:** Finish the inc-2026-0002 closing conditions
+- **runbooks:** Order the Argo CD and MetalLB upgrades and their rollback
+- **runbooks:** Split the upgrade into steps that stop on failure
+- **runbooks:** Reword a sentence the command-marker check rejects
+- **operations:** Record the inc-0002 re-measurement
+- **operations:** Apply the review of the inc-0002 re-measurement
+- **workspace:** Author baseline architectures and refresh workspace docs
+- **workspace:** Advance WS-AD-0002..0005 to in-review and complete SPEC-0002
+- **specs:** Exit completed SPEC-0002 package
+- **operations:** Refresh incident debt, REQ-0001 AC04, and retire FMT-R008 suppressions
+- **workspace:** Promote WS-AD-0002..0005 from in-review to active
+
+### Fixed
+
+- Register the maintenance form in the tests and retire the cutover tool
+- Keep the route of the retired cutover test
+- Keep the numbered quality policies on the governance policy surface
+- **istio:** Disable istiod HPA to stop Degraded flapping
+- **ci:** Move filelock to 4.6.1 in the CI validation lock
+- **memory:** Report a pre-restore copy that still holds erased memory
+- **memory:** Name every stale copy after an erase
+- **agents:** Deny clustered and overwriting forced git branch forms
+- **memory:** Report why a backup refresh failed after an erase
+- **agents:** Deny more forced branch forms and match the model note
+- **agents:** Refuse a lead role on the worker model and truncated names
+- **agents:** Compare each role with its own Antigravity session row
+- **knowledge:** Read the envelope in the duplicated-span check
+- **validation:** Check mesh annotations on every app and duplicate trust
+- **validation:** Read every app ingress root and show the finding code
+- **validation:** Judge ingress routes when an app is removed
+- **validation:** Close the post-merge review findings
+- **validation:** Name each failed test once and accept any role row
+- **validation:** Redact a token shape inside a test name
+- **validation:** Refuse an orphan manifest in a wide change
+- **validation:** Wait for late helpers and show why a manifest is refused
+- **hooks:** Stop reading a later grep -i as an in-place edit
+- **hooks:** Keep every shell write the guard already found
+- **hooks:** Read an ambiguous command the previous way too
+- **hooks:** Accept an escaped pattern and read long commands in time
+- **github:** Name the Python version in the hook cache key
+- **decisions:** State the recorded impacts in the options tables
+- **decisions:** Close the second review of the options tables
+- **agents:** Close the gaps an independent review found
+- **policies:** Close the review of the rule level ranges
+- **templates:** Close the review of the form prompts
+- **validation:** Keep the typed diagnostic for input too deep to key
+- **validation:** Select the regressions of two shared helpers
+- **validation:** Run every reader when a shared input changes
+- **validation:** Run each gate when its program or an import changes
+- **validation:** Trace every gate program and close the pairs it finds
+- **validation:** Trace the contract suites and pin the gaps that remain
+- **validation:** Route the write guard adapters and state the trace limits
+- **validation:** Route the Claude hook registration and correct the trace text
+- **tests:** Repair the route pins and connect fifteen observed pairs
+- **tests:** Run the load trace whenever a script it reads changes
+- **tests:** Move the last case that reads other test modules
+- **validation:** Connect the last inputs of the reader suite
+- **monitoring:** Probe Alloy on /-/ready and give it 1Gi of memory
+- **infra:** Isolate k3s control plane and harden ArgoCD and MetalLB resources
+- **k3d:** Keep the k3s datastore on the SSD
+- **platform:** Add sample-app seccompProfile and monitoring startupProbes
+- **headlamp:** Mount bounded emptyDir volumes for /tmp and .config under readOnlyRootFilesystem
+- **headlamp:** Survive slow starts and unclean restarts
+- **tooling:** Close every admission database connection
+- **platform:** Keep slow pods alive through host stalls
+- **rollouts:** Hold the controller lease through a 64s stall
+- **gitops:** Keep canary weights during self-heal
+- **examples:** Isolate native CLI scratch HOME and avoid online az bicep download
+
+### Miscellaneous
+
+- Start the current baseline
+- Drop an excluded line from the secret baseline
+- Move the registry secret-baseline line
+- Move the registry secret-baseline line
+- Move the registry secret-baseline line
+- Move the registry secret-baseline line
+- Move the registry secret-baseline line
+- Move the registry secret-baseline line
+- Move the registry secret-baseline line
+- Move the registry secret-baseline line
+- Move the registry secret-baseline line
+- **github:** Expand CODEOWNERS, add review/high-risk labeler rule, and streamline PR template
+- **codex:** Bind roles to the model the account offers
+- **agents:** Follow the latest model of each provider
+- **validation:** Drop routes to three deleted test modules
+- **secrets:** Move the registry line of the scan baseline
+- **secrets:** Move the registry line of the scan baseline
+- **secrets:** Follow the restored audit column in the baseline
+- **gitops:** Upgrade argo-rollouts chart to 2.43.12
+- **gitops:** Upgrade cert-manager chart to v1.22.0
+- **gitops:** Upgrade kiali-operator chart to 2.36.1
+- **gitops:** Upgrade headlamp chart to 0.47.0
+- **infra:** Upgrade metallb chart pin to 0.16.2
+- **infra:** Upgrade argo-cd chart pin to 10.20.4
+- **gitops:** Upgrade istio charts to 1.32.2
+- **gitops:** Upgrade traefik chart to 43.4.0
+- **gitops:** Upgrade external-secrets chart to 3.0.0
+- **gitops:** Upgrade alloy, kube-state-metrics, and adminer images
+- **ruff:** Target Python 3.14
+- **ruff:** Hold the Python 3.14 target until the version pins land
+- **ruff:** Restore the Python 3.14 target
+- **ruff:** Hold the Python 3.14 target for one validator edit
+- **ruff:** Restore the Python 3.14 target after the validator edit
+- **hooks:** Run the Node hook on 26.15.1
+- **gitops:** Upgrade argo-rollouts chart to 2.44.2
+- **adminer:** Run one canary on Argo Rollouts 1.11.0
+- **infra:** Move Argo CD to 3.6.7 and tolerate host stalls
+- **validation:** Align docs/98.archive routing and markdownlint ignore
+
+### Performance
+
+- **qa:** Optimize manifest syntax check, combined doc parse, and change-scoped reuse
+- **qa:** Optimize /proc child discovery and add parallel --workers to contract test runner
+- **tests:** Read the unchanged document registry once per form module
+- **claude:** Read each policy when it applies, not in every session
+- **validation:** Evaluate an unchanged clean registry once per process
+
+### Styles
+
+- Apply the Python 3.14 Ruff layout
+
+### Testing
+
+- Repair the contract tests the P17 cutover broke
+- Route numbered environment documents to the WS-ENV profile
+- Use a governance document the suite reads by name as the rule sample
+- **documents:** Expect the effort values the bindings now hold
+- **documents:** Add the A02B form regression the registry names
+- **documents:** Check A02B identities through document validation
+- **memory:** Date capture fixtures relative to today
+- **agents:** Check provider parity against the real bindings
+- **agents:** Keep the parity case clear of the session row check
+- **ci:** Name the title or body edit the comment describes
+- **documents:** Drop tests that repeat a gate and split the history module
+- **infra:** Add static contract guards and cluster isolation verifier
+- **infra:** Add SPEC-0002 static contract guards and live NetworkPolicy checks
+- **infra:** Add SPEC-0003 sidecar, PriorityClass, and Traefik contract guards
+- **infra:** Add CHECK_PLATFORM_GUARDRAILS verifier, unit tests, and SPEC-0004 guards
+- **quality:** Generalize incident list replacement in repository quality test
+- **documents:** Stop the incident router case reading the live README
+- **tooling:** Require a Python pin in every workflow of the parity check
+- **headlamp:** Anchor the probe value in the static contract
+- **gitops:** Check where the canary weight settings sit
+
 ## [0.1.0] - 2026-10-28
 
 ### Added
