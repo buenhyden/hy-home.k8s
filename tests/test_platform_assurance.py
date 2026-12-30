@@ -353,19 +353,14 @@ class PlatformAssuranceTests(unittest.TestCase):
                 ASSURANCE.validate_manifest_candidates(root)
 
     def test_a_chart_outside_the_platform_applications_is_refused(self):
-        chart = "source: {chart: demo, repoURL: https://charts.invalid}"
-        for path, text, allowed in (
-            (
-                "gitops/apps/root/a.yaml",
-                f"kind: Application\nspec: {{{chart}}}\n",
-                True,
-            ),
-            (
-                "gitops/workloads/a.yaml",
-                f"kind: Application\nspec: {{{chart}}}\n",
-                False,
-            ),
-            ("gitops/apps/root/b.yaml", "kind: [broken\n", False),
+        chart = (
+            "kind: Application\n"
+            "spec: {source: {chart: demo, repoURL: https://charts.invalid}}\n"
+        )
+        for path, text, cause in (
+            ("gitops/apps/root/a.yaml", chart, None),
+            ("gitops/workloads/a.yaml", chart, "chart source in a form"),
+            ("gitops/apps/root/b.yaml", "kind: [broken\n", "not valid YAML"),
         ):
             with self.subTest(path=path), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
@@ -373,12 +368,14 @@ class PlatformAssuranceTests(unittest.TestCase):
                 target = root / path
                 target.parent.mkdir(parents=True)
                 target.write_text(text)
-                call = (root, Path("/nonexistent/kustomize"), [path])
-                if allowed:
-                    ASSURANCE.run(*call)
+                if cause is None:
+                    found = ASSURANCE.chart_applications(root)
+                    self.assertEqual([item[0] for item in found], [target])
                     continue
-                with self.assertRaises(ASSURANCE.AssuranceError):
-                    ASSURANCE.run(*call)
+                with self.assertRaisesRegex(
+                    ASSURANCE.AssuranceError, f"{cause}.*: {path}"
+                ):
+                    ASSURANCE.run(root, Path("/nonexistent/kustomize"), [path])
 
     def test_nested_example_candidates_are_walked_once(self):
         with tempfile.TemporaryDirectory() as temp:

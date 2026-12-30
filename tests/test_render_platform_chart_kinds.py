@@ -143,7 +143,9 @@ class RenderPlatformChartKindsTest(unittest.TestCase):
             with self.subTest(path=path, kind=document["kind"]):
                 code, output, runs = self.render(SERVICE, extra={path: document})
                 self.assertEqual((code, runs), (1, 0), output)
-                self.assertIn(f"{path}: chart source in a form", output)
+                self.assertIn(
+                    f"chart source in a form that is not read: {path}", output
+                )
 
     def test_a_rendered_object_without_a_type_fails(self):
         for broken in ({"kind": "Deployment"}, {"apiVersion": "v1"}, ["text"], "text"):

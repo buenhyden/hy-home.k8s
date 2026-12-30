@@ -143,7 +143,7 @@ def chart_applications(root: Path) -> list[tuple[Path, dict[str, Any]]]:
         try:
             documents = list(yaml.safe_load_all(path.read_text(encoding="utf-8")))
         except yaml.YAMLError as exc:
-            raise AssuranceError(f"{name}: invalid YAML") from exc
+            raise AssuranceError(f"manifest is not valid YAML: {name}") from exc
         if not any(map(_has_chart_source, documents)):
             continue
         spec = documents[0].get("spec") if isinstance(documents[0], dict) else None
@@ -157,7 +157,7 @@ def chart_applications(root: Path) -> list[tuple[Path, dict[str, Any]]]:
             or not source.get("chart")
             or "sources" in spec
         ):
-            raise AssuranceError(f"{name}: chart source in a form that is not read")
+            raise AssuranceError(f"chart source in a form that is not read: {name}")
         found.append((path, documents[0]))
     return found
 
