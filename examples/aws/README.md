@@ -1,10 +1,10 @@
 ---
 title: "AWS Executable Examples"
-version: "1.0.6"
+version: "1.0.7"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 # AWS Executable Examples
 
@@ -68,14 +68,16 @@ provider의 공식 지원 범위를 다시 확인한다.
 먼저 저장소 정적 검사를 실행한다.
 
 ```bash
+"$HOME/.venvs/hyhome-validation/bin/python" scripts/validate-cloud-examples.py --root .
 bash scripts/validate-k8s-manifests.sh .
 bash scripts/check-secret-handling.sh .
 "$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick
 ```
 
-이 예시에 `terraform fmt`나 다른 Terraform 명령을 실행하는 저장소 gate는 없다.
-그 검증기를 추가하려던 SPEC-0050은 validation registry에 Terraform 검증기가
-선언되어 있지 않아 2026-09-24에 철회되었다.
+`scripts/validate-cloud-examples.py`(`cloud-examples` 게이트, `REQ-0004-FR-0009`)가
+자격 증명이나 `apply` 없이 `examples/aws/terraform/*.tf`의 오프라인 HCL 구문·참조·시크릿
+계약을 검증하고, 호스트 `tofu`/`terraform` 또는 로컬에 캐시된 digest-pinned
+OpenTofu 컨테이너(`--network none --read-only`)로 포맷 검사를 함께 실행한다.
 
 위 명령은 AWS에 인증하지 않으며 live EKS, IAM, 네트워크, 비용, secret,
 provider 준비 상태를 증명하지 않는다.

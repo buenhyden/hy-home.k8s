@@ -9,10 +9,10 @@ resource "aws_secretsmanager_secret" "app_secrets" {
 }
 
 resource "aws_secretsmanager_secret_version" "example" {
-  secret_id     = aws_secretsmanager_secret.app_secrets.id
+  secret_id = aws_secretsmanager_secret.app_secrets.id
   secret_string = jsonencode({
     DB_PASSWORD    = "dummy-password-from-terraform" # gitleaks:allow # pragma: allowlist secret
-    REDIS_PASSWORD = "dummy-redis-password" # gitleaks:allow # pragma: allowlist secret
+    REDIS_PASSWORD = "dummy-redis-password"          # gitleaks:allow # pragma: allowlist secret
   })
 }
 
