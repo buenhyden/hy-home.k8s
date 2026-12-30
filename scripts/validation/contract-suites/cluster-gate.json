@@ -7,6 +7,5 @@
   "tests.test_platform_ingress",
   "tests.test_infrastructure_tempfiles",
   "tests.test_external_service_contracts",
-  "tests.test_validate_cloud_examples",
   "tests.test_render_platform_chart_kinds"
 ]

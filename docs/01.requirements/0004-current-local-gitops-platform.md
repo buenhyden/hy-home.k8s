@@ -1,6 +1,6 @@
 ---
 title: "Local GitOps Platform and Delivery Assurance Requirements"
-version: "4.3.6"
+version: "5.0.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
@@ -31,7 +31,7 @@ security level as supported. The existence of static configuration must be kept 
 
 - Platform engineer: manages the platform ownership boundaries and external service interfaces.
 - Operator: operates through the current UIs, GitOps state, and bounded observed evidence.
-- Application author: follows the validation and onboarding boundaries of workloads and cloud examples.
+- Application author: follows the validation and onboarding boundaries of workloads.
 
 #### Scope
 
@@ -52,7 +52,7 @@ Reading secrets, pushing, cloud work, and live mutation each need separate appro
 
 ###### Delivery assurance coverage and limits
 
-The repository checks structure, Kubernetes YAML, required policy tools, secret handling, the ESO/OpenBao boundary (the `vault-backend` ClusterSecretStore uses the Vault-API provider against OpenBao, PROD-ADR-0012) and product semantics. The current ingress is Traefik; `gitops/apps/root/platform-traefik-app.yaml` and `gitops/platform/ingress-routes/` own its desired state. Repository-static assurance of FR-0008, FR-0009, and FR-0010 (including vendored offline schemas for the 16 `KNOWN_CR` platform CRDs and offline cloud-example validation) is in place; the generated output of remote Helm charts is checked by the hosted `style-pr` of a pull request that changes a chart or the `platform` AppProject, and stays DEFER in the offline local gate (`operator-chart-render`). Live samples for the External interface (target missed on 2026-12-30), Workload onboarding (an existing workload only) and Telemetry scenarios are recorded in RUN-0001, RUN-0004 and RUN-0006. The reconciliation observation of GitOps reproducibility and the two recovery durations stay unobserved. The platform meaning of the former program requirement lives in this document and its common routing, approval, and QA meaning in REQ-0003. This succession does not declare any tranche complete.
+The repository checks structure, Kubernetes YAML, required policy tools, secret handling, the ESO/OpenBao boundary (the `vault-backend` ClusterSecretStore uses the Vault-API provider against OpenBao, PROD-ADR-0012) and product semantics. The current ingress is Traefik; `gitops/apps/root/platform-traefik-app.yaml` and `gitops/platform/ingress-routes/` own its desired state. Repository-static assurance of FR-0008 and FR-0010 (including vendored offline schemas for the 16 `KNOWN_CR` platform CRDs) is in place; the generated output of remote Helm charts is checked by the hosted `style-pr` of a pull request that changes a chart or the `platform` AppProject, and stays DEFER in the offline local gate (`operator-chart-render`). Live samples for the External interface (target missed on 2026-12-30), Workload onboarding (an existing workload only) and Telemetry scenarios are recorded in RUN-0001, RUN-0004 and RUN-0006. The reconciliation observation of GitOps reproducibility and the two recovery durations stay unobserved. The platform meaning of the former program requirement lives in this document and its common routing, approval, and QA meaning in REQ-0003. This succession does not declare any tranche complete.
 
 #### Requirements
 
@@ -68,7 +68,6 @@ The repository checks structure, Kubernetes YAML, required policy tools, secret 
 | REQ-0004-FR-0006 | Resumed, recovered, and uncommitted changes must be adopted or excluded according to their semantic owner, and a temporary branch, stash, or generated identity must not be fixed as current authority. | Serves source inventory and resumed-change semantic ownership. | Review of the change record shows each resumed change adopted or excluded by owner. | must |
 | REQ-0004-FR-0007 | GitHub's label and code ownership projections must match the single affected-path owner, and missing, duplicate, or ambiguous routing must be validated. | Serves single routing owner with GitHub-native projections. | The label and code-owner validator reports no missing, duplicate or ambiguous route. | must |
 | REQ-0004-FR-0008 | Platform validation results must distinguish the depth (syntax, render, schema/policy, product semantic, and live observation) and the tool, fallback, lane, and result. | Serves composed per-target validation depths with explicit tool, fallback, execution lane and result; static and live evidence stay distinct. | Validation output records depth, tool, fallback, lane and result. | must |
-| REQ-0004-FR-0009 | An executable cloud example must carry guidance beside the example and provider-native static validation, and must be verifiable without credentials or apply/deploy. | Serves example-adjacent native validation without cloud deployment. | Example static validation passes without credentials or apply. | must |
 | REQ-0004-FR-0010 | Ingress references, resource kinds, GitOps structure, policy, secret sync, and explicit local-only transport exceptions must be checked fail-closed. | Serves fail-closed resource and ingress reference integrity with explicit chart/operator declaration boundaries and preserved policy/secret checks. | The fail-closed platform validators PASS; quality scenario Workload onboarding. | must |
 | REQ-0004-FR-0011 | Platform assurance work must proceed in ordered per-package review, validation, and rollback units and must prove integration of the local platform changes. | Serves ordered review and rollback boundaries for the local platform. | Each assurance package records review, validation and rollback before integration. Local and hosted checks each have their own evidence. | must |
 | REQ-0004-FR-0012 | Exact infrastructure, workflow, dependency, and example versions must be confirmed from the executable source or a reviewed lock, and a Reference mirror must not be required as an execution precondition. | Serves direct executable-source versions and self-source/external-source distinction. | Version checks read the executable source or reviewed lock. | must |
@@ -206,7 +205,7 @@ or failover claim. This scenario refines REQ-0004-FR-0001 and NFR-0001.
 
 ##### Sources
 
-REQ-0004-FR-0009 also inherits the requirement of a former member of a requirement merged into REQ-0003 that examples sit beside their executable sources.
+REQ-0004-FR-0009 (validation of executable cloud examples) was withdrawn on 2026-12-30 together with the unused AWS and Azure examples it governed. Its ID is not reused.
 
 - Current architecture: [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) (Local k3d GitOps Platform Architecture).
 - Current desired state and validation: `gitops/`, `infrastructure/`, and `scripts/` as routed by [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md).
@@ -246,7 +245,6 @@ No separate verification method is stated: each requirement is verified by the e
 | REQ-0004-FR-0006 | No temporary branch, stash or generated identity is recorded as current authority. |
 | REQ-0004-FR-0007 | The label and code-owner projections route each affected path to exactly one owner. |
 | REQ-0004-FR-0008 | Each platform validation result names its depth, tool, fallback, lane and result. |
-| REQ-0004-FR-0009 | Each cloud example passes provider-native static validation with no credentials and no apply. |
 | REQ-0004-FR-0010 | The ingress, resource-kind, GitOps, policy, secret-sync and transport checks fail closed and PASS. |
 | REQ-0004-FR-0011 | Integration of the local platform changes is proven after per-package review, validation and rollback, using the applicable evidence for each lane. |
 | REQ-0004-FR-0012 | Every pinned version is read from the executable source or a reviewed lock. |

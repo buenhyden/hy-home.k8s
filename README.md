@@ -39,7 +39,7 @@ updated: "2026-12-28"
 - `docs/` 단계 문서 체계와 README 인덱스
 - `gitops/` 아래의 ArgoCD, 플랫폼, 워크로드 매니페스트
 - `infrastructure/` 아래의 클러스터/Helm 값/부트스트랩 및 검증 스크립트
-- `examples/` 아래의 앱 온보딩 및 AWS/Azure cloud target 참조 예시
+- `examples/` 아래의 앱 온보딩 예시
 - 에이전트 게이트웨이 파일(`AGENTS.md`, `CLAUDE.md`)
 - 저장소 차원의 CI, pre-commit, 문서/정적 검증 설정
 
@@ -60,7 +60,7 @@ updated: "2026-12-28"
 - `gitops/`는 로컬 k3d 클러스터의 desired state 정본이다. 현재 구현은 `clusters/local`의 bootstrap/AppProject/ApplicationSet, `apps/root`의 App-of-Apps 선언, `platform/*` 공통 컴포넌트, `workloads/adminer` 참조 워크로드를 포함한다.
 - `infrastructure/`는 클러스터 bootstrap과 라이브 검증을 위한 실행 자산이다. 정적 검사는 `scripts/`가 소유한다. MetalLB 계약은 별도 디렉터리가 아니라 `ipaddresspool.yaml`, `l2advertisement.yaml` 루트 파일로 관리한다.
 - k8s UI와 앱은 k8s 전용 router(k3d serverlb, `192.168.0.14:443`)가 받는 `<name>.hy-k8s.home.arpa`로 노출한다. ArgoCD는 `argo.hy-k8s.home.arpa`이고 `hy-k8s.home.arpa/<name>`은 subdomain으로 redirect된다. `hy-home.docker` Traefik은 외부 서비스(`hy.home.arpa`)만 싣는다.
-- `examples/`는 앱 온보딩 템플릿과 AWS/Azure cloud target reference-only 자산이다. 실제 cloud 계정, live cluster, provider runtime 변경은 이 저장소의 일반 실행 경로가 아니다.
+- `examples/`는 reference-only 앱 온보딩 템플릿이다. 실제 cloud 계정, live cluster, provider runtime 변경은 이 저장소의 일반 실행 경로가 아니다.
 
 #### Getting Started
 
@@ -147,7 +147,7 @@ git config core.hooksPath scripts/githooks
 
 - [gitops/README.md](./gitops/README.md) - GitOps 경계와 구조
 - [infrastructure/README.md](./infrastructure/README.md) - 인프라 자산과 bootstrap note
-- [examples/README.md](./examples/README.md) - 앱 온보딩 및 cloud target 참조 예시
+- [examples/README.md](./examples/README.md) - 앱 온보딩 예시
 - [tests/README.md](./tests/README.md) - 저장소 전역 테스트 원칙
 
 ###### Verification
@@ -194,7 +194,7 @@ hy-home.k8s/
 ├── docs/                  # Requirement Package/AD/ADR/Spec/Plan/Task/Operations/Runbook 체계
 ├── gitops/                # ArgoCD가 동기화하는 선언형 GitOps 리소스
 ├── infrastructure/        # k3d, ArgoCD values, bootstrap 및 검증 스크립트
-├── examples/              # 앱 온보딩 및 AWS/Azure cloud target 참조 예시
+├── examples/              # 앱 온보딩 예시
 ├── scripts/               # 저장소 유틸리티 및 자동화 스크립트
 ├── tests/                 # 저장소 전역 테스트 기준 문서 및 교차 테스트 영역
 ├── .workspace/            # Ignored per-request temporary work; nothing is tracked
@@ -216,7 +216,7 @@ hy-home.k8s/
 | `docs/` | 공식 문서 체계, 요구사항부터 운영/회고까지의 단계형 SSoT |
 | `gitops/` | ArgoCD App-of-Apps 루트, 플랫폼 리소스, 워크로드 선언 |
 | `infrastructure/` | k3d 클러스터 설정, ArgoCD Helm values, bootstrap 및 검증 스크립트 |
-| `examples/` | 앱 GitOps 온보딩용 참조 구현과 AWS/Azure cloud target 예시 |
+| `examples/` | 앱 GitOps 온보딩용 참조 구현 |
 | `scripts/` | 저장소 유지보수와 자동화 보조 스크립트 |
 | `tests/` | 저장소 validator의 독립 behavior coverage와 synthetic fixtures |
 | `policy/` | 추적된 Kubernetes 매니페스트에 적용하는 Conftest/Rego deny 규칙 |
@@ -235,13 +235,12 @@ hy-home.k8s/
 | Platform       | Linux server (Ubuntu 26.04 LTS), native Docker Engine                                           | 로컬 실행 환경 기준                                                                             |
 | Kubernetes     | k3d, k3s, kubectl, Helm                                                                         | 로컬 멀티노드 클러스터와 패키징                                                                 |
 | GitOps         | ArgoCD, ApplicationSet                                                                          | App-of-Apps 선언형 배포                                                                         |
-| Ingress        | Traefik(Ingress-NGINX provider), k8s 전용 router(k3d serverlb)                                  | 로컬 k3d 유지. Ingress NGINX upstream retirement 이후 cloud target은 Gateway API/ALB/AGC로 분리 |
+| Ingress        | Traefik(Ingress-NGINX provider), k8s 전용 router(k3d serverlb)                                  | 로컬 k3d 유지. Ingress NGINX upstream retirement 이후 Traefik 사용 |
 | Secrets        | External Secrets Operator, OpenBao(Vault API)                                                   | 외부 시크릿 동기화 계약                                                                         |
 | Data Services  | External PostgreSQL, External Valkey                                                            | 저장소 외부 런타임을 Service 계약으로 연결                                                      |
-| Cloud Examples | AWS EKS 1.35 target, AKS 1.35 target, Terraform AWS provider 6.x                                | provider README와 인접 실행 자산이 함께 소유하는 bounded 참조 구현                              |
 | CI / Quality   | GitHub Actions, pre-commit, Ruff, Commitizen, Conftest, Kustomize, markdownlint, shellcheck, kube-linter, actionlint, zizmor | 정적 검증 및 정책 게이트                                                                        |
 
-Cloud 예시의 정확한 버전 기준은 [`examples/`](./examples/) 아래 각 cloud 예시의 실행 소스가 소유한다. 2026-03-24 이후 Ingress NGINX는 upstream retired 상태이므로 로컬 k3d는 Traefik으로 전환했고(PROD-ADR-0018), AWS/Azure target은 ALB/Gateway API/AGC 계열로 분리한다.
+2026-03-24 이후 Ingress NGINX는 upstream retired 상태이므로 로컬 k3d는 Traefik으로 전환했다(PROD-ADR-0018).
 
 ##### Owners
 
@@ -257,7 +256,7 @@ Cloud 예시의 정확한 버전 기준은 [`examples/`](./examples/) 아래 각
 README는 사람을 위한 안내이고, `AGENTS.md`는 AI 에이전트를 위한 지시다.
 `AGENTS.md`는 README마다 두지 않고, 고유한 에이전트 책임과 규칙이 있는 작업
 영역의 루트(`docs/`와 그 각 stage, `gitops/`, `infrastructure/`, `policy/`,
-`scripts/`, `tests/`, `.github/`, `examples/`, `examples/azure/`)에만 README와
+`scripts/`, `tests/`, `.github/`, `examples/`)에만 README와
 함께 두며 하위 폴더에 적용된다.
 나머지 폴더는 README만 둔다. 판정 규칙은
 문서 작성 정책(`docs/00.workspace/03.process/0002-document-authoring.md`)이 소유한다. 에이전트의 역할과 절차는 [공통 거버넌스](.agents/README.md)에 있다.

@@ -52,7 +52,7 @@ Focus human and independent review on design, correctness, security, and maintai
 - [ ] Acceptance criteria and downstream consumers/contracts match the actual diff
 - [ ] No existing validation check, security boundary, or policy rule was weakened or removed without justification
 - [ ] Error handling, edge cases, and failure modes fail closed where required
-- [ ] ArgoCD/GitOps, workflow triggers/permissions, or cloud example boundaries were reviewed (if applicable)
+- [ ] ArgoCD/GitOps or workflow triggers/permissions were reviewed (if applicable)
 - [ ] Documentation stays aligned with current implementation contracts (and no obsolete numbered stage docs remain active)
 - [ ] No live cluster mutation, external Vault mutation, or unintended side effect was introduced
 - [ ] Tracked `CHANGELOG.md` updates were prepared via PR before tagging (if release-facing)

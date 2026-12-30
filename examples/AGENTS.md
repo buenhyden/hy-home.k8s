@@ -8,7 +8,7 @@ rules are for AI agents. The repository root gateway (`AGENTS.md` or
 
 ### Allowed Scope
 
-Reference-only examples for designing a new app or cloud target: `sample-app/` is the minimal local GitOps onboarding template, and `aws/` and `azure/` are cloud reference implementations. `gitops/` is the active desired state; nothing here is reconciled or deployed.
+Reference-only examples for designing a new app: `sample-app/` is the minimal local GitOps onboarding template. `gitops/` is the active desired state; nothing here is reconciled or deployed.
 
 | Work in `examples/` | Role (`.agents/roles/`) | Skills (`.agents/skills/<id>/SKILL.md`) | Claude | Codex |
 | --- | --- | --- | --- | --- |
@@ -38,7 +38,6 @@ and in the rules under Local Obligations.
 1. Never change an account or a live cluster from an example.
 2. Promote an example into `gitops/` only through an owned change with its own Spec.
 3. Never commit credentials, kubeconfigs or deployment outputs.
-4. Read a deeper `AGENTS.md` (for example `azure/AGENTS.md`) before working there.
 
 ### Execution
 

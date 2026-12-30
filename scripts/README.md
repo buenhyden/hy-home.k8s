@@ -105,7 +105,6 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | --- | --- |
 | `validate-gitops-change-set.py`, `validate-gitops-structure.sh` | GitOps identity와 구조 검증 |
 | `validate-k8s-manifests.sh`, `validate-policy-gates.sh` | 단일 프로세스 일괄 YAML 문법·manifest 구조 검사와 Conftest Rego 저장소 정책 검사 |
-| `validate-cloud-examples.py` | 실행 가능한 AWS Terraform·Azure Bicep 클라우드 예시의 무자격 오프라인 정적 구문·계약 검증 및 호스트 CLI·digest-pinned 컨테이너 네이티브 검사(`REQ-0004-FR-0009`) |
 | `validate-infrastructure-contracts.sh` | 저장소 정적 infrastructure 계약 검사. live cluster 검사는 `infrastructure/verify/`에 있다. |
 | `validate-vault-eso-contracts.py`, `check-secret-handling.sh` | Vault·ESO 참조 계약과, 값을 가린 secret 패턴 검사 |
 | `validate-github-actions-security.py`, `validate-ci-python-contract.py`, `validate-pr-metadata.py` | workflow 공급망과 Python 의존성 계약. `validate-pr-metadata.py`는 `ci-summary`가 신뢰된 base checkout에서 직접 실행하는 PR metadata 검사로, 신뢰된 base의 `.cz.toml` 문법에 따라 PR title과 새 commit 범위를 확인한다. hosted 결과는 로컬 QA를 대체하지 않는다. |
