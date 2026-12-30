@@ -886,7 +886,7 @@ def _helm_render_rows(
 ) -> list[dict[str, str]]:
     """One DEFER render row per chart Application; the chart render is not offline."""
     # Reason: external chart render needs the pinned chart fetch
-    # (render-platform-chart-kinds.sh, operator-run).
+    # (render-platform-chart-kinds.sh, run by the hosted style-pr or an operator).
     return [
         _row(
             f"{target}#Application/{document['metadata']['name']}",

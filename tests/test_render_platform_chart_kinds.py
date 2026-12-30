@@ -31,7 +31,12 @@ APPLICATION = {
     },
 }
 PROJECT = {
-    "spec": {"namespaceResourceWhitelist": [{"group": "", "kind": "Service"}]},
+    "spec": {
+        "namespaceResourceWhitelist": [
+            {"group": "", "kind": "Service"},
+            {"group": "networking.istio.io", "kind": "Sidecar"},
+        ]
+    },
 }
 FAKE_HELM = """#!/bin/sh
 echo run >> "$FAKE_DIR/runs"
@@ -44,11 +49,11 @@ cat "$FAKE_DIR/rendered"
 
 
 class RenderPlatformChartKindsTest(unittest.TestCase):
-    def render(self, *documents, failures=0):
+    def render(self, *documents, failures=0, application=APPLICATION):
         with tempfile.TemporaryDirectory() as directory:
             base = pathlib.Path(directory)
             for path, value in (
-                ("root/gitops/apps/root/platform-demo-app.yaml", APPLICATION),
+                ("root/gitops/apps/root/platform-demo-app.yaml", application),
                 ("root/gitops/clusters/local/appproject-platform.yaml", PROJECT),
             ):
                 target = base / path
@@ -78,7 +83,8 @@ class RenderPlatformChartKindsTest(unittest.TestCase):
                 timeout=60,
                 check=False,
             )
-            runs = len((base / "runs").read_text().splitlines())
+            log = base / "runs"
+            runs = len(log.read_text().splitlines()) if log.exists() else 0
         return result.returncode, result.stdout + result.stderr, runs
 
     def test_an_allowed_and_valid_render_passes(self):
@@ -97,6 +103,26 @@ class RenderPlatformChartKindsTest(unittest.TestCase):
         code, output, _ = self.render(broken)
         self.assertEqual(code, 1, output)
         self.assertIn("Service/demo does not match its schema", output)
+
+        sidecar = {
+            "apiVersion": "networking.istio.io/v1",
+            "kind": "Sidecar",
+            "metadata": {"name": "demo"},
+            "spec": {"egress": "broken"},
+        }
+        code, output, _ = self.render(sidecar)
+        self.assertEqual(code, 1, output)
+        self.assertIn("Sidecar/demo does not match its schema", output)
+
+    def test_an_empty_render_and_unread_values_fail(self):
+        code, output, _ = self.render()
+        self.assertEqual(code, 1, output)
+        self.assertIn("platform-demo: chart rendered no object", output)
+        moved = json.loads(json.dumps(APPLICATION))
+        moved["spec"]["source"]["helm"] = {"valuesObject": {"a": 1}}
+        code, output, runs = self.render(SERVICE, application=moved)
+        self.assertEqual((code, runs), (1, 0), output)
+        self.assertIn("does not read: valuesObject", output)
 
     def test_one_repository_failure_is_retried_and_two_fail(self):
         code, output, runs = self.render(SERVICE, failures=1)

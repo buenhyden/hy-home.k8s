@@ -1858,11 +1858,13 @@ def _git_revision(root: Path, reference: str) -> str:
     return value
 
 
+# A hosted-only leaf: it needs the network, so it is no registry gate.
+CHART_RENDER_PREFIXES = ("gitops/apps/root/", "scripts/validation/platform/")
 CHART_RENDER_INPUTS = {
     ".github/workflows/ci.yml",
     "gitops/clusters/local/appproject-platform.yaml",
     "scripts/render-platform-chart-kinds.sh",
-    "scripts/validation/platform/assurance.py",
+    "scripts/json_schema_validation.py",
 }
 
 
@@ -1899,7 +1901,7 @@ def build_pr_plan(root, paths, contract, contract_module, base_ref):
         "conftest": False,
         # The chart render needs the network, so only the hosted check runs it.
         "helm": any(
-            path in CHART_RENDER_INPUTS or path.startswith("gitops/apps/root/")
+            path in CHART_RENDER_INPUTS or path.startswith(CHART_RENDER_PREFIXES)
             for path in normalized
         ),
     }

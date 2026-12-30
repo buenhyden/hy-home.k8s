@@ -58,6 +58,7 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 python3 - "$ROOT_DIR" "$TMP_DIR" "$SCRIPT_DIR" <<'PY'
+import json
 import pathlib
 import os
 import subprocess
@@ -131,6 +132,9 @@ for path in sorted(apps_root.glob("*.yaml")):
         continue
     metadata = document.get("metadata") or {}
     helm = source.get("helm") or {}
+    unread = sorted(set(helm) - {"releaseName", "values", "skipCrds"})
+    if unread:
+        raise SystemExit(f"[FAIL] {path.name}: helm keys this check does not read: {', '.join(unread)}")
     destination = (document.get("spec") or {}).get("destination") or {}
     chart_apps.append(
         {
@@ -150,7 +154,12 @@ if not chart_apps:
 rows = []
 violations = []
 unchecked = set()
-schemas = {gvk: assurance.load_schema(assurance.SCHEMA_DIR, gvk) for gvk in assurance._schema_manifest(assurance.SCHEMA_DIR)}
+schemas = {
+    **{gvk: assurance.load_schema(assurance.SCHEMA_DIR, gvk) for gvk in assurance._schema_manifest(assurance.SCHEMA_DIR)},
+    **{gvk: assurance.load_crd_schema(assurance.CRD_SCHEMA_DIR, gvk) for gvk in assurance._crd_schema_manifest(assurance.CRD_SCHEMA_DIR)},
+}
+# Render for the Kubernetes version the vendored schemas describe.
+kube_version = json.loads((assurance.SCHEMA_DIR / "manifest.json").read_text(encoding="utf-8"))["kubernetesVersion"]
 for app in chart_apps:
     values_path = None
     if app["values"]:
@@ -168,6 +177,8 @@ for app in chart_apps:
         str(app["version"]),
         "--namespace",
         str(app["namespace"]),
+        "--kube-version",
+        kube_version,
         "--include-crds",
     ]
     if values_path is not None:
@@ -176,9 +187,9 @@ for app in chart_apps:
     # One retry: a chart repository that fails twice fails the check.
     for attempt in (1, 2):
         try:
-            result = subprocess.run(command, cwd=root, text=True, capture_output=True, check=False, env=helm_env, timeout=120)
+            result = subprocess.run(command, cwd=root, text=True, capture_output=True, check=False, env=helm_env, timeout=60)
         except subprocess.TimeoutExpired:
-            error = "helm template timed out after 120 s"
+            error = "helm template timed out after 60 s"
         else:
             if result.returncode == 0:
                 break
@@ -188,7 +199,12 @@ for app in chart_apps:
         raise SystemExit(1)
 
     rendered = []
-    for document in yaml.safe_load_all(result.stdout):
+    try:
+        documents = list(yaml.safe_load_all(result.stdout))
+    except yaml.YAMLError:
+        violations.append(f"{app['name']}: chart rendered invalid YAML")
+        documents = []
+    for document in documents:
         if not isinstance(document, dict):
             continue
         kind = document.get("kind")
@@ -206,6 +222,9 @@ for app in chart_apps:
         elif assurance.schema_findings(schemas[gvk], document):
             name = (document.get("metadata") or {}).get("name")
             violations.append(f"{app['name']}: {kind}/{name} does not match its schema")
+
+    if not rendered:
+        violations.append(f"{app['name']}: chart rendered no object")
 
     rendered_kinds = ", ".join(
         f"{group + '/' if group else ''}{kind}" for group, kind in sorted(set(rendered))

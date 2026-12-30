@@ -3025,6 +3025,8 @@ class PullRequestPlanTest(unittest.TestCase):
             "gitops/apps/root/platform-traefik-app.yaml",
             "gitops/clusters/local/appproject-platform.yaml",
             "scripts/render-platform-chart-kinds.sh",
+            "scripts/json_schema_validation.py",
+            "scripts/validation/platform/schemas/manifest.json",
         ):
             with self.subTest(path=path):
                 self.assertTrue(self.plan([path])["tools"]["helm"])

@@ -1516,6 +1516,13 @@ def _validate_style_pr_job(
             "'openpolicyagent/conftest:v0.69.0@sha256:a38ba21668929a00dce2fe6ee43d1312228340bce5fd243f47dd0ce90516e558'",
         },
         {
+            "id": "purpose",
+            "if": "steps.plan.outputs.purpose == 'true'",
+            "working-directory": "candidate",
+            "run": "python3 -I scripts/run-validation-lane.py --root . --lane affected "
+            '--plan-file "$RUNNER_TEMP/pr-plan.json" --combine-documents',
+        },
+        {
             "if": "steps.plan.outputs.helm == 'true'",
             "run": "set -euo pipefail\n"
             'tool_dir=$(mktemp -d "$RUNNER_TEMP/helm.XXXXXX")\n'
@@ -1532,13 +1539,6 @@ def _validate_style_pr_job(
             "if": "steps.plan.outputs.helm == 'true'",
             "working-directory": "candidate",
             "run": "bash scripts/render-platform-chart-kinds.sh .",
-        },
-        {
-            "id": "purpose",
-            "if": "steps.plan.outputs.purpose == 'true'",
-            "working-directory": "candidate",
-            "run": "python3 -I scripts/run-validation-lane.py --root . --lane affected "
-            '--plan-file "$RUNNER_TEMP/pr-plan.json" --combine-documents',
         },
         {
             "if": "always()",

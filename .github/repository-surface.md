@@ -1,10 +1,10 @@
 ---
 title: "GitHub Configuration Hub"
-version: "1.1.12"
+version: "1.1.13"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-25"
+updated: "2026-12-30"
 ---
 # GitHub Configuration Hub
 

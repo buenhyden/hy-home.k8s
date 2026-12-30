@@ -152,6 +152,11 @@ jobs:
       - name: Prepare selected Conftest image
         if: steps.plan.outputs.conftest == 'true'
         run: docker pull 'openpolicyagent/conftest:v0.69.0@sha256:a38ba21668929a00dce2fe6ee43d1312228340bce5fd243f47dd0ce90516e558'
+      - name: Validate affected purpose contracts
+        id: purpose
+        if: steps.plan.outputs.purpose == 'true'
+        working-directory: candidate
+        run: python3 -I scripts/run-validation-lane.py --root . --lane affected --plan-file "$RUNNER_TEMP/pr-plan.json" --combine-documents
       - name: Prepare selected Helm renderer
         if: steps.plan.outputs.helm == 'true'
         run: | # pragma: allowlist secret
@@ -168,11 +173,6 @@ jobs:
         if: steps.plan.outputs.helm == 'true'
         working-directory: candidate
         run: bash scripts/render-platform-chart-kinds.sh .
-      - name: Validate affected purpose contracts
-        id: purpose
-        if: steps.plan.outputs.purpose == 'true'
-        working-directory: candidate
-        run: python3 -I scripts/run-validation-lane.py --root . --lane affected --plan-file "$RUNNER_TEMP/pr-plan.json" --combine-documents
       - name: Verify affected check outcomes
         if: always()
         env:
