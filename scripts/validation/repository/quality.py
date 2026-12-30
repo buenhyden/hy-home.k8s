@@ -1274,7 +1274,7 @@ def labeler_codeowners_registry_parity_gaps(
 
     codeowners_rules: dict[str, list[str]] = {}
     owner_re = re.compile(r"^@[A-Za-z0-9](?:[A-Za-z0-9-]|/[A-Za-z0-9_-])*$")
-    for lineno, raw_line in enumerate(codeowners_text.splitlines(), 1):
+    for lineno, raw_line in enumerate(codeowners_text.split("\n"), 1):
         line = raw_line.strip()
         if not line or line.startswith("#"):
             continue
@@ -1303,22 +1303,16 @@ def labeler_codeowners_registry_parity_gaps(
     if "*" not in codeowners_rules:
         gaps.append(".github/CODEOWNERS missing default '*' fallback owner")
 
-    # The last matching rule wins, so a rule can match files and decide none.
-    decider = {
-        path: next(
-            (rule for rule in reversed(codeowners_rules) if _owns(rule, path)), None
-        )
-        for path in tracked
-    }
-    for pattern in codeowners_rules:
-        winners = {rule for path, rule in decider.items() if _owns(pattern, path)}
-        # Narrower rules for every file below a directory are not a mistake.
-        base = pattern.strip("/")
-        narrower = winners and all(
-            rule.strip("/").startswith(f"{base}/") for rule in winners
-        )
-        if pattern != "*" and pattern not in winners and not narrower:
-            gaps.append(f".github/CODEOWNERS {pattern} decides no tracked file")
+    # The last matching rule wins, so a later rule for the same path or for a
+    # directory above it leaves the earlier rule without effect.
+    ordered = list(codeowners_rules)
+    for index, rule in enumerate(ordered):
+        base = rule.strip("/")
+        for later in ordered[index + 1 :]:
+            if later.strip("/") == base or _owns(later, base):
+                gaps.append(f".github/CODEOWNERS {later} hides the earlier {rule}")
+        if not any(_owns(rule, path) for path in tracked):
+            gaps.append(f".github/CODEOWNERS {rule} matches no tracked file")
 
     required_codeowners_dirs = {
         "/docs/00.workspace/",

@@ -757,15 +757,22 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         stale_gaps = parity(labeler, stale_codeowners, registry, tracked)
         self.assertTrue(any("/nonexistent/" in item for item in stale_gaps))
 
-        hidden = "CODEOWNERS {} decides no tracked file"
+        hidden = "CODEOWNERS {} hides the earlier {}"
+        absent = "CODEOWNERS {} matches no tracked file"
         refused = "CODEOWNERS {} is not '*' or a plain path from the root"
         for extra, expected in (
             ("/scripts/ @other\n", "repeats an earlier path: /scripts/"),
             ("* @other\n", "repeats an earlier path: *"),
-            ("/docs/ @other\n", hidden.format("/docs/00.workspace/")),
-            ("/scripts @other\n", hidden.format("/scripts/")),
-            ("/scripts-old/ @other\n", hidden.format("/scripts-old/")),
-            ("/scripts/qa.py/ @other\n", hidden.format("/scripts/qa.py/")),
+            ("/docs/ @other\n", hidden.format("/docs/", "/docs/00.workspace/")),
+            ("/scripts @other\n", hidden.format("/scripts", "/scripts/")),
+            ("* @other\n", hidden.format("*", "/scripts/")),
+            # A narrower rule for the only file must not cover up the repeat.
+            (
+                "/scripts @other\n/scripts/qa.py @third\n",
+                hidden.format("/scripts", "/scripts/"),
+            ),
+            ("/scripts-old/ @other\n", absent.format("/scripts-old/")),
+            ("/scripts/qa.py/ @other\n", absent.format("/scripts/qa.py/")),
             *(
                 (f"{pattern} @other\n", refused.format(pattern))
                 for pattern in (
@@ -806,6 +813,15 @@ class RepositoryQualityRuleTests(unittest.TestCase):
                     ],
                     [],
                 )
+
+        # GitHub reads this as one comment line, so the entry is missing.
+        commented = codeowners.replace("/scripts/ ", "# note\u2028/scripts/ ")
+        self.assertTrue(
+            any(
+                "missing registry-aligned owner entry: /scripts/" in item
+                for item in parity(labeler, commented, registry, tracked)
+            )
+        )
 
         def label(globs):
             return [{"changed-files": [{"any-glob-to-any-file": globs}]}]
