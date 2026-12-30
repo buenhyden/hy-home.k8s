@@ -521,6 +521,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                     [
                         "affected-surface-contract",
                         "document-readers-tests",
+                        "python-types",
                         "release-tests",
                         "repository-quality",
                         "tooling-ownership-tests",
@@ -530,6 +531,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                     staged["validators"],
                     [
                         "affected-surface-contract",
+                        "python-types",
                         "repository-quality",
                         "selected-nonstyle",
                         "selected-style",

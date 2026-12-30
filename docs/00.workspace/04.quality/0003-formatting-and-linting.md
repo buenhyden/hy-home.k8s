@@ -1,10 +1,10 @@
 ---
 title: "Formatting and Linting Policy"
-version: "3.0.6"
+version: "3.1.0"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0003"
 scope:
   subject: "hy-home.k8s"
@@ -75,10 +75,11 @@ Exclusions of files from formatters and linters are stated under [Requirements](
 | FMT-R010 | Always | ShellCheck and shfmt cover shell scripts under `scripts/`, `infrastructure/`, `.claude/hooks/`, and `.codex/hooks/`, plus the extensionless `scripts/githooks/` entries (`pre-commit`, `commit-msg`, `pre-push`); Antigravity's hook adapter is Python (`scripts/antigravity_hook.py`) and covered by Ruff. Ruff's explicit Python type restriction keeps Markdown with its own reporting linter. | `.pre-commit-config.yaml` | none |
 | FMT-R011 | Always | Never suppress a rule for a whole file when the conflict is one rule. A whole-file exemption silently drops every other rule on that file. | Semantic review | none |
 | FMT-R012 | Always | Exclude `docs/98.archive/` from every auto-fixing formatter and from Markdown lint: it is unvalidated history. The three whitespace hooks share one hook-local exclusion for it, which also covers the raw paired-trial outputs `.agents/evaluations/harnesses/*/baseline.md` and `with-skill.md` (Markdown lint ignores the same files). Secret scanners are not excluded. | `.markdownlint-cli2.yaml` | none |
+| FMT-R013 | Always | Ruff owns Python lint and layout, and ty owns Python types; use no other Python linter, formatter or type checker. ty checks `scripts/` and `.agents/skills/` as `ty.toml` declares, comes from the hashed validation lock, only reports, and fails on warnings too. `tests/` is left out because its cases load scripts by path at run time, which ty cannot type. | `python-types` | none |
 
 | Rule ID | Level | Status |
 | --- | --- | --- |
-| FMT-R001 to FMT-R012 | required | active |
+| FMT-R001 to FMT-R013 | required | active |
 
 #### 실패 처리 및 예외 기준
 

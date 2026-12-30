@@ -9,5 +9,6 @@
   "tests.test_archive_metadata",
   "tests.test_workspace_boundary",
   "tests.test_validate_knowledge_surface",
-  "tests.test_document_backlinks"
+  "tests.test_document_backlinks",
+  "tests.test_validate_python_types"
 ]

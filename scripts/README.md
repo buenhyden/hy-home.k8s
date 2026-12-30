@@ -108,6 +108,7 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `validate-infrastructure-contracts.sh` | 저장소 정적 infrastructure 계약 검사. live cluster 검사는 `infrastructure/verify/`에 있다. |
 | `validate-vault-eso-contracts.py`, `check-secret-handling.sh` | Vault·ESO 참조 계약과, 값을 가린 secret 패턴 검사 |
 | `validate-github-actions-security.py`, `validate-ci-python-contract.py`, `validate-pr-metadata.py` | workflow 공급망과 Python 의존성 계약. `validate-pr-metadata.py`는 `ci-summary`가 신뢰된 base checkout에서 직접 실행하는 PR metadata 검사로, 신뢰된 base의 `.cz.toml` 문법에 따라 PR title과 새 commit 범위를 확인한다. hosted 결과는 로컬 QA를 대체하지 않는다. |
+| `validate-python-types.py` | 저장소 script의 타입을 `ty`로 검사한다. 범위는 `ty.toml`이, 버전은 검증 환경의 hash lock이 정한다. 보고만 하고 고치지 않는다. |
 | `validate-workspace-boundary.py` | staged workspace 경계와 ignore 경로 계약 |
 | `render-platform-chart-kinds.sh` | 플랫폼 Helm chart 전체를 렌더링해 AppProject 허용 kind와 저장소에 있는 schema를 대조한다. chart 저장소 접속이 필요해 로컬 gate에는 없고, chart나 `platform` AppProject를 바꾸는 PR의 `style-pr`이 실행한다. 운영자가 직접 실행할 수도 있다. |
 | `check-upstream-versions.py` | 플랫폼 chart, Argo CD, MetalLB, k3s의 고정 버전을 공개 릴리스와 비교해 Markdown으로 출력한다. gate가 아니며 저장소를 바꾸지 않는다. `upstream-versions.yml`이 매주 실행한다. |

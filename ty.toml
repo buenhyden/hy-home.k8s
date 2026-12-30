@@ -1,0 +1,16 @@
+# Python type contract, read by scripts/validate-python-types.py.
+#
+# ty owns types only; Ruff owns lint and layout (.ruff.toml).
+# See docs/00.workspace/04.quality/0003-formatting-and-linting.md.
+
+[environment]
+# The baseline in .python-version.
+python-version = "3.14"
+# Scripts import their neighbours by file name.
+root = [".", "scripts", "scripts/validation/platform"]
+
+[src]
+# `tests/` is left out on purpose: its cases load scripts by path at run time,
+# which ty cannot type, so 1198 findings there name no defect (measured
+# 2026-12-30, ty 1.5.0).
+include = ["scripts", ".agents/skills"]
