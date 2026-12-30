@@ -4,6 +4,7 @@
 import argparse
 import ast
 import collections
+import html
 import json
 import os
 import pathlib
@@ -266,6 +267,55 @@ def folder_claude_import_gaps(tracked, read) -> list[str]:
     return gaps
 
 
+def diagram_block_gaps(tracked, read) -> list[str]:
+    """Return each DIAGRAM block that is malformed or differs from its SVG."""
+
+    # ponytail: compares text only; a moved arrow with the same labels passes, so
+    # AUTHOR-R024 keeps that in review. Compare a source digest if it is missed.
+    block = re.compile(
+        r'^<!-- DIAGRAM:START id="([a-z0-9-]+)"[^\n]*\nmermaid:\n(.*?)\n-->\n'
+        r"!\[[^\]\n]+\]\(\./assets/\1\.svg\)\n<!-- DIAGRAM:END -->$",
+        re.M | re.S,
+    )
+    # Only a quoted label is compared, so a label outside quotes is an error.
+    quoted = re.compile(r'\|?"([^"\n]+)"\|?')
+    unquoted = re.compile(r"\||[\[({]\s*\w|(?<![=.-])(?:==|-\.)\s+\w")
+    gaps = []
+    owners: dict[str, str] = {}
+    for path in sorted(tracked):
+        if not re.match(r"docs/(?!98\.archive/).*\.md$", path):
+            continue
+        text = read(path)
+        blocks = block.findall(text)
+        starts = len(re.findall(r"^[ \t]*<!-- DIAGRAM:START", text, re.M))
+        if len(blocks) != starts or any(
+            "-->" in source or unquoted.search(quoted.sub("", source))
+            for _, source in blocks
+        ):
+            gaps.append(f"{path}: a DIAGRAM block is malformed")
+            continue
+        for name, source in blocks:
+            if name in owners:
+                gaps.append(f"{path}: {name} is already used in {owners[name]}")
+                continue
+            owners[name] = path
+            svg = f"{path.rsplit('/', 1)[0]}/assets/{name}.svg"
+            if svg not in tracked:
+                gaps.append(f"{path}: {name} has no {svg}")
+                continue
+            labels = [
+                line
+                for label in quoted.findall(source)
+                for line in re.split(r"<br\s*/?>", label)
+            ]
+            shown = re.findall(r"<text\b[^>]*>(.*?)</text>", read(svg), re.S)
+            if sorted(line.casefold() for line in labels) != sorted(
+                html.unescape(line).casefold() for line in shown
+            ):
+                gaps.append(f"{path}: {name} and its SVG show different text")
+    return gaps
+
+
 def rel(path: pathlib.Path) -> str:
     return str(path.relative_to(root))
 
@@ -323,6 +373,9 @@ for import_gap in folder_claude_import_gaps(
     tracked, lambda path: read_text(root / path)
 ):
     fail(f"folder AGENTS.md needs its Claude import: {import_gap}")
+
+for diagram_gap in diagram_block_gaps(tracked, lambda path: read_text(root / path)):
+    fail(f"diagram source and SVG must agree (AUTHOR-R024): {diagram_gap}")
 
 for tracked_path in sorted(tracked):
     if re.fullmatch(r"\.claude/[^/]+\.local\.md", tracked_path):

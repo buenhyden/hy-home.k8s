@@ -1,6 +1,7 @@
 """Independent synthetic cases for production repository-quality rules."""
 
 import ast
+import html
 import importlib.util
 import pathlib
 import re
@@ -33,6 +34,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             "rel",
             "agents_router_gaps",
             "folder_claude_import_gaps",
+            "diagram_block_gaps",
             "labeler_codeowners_registry_parity_gaps",
         }
         nodes = [
@@ -79,6 +81,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             )
         )
         cls.rules = {
+            "html": html,
             "re": re,
             "pathlib": pathlib,
             "root": ROOT,
@@ -130,6 +133,64 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             ["policy/AGENTS.md: missing for policy/CLAUDE.md"],
         )
         self.assertEqual(gaps({"docs/98.archive/x/AGENTS.md"}, read), [])
+
+    def test_a_diagram_block_matches_its_svg(self):
+        gaps = self.rules["diagram_block_gaps"]
+        block = (
+            '<!-- DIAGRAM:START id="a-flow" type="flowchart"\nmermaid:\n'
+            'flowchart LR\n  A["Read<br/>R&D"]\n  B{"Open?"}\n'
+            '  A ==>|"Yes"| B\n-->\n![What it shows](./assets/a-flow.svg)\n'
+            "<!-- DIAGRAM:END -->\n"
+        )
+        svg = (
+            '<svg><title>T</title><text x="1">Read</text><text>R&amp;D</text>'
+            "<text>Open?</text><text>YES</text></svg>"
+        )
+        doc, image = "docs/x/a.md", "docs/x/assets/a-flow.svg"
+
+        def check(text=block, picture=svg, tracked=(doc, image), **more):
+            files = {doc: text, image: picture, **more}
+            return gaps(set(tracked) | set(more), files.__getitem__)
+
+        self.assertEqual(check(), [])
+        self.assertEqual(check("Prose names `DIAGRAM:START` only.\n"), [])
+        self.assertEqual(check(block.replace("<br/>", "<br>")), [])
+        chain = block.replace("| B\n", '| B ==>|"No"| C(["End"])\n')
+        more = svg.replace("</svg>", "<text>NO</text><text>End</text></svg>")
+        self.assertEqual(check(chain, more), [])
+        self.assertEqual(check(tracked=(doc,)), [f"{doc}: a-flow has no {image}"])
+        for text, picture in (
+            (block.replace("Open?", "Closed?"), svg),
+            (block, svg.replace("<text>YES</text>", "")),
+            (block, svg.replace("</svg>", "<text>Old</text></svg>")),
+            (block, svg.replace("</svg>", "<text><tspan>Old</tspan></text></svg>")),
+        ):
+            with self.subTest(text=text, picture=picture):
+                self.assertEqual(
+                    check(text, picture),
+                    [f"{doc}: a-flow and its SVG show different text"],
+                )
+        malformed = [f"{doc}: a DIAGRAM block is malformed"]
+        for old, new in (
+            ("==>", "-->"),
+            ("<!-- DIAGRAM:END -->", ""),
+            ("(./assets/a-flow.svg)", "(./assets/other.svg)"),
+            ("![What it shows]", "![]"),
+            ('["Read<br/>R&D"]', "[Read<br/>R&D]"),
+            ('|"Yes"|', "|Yes|"),
+            ('==>|"Yes"|', "== Yes ==>"),
+            ('==>|"Yes"|', "-. Yes .->"),
+            ("<!-- DIAGRAM:START", "  <!-- DIAGRAM:START"),
+        ):
+            with self.subTest(new=new):
+                self.assertEqual(check(block.replace(old, new)), malformed)
+        self.assertEqual(
+            check(**{"docs/y/b.md": block, "docs/y/assets/a-flow.svg": svg}),
+            ["docs/y/b.md: a-flow is already used in docs/x/a.md"],
+        )
+        self.assertEqual(
+            gaps({"docs/98.archive/x.md"}, lambda path: "<!-- DIAGRAM:START"), []
+        )
 
     def test_current_collection_index_header_uses_shared_navigation_contract(self):
         validator = self.document_validator
