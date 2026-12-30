@@ -1272,6 +1272,9 @@ def labeler_codeowners_registry_parity_gaps(
                 f".github/labeler.yml review/high-risk missing required boundary: {expected}"
             )
 
+    # An invisible separator could split a line here but not on GitHub.
+    if re.search(r"[^\t\n\x20-\x7e]", codeowners_text):
+        gaps.append(".github/CODEOWNERS has a character other than ASCII text")
     codeowners_rules: dict[str, list[str]] = {}
     owner_re = re.compile(r"^@[A-Za-z0-9](?:[A-Za-z0-9-]|/[A-Za-z0-9_-])*$")
     for lineno, raw_line in enumerate(codeowners_text.split("\n"), 1):

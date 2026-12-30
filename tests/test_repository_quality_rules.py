@@ -814,14 +814,20 @@ class RepositoryQualityRuleTests(unittest.TestCase):
                     [],
                 )
 
-        # GitHub reads this as one comment line, so the entry is missing.
-        commented = codeowners.replace("/scripts/ ", "# note\u2028/scripts/ ")
-        self.assertTrue(
-            any(
-                "missing registry-aligned owner entry: /scripts/" in item
-                for item in parity(labeler, commented, registry, tracked)
-            )
-        )
+        for hidden_text in (
+            "# note\u2028/scripts/ ",
+            "/scripts/\u2028",
+            "/scripts/\u00a0",
+            "\u00a0/scripts/ ",
+            "# note\r/scripts/ ",
+            "/scripts/\x0c",
+        ):
+            with self.subTest(hidden_text=hidden_text):
+                text = codeowners.replace("/scripts/ ", hidden_text)
+                self.assertIn(
+                    ".github/CODEOWNERS has a character other than ASCII text",
+                    parity(labeler, text, registry, tracked),
+                )
 
         def label(globs):
             return [{"changed-files": [{"any-glob-to-any-file": globs}]}]
