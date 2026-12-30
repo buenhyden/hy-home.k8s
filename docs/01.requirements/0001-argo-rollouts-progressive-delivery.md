@@ -1,6 +1,6 @@
 ---
 title: "Argo Rollouts Progressive Delivery Requirement Package"
-version: "4.0.4"
+version: "4.0.5"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
@@ -112,7 +112,7 @@ This package declares no quality requirement member; every member above is a fun
 - **Acceptance criterion 01**: An operator can check the Rollouts controller state. Evidence: the Rollouts controller Deployment (`argo-rollouts`) is `Available=True`.
 - **Acceptance criterion 02**: An operator can see rollout progress in the Dashboard. Evidence: HTTPS access to the approved Dashboard local path succeeds.
 - **Acceptance criterion 03**: An application team can track Rollout resources in the ArgoCD state model. Evidence: ArgoCD shows the `Rollout` resource as `Healthy` or `Progressing`.
-- **Acceptance criterion 04**: Hosted CI must block Rollouts static contract regressions when a pull request changes the affected contract. Local quality and static contract results establish the local check only. An observed hosted verdict needs its actual input revision and run. Both verdicts are observed. Block: run 52320771451 on revision `fe047bed` (PR #659, a deliberate removal of the Rollouts abort subscription that is not to be merged) failed the required `style-pr` job on `infrastructure-contracts` alone, with the missing `on-rollout-aborted` subscription as its error. Pass: the affected purpose checks of the `style-pr` job in run 51948007869 on revision `a08db7f2` (PR #636, Argo Rollouts chart 2.43.12); its log is no longer available, so the single gates of that run are not confirmed.
+- **Acceptance criterion 04**: Hosted CI must block Rollouts static contract regressions when a pull request changes the affected contract. Local quality and static contract results establish the local check only. An observed hosted verdict needs its actual input revision and run. Both verdicts are observed. Block: run 52320771451 on revision `fe047bed` (PR #659, a deliberate removal of the Rollouts abort subscription that is not to be merged) failed the required `style-pr` job on `infrastructure-contracts` alone, with the missing `on-rollout-aborted` subscription as its error. Pass: `style-pr` job `162326062821` in run `52472122659` on revision `92e17541` (PR #662, Argo Rollouts chart `2.44.2`, 2026-12-29T07:22Z), where `Prepare selected Kustomize renderer`, `Prepare selected Conftest image`, `Validate affected purpose contracts`, and `Verify affected check outcomes` all completed with `success` (raw step log text returned 0 bytes via `gh run view --log` on 2026-12-30, so individual gate lines are not claimed beyond those step verdicts).
 
 ###### Verification Method
 

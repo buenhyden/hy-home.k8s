@@ -1,10 +1,10 @@
 ---
 title: "Argo CD Lost API Access After the K3d Rebuild"
-version: "1.0.3"
+version: "1.0.4"
 type: "operation/incident"
 status: "resolved"
 owner: "platform"
-updated: "2026-12-28"
+updated: "2026-12-30"
 artifact_id: "inc-2026-0001"
 resolved_at: "2026-12-01T18:09:14+09:00"
 ---
@@ -143,13 +143,13 @@ owner는 operator다. 남은 위험: token 만료는 hy-home.docker 문서의 OI
 | Timeline or action | Evidence | Follow-up Task |
 | --- | --- | --- |
 | subnet 고정과 의존 주소 이동 | PR #385 | N/A — closed; current contract: `k3d-hyhome` pinned to `10.250.0.0/24` (PROD-ADR-0022, K3d Network Current-State Amendment) |
-| 재구축, CA 재등록, token 회수, `.env.example`, 보완 ADR | Actions 표 | N/A — only the operator `.env` check stays open in the Actions table |
+| 재구축, CA 재등록, token 회수, `.env`/`.env.example` 정리, 보완 ADR | Actions 표 | N/A — closed; operator `.env` check completed on 2026-12-28 (Actions table) |
 
 ## 적용과 확인
 
 ### 적용 방법
 
-남은 운영자 `.env` 확인을 Actions 표에 기록하고, 재구축은 RUN-0001 4단계를 따른다.
+모든 후속 조치(운영자 `.env` 확인 포함)가 완료되어 Actions 표에 기록되었다. 추후 재구축 시 RUN-0001 4단계를 따른다.
 
 ### 확인 기준
 

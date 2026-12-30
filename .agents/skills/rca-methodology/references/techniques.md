@@ -10,7 +10,7 @@ structure the result takes.
 
 ### Procedure
 
-```
+```text
 Problem: Payment service namespace unreachable for 30 minutes.
 
 Why 1: Why was the namespace unreachable?
@@ -42,7 +42,7 @@ Root Cause: Missing runbook step for propagating credential rotation to cluster 
 
 ## 2. Fishbone Diagram (Ishikawa)
 
-```
+```text
                +- People --------- Operator unaware of rotation procedure
                |                   Code review skipped for Secret update
                |
@@ -76,7 +76,7 @@ The traditional 6M headings fold into it as follows.
 
 ## 3. Fault Tree Analysis (FTA)
 
-```
+```text
                     Namespace Unreachable (Top Event)
                           |
                     +-----OR-----+
@@ -94,7 +94,7 @@ Bad Config    Probe Failure
 
 **Probability Estimation:**
 
-```
+```text
 General:  P(A AND B) = P(A) × P(B|A)
           P(A OR B)  = P(A) + P(B) - P(A AND B)
 Only when A and B are independent (P(B|A) = P(B)):

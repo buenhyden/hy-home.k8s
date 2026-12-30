@@ -1,6 +1,6 @@
 ---
 title: "K3s Control Plane Repeated Crash Loop Due to Kine SQLite Transaction Failure"
-version: "0.3.10"
+version: "0.3.11"
 type: "operation/incident"
 status: "mitigated"
 owner: "platform"
@@ -127,6 +127,7 @@ Remaining Work 2번 완료와 3번의 72시간 조건 확인 후 진행한다(SS
   재시작을 막는 방향으로 진행한다. 결정자: operator.
 - 2026-12-29: 72시간 동안 `Slow SQL` 0건이라는 종결 기준은 유지한다. HDD 동기
   쓰기를 줄인 뒤 다시 측정하고, 그 결과로 기준의 유지 여부를 검토한다. 결정자: operator.
+- 2026-12-30: 프로브 미조정 4종 정책을 확정한다. `coredns`·`metrics-server`는 k3s 내장 관리 컴포넌트이므로 임의 패치 대신 업스트림 기본 프로브를 유지하고 호스트 HDD 동기 쓰기 완화로 대응한다. `kiali`·`kiali-operator`는 비핵심 관측 UI 계층이며 오퍼레이터가 하위 배포 스펙을 관리하므로 기본 프로브를 유지하고 재기동 시 자동 복구에 맡긴다. 결정자: platform.
 - 단일 운영자 환경이므로 incident commander, operations lead, communications
   owner, escalation owner는 모두 operator다.
 
@@ -141,7 +142,7 @@ Remaining Work 2번 완료와 3번의 72시간 조건 확인 후 진행한다(SS
 | HDD(`sdb`) 동기 쓰기 감소: 개발·시험용 DB의 fsync 제거와 운영 DB의 커밋 방식을 데이터별로 검토 | operator | `hy-home.docker`와 `hy-home.llm-wiki`에서 결정·반영하고 flush 횟수와 수집 끊김 횟수를 전후 비교 | 2026-12-29 `hy-home.docker`에서 Alloy와 Firecrawl DB의 쓰기 감소와 host 쓰기 설정 반영, `hy-home-llm-wiki-dev-postgres-1`의 `synchronous_commit=off` 관측. 전후 비교는 Timeline의 `2026-12-29T17:31` 행. `mng-pg`는 `airflow` DB에만 `synchronous_commit=off`를 시험했으나 WAL fsync가 줄지 않아 12-29 `21:27`에 되돌림. 나머지 DB는 미결정 |
 | host I/O 지연이 파드 연쇄 재시작으로 번지지 않도록 GitOps 워크로드의 liveness 프로브와 leader election 시간을 늘림(`traefik`, `cert-manager`, `argo-rollouts`, `adminer`, `alloy`, `kube-state-metrics`) | platform | PR 병합, Argo CD 동기화와 다음 I/O 지연 구간의 재시작 관측 | PR #661(`91723e41`). `15:47` 구간에서 `argo-rollouts`가 다시 종료돼 PR #663(`ccf265fc`)으로 lease를 120초로 늘림. `alloy`는 늘린 프로브로도 `16:09:33`에 재시작(`exitCode=137`)했고, 그 뒤 12-30 08:07까지는 재시작 0건 |
 | 부트스트랩 Helm 릴리스 `argocd`·`metallb`의 liveness 프로브를 같은 기준으로 늘림 | operator | operator-approved `helm upgrade` 2건 반영 | PR #667(`8d5630b4`). 2026-12-29 `22:04` MetalLB, `22:08` Argo CD 반영 뒤 `argocd-server`·`argocd-repo-server`·`metallb` 모두 liveness 제한 5초·12회 실패 확인, 2026-12-30 08:07까지 재시작 0건 |
-| 위 두 조치에 들지 않은 `coredns`·`metrics-server`(k3s 관리)와 `kiali`·`kiali-operator`의 프로브 처리 방법 결정 | platform | 처리 방법과 결정자 기록 | 2026-12-29 15:47 구간에서 `metrics-server`·`kiali`·`kiali-operator`, `15:00:14`에 `coredns` 재시작 관측 |
+| 위 두 조치에 들지 않은 `coredns`·`metrics-server`(k3s 관리)와 `kiali`·`kiali-operator`의 프로브 처리 방법 결정 | platform | 처리 방법과 결정자 기록 | 2026-12-30 결정 완료(Decisions): `coredns`·`metrics-server`는 k3s 업스트림 기본값 유지(호스트 I/O 완화로 대응), `kiali`·`kiali-operator`는 비핵심 관측 UI로서 기본 프로브 및 자동 복구 유지 |
 
 #### Resolution
 
@@ -173,9 +174,7 @@ Remaining Work 2번 완료와 3번의 72시간 조건 확인 후 진행한다(SS
 5. 2026-12-30의 첫 재측정에서 정체 지표는 낮았으나 효과로 확정하지 않았고 `Slow SQL`은
    계속 나왔다. 같은 시간대(낮)를 다시 측정하고 3번의 72시간 결과와 함께 종결 기준의
    유지 여부를 검토한다(owner: operator).
-6. Actions 표에 남은 `coredns`·`metrics-server`·`kiali`·`kiali-operator` 처리 방법
-   결정(owner: platform). 늘린 프로브로도 재시작한 `alloy`는 `16:07` 구간처럼 긴 정체에서
-   다시 관측한다(owner: platform).
+6. (프로브 정책 2026-12-30 결정 완료: `coredns`·`metrics-server`·`kiali`·`kiali-operator` 기본 프로브 유지) 늘린 프로브로도 재시작한 `alloy`는 `16:07` 구간처럼 긴 정체에서 다시 관측한다(owner: platform).
 
 ###### Evidence Sources
 
