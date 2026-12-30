@@ -1,10 +1,8 @@
+# Every tracked file has exactly one area/* label; infrastructure/verify/** has
+# two on purpose. The repository quality check refuses a file without one.
 area/gitops:
   - changed-files:
-      - any-glob-to-any-file:
-          - "gitops/apps/**"
-          - "gitops/platform/**"
-          - "gitops/workloads/**"
-          - "gitops/clusters/**"
+      - any-glob-to-any-file: "gitops/**"
 
 area/infrastructure:
   - changed-files:
@@ -23,11 +21,28 @@ area/tests:
 
 area/scripts:
   - changed-files:
-      - any-glob-to-any-file: "scripts/**"
+      - any-glob-to-any-file:
+          - "scripts/**"
+          - ".cz.toml"
+          - ".editorconfig"
+          - ".env.example"
+          - ".gitattributes"
+          - ".gitignore"
+          - ".gitleaks.toml"
+          - ".gitmessage"
+          - ".kube-linter.yaml"
+          - ".markdownlint-cli2.yaml"
+          - ".node-version"
+          - ".nvmrc"
+          - ".pre-commit-config.yaml"
+          - ".python-version"
+          - ".ruff.toml"
+          - ".secrets.baseline"
+          - "cliff.toml"
 
 area/documentation:
   - changed-files:
-      - any-glob-to-any-file: ["docs/**", "README.md"]
+      - any-glob-to-any-file: ["docs/**", "README.md", "CHANGELOG.md"]
 
 area/agent:
   - changed-files:
@@ -36,6 +51,8 @@ area/agent:
           - ".codex/**"
           - "AGENTS.md"
           - "CLAUDE.md"
+          - "RTK.md"
+          - ".graphifyignore"
           - ".agents/**"
           - ".rtk/**"
 

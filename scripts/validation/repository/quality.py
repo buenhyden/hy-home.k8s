@@ -1123,8 +1123,8 @@ def labeler_codeowners_registry_parity_gaps(
     registry_data: dict,
     tracked: set[str],
 ) -> list[str]:
-    """Verify .github/labeler.yml and .github/CODEOWNERS stay aligned with
-    tracked top-level surfaces and scripts/validation/registry.json, and that
+    """Verify .github/labeler.yml and .github/CODEOWNERS stay aligned with every
+    tracked file and scripts/validation/registry.json, and that
     neither names a path twice or hides one rule behind another."""
 
     def _strings(node) -> list[str]:
@@ -1192,27 +1192,6 @@ def labeler_codeowners_registry_parity_gaps(
 
     gaps: list[str] = []
     tracked_top_dirs = {p.split("/", 1)[0] for p in tracked if "/" in p}
-    area_globs: list[str] = []
-    for label, config in (labeler_data or {}).items():
-        if isinstance(label, str) and label.startswith("area/"):
-            for raw_glob in _strings(config):
-                area_globs.extend(_expand_braces(raw_glob))
-
-    covered_top_dirs: set[str] = set()
-    for glob in area_globs:
-        if "/" in glob:
-            top = glob.split("/", 1)[0]
-            if not any(ch in top for ch in "*?[]!"):
-                covered_top_dirs.add(top)
-                if top not in tracked_top_dirs:
-                    gaps.append(
-                        f".github/labeler.yml area/* glob references absent top directory: {glob}"
-                    )
-    for top in sorted(tracked_top_dirs - covered_top_dirs):
-        gaps.append(
-            f".github/labeler.yml area/* labels do not cover tracked top directory: {top}/"
-        )
-
     areas: dict[str, list[str]] = {}
     for label, config in (labeler_data or {}).items():
         if not str(label).startswith("area/"):
@@ -1227,6 +1206,9 @@ def labeler_codeowners_registry_parity_gaps(
         areas[label] = globs
         for glob in sorted({g for g in globs if globs.count(g) > 1}):
             gaps.append(f".github/labeler.yml {label} repeats a glob: {glob}")
+        for glob in globs:
+            if not any(_in_area(glob, path) for path in tracked):
+                gaps.append(f".github/labeler.yml {label} has an unused glob: {glob}")
     shared: dict[tuple[str, ...], str] = {}
     for path in sorted(tracked):
         labels = tuple(
@@ -1239,7 +1221,9 @@ def labeler_codeowners_registry_parity_gaps(
             "infrastructure/verify/"
         ):
             continue
-        if len(labels) > 1:
+        if not labels:
+            gaps.append(f".github/labeler.yml gives no area label to {path}")
+        elif len(labels) > 1:
             shared.setdefault(labels, path)
     for labels, path in shared.items():
         gaps.append(f".github/labeler.yml gives {path} both {' and '.join(labels)}")

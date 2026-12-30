@@ -1,6 +1,6 @@
 ---
 title: "로컬 k3d GitOps 플랫폼 아키텍처"
-version: "1.1.3"
+version: "1.1.4"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
@@ -260,9 +260,9 @@ flowchart LR
 **전달 보증 및 검증 계층**
 
 - **정적 검증**: `scripts/validate-gitops-structure.sh`, `scripts/validate-k8s-manifests.sh`, `scripts/validate-infrastructure-contracts.sh`, `scripts/validate-policy-gates.sh`, `scripts/validate-vault-eso-contracts.py`, `scripts/check-secret-handling.sh`, 그리고 오프라인 Kustomize 렌더·내장 JSON 스키마·Ingress/AppProject 참조 무결성을 검사하는 [platform assurance](../../../../scripts/validation/platform/assurance.py)([스키마 매니페스트](../../../../scripts/validation/platform/schemas/manifest.json))가 로컬과 PR `style-pr`에서 fail-closed로 동작한다.
-- **구현된 정적 경계**: 커스텀 리소스 16종(`KNOWN_CR`)의 오프라인 스키마, `.github/labeler.yml`·`CODEOWNERS`의 최상위 디렉터리 누락, 필수 항목, 중복 지정, 두 영역 라벨에 걸리는 파일(의도된 `infrastructure/verify/` 제외), 추적 파일과 맞지 않거나 뒤 규칙에 완전히 가려진 `CODEOWNERS` 규칙 검사(`REQ-0004-FR-0007`; 영역 라벨은 파일이나 `디렉터리/**`의 목록 하나, `CODEOWNERS`는 `*`나 루트부터의 경로만 허용), AWS/Azure 예제의 자격 증명 없는 오프라인 정적 검사(`REQ-0004-FR-0009`).
+- **구현된 정적 경계**: 커스텀 리소스 16종(`KNOWN_CR`)의 오프라인 스키마, `.github/labeler.yml`·`CODEOWNERS`의 필수 항목과 중복 지정, 영역 라벨이 없거나 둘 이상인 추적 파일(의도된 `infrastructure/verify/` 제외), 추적 파일과 맞지 않는 영역 라벨 경로, 추적 파일과 맞지 않거나 뒤 규칙에 완전히 가려진 `CODEOWNERS` 규칙 검사(`REQ-0004-FR-0007`; 영역 라벨은 파일이나 `디렉터리/**`의 목록 하나, `CODEOWNERS`는 `*`나 루트부터의 경로만 허용), AWS/Azure 예제의 자격 증명 없는 오프라인 정적 검사(`REQ-0004-FR-0009`).
 - **호스티드 전용 경계**: 외부 Helm 차트의 렌더 결과는 차트나 `platform` AppProject를 바꾸는 PR의 `style-pr`이 `scripts/render-platform-chart-kinds.sh`로 확인한다. 차트 저장소가 응답하지 않으면 실패하며, 로컬 오프라인 검사에서는 `DEFER`로 남는다.
-- **`DEFER` 경계**: 저장소 루트 파일과 최상위 디렉터리보다 아래 경로의 영역 라벨 누락 검출(`REQ-0004-FR-0007`), 클라우드 예제의 공급자 도구 검증(`REQ-0004-FR-0009`; CLI나 캐시된 이미지가 없으면 `DEFER`이고 Terraform은 `fmt -check`까지), 선택형 테스트 클러스터(`WS-ENV-0003`)의 원격 차트·CRD 의존 Application 14개, 시크릿·TLS 복구 시간과 단일 호스트 복구 시간의 실측, GitOps 재현성의 라이브 조정 관측. 외부 인터페이스, 워크로드 온보딩, 관측성의 측정 표본은 `RUN-0001`, `RUN-0004`, `RUN-0006`의 관측 기록이 소유한다.
+- **`DEFER` 경계**: 클라우드 예제의 공급자 도구 검증(`REQ-0004-FR-0009`; CLI나 캐시된 이미지가 없으면 `DEFER`이고 Terraform은 `fmt -check`까지), 선택형 테스트 클러스터(`WS-ENV-0003`)의 원격 차트·CRD 의존 Application 14개, 시크릿·TLS 복구 시간과 단일 호스트 복구 시간의 실측, GitOps 재현성의 라이브 조정 관측. 외부 인터페이스, 워크로드 온보딩, 관측성의 측정 표본은 `RUN-0001`, `RUN-0004`, `RUN-0006`의 관측 기록이 소유한다.
 - **운영 절차·복구**: 부트스트랩([RUN-0001](../../../05.operations/03.runbooks/0001-argocd-platform-bootstrap-runbook.md)), ESO/OpenBao 복구([RUN-0002](../../../05.operations/03.runbooks/0002-argocd-eso-vault-recovery-runbook.md)), 확장 부트스트랩([RUN-0003](../../../05.operations/03.runbooks/0003-platform-expansion-bootstrap-runbook.md)), Rollouts·알림·Headlamp([RUN-0004](../../../05.operations/03.runbooks/0004-rollouts-notifications-headlamp-runbook.md)), Kiali([RUN-0005](../../../05.operations/03.runbooks/0005-kiali-observability-connectivity-runbook.md)), 관측성([RUN-0006](../../../05.operations/03.runbooks/0006-argocd-metrics-prometheus-runbook.md), [RUN-0007](../../../05.operations/03.runbooks/0007-k8s-observability-runbook.md)), 앱 온보딩([RUN-0008](../../../05.operations/03.runbooks/0008-github-app-gitops-onboarding-runbook.md)), OpenBao 연동([RUN-0011](../../../05.operations/03.runbooks/0011-openbao-cluster-integration-runbook.md))이 승인된 라이브 검증과 복구를 소유한다.
 
 #### 품질 속성 및 제약
