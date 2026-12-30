@@ -1779,7 +1779,6 @@ def validator_argv(
         argv[argv.index("--base-ref") + 1] = base_ref
     if scope_platform and validator["id"] in {
         "platform-assurance",
-        "k8s-manifests",
         "policy-gates",
     }:
         argv.extend("--changed-path=" + path for path in paths)
@@ -1874,7 +1873,12 @@ def build_pr_plan(root, paths, contract, contract_module, base_ref):
     head = _git_revision(root, "HEAD")
     normalized = sorted({contract_module.normalize_path(path) for path in paths})
     selected = contract_module.select_paths(
-        contract, normalized, "affected", root, collect_unmatched=True
+        contract,
+        normalized,
+        "affected",
+        root,
+        collect_unmatched=True,
+        tracked_at=base,
     )
     if selected["unmatchedPaths"]:
         raise ValueError(
@@ -1910,9 +1914,7 @@ def build_pr_plan(root, paths, contract, contract_module, base_ref):
         if "platform-assurance" in validators:
             tools["kustomize"] = bool(module.affected_roots(root, normalized))
         if "policy-gates" in validators:
-            tools["conftest"] = bool(
-                module.manifest_paths(root, normalized, policy=True)
-            )
+            tools["conftest"] = bool(module.manifest_paths(root, normalized))
     plan = {
         "schemaVersion": 1,
         "profile": "pull-request",
@@ -2283,7 +2285,6 @@ def run_selected(
             and passed
             and completed.stdout.retained.strip()
             == {
-                "k8s-manifests": b"MANIFEST-NOT_APPLICABLE: no selected manifests",
                 "policy-gates": b"POLICY-NOT_APPLICABLE: no selected manifests",
             }.get(identifier, b"not-a-valid-result-marker")
         )

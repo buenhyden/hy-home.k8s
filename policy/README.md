@@ -1,10 +1,10 @@
 ---
 title: "policy"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-27"
+updated: "2026-12-30"
 ---
 # policy
 
@@ -91,7 +91,7 @@ updated: "2026-12-27"
 <a id="out-of-scope"></a>
 **Out of Scope**
 
-- 매니페스트 구조·필드 계약 — `k8s-manifests`, `gitops-structure` 검증기 소유
+- 매니페스트 구조·필드 계약 — `platform-assurance`, `gitops-structure` 검증기 소유
 - 비밀값 탐지와 baseline — `scripts/check-secret-handling.sh` 소유
 - live 클러스터 admission 제어. 이 규칙은 저장소 정적 검사이며 런타임 admission을 대체하지 않는다
 

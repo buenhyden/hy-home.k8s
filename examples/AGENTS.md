@@ -63,7 +63,6 @@ Run the selected checks with
 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py staged`, or these
 directly:
 
-- `bash scripts/validate-k8s-manifests.sh .`
 - `bash scripts/validate-policy-gates.sh .`
 
 ### Reporting

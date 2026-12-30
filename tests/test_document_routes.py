@@ -91,7 +91,7 @@ class DocumentRouteTests(unittest.TestCase):
         # An operator acceptance recorded in a Task changes no product
         # behaviour; it must not open product, tooling or review gates.
         task = "docs/03.specs/0999-example/01.tasks/tsk-0001-example.md"
-        product = {"k8s-manifests", "gitops-change-set", "platform-assurance"}
+        product = {"policy-gates", "gitops-change-set", "platform-assurance"}
         for lane in ("affected", "staged"):
             with self.subTest(lane=lane):
                 selected = ROUTES.select_paths(CONTRACT, (task,), lane)
@@ -128,7 +128,7 @@ class DocumentRouteTests(unittest.TestCase):
                         "tooling-tests",
                     },
                 )
-                self.assertNotIn("k8s-manifests", selected["validators"])
+                self.assertNotIn("policy-gates", selected["validators"])
 
     def test_registry_definition_has_its_own_selector_gate(self) -> None:
         surface = ROUTES.classify_path(CONTRACT, "scripts/validation/registry.json")
@@ -172,7 +172,7 @@ class DocumentRouteTests(unittest.TestCase):
             with self.subTest(path=path):
                 surface = ROUTES.classify_path(CONTRACT, path)
                 self.assertEqual(surface["id"], owner)
-                self.assertIn("k8s-manifests", surface["validators"])
+                self.assertIn("policy-gates", surface["validators"])
                 self.assertIn("validation-routing-tests", surface["validators"])
 
     def test_reader_helpers_have_the_document_gate_owner(self) -> None:
@@ -253,7 +253,7 @@ class DocumentRouteTests(unittest.TestCase):
         )
         self.assertTrue(DOCUMENT_GATES <= set(selected["validators"]))
         self.assertTrue(
-            {"gitops-structure", "k8s-manifests", "secret-handling"}
+            {"gitops-structure", "policy-gates", "secret-handling"}
             <= set(selected["validators"])
         )
 
@@ -266,7 +266,7 @@ class DocumentRouteTests(unittest.TestCase):
             with self.subTest(path=path):
                 surface = ROUTES.classify_path(CONTRACT, path)
                 self.assertEqual(surface["id"], "scripts")
-                self.assertIn("k8s-manifests", surface["validators"])
+                self.assertIn("policy-gates", surface["validators"])
         for path in (
             "tests/test_operations_section_contract.py.backup",
             "tests/test_task_acceptance_contract.py.backup",
@@ -309,7 +309,7 @@ class DocumentRouteTests(unittest.TestCase):
                 self.assertEqual(surface["id"], surface_id)
                 selected = ROUTES.select_paths(CONTRACT, (path,), "affected")
                 self.assertIn(gate, selected["validators"])
-                self.assertNotIn("k8s-manifests", selected["validators"])
+                self.assertNotIn("policy-gates", selected["validators"])
                 if path.startswith("scripts/"):
                     self.assertIn("secret-handling", selected["validators"])
 

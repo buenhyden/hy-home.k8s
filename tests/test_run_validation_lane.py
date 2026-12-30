@@ -2572,7 +2572,7 @@ class PureAffectedSelectorRunnerTest(unittest.TestCase):
         result, statuses, output, invoked = self._run([path])
 
         self.assertEqual(result, 0)
-        self.assertTrue({"k8s-manifests", "secret-handling"} <= selected)
+        self.assertTrue({"policy-gates", "secret-handling"} <= selected)
         self.assertEqual(
             {
                 identifier: status

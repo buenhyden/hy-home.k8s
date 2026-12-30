@@ -406,8 +406,8 @@ class QaTests(unittest.TestCase):
         contract = {
             "validators": [
                 {
-                    "id": "k8s-manifests",
-                    "argv": ["bash", "scripts/validate-k8s-manifests.sh", "."],
+                    "id": "policy-gates",
+                    "argv": ["bash", "scripts/validate-policy-gates.sh", "."],
                     "reuse": {"mode": "same-lane"},
                     "optional": False,
                 }
@@ -421,7 +421,7 @@ class QaTests(unittest.TestCase):
 
         def scoped_result(_snapshot, *_args, **kwargs):
             self.assertTrue(kwargs["scope_platform"])
-            kwargs["observed_results"]["k8s-manifests"] = "NOT_APPLICABLE"
+            kwargs["observed_results"]["policy-gates"] = "NOT_APPLICABLE"
             return 0
 
         (self.root / "file.txt").write_text("candidate\n")
@@ -436,12 +436,12 @@ class QaTests(unittest.TestCase):
             mock.patch.object(
                 self.qa.contract_module,
                 "select_paths",
-                return_value={"validators": ["k8s-manifests"]},
+                return_value={"validators": ["policy-gates"]},
             ),
             mock.patch.object(
                 self.qa.contract_module,
                 "profile_gate_ids",
-                return_value=["k8s-manifests"],
+                return_value=["policy-gates"],
             ),
             mock.patch.object(
                 self.qa, "gate_input_identity", side_effect=capture_identity

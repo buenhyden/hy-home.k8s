@@ -490,7 +490,6 @@
           "gitops-change-set",
           "gitops-structure",
           "infrastructure-contracts",
-          "k8s-manifests",
           "platform-assurance",
           "policy-gates",
           "repository-quality",
@@ -539,7 +538,6 @@
           "agent-governance",
           "gitops-structure",
           "infrastructure-contracts",
-          "k8s-manifests",
           "policy-gates",
           "repository-quality",
           "secret-handling",
@@ -1144,7 +1142,7 @@
       "scripts/validation/repository/quality.py": "Name only: an argument of a synthetic gate; no case of the suite opens the file."
     },
     "qa-runner-tests": {
-      "scripts/validate-k8s-manifests.sh": "Name only: an argument of a synthetic gate; no case of the suite opens the file."
+      "scripts/validate-policy-gates.sh": "Name only: an argument of a synthetic gate; no case of the suite opens the file."
     },
     "tooling-tests": {
       "scripts/run-validation-lane.py": "Name only: a file name expected in the text of qa.py; no case of the suite opens the file."

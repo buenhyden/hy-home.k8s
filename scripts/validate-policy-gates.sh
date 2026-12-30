@@ -44,7 +44,7 @@ done
 
 target_list=$(mktemp)
 trap 'rm -f "$target_list"' EXIT
-"$VALIDATION_PYTHON" "$SCRIPT_DIR/validation/platform/assurance.py" --root "$ROOT_DIR" --manifest-paths --policy-targets "$@" >"$target_list"
+"$VALIDATION_PYTHON" "$SCRIPT_DIR/validation/platform/assurance.py" --root "$ROOT_DIR" --manifest-paths "$@" >"$target_list"
 mapfile -d '' -t relative_targets <"$target_list"
 POLICY_TARGETS=()
 for relative in "${relative_targets[@]}"; do

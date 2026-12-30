@@ -167,7 +167,7 @@ class GateLoadRouteTests(unittest.TestCase):
         ("scripts/workspace_memory.py", "scripts/session_capture.py"): {
             "workspace-memory-regressions"
         },
-        # `--manifest-paths`, the mode of k8s-manifests and policy-gates, returns
+        # `--manifest-paths`, the mode of policy-gates, returns
         # before the schema evaluation.
         (
             "scripts/validation/platform/assurance.py",

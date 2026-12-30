@@ -113,7 +113,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             ),
             ("docs/00.workspace/04.quality/0001-quality.md", "agent-governance"),
             (".codex/provider.md", "agent-governance"),
-            ("gitops/clusters/local/root-application.yaml", "k8s-manifests"),
+            ("gitops/clusters/local/root-application.yaml", "policy-gates"),
         ):
             with self.subTest(path=path):
                 selected = self.validator.select_paths(
@@ -128,7 +128,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             ROOT,
         )
         self.assertIn("document-contract-registry", mixed["validators"])
-        self.assertIn("k8s-manifests", mixed["validators"])
+        self.assertIn("policy-gates", mixed["validators"])
 
     def test_selected_style_is_global_only_at_the_staged_boundary(self) -> None:
         for path in ("README.md", "gitops/clusters/local/root-application.yaml"):
@@ -185,7 +185,8 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "tests").mkdir()
-            module = root / "tests/test_unrouted_module.py"
+            name = "tests/test_unrouted_module.py"
+            module = root / name
             module.write_text("", encoding="utf-8")
             git(root, "init", "-q")
             git(root, "add", ".")
@@ -208,6 +209,30 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 self.contract, ["tests/test_unrouted_module.py"], "affected", root
             )
             self.assertEqual(deleted["validators"], [])
+            # In a pull request HEAD already lacks the file; its base has it.
+            git(
+                root,
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "commit",
+                "-qam",
+                "delete",
+            )
+            for revision, unmatched in (("HEAD", [name]), ("HEAD~1", [])):
+                with self.subTest(tracked_at=revision):
+                    self.assertEqual(
+                        self.validator.select_paths(
+                            self.contract,
+                            [name],
+                            "affected",
+                            root,
+                            collect_unmatched=True,
+                            tracked_at=revision,
+                        )["unmatchedPaths"],
+                        unmatched,
+                    )
             with self.assertRaises(self.validator.ContractError):
                 self.validator.select_paths(
                     self.contract, ["tests/test_never_tracked.py"], "affected", root
@@ -512,19 +537,18 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 )
 
         generic_script = self.validator.select_paths(
-            self.contract, ["scripts/validate-k8s-manifests.sh"], "affected", ROOT
+            self.contract, ["scripts/validate-policy-gates.sh"], "affected", ROOT
         )
         generic_test = self.validator.select_paths(
             self.contract, ["tests/__init__.py"], "affected", ROOT
         )
-        self.assertIn("k8s-manifests", generic_script["validators"])
+        self.assertIn("policy-gates", generic_script["validators"])
         self.assertIn("repository-quality", generic_test["validators"])
 
     def test_narrowed_script_surfaces_do_not_select_unrelated_gates(self) -> None:
         cluster = {
             "gitops-structure",
             "infrastructure-contracts",
-            "k8s-manifests",
             "policy-gates",
             "secret-handling",
         }
@@ -645,7 +669,6 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         unrelated = {
             "gitops-structure",
             "infrastructure-contracts",
-            "k8s-manifests",
             "policy-gates",
             "secret-handling",
         }
@@ -662,7 +685,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                     self.assertTrue(required <= set(selected["validators"]))
                     self.assertFalse(unrelated & set(selected["validators"]))
 
-        for path, expected in (("scripts/validate-k8s-manifests.sh", "k8s-manifests"),):
+        for path, expected in (("scripts/validate-policy-gates.sh", "policy-gates"),):
             with self.subTest(control=path):
                 self.assertIn(
                     expected,

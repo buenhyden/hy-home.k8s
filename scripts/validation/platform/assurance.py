@@ -250,18 +250,12 @@ def validate_manifest_candidates(root: Path) -> None:
         raise AssuranceError("no manifest YAML candidate")
 
 
-def _raw_eligible(path: Path, *, policy: bool) -> bool:
-    if path.suffix not in {".yaml", ".yml"}:
-        return False
-    if path.parts[0] in {"gitops", "infrastructure"}:
-        return True
-    if path.parts[0] != "examples":
-        return False
-    return (
-        policy
-        or path.parts[:2] == ("examples", "sample-app")
-        or any(part in {"kubernetes", "gitops"} for part in path.parts[1:-1])
-    )
+def _raw_eligible(path: Path) -> bool:
+    return path.suffix in {".yaml", ".yml"} and path.parts[0] in {
+        "gitops",
+        "infrastructure",
+        "examples",
+    }
 
 
 def _existing_regular(root: Path, relative: Path) -> bool:
@@ -286,16 +280,16 @@ def _existing_regular(root: Path, relative: Path) -> bool:
 
 
 def manifest_paths(
-    root: Path, changed_paths: Sequence[str] | None = None, *, policy: bool = False
+    root: Path, changed_paths: Sequence[str] | None = None
 ) -> list[Path]:
-    """Return bounded repo-relative YAML inputs for syntax or Conftest consumers."""
+    """Return bounded repo-relative YAML inputs for Conftest."""
     if (
         any(member.is_symlink() for member in (root, *root.parents))
         or not root.is_dir()
     ):
         raise AssuranceError("repository root unavailable")
     directories = ("gitops", "infrastructure", "examples")
-    for name in directories if policy else directories[:2]:
+    for name in directories:
         directory = root / name
         if directory.is_symlink() or not directory.is_dir():
             raise AssuranceError("required manifest root unavailable")
@@ -307,14 +301,8 @@ def manifest_paths(
     source_change = paths is not None and any(
         path.as_posix() in RAW_SCOPE_COMMON_SOURCES
         or path.as_posix().startswith(".github/requirements/")
-        or (
-            policy
-            and (
-                path.as_posix() == "scripts/validate-policy-gates.sh"
-                or path.as_posix().startswith("policy/conftest/")
-            )
-        )
-        or (not policy and path.as_posix() == "scripts/validate-k8s-manifests.sh")
+        or path.as_posix() == "scripts/validate-policy-gates.sh"
+        or path.as_posix().startswith("policy/conftest/")
         for path in paths or []
     )
     if paths is not None and not source_change:
@@ -322,21 +310,19 @@ def manifest_paths(
             {
                 path
                 for path in paths
-                if _raw_eligible(path, policy=policy) and _existing_regular(root, path)
+                if _raw_eligible(path) and _existing_regular(root, path)
             }
         )
     selected: list[Path] = []
     inspected = 0
     for name in directories:
         directory = root / name
-        if not directory.exists():
-            continue
         for path, mode in _walk_no_follow(directory):
             inspected += 1
             if inspected > MAX_MANIFEST_WALK_ENTRIES:
                 raise AssuranceError("manifest candidate walk limit exceeded")
             relative = path.relative_to(root)
-            if not _raw_eligible(relative, policy=policy):
+            if not _raw_eligible(relative):
                 continue
             if not stat.S_ISREG(mode):
                 raise AssuranceError("manifest candidate must be a regular file")
@@ -1341,16 +1327,12 @@ def main() -> int:
     parser.add_argument("--root", default=".")
     parser.add_argument("--changed-path", action="append", default=None)
     parser.add_argument("--manifest-paths", action="store_true")
-    parser.add_argument("--policy-targets", action="store_true")
     args = parser.parse_args()
-    if args.policy_targets and not args.manifest_paths:
-        parser.error("--policy-targets requires --manifest-paths")
     if args.manifest_paths:
         try:
             paths = manifest_paths(
                 Path(args.root).absolute(),
                 args.changed_path,
-                policy=args.policy_targets,
             )
         except AssuranceError as exc:
             print(f"manifest path selection failed: {exc}", file=sys.stderr)

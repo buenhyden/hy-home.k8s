@@ -796,7 +796,6 @@ def main() -> int:
                                 "selected-style",
                                 "selected-nonstyle",
                                 "platform-assurance",
-                                "k8s-manifests",
                                 "policy-gates",
                             }
                         )

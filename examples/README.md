@@ -1,6 +1,6 @@
 ---
 title: "examples"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -52,7 +52,7 @@ examples/
 
 | Example path | Role | Active source of truth | Validation |
 | --- | --- | --- | --- |
-| `sample-app/` | Minimal local k3d GitOps onboarding template with placeholders. | Compare with `../gitops/workloads/adminer/` before copying patterns beyond Rollout, Service, Ingress, AnalysisTemplate, and ExternalSecret; it becomes active desired state only after copy to `../gitops/workloads/<appname>/`, placeholder replacement, and validation. | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`; `bash scripts/validate-k8s-manifests.sh .`; `bash scripts/check-secret-handling.sh .` |
+| `sample-app/` | Minimal local k3d GitOps onboarding template with placeholders. | Compare with `../gitops/workloads/adminer/` before copying patterns beyond Rollout, Service, Ingress, AnalysisTemplate, and ExternalSecret; it becomes active desired state only after copy to `../gitops/workloads/<appname>/`, placeholder replacement, and validation. | `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`; `bash scripts/validate-policy-gates.sh .`; `bash scripts/check-secret-handling.sh .` |
 
 ##### Interfaces
 
@@ -125,7 +125,7 @@ cp -r examples/sample-app gitops/workloads/<appname>
 ##### Readiness
 
 복사한 예시에 맞춰 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`,
-`bash scripts/validate-k8s-manifests.sh .`,
+`bash scripts/validate-policy-gates.sh .`,
 `bash scripts/check-secret-handling.sh .`를 실행한다. 이 저장소 정적 검사는
 provider나 live cluster의 준비 상태를 증명하지 않는다.
 
