@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD 메트릭 Prometheus 수집 복구 Runbook"
-version: "3.0.5"
+version: "3.0.6"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 artifact_id: "RUN-0006"
 ---
 
@@ -130,6 +130,7 @@ argocd app sync platform-monitoring
 현재 조회 결과가 없으면 이 런북의 원격 메트릭 수용을 `DEFER`한다.
 
 - **Evidence to Capture**: query output, pod label and port listing, changed relabel rule diff.
+- **Observed 2026-12-30 15:16:17 KST, REQ-0004 Telemetry scenario (five of five components, at least one application series): met.** On `k3d-hyhome`, with `main` at `81d69508`, `promtool query instant` in the external Prometheus container showed that `up{cluster="k3d-hyhome",namespace="argocd"}` was 1 for the application controller, ApplicationSet controller, notifications controller, repo server and server, and `count(argocd_app_info{cluster="k3d-hyhome"})` was 22. It follows the Argo CD 3.6.7 upgrade of 2026-12-29. The revision Argo CD had synced was not recorded; no other dependency was missing.
 
 ##### Lifecycle Traceability
 
