@@ -41,6 +41,7 @@ FORBIDDEN_COMMANDS = (
 )
 ALLOWED_JOB_WRITES = {
     ("labeler.yml", "label"): {"pull-requests"},
+    ("upstream-versions.yml", "notify"): {"issues"},
 }
 
 
