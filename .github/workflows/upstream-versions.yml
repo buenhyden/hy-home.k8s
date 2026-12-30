@@ -65,8 +65,9 @@ jobs:
         run: |
           set -euo pipefail
           # Only an issue this workflow opened counts, so nobody can plant one.
-          number=$(gh issue list --app github-actions --state all --limit 100 --json number,title |
-            jq -r --arg title "$TITLE" '[.[] | select(.title == $title)][0].number // empty')
+          # `gh issue list --app` does not match an issue opened with GITHUB_TOKEN.
+          number=$(gh api "repos/$GH_REPO/issues?state=all&creator=github-actions%5Bbot%5D&per_page=100" |
+            jq -r --arg title "$TITLE" '[.[] | select(.title == $title and .pull_request == null)][0].number // empty')
           case "$ATTENTION" in
             true)
               if [ -z "$number" ]; then
