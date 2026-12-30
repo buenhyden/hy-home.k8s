@@ -25,7 +25,7 @@ from validation.dependency_release_age import UnknownAge, load_policy, not_befor
 
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 MAX_BYTES = 32 * 1024 * 1024
-STABLE = re.compile(r"v?(\d+)\.(\d+)\.(\d+)(?:\+k3s(\d+))?")
+STABLE = re.compile(r"v?([0-9]{1,9})\.([0-9]{1,9})\.([0-9]{1,9})(?:\+k3s([0-9]{1,9}))?")
 BOOTSTRAP = Path("infrastructure/bootstrap-local.sh")
 K3D = Path("infrastructure/k3d/k3d-cluster.yaml")
 BOOTSTRAP_REPOSITORIES = {
@@ -45,15 +45,20 @@ def bump(old: tuple[int, ...], new: tuple[int, ...]) -> str:
     return "major" if old[0] != new[0] else "minor" if old[1] != new[1] else "patch"
 
 
-def pins(root: Path) -> list[tuple[str, str, str]]:
-    """Each component as (name, chart repository or K3S_RELEASES, pinned version)."""
+def pins(root: Path) -> list[tuple[str, str, str, str]]:
+    """Each component as (label, chart, its repository or K3S_RELEASES, pin)."""
     found = []
     for path in sorted((root / "gitops/apps/root").glob("*.yaml")):
         document = yaml.load(path.read_text(encoding="utf-8"), LOADER) or {}
         source = (document.get("spec") or {}).get("source") or {}
         if "chart" in source:
             found.append(
-                (source["chart"], source["repoURL"], str(source["targetRevision"]))
+                (
+                    document["metadata"]["name"],
+                    source["chart"],
+                    source["repoURL"],
+                    str(source["targetRevision"]),
+                )
             )
     bootstrap = (root / BOOTSTRAP).read_text(encoding="utf-8")
     for chart, repository in BOOTSTRAP_REPOSITORIES.items():
@@ -64,19 +69,26 @@ def pins(root: Path) -> list[tuple[str, str, str]]:
         )
         if match is None:
             raise ValueError(f"no pin for {chart} in {BOOTSTRAP}")
-        found.append((chart.split("/")[1], repository, match.group(1)))
+        name = chart.split("/")[1]
+        found.append((name, name, repository, match.group(1)))
     image = yaml.load((root / K3D).read_text(encoding="utf-8"), LOADER)["image"]
-    found.append(("k3s", K3S_RELEASES, image.rsplit(":", 1)[1].replace("-k3s", "+k3s")))
+    found.append(
+        ("k3s", "k3s", K3S_RELEASES, image.rsplit(":", 1)[1].replace("-k3s", "+k3s"))
+    )
     return found
 
 
-def fetch(url: str) -> bytes:
-    headers = {"User-Agent": "chart-version-check"}
+def request_for(url: str) -> urllib.request.Request:
+    request = urllib.request.Request(url, headers={"User-Agent": "chart-version-check"})
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith("https://api.github.com/"):
-        headers["Authorization"] = f"Bearer {token}"
-    request = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(request, timeout=30) as response:
+        # A redirect to another host must not carry the token.
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
+    return request
+
+
+def fetch(url: str) -> bytes:
+    with urllib.request.urlopen(request_for(url), timeout=30) as response:
         body = response.read(MAX_BYTES + 1)
     if len(body) > MAX_BYTES:
         raise ValueError("release index is too large")
@@ -161,10 +173,10 @@ def report(root: Path, read, now: dt.datetime) -> tuple[str, bool]:
             cache[url] = read(url)
         return cache[url]
 
-    for name, source, pinned in pins(root):
+    for name, chart, source, pinned in pins(root):
         try:
-            found = compare(name, pinned, releases(name, source, cached), policy, now)
-        except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
+            found = compare(name, pinned, releases(chart, source, cached), policy, now)
+        except Exception as error:  # noqa: BLE001 - one bad index hides no other
             print(f"[WARN] {name}: {type(error).__name__}", file=sys.stderr)
             unknown.append(f"`{name}` ({pinned})")
             continue

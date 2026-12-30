@@ -1,6 +1,6 @@
 ---
 title: "품질 검증·CI/CD·릴리스·환경 아키텍처"
-version: "1.0.0"
+version: "1.0.1"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
@@ -44,7 +44,7 @@ created: "2026-12-30"
 
 #### 제어 평면 및 시스템 경계
 
-품질·전달 체계는 **단일 검증 레지스트리(`scripts/validation/registry.json`)** 를 중심으로 로컬 개발(`quick`), 커밋 인덱스(`staged`), 호스티드 PR(`ci-summary`, `style-pr`), 캐시 워밍(`cache-warm.yml`), 릴리스 준비·발행(`release.py`), 그리고 보조 실행 환경(`05.environment/`)으로 연결된다. GitHub Actions는 저장소 QA/CI 전용이며 라이브 배포 CD 워크플로는 존재하지 않는다(`SAFE-R016`).
+품질·전달 체계는 **단일 검증 레지스트리(`scripts/validation/registry.json`)** 를 중심으로 로컬 개발(`quick`), 커밋 인덱스(`staged`), 호스티드 PR(`ci-summary`, `style-pr`), 캐시 워밍(`cache-warm.yml`), 새 upstream 버전 알림(`upstream-versions.yml`), 릴리스 준비·발행(`release.py`), 그리고 보조 실행 환경(`05.environment/`)으로 연결된다. GitHub Actions는 저장소 QA/CI 전용이며 라이브 배포 CD 워크플로는 존재하지 않는다(`SAFE-R016`).
 
 ```mermaid
 flowchart LR
@@ -54,11 +54,12 @@ flowchart LR
     HOOK["scripts/githooks/chained-hook.sh<br/>→ pre-commit staged-qa + commit-msg"]
     ENV["05.environment/<br/>WS-ENV-0001 venv · WS-ENV-0002 독립검토<br/>WS-ENV-0003 선택형 k3d · WS-ENV-0004 훅"]
   end
-  subgraph Hosted["GitHub Actions 호스티드 레인 (읽기 전용 토큰 · 시크릿 없음)"]
+  subgraph Hosted["GitHub Actions 호스티드 레인 (검사는 읽기 전용 토큰 · 시크릿 없음)"]
     PRM["pr-metadata.yml (ci-summary)<br/>trusted-base/scripts/validate-pr-metadata.py<br/>+ 브랜치 프리픽스 검증"]
-    CI["ci.yml (style-pr)<br/>1) style (trusted-base 설정)<br/>2) nonstyle (13개 보안·문법 훅)<br/>3) purpose (후보 검증기·문서·GitOps)"]
+    CI["ci.yml (style-pr)<br/>1) style (trusted-base 설정)<br/>2) nonstyle (13개 보안·문법 훅)<br/>3) purpose (후보 검증기·문서·GitOps)<br/>4) charts (플랫폼 차트 렌더)"]
     WARM["cache-warm.yml<br/>(main/schedule 캐시 준비)"]
-    LBL["labeler.yml (PR 라벨)"]
+    LBL["labeler.yml (PR 라벨 쓰기)"]
+    UPV["upstream-versions.yml<br/>(주간 버전 알림 · 이슈 쓰기)"]
   end
   subgraph Rel["릴리스 경계 (운영자 승인)"]
     REL["scripts/release.py + .cz.toml + cliff.toml<br/>→ CHANGELOG.md 준비 PR → SemVer 태그/Release"]
@@ -77,7 +78,7 @@ flowchart LR
 | --- | --- | --- |
 | QUA-ARCH-001 | `scripts/validation/registry.json`이 영향 경로, 레인, 게이트 ID, 실행 argv, 폴백의 단일 기계 정본이며, 각 검증기는 고유한 실패 진단 코드를 보존한다 (`REQ-0003-FR-0016`). | `scripts/validation/registry.json`, `scripts/qa.py`, `scripts/select-affected-surfaces.py`, `scripts/validate-affected-surfaces.py` |
 | QUA-ARCH-002 | 로컬 검증 인터프리터는 checkout 밖의 잠긴 가상환경(`$HOME/.venvs/hyhome-validation/bin/python`)을 사용하며, `chained-hook.sh`는 소유자(`uid`/root)·권한(`022` 금지)·해석된 실행 파일 대상까지 검증한다 (`WS-ENV-0001`). | `scripts/githooks/chained-hook.sh`, `.github/requirements/`, `docs/00.workspace/05.environment/0001-local-validation-environment.md` |
-| QUA-ARCH-003 | `pr-metadata.yml`은 `trusted-base/scripts/validate-pr-metadata.py`와 `trusted-base/.cz.toml`을 sparse-checkout해 후보 커밋을 데이터로 검증하며, `ci.yml` `style-pr`은 `style`·`nonstyle`·`purpose` 3개 리프를 단일 fail-closed 집계로 판정한다. | `.github/workflows/pr-metadata.yml`, `.github/workflows/ci.yml`, `scripts/validate-pr-metadata.py`, `scripts/validate-selected-style.py`, `scripts/validate-selected-nonstyle.py` |
+| QUA-ARCH-003 | `pr-metadata.yml`은 `trusted-base/scripts/validate-pr-metadata.py`와 `trusted-base/.cz.toml`을 sparse-checkout해 후보 커밋을 데이터로 검증하며, `ci.yml` `style-pr`은 `style`·`nonstyle`·`purpose`·`charts` 4개 리프를 단일 fail-closed 집계로 판정한다. | `.github/workflows/pr-metadata.yml`, `.github/workflows/ci.yml`, `scripts/validate-pr-metadata.py`, `scripts/validate-selected-style.py`, `scripts/validate-selected-nonstyle.py` |
 | QUA-ARCH-004 | `style-pr`은 pip·`pre-commit` 캐시를 `trusted-base/` 해시 키로 재사용하고, 추출된 `kustomize` 바이너리 캐시는 워크플로에 고정된 버전·SHA-256 키로 `sha256sum --check` 검증 후 설치한다. | `.github/workflows/ci.yml`, `.github/workflows/cache-warm.yml` |
 | QUA-ARCH-005 | SemVer 릴리스는 검토된 `main` 릴리스 준비 PR과 `scripts/release.py` 단일 프로듀서만 허용하며, `dist/` 또는 `release-assets/` 아래 첨부 자산 경계(최대 32개, 파일당 256 MiB, 합계 512 MiB)를 검증한다. | `scripts/release.py`, `CHANGELOG.md`, `.cz.toml`, `cliff.toml`, [WS-PRC-0005](../../03.process/0005-main-release-preparation-runbook.md) |
 

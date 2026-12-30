@@ -1,13 +1,16 @@
 """The upstream version report with synthetic pins and release indexes."""
 
 import datetime as dt
+import http.client
 import importlib.util
 import json
+import os
 import pathlib
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import yaml
 
@@ -60,8 +63,8 @@ class UpstreamVersionsTest(unittest.TestCase):
         }
 
         def read(url):
-            if pages[url] is None:
-                raise OSError("unreachable")
+            if isinstance(pages[url], Exception):
+                raise pages[url]
             return pages[url]
 
         with tempfile.TemporaryDirectory() as directory:
@@ -69,7 +72,7 @@ class UpstreamVersionsTest(unittest.TestCase):
             for path, text in (
                 (
                     "gitops/apps/root/demo.yaml",
-                    "spec: {source: {chart: demo, repoURL: 'https://charts.invalid/',"
+                    "metadata: {name: platform-demo}\nspec: {source: {chart: demo, repoURL: 'https://charts.invalid/',"
                     " targetRevision: v1.0.0}}\n",
                 ),
                 (
@@ -91,6 +94,14 @@ class UpstreamVersionsTest(unittest.TestCase):
             shutil.copy(ROOT / ".github/dependency-policy.json", root / ".github")
             return CHECK.report(root, read, NOW)
 
+    def test_the_token_goes_to_the_github_api_only_and_never_with_a_redirect(self):
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "synthetic"}):
+            chart = CHECK.request_for("https://charts.invalid/index.yaml")
+            api = CHECK.request_for(CHECK.K3S_RELEASES)
+        self.assertFalse(chart.has_header("Authorization"))
+        self.assertNotIn("Authorization", api.headers)
+        self.assertIn("Authorization", api.unredirected_hdrs)
+
     def test_current_pins_need_no_attention(self):
         text, attention = self.report(index(demo={"v1.0.0": "2026-01-01T00:00:00Z"}))
         self.assertFalse(attention, text)
@@ -105,12 +116,14 @@ class UpstreamVersionsTest(unittest.TestCase):
                     "v1.9.0": "2026-01-10T00:00:00Z",
                     "v2.0.0": "2026-01-20T00:00:00Z",
                     "v3.0.0-rc.1": "2026-01-01T00:00:00Z",
+                    "v9.0.0\nREPORT_END": "2026-01-01T00:00:00Z",
+                    "v٩.0.0": "2026-01-01T00:00:00Z",
                 }
             )
         )
         self.assertTrue(attention)
         self.assertIn(
-            "| `demo` | v1.0.0 | v2.0.0 | major | 2026-01-20 | v1.10.0 |", text
+            "| `platform-demo` | v1.0.0 | v2.0.0 | major | 2026-01-20 | v1.10.0 |", text
         )
         self.assertNotIn("rc.1", text)
 
@@ -127,7 +140,9 @@ class UpstreamVersionsTest(unittest.TestCase):
 
     def test_an_unreadable_or_incomplete_index_is_never_current(self):
         for demo in (
-            None,
+            OSError("unreachable"),
+            http.client.IncompleteRead(b""),
+            b"[" * 50_000,
             b"not: [valid",
             index(other={"v1.0.0": "2026-01-01T00:00:00Z"}),
             index(demo={"v0.9.0": "2026-01-01T00:00:00Z"}),
@@ -135,7 +150,10 @@ class UpstreamVersionsTest(unittest.TestCase):
             with self.subTest(demo=demo):
                 text, attention = self.report(demo)
                 self.assertTrue(attention)
-                self.assertIn("확인하지 못함(최신이라는 뜻이 아님):** `demo`", text)
+                self.assertIn(
+                    "확인하지 못함(최신이라는 뜻이 아님):** `platform-demo`", text
+                )
+                self.assertIn("`k3s` v1.36.8+k3s1", text)
 
 
 if __name__ == "__main__":
