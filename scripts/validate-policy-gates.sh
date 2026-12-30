@@ -44,8 +44,39 @@ done
 
 target_list=$(mktemp)
 trap 'rm -f "$target_list"' EXIT
-"$VALIDATION_PYTHON" "$SCRIPT_DIR/validation/platform/assurance.py" --root "$ROOT_DIR" --manifest-paths --policy-targets "$@" >"$target_list"
+"$VALIDATION_PYTHON" "$SCRIPT_DIR/validation/platform/assurance.py" --root "$ROOT_DIR" --manifest-paths "$@" >"$target_list"
 mapfile -d '' -t relative_targets <"$target_list"
+# Conftest splits documents at a bare "---" between ordinary newlines only and
+# may stop at the first complete value. Whatever it would not read, such as a
+# broken document or a Secret, must not pass, so every document is parsed here.
+(
+  cd "$ROOT_DIR"
+  "$VALIDATION_PYTHON" -I - "${relative_targets[@]}" <<'PY'
+import re
+import sys
+
+import yaml
+
+failed = False
+for name in sys.argv[1:]:
+    try:
+        with open(name, "rb") as handle:
+            text = handle.read().decode("utf-8")
+        list(yaml.safe_load_all(text))
+    except (OSError, UnicodeError, yaml.YAMLError) as error:
+        print(f"ERR {name}: not readable as YAML: {type(error).__name__}", file=sys.stderr)
+        failed = True
+        continue
+    if re.search("[\r\x85\u2028\u2029]", text) or re.search(r"(?m)^(?:---.+|\.\.\.)", text):
+        print(
+            f"ERR {name}: use LF line ends and separate documents with a bare ---",
+            file=sys.stderr,
+        )
+        failed = True
+sys.exit(failed)
+PY
+)
+
 POLICY_TARGETS=()
 for relative in "${relative_targets[@]}"; do
   POLICY_TARGETS+=("$ROOT_DIR/$relative")

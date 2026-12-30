@@ -1,10 +1,10 @@
 ---
 title: "policy"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-27"
+updated: "2026-12-30"
 ---
 # policy
 
@@ -86,12 +86,13 @@ updated: "2026-12-27"
 **In Scope**
 
 - 추적된 Kubernetes/ArgoCD 매니페스트에 대한 deny 규칙
+- 읽을 수 없는 YAML, LF가 아닌 줄바꿈, `---`가 아닌 문서 구분선은 거부. Conftest가 그 뒤 문서를 읽지 않을 수 있어 `scripts/validate-policy-gates.sh`가 먼저 모든 문서를 읽는다
 - 평문 Secret, 와일드카드 AppProject 권한, `CreateNamespace=true`, 컨테이너(`containers`·`initContainers`·`ephemeralContainers`)의 빈 이미지·명시적 태그/digest 누락·`latest` 이미지 태그 금지
 
 <a id="out-of-scope"></a>
 **Out of Scope**
 
-- 매니페스트 구조·필드 계약 — `k8s-manifests`, `gitops-structure` 검증기 소유
+- 매니페스트 구조·필드 계약 — `platform-assurance`, `gitops-structure` 검증기 소유
 - 비밀값 탐지와 baseline — `scripts/check-secret-handling.sh` 소유
 - live 클러스터 admission 제어. 이 규칙은 저장소 정적 검사이며 런타임 admission을 대체하지 않는다
 

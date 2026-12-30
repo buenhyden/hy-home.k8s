@@ -551,10 +551,10 @@ def reject_symlink_traversal(
         fail("SURFACE-PATH-NODE", raw_path)
 
 
-def _tracked_at_head(root: Path, path: str) -> bool:
+def _tracked_at(root: Path, path: str, revision: str) -> bool:
     try:
         completed = run_bounded_process(
-            ["git", "cat-file", "-e", f"HEAD:{normalize_path(path)}"],
+            ["git", "cat-file", "-e", f"{revision}:{normalize_path(path)}"],
             cwd=root,
             timeout=15,
             stdout_limit=MAX_GIT_STDERR_BYTES,
@@ -582,6 +582,7 @@ def select_paths(
     root: Path | None = None,
     *,
     collect_unmatched: bool = False,
+    tracked_at: str = "HEAD",
 ) -> dict[str, Any]:
     if lane not in SELECTOR_LANES:
         fail("SURFACE-LANE", lane)
@@ -600,9 +601,10 @@ def select_paths(
             if (
                 root is not None
                 and _path_is_absent(root, raw_path)
-                and _tracked_at_head(root, raw_path)
+                and _tracked_at(root, raw_path, tracked_at)
             ):
-                # A file deleted from HEAD has nothing left to validate; its
+                # A deleted file has nothing left to validate (a pull request
+                # passes its base, because HEAD already lacks the file); its
                 # consumers' changes select their own gates.
                 continue
             if collect_unmatched:

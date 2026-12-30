@@ -70,7 +70,7 @@ the regression suites from uncommitted changes. The commit hook runs `staged`,
 which runs none of them. Focused checks:
 
 - `bash scripts/validate-infrastructure-contracts.sh`
-- `bash scripts/validate-k8s-manifests.sh .`
+- `bash scripts/validate-policy-gates.sh .`
 - `"$HOME/.venvs/hyhome-validation/bin/python" scripts/run-contract-tests.py --root . --suite cluster-gate`
 
 ### Reporting

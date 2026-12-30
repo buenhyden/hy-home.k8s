@@ -93,16 +93,14 @@ class PlatformAssuranceTests(unittest.TestCase):
             self.assertEqual(ASSURANCE.manifest_paths(root, ["gitops/gone.yaml"]), [])
             self.assertEqual(
                 ASSURANCE.manifest_paths(root),
-                [Path(name) for name in sorted(names[:-1])],
+                [Path(name) for name in sorted(names)],
             )
             self.assertEqual(
-                ASSURANCE.manifest_paths(root, ["scripts/validate-k8s-manifests.sh"]),
-                [Path(name) for name in sorted(names[:-1])],
+                ASSURANCE.manifest_paths(root, ["scripts/validate-policy-gates.sh"]),
+                [Path(name) for name in sorted(names)],
             )
             self.assertEqual(
-                ASSURANCE.manifest_paths(
-                    root, ["policy/conftest/main.rego"], policy=True
-                ),
+                ASSURANCE.manifest_paths(root, ["policy/conftest/main.rego"]),
                 [Path(name) for name in sorted(names)],
             )
             with self.assertRaises(ASSURANCE.AssuranceError):
@@ -120,6 +118,7 @@ class PlatformAssuranceTests(unittest.TestCase):
             root = Path(raw)
             (root / "gitops").mkdir()
             (root / "infrastructure").mkdir()
+            (root / "examples").mkdir()
             relative = "gitops/new\nline.yaml"
             (root / relative).write_text("kind: ConfigMap\n")
             completed = subprocess.run(
@@ -143,6 +142,7 @@ class PlatformAssuranceTests(unittest.TestCase):
             root = Path(raw)
             (root / "gitops").mkdir()
             (root / "infrastructure").mkdir()
+            (root / "examples").mkdir()
             completed = subprocess.run(
                 [sys.executable, str(SCRIPT), "--root", str(root), "--manifest-paths"],
                 capture_output=True,

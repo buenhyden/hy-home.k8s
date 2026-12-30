@@ -1,10 +1,10 @@
 ---
 title: "Network Reviewer Responsibility"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 ---
 
 # network-reviewer Responsibility
@@ -71,7 +71,7 @@ Run `.agents/workflows/work-lifecycle.md#completion` before returning results.
 
 #### Validation and Refresh
 
-Per [work lifecycle](../workflows/work-lifecycle.md), this role reads the repository-static results of `bash scripts/validate-k8s-manifests.sh` and the external-service endpoint checker and cites manifest `file:line`; live ingress, DNS and TLS behavior is the live lane and stays unobserved. Report findings, not a lane PASS. Review this role when its responsibility changes; update machine references only in the registry.
+Per [work lifecycle](../workflows/work-lifecycle.md), this role reads the repository-static results of `bash scripts/validate-policy-gates.sh` and the external-service endpoint checker and cites manifest `file:line`; live ingress, DNS and TLS behavior is the live lane and stays unobserved. Report findings, not a lane PASS. Review this role when its responsibility changes; update machine references only in the registry.
 
 ## 관계와 출처
 

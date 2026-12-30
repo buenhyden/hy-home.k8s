@@ -1,6 +1,6 @@
 ---
 title: "workloads"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -48,7 +48,7 @@ handling 검증 명령을 명시하는지 확인한다.
 
 | Workload | Purpose and owner | Lifecycle and config | Dependencies, routes, secrets | Validation and operations |
 | --- | --- | --- | --- | --- |
-| `adminer` | Reference admin workload owned by platform maintainers and app operators. | Managed by the local apps ApplicationSet from `gitops/workloads/adminer/kustomization.yaml`; includes Rollout, services, ingress, Istio routing, PeerAuthentication, and AnalysisTemplate. | Depends on `apps` namespace, Argo Rollouts, ingress, and Istio; no database route is declared. | Validate with `bash scripts/validate-gitops-structure.sh`, `bash scripts/validate-k8s-manifests.sh .`, and `bash scripts/check-secret-handling.sh .`; live rollout and ingress checks require intentional cluster validation. |
+| `adminer` | Reference admin workload owned by platform maintainers and app operators. | Managed by the local apps ApplicationSet from `gitops/workloads/adminer/kustomization.yaml`; includes Rollout, services, ingress, Istio routing, PeerAuthentication, and AnalysisTemplate. | Depends on `apps` namespace, Argo Rollouts, ingress, and Istio; no database route is declared. | Validate with `bash scripts/validate-gitops-structure.sh`, `bash scripts/validate-policy-gates.sh .`, and `bash scripts/check-secret-handling.sh .`; live rollout and ingress checks require intentional cluster validation. |
 
 ##### Interfaces
 
@@ -90,7 +90,7 @@ GitOps 계약에 문서화된 승인된 ExternalSecret과 외부 저장소 경�
 1. [examples/sample-app](../../examples/sample-app/README.md)의 파일 구성을 먼저 확인한다.
 2. 앱 이름, 이미지 태그, 포트, Vault 경로, ingress host를 실제 값으로 치환한다.
 3. `kustomization.yaml`에 모든 리소스가 포함되었는지 확인한다.
-4. 변경 후 `bash scripts/validate-gitops-structure.sh`, `bash scripts/validate-k8s-manifests.sh .`, `bash scripts/check-secret-handling.sh .`를 실행한다.
+4. 변경 후 `bash scripts/validate-gitops-structure.sh`, `bash scripts/validate-policy-gates.sh .`, `bash scripts/check-secret-handling.sh .`를 실행한다.
 
 ###### Link Basis
 
