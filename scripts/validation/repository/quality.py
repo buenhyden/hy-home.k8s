@@ -1123,8 +1123,8 @@ def labeler_codeowners_registry_parity_gaps(
     registry_data: dict,
     tracked: set[str],
 ) -> list[str]:
-    """Verify .github/labeler.yml and .github/CODEOWNERS stay aligned with
-    tracked top-level surfaces and scripts/validation/registry.json, and that
+    """Verify .github/labeler.yml and .github/CODEOWNERS stay aligned with every
+    tracked file and scripts/validation/registry.json, and that
     neither names a path twice or hides one rule behind another."""
 
     def _strings(node) -> list[str]:
