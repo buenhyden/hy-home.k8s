@@ -1603,12 +1603,13 @@
         }
       ],
       "validators": [
+        "repository-quality",
         "secret-handling"
       ],
       "protectedLevel": "review",
       "fallback": {
         "status": "FAIL",
-        "reason": "Archive content is not validated; changes only rerun secret scanning."
+        "reason": "Archive records require archive metadata and secret scanning."
       },
       "evidenceLane": "repo-static"
     },

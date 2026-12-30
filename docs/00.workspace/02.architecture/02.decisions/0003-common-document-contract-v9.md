@@ -1,10 +1,10 @@
 ---
 title: "Common Document Contract v9 and Governed Router Envelopes"
-version: "2.1.2"
+version: "2.1.3"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0003"
 scope:
   subject: "hy-home.k8s"
@@ -118,11 +118,15 @@ section or lifecycle rule; the adapter holds them. The Registry's
 ([WS-ADR-0015](./0015-registry-schema-version-semver.md)) independent of the
 shared contract version.
 
-The public Registry keeps `$schema`, `$id`, `schema_version`, `profiles` and
-`lifecycle_domains`, and carries the contract sections `readme_navigation`,
-`document_language`, `shared_contract` and `common_document_contract`. Profile
-families are `common`, `evaluation`, `governance`, `operation`, `reference` and
-`sdlc`; modes are `authored`, `router`, `template`, `native` and `non-target`.
+The public Registry (`docs/99.templates/registry.json`, currently SemVer
+`22.x`) carries `$schema`, `$id`, `schema_version`, `profiles`,
+`lifecycle_domains`, `readme_navigation`, `document_language`,
+`shared_contract`, `common_document_contract`, `common_forms`,
+`frontmatter_keys`, `frontmatter_dialect`, `work_residue`,
+`relationship_contract`, `policy_rule_ids` and `reference_contract`. Profile
+families are `common`, `evaluation`, `governance`, `operation`, `product`,
+`reference`, `sdlc` and `workspace`; modes are `authored`, `router`,
+`template`, `native` and `non-target`.
 Fields use snake_case. Authored classification uses only `type`, whose value is
 the profile's lowercase kebab-case `family/kind` ID.
 
@@ -156,7 +160,7 @@ and version remain independent.
 
 **Schema and template grammar**
 
-`contracts/frontmatter.schema.json` is the sole authored frontmatter scalar and
+`docs/99.templates/01.contracts/frontmatter.schema.json` is the sole authored frontmatter scalar and
 array grammar in this repository. The Registry owns per-profile required,
 optional, forbidden, ordered, constant and enumerated facts.
 
@@ -195,9 +199,10 @@ and `scripts/release.py` own release preparation and publication
 repository work, and hosted CI, provider and live evidence stay external and
 are not inferred from local validation.
 
-`docs/98.archive/` is unvalidated and outside the document inventory
+`docs/98.archive/` is outside the document inventory for body validation
 ([WS-ADR-0008](./0008-unvalidated-archive.md)): no archive family, evidence mode,
-generation-aware reader or archive validation applies.
+or generation-aware reader applies, while archived durable records carry
+mandatory `ARCHIVE-METADATA` alongside secret scanning (`DOCLIFE-R020`).
 
 ##### Lifecycle Traceability
 
@@ -247,8 +252,8 @@ requires a new decision, profile, lifecycle, template and consumer analysis.
 | Decision element | Implementation owner | Verification |
 | --- | --- | --- |
 | Shared contract and local profile adapters | `docs/99.templates/registry.json` (`common_document_contract`, `profiles`) and `docs/99.templates/01.contracts/common-document-contract.json` | strict Registry and authority validation |
-| Public Registry model and lifecycle binding | `docs/99.templates/registry.json` and `contracts/document-profile.schema.json` | strict Registry and authority validation |
-| Frontmatter value grammar and canonical quoting | `contracts/frontmatter.schema.json` and Markdown validator | positive corpus plus `FM-QUOTE` negative test |
-| Template binding and placeholder grammar | Registry and `templates/` | parity, orphan, duplicate and residue tests |
+| Public Registry model and lifecycle binding | `docs/99.templates/registry.json` and `docs/99.templates/01.contracts/document-profile.schema.json` | strict Registry and authority validation |
+| Frontmatter value grammar and canonical quoting | `docs/99.templates/01.contracts/frontmatter.schema.json` and Markdown validator | positive corpus plus `FM-QUOTE` negative test |
+| Template binding and placeholder grammar | Registry and `docs/99.templates/02.templates/` | parity, orphan, duplicate and residue tests |
 | Router envelopes | Registry-selected current Markdown corpus | strict Markdown and link/owner validation |
-| Archive | N/A — unvalidated ([WS-ADR-0008](./0008-unvalidated-archive.md)) | N/A |
+| Archive | `scripts/validation/archive_metadata.py` (`DOCLIFE-R020`, [WS-ADR-0008](./0008-unvalidated-archive.md)) | `ARCHIVE-METADATA` and secret scanning |

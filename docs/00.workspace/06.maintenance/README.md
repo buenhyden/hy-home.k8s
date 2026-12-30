@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/06.maintenance"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 
 # 00.workspace/06.maintenance
@@ -35,7 +35,7 @@ updated: "2026-12-22"
 
 ##### Excluded Responsibilities
 
-제품 운영 절차는 Stage 05가 소유한다. 이 stage의 영속 workspace 규칙, 임시 제품 설계와 지속하는 docs05 owner의 관계는 [Workspace README](../README.md#excluded-responsibilities)를 따르며 이 목록은 그 규칙을 복제하지 않는다. 세 번째 지원 제공자 Antigravity의 capability는 별도로 확인하며, Gemini CLI는 대상이 아니다.
+제품 운영 절차는 Stage 05가 소유한다. 이 stage의 영속 workspace 규칙과 다른 stage의 경계는 [Workspace README](../README.md#excluded-responsibilities)를 따르며 이 목록은 그 규칙을 복제하지 않는다.
 
 #### Current Contents
 
@@ -43,7 +43,7 @@ updated: "2026-12-22"
 
 | Path | Purpose |
 | --- | --- |
-| [`./0001-reference-maintenance-runbook.md`](./0001-reference-maintenance-runbook.md) | Stage 90 Audit/Data/Research pack 유지보수 |
+| [0001-reference-maintenance-runbook.md](./0001-reference-maintenance-runbook.md) | Stage 90 Audit/Data/Research pack 유지보수 |
 
 ##### Owners
 
@@ -53,7 +53,7 @@ updated: "2026-12-22"
 
 ##### Entry Points
 
-1. 새 Runbook은 `docs/99.templates/02.templates/00.workspace/ws-maintenance-guide.template.md`에서 시작한다.
+1. 새 Runbook은 [ws-maintenance-guide.template.md](../../99.templates/02.templates/00.workspace/ws-maintenance-guide.template.md)에서 시작한다.
 
 ###### Upstream and Downstream
 

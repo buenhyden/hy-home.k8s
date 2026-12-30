@@ -1,10 +1,10 @@
 ---
 title: "Package Exit and Current Namespace Identity"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0019"
 scope:
   subject: "hy-home.k8s"
@@ -177,7 +177,7 @@ through no admission path. A02B gave the workspace (`WS-`) and product
 across both areas in Decision 2 no longer holds; each family numbers
 separately. The Archived Lineage tables are removed, so Decision 4's
 "until then they stay" is past. The `--cutover-candidate` option named in
-결정 범위 and Decision 3 is being removed from the lifecycle validator and
+결정 범위 and Decision 3 has been removed from the lifecycle validator and
 is no longer an admission path. Every other clause stays.
 
 **Sources**
@@ -207,9 +207,9 @@ stays accepted for all other clauses.
   package. Decision 3's recovery evidence no longer applies to a finished
   Stage 03 package and stays for every other Git-history-only disposition.
   Decisions 1, 2, 5, 6 and 7 and the Task-owned record of Decision 4 stay.
-- [WS-ADR-0001](0001-authority-first-sdlc-and-agent-governance-convergence.md),
-  [WS-ADR-0002](0002-current-corpus-retention-and-validation-ownership.md) and
-  [WS-ADR-0009](0009-governance-decision-current-state-amendment.md) Decision 2
+- [WS-ADR-0001](0001-authority-first-sdlc-and-agent-governance-convergence.md)
+  and [WS-ADR-0002](0002-current-corpus-retention-and-validation-ownership.md)
+  (plus former `WS-ADR-0009` Decision 2, retired after folding into target ADRs)
   repeat the lineage summary of a replaced or withdrawn ADR. That step reads
   through Decision 4 above: the summary is optional, while deletion in the
   same change, `supersedes` and Traceability stay. WS-ADR-0001's sentence that
@@ -224,7 +224,7 @@ stays accepted for all other clauses.
 | [WS-ADR-0010](0010-manual-document-disposition-review.md) | Supersedes only Decision 4's Archived Lineage recording and Decision 3's recovery proof for a finished Stage 03 package; every other clause stays | N/A — a durable decision keeps no link into the temporary Spec stage; the owning Task records the change |
 | [WS-ADR-0001](0001-authority-first-sdlc-and-agent-governance-convergence.md) | Narrows the replaced-ADR lineage summary to optional and reads the never-reused sentence against the current namespace; every other clause stays | N/A — a durable decision keeps no link into the temporary Spec stage; the owning Task records the change |
 | [WS-ADR-0002](0002-current-corpus-retention-and-validation-ownership.md) | Narrows only the replaced-ADR lineage summary to optional; every other clause stays | N/A — a durable decision keeps no link into the temporary Spec stage; the owning Task records the change |
-| [WS-ADR-0009](0009-governance-decision-current-state-amendment.md) | Narrows only Decision 2's lineage summary to optional; every other clause stays | N/A — a durable decision keeps no link into the temporary Spec stage; the owning Task records the change |
+| N/A — former `WS-ADR-0009` retired after its valid clauses moved to owner ADRs | Narrows only Decision 2's lineage summary to optional prior to retirement | N/A — a durable decision keeps no link into the temporary Spec stage; the owning Task records the change |
 
 #### 결정의 결과
 
@@ -245,26 +245,19 @@ stays accepted for all other clauses.
 
 ##### 후속 조치
 
-The owning Task records implementation, checks, review, delivery and the
-pending acceptance of this decision. The lifecycle and authoring policies and
-the Stage 01–03 agent rules and READMEs are aligned by their owners in the
-same change. P17 owns the cutover itself: the approved candidate record, the
-renumbering and the removal of the lineage tables; none of it is performed
-here. If the decision fails or is rejected, a corrective change restores the
-lineage requirement in the validator and the policy; the existing tables are
-untouched until P17, so nothing is lost before then. Verification is the
-focused regressions named under 권한과 효력 and an isolated rehearsal
-of the candidate that shows continuous numbering and a new Spec 0001.
+The operator accepted this decision on 2026-12-02, P17 finished on 2026-12-12
+(removing Archived Lineage tables and completing final renumbering), and
+`--cutover-candidate` was subsequently removed from the lifecycle validator.
 
 ## 적용과 확인
 
 ### 적용 방법
 
-Apply the four decisions when a Stage 03 package exits, when a new document identifier is issued and when the cutover candidate is prepared. Read WS-ADR-0010 and WS-ADR-0011 together with the Supersession clauses above.
+Apply Decisions 1, 2 and 4 when a Stage 03 package exits or a new document identifier is issued. Read WS-ADR-0010 and WS-ADR-0011 together with the Supersession clauses above.
 
 ### 확인 기준
 
-Check the staged package-exit shape, the identifier comparison and the candidate record with the lifecycle validator, and report holds, consumers, authority and obligation transfer as manual review. A static pass is not acceptance of this decision.
+Check the staged package-exit shape and current-namespace identifier comparison with `scripts/validate-document-lifecycle.py --mode strict`, and report holds, consumers, authority and obligation transfer as manual review. A static pass is not acceptance of this decision.
 
 ## 관계와 출처
 

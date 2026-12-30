@@ -1,10 +1,10 @@
 ---
 title: "Current Corpus Retention and Validation Ownership"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0002"
 scope:
   subject: "hy-home.k8s"
@@ -144,10 +144,10 @@ proof, and Git recovery proof. Accepted work-system ADRs remain in
 durable purpose. A product ADR or Architecture Description in Stage 02 is
 transient design for the change in progress: once the change is complete, a
 meaning that must stay true is promoted to its durable owner (Stage 05 for an
-operating fact) and the Stage 02 file is retired by its own change. A
-superseded or withdrawn ADR is summarized in the owning AD's Archived Lineage
-table and deleted in the same change, and the successor names it in
-`supersedes` and Traceability.
+operating fact) and the Stage 02 file is retired by its own change. A superseded or withdrawn ADR is deleted in the same change once manual
+disposition review (`DOCLIFE-R014`/`R015`) is satisfied, and the successor names
+it in `supersedes` and Traceability; Archived Lineage tables were retired by
+[WS-ADR-0019](./0019-package-exit-and-current-namespace-identity.md).
 
 Historical status does not exempt a document from current governance. A
 historical body that is not a decision record and has no current consumer is
@@ -192,9 +192,10 @@ progress ledger of execution state. The work residue ledger of
 [WS-ADR-0014](./0014-work-residue-ledger-amendment.md) holds residue pointers
 only, never instance state, and is not one.
 
-Consistent with accepted WS-ADR-0001, a frontmatter-free package `README.md` is a
-navigation projection, not an authored lifecycle artifact. Every Stage 03 work
-unit, including a draft package, owns its thin router. Router creation and
+Router `README.md` files carry a governed identity-free envelope (`status: active`
+as a routing constant, no `artifact_id` or lifecycle binding) as amended by
+[WS-ADR-0003](./0003-common-document-contract-v9.md), while Stage 03 packages
+carry no package-level `README.md` (`AUTHOR-R010`). Router creation and
 updates are governed by the Markdown profile plus link and owner checks; they
 are not lifecycle state-transition events, and no archive record is created
 solely to admit navigation.
@@ -239,9 +240,10 @@ to recover a deleted path are valid uses. A working branch, baseline branch,
 current HEAD, ordinary document, validator, registry, template, line number,
 or corpus snapshot must not be pinned as permanent current policy.
 
-Git is the default full-body archive. Stage 98 is unvalidated
-([WS-ADR-0008](./0008-unvalidated-archive.md)): no validator reads it, and it
-holds no generated prior-body clone or redirect chain. Routine move, merge, supersession, and deletion rely on Git and
+Git is the default full-body archive. Stage 98 is outside document-inventory
+body validation ([WS-ADR-0008](./0008-unvalidated-archive.md)): only secret
+scanning and `ARCHIVE-METADATA` (`DOCLIFE-R020`) apply to archived durable
+records, and it holds no generated prior-body clone or redirect chain. Routine move, merge, supersession, and deletion rely on Git and
 current links without generating one archival record per source document.
 
 ##### 권한과 효력
@@ -308,9 +310,9 @@ No follow-up work or re-review condition is recorded in this decision; the work 
 ### 관련 문서
 
 This ADR supersedes the current lineage and routing control-plane decisions of
-five former decisions, which are summarized in
-the Archived Lineage table of
-WS-AD-0001.
+five former decisions (retired from the tree; Git history retains them, and
+Archived Lineage tables were removed at P17 under
+[WS-ADR-0019](./0019-package-exit-and-current-namespace-identity.md)).
 The agent topology owner is `.agents/roles/registry.json`.
 
 [WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md)

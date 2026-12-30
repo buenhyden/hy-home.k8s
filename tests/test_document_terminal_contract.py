@@ -510,7 +510,7 @@ class Stage99TerminalAuthorityTests(unittest.TestCase):
         markdown = load_validator("frontmatter_quote", VALIDATOR_PATHS["markdown"])
         registry = markdown.load_registry(REPOSITORY_ROOT)
         path = PurePosixPath(
-            "docs/02.architecture/01.descriptions/0003-current-local-gitops-platform.md"
+            "docs/05.operations/01.guides/0005-local-gitops-platform.md"
         )
         profile = markdown.classify_path(registry, path)
         source = (REPOSITORY_ROOT / path).read_text(encoding="utf-8")

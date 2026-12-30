@@ -126,7 +126,7 @@ and `gitops/apps/root/platform-traefik-app.yaml`.
 
 [REQ-0004-FR-0003](../../01.requirements/0004-current-local-gitops-platform.md)
 and [REQ-0004-FR-0004](../../01.requirements/0004-current-local-gitops-platform.md);
-[PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md).
+[PROD-AD-0003](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md).
 
 **Supersession**
 
@@ -178,7 +178,7 @@ cluster state is claimed.
 | Relation | Target |
 | --- | --- |
 | requires | [Current local GitOps platform requirements](../../01.requirements/0004-current-local-gitops-platform.md) |
-| designs | [PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md) |
+| designs | [PROD-AD-0003](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) |
 
 ### 외부 근거
 

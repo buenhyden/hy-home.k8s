@@ -1,10 +1,10 @@
 ---
 title: "Approval and Safety Policy"
-version: "3.0.6"
+version: "3.0.7"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0002"
 scope:
   subject: "hy-home.k8s"
@@ -50,7 +50,7 @@ confined by tool permissions (SAFE-R011, SAFE-R012 and SAFE-R017 to
 SAFE-R019) is owned once by the
 [agent safety execution policy](../../../.agents/governance/approval-and-safety.md).
 
-- Operations Index (`docs/05.operations/README.md`)
+- [Operations Index](../../05.operations/README.md)
 
 #### 단계별 검증 매트릭스
 
@@ -109,15 +109,11 @@ than asking the human to repeat a completed routine review.
 
 **Same-request handoff**
 
-A same-request or same-Task move to another branch or linked worktree creates
-no new authority and removes none. Re-review the target before the first write
-and ask or block only for the changed impact; an unchanged, already approved
-scope proceeds. Delivery commands stay with the [Git policy](../03.process/0004-git.md#same-request-handoff-and-dependency-cooldown)
-and the agent delivery owner, and numeric, command-line and native-provider
-settings stay with their own owners.
-
-The general ban on force push and history rewrite stays under GIT-R005 in the
-Git policy.
+A same-request or same-Task move to another branch or linked worktree follows
+[Git policy same-request handoff](../03.process/0004-git.md#same-request-handoff-and-dependency-cooldown)
+and grants no new push, merge, discard or protected-action authority. The
+general ban on force push and history rewrite stays under `GIT-R005` in the
+[Git policy](../03.process/0004-git.md).
 
 <a id="operator-approval-route"></a>
 
@@ -152,8 +148,10 @@ This policy states no exception condition of its own; the operator approval rout
 **Approval and Review**
 
 Approval and review conditions are stated under [Requirements](#requirements).
-
-A Python or Node script that opens files itself stays outside shell-write observation, and so do permission rules that match shell file commands, so instruction-level and rule-level controls are advisory for that class. SAFE-R018 states that `read-only-evidence` names what the registry grants, not what an operating system enforces, and the providers (Claude, Codex and Antigravity) differ under that one name. External checks that were not executed are reported as such rather than counted as passed.
+Agent-layer shell-write observation limits and `read-only-evidence` permission
+boundaries (`SAFE-R017` and `SAFE-R018`) are owned once by the
+[agent safety execution policy](../../../.agents/governance/approval-and-safety.md).
+External checks that were not executed are reported as such rather than counted as passed.
 
 ## 적용과 확인
 

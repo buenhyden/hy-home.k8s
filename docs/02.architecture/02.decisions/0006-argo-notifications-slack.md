@@ -76,7 +76,7 @@ Accepted — 2026-03-30
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| [Architecture owner](../01.descriptions/0002-argo-notifications-slack.md) | N/A — first decision; no whole-document supersession | N/A — no active Spec package |
+| [Architecture owner](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) | N/A — first decision; no whole-document supersession | N/A — no active Spec package |
 
 #### 결정의 결과
 
@@ -105,5 +105,5 @@ Slack token bootstrap is performed only as a human-approved external OpenBao tas
 ### 관련 문서
 
 - **Requirement**: [REQ-0002](../../01.requirements/0002-argo-notifications-slack.md) — REQ-0002-FR-0001, REQ-0002-FR-0002, REQ-0002-FR-0003, REQ-0002-NFR-0001, REQ-0002-IF-0001, REQ-0002-IF-0002
-- [ARD](../01.descriptions/0002-argo-notifications-slack.md)
+- [ARD](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)
 - **Spec**: N/A — no active Spec package

@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/05.environment"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 
 # 00.workspace/05.environment
@@ -31,8 +31,8 @@ updated: "2026-12-22"
 
 Git hook 연결·실패 조건은 [Git Policy](../03.process/0004-git.md), QA 명령과
 구현은 [scripts README](../../../scripts/README.md), native provider의
-권한·sandbox 설정은 `.claude/`와 `.codex/`가 소유한다. 이 collection은
-비밀 값, live cluster 접근, 전역 설정의 현재 값을 기록하지 않는다. 이 stage의 영속 workspace 규칙, 임시 제품 설계와 지속하는 docs05 owner의 관계는 [Workspace README](../README.md#excluded-responsibilities)를 따르며 이 목록은 그 규칙을 복제하지 않는다. 세 번째 지원 제공자 Antigravity의 capability는 별도로 확인한다.
+권한·sandbox·후크 등록은 `.claude/`, `.codex/`, `.agents/providers/antigravity/`(및 `.agents/hooks.json`·`.agents/agents/`)가 소유한다. 이 collection은
+비밀 값, live cluster 접근, 전역 설정의 현재 값을 기록하지 않는다. 이 stage의 영속 workspace 규칙과 다른 stage의 경계는 [Workspace README](../README.md#excluded-responsibilities)를 따르며 이 목록은 그 규칙을 복제하지 않는다.
 
 #### Current Contents
 

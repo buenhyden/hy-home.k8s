@@ -1,10 +1,10 @@
 ---
 title: "Work Residue Ledger Amendment"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0014"
 scope:
   subject: "hy-home.k8s"
@@ -56,9 +56,10 @@ The accepted clauses read more broadly than that rule:
 [REQ-0003](../../../01.requirements/0003-workspace-agent-governance-platform.md)
 FR-0019 and FR-0022 and
 [WS-AD-0001](../01.descriptions/0001-workspace-agent-governance-platform.md) carry the
-same reading. Stage 02 rule 3 forbids editing an accepted decision in place, and
-[WS-ADR-0009](./0009-governance-decision-current-state-amendment.md) set the
-pattern of one record that narrows named clauses. The retired structure stays
+same reading. At the time of this decision, a separate amendment record (the
+former `WS-ADR-0009`, later folded into its target ADRs and retired) set the
+pattern of one record that narrows named clauses; later `AUTHOR-R013` also
+admitted operator-approved in-place revision. The retired structure stays
 retired: `scripts/validation/repository/quality.py` refuses a tracked
 `progress.md`, and `tests/test_common_agents_document_routes.py` keeps the
 `.agents` routes registered. These, not a governance validator, are the guards
@@ -169,8 +170,10 @@ with this text.
 
 ##### 후속 조치
 
-- **Operational**: none until package 2; until then no ledger file exists and
-  Plan and Task review shows package-local state.
+- **Operational**: Completed — `docs/03.specs/work-residue-ledger.json`,
+  `docs/99.templates/01.contracts/work-residue-ledger.schema.json`,
+  `scripts/work-residue-ledger.py`, and
+  `scripts/validate-work-residue-ledger.py` are implemented and active.
 
 ## 관계와 출처
 

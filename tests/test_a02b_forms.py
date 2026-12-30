@@ -123,11 +123,18 @@ class A02BFormTests(unittest.TestCase):
                     )
 
     def test_an_identity_of_another_family_or_number_fails(self) -> None:
+        empty_corpus_folders = {
+            "workspace/project": PurePosixPath("docs/00.workspace/01.project"),
+            "product/architecture-description": PurePosixPath(
+                "docs/02.architecture/01.descriptions"
+            ),
+        }
         for _, (profile_id, template_id) in A02B_FORMS:
-            # The project form has no document yet and shares the glossary folder.
-            folder = self.documents.get(
-                profile_id, self.documents["workspace/glossary"]
-            ).parent
+            folder = (
+                self.documents[profile_id].parent
+                if profile_id in self.documents
+                else empty_corpus_folders[profile_id]
+            )
             name = "glossary" if profile_id == "workspace/glossary" else "example"
             path = folder / f"0072-{name}.md"
             profile = MARKDOWN.classify_path(self.registry, path)

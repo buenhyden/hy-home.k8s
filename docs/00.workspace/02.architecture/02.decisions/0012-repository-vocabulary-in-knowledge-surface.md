@@ -1,10 +1,10 @@
 ---
 title: "Repository Vocabulary in the Knowledge Surface"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0012"
 scope:
   subject: "hy-home.k8s"
@@ -84,7 +84,10 @@ the requirement settles the path.
    step, command, transition or check algorithm, and policies do not redefine
    its terms.
 2. **Pointer documents unchanged.** Every other document under
-   `.agents/knowledge/` stays pointer material as WS-ADR-0004 Decision 3 says.
+   `.agents/knowledge/` stays pointer material as WS-ADR-0004 Decision 3 says,
+   aside from reviewed domain-fact records admitted under
+   [WS-ADR-0005](./0005-agent-contract-and-resource-ownership.md) (such as the
+   `knowledge-fact` block in `.agents/knowledge/domains.md`).
 3. **Enforcement.** The knowledge validator routes the glossary by file name to
    a term-table check: unique well-formed IDs, existing owner paths and no
    twelve-word span copied from a named owner, counting Latin and Hangul words.

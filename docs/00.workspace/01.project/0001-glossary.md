@@ -1,10 +1,10 @@
 ---
 title: "K8s Workspace Vocabulary"
-version: "4.0.1"
+version: "4.0.2"
 type: "workspace/glossary"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 artifact_id: "WS-PRJ-0001"
 scope:
   subject: "hy-home.k8s"
@@ -12,7 +12,7 @@ scope:
 created: "2026-12-14"
 ---
 
-# Repository Vocabulary
+# K8s Workspace Vocabulary
 
 ## 문서 개요
 
@@ -32,7 +32,7 @@ platform은 이 어휘의 정의를 유지한다. 적용 경계는 이 절 아�
 
 #### 용어 정의 규칙
 
-이 저장소의 Kubernetes와 GitOps 작업에서 쓰는 로컬 용어의 의미를 정의한다. 공통 작업·거버넌스 어휘의 단일 소유자는 [Common Repository Vocabulary](../../../.agents/knowledge/glossary.md)다. 각 행은 용어, 한국어 표기, 정의, 범위, 혼동할 용어와 소유자를 갖고, 소유자 링크가 구체적 구조와 운영 규칙을 맡는다. 공통 용어의 정의는 복사하지 않고 위 소유자에서 읽는다.
+이 저장소의 Kubernetes와 GitOps 작업에서 쓰는 로컬 용어의 의미를 정의한다. 공통 작업·거버넌스 어휘의 단일 소유자는 [Common Repository Vocabulary](../../../.agents/knowledge/glossary.md)다. 각 행은 용어 ID, 영문 용어, 한국어 표기, 정의, 혼동할 용어, 정책 소유자 링크와 계약 판본을 갖고, 소유자 링크가 구체적 구조와 운영 규칙을 맡는다. 공통 용어의 정의는 복사하지 않고 위 소유자에서 읽는다.
 
 대문자 MUST, MUST NOT, SHOULD, MAY는 RFC 2119와 RFC 8174의 읽기 규칙을 따른다. 이 문서는 뜻을 설명하며 표현 자체로 권한을 만들지 않는다.
 

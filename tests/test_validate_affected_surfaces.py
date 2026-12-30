@@ -242,7 +242,11 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             ("tests/test_ci_branch_metadata.py", {"ci-python-contract"}),
             (
                 "docs/98.archive/completed/03.specs/route-probe/spec.md",
-                {"secret-handling"},
+                {"repository-quality", "secret-handling"},
+            ),
+            (
+                "docs/98.archive/0016-accepted-decision-retained-form.md",
+                {"repository-quality", "secret-handling"},
             ),
             ("docs/99.templates/registry.json", {"affected-surface-contract"}),
             ("gitops/apps/root/kustomization.yaml", {"platform-assurance"}),

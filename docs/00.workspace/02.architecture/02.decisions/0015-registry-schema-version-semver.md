@@ -1,10 +1,10 @@
 ---
 title: "Registry Schema Version SemVer Amendment"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0015"
 scope:
   subject: "hy-home.k8s"
@@ -22,15 +22,18 @@ created: "2026-12-14"
 
 This amendment records that the Stage 99 registry value
 `schema_version` is a SemVer string, not an integer. The declared generation 10
-maps to `10.0.0` and the current value is `11.0.0`. It amends the current-state
-sentences of accepted [WS-ADR-0003](./0003-common-document-contract-v9.md) and
-Decision 1 of accepted [WS-ADR-0013](./0013-registry-common-form-model.md) that
-name the integer, as WS-ADR-0013 amended WS-ADR-0003. Both ADRs keep their bodies and
-every other clause stays.
+maps to `10.0.0`, the initial adoption value was `11.0.0`, and the live edition
+is owned by `docs/99.templates/registry.json` (currently `22.x`). It amends the
+current-state sentences of accepted
+[WS-ADR-0003](./0003-common-document-contract-v9.md) and Decision 1 of accepted
+[WS-ADR-0013](./0013-registry-common-form-model.md) that name the integer, as
+WS-ADR-0013 amended WS-ADR-0003. Both ADRs keep their bodies and every other
+clause stays.
 
-This record is written in the retained accepted-ADR form. The current user
-accepted this decision on 2026-11-14. The acceptance is recorded in the owning
-Task. It accepts no criterion by itself.
+This record uses the core decision form (converted after A02B retired the
+retained accepted-ADR form). The current user accepted this decision on
+2026-11-14. The acceptance is recorded in the owning Task. It accepts no
+criterion by itself.
 
 ## 내용 계약
 
@@ -158,9 +161,9 @@ strings. Every other clause stays.
 - Editing the body of WS-ADR-0003 or WS-ADR-0013, or any other clause of either.
 - Changing any profile, form, template, lifecycle domain or section content,
   which is the profile content version.
-- The integer versions of other files: the agent role registry and the two
-  provider bindings, the validation registry, the work residue ledger and the
-  workspace memory database.
+- The integer versions of other files: the agent role registry and the three
+  provider bindings (Claude, Codex, Antigravity), the validation registry, the
+  work residue ledger and the workspace memory database.
 - Contract Versions, Document Revisions, artifact identities and package
   edition labels.
 
@@ -171,11 +174,11 @@ strings. Every other clause stays.
 - **Operational**: a MAJOR step edits one constant of the code, one of the
   guard, the registry value and the schema `const` together, and an old blob
   stays readable while the history window reaches it. The integer branch of the
-  reader function ends when no replayed commit predates this change.
+  reader function was removed on 2026-12-15 (see Current-state clarification above).
 
 ##### 후속 조치
 
-No follow-up work item is stated in this document; the end of the integer branch of the reader function is stated in the Operational item of 영향.
+Completed: the SemVer `schema_version` format is active in `docs/99.templates/registry.json` and the legacy integer branch of the history reader was removed on 2026-12-15.
 
 ## 관계와 출처
 

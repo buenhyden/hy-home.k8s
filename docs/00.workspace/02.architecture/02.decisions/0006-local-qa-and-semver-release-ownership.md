@@ -1,10 +1,10 @@
 ---
 title: "Local QA and SemVer Release Ownership"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0006"
 scope:
   subject: "hy-home.k8s"
@@ -134,12 +134,13 @@ creating another state owner or weakening failure diagnostics.
 The hosted `ci-summary` job owns branch metadata validation and its
 branch-policy verdict. Missing metadata, an invalid PR base or source branch,
 or an unexpected event/ref fails closed; PR branch policy is not applicable
-on main. A separate hosted PR style check may run the same declared style
-rules against its distinct merge SHA/run; it does not inherit local PASS.
-Historical hosted full, unit and document-content QA stay `NOT_RUN` when
-unexecuted and do not become current completion gates when the metadata
-summary or style check succeeds. Deployment style
-evidence requires an actual deployment workflow and run. Actual remote
+on main. The separate hosted `style-pr` job was extended by
+[WS-ADR-0017](./0017-affected-pr-gitops-validation.md) and `.github/workflows/ci.yml`
+to aggregate the selected `style`, `nonstyle` (13 security/syntax hooks), and
+affected `purpose` (including CI lock and static GitOps) leaves against the exact
+PR merge SHA/run; it does not inherit local PASS. Historical hosted full QA stays
+`NOT_RUN` when unexecuted and does not become a current completion gate. Deployment
+style evidence requires an actual deployment workflow and run. Actual remote
 required checks remain an observed external boundary.
 
 **Coverage transfer before retirement**

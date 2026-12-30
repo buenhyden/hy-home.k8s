@@ -1,10 +1,10 @@
 ---
 title: "Common Knowledge and Prompt Surfaces"
-version: "2.0.3"
+version: "2.0.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0004"
 scope:
   subject: "hy-home.k8s"
@@ -104,8 +104,9 @@ one without duplicating the owners that already exist.
 2. `.agents/skills/<id>/SKILL.md` owns existing callable procedures. Codex uses
    its project skill discovery path; Claude uses per-skill relative links in
    `.claude/skills/`; Antigravity, the third supported provider, uses the same
-   common `.agents/skills/` path as its shared owner, and its native surface is
-   added by its implementing change. A standalone command-line run is not a native child
+   common `.agents/skills/` path as its shared owner, with its tracked native
+   surface at `.agents/hooks.json`, `.agents/agents/` and
+   `.agents/providers/antigravity/`. A standalone command-line run is not a native child
    execution of any provider. The packages require explicit invocation, and their
    procedures preserve all role, user approval and secret boundaries.
 3. `.agents/workflows/` owns the two ordinary lifecycle/delegation procedures.
@@ -173,10 +174,7 @@ has its owner in `.agents/evaluations/`.
 
 ##### 후속 조치
 
-Both directories add validation obligations before they add value: each needs a
-Stage 99 profile, a template, coverage in the affected-surface contract, and at
-least one named consumer. A directory with no consumer is drift with a nicer
-path, so the adopting work is not complete when the directory exists.
+Completed: both `.agents/knowledge/` and `.agents/prompts/` carry Stage 99 profiles, templates, affected-surface coverage and active consumers validated by `validate-knowledge-surface.py` and `validate-markdown-profiles.py`. Any later addition to either surface preserves those same prerequisites.
 
 ## 관계와 출처
 

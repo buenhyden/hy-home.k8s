@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/02.architecture"
-version: "1.0.5"
+version: "2.0.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 
 # 00.workspace/02.architecture
@@ -17,9 +17,9 @@ updated: "2026-12-22"
 
 ##### Purpose
 
-> 작업 시스템(문서·에이전트·QA·전달 체계) 자체의 구조와 결정을 보존하는 architecture 영역이다.
+> 작업 시스템(문서·에이전트·QA·전달 체계)과 현재 구현된 로컬 k3d GitOps 플랫폼의 기준선 구조(AD) 및 작업 시스템 지속 결정(ADR)을 보존하는 architecture 영역이다.
 
-이 영역은 저장소에서 일하는 방식을 하나의 시스템으로 보고 그 구조(AD)와 지속 결정(ADR)을 둔다. 문서 Registry, 역할 Registry, QA Registry, 검사기, CI, Git·릴리스, 세 제공자(Claude, Codex, Antigravity)에 공통인 에이전트 거버넌스가 대상이다. 제공자별 native 값은 각 제공자 폴더가 소유하며, Antigravity의 native 표면은 `.agents/hooks.json`, `.agents/agents/`와 `.agents/providers/antigravity/`가 소유한다. 로컬 k8s GitOps 플랫폼이라는 제품의 구조와 결정은 제품 architecture(Stage 02)가 임시 설계로 다루고, 확정된 제품 사실은 Stage 05가 소유한다.
+이 영역은 저장소의 작업 시스템(`WS-AD-0001`~`0004`)과 구현 완료된 로컬 k8s 플랫폼 기준선(`WS-AD-0005`)의 아키텍처 설명서, 그리고 작업 시스템의 지속 결정(`WS-ADR-*`)을 소유한다. 제공자별 네이티브 값은 `.claude/`, `.codex/`, `.agents/hooks.json`, `.agents/agents/`, `.agents/providers/antigravity/`가 소유한다. 진행 중인 제품 변경의 임시 설계와 개별 제품 기술 결정(`PROD-ADR-*`)은 Stage 02(`docs/02.architecture/`)가, 확정된 제품 운영 통제와 절차는 [Stage 05](../../05.operations/README.md)가 소유한다.
 
 ###### Inputs and Outputs
 
@@ -27,19 +27,21 @@ updated: "2026-12-22"
 
 **In Scope**
 
-- 작업 시스템의 문맥·구성·흐름·상태·신뢰·환경 관점(WS-AD-0001)
-- 문서 계약, 에이전트 거버넌스, QA·CI, Git·릴리스, 처분에 관한 ADR
+- 워크스페이스 작업 시스템 통합·서브시스템 기준선 AD (`WS-AD-0001`~`0004`)
+- 구현 완료된 로컬 k3d GitOps 플랫폼 통합 기준선 AD (`WS-AD-0005`)
+- 문서 계약, 에이전트 거버넌스, QA·CI, Git·릴리스, 처분에 관한 작업 시스템 ADR (`WS-ADR-*`)
 
 <a id="out-of-scope"></a>
 
 **Out of Scope**
 
-- 클러스터·GitOps·네트워크·보안·관측 같은 제품 구조와 결정
-- 실행 절차와 작업 증거
+- 진행 중인 제품 변경의 임시 설계와 개별 제품 플랫폼 ADR (`docs/02.architecture/`)
+- 변경 한정 구현 계약·작업 증거 (`docs/03.specs/`)
+- 운영 통제 정책·실행 런북 (`docs/05.operations/`)
 
 ##### Excluded Responsibilities
 
-제품 구조와 결정은 `docs/02.architecture/`, 구현 계약은 `docs/03.specs/`, 운영 절차는 `docs/05.operations/`가 소유한다.
+임시 제품 설계와 개별 제품 ADR은 `docs/02.architecture/`, 변경별 구현 계약과 실행 증거는 `docs/03.specs/`, 운영 정책·런북은 [05.operations/](../../05.operations/)가 소유한다.
 
 #### Current Contents
 
@@ -47,28 +49,30 @@ updated: "2026-12-22"
 
 | Path | Purpose |
 | --- | --- |
-| [01.descriptions/](./01.descriptions/) | 작업 시스템 Architecture Description |
-| [02.decisions/](./02.decisions/) | 작업 시스템 ADR |
+| [01.descriptions/](./01.descriptions/) | 워크스페이스 작업 시스템(`WS-AD-0001`~`0004`) 및 구현된 로컬 k8s 플랫폼(`WS-AD-0005`) 기준선 Architecture Descriptions |
+| [02.decisions/](./02.decisions/) | 작업 시스템 Architecture Decision Records (`WS-ADR-*`) |
 
 ##### Owners
 
 | 질문 | 위치 |
 | --- | --- |
-| 이 결정이 제품 동작을 바꾸는가 | 제품이면 `docs/02.architecture/02.decisions/` |
-| 일하는 방식(문서·검사·전달·에이전트)을 바꾸는가 | 작업 시스템이면 [02.decisions/](./02.decisions/) |
-| 변경 후에도 유지해야 할 제품 운영 사실인가 | `docs/05.operations/`의 현재 owner. `docs/02.architecture/`는 진행 중인 변경의 일시 설계다 |
+| 워크스페이스 작업 시스템 또는 구현된 k8s 플랫폼 기준선 구조는 어디서 보는가 | [01.descriptions/](./01.descriptions/) (`WS-AD-0001`~`0005`) |
+| 일하는 방식(문서·에이전트·QA·CI·Git·릴리스·처분)의 지속 결정은 어디에 두는가 | [02.decisions/](./02.decisions/) (`WS-ADR-*`) |
+| 개별 제품 플랫폼 기술 결정(k3d·Traefik·Istio·OpenBao·Rollouts 등)은 어디에 두는가 | `docs/02.architecture/02.decisions/` (`PROD-ADR-*`) |
+| 운영자 진입 지도·통제 정책·실행 런북은 어디에 두는가 | [docs/05.operations/](../../05.operations/) (`GDE-0005`, `POL-*`, `RUN-*`) |
 
 #### Usage
 
 ##### Entry Points
 
-1. 결정이 어느 시스템을 바꾸는지로 위치를 고른다. 두 영역을 모두 바꾸면 결정의 주된 대상에 두고 다른 쪽 AD에서 링크한다.
-2. AD/ADR 형식과 상태는 워크스페이스 profile(`workspace/architecture-description`, `workspace/architecture-decision`)을 쓴다.
+1. 기준선 구조 설명은 [01.descriptions/](./01.descriptions/)에, 작업 시스템 결정은 [02.decisions/](./02.decisions/)에 둔다.
+2. AD/ADR 형식과 상태는 워크스페이스 프로필(`workspace/architecture-description`, `workspace/architecture-decision`)을 따른다.
 
 ###### Upstream and Downstream
 
 - [Workspace README](../README.md)
-- Product architecture
+- Product architecture (`docs/02.architecture/`, 임시 설계 및 `PROD-ADR-*`)
+- [05.operations](../../05.operations/README.md)
 
 ###### Policy and Templates
 
@@ -77,4 +81,4 @@ updated: "2026-12-22"
 
 ##### Checks
 
-ADR 번호는 `WS-ADR`와 `PROD-ADR` 계열이 각각 0001부터 따로 매기며 재사용하지 않는다. 처분은 문서 수명주기 정책을 따른다.
+ADR·AD 번호는 `WS-AD`/`WS-ADR`와 `PROD-AD`/`PROD-ADR` 계열이 각각 `0001`부터 따로 매기며 재사용하지 않는다. 처분은 [문서 수명주기 정책](../03.process/0003-document-lifecycle.md)을 따른다.

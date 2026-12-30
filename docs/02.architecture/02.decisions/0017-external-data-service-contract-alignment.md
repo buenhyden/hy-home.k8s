@@ -195,7 +195,7 @@ neither whole document is superseded or archived by this scoped ADR.
 
 - **Requirement:** [REQ-0004](../../01.requirements/0004-current-local-gitops-platform.md),
   FR-0001/0003/0004/0008/0010 and NFR-0002.
-- **Architecture:** [PROD-AD-0003](../01.descriptions/0003-current-local-gitops-platform.md).
+- **Architecture:** [PROD-AD-0003](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md).
 - **Specification and execution:** N/A.
 - **Operations:** [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md),
   [POL-0005](../../05.operations/02.policies/0005-app-gitops-onboarding-policy.md),

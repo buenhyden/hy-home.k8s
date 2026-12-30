@@ -1828,12 +1828,13 @@ SDLC_CORE = {
 # Architecture descriptions that state an external interface render the core
 # table; with no stated failure handling per interface it stays header-only and
 # the missing facts are residue (W04-CONTENT).
-AD_INTERFACE_TABLES = {
-    # W04-CONTENT: the interface rows written from each description's own text.
-    "0001-argo-rollouts-progressive-delivery.md": 4,
-    "0002-argo-notifications-slack.md": 5,
-    # PR #372 added the read-only K8s knowledge source interface row.
-    "0003-current-local-gitops-platform.md": 4,
+AD_INTERFACE_TABLES: dict[str, int] = {}
+WS_AD_INTERFACE_TABLES = {
+    "0001-workspace-agent-governance-platform.md": 5,
+    "0002-document-governance-and-lifecycle-architecture.md": 6,
+    "0003-agent-governance-provider-and-runtime-architecture.md": 5,
+    "0004-quality-ci-release-and-environment-architecture.md": 6,
+    "0005-local-k3d-gitops-platform.md": 7,
 }
 
 
@@ -2032,6 +2033,34 @@ class SdlcCoreBindingTests(unittest.TestCase):
                 relative = PurePosixPath((folder / name).relative_to(ROOT).as_posix())
                 self.assertEqual(
                     MARKDOWN._table_diagnostics(relative, profile, text), []
+                )
+        ws_profile = typed_profiles(load_raw())["workspace/architecture-description"]
+        ws_folder = ROOT / "docs/00.workspace/02.architecture/01.descriptions"
+        ws_located = {p.name: p.parent for p in ws_folder.glob("0*.md")}
+        self.assertEqual(sorted(ws_located), sorted(WS_AD_INTERFACE_TABLES))
+        for name, rows in WS_AD_INTERFACE_TABLES.items():
+            text = (ws_folder / name).read_text(encoding="utf-8")
+            with self.subTest(path=name):
+                projected = payload_markdown(
+                    text, profile_id="workspace/architecture-description"
+                )
+                section = (
+                    MARKDOWN._exact_heading_section(
+                        projected, "## 구성 요소와 인터페이스"
+                    )
+                    or ""
+                )
+                found = [
+                    len(data)
+                    for header, data in MARKDOWN._visible_tables(section)
+                    if tuple(header) == ARCHITECTURE_INTERFACE_COLUMNS
+                ]
+                self.assertEqual(found, [rows])
+                relative = PurePosixPath(
+                    (ws_folder / name).relative_to(ROOT).as_posix()
+                )
+                self.assertEqual(
+                    MARKDOWN._table_diagnostics(relative, ws_profile, text), []
                 )
 
     def test_every_current_spec_and_plan_renders_its_core_tables(

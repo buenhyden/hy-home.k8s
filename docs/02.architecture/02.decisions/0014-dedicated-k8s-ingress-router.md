@@ -153,6 +153,6 @@ and Service `traefik/traefik` has the MetalLB address
 
 - **Requirement**: [`../../01.requirements/0004-current-local-gitops-platform.md`](../../01.requirements/0004-current-local-gitops-platform.md)
   (REQ-0004-FR-0004, REQ-0004-FR-0010)
-- **AD**: [`../01.descriptions/0003-current-local-gitops-platform.md`](../01.descriptions/0003-current-local-gitops-platform.md)
+- **AD**: [`../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md`](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)
 - **Spec**: N/A — no active Spec package
 - **Related ADR**: [`./0013-linux-server-single-host-baseline.md`](./0013-linux-server-single-host-baseline.md)

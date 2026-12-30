@@ -1,10 +1,10 @@
 ---
 title: "Unvalidated Archive"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0008"
 scope:
   subject: "hy-home.k8s"
@@ -20,9 +20,13 @@ created: "2026-12-14"
 
 이 결정 기록은 워크스페이스 작업 체계를 바꾸거나 검토하는 유지관리자와 AI Agent가 읽는다.
 
-`docs/98.archive/` stops being a validated stage. No validator reads it, no
-migration is recorded or proved, and no current document depends on the
-archive or on Git history to be understood. The directory keeps its README and disposition structure.
+`docs/98.archive/` stops being a document-inventory stage. No profile, form,
+lifecycle, link, catalog, retention, citation or migration check reads its
+bodies, and no current document depends on the archive or on Git history to be
+understood. Under [DOCLIFE-R020](../../03.process/0003-document-lifecycle.md#requirements),
+formally deprecated durable records placed directly under `docs/98.archive/` carry
+mandatory archive metadata (`ARCHIVE-METADATA`) alongside secret scanning, and
+no empty disposition subdirectories are pre-created.
 
 ## 내용 계약
 
@@ -77,22 +81,26 @@ README and structure stay.
 
 - `docs/98.archive/**` is outside the document inventory. No profile, form,
   lifecycle, link, catalog, retention, citation, assessment, envelope or
-  migration rule applies to it.
-- A change under it reruns only secret scanning. Its files other than
-  `docs/98.archive/README.md` are excluded from formatters and Markdown lint;
-  the README stays formatted and linted as the stage index. A link into it is
-  not checked.
-- A document that is no longer current leaves its stage by deletion or by a
-  move into the archive. Neither needs a record. Git may recover a deleted
-  file for a maintainer, but recovery is not a requirement of any current
-  document: a current document states the meaning it needs directly. Git
-  history of the product at large is a separate matter from the archive
-  content removed here, and the archive content is never a required recovery
-  or reference of a current target.
+  migration rule applies to its bodies.
+- A change under it runs secret scanning and, for archived Markdown records
+  other than `README.md`/`AGENTS.md`/`CLAUDE.md`, the `ARCHIVE-METADATA` check
+  (`status: "deprecated"`, `archived_at`, `archive_reason`, `superseded_by`)
+  enforced by `scripts/validation/archive_metadata.py` (`DOCLIFE-R020`).
+  Archived records are excluded from formatters and Markdown lint (`FMT-R012`);
+  `docs/98.archive/README.md` stays formatted and linted as the stage index.
+  Durable owners never link an archived record as a current rule
+  (`LINK-DURABLE-EPHEMERAL`).
+- A document that is no longer current leaves its stage by deletion or, only for
+  formally deprecated durable documents needed for audit, security or history,
+  by a move directly under `docs/98.archive/` (`DOCLIFE-R019`, `DOCLIFE-R024`)
+  subject to [WS-ADR-0010](./0010-manual-document-disposition-review.md). Git
+  may recover a deleted file for a maintainer, but recovery is not a requirement
+  of any current document: a current document states the meaning it needs directly.
 - A move between active stages keeps no migration record. Exact-blob renames
   stay denied by the lifecycle gate as before.
-- The archive keeps its README and disposition directories. Its earlier
-  bodies, tombstones, migration ledgers and catalog leave the tree.
+- The archive keeps its `README.md` and formally deprecated durable records
+  directly under `docs/98.archive/` with no empty disposition directories. Its
+  earlier bodies, tombstones, migration ledgers and catalog leave the tree.
 
 ##### 권한과 효력
 

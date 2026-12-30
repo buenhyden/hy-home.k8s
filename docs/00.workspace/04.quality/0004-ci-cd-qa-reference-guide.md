@@ -1,10 +1,10 @@
 ---
 title: "CI/CD 및 QA 검증 경계 가이드"
-version: "3.0.9"
+version: "3.0.10"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-25"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0004"
 scope:
   subject: "hy-home.k8s"
@@ -41,9 +41,9 @@ created: "2026-12-13"
 실행과 결과 캐시는 로컬 QA가 소유한다. 호스팅 PR 검사는 branch·title metadata와 선택된
 style·목적 검사를 각자의 입력에서 확인하며, 현재 범위는
 [Quality Policy](0001-quality.md#requirements)의 QUAL-R006과
-[WS-ADR-0017](../02.architecture/02.decisions/0017-affected-pr-gitops-validation.md)의 P01 보완이 소유한다.
+[WS-ADR-0017](../02.architecture/02.decisions/0017-affected-pr-gitops-validation.md)이 소유한다.
 
-검증 명령의 구현은 `scripts/README.md`, CI job 구성은
+검증 명령의 구현은 [`scripts/README.md`](../../../scripts/README.md), CI job 구성은
 `.github/workflows/`, 실행·복구 절차는 연결된 Runbook이 소유한다.
 
 ## 내용 계약
@@ -101,7 +101,7 @@ source이며, job과 required check의 현재 구성은
 `main` 하나의 trunk와 짧은 feature branch 전략은
 [WS-ADR-0007](../02.architecture/02.decisions/0007-single-main-trunk-branch-strategy.md)가
 소유한다. 호스팅 workflow는 선택된 목적 검사를 별도 candidate 입력에서 실행하며 로컬 QA의 PASS로 대리하지 않는다.
-호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. `style-pr`은 후보 바이트가 바뀔 수 있는 PR 생성·갱신·재개에서만 실행되고, 제목·본문 수정(`edited`)에는 `ci-summary`만 다시 실행된다. 조건으로 skip된 job을 GitHub가 Success로 보고하므로 두 필수 job에는 실행 조건을 두지 않고 workflow의 이벤트로만 나눈다. 검토된 base의 해시 잠금·설정을 키로 pip·`pre-commit`·`kustomize`(`sha256sum --check` 검증 후 설치) 캐시를 재사용한다. PR 캐시는 그 PR에서만 복원되므로 `cache-warm.yml`이 `main` push에서 훅 환경을 저장해 새 PR이 이어 쓴다. 이어서 `selected-style`·`selected-nonstyle`(13종 보안·구문 훅)과 영향 목적 검사(병렬 분할 Contract Suite 포함)를 실행한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽는다. `main` push에서는 필수 검사를 다시 실행하지 않는다.
+호스팅 job은 GitHub-hosted ubuntu runner에서 실행되며, 단계별 절차와 runner 준비는 구분한다. `style-pr`은 후보 바이트가 바뀔 수 있는 PR 생성·갱신·재개에서만 실행되고, 제목·본문 수정(`edited`)에는 `ci-summary`만 다시 실행된다. 조건으로 skip된 job을 GitHub가 Success로 보고하므로 두 필수 job에는 실행 조건을 두지 않고 workflow의 이벤트로만 나눈다. 검토된 base의 해시 잠금·설정을 키로 pip·`pre-commit` 캐시를 재사용하고, 추출된 `kustomize` 바이너리 캐시는 고정된 버전·SHA-256 키로 재사용하며 설치 전 `sha256sum --check`로 아카이브를 검증한다. PR 캐시는 그 PR에서만 복원되므로 `cache-warm.yml`이 `main` push에서 훅 환경을 저장해 새 PR이 이어 쓴다. 이어서 `selected-style`·`selected-nonstyle`(13종 보안·구문 훅)과 영향 목적 검사(병렬 분할 Contract Suite 포함)를 실행한다. PR의 선택된 leaf가 실제로 덮는 범위만 그 결과로 읽는다. `main` push에서는 필수 검사를 다시 실행하지 않는다.
 이 문서는 job 목록을 복제하지 않는다. 로컬 성공은 호스팅 환경의
 권한·event·required-check 상태까지 증명하지 않는다.
 
@@ -111,7 +111,7 @@ source이며, job과 required check의 현재 구성은
 - 호스팅 CI: event와 PR branch·trusted-base title metadata와 `base..head` commit 메시지, 선택된 PR style·목적 검사의
   적용 가능한 결과를 각자의 SHA/run에서만 확인한다. title에는 생성 메시지
   예외가 없고, merge는 merge commit만 쓰며(의도한 저장소 설정은
-  `.github/rulesets/main-protection.md`가 기록한다) 그 메시지는 별도 로컬
+  [`.github/rulesets/main-protection.md`](../../../.github/rulesets/main-protection.md)가 기록한다) 그 메시지는 별도 로컬
   검증 대상이다. 정적 설정과 로컬 title 회귀가 통과해도 실제 hosted 결과가
   없으면 `NOT_RUN`이다.
 - 런타임 검증: 승인된 운영자가 실제 cluster/service 상태를 확인한다.
@@ -135,8 +135,8 @@ contract가 소유한다. 이 문서는 그 항목을 줄여 옮기지 않는다
 | --- | --- | --- |
 | 파일 형식·lint | native 도구 설정과 최종 local index의 `python3 scripts/qa.py staged`(pre-commit 단계, `.pre-commit-config.yaml`의 `staged-qa`); 별도 PR `style-pr` job은 다른 merge 입력 | 로컬 커밋 직전에 확인하고 동일 local leaf는 한 번만 실행한다(`qa.py`는 `links-and-owners`와 `markdown-profiles`가 함께 실행될 때 단일 패스로 결합하고, 선언된 순수 Python 정적 gate에는 `change-scoped` 재사용을 적용한다). formatter의 snapshot 변경은 실패로 기록한다. 외부 파일 hook은 manual 단계로만 둔다 |
 | 저장소 매니페스트 정책 | `policy/conftest/kubernetes.rego`와 `scripts/validate-policy-gates.sh` | 평문 Secret, 와일드카드 AppProject, `CreateNamespace=true`, 컨테이너(`containers`·`initContainers`·`ephemeralContainers`) 이미지 태그/digest 규칙은 Conftest Rego가 단일 소유하며 `repository-quality`에 중복 구현하지 않는다 |
-| GitHub Actions 보안 | zizmor와 repository Actions validator | 서로 다른 규칙을 유지한다. validator는 `unpinned-uses` 억제를 금지한다 |
-| secret 검사 | snapshot Gitleaks, native staged Gitleaks, detect-secrets와 domain/history validator | 입력과 위협 모델이 다르므로 이름만으로 합치지 않는다 |
+| GitHub Actions 보안 | `zizmor --no-config` (`validate-selected-nonstyle.py`)와 `scripts/validate-github-actions-security.py` | 서로 다른 규칙을 유지한다. 저장소 validator는 40자 SHA/`@sha256:` 핀·`# vX.Y.Z` 주석·최소 `permissions`·`timeout-minutes`·금지 명령·actor-identity 표현식을 직접 검사한다 |
+| secret 검사 | `validate-selected-nonstyle.py`의 `gitleaks`·`detect-secrets`(manual 단계 훅 공유)와 `scripts/check-secret-handling.sh` (`secret-handling`, `gitops/`·`infrastructure/`·`examples/` YAML 매니페스트 검사) | 입력과 위협 모델이 다르므로 이름만으로 합치지 않는다 |
 | 커밋 메시지 | `.cz.toml`, Commitizen commit-msg stage와 `scripts/commit-message-exceptions.py`, PR은 `ci-summary`의 commit 범위 검사 | 선택된 파일 검사는 메시지 검증을 대신하지 않는다 |
 | Git hook 연결 | `scripts/githooks/`의 `pre-commit`·`commit-msg`·`pre-push` 진입점이 `chained-hook.sh`로 전역 hook과 워크스페이스 hook을 순서대로 실행 | 첫 비정상 종료가 체인을 끝내고 그대로 반환된다. 저장소의 `core.hooksPath` 설정 여부는 로컬 환경 증적이다 |
 
