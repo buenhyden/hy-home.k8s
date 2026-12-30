@@ -1,6 +1,6 @@
 ---
 title: "로컬 검증 환경 준비 가이드"
-version: "2.0.7"
+version: "2.0.8"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
@@ -55,7 +55,6 @@ sandbox·permission 설정을 소유한다. 이 가이드는 비밀 값, live cl
   | --- | --- | --- |
   | Python | 3.14 | [`.python-version`](../../../.python-version), CI 워크플로 4개([`ci.yml`](../../../.github/workflows/ci.yml)·[`pr-metadata.yml`](../../../.github/workflows/pr-metadata.yml)·[`cache-warm.yml`](../../../.github/workflows/cache-warm.yml)·[`upstream-versions.yml`](../../../.github/workflows/upstream-versions.yml)), [CI 계약 검사](../../../scripts/validate-ci-python-contract.py), [Ruff 대상](../../../.ruff.toml), [lock](../../../.github/requirements/ci-validation.txt), [루트 README](../../../README.md). |
   | Node | 26 | [`.node-version`](../../../.node-version), [`.nvmrc`](../../../.nvmrc), [pre-commit 설정](../../../.pre-commit-config.yaml)(nodeenv 제약으로 26 계열의 정확한 버전), [루트 README](../../../README.md). Node hook(markdownlint)이 사용한다. |
-  | ECMAScript | ES2025 | 현재 JavaScript·TypeScript 파일이 없어 설정 파일도 없다. 처음 추가할 때 `target`과 lint의 언어 버전을 ES2025로 정한다. |
 
 - 계정이 소유하고 group·other가 쓸 수 없는 checkout 바깥의 환경 경로.
   사용 가능한 `python3`, `pip` 또는 이미 설치된 `uv`가 필요하다.

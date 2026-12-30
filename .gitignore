@@ -11,7 +11,7 @@ venv/
 .pyvenv
 .ruff_cache/
 
-# Node.js/TypeScript/JavaScript
+# Dependencies, build output, logs and local environment files
 node_modules/
 dist/
 build/
@@ -19,15 +19,10 @@ build/
 .env
 .env.*
 !.env.example
-npm-debug.log
-yarn-debug.log
-yarn-error.log
 
 # Testing
 coverage/
-.nyc_output/
 .pytest_cache/
-.vitest/
 
 tests/.tmp_validate_docs/
 tests/.tmp*/
