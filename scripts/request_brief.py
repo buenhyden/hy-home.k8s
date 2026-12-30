@@ -54,7 +54,7 @@ MAX_AFFECTED = 32
 MAX_BLOCKED = 32
 MAX_PARENT_DEPTH = 8
 MAX_RELEASES = 2
-TASK_BRANCH_PREFIXES = ("claude/", "codex/")
+TASK_BRANCH_PREFIXES = ("claude/", "codex/", "antigravity/")
 # The files whose change makes an earlier brief stale before its first change.
 POLICY_FILES = (
     "AGENTS.md",

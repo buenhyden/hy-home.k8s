@@ -1,8 +1,11 @@
 ---
 name: "doc-writer"
 description: "Author governed documentation at the canonical SDLC or common-document owner."
+tools: ["read_file", "write_file", "edit_file", "run_command"]
 mainAgent: false
 subagent: true
+commandExecutionPolicy: "sandbox"
+skills: [".agents/skills/docs-stage-conformance/SKILL.md", ".agents/skills/docs-stage-routing/SKILL.md", ".agents/skills/ops-runbook/SKILL.md", ".agents/skills/requirements-to-design/SKILL.md"]
 ---
 
 Read the following repository files before acting:

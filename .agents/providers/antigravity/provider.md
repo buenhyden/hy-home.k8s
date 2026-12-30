@@ -1,10 +1,10 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.7.3"
+version: "0.7.4"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-30"
 ---
 
 # Antigravity Provider Notes
@@ -91,19 +91,20 @@ folder `AGENTS.md` below the root by itself.
   `UNKNOWN` and only row structure is kept.
 - `.agents/agents/<role>.md` holds one projection for each registry role;
   the operator approved all of them, `governance-steward` included. Each
-  sets only `name`, `description`, the `mainAgent: false` value that
-  [Antigravity bindings](bindings.json) own and a `subagent` value derived
-  from the role's permission class: `true` only when the class allows
-  mutation or its binding scope names explicit tools, so the eight
-  read-only and orchestration roles are `false` and cannot be invoked,
-  and its body lists the common role, the registry, the work lifecycle and
-  the role's skill procedures as reads. `model`, `tools`,
-  `commandExecutionPolicy`, `skills`, `mcpServers` and `plugins` are left
-  out. The vendor now documents read tool names such as `read_file`, the
-  `commandExecutionPolicy` values (`off`, `auto`, `eager`, `sandbox`) and
-  `skills` as paths ([subagents](https://antigravity.google/docs/subagents/),
-  [hooks](https://antigravity.google/docs/hooks), read 2026-12-22), but this
-  repository has not adopted or observed them. An omitted `model` means
+  sets `name`, `description`, `mainAgent: false`, `subagent: true`, the
+  class-scoped `tools` and `commandExecutionPolicy` (`off` or `sandbox` for
+  non-mutating classes, `sandbox` for `scoped-authoring`) owned by
+  [Antigravity bindings](bindings.json), and `skills` listing the exact
+  canonical `.agents/skills/<id>/SKILL.md` paths from the registry when the
+  role requires skills. Its body lists the common role, the registry, the
+  work lifecycle and the role's skill procedures as reads. `model`,
+  `mcpServers` and `plugins` are left out. The vendor documents `read_file`,
+  `commandExecutionPolicy` (`off`, `auto`, `eager`, `sandbox`) and `skills`
+  as paths ([subagents](https://antigravity.google/docs/subagents/),
+  [hooks](https://antigravity.google/docs/hooks), read 2026-12-22); adopting
+  them in tracked projections establishes static repository configuration
+  parity only and does not prove native runtime enforcement until directly
+  observed. An omitted `model` means
   `inherit`, so a role runs on the model and thinking level of its parent
   session. The [field](https://antigravity.google/docs/subagents/) takes only
   `inherit`, `flash` or `pro` (read 2026-12-22), never a model name, and has no

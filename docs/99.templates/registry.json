@@ -1905,7 +1905,9 @@
           "effort",
           "tools",
           "mainAgent",
-          "subagent"
+          "subagent",
+          "commandExecutionPolicy",
+          "skills"
         ],
         "forbidden": [],
         "order": [
@@ -1915,7 +1917,9 @@
           "effort",
           "tools",
           "mainAgent",
-          "subagent"
+          "subagent",
+          "commandExecutionPolicy",
+          "skills"
         ],
         "constants": {
           "mainAgent": false
@@ -23336,6 +23340,52 @@
         "scripts/validate-markdown-profiles.py"
       ],
       "lifecycle": "Written by the projection from the Antigravity binding; changes with the binding.",
+      "migration": "None recorded; the key keeps its meaning and no package changes it.",
+      "positive_test": {
+        "module": "tests/test_agent_governance.py",
+        "test": "test_antigravity_projection_flags_follow_the_permission_class"
+      },
+      "negative_test": {
+        "module": "tests/test_agent_governance.py",
+        "test": "test_antigravity_projection_cannot_widen_tools_or_set_a_model"
+      }
+    },
+    {
+      "key": "commandExecutionPolicy",
+      "purpose": "Sets an Antigravity agent projection's shell execution policy (off, auto, eager, or sandbox) derived from its permission class scope.",
+      "data_type": "string",
+      "condition": "Allowed only on Antigravity agent projections under .agents/agents/; non-mutating classes must stay off or sandbox.",
+      "authoring_owner": "derived",
+      "derived_from": ".agents/providers/antigravity/bindings.json permission_scopes.",
+      "duplicate_source": ".agents/providers/antigravity/bindings.json permission_scopes.",
+      "consumer_paths": [
+        "scripts/validate-agent-governance.py",
+        "scripts/validate-markdown-profiles.py"
+      ],
+      "lifecycle": "Written by the projection from the Antigravity binding; changes with the binding.",
+      "migration": "None recorded; the key keeps its meaning and no package changes it.",
+      "positive_test": {
+        "module": "tests/test_agent_governance.py",
+        "test": "test_antigravity_projection_flags_follow_the_permission_class"
+      },
+      "negative_test": {
+        "module": "tests/test_agent_governance.py",
+        "test": "test_antigravity_projection_cannot_widen_tools_or_set_a_model"
+      }
+    },
+    {
+      "key": "skills",
+      "purpose": "Lists the canonical .agents/skills/<id>/SKILL.md paths required by an Antigravity agent projection.",
+      "data_type": "array of strings",
+      "condition": "Allowed only on Antigravity agent projections under .agents/agents/ when the role declares required skill_refs.",
+      "authoring_owner": "derived",
+      "derived_from": ".agents/roles/registry.json roles[].skill_refs resolved through skills[].path.",
+      "duplicate_source": ".agents/roles/registry.json.",
+      "consumer_paths": [
+        "scripts/validate-agent-governance.py",
+        "scripts/validate-markdown-profiles.py"
+      ],
+      "lifecycle": "Written by the projection from the role registry; changes with skill_refs.",
       "migration": "None recorded; the key keeps its meaning and no package changes it.",
       "positive_test": {
         "module": "tests/test_agent_governance.py",

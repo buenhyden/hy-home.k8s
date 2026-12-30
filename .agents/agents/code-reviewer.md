@@ -1,8 +1,11 @@
 ---
 name: "code-reviewer"
 description: "Review repository changes for correctness, maintainability, regression risk, and policy alignment."
+tools: ["read_file", "run_command"]
 mainAgent: false
-subagent: false
+subagent: true
+commandExecutionPolicy: "sandbox"
+skills: [".agents/skills/risk-report/SKILL.md"]
 ---
 
 Read the following repository files before acting:

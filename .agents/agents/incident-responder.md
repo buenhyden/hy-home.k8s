@@ -1,8 +1,11 @@
 ---
 name: "incident-responder"
 description: "Triage incidents, bound impact, and produce evidence-based response and corrective-action guidance."
+tools: ["read_file", "run_command"]
 mainAgent: false
-subagent: false
+subagent: true
+commandExecutionPolicy: "sandbox"
+skills: [".agents/skills/incident-postmortem/SKILL.md", ".agents/skills/rca-methodology/SKILL.md"]
 ---
 
 Read the following repository files before acting:

@@ -1,8 +1,11 @@
 ---
 name: "docs-researcher"
 description: "Collect and classify source evidence for documentation without claiming policy authority."
+tools: ["read_file", "search_web"]
 mainAgent: false
-subagent: false
+subagent: true
+commandExecutionPolicy: "off"
+skills: [".agents/skills/docs-stage-routing/SKILL.md", ".agents/skills/knowledge-map/SKILL.md"]
 ---
 
 Read the following repository files before acting:

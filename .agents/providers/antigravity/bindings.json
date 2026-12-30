@@ -13,10 +13,22 @@
     "mainAgent": false
   },
   "permission_scopes": {
-    "read-only-evidence": {},
-    "read-only-research": {},
-    "scoped-authoring": {},
-    "orchestration": {}
+    "read-only-evidence": {
+      "tools": ["read_file", "run_command"],
+      "commandExecutionPolicy": "sandbox"
+    },
+    "read-only-research": {
+      "tools": ["read_file", "search_web"],
+      "commandExecutionPolicy": "off"
+    },
+    "scoped-authoring": {
+      "tools": ["read_file", "write_file", "edit_file", "run_command"],
+      "commandExecutionPolicy": "sandbox"
+    },
+    "orchestration": {
+      "tools": ["read_file", "invoke_subagent", "send_message", "manage_subagents"],
+      "commandExecutionPolicy": "off"
+    }
   },
   "role_overrides": {
     "supervisor": {

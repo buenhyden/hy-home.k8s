@@ -1381,10 +1381,12 @@ NATIVE_TOOL_CAPABILITIES = {
         "Task": "delegation",
         "Agent": "delegation",
     },
-    # Only the names the Antigravity research documents (the hook matcher and
-    # the subagent tools); any other name is refused rather than guessed.
+    # Documented Antigravity subagent and hook tools; any other name is refused
+    # rather than guessed.
     "antigravity": {
+        "read_file": "read",
         "run_command": "read",
+        "search_web": "research",
         "write_file": "mutation",
         "edit_file": "mutation",
         "invoke_subagent": "delegation",
@@ -1393,6 +1395,8 @@ NATIVE_TOOL_CAPABILITIES = {
         "manage_subagents": "delegation",
     },
 }
+ANTIGRAVITY_COMMAND_POLICIES = frozenset({"off", "auto", "eager", "sandbox"})
+ANTIGRAVITY_READ_ONLY_COMMAND_POLICIES = frozenset({"off", "sandbox"})
 
 
 def _scope_within_class(provider: str, scope: Any, permission: dict[str, Any]) -> bool:
@@ -1598,9 +1602,21 @@ def validate_antigravity_projections(
             fail(code, "provider scope carries an unsupported field")
         policy = scope.get("commandExecutionPolicy")
         if "commandExecutionPolicy" in scope and (
-            not isinstance(policy, str) or not policy.strip()
+            not isinstance(policy, str) or policy not in ANTIGRAVITY_COMMAND_POLICIES
         ):
-            fail(code, "command execution policy must be text")
+            fail(
+                code,
+                "command execution policy must be one of off, auto, eager, sandbox",
+            )
+        if (
+            "commandExecutionPolicy" in scope
+            and not permissions[permission_id]["allows_mutation"]
+            and policy not in ANTIGRAVITY_READ_ONLY_COMMAND_POLICIES
+        ):
+            fail(
+                "AGENT-NATIVE-PERMISSION",
+                "non-mutating command execution policy must stay off or sandbox",
+            )
         if "tools" in scope and not _scope_within_class(
             "antigravity", scope["tools"], permissions[permission_id]
         ):
@@ -1629,9 +1645,10 @@ def validate_antigravity_projections(
                 f"{role['id']}: tools and command policy must equal the native "
                 f"scope for {role['permission_class']}",
             )
+        role_skills = [skills[skill_id] for skill_id in role["skill_refs"]]
         # Antigravity gives a child its parent's tools, so a class that cannot
         # mutate is invocable only once its scope binds explicit tools.
-        expected = {
+        expected: dict[str, Any] = {
             "name": role["id"],
             "description": role["responsibility"],
             **data["agent_fields"],
@@ -1641,6 +1658,8 @@ def validate_antigravity_projections(
             ),
             **scope,
         }
+        if role_skills:
+            expected["skills"] = role_skills
         # `==` treats 0 and 1 as False and True, so the flags also need a bool type.
         if metadata != expected or any(
             type(metadata.get(key)) is not bool for key in ("mainAgent", "subagent")

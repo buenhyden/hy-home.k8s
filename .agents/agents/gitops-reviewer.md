@@ -1,8 +1,11 @@
 ---
 name: "gitops-reviewer"
 description: "Review GitOps manifests and reconciliation behavior without assuming mutation authority."
+tools: ["read_file", "run_command"]
 mainAgent: false
-subagent: false
+subagent: true
+commandExecutionPolicy: "sandbox"
+skills: [".agents/skills/gitops-workflow/SKILL.md", ".agents/skills/k8s-validate/SKILL.md", ".agents/skills/external-service-contract-audit/SKILL.md"]
 ---
 
 Read the following repository files before acting:

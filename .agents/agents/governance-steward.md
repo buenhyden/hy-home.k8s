@@ -1,8 +1,11 @@
 ---
 name: "governance-steward"
 description: "Maintain the neutral agent registry, role bodies, skills, and provider projections without widening its own authority."
+tools: ["read_file", "write_file", "edit_file", "run_command"]
 mainAgent: false
 subagent: true
+commandExecutionPolicy: "sandbox"
+skills: [".agents/skills/workspace-harness-audit/SKILL.md", ".agents/skills/knowledge-map/SKILL.md"]
 ---
 
 Read the following repository files before acting:

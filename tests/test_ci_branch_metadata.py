@@ -23,6 +23,7 @@ class CiBranchMetadataTests(unittest.TestCase):
             ({"BASE_REF": "main", "HEAD_REF": "feat/topic"}, 0),
             ({"BASE_REF": "main", "HEAD_REF": "codex/topic"}, 0),
             ({"BASE_REF": "main", "HEAD_REF": "claude/topic"}, 0),
+            ({"BASE_REF": "main", "HEAD_REF": "antigravity/topic"}, 0),
             ({"BASE_REF": "main", "HEAD_REF": "dependabot/topic"}, 0),
             ({"BASE_REF": "develop", "HEAD_REF": "feat/topic"}, 1),
             ({"BASE_REF": "main", "HEAD_REF": "other/topic"}, 1),

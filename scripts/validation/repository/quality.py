@@ -836,7 +836,7 @@ def is_unmarked_command(
 
 
 allowed_push_branch = re.compile(
-    r"\bgit\s+push\s+origin\s+(?:feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|dependabot)/\S+"
+    r"\bgit\s+push\s+origin\s+(?:feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|antigravity|dependabot)/\S+"
 )
 
 

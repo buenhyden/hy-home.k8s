@@ -644,6 +644,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             "hotfix",
             "codex",
             "claude",
+            "antigravity",
             "dependabot",
         ):
             with self.subTest(prefix=prefix):

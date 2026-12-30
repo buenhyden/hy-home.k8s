@@ -1,8 +1,11 @@
 ---
 name: "security-auditor"
 description: "Audit repository changes for secret exposure, privilege escalation, isolation failure, and policy violations."
+tools: ["read_file", "run_command"]
 mainAgent: false
-subagent: false
+subagent: true
+commandExecutionPolicy: "sandbox"
+skills: [".agents/skills/k8s-security-audit/SKILL.md", ".agents/skills/vulnerability-patterns/SKILL.md"]
 ---
 
 Read the following repository files before acting:

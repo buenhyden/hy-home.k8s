@@ -60,6 +60,8 @@ KEYS = (
     "tools",
     "mainAgent",
     "subagent",
+    "commandExecutionPolicy",
+    "skills",
     "argument-hint",
     "allowed-tools",
     "scope",
