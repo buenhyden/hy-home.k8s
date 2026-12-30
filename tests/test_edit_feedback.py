@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,10 +27,10 @@ class EditFeedbackTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.venv = Path(folder.name)
         (self.venv / "bin").mkdir()
-        # Stand-ins for the pinned tools: they print their arguments and fail.
+        # Stand-ins for the pinned tools: they print their arguments as a finding.
         for name in ("pre-commit", "python3"):
             tool = self.venv / "bin" / name
-            tool.write_text('#!/bin/sh\necho "$0 $*"\nexit 1\n')
+            tool.write_text('#!/bin/sh\necho "- hook id: Found $0 $*"\nexit 1\n')
             tool.chmod(0o755)
 
     def run_hook(
@@ -121,9 +122,61 @@ class EditFeedbackTests(unittest.TestCase):
         event = self.write("scripts/qa.py")
         self.assertEqual(self.run_hook(event, venv="relative"), "")
         self.assertEqual(self.run_hook(event, venv="/nonexistent"), "")
-        for tool in (self.venv / "bin").iterdir():
-            tool.write_text("#!/bin/sh\nexit 0\n")
-        self.assertEqual(self.run_hook(event), "", "clean files still gave feedback")
+        tool = self.venv / "bin/pre-commit"
+        tool.chmod(0o775)
+        self.assertEqual(self.run_hook(event), "", "writable by the group")
+        tool.chmod(0o755)
+        self.assertNotEqual(self.run_hook(event), "")
+        for name, script in (
+            ("clean", "exit 0"),
+            ("tool failure", "echo 'An error has occurred'; exit 3"),
+            ("no finding named", "echo 'Unmerged files'; exit 1"),
+        ):
+            for tool in (self.venv / "bin").iterdir():
+                tool.write_text(f"#!/bin/sh\n{script}\n")
+            with self.subTest(name=name):
+                self.assertEqual(self.run_hook(event), "")
+
+    def test_a_name_that_reads_as_an_option_is_skipped(self) -> None:
+        # ruff would take --output-file=scripts/qa.py and overwrite that file.
+        root = self.venv
+        for name, checked in (("--output-file=scripts/qa.py", 0), ("a/-b.py", 1)):
+            with (
+                self.subTest(name=name),
+                mock.patch.object(MODULE, "checkout_of", return_value=root),
+                mock.patch.object(MODULE, "trusted_environment", return_value=root),
+                mock.patch.object(MODULE, "findings", return_value=[]) as findings,
+            ):
+                MODULE.feedback({"tool_input": {"file_path": str(root / name)}})
+                self.assertEqual(findings.call_count, checked)
+
+    def test_an_environment_inside_a_worktree_is_refused(self) -> None:
+        for tree, expected in (
+            (self.venv.parent, None),
+            (self.venv / "bin", self.venv.resolve()),
+        ):
+
+            def git(_directory, *arguments, tree=tree):
+                if arguments[0] == "config":
+                    return f"{self.venv}\n"
+                return f"worktree {tree}\0HEAD 0\0\0"
+
+            with (
+                self.subTest(tree=tree),
+                mock.patch.object(MODULE, "_git", git),
+            ):
+                self.assertEqual(MODULE.trusted_environment(), expected)
+
+    def test_one_slow_tool_keeps_the_other_findings(self) -> None:
+        def run(command, **_options):
+            if "ruff-check" in command:
+                raise subprocess.TimeoutExpired(command, 1)
+            return subprocess.CompletedProcess(command, 1, "Found 1 diagnostic", "")
+
+        with mock.patch.object(MODULE.subprocess, "run", run):
+            self.assertEqual(
+                MODULE.findings(ROOT, ["a.py"], self.venv), ["Found 1 diagnostic"]
+            )
 
 
 if __name__ == "__main__":

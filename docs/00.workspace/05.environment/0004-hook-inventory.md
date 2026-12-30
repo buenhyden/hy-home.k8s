@@ -145,7 +145,8 @@ flowchart LR
   계약과 다르다는 뜻이다. Antigravity의 timeout은 초 단위다.
 - `edit-feedback.sh`는 호출이 바꾼 Python·셸 파일만 고정 버전의 `ruff`, `ty`,
   `shellcheck`로 검사해 모델에 알린다. 파일을 고치거나 작업을 막지 않으며,
-  실패하거나 검증 환경이 없으면 아무것도 출력하지 않는다. 출력이 없는 것은
+  도구가 실패하거나 설치돼 있지 않거나 검증 환경이 Git 후크의 안전 조건에
+  맞지 않으면 내려받지 않고 아무것도 출력하지 않는다. 출력이 없는 것은
   통과 근거가 아니다. Claude의 셸 변경 목록은 client가 최선 노력으로 준다.
   Codex의 셸 변경은 알 수 없고, Antigravity에는 등록하지 않는다.
 - capture 실패는 native 작업 실패가 아니다. capture handler는 항상 0으로

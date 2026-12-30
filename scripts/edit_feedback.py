@@ -23,6 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_INPUT = 8 * 1024 * 1024
 MAX_FILES = 20
 MAX_OUTPUT = 4_000
+# What a tool prints when it found something; any other failure is its own.
+LINT_MARK = "- hook id: "
+TYPE_MARK = "Found "
 PATCH_HEADERS = ("*** Add File:", "*** Update File:", "*** Move to:")
 
 
@@ -51,7 +54,7 @@ def edited_paths(event: dict[str, Any]) -> list[Path]:
 
 def _git(directory: Path, *arguments: str) -> str:
     result = subprocess.run(
-        ["git", "-C", str(directory), *arguments],
+        ["git", "--literal-pathspecs", "-C", str(directory), *arguments],
         capture_output=True,
         text=True,
         timeout=5,
@@ -75,6 +78,36 @@ def checkout_of(path: Path) -> Path | None:
     return Path(_git(path.parent, "rev-parse", "--show-toplevel").strip())
 
 
+def trusted_environment() -> Path | None:
+    """The validation environment, under the conditions of the Git hook chain.
+
+    scripts/githooks/chained-hook.sh owns them: outside every worktree, owned by
+    this account or root, and not writable by group or other.
+    """
+    named = _git(ROOT, "config", "--path", "--get", "hyhome.validationVenv").strip()
+    if not Path(named).is_absolute():
+        return None
+    venv = Path(named).resolve(strict=True)
+    listing = _git(ROOT, "worktree", "list", "--porcelain", "-z").split("\0")
+    trees = [
+        Path(line.removeprefix("worktree ")).resolve()
+        for line in listing
+        if line.startswith("worktree ")
+    ]
+    if not trees or any(venv.is_relative_to(tree) for tree in trees):
+        return None
+    python = (venv / "bin/python3").resolve(strict=True)
+    unsafe = ["!", "-type", "l", "(", "-perm", "/022", "-o"]
+    unsafe += ["(", "!", "-uid", str(os.getuid()), "!", "-uid", "0", ")", ")"]
+    result = subprocess.run(
+        ["find", str(venv), str(python), *unsafe, "-print", "-quit"],
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    return venv if result.returncode == 0 and not result.stdout else None
+
+
 def findings(root: Path, files: list[str], venv: Path) -> list[str]:
     python = [name for name in files if name.endswith(".py")]
     shell = [name for name in files if not name.endswith(".py")]
@@ -83,44 +116,55 @@ def findings(root: Path, files: list[str], venv: Path) -> list[str]:
     types = [str(venv / "bin/python3"), str(ROOT / "scripts/validate-python-types.py")]
     commands = []
     if python:
-        commands.append([*hook, "ruff-check", "--files", *python])
-        commands.append([*types, "--root", str(root), "--", *python])
+        commands.append((LINT_MARK, [*hook, "ruff-check", "--files", *python]))
+        commands.append((TYPE_MARK, [*types, "--root", str(root), "--", *python]))
     if shell:
-        commands.append([*hook, "shellcheck", "--files", *shell])
+        commands.append((LINT_MARK, [*hook, "shellcheck", "--files", *shell]))
     environment = {
         "HOME": os.environ.get("HOME", ""),
         "PATH": os.pathsep.join((str(venv / "bin"), os.defpath)),
+        # A tool that is not installed yet fails here instead of being fetched.
+        "GIT_ALLOW_PROTOCOL": "none",
+        "PIP_NO_INDEX": "1",
+        "RUFF_NO_CACHE": "true",
     }
+    for name in ("PRE_COMMIT_HOME", "XDG_CACHE_HOME"):
+        if name in os.environ:
+            environment[name] = os.environ[name]
     found = []
-    for command in commands:
-        result = subprocess.run(
-            command,
-            cwd=root,
-            env=environment,
-            capture_output=True,
-            text=True,
-            timeout=20,
-        )
-        if result.returncode:
-            found.append((result.stdout + result.stderr).strip())
+    for mark, command in commands:
+        try:
+            result = subprocess.run(
+                command,
+                cwd=root,
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        except OSError, subprocess.TimeoutExpired:
+            continue
+        output = (result.stdout + result.stderr).strip()
+        if result.returncode == 1 and mark in output:
+            found.append(output)
     return found
 
 
 def feedback(event: dict[str, Any]) -> str:
-    venv = Path(
-        _git(ROOT, "config", "--path", "--get", "hyhome.validationVenv").strip()
-    )
-    if not venv.is_absolute():
-        return ""
-    checkouts: dict[Path, list[str]] = {}
     paths = [
         path
         for path in edited_paths(event)
         if path.suffix in (".py", ".sh") or path.parent.name == "githooks"
     ]
+    checkouts: dict[Path, list[str]] = {}
     for path in paths[:MAX_FILES]:
-        if root := checkout_of(path):
+        root = checkout_of(path)
+        # pre-commit passes relative names, so a leading dash becomes an option.
+        if root and not str(path.resolve().relative_to(root)).startswith("-"):
             checkouts.setdefault(root, []).append(str(path.resolve()))
+    venv = trusted_environment() if checkouts else None
+    if venv is None:
+        return ""
     found = [
         text
         for root, files in checkouts.items()
@@ -139,7 +183,7 @@ def main() -> int:
     try:
         event = json.loads(sys.stdin.buffer.read(MAX_INPUT))
         text = feedback(event) if isinstance(event, dict) else ""
-    except OSError, ValueError, subprocess.SubprocessError:
+    except OSError, ValueError, RecursionError, subprocess.SubprocessError:
         return 0
     if text:
         output = {"hookEventName": "PostToolUse", "additionalContext": text}
