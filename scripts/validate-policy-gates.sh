@@ -62,7 +62,9 @@ for name in sys.argv[1:]:
     try:
         with open(name, "rb") as handle:
             text = handle.read().decode("utf-8")
-        list(yaml.safe_load_all(text))
+        # Parse only: building values refuses some that Kubernetes accepts.
+        for _ in yaml.compose_all(text, Loader=yaml.SafeLoader):
+            pass
     except (OSError, UnicodeError, yaml.YAMLError) as error:
         print(f"ERR {name}: not readable as YAML: {type(error).__name__}", file=sys.stderr)
         failed = True

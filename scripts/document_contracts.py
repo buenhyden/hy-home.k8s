@@ -20,10 +20,13 @@ from typing import (
     Any,
     Literal,
     NoReturn,
+    cast,
 )
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Generator, Mapping, Sequence
 
 import yaml
+import yaml.constructor
+import yaml.resolver
 
 from common_document_contract import (
     PAYLOAD_SECTION,
@@ -103,7 +106,7 @@ _INVOCATION: ContextVar[dict[object, object] | None] = ContextVar(
 
 
 @contextmanager
-def document_invocation() -> Iterator[None]:
+def document_invocation() -> Generator[None]:
     """Share immutable document inputs only inside one bounded validation run."""
 
     if _INVOCATION.get() is not None:
@@ -124,7 +127,7 @@ def invocation_cached[T](key: object, produce: Callable[[], T]) -> T:
         return produce()
     if key not in cache:
         cache[key] = produce()
-    return cache[key]  # type: ignore[return-value]
+    return cast(T, cache[key])
 
 
 def _regular_identity(root: Path, path: PurePosixPath) -> tuple[int, ...]:
@@ -864,7 +867,7 @@ def task_status(
         except CommonDocumentError:
             # The document validator reports the malformed physical shell.
             return ""
-    states = _task_row_states(text, contract) if binding else None
+    states = _task_row_states(text, contract) if binding and contract else None
     if not states or len(states) < 2:
         return ""
     try:
@@ -2287,7 +2290,7 @@ def _profile_from_mapping(
     template = raw["template_source"]
     routes = tuple(
         Route(
-            kind=route["kind"],
+            kind=cast(Any, route["kind"]),
             value=(
                 _normalize_relative_path(route["value"]).as_posix()
                 if route["kind"] == "exact"
@@ -2303,7 +2306,7 @@ def _profile_from_mapping(
     )
     return DocumentProfile(
         profile_id=raw["id"],
-        profile_class=_typed_profile_class(raw),
+        profile_class=cast(Any, _typed_profile_class(raw)),
         path_pattern=raw["path_pattern"],
         routes=routes,
         artifact_id_pattern=raw["artifact_id_pattern"],
@@ -3529,7 +3532,9 @@ def _record_language(
     source: Mapping[str, Any],
     form: Mapping[str, Any] | None,
 ) -> str:
-    contract = _document_language_from_mapping(raw_registry.get("document_language"))
+    contract = _document_language_from_mapping(
+        cast(Mapping[str, Any], raw_registry.get("document_language"))
+    )
     name = None
     if contract is not None:
         name = _document_language_classify(
@@ -3803,7 +3808,9 @@ def _template_record_faults(
                     profile_id,
                 )
             )
-        problems = _headings_extension_faults(role, has_form, definition, owners)
+        problems = _headings_extension_faults(
+            role, has_form, definition, cast(set[str], owners)
+        )
         faults.extend(
             (
                 "REGISTRY_TEMPLATE_EXTENSION",
@@ -4655,10 +4662,14 @@ def _common_form_from_mapping(raw: Mapping[str, Any]) -> CommonForm:
 
 def _shared_contract_from_mapping(raw: Mapping[str, Any]) -> SharedContract:
     return SharedContract(
-        **{
-            **raw,
-            "extensions": tuple(SharedExtension(**item) for item in raw["extensions"]),
-        }
+        **dict[str, Any](
+            {
+                **raw,
+                "extensions": tuple(
+                    SharedExtension(**item) for item in raw["extensions"]
+                ),
+            }
+        )
     )
 
 
@@ -4745,35 +4756,39 @@ def _typed_registry_from_mapping(raw: Mapping[str, Any]) -> Registry:
         schema_version=schema_version,
         common_document_contract=(
             CommonDocumentBinding(
-                **{
-                    **{
-                        key: value
-                        for key, value in raw["common_document_contract"].items()
-                        if key
-                        not in {
-                            "profile_kinds",
-                            "excluded_profiles",
-                            "unused_kinds",
-                            "relation_kinds",
-                            "workspace_scope_artifact_ids",
-                        }
-                    },
-                    "profile_kinds": MappingProxyType(
-                        dict(raw["common_document_contract"]["profile_kinds"])
-                    ),
-                    "excluded_profiles": tuple(
-                        raw["common_document_contract"]["excluded_profiles"]
-                    ),
-                    "unused_kinds": tuple(
-                        raw["common_document_contract"]["unused_kinds"]
-                    ),
-                    "relation_kinds": tuple(
-                        raw["common_document_contract"]["relation_kinds"]
-                    ),
-                    "workspace_scope_artifact_ids": tuple(
-                        raw["common_document_contract"]["workspace_scope_artifact_ids"]
-                    ),
-                }
+                **dict[str, Any](
+                    {
+                        **{
+                            key: value
+                            for key, value in raw["common_document_contract"].items()
+                            if key
+                            not in {
+                                "profile_kinds",
+                                "excluded_profiles",
+                                "unused_kinds",
+                                "relation_kinds",
+                                "workspace_scope_artifact_ids",
+                            }
+                        },
+                        "profile_kinds": MappingProxyType(
+                            dict(raw["common_document_contract"]["profile_kinds"])
+                        ),
+                        "excluded_profiles": tuple(
+                            raw["common_document_contract"]["excluded_profiles"]
+                        ),
+                        "unused_kinds": tuple(
+                            raw["common_document_contract"]["unused_kinds"]
+                        ),
+                        "relation_kinds": tuple(
+                            raw["common_document_contract"]["relation_kinds"]
+                        ),
+                        "workspace_scope_artifact_ids": tuple(
+                            raw["common_document_contract"][
+                                "workspace_scope_artifact_ids"
+                            ]
+                        ),
+                    }
+                )
             )
         ),
         shared_contract=_shared_contract_from_mapping(raw["shared_contract"]),
@@ -4851,13 +4866,15 @@ def _relationship_contract_from_mapping(raw: Mapping[str, Any]) -> RelationshipC
         ),
         link_types=tuple(
             LinkType(
-                **{
-                    **item,
-                    "checks": checks(item["checks"]),
-                    "positive_test": KeyTestReference(**item["positive_test"]),
-                    "negative_test": KeyTestReference(**item["negative_test"]),
-                    "gaps": tuple(item["gaps"]),
-                }
+                **dict[str, Any](
+                    {
+                        **item,
+                        "checks": checks(item["checks"]),
+                        "positive_test": KeyTestReference(**item["positive_test"]),
+                        "negative_test": KeyTestReference(**item["negative_test"]),
+                        "gaps": tuple(item["gaps"]),
+                    }
+                )
             )
             for item in raw["link_types"]
         ),
@@ -4866,12 +4883,14 @@ def _relationship_contract_from_mapping(raw: Mapping[str, Any]) -> RelationshipC
 
 def _frontmatter_key_from_mapping(raw: Mapping[str, Any]) -> FrontmatterKey:
     return FrontmatterKey(
-        **{
-            **raw,
-            "consumer_paths": tuple(raw["consumer_paths"]),
-            "positive_test": KeyTestReference(**raw["positive_test"]),
-            "negative_test": KeyTestReference(**raw["negative_test"]),
-        }
+        **dict[str, Any](
+            {
+                **raw,
+                "consumer_paths": tuple(raw["consumer_paths"]),
+                "positive_test": KeyTestReference(**raw["positive_test"]),
+                "negative_test": KeyTestReference(**raw["negative_test"]),
+            }
+        )
     )
 
 

@@ -28,8 +28,8 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Any
-from collections.abc import Callable, Iterator, Sequence
+from typing import Any, cast
+from collections.abc import Callable, Generator, Sequence
 from zoneinfo import ZoneInfo
 
 import session_capture as capture
@@ -376,7 +376,7 @@ class Analysis:
         return analysis
 
     @contextlib.contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
+    def _connect(self) -> Generator[sqlite3.Connection]:
         connection = sqlite3.connect(self.path, isolation_level=None)
         try:
             connection.execute("pragma busy_timeout=5000")
@@ -392,7 +392,7 @@ class Analysis:
             connection.close()
 
     @contextlib.contextmanager
-    def _read(self) -> Iterator[sqlite3.Connection]:
+    def _read(self) -> Generator[sqlite3.Connection]:
         """A read-only connection: no journal mode, no create, no write."""
         connection = sqlite3.connect(
             self.path.as_uri() + "?mode=ro", uri=True, isolation_level=None
@@ -404,7 +404,7 @@ class Analysis:
             connection.close()
 
     @contextlib.contextmanager
-    def _write(self) -> Iterator[sqlite3.Connection]:
+    def _write(self) -> Generator[sqlite3.Connection]:
         with self._connect() as connection:
             connection.execute("pragma secure_delete=on")
             connection.execute("begin immediate")
@@ -419,7 +419,11 @@ class Analysis:
 
     def _admit(self) -> None:
         try:
-            memory.require_write(self.path.parent, self.workspace_id, self.generation)
+            memory.require_write(
+                self.path.parent,
+                cast(str, self.workspace_id),
+                cast(int, self.generation),
+            )
         except memory.MemoryError_ as exc:
             raise AnalysisError(str(exc)) from exc
 
@@ -475,27 +479,30 @@ class Analysis:
                         " and json_extract(extensions, '$.k8s.token') < ?",
                         (_iso(now), token),
                     )
-                run_id = connection.execute(
-                    "insert into analysis_runs (policy_version, state, started_at,"
-                    " extensions) values (?, ?, ?, ?)",
-                    (
-                        str(RULES_EDITION),
-                        "running" if token else "busy",
-                        _iso(now),
-                        json.dumps(
-                            {
-                                "k8s": {
-                                    "trigger": trigger,
-                                    "attempts": 0,
-                                    "windows": [],
-                                    "token": token,
-                                    "backend": "deterministic",
-                                    "cost_usd": 0,
+                run_id = cast(
+                    int,
+                    connection.execute(
+                        "insert into analysis_runs (policy_version, state, started_at,"
+                        " extensions) values (?, ?, ?, ?)",
+                        (
+                            str(RULES_EDITION),
+                            "running" if token else "busy",
+                            _iso(now),
+                            json.dumps(
+                                {
+                                    "k8s": {
+                                        "trigger": trigger,
+                                        "attempts": 0,
+                                        "windows": [],
+                                        "token": token,
+                                        "backend": "deterministic",
+                                        "cost_usd": 0,
+                                    }
                                 }
-                            }
+                            ),
                         ),
-                    ),
-                ).lastrowid
+                    ).lastrowid,
+                )
             if token is None:
                 return self._finish(run_id, "busy", 0, [], None, now)
             try:
@@ -1151,7 +1158,7 @@ class Analysis:
                 "ANALYSIS_SCHEMA: promote to memory, or to task with a ref"
             )
         moment = now or _now()
-        now = _iso(moment)
+        stamp = _iso(moment)
         stale = lapsed = False
         with self._write() as connection:
             connection.row_factory = sqlite3.Row
@@ -1186,7 +1193,7 @@ class Analysis:
             lapsed = _expired(row, moment)
             if lapsed or receipt is None or receipt[0] != digest:
                 stale = True
-                self._close_intent(connection, candidate_id, "cancelled", now)
+                self._close_intent(connection, candidate_id, "cancelled", stamp)
             elif to == "task":
                 _patch(
                     connection,
@@ -1227,7 +1234,7 @@ class Analysis:
                             {
                                 "k8s": {
                                     "owner": owner,
-                                    "created_at": now,
+                                    "created_at": stamp,
                                     "finished_at": None,
                                 }
                             }
@@ -1256,6 +1263,7 @@ class Analysis:
             raise AnalysisError(
                 "ANALYSIS_REVIEW_STALE: the candidate changed after its review"
             )
+        assert intent is not None  # Written above unless stale or lapsed.
         try:
             written = memory.Store.open(self.root).write(
                 tier="short-term",
@@ -1267,7 +1275,7 @@ class Analysis:
             if not str(exc).startswith("MEMORY_ERASED"):
                 raise
             with self._write() as connection:
-                self._close_intent(connection, candidate_id, "erased", now)
+                self._close_intent(connection, candidate_id, "erased", stamp)
             raise AnalysisError(
                 "ANALYSIS_PROMOTION_ERASED: its memory was erased on approval"
             ) from exc

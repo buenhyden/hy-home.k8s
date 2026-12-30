@@ -24,6 +24,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import quote
 from collections.abc import Sequence
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from semver_grammar import SEMVER_PATTERN, precedence  # noqa: E402
@@ -73,7 +74,7 @@ def parse_version(raw: str) -> SemVer:
     )
 
 
-def _precedence(version: SemVer) -> tuple[object, ...]:
+def _precedence(version: SemVer) -> tuple[Any, ...]:
     return precedence(version.label)
 
 
@@ -254,7 +255,7 @@ def _release_body(section: str, version: SemVer) -> str:
 
     if len(section) <= RELEASE_BODY_LIMIT:
         return section
-    counts: list[list[object]] = []
+    counts: list[list[Any]] = []
     for line in section.splitlines():
         if line.startswith("### "):
             counts.append([line[4:].strip(), 0])

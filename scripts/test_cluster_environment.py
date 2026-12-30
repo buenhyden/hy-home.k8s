@@ -573,7 +573,7 @@ def start_host_dummy(port: int, nonce: str) -> http.server.ThreadingHTTPServer:
             self.end_headers()
             self.wfile.write(body)
 
-        def log_message(self, *_args: Any) -> None:
+        def log_message(self, format: str, *args: Any) -> None:
             return
 
     server = http.server.ThreadingHTTPServer(("0.0.0.0", port), Handler)

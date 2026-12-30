@@ -211,7 +211,7 @@ def load_plan(
             )
         if not isinstance(raw, dict) or not set(raw) <= UNIT_KEYS:
             raise _fail("PARALLEL_PLAN", f"a unit has only {sorted(UNIT_KEYS)}")
-        unit = {
+        unit: dict[str, Any] = {
             "depends_on": [],
             "resources": [],
             "services": [],
@@ -554,7 +554,7 @@ def brief_preflight(root: Path, brief: Path, current: Path):
         except module.BriefError as exc:
             raise _fail("PARALLEL_BRIEF", str(exc)) from None
 
-    preflight.revision = str(records[0].get("revision", ""))
+    setattr(preflight, "revision", str(records[0].get("revision", "")))
     return preflight
 
 
@@ -593,7 +593,7 @@ class _Run:
         self.base = _git(self.root, "rev-parse", "--verify", plan["base"] + "^{commit}")
         self.units = {u["id"]: u for u in plan["units"]}
         self.order = [u["id"] for u in plan["units"]]
-        self.rec = {
+        self.rec: dict[str, dict[str, Any]] = {
             uid: {
                 "state": "pending",
                 "attempts": 0,
@@ -1331,7 +1331,7 @@ def main(argv: list[str] | None = None) -> int:
             runtime=runtime,
             preflight=preflight,
             cancel=cancel,
-            brief_revision=preflight.revision,
+            brief_revision=getattr(preflight, "revision"),
         )
     except (ParallelError, OSError, ValueError, subprocess.SubprocessError) as exc:
         print(f"FAIL {exc}", file=sys.stderr)

@@ -3,6 +3,8 @@
 import collections
 import pathlib
 import re
+from typing import Any
+from collections.abc import Mapping
 
 from document_contracts import heading_contract
 from common_document_contract import (
@@ -70,7 +72,7 @@ def canonical_form_contract_errors(
 def canonical_form_content_errors(
     form_sources: dict[pathlib.PurePosixPath, str],
     registry_form_owners: list[tuple[str, pathlib.PurePosixPath]],
-    registry_profiles_by_id: dict[str, object],
+    registry_profiles_by_id: Mapping[str, Any],
 ) -> list[str]:
     def html_comments_balanced(source: str) -> bool:
         offset = 0

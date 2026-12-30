@@ -6,6 +6,7 @@ import json
 import re
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from semver_grammar import is_numeric_version
 from validation.repository.bounded_io import read_text
@@ -66,7 +67,7 @@ class CommonDocumentError(ValueError):
     """A common document cannot be projected without ambiguity."""
 
 
-def _core_contract() -> Mapping[str, object]:
+def _core_contract() -> Mapping[str, Any]:
     """Read the local contract with bounded, stable, strict UTF-8 input."""
 
     def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -359,7 +360,7 @@ def relation_rows(text: str) -> tuple[tuple[str, str], ...]:
 
 
 def metadata_projection(
-    frontmatter: Mapping[str, object],
+    frontmatter: Mapping[str, Any],
     *,
     profile_id: str,
     binding: Mapping[str, object] | object,

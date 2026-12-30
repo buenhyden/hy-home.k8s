@@ -31,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath
+from typing import Any, NoReturn
 
 from semver_grammar import NUMERIC_VERSION_PATTERN
 
@@ -96,7 +97,7 @@ def reject(code: str) -> None:
     raise SystemExit(2)
 
 
-def reject_with_detail(code: str, detail: str) -> None:
+def reject_with_detail(code: str, detail: str) -> NoReturn:
     print(f"[FAIL] {code}: {detail}", file=sys.stderr)
     raise SystemExit(2)
 
@@ -458,7 +459,7 @@ def safe_registry_file(root: str, relative: PurePosixPath, code: str) -> Path:
     return cursor
 
 
-def load_document_routes(root: str) -> tuple[dict[str, object], ...]:
+def load_document_routes(root: str) -> tuple[dict[str, Any], ...]:
     registry_relative = PurePosixPath("docs/99.templates/registry.json")
     try:
         registry_path = safe_registry_file(root, registry_relative, "HOOK-DOC-REGISTRY")
@@ -474,7 +475,7 @@ def load_document_routes(root: str) -> tuple[dict[str, object], ...]:
     profiles = registry.get("profiles") if isinstance(registry, dict) else None
     if not isinstance(profiles, list) or not profiles:
         reject_with_detail("HOOK-DOC-REGISTRY", "profiles must be a non-empty list")
-    routes: list[dict[str, object]] = []
+    routes: list[dict[str, Any]] = []
     for profile in profiles:
         if not isinstance(profile, dict):
             reject_with_detail("HOOK-DOC-REGISTRY", "profile must be an object")
@@ -511,7 +512,7 @@ def needs_document_route(path: str) -> bool:
 
 
 def authored_doc_route(
-    path: str, resolved_root: str, document_routes: tuple[dict[str, object], ...]
+    path: str, resolved_root: str, document_routes: tuple[dict[str, Any], ...]
 ) -> tuple[str, str] | None:
     if not needs_document_route(path):
         return None

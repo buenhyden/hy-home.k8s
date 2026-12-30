@@ -27,6 +27,7 @@ import argparse
 import contextlib
 import fnmatch
 import hashlib
+import importlib
 import json
 import os
 import posixpath
@@ -36,6 +37,7 @@ import tempfile
 import time
 from datetime import datetime, UTC
 from pathlib import Path
+from typing import Any
 
 try:  # POSIX lock; Windows uses msvcrt below. Neither changes the contract.
     import fcntl
@@ -144,7 +146,8 @@ def _locked(directory: Path):
             fcntl.flock(lock, fcntl.LOCK_EX)
             yield
             return
-        import msvcrt  # noqa: PLC0415 - only where fcntl is missing
+        # Only where fcntl is missing; the module does not exist elsewhere.
+        msvcrt: Any = importlib.import_module("msvcrt")
 
         deadline = time.monotonic() + LOCK_SECONDS
         while True:

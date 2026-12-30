@@ -152,7 +152,7 @@ def _evidence_binding(registry: dict[str, Any]) -> SimpleNamespace | None:
             )
             if isinstance(section, str) and _texts(columns):
                 return SimpleNamespace(
-                    evidence_section=section, evidence_columns=tuple(columns)
+                    evidence_section=section, evidence_columns=tuple(columns or ())
                 )
     return None
 
@@ -205,7 +205,7 @@ def _registry_block(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         and isinstance(table.get("heading"), str)
         and _texts(table.get("columns"))
     )
-    if not valid:
+    if block is None or not valid:
         raise LedgerError(f"{REGISTRY} has no valid work_residue block")
     return block, registry
 

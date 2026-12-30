@@ -15,6 +15,8 @@ from typing import Any
 from collections.abc import Iterable
 
 import yaml
+import yaml.constructor
+import yaml.resolver
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from validation.repository.bounded_io import (  # noqa: E402

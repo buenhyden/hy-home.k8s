@@ -18,6 +18,7 @@ import sys
 import tomllib
 
 import yaml
+import yaml.resolver
 from pathlib import Path, PurePosixPath
 from typing import Any, NoReturn
 from collections.abc import Sequence

@@ -64,6 +64,8 @@ class ValidatePolicyGatesTests(unittest.TestCase):
             for text, refused in (
                 (f"{first}---\nkind: Secret\n", False),
                 (f"---\n{first}", False),
+                # Values that only PyYAML refuses to build are valid here.
+                (f"{first}data: {{a: =, b: 2024-02-30}}\n", False),
                 (f"{first}data: |\n  --- # text\n", False),
                 (f"{first}--- # second\nkind: Secret\n", True),
                 (f"{first}--- \nkind: Secret\n", True),

@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 TASK = re.compile(r"docs/03\.specs/[^/]+/01\.tasks/tsk-[0-9]{4}-[^/]+\.md")
 FRONT_MATTER = re.compile(r'(version|updated): "[^"\n]*"')
@@ -143,7 +144,7 @@ def _grows(root: Path, old: str, new: str, path: str) -> bool:
             if (
                 all(prior)
                 and all(later)
-                and [x.group(1) for x in prior] == [x.group(1) for x in later]
+                and [x.group(1) for x in prior if x] == [x.group(1) for x in later if x]
             ):
                 continue
         return False
@@ -153,7 +154,12 @@ def _grows(root: Path, old: str, new: str, path: str) -> bool:
 def classify(root: Path, reviewed: str, head: str = "HEAD") -> dict:
     root = Path(root)
     old, new = _commit(root, reviewed), _commit(root, head)
-    result = {"reviewed": old, "head": new, "evidence": [], "rereview": []}
+    result: dict[str, Any] = {
+        "reviewed": old,
+        "head": new,
+        "evidence": [],
+        "rereview": [],
+    }
     if old == new:
         return {
             **result,

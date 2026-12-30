@@ -7,6 +7,7 @@ import json
 from typing import Any
 
 from jsonschema import Draft202012Validator
+from jsonschema.protocols import Validator
 from jsonschema.exceptions import ValidationError
 
 
@@ -28,7 +29,7 @@ try:
     from referencing import Registry
     from referencing.jsonschema import DRAFT202012
 
-    def _validator(schema: dict[str, Any]) -> Draft202012Validator:
+    def _validator(schema: dict[str, Any]) -> Validator:
         registry = Registry(retrieve=_forbid_external).with_resource(
             "", DRAFT202012.create_resource(schema)
         )
@@ -43,14 +44,14 @@ except ImportError:
         def resolve_remote(self, uri: str) -> Any:
             return _forbid_external(uri)
 
-    def _validator(schema: dict[str, Any]) -> Draft202012Validator:
+    def _validator(schema: dict[str, Any]) -> Validator:
         return Draft202012Validator(
             schema, resolver=_LocalSchemaResolver.from_schema(schema)
         )
 
 
 @functools.lru_cache(maxsize=32)
-def _checked_validator(schema_text: str) -> Draft202012Validator:
+def _checked_validator(schema_text: str) -> Validator:
     """Check one schema against its meta-schema once per distinct content.
 
     The key is the canonical JSON text, so a changed schema is checked again; a

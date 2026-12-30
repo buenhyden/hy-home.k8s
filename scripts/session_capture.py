@@ -31,8 +31,8 @@ import sqlite3
 import stat
 import sys
 from pathlib import Path
-from typing import Any
-from collections.abc import Iterator, Sequence
+from typing import Any, cast
+from collections.abc import Generator, Sequence
 
 import workspace_memory as memory
 
@@ -597,7 +597,7 @@ def antigravity_envelope(
             "antigravity", payload.get("transcriptPath")
         ),
         "model": _match(TOKEN, payload.get("modelName")),
-        "tool_call_id": _match(TOKEN, tool.get("id")),
+        "tool_call_id": _match(TOKEN, cast(dict[str, Any], tool).get("id")),
         # The prompt itself is never kept; only its digest.
         "user_input_sha256": hashlib.sha256(user_input.encode("utf-8")).hexdigest()
         if isinstance(user_input, str)
@@ -611,7 +611,7 @@ def antigravity_envelope(
 def _event_time(occurred_at: str | None, now: str) -> dt.datetime:
     def parse(value: str | None) -> dt.datetime | None:
         with contextlib.suppress(TypeError, ValueError):
-            stamp = dt.datetime.fromisoformat(value)  # type: ignore[arg-type]
+            stamp = dt.datetime.fromisoformat(cast(str, value))
             return (stamp if stamp.tzinfo else stamp.replace(tzinfo=dt.UTC)).astimezone(
                 dt.UTC
             )
@@ -837,7 +837,7 @@ def _completeness(
 
     current = None
     with contextlib.suppress(OSError, TypeError):
-        current = os.stat(path)  # type: ignore[arg-type]
+        current = os.stat(cast(str, path))
     device, inode, offset, gaps, partial, oversized, modified = cursor or (
         None,
         None,
@@ -934,7 +934,7 @@ class Capture:
         os.close(descriptor)
 
     @contextlib.contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
+    def _connect(self) -> Generator[sqlite3.Connection]:
         connection = sqlite3.connect(self.path, isolation_level=None)
         try:
             connection.execute(f"pragma busy_timeout={self.busy_ms}")
@@ -952,15 +952,19 @@ class Capture:
             connection.close()
 
     @contextlib.contextmanager
-    def _write(self) -> Iterator[sqlite3.Connection]:
+    def _write(self) -> Generator[sqlite3.Connection]:
         with self._connect() as connection:
             connection.execute("pragma secure_delete=on")
             connection.execute("begin immediate")
             directory = self.path.parent
             try:
-                memory.require_write(directory, self.workspace_id, self.generation)
+                memory.require_write(
+                    directory, self.workspace_id, cast(int, self.generation)
+                )
                 yield connection
-                memory.require_write(directory, self.workspace_id, self.generation)
+                memory.require_write(
+                    directory, self.workspace_id, cast(int, self.generation)
+                )
             except BaseException:
                 connection.execute("rollback")
                 raise

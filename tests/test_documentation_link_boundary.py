@@ -92,6 +92,31 @@ class RetainedLinkAndTemplateTests(unittest.TestCase):
             with self.subTest(options=options), redirect_stderr(StringIO()):
                 self.assertEqual(validator.main(options), 2)
 
+    def test_a_context_without_navigation_reads_it_from_a_registry(self) -> None:
+        context = validator.Context(
+            root=ROOT,
+            paths=(),
+            baseline_paths=frozenset(),
+            profiles={},
+            texts={},
+            metadata={},
+            adapter_targets={},
+            governance_current_paths=(),
+            governance_current_states=(),
+            tracked_regular_paths=frozenset(),
+            tracked_modes={},
+        )
+        navigation = object()
+        registry = SimpleNamespace(readme_navigation=navigation)
+        with (
+            mock.patch.object(validator, "load_registry", return_value=registry),
+            mock.patch.object(
+                validator, "readme_navigation_diagnostics", return_value=[]
+            ) as check,
+        ):
+            self.assertEqual(validator._readme_navigation_diagnostics(context), [])
+        self.assertIs(check.call_args.args[0], navigation)
+
     def test_main_uses_current_context_registry_and_inventory_once(self) -> None:
         registry = SimpleNamespace(profiles=())
         inventory = SimpleNamespace(baseline_paths=(), current_paths=(), new_paths=())
