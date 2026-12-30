@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="960" height="336" viewBox="0 0 960 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="git-change-delivery-flow-title git-change-delivery-flow-desc" id="git-change-delivery-flow-root">
         <title id="git-change-delivery-flow-title">Git change delivery flow</title>
-        <desc id="git-change-delivery-flow-desc">A short-lived branch goes through diff inspection, commit hooks, a pull request, hosted checks, semantic review and a merge commit; a failure or finding returns to a corrective commit</desc>
+        <desc id="git-change-delivery-flow-desc">A short-lived branch goes through diff inspection, commit hooks, a push and pull request the user selects, two required hosted checks, semantic review and a merge commit the user selects; a failure or finding returns to a corrective commit</desc>
         <defs>
       <style>#git-change-delivery-flow-root { color: #2d3142; font-family: system-ui, sans-serif; }
       #git-change-delivery-flow-root .diagram-container { width: 100%; overflow-x: auto; }
@@ -40,7 +40,7 @@
         <text x="600" y="67" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Commit hooks</text>
         <text x="600" y="85" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Staged QA, message</text>
         <rect x="760" y="40" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="760" y="40" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <text x="840" y="67" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Pull request</text>
+        <text x="840" y="67" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Push and PR</text>
         <text x="840" y="85" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">User selects</text>
         <rect x="760" y="232" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="760" y="232" width="160" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
         <text x="840" y="259" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Hosted checks</text>
@@ -50,4 +50,5 @@
         <rect x="280" y="232" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="280" y="232" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
         <text x="360" y="259" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Merge commit</text>
         <text x="360" y="277" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">User selects</text>
+        <!-- Generated from the DIAGRAM block "git-change-delivery-flow" in docs/00.workspace/03.process/0004-git.md. Edit that block, not this file. -->
       </svg>

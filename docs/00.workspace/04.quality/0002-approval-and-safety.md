@@ -126,12 +126,12 @@ mermaid:
 flowchart LR
   ACTION["Requested action"]
   KIND{"Protected<br/>operation?"}
-  BIND["Bind the request<br/>Actor, target"]
+  BIND["Bind the request<br/>Actor, operation,<br/>target, revision"]
   LOCAL["Local work<br/>Within the scope"]
   VERIFY{"Approval valid,<br/>not revoked?"}
   RECORD["Record in Task<br/>Rollback, evidence"]
   STOP["Stop at the draft<br/>Other work goes on"]
-  RUN["Run it<br/>Approved part only"]
+  RUN["Run it<br/>Approval rechecked"]
   ACTION ==> KIND
   KIND ==>|"Yes"| BIND
   KIND ==>|"No"| LOCAL
@@ -140,7 +140,7 @@ flowchart LR
   VERIFY ==>|"No or unknown"| STOP
   RECORD ==> RUN
 -->
-![An action that is not protected stays scoped local work; a protected one binds actor, operation, target and revision, has its original approval verified, records rollback and evidence, and only then runs, otherwise it stops at the local draft](./assets/protected-action-approval-flow.svg)
+![An action that is not protected stays scoped local work; a protected one binds actor, operation, target and revision, has its original approval verified, records rollback and evidence, and runs after the approval is rechecked, otherwise it stops at the local draft](./assets/protected-action-approval-flow.svg)
 <!-- DIAGRAM:END -->
 
 Before a protected operation, the owning Task or incident also records rollback

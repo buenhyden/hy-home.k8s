@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="960" height="352" viewBox="0 0 960 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sdlc-stage-flow-title sdlc-stage-flow-desc" id="sdlc-stage-flow-root">
         <title id="sdlc-stage-flow-title">SDLC stage flow</title>
-        <desc id="sdlc-stage-flow-desc">Requirements lead to architecture when a boundary changes, then to a Spec and Plan, Task execution, and promotion to operations; the finished package leaves Stage 03 and the next change starts at requirements</desc>
+        <desc id="sdlc-stage-flow-desc">Requirements, informed by Stage 90 references, go through architecture when a boundary or trade-off changes and straight to Stage 03 otherwise; a reviewed Spec and Plan with confirmed authority lead to Task execution and promotion to operations; an accepted package leaves Stage 03 and the next change starts at requirements</desc>
         <defs>
       <style>#sdlc-stage-flow-root { color: #2d3142; font-family: system-ui, sans-serif; }
       #sdlc-stage-flow-root .diagram-container { width: 100%; overflow-x: auto; }
@@ -23,12 +23,12 @@
         <text x="240" y="100" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">BOUNDARY</text>
         <rect x="316" y="24" width="88" height="16" rx="2" fill="#f5f5f5"/>
         <text x="360" y="36" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">NO BOUNDARY</text>
-        <rect x="688" y="88" width="64" height="16" rx="2" fill="#f5f5f5"/>
-        <text x="720" y="100" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">REVIEWED</text>
+        <rect x="680" y="88" width="80" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="720" y="100" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">AUTHORIZED</text>
         <rect x="848" y="172" width="60" height="16" rx="2" fill="#f5f5f5"/>
         <text x="878" y="184" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">PROMOTE</text>
-        <rect x="698" y="224" width="44" height="16" rx="2" fill="#f5f5f5"/>
-        <text x="720" y="236" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">OWNED</text>
+        <rect x="688" y="224" width="64" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="720" y="236" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">ACCEPTED</text>
         <rect x="422" y="296" width="88" height="16" rx="2" fill="#f5f5f5"/>
         <text x="466" y="308" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">NEXT CHANGE</text>
         <rect x="182" y="224" width="64" height="16" rx="2" fill="#f5f5f5"/>
@@ -41,7 +41,7 @@
         <text x="360" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Structure, decisions</text>
         <rect x="520" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="520" y="80" width="160" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
         <text x="600" y="107" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Stage 03</text>
-        <text x="600" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Spec and Plan</text>
+        <text x="600" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Spec, Plan reviewed</text>
         <rect x="760" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="760" y="80" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
         <text x="840" y="107" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Stage 03 Task</text>
         <text x="840" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Work and evidence</text>
@@ -54,4 +54,5 @@
         <rect x="280" y="216" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="280" y="216" width="160" height="64" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
         <text x="360" y="243" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Stage 90</text>
         <text x="360" y="261" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">References</text>
+        <!-- Generated from the DIAGRAM block "sdlc-stage-flow" in docs/00.workspace/03.process/0001-sdlc.md. Edit that block, not this file. -->
       </svg>

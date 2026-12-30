@@ -114,7 +114,7 @@ the machine transition table.
 
 #### 상태 전이 및 승인 절차
 
-The decision for a document that is no longer current follows `DOCLIFE-R014`, `DOCLIFE-R015`, `DOCLIFE-R020` and `DOCLIFE-R024`. A Git-history-only disposition also needs the recovery proof of `DOCLIFE-R015`.
+The decision for a document that is no longer current follows `DOCLIFE-R014`, `DOCLIFE-R015`, `DOCLIFE-R020` and `DOCLIFE-R024`. Only a formally deprecated durable owner that audit, security or history still needs is archived, and never one from Stage 01, 02 or 03 (`DOCLIFE-R019`). A Git-history-only disposition also needs the recovery proof of `DOCLIFE-R015`.
 
 <!-- DIAGRAM:START id="document-disposition-decision" type="flowchart"
 mermaid:
@@ -124,8 +124,8 @@ flowchart LR
   CLEAR{"All points<br/>resolved?"}
   MOVE["Move the meaning<br/>To its owner"]
   DEFER["Defer<br/>Keep the document"]
-  NEED{"Needed for<br/>audit, security<br/>or history?"}
-  DISPOSE["Dispose<br/>Leaves its stage"]
+  NEED{"Durable owner<br/>still needed, not<br/>Stage 01 to 03?"}
+  DISPOSE["Dispose<br/>Git-only needs<br/>recovery proof"]
   ARCHIVE["Archive<br/>docs/98.archive"]
   OLD ==> REVIEW
   REVIEW ==> CLEAR
@@ -135,7 +135,7 @@ flowchart LR
   NEED ==>|"Yes"| ARCHIVE
   NEED ==>|"No"| DISPOSE
 -->
-![A document that is no longer current gets a manual review; unresolved conditions defer it, otherwise its current meaning moves to an owner and it is either archived with metadata or disposed of](./assets/document-disposition-decision.svg)
+![A document that is no longer current gets a manual review; unresolved conditions defer it, otherwise its current meaning moves to an owner; a formally deprecated durable owner outside Stages 01 to 03 that is still needed is archived with metadata, and any other document is disposed of, with recovery proof when only Git history keeps it](./assets/document-disposition-decision.svg)
 <!-- DIAGRAM:END -->
 
 Lifecycle validators use bounded regular-file reads, strict UTF-8, explicit

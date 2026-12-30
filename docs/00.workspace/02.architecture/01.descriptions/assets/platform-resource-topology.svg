@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="960" height="416" viewBox="0 0 960 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="platform-resource-topology-title platform-resource-topology-desc" id="platform-resource-topology-root">
         <title id="platform-resource-topology-title">클러스터 리소스 연결망</title>
-        <desc id="platform-resource-topology-desc">adminer 요청이 브라우저에서 k3d serverlb, Traefik, VirtualService, Service를 거쳐 Pod와 emptyDir에 닿고, 외부 OpenBao의 시크릿이 카나리 분석에 쓰이는 연결망</desc>
+        <desc id="platform-resource-topology-desc">adminer 요청이 브라우저에서 k3d serverlb, Traefik, VirtualService, Service를 거쳐 Rollout의 Pod와 emptyDir에 닿고, 외부 OpenBao에서 온 인증 시크릿은 Argo Rollouts가 읽어 카나리의 승격과 중단을 제어하는 연결망</desc>
         <defs>
       <style>#platform-resource-topology-root { color: #2d3142; font-family: system-ui, sans-serif; }
       #platform-resource-topology-root .diagram-container { width: 100%; overflow-x: auto; }
@@ -32,9 +32,9 @@
         <rect x="460" y="184" width="40" height="16" rx="2" fill="#f5f5f5"/>
         <text x="480" y="196" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">마운트</text>
         <rect x="466" y="312" width="28" height="16" rx="2" fill="#f5f5f5"/>
-        <text x="480" y="324" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">ESO</text>
-        <rect x="608" y="264" width="116" height="16" rx="2" fill="#f5f5f5"/>
-        <text x="666" y="276" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">카나리 분석에 사용</text>
+        <text x="480" y="324" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">인증</text>
+        <rect x="608" y="264" width="108" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="662" y="276" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">승격 · 중단 제어</text>
         <rect x="40" y="48" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="40" y="48" width="160" height="64" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
         <text x="120" y="84" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">브라우저</text>
         <rect x="280" y="48" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="280" y="48" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
@@ -56,9 +56,10 @@
         <text x="360" y="203" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">emptyDir</text>
         <text x="360" y="221" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">webroot · tmp</text>
         <rect x="280" y="304" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="280" y="304" width="160" height="64" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
-        <text x="360" y="331" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">외부 OpenBao</text>
-        <text x="360" y="349" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">hy-home.docker</text>
+        <text x="360" y="331" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">ExternalSecret</text>
+        <text x="360" y="349" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">외부 OpenBao 원본</text>
         <rect x="520" y="304" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="520" y="304" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <text x="600" y="331" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">ExternalSecret</text>
-        <text x="600" y="349" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Prometheus 인증</text>
+        <text x="600" y="331" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Argo Rollouts</text>
+        <text x="600" y="349" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">카나리 분석</text>
+        <!-- Generated from the DIAGRAM block "platform-resource-topology" in docs/00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md. Edit that block, not this file. -->
       </svg>

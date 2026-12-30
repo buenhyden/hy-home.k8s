@@ -68,6 +68,7 @@ flowchart LR
   COMMIT["Git 후크<br/>QA · 메시지<br/>차단 지점 2"]
   PR["PR 필수 검사<br/>두 검사 모두<br/>차단 지점 3"]
   MAIN["main 병합"]
+  SESSION["세션 event<br/>subagent 포함"]
   CAPTURE["세션 기록<br/>차단하지 않음"]
   PROMPT ==> RECEIPT
   RECEIPT ==> GUARD
@@ -75,9 +76,9 @@ flowchart LR
   EDIT ==> COMMIT
   COMMIT ==>|"통과"| PR
   PR ==>|"통과"| MAIN
-  PROMPT -.->|"세션 event"| CAPTURE
+  SESSION -.-> CAPTURE
 -->
-![요청 입력은 접수 기록을 남기고, 도구 실행 전 쓰기 가드, Git 후크, PR 필수 검사의 세 지점에서 차단될 수 있다. 세션 기록은 작업을 차단하지 않는다](./assets/hook-event-flow.svg)
+![요청 입력은 접수 기록을 남기고, 도구 실행 전 쓰기 가드, Git 후크, PR 필수 검사의 세 지점에서 차단될 수 있다. 세션과 subagent event는 따로 기록되며 작업을 차단하지 않는다](./assets/hook-event-flow.svg)
 <!-- DIAGRAM:END -->
 
 1. 아래 표에서 공급자와 event의 행을 찾는다. 공급자 handler는 모두 짧은

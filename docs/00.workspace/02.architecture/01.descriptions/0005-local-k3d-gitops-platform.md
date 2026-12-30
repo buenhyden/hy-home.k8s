@@ -196,7 +196,7 @@ flowchart LR
 
 **클러스터 리소스 연결망**
 
-아래 도식은 현재 유일한 워크로드인 `adminer`의 요청 경로와 스토리지·시크릿 연결을 보여 준다. 저장소에는 PVC가 없다. 워크로드는 크기를 제한한 `emptyDir`만 쓰고, 지속 데이터는 외부 `hy-home.docker`가 소유한다. `adminer` 전용 ConfigMap도 없다. `Ingress`와 `VirtualService`는 Traefik과 사이드카가 읽는 라우팅 설정이며, 화살표는 그 설정을 거친 요청 순서다.
+아래 도식은 현재 유일한 워크로드인 `adminer`의 요청 경로와 스토리지·시크릿 연결을 보여 준다. 저장소에는 PVC가 없다. 워크로드는 크기를 제한한 `emptyDir`만 쓰고, 지속 데이터는 외부 `hy-home.docker`가 소유한다. `adminer` 전용 ConfigMap도 없다. `Ingress`와 `VirtualService`는 Traefik과 사이드카가 읽는 라우팅 설정이며, 화살표는 그 설정을 거친 요청 순서다. 시크릿은 Pod가 아니라 Argo Rollouts의 카나리 분석이 읽는다. 공용 `adminer` Service, `adminer-tls`, mTLS와 `AuthorizationPolicy`는 생략했다.
 
 <!-- DIAGRAM:START id="platform-resource-topology" type="architecture"
 mermaid:
@@ -208,46 +208,46 @@ flowchart LR
   SVC["Service<br/>stable · canary"]
   POD["adminer Rollout<br/>Pod"]
   VOL["emptyDir<br/>webroot · tmp"]
-  BAO["외부 OpenBao<br/>hy-home.docker"]
-  SECRET["ExternalSecret<br/>Prometheus 인증"]
+  SECRET["ExternalSecret<br/>외부 OpenBao 원본"]
+  CTRL["Argo Rollouts<br/>카나리 분석"]
   USER ==>|"HTTPS"| LB
   LB ==>|"NodePort"| TRAEFIK
   TRAEFIK ==>|"mesh host"| VS
   VS ==>|"가중치"| SVC
   SVC ==>|"8080"| POD
   POD ==>|"마운트"| VOL
-  BAO -.->|"ESO"| SECRET
-  SECRET -.->|"카나리 분석에 사용"| POD
+  SECRET -.->|"인증"| CTRL
+  CTRL -.->|"승격 · 중단 제어"| POD
 -->
-![adminer 요청이 브라우저에서 k3d serverlb, Traefik, VirtualService, Service를 거쳐 Pod와 emptyDir에 닿고, 외부 OpenBao의 시크릿이 카나리 분석에 쓰이는 연결망](./assets/platform-resource-topology.svg)
+![adminer 요청이 브라우저에서 k3d serverlb, Traefik, VirtualService, Service를 거쳐 Rollout의 Pod와 emptyDir에 닿고, 외부 OpenBao에서 온 인증 시크릿은 Argo Rollouts가 읽어 카나리의 승격과 중단을 제어하는 연결망](./assets/platform-resource-topology.svg)
 <!-- DIAGRAM:END -->
 
 **매니페스트 변경과 배포 루프**
 
-이 저장소는 이미지를 빌드하지 않는다. 워크로드는 공개 이미지의 태그를 매니페스트에 고정하므로, 이미지 변경도 매니페스트 변경으로 시작한다. 카나리 단계는 `Rollout` 워크로드에만 있고 플랫폼 구성 요소는 Argo CD 동기화에서 끝난다. Argo CD와 MetalLB 자체는 이 루프 밖의 부트스트랩 Helm 릴리스다.
+이 저장소는 이미지를 빌드하지 않는다. 워크로드는 공개 이미지의 태그를 매니페스트에 고정하므로, 이미지 변경도 매니페스트 변경으로 시작한다. 카나리는 `Rollout`의 Pod 템플릿이 바뀔 때만 돌고 플랫폼 구성 요소는 Argo CD 동기화에서 끝난다. Argo CD와 MetalLB 자체는 이 루프 밖의 부트스트랩 Helm 릴리스다.
 
 <!-- DIAGRAM:START id="platform-gitops-delivery-loop" type="cycle"
 mermaid:
 flowchart LR
   CHANGE["매니페스트 변경<br/>이미지 태그 고정"]
-  PR["PR 정적 검사<br/>CI style-pr"]
+  PR["PR 리뷰<br/>필수 검사 2개"]
   MAIN["main 병합"]
   ARGO["Argo CD<br/>자동 동기화"]
-  CANARY["Argo Rollouts<br/>20% · 60% · 100%"]
+  CANARY["Argo Rollouts<br/>20%에서 분석"]
   ANALYSIS["Prometheus 분석<br/>컨테이너 재시작"]
-  RESULT["승격 완료<br/>또는 중단"]
+  RESULT["통과 시 60 · 100%<br/>실패 시 중단"]
   NOTIFY["Slack 알림<br/>운영자 확인"]
   CHANGE ==> PR
-  PR ==>|"통과"| MAIN
+  PR ==>|"승인"| MAIN
   MAIN ==>|"감지"| ARGO
   ARGO -.->|"selfHeal"| ARGO
-  ARGO ==>|"Rollout 변경"| CANARY
-  CANARY ==>|"20%"| ANALYSIS
+  ARGO ==>|"템플릿 변경"| CANARY
+  CANARY ==> ANALYSIS
   ANALYSIS ==>|"판정"| RESULT
   RESULT ==> NOTIFY
   NOTIFY ==>|"다음 변경"| CHANGE
 -->
-![매니페스트 변경이 PR 검사, main 병합, Argo CD 동기화, 카나리와 Prometheus 분석, 승격 또는 중단, Slack 알림을 거쳐 다음 변경으로 돌아오는 배포 루프](./assets/platform-gitops-delivery-loop.svg)
+![매니페스트 변경이 PR 리뷰와 필수 검사 2개, 승인된 main 병합, Argo CD 동기화를 거쳐 20% 카나리에서 분석되고, 통과하면 60%와 100%로 진행하고 실패하면 중단된 뒤 Slack 알림을 거쳐 다음 변경으로 돌아오는 배포 루프](./assets/platform-gitops-delivery-loop.svg)
 <!-- DIAGRAM:END -->
 
 <a id="diagram-maintenance"></a>

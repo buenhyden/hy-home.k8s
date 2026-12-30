@@ -39,7 +39,7 @@ and in the rules under Local Obligations.
 3. Keep AppProject boundaries, sync waves and namespace ownership consistent with the GitOps and service mesh policies (`docs/05.operations/02.policies/README.md`) and the accepted ADRs.
 4. Change external endpoints only in `platform/external-services/` and keep them consistent with REQ-0004.
 5. Static checks are repository evidence; live sync and health need a separate read-only observation.
-6. When a change alters a request path, Service, volume, secret link, canary step or sync behavior shown in the WS-AD-0005 diagrams, update the Mermaid source, the SVG and the alternative text in the same pull request, as its [diagram maintenance rules](../docs/00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md#diagram-maintenance) state.
+6. When a change alters a fact shown in the WS-AD-0005 diagrams, follow its [diagram maintenance rules](../docs/00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md#diagram-maintenance).
 
 ### Execution
 
