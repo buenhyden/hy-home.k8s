@@ -1,6 +1,6 @@
 ---
 title: "Package Exit Shape Check"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -138,7 +138,7 @@ This section records no separate approval; the lineage of this decision and its 
 
 ##### 후속 조치
 
-- **Follow-up:** replay coverage over committed ranges remains open work.
+- **Follow-up (2026-12-30 완료)**: `scripts/validate-document-lifecycle.py`에 first-parent 커밋 이력 재생(`_committed_package_exit_diagnostics`)이 구현되어, `staged` 모드뿐 아니라 `ci` 및 `explicit-ref` 모드에서도 R1·R2·R4 위반과 정상 2커밋 종료(완료 → 일괄 삭제)를 검증한다.
 
 ## 관계와 출처
 

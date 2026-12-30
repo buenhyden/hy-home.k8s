@@ -3564,6 +3564,19 @@ def _evaluate_comparison(
             proposed_texts,
             base_mode="staged",
         )
+    elif mode in {"ci", "explicit-ref"} and proposed_commit is not None:
+        diagnostics += _committed_package_exit_diagnostics(
+            root,
+            proposed_classification_registry,
+            mode=mode,  # type: ignore[arg-type]
+            base_commit=base_commit,
+            proposed_commit=proposed_commit,
+            base_blobs=base_blobs,
+            base_snapshot=base_snapshot,
+            proposed_snapshot=proposed_snapshot,
+            base_texts=base_texts,
+            proposed_texts=proposed_texts,
+        )
     return _admit_cumulative_create_diagnostics(
         diagnostics,
         root=root,
@@ -3577,6 +3590,132 @@ def _evaluate_comparison(
         base_texts=base_texts,
         base_registry=base_classification_registry,
     )
+
+
+def _spec_tree_blob_map(root: Path, commit: str) -> dict[PurePosixPath, str]:
+    """Return regular Markdown blobs under docs/03.specs for one commit."""
+
+    raw = _run_git(
+        root, ("ls-tree", "-r", "-z", "--full-tree", commit, "--", "docs/03.specs")
+    )
+    if raw == b"":
+        return {}
+    records = raw.split(b"\0")
+    if records[-1] != b"":
+        raise InvocationError("Git tree inventory is not NUL terminated")
+    result: dict[PurePosixPath, str] = {}
+    for record in records[:-1]:
+        try:
+            header, raw_path = record.split(b"\t", 1)
+            mode, object_type, oid = header.split(b" ", 2)
+        except ValueError as exc:
+            raise InvocationError("malformed Git tree inventory") from exc
+        if mode not in {b"100644", b"100755"} or object_type != b"blob":
+            continue
+        path = _decode_path(raw_path)
+        if not _approved_markdown(path):
+            continue
+        value = oid.decode("ascii", errors="ignore")
+        if OBJECT_ID.fullmatch(value) is None or path in result:
+            raise InvocationError("ambiguous regular Markdown tree entry")
+        result[path] = value
+    return result
+
+
+def _committed_package_exit_diagnostics(
+    root: Path,
+    registry: Registry,
+    *,
+    mode: LifecycleBaseMode,
+    base_commit: str,
+    proposed_commit: str,
+    base_blobs: Mapping[PurePosixPath, str],
+    base_snapshot: Mapping[PurePosixPath, LifecycleDocument],
+    proposed_snapshot: Mapping[PurePosixPath, LifecycleDocument],
+    base_texts: Mapping[PurePosixPath, str],
+    proposed_texts: Mapping[PurePosixPath, str],
+) -> tuple[LifecycleDiagnostic, ...]:
+    """Replay LIFECYCLE-PACKAGE-EXIT over each first-parent commit in a range."""
+
+    try:
+        touched = _run_git(
+            root,
+            (
+                "log",
+                "--first-parent",
+                "--format=",
+                "--name-only",
+                f"{base_commit}..{proposed_commit}",
+                "--",
+                "docs/03.specs",
+            ),
+        )
+    except InvocationError:
+        touched = b"fallback"
+    if not touched.strip():
+        return ()
+    try:
+        history = _first_parent_history(root, base_commit, proposed_commit)
+    except InvocationError:
+        return package_exit_diagnostics(
+            base_snapshot,
+            proposed_snapshot,
+            base_texts,
+            proposed_texts,
+            base_mode=mode,
+        )
+    if not history:
+        return ()
+
+    text_cache: dict[tuple[PurePosixPath, str], str] = {}
+    doc_cache: dict[tuple[PurePosixPath, str], LifecycleDocument] = {}
+    prev_blobs = {
+        path: oid
+        for path, oid in base_blobs.items()
+        if path.parts[:2] == ("docs", "03.specs")
+    }
+    prev_texts: dict[PurePosixPath, str] = {}
+    prev_docs: dict[PurePosixPath, LifecycleDocument] = {}
+    for path, oid in prev_blobs.items():
+        if path in base_texts and path in base_snapshot:
+            text_cache[(path, oid)] = base_texts[path]
+            doc_cache[(path, oid)] = base_snapshot[path]
+            prev_texts[path] = base_texts[path]
+            prev_docs[path] = base_snapshot[path]
+        else:
+            text = _blob_text(root, oid, path) or ""
+            doc = document_from_text(registry, path, text)
+            text_cache[(path, oid)] = text
+            doc_cache[(path, oid)] = doc
+            prev_texts[path] = text
+            prev_docs[path] = doc
+
+    found: list[LifecycleDiagnostic] = []
+    for commit in history:
+        curr_blobs = _spec_tree_blob_map(root, commit)
+        if curr_blobs == prev_blobs:
+            continue
+        curr_texts: dict[PurePosixPath, str] = {}
+        curr_docs: dict[PurePosixPath, LifecycleDocument] = {}
+        for path, oid in curr_blobs.items():
+            key = (path, oid)
+            if key not in text_cache:
+                text = _blob_text(root, oid, path) or ""
+                text_cache[key] = text
+                doc_cache[key] = document_from_text(registry, path, text)
+            curr_texts[path] = text_cache[key]
+            curr_docs[path] = doc_cache[key]
+        found.extend(
+            package_exit_diagnostics(
+                prev_docs,
+                curr_docs,
+                prev_texts,
+                curr_texts,
+                base_mode=mode,
+            )
+        )
+        prev_blobs, prev_texts, prev_docs = curr_blobs, curr_texts, curr_docs
+    return tuple(dict.fromkeys(found))
 
 
 def _verified_opaque_snapshot_text(root: Path, path: PurePosixPath) -> str:
