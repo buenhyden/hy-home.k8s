@@ -503,8 +503,8 @@ class CiPythonContractTests(unittest.TestCase):
             (
                 "template",
                 VALIDATOR.PR_TEMPLATE_PATH,
-                "`claude/`, or `dependabot/`",
-                "`claude/`, or `renovate/`",
+                "`antigravity/`, or `dependabot/`",
+                "`antigravity/`, or `renovate/`",
             ),
             (
                 "git policy",
@@ -1623,7 +1623,7 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
             ("echo 'branch-policy", "echo 'full-qa verdict=PASS'\necho 'branch-policy"),
             ("  exit 1\nfi\nif !", "fi\nif !"),
             ("|dependabot)/", "|dependabot|renovate)/"),
-            ("claude/, dependabot/'", "claude/'"),
+            ("antigravity/, dependabot/'", "antigravity/'"),
         ):
             workflow = self.metadata_workflow()
             step = workflow["jobs"]["ci-summary"]["steps"][0]

@@ -1,0 +1,86 @@
+{
+  "normalization": "openapi-v3-to-json-schema-draft202012-compact",
+  "schemas": {
+    "argoproj.io/v1alpha1:AnalysisTemplate": {
+      "crd": "analysistemplates.argoproj.io",
+      "file": "analysistemplate-argoproj-v1alpha1.json",
+      "sha256": "0641e00a616613a0ec3e567fe3e7a97ab5e57e842227aacb4f7301e7ed473ec4"
+    },
+    "argoproj.io/v1alpha1:AppProject": {
+      "crd": "appprojects.argoproj.io",
+      "file": "appproject-argoproj-v1alpha1.json",
+      "sha256": "7692e7dc2f5b53525edff584cd7217ae43a4a93fd61c84ebaf784e9451403c77"
+    },
+    "argoproj.io/v1alpha1:Application": {
+      "crd": "applications.argoproj.io",
+      "file": "application-argoproj-v1alpha1.json",
+      "sha256": "90b455d75d07b4eafc2512cc191979fd629ee93c32789a7e8cf2f0efe45f4ae6"
+    },
+    "argoproj.io/v1alpha1:ApplicationSet": {
+      "crd": "applicationsets.argoproj.io",
+      "file": "applicationset-argoproj-v1alpha1.json",
+      "sha256": "cbff54f891ceada90637514910a850aa465031273c25d936eb401178823ba04c"
+    },
+    "argoproj.io/v1alpha1:Rollout": {
+      "crd": "rollouts.argoproj.io",
+      "file": "rollout-argoproj-v1alpha1.json",
+      "sha256": "964d7db7c2793adf47996d4caf92059d2a2a7619bc58b16b75712b20d4779c1c"
+    },
+    "cert-manager.io/v1:ClusterIssuer": {
+      "crd": "clusterissuers.cert-manager.io",
+      "file": "clusterissuer-cert-manager-v1.json",
+      "sha256": "521f8c02d6cae181b765b9a36cd89cc47bd00480dd8179095599abb1205de03b"
+    },
+    "external-secrets.io/v1:ClusterSecretStore": {
+      "crd": "clustersecretstores.external-secrets.io",
+      "file": "clustersecretstore-external-secrets-v1.json",
+      "sha256": "1f66199a2d3e29f16778db4f4b3705e1881fc51f2f91b1c1c9b63ebbd598a212"
+    },
+    "external-secrets.io/v1:ExternalSecret": {
+      "crd": "externalsecrets.external-secrets.io",
+      "file": "externalsecret-external-secrets-v1.json",
+      "sha256": "5fbcca0447e80c36fff6efea75edbc450725dacb917c114336dfe464f65e0073"
+    },
+    "networking.istio.io/v1:DestinationRule": {
+      "crd": "destinationrules.networking.istio.io",
+      "file": "destinationrule-networking-istio-v1.json",
+      "sha256": "89b589e69d383e495ac50a8c359cc15419990f15165b2c0786bddf64597dfba0"
+    },
+    "networking.istio.io/v1:Sidecar": {
+      "crd": "sidecars.networking.istio.io",
+      "file": "sidecar-networking-istio-v1.json",
+      "sha256": "075acf5de9c7dbfcb3628f519f56a98392ca1c43486e887629814617c4cb6213"
+    },
+    "networking.istio.io/v1:VirtualService": {
+      "crd": "virtualservices.networking.istio.io",
+      "file": "virtualservice-networking-istio-v1.json",
+      "sha256": "77e94011286856af497a796eb82c0fcbcca627f1ebf03cd46bf90cdc72c38bde"
+    },
+    "networking.istio.io/v1beta1:DestinationRule": {
+      "crd": "destinationrules.networking.istio.io",
+      "file": "destinationrule-networking-istio-v1beta1.json",
+      "sha256": "f6ad926cb1a302181aaf777c05f38f2f9251908e5846f74bba919d608c850a7b"
+    },
+    "networking.istio.io/v1beta1:VirtualService": {
+      "crd": "virtualservices.networking.istio.io",
+      "file": "virtualservice-networking-istio-v1beta1.json",
+      "sha256": "5b9b7624141fcc82a9804b189387e806d6097ec9be7d16f2bf49afc754c7379c"
+    },
+    "security.istio.io/v1:AuthorizationPolicy": {
+      "crd": "authorizationpolicies.security.istio.io",
+      "file": "authorizationpolicy-security-istio-v1.json",
+      "sha256": "c4002fd3dbd59770d2e782c37903b7b81bfec11488ea78ab1f1c26ccf4e01c26"
+    },
+    "security.istio.io/v1:PeerAuthentication": {
+      "crd": "peerauthentications.security.istio.io",
+      "file": "peerauthentication-security-istio-v1.json",
+      "sha256": "e7389300dd9c9baa8d10584cdb08222c5651c41b02b53f9816d6053385ba8231"
+    },
+    "security.istio.io/v1beta1:PeerAuthentication": {
+      "crd": "peerauthentications.security.istio.io",
+      "file": "peerauthentication-security-istio-v1beta1.json",
+      "sha256": "f5ef8d72d4b8eceac64296072aa027be8cb5ee650aa66736eb6711d9cd3765a6"
+    }
+  },
+  "source": "installed-cluster-crds-2026-12-30"
+}

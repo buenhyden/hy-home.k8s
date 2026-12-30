@@ -12,7 +12,7 @@ Fixes # (link to issue or owning Spec/Task if applicable)
 
 > Automated enforcement: `ci-summary` validates `main` target, source branch prefix, PR title, and `base..head` Conventional Commit messages; `style-pr` enforces formatting, linting, 13 non-style security/syntax hooks, and affected purpose checks; `labeler` applies `area/*` and `review/high-risk` labels automatically. Do not duplicate style/lint checks in manual review.
 
-- The source branch uses an approved prefix: `feat/`, `fix/`, `docs/`, `refactor/`, `test/`, `chore/`, `ci/`, `release/`, `hotfix/`, `codex/`, `claude/`, or `dependabot/`.
+- The source branch uses an approved prefix: `feat/`, `fix/`, `docs/`, `refactor/`, `test/`, `chore/`, `ci/`, `release/`, `hotfix/`, `codex/`, `claude/`, `antigravity/`, or `dependabot/`.
 - [ ] Draft/WIP status is intentional; this PR is not ready for merge until required checks pass and semantic review is complete.
 
 **Risk Class** ([QUAL-R016](../docs/00.workspace/04.quality/0001-quality.md#requirements)):

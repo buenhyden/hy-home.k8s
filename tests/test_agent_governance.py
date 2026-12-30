@@ -659,36 +659,53 @@ class NativeBoundaryTests(unittest.TestCase):
         self.assert_rejected("AGENT-REGISTRY-PROJECTION")
 
     def test_antigravity_projection_flags_follow_the_permission_class(self):
-        # code-reviewer cannot mutate and its scope binds no tools, so it is not
-        # invocable; Antigravity would otherwise hand it the parent's tools.
+        # code-reviewer binds explicit read-only tools and sandbox commandExecutionPolicy,
+        # so subagent is true while staying within its read-only class ceiling.
         text = (self.root / self.ANTIGRAVITY_PROJECTION).read_text()
         self.assertIn("mainAgent: false\n", text)
-        self.assertIn("subagent: false\n", text)
+        self.assertIn("subagent: true\n", text)
+        self.assertIn('tools: ["read_file", "run_command"]\n', text)
+        self.assertIn('commandExecutionPolicy: "sandbox"\n', text)
+        self.assertIn('skills: [".agents/skills/risk-report/SKILL.md"]\n', text)
         self.validator.validate_registry(self.root)
 
     def test_antigravity_projection_cannot_widen_tools_or_set_a_model(self):
         path = self.root / self.ANTIGRAVITY_PROJECTION
         original = path.read_text()
-        for line, code in (
-            ('tools: ["run_command", "write_file"]', "AGENT-NATIVE-PERMISSION"),
-            ('commandExecutionPolicy: "synthetic"', "AGENT-NATIVE-PERMISSION"),
-            ('model: "synthetic-model"', "AGENT-NATIVE-METADATA"),
-            ('skills: ["risk-report"]', "AGENT-NATIVE-METADATA"),
+        for old, new, code in (
+            (
+                'tools: ["read_file", "run_command"]',
+                'tools: ["read_file", "run_command", "write_file"]',
+                "AGENT-NATIVE-PERMISSION",
+            ),
+            (
+                'commandExecutionPolicy: "sandbox"',
+                'commandExecutionPolicy: "eager"',
+                "AGENT-NATIVE-PERMISSION",
+            ),
+            (
+                "subagent: true\n",
+                'subagent: true\nmodel: "synthetic-model"\n',
+                "AGENT-NATIVE-METADATA",
+            ),
+            (
+                'skills: [".agents/skills/risk-report/SKILL.md"]',
+                'skills: ["risk-report"]',
+                "AGENT-NATIVE-METADATA",
+            ),
         ):
-            with self.subTest(line=line):
-                path.write_text(
-                    original.replace("subagent: false\n", f"subagent: false\n{line}\n")
-                )
+            with self.subTest(new=new):
+                path.write_text(original.replace(old, new, 1))
                 self.assert_rejected(code)
         for old, new in (
-            ("subagent: false", "subagent: true"),
-            ("subagent: false", "subagent: 0"),
+            ("subagent: true", "subagent: false"),
+            ("subagent: true", "subagent: 1"),
             ("mainAgent: false", "mainAgent: 0"),
         ):
             with self.subTest(flag=new):
-                path.write_text(original.replace(old, new))
+                path.write_text(original.replace(old, new, 1))
                 self.assert_rejected("AGENT-NATIVE-METADATA")
-        path.write_text(original.replace("mainAgent: false", "mainAgent: true"))
+        path.write_text(original.replace("mainAgent: false", "mainAgent: true", 1))
         self.assert_rejected("AGENT-NATIVE-METADATA")
 
     def test_antigravity_binding_names_real_models_not_native_aliases(self):
@@ -750,39 +767,41 @@ class NativeBoundaryTests(unittest.TestCase):
         binding = self.root / self.ANTIGRAVITY_BINDING
         path = self.root / self.ANTIGRAVITY_PROJECTION
         data = json.loads(binding.read_text())
+        original_projection = path.read_text()
         for tools in (["run_command", "write_file"], ["view_file"]):
             with self.subTest(tools=tools):
-                data["permission_scopes"]["read-only-evidence"] = {"tools": tools}
+                data["permission_scopes"]["read-only-evidence"] = {
+                    "tools": tools,
+                    "commandExecutionPolicy": "sandbox",
+                }
                 binding.write_text(json.dumps(data))
                 path.write_text(
-                    path.read_text().replace(
-                        "subagent: false\n",
-                        f"subagent: true\ntools: {json.dumps(tools)}\n",
+                    original_projection.replace(
+                        'tools: ["read_file", "run_command"]',
+                        f"tools: {json.dumps(tools)}",
                     )
                 )
                 self.assert_rejected("AGENT-NATIVE-PERMISSION")
-                path.write_text(
-                    path.read_text().replace(
-                        f"subagent: true\ntools: {json.dumps(tools)}\n",
-                        "subagent: false\n",
-                    )
-                )
+                path.write_text(original_projection)
+        data["permission_scopes"]["read-only-evidence"] = {
+            "tools": ["read_file"],
+            "commandExecutionPolicy": "eager",
+        }
+        binding.write_text(json.dumps(data))
+        self.assert_rejected("AGENT-NATIVE-PERMISSION")
         data["permission_scopes"]["read-only-evidence"] = {"model": "synthetic"}
         binding.write_text(json.dumps(data))
         self.assert_rejected("AGENT-NATIVE-BINDING")
-        # A read-only scope that binds explicit tools inside the class makes the
-        # role invocable; without the flag change it is refused.
-        data["permission_scopes"]["read-only-evidence"] = {"tools": ["run_command"]}
+        # Removing tools from a read-only scope drops subagent back to false;
+        # leaving subagent: true without tools is refused.
+        data["permission_scopes"]["read-only-evidence"] = {}
         binding.write_text(json.dumps(data))
-        path.write_text(
-            path.read_text().replace(
-                "subagent: false\n", 'subagent: false\ntools: ["run_command"]\n'
-            )
-        )
+        stripped = original_projection.replace(
+            'tools: ["read_file", "run_command"]\n', ""
+        ).replace('commandExecutionPolicy: "sandbox"\n', "")
+        path.write_text(stripped)
         self.assert_rejected("AGENT-NATIVE-METADATA")
-        path.write_text(
-            path.read_text().replace("subagent: false\n", "subagent: true\n")
-        )
+        path.write_text(stripped.replace("subagent: true\n", "subagent: false\n"))
         self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
 
     def test_antigravity_body_must_only_read_the_common_role(self):

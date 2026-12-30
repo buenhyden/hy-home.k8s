@@ -20,7 +20,7 @@ reviewable change.
 
 ## 1. Rolling Update
 
-```
+```text
 Pool: [v1] [v1] [v1] [v1]
 →    [v2] [v1] [v1] [v1]
 →    [v2] [v2] [v1] [v1]
@@ -58,7 +58,7 @@ Direct cluster mutation commands are outside the normal path and require explici
 
 ## 2. Blue-Green Deployment
 
-```
+```text
 Blue  (active):  [v1][v1][v1]  ← 100% traffic
 Green (staging): [v2][v2][v2]  ← 0% traffic
 
@@ -97,7 +97,7 @@ spec:
 
 ## 3. Canary Deployment
 
-```
+```text
 Stage 1: [v1 × 95%] [v2 × 5%]
 Stage 2: [v1 × 80%] [v2 × 20%]
 Stage 3: [v1 × 50%] [v2 × 50%]

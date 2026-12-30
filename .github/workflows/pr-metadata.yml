@@ -25,13 +25,13 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
         run: |
           set -euo pipefail
-          allowed_branch_regex='^(feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|dependabot)/'
+          allowed_branch_regex='^(feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|antigravity|dependabot)/'
           if [ "${BASE_REF-}" != main ]; then
             echo 'PR base branch must be main'
             exit 1
           fi
           if ! [[ "${HEAD_REF-}" =~ $allowed_branch_regex ]]; then
-            echo 'PR source branch must start with one of: feat/, fix/, docs/, refactor/, test/, chore/, ci/, release/, hotfix/, codex/, claude/, dependabot/'
+            echo 'PR source branch must start with one of: feat/, fix/, docs/, refactor/, test/, chore/, ci/, release/, hotfix/, codex/, claude/, antigravity/, dependabot/'
             exit 1
           fi
           echo 'branch-policy verdict=PASS'

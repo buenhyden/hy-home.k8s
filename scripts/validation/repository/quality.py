@@ -836,7 +836,7 @@ def is_unmarked_command(
 
 
 allowed_push_branch = re.compile(
-    r"\bgit\s+push\s+origin\s+(?:feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|dependabot)/\S+"
+    r"\bgit\s+push\s+origin\s+(?:feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|antigravity|dependabot)/\S+"
 )
 
 
@@ -1063,12 +1063,176 @@ for phrase in [
             f"{_task_authority_heading}: {phrase}"
         )
 
+
+def labeler_codeowners_registry_parity_gaps(
+    labeler_data: dict,
+    codeowners_text: str,
+    registry_data: dict,
+    tracked: set[str],
+) -> list[str]:
+    """Verify .github/labeler.yml and .github/CODEOWNERS stay aligned with
+    tracked top-level surfaces and scripts/validation/registry.json."""
+
+    def _strings(node) -> list[str]:
+        if isinstance(node, str):
+            return [node]
+        if isinstance(node, list):
+            out: list[str] = []
+            for item in node:
+                out.extend(_strings(item))
+            return out
+        if isinstance(node, dict):
+            out = []
+            for value in node.values():
+                out.extend(_strings(value))
+            return out
+        return []
+
+    def _expand_braces(pattern: str) -> list[str]:
+        match = re.search(r"\{([^{}]+)\}", pattern)
+        if not match:
+            return [pattern]
+        prefix, suffix = pattern[: match.start()], pattern[match.end() :]
+        expanded: list[str] = []
+        for choice in match.group(1).split(","):
+            expanded.extend(_expand_braces(f"{prefix}{choice}{suffix}"))
+        return expanded
+
+    gaps: list[str] = []
+    tracked_top_dirs = {p.split("/", 1)[0] for p in tracked if "/" in p}
+    area_globs: list[str] = []
+    for label, config in (labeler_data or {}).items():
+        if isinstance(label, str) and label.startswith("area/"):
+            for raw_glob in _strings(config):
+                area_globs.extend(_expand_braces(raw_glob))
+
+    covered_top_dirs: set[str] = set()
+    for glob in area_globs:
+        if "/" in glob:
+            top = glob.split("/", 1)[0]
+            if not any(ch in top for ch in "*?[]!"):
+                covered_top_dirs.add(top)
+                if top not in tracked_top_dirs:
+                    gaps.append(
+                        f".github/labeler.yml area/* glob references absent top directory: {glob}"
+                    )
+    for top in sorted(tracked_top_dirs - covered_top_dirs):
+        gaps.append(
+            f".github/labeler.yml area/* labels do not cover tracked top directory: {top}/"
+        )
+
+    high_risk_globs: set[str] = set()
+    for raw_glob in _strings((labeler_data or {}).get("review/high-risk") or []):
+        high_risk_globs.update(_expand_braces(raw_glob))
+    required_high_risk = (
+        ".github/workflows/**",
+        ".github/rulesets/**",
+        ".github/requirements/**",
+        ".github/labeler.yml",
+        ".github/CODEOWNERS",
+        ".agents/governance/**",
+        ".agents/hooks.json",
+        ".agents/roles/registry.json",
+        ".claude/settings.json",
+        ".codex/hooks.json",
+        "scripts/validation/**",
+        "scripts/provider_write_guard.py",
+        "scripts/request_brief.py",
+        "scripts/antigravity_hook.py",
+        "docs/99.templates/registry.json",
+        "gitops/platform/eso/**",
+        "infrastructure/vault/**",
+    )
+    for expected in required_high_risk:
+        if expected not in high_risk_globs:
+            gaps.append(
+                f".github/labeler.yml review/high-risk missing required boundary: {expected}"
+            )
+
+    codeowners_rules: dict[str, list[str]] = {}
+    owner_re = re.compile(r"^@[A-Za-z0-9](?:[A-Za-z0-9-]|/[A-Za-z0-9_-])*$")
+    for lineno, raw_line in enumerate(codeowners_text.splitlines(), 1):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) < 2:
+            gaps.append(f".github/CODEOWNERS line {lineno} has no owner")
+            continue
+        pattern, owners = parts[0], parts[1:]
+        for owner in owners:
+            if not owner_re.fullmatch(owner):
+                gaps.append(
+                    f".github/CODEOWNERS line {lineno} has invalid owner token: {owner}"
+                )
+        codeowners_rules[pattern] = owners
+
+    if "*" not in codeowners_rules:
+        gaps.append(".github/CODEOWNERS missing default '*' fallback owner")
+
+    for pattern in sorted(codeowners_rules):
+        if pattern == "*":
+            continue
+        normalized = pattern.lstrip("/")
+        if normalized.endswith("/"):
+            if not any(path.startswith(normalized) for path in tracked):
+                gaps.append(
+                    f".github/CODEOWNERS references absent tracked directory: {pattern}"
+                )
+
+    required_codeowners_dirs = {
+        "/docs/00.workspace/",
+        "/docs/99.templates/",
+    }
+    protected_top_candidates = (
+        ".agents",
+        ".claude",
+        ".codex",
+        ".github",
+        "examples",
+        "gitops",
+        "infrastructure",
+        "policy",
+        "scripts",
+        "secrets",
+        "tests",
+    )
+    surface_routes = [
+        route.get("value", "")
+        for surface in (registry_data or {}).get("surfaces", [])
+        if isinstance(surface, dict)
+        for route in surface.get("routes", [])
+        if isinstance(route, dict)
+    ]
+    for top in protected_top_candidates:
+        if top in tracked_top_dirs and any(top in route for route in surface_routes):
+            required_codeowners_dirs.add(f"/{top}/")
+    for expected_dir in sorted(required_codeowners_dirs):
+        if expected_dir not in codeowners_rules:
+            gaps.append(
+                f".github/CODEOWNERS missing registry-aligned owner entry: {expected_dir}"
+            )
+    return gaps
+
+
 labeler_path = root / ".github/labeler.yml"
 labeler_data = load_yaml(labeler_path)
 test_label_globs = set(collect_strings(labeler_data.get("area/tests") or []))
 for expected_glob in ["tests/**", "infrastructure/verify/**"]:
     if expected_glob not in test_label_globs:
         fail(f"{rel(labeler_path)} area/tests missing glob: {expected_glob}")
+
+codeowners_path = root / ".github/CODEOWNERS"
+validation_registry_data = json.loads(
+    read_text(root / "scripts/validation/registry.json")
+)
+for parity_gap in labeler_codeowners_registry_parity_gaps(
+    labeler_data,
+    read_text(codeowners_path),
+    validation_registry_data,
+    tracked,
+):
+    fail(parity_gap)
 
 # Native metadata/permission/hook registration belongs to agent-governance.
 # tests.test_k8s_pre_edit_hook owns path/root/denial behavior independently.

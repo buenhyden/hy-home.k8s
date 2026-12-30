@@ -1765,9 +1765,7 @@ def validate_workflow(workflow: dict[str, Any]) -> None:
 
 # GIT-R017: the admitted prefixes change here, in the workflow, in the pull
 # request template and in GIT-R009 together.
-BRANCH_PREFIXES = (
-    "feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|dependabot"
-)
+BRANCH_PREFIXES = "feat|fix|docs|refactor|test|chore|ci|release|hotfix|codex|claude|antigravity|dependabot"
 BRANCH_POLICY_SCRIPT = (
     "set -euo pipefail\n"
     f"allowed_branch_regex='^({BRANCH_PREFIXES})/'\n"

@@ -236,6 +236,95 @@ class PackageExitStagedWiringTest(unittest.TestCase):
         self.assertIn("LIFECYCLE-PACKAGE-EXIT", output)
         self.assertEqual(result, 1, output)
 
+    def explicit_ref(self, from_ref: str, to_ref: str) -> tuple[int, str]:
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            result = VALIDATOR.main(
+                [
+                    "--root",
+                    str(self.root),
+                    "--mode",
+                    "explicit-ref",
+                    "--from-ref",
+                    from_ref,
+                    "--to-ref",
+                    to_ref,
+                ]
+            )
+        return result, output.getvalue()
+
+    def head(self) -> str:
+        return self.git.run("rev-parse", "HEAD").decode("ascii").strip()
+
+    def test_committed_range_refuses_partial_package_removal(self) -> None:
+        base = self.head()
+        self.git.run("rm", "--quiet", "--", SPEC_PATH)
+        self.git.run("commit", "--quiet", "-m", "docs(specs): partial removal")
+        result, output = self.explicit_ref(base, self.head())
+        self.assertIn("LIFECYCLE-PACKAGE-EXIT", output)
+        self.assertIn("R2:", output)
+        self.assertEqual(result, 1, output)
+
+    def test_committed_range_refuses_editing_finished_spec_even_if_later_deleted(
+        self,
+    ) -> None:
+        base = self.head()
+        (self.root / SPEC_PATH).write_text(
+            '---\ntype: "sdlc/spec"\nstatus: "approved"\n---\n\n# Edited\n',
+            encoding="utf-8",
+        )
+        self.git.run("add", "--", SPEC_PATH)
+        self.git.run("commit", "--quiet", "-m", "docs(specs): edit finished spec")
+        self.git.run("rm", "--quiet", "-r", "--", PKG)
+        self.git.run("commit", "--quiet", "-m", "docs(specs): remove package")
+        result, output = self.explicit_ref(base, self.head())
+        self.assertIn("LIFECYCLE-PACKAGE-EXIT", output)
+        self.assertIn("R4:", output)
+        self.assertEqual(result, 1, output)
+
+    def test_committed_range_admits_two_commit_complete_then_exit(self) -> None:
+        # Remove the dummy completed fixture package first so unrelated
+        # TASK-TERMINAL-EVIDENCE does not fire, then start with an open package
+        # at base, complete it in commit 1, and exit it in commit 2.
+        self.git.run("rm", "--quiet", "-r", "--", PKG)
+        self.git.run("commit", "--quiet", "-m", "docs(specs): clear fixture package")
+        pkg2 = "docs/03.specs/0043-two-step"
+        spec2 = f"{pkg2}/spec.md"
+        plan2 = f"{pkg2}/plan.md"
+        task2 = f"{pkg2}/01.tasks/tsk-0001-two-step.md"
+        base, _ = self.git.commit_many(
+            {
+                spec2: b'---\ntype: "sdlc/spec"\nstatus: "approved"\n---\n\n# S\n',
+                plan2: b'---\ntype: "sdlc/plan"\nstatus: "approved"\n---\n\n# P\n',
+                task2: b'---\ntype: "sdlc/task"\nstatus: "in-progress"\n---\n\n# T\n',
+            }
+        )
+        self.git.commit_many(
+            {task2: b'---\ntype: "sdlc/task"\nstatus: "completed"\n---\n\n# T\n'}
+        )
+        self.git.run("rm", "--quiet", "-r", "--", pkg2)
+        self.git.run("commit", "--quiet", "-m", "docs(specs): exit completed package")
+        result, output = self.explicit_ref(base, self.head())
+        self.assertNotIn("LIFECYCLE-PACKAGE-EXIT", output)
+        self.assertEqual(result, 0, output)
+
+    def test_committed_range_refuses_deleting_unfinished_package(self) -> None:
+        pkg2 = "docs/03.specs/0044-open-delete"
+        spec2 = f"{pkg2}/spec.md"
+        task2 = f"{pkg2}/01.tasks/tsk-0001-open-delete.md"
+        base, _ = self.git.commit_many(
+            {
+                spec2: b'---\ntype: "sdlc/spec"\nstatus: "approved"\n---\n\n# S\n',
+                task2: b'---\ntype: "sdlc/task"\nstatus: "in-progress"\n---\n\n# T\n',
+            }
+        )
+        self.git.run("rm", "--quiet", "-r", "--", pkg2)
+        self.git.run("commit", "--quiet", "-m", "docs(specs): delete open package")
+        result, output = self.explicit_ref(base, self.head())
+        self.assertIn("LIFECYCLE-PACKAGE-EXIT", output)
+        self.assertIn("R1:", output)
+        self.assertEqual(result, 1, output)
+
 
 if __name__ == "__main__":
     unittest.main()

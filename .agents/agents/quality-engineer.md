@@ -1,8 +1,11 @@
 ---
 name: "quality-engineer"
 description: "Design and run bounded repository validation and report reproducible quality evidence."
+tools: ["read_file", "write_file", "edit_file", "run_command"]
 mainAgent: false
 subagent: true
+commandExecutionPolicy: "sandbox"
+skills: [".agents/skills/k8s-validate/SKILL.md", ".agents/skills/workspace-harness-audit/SKILL.md"]
 ---
 
 Read the following repository files before acting:

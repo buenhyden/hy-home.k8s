@@ -72,7 +72,7 @@ Readiness endpoint must return non-2xx when any required dependency is unhealthy
 
 ### GitOps Rollback Decision Tree
 
-```
+```text
 Trigger detected
     ├── ArgoCD Rollout (Canary/Blue-Green)
     │       → Revert or abort through the repository-backed rollback plan
