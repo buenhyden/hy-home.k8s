@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="352" viewBox="0 0 960 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sdlc-stage-flow-title sdlc-stage-flow-desc" id="sdlc-stage-flow-root">
+        <title id="sdlc-stage-flow-title">SDLC stage flow</title>
+        <desc id="sdlc-stage-flow-desc">Requirements lead to architecture when a boundary changes, then to a Spec and Plan, Task execution, and promotion to operations; the finished package leaves Stage 03 and the next change starts at requirements</desc>
+        <defs>
+      <style>#sdlc-stage-flow-root { color: #2d3142; font-family: system-ui, sans-serif; }
+      #sdlc-stage-flow-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#sdlc-stage-flow-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="sdlc-stage-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <line x1="200" y1="112" x2="280" y2="112" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sdlc-stage-flow-arrow)"/>
+        <path d="M 120,80 L 120,56 Q 120,48 128,48 L 592,48 Q 600,48 600,56 L 600,80" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sdlc-stage-flow-arrow)"/>
+        <line x1="440" y1="112" x2="520" y2="112" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sdlc-stage-flow-arrow)"/>
+        <line x1="680" y1="112" x2="760" y2="112" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sdlc-stage-flow-arrow)"/>
+        <line x1="840" y1="144" x2="840" y2="216" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sdlc-stage-flow-arrow)"/>
+        <line x1="760" y1="248" x2="680" y2="248" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sdlc-stage-flow-arrow)"/>
+        <path d="M 840,280 L 840,312 Q 840,320 832,320 L 100,320 Q 92,320 92,312 L 92,144" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#sdlc-stage-flow-arrow)"/>
+        <path d="M 280,248 L 156,248 Q 148,248 148,240 L 148,144" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#sdlc-stage-flow-arrow)"/>
+        <rect x="208" y="88" width="64" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="240" y="100" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">BOUNDARY</text>
+        <rect x="316" y="24" width="88" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="360" y="36" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">NO BOUNDARY</text>
+        <rect x="688" y="88" width="64" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="720" y="100" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">REVIEWED</text>
+        <rect x="848" y="172" width="60" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="878" y="184" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">PROMOTE</text>
+        <rect x="698" y="224" width="44" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="720" y="236" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">OWNED</text>
+        <rect x="422" y="296" width="88" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="466" y="308" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">NEXT CHANGE</text>
+        <rect x="182" y="224" width="64" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="214" y="236" fill="#5a6580" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">EVIDENCE</text>
+        <rect x="40" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="40" y="80" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="120" y="107" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Stage 01</text>
+        <text x="120" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Requirements</text>
+        <rect x="280" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="280" y="80" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="360" y="107" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Architecture</text>
+        <text x="360" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Structure, decisions</text>
+        <rect x="520" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="520" y="80" width="160" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+        <text x="600" y="107" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Stage 03</text>
+        <text x="600" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Spec and Plan</text>
+        <rect x="760" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="760" y="80" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="840" y="107" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Stage 03 Task</text>
+        <text x="840" y="125" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Work and evidence</text>
+        <rect x="760" y="216" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="760" y="216" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="840" y="243" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Stage 05</text>
+        <text x="840" y="261" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Guides, runbooks</text>
+        <rect x="520" y="216" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="520" y="216" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="600" y="243" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Package exit</text>
+        <text x="600" y="261" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Leaves Stage 03</text>
+        <rect x="280" y="216" width="160" height="64" rx="6" fill="#f5f5f5"/><rect x="280" y="216" width="160" height="64" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+        <text x="360" y="243" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Stage 90</text>
+        <text x="360" y="261" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">References</text>
+      </svg>

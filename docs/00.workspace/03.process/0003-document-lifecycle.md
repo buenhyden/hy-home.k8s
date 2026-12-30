@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle Policy"
-version: "5.0.8"
+version: "5.1.0"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -113,6 +113,30 @@ the machine transition table.
   executing or resuming. A receipt never supplies criterion acceptance.
 
 #### 상태 전이 및 승인 절차
+
+The decision for a document that is no longer current follows `DOCLIFE-R014`, `DOCLIFE-R015`, `DOCLIFE-R020` and `DOCLIFE-R024`. A Git-history-only disposition also needs the recovery proof of `DOCLIFE-R015`.
+
+<!-- DIAGRAM:START id="document-disposition-decision" type="flowchart"
+mermaid:
+flowchart LR
+  OLD["Not current<br/>Document"]
+  REVIEW["Manual review<br/>Holds, authority"]
+  CLEAR{"All points<br/>resolved?"}
+  MOVE["Move the meaning<br/>To its owner"]
+  DEFER["Defer<br/>Keep the document"]
+  NEED{"Needed for<br/>audit, security<br/>or history?"}
+  DISPOSE["Dispose<br/>Leaves its stage"]
+  ARCHIVE["Archive<br/>docs/98.archive"]
+  OLD ==> REVIEW
+  REVIEW ==> CLEAR
+  CLEAR ==>|"Yes"| MOVE
+  CLEAR ==>|"No"| DEFER
+  MOVE ==> NEED
+  NEED ==>|"Yes"| ARCHIVE
+  NEED ==>|"No"| DISPOSE
+-->
+![A document that is no longer current gets a manual review; unresolved conditions defer it, otherwise its current meaning moves to an owner and it is either archived with metadata or disposed of](./assets/document-disposition-decision.svg)
+<!-- DIAGRAM:END -->
 
 Lifecycle validators use bounded regular-file reads, strict UTF-8, explicit
 subprocess timeouts, and stage-zero Git bytes. Illegal edges, incomplete

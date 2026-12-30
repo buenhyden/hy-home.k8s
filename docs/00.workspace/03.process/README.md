@@ -50,6 +50,7 @@ updated: "2026-12-30"
 | [0003-document-lifecycle.md](./0003-document-lifecycle.md) | WS-PRC-0003: 문서 상태, 처분, 이동(DOCLIFE-R023) |
 | [0004-git.md](./0004-git.md) | WS-PRC-0004: 커밋·브랜치·릴리스·Git 시점 공통 기준 |
 | [0005-main-release-preparation-runbook.md](./0005-main-release-preparation-runbook.md) | WS-PRC-0005: main CHANGELOG 준비와 SemVer Release 게시 절차 |
+| [assets/](./assets/) | 본문 도식의 SVG. 원본은 각 문서의 `DIAGRAM` 주석이고 관리 규칙은 `AUTHOR-R024`가 소유한다 |
 
 ##### Owners
 

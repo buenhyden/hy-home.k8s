@@ -40,6 +40,7 @@ and in the rules under Local Obligations.
 2. Do not move steady-state platform configuration here; it belongs in `gitops/`.
 3. Keep MetalLB pools, ingress addresses and external endpoints consistent with `gitops/platform/external-services/` and REQ-0004.
 4. Never commit kubeconfigs, tokens, certificates or secret values.
+5. When a change alters a request path, Service, volume, secret link, canary step or sync behavior shown in the WS-AD-0005 diagrams, update the Mermaid source, the SVG and the alternative text in the same pull request, as its [diagram maintenance rules](../docs/00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md#diagram-maintenance) state.
 
 ### Execution
 

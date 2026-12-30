@@ -50,6 +50,7 @@ updated: "2026-12-30"
 | [0002-approval-and-safety.md](./0002-approval-and-safety.md) | WS-QUA-0002: 보호 행위와 승인(SAFE W 규칙) |
 | [0003-formatting-and-linting.md](./0003-formatting-and-linting.md) | WS-QUA-0003: 형식·lint 기준 |
 | [0004-ci-cd-qa-reference-guide.md](./0004-ci-cd-qa-reference-guide.md) | WS-QUA-0004: 로컬·호스팅 QA 경계와 증적 해석 안내 |
+| [assets/](./assets/) | 본문 도식의 SVG. 원본은 각 문서의 `DIAGRAM` 주석이고 관리 규칙은 `AUTHOR-R024`가 소유한다 |
 
 ##### Owners
 

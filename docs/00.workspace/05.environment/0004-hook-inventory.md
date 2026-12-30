@@ -1,6 +1,6 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "2.0.8"
+version: "2.1.0"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
@@ -55,6 +55,30 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/0004-git.md)가 소
 따른다.
 
 #### 러너(Runner) 및 시크릿 경계
+
+차단하는 지점은 도구 실행 전, Git 후크, PR 필수 검사의 세 곳이다. 공급자별 event와 handler는 아래 표를 따른다.
+
+<!-- DIAGRAM:START id="hook-event-flow" type="flowchart"
+mermaid:
+flowchart LR
+  PROMPT["요청 입력"]
+  RECEIPT["접수 기록<br/>차단하지 않음"]
+  GUARD["쓰기 가드<br/>도구 실행 전<br/>차단 지점 1"]
+  EDIT["파일 변경"]
+  COMMIT["Git 후크<br/>QA · 메시지<br/>차단 지점 2"]
+  PR["PR 필수 검사<br/>두 검사 모두<br/>차단 지점 3"]
+  MAIN["main 병합"]
+  CAPTURE["세션 기록<br/>차단하지 않음"]
+  PROMPT ==> RECEIPT
+  RECEIPT ==> GUARD
+  GUARD ==>|"통과"| EDIT
+  EDIT ==> COMMIT
+  COMMIT ==>|"통과"| PR
+  PR ==>|"통과"| MAIN
+  PROMPT -.->|"세션 event"| CAPTURE
+-->
+![요청 입력은 접수 기록을 남기고, 도구 실행 전 쓰기 가드, Git 후크, PR 필수 검사의 세 지점에서 차단될 수 있다. 세션 기록은 작업을 차단하지 않는다](./assets/hook-event-flow.svg)
+<!-- DIAGRAM:END -->
 
 1. 아래 표에서 공급자와 event의 행을 찾는다. 공급자 handler는 모두 짧은
    동기 명령이며 전체 QA·세션 분석·네트워크 호출을 실행하지 않는다. 세션

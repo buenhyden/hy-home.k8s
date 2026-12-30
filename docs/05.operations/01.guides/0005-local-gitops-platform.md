@@ -1,6 +1,6 @@
 ---
 title: "로컬 GitOps 플랫폼 구조 가이드"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "platform"
@@ -59,6 +59,8 @@ platform은 이 소유 지도를 유지한다. 아키텍처 도식과 경계는 
 ###### 1. 아키텍처 기준선 확인
 
 전체 C4 System context, Container(`C1`~`C10`), Deployment 토폴로지 매핑 및 인터페이스 계약은 중복을 피하기 위해 [WS-AD-0005 로컬 k3d GitOps 플랫폼 아키텍처](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)에서 직접 확인한다.
+
+요청이 Pod에 닿는 경로와 변경이 클러스터에 반영되는 순서는 같은 문서의 "클러스터 리소스 연결망"과 "매니페스트 변경과 배포 루프" 도식에서 본다.
 
 ###### 2. 영역별 소유 지도 (Ownership map)
 

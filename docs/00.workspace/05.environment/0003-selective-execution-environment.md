@@ -1,6 +1,6 @@
 ---
 title: "선택형 제품 검증 환경 가이드"
-version: "1.0.3"
+version: "1.1.0"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
@@ -96,6 +96,32 @@ container 또는 k3d cluster 생성, 네트워크 probe, 이미지 pull은 각
 추가하지 않는다.
 
 #### 러너(Runner) 및 시크릿 경계
+
+번호는 아래 표의 단계와 같다.
+
+<!-- DIAGRAM:START id="selective-cluster-run-flow" type="flowchart"
+mermaid:
+flowchart LR
+  SELECT["1 대상 선택<br/>catalog 대조"]
+  PLAN["2 의존 확인<br/>plan"]
+  ADMIT{"3 자원 예약<br/>한도 안인가"}
+  ISOLATE{"4 LAN 격리<br/>확인됐나"}
+  PROBE["5 사전 확인<br/>dry-run · probe"]
+  BLOCK["기동하지 않음<br/>사유 기록"]
+  RUN["6 기동<br/>readiness 확인"]
+  DOWN["7 소유 확인<br/>정리 · lease 해제"]
+  SELECT ==> PLAN
+  PLAN ==> ADMIT
+  PLAN ==>|"전체 선택"| BLOCK
+  ADMIT ==>|"예"| ISOLATE
+  ADMIT ==>|"아니오"| BLOCK
+  ISOLATE ==>|"예"| PROBE
+  ISOLATE ==>|"아니오"| BLOCK
+  PROBE ==> RUN
+  RUN ==> DOWN
+-->
+![선택형 클러스터는 대상 선택, 의존 확인, 자원 예약, 생산 LAN 격리 확인을 차례로 통과해야 기동하며, 하나라도 통과하지 못하면 기동하지 않는다. 실행 뒤에는 소유를 확인하고 정리한다](./assets/selective-cluster-run-flow.svg)
+<!-- DIAGRAM:END -->
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
