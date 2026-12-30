@@ -97,7 +97,7 @@ container 또는 k3d cluster 생성, 네트워크 probe, 이미지 pull은 각
 
 #### 러너(Runner) 및 시크릿 경계
 
-번호는 아래 표의 단계와 같다. 클러스터 생성과 실제 probe는 대상, 실행자, 되돌리기와 현재 권한을 Task에 남긴 뒤에만 한다.
+번호는 아래 표의 단계와 같다. 클러스터 생성, 이미지 pull과 실제 probe는 대상, 실행자, 되돌리기와 현재 권한을 Task에 남긴 뒤에만 한다.
 
 <!-- DIAGRAM:START id="selective-cluster-run-flow" type="flowchart"
 mermaid:

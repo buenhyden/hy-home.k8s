@@ -83,7 +83,7 @@ flowchart LR
   CHECK["3 검사와 리뷰<br/>main SHA 확정"]
   REMOTE{"4 원격 상태와<br/>승인 일치"}
   PUBLISH["5 게시<br/>운영자 승인 후"]
-  STOP["게시 중단<br/>DEFER 기록"]
+  STOP["게시 중단<br/>원인 기록"]
   VERIFY["6 원격 재조회<br/>Task 기록"]
   NEXT["다음 버전에서<br/>정정"]
   SCOPE ==> PREPARE
