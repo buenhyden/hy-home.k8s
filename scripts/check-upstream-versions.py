@@ -22,6 +22,7 @@ from pathlib import Path
 import yaml
 
 from validation.dependency_release_age import UnknownAge, load_policy, not_before
+from validation.platform.assurance import chart_applications
 
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 MAX_BYTES = 32 * 1024 * 1024
@@ -48,18 +49,16 @@ def bump(old: tuple[int, ...], new: tuple[int, ...]) -> str:
 def pins(root: Path) -> list[tuple[str, str, str, str]]:
     """Each component as (label, chart, its repository or K3S_RELEASES, pin)."""
     found = []
-    for path in sorted((root / "gitops/apps/root").glob("*.yaml")):
-        document = yaml.load(path.read_text(encoding="utf-8"), LOADER) or {}
-        source = (document.get("spec") or {}).get("source") or {}
-        if "chart" in source:
-            found.append(
-                (
-                    document["metadata"]["name"],
-                    source["chart"],
-                    source["repoURL"],
-                    str(source["targetRevision"]),
-                )
+    for _, document in chart_applications(root):
+        source = document["spec"]["source"]
+        found.append(
+            (
+                document["metadata"]["name"],
+                source["chart"],
+                source["repoURL"],
+                str(source["targetRevision"]),
             )
+        )
     bootstrap = (root / BOOTSTRAP).read_text(encoding="utf-8")
     for chart, repository in BOOTSTRAP_REPOSITORIES.items():
         match = re.search(
@@ -90,6 +89,9 @@ def request_for(url: str) -> urllib.request.Request:
 def fetch(url: str) -> bytes:
     with urllib.request.urlopen(request_for(url), timeout=30) as response:
         body = response.read(MAX_BYTES + 1)
+        # A sized read does not raise when the connection ends early.
+        if response.length and len(body) <= MAX_BYTES:
+            raise ValueError("release index is incomplete")
     if len(body) > MAX_BYTES:
         raise ValueError("release index is too large")
     return body

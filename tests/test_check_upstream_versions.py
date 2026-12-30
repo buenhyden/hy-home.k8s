@@ -2,12 +2,14 @@
 
 import datetime as dt
 import http.client
+import http.server
 import importlib.util
 import json
 import os
 import pathlib
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
@@ -76,7 +78,7 @@ class UpstreamVersionsTest(unittest.TestCase):
             for path, text in (
                 (
                     "gitops/apps/root/demo.yaml",
-                    "metadata: {name: platform-demo}\nspec: {source: {chart: demo, repoURL: 'https://charts.invalid/',"
+                    "kind: Application\nmetadata: {name: platform-demo}\nspec: {source: {chart: demo, repoURL: 'https://charts.invalid/',"
                     " targetRevision: v1.0.0}}\n",
                 ),
                 (
@@ -107,6 +109,35 @@ class UpstreamVersionsTest(unittest.TestCase):
         self.assertFalse(chart.has_header("Authorization"))
         self.assertNotIn("Authorization", api.headers)
         self.assertIn("Authorization", api.unredirected_hdrs)
+
+    def test_a_response_cut_short_is_an_error(self):
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Length", "4" if self.path == "/ok" else "9")
+                self.end_headers()
+                self.wfile.write(b"body")
+
+            def log_message(self, *_):
+                pass
+
+        with http.server.HTTPServer(("127.0.0.1", 0), Handler) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{server.server_port}"
+            self.assertEqual(CHECK.fetch(f"{base}/ok"), b"body")
+            with self.assertRaises(ValueError):
+                CHECK.fetch(f"{base}/cut")
+            server.shutdown()
+
+    def test_a_chart_in_another_source_form_is_not_skipped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory, "gitops/apps/root/demo.yaml")
+            path.parent.mkdir(parents=True)
+            path.write_text(
+                "spec: {sources: [{chart: demo, repoURL: 'https://charts.invalid'}]}\n"
+            )
+            with self.assertRaisesRegex(ValueError, "chart source in a form"):
+                CHECK.pins(pathlib.Path(directory))
 
     def test_current_pins_need_no_attention(self):
         text, attention = self.report(index(demo={"v1.0.0": "2026-01-01T00:00:00Z"}))

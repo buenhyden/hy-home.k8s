@@ -119,6 +119,55 @@ def _read_regular(path: Path, limit: int) -> bytes:
     return path.read_bytes()
 
 
+def _has_chart_source(node: object) -> bool:
+    if isinstance(node, dict):
+        return (
+            not {"chart", "helmCharts"}.isdisjoint(node)
+            or str(node.get("repoURL")).startswith("oci://")
+            or any(map(_has_chart_source, node.values()))
+        )
+    return isinstance(node, list) and any(map(_has_chart_source, node))
+
+
+def chart_applications(root: Path) -> list[tuple[Path, dict[str, Any]]]:
+    """The chart Applications of the platform.
+
+    Only one Application in a file directly below gitops/apps/root with one
+    spec.source is read. Any other `chart` or `helmCharts` key or oci://
+    repository in gitops is an error, so no caller skips it without notice. A
+    chart named only inside a string, such as a patch path, is not seen.
+    """
+    apps_root = root / "gitops/apps/root"
+    found = []
+    for path in sorted((root / "gitops").rglob("*")):
+        if path.suffix not in {".yaml", ".yml", ".json"} or not path.is_file():
+            continue
+        name = path.relative_to(root)
+        try:
+            documents = list(yaml.safe_load_all(path.read_text(encoding="utf-8")))
+        except yaml.YAMLError as exc:
+            raise AssuranceError(f"manifest is not valid YAML: {name}") from exc
+        if not any(map(_has_chart_source, documents)):
+            continue
+        document = documents[0] if isinstance(documents[0], dict) else {}
+        spec = document.get("spec")
+        source = spec.get("source") if isinstance(spec, dict) else None
+        if (
+            path.parent != apps_root
+            or path.suffix != ".yaml"
+            or len(documents) != 1
+            or document.get("kind") != "Application"
+            or not isinstance(source, dict)
+            or not all(
+                source.get(key) for key in ("chart", "repoURL", "targetRevision")
+            )
+            or "sources" in spec
+        ):
+            raise AssuranceError(f"chart source in a form that is not read: {name}")
+        found.append((path, document))
+    return found
+
+
 def _walk_no_follow(directory: Path):
     """Yield tree entries without following linked directories or hiding read errors."""
     stack = [directory]
@@ -1080,6 +1129,7 @@ def run(
             raise AssuranceError("repository root unavailable")
         return []
     validate_manifest_candidates(root)
+    chart_applications(root)
     all_roots = discover_roots(root)
     roots = all_roots if changed_paths is None else affected_roots(root, changed_paths)
     scoped = len(roots) < len(all_roots)
