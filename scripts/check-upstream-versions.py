@@ -175,7 +175,7 @@ def report(root: Path, read, now: dt.datetime) -> tuple[str, bool]:
 
     for name, chart, source, pinned in pins(root):
         try:
-            found = compare(name, pinned, releases(chart, source, cached), policy, now)
+            found = compare(chart, pinned, releases(chart, source, cached), policy, now)
         except Exception as error:  # noqa: BLE001 - one bad index hides no other
             print(f"[WARN] {name}: {type(error).__name__}", file=sys.stderr)
             unknown.append(f"`{name}` ({pinned})")

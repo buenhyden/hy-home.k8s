@@ -6,7 +6,6 @@ import importlib.util
 import json
 import os
 import pathlib
-import shutil
 import sys
 import tempfile
 import unittest
@@ -39,7 +38,12 @@ def index(**charts):
 
 
 class UpstreamVersionsTest(unittest.TestCase):
-    def report(self, demo, k3s=(("v1.36.8+k3s1", "2026-01-01T00:00:00Z", False),)):
+    def report(
+        self,
+        demo,
+        k3s=(("v1.36.8+k3s1", "2026-01-01T00:00:00Z", False),),
+        trusted=(),
+    ):
         old = "2026-01-01T00:00:00Z"
         pages = {
             "https://charts.invalid/index.yaml": demo,
@@ -91,7 +95,9 @@ class UpstreamVersionsTest(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(text, encoding="utf-8")
             (root / ".github").mkdir()
-            shutil.copy(ROOT / ".github/dependency-policy.json", root / ".github")
+            policy = json.loads((ROOT / ".github/dependency-policy.json").read_text())
+            policy["trusted"]["packages"] = list(trusted)
+            (root / ".github/dependency-policy.json").write_text(json.dumps(policy))
             return CHECK.report(root, read, NOW)
 
     def test_the_token_goes_to_the_github_api_only_and_never_with_a_redirect(self):
@@ -126,6 +132,21 @@ class UpstreamVersionsTest(unittest.TestCase):
             "| `platform-demo` | v1.0.0 | v2.0.0 | major | 2026-01-20 | v1.10.0 |", text
         )
         self.assertNotIn("rc.1", text)
+
+    def test_a_trusted_entry_names_the_chart(self):
+        demo = index(
+            demo={"v1.0.0": "2026-01-01T00:00:00Z", "v1.0.1": "2026-01-27T00:00:00Z"}
+        )
+        entry = {
+            "ecosystem": "helm",
+            "name": "demo",
+            "days": 2,
+            "owner": "platform",
+            "reason": "synthetic",
+            "expires": "2026-12-31",
+        }
+        self.assertIn("| 2026-01-27 | 없음 |", self.report(demo)[0])
+        self.assertIn("| 2026-01-27 | v1.0.1 |", self.report(demo, trusted=[entry])[0])
 
     def test_a_k3s_prerelease_is_ignored_and_a_release_reported(self):
         demo = index(demo={"v1.0.0": "2026-01-01T00:00:00Z"})

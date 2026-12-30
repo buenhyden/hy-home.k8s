@@ -57,7 +57,7 @@ flowchart LR
   subgraph Hosted["GitHub Actions 호스티드 레인 (검사는 읽기 전용 토큰 · 시크릿 없음)"]
     PRM["pr-metadata.yml (ci-summary)<br/>trusted-base/scripts/validate-pr-metadata.py<br/>+ 브랜치 프리픽스 검증"]
     CI["ci.yml (style-pr)<br/>1) style (trusted-base 설정)<br/>2) nonstyle (13개 보안·문법 훅)<br/>3) purpose (후보 검증기·문서·GitOps)<br/>4) charts (플랫폼 차트 렌더)"]
-    WARM["cache-warm.yml<br/>(main/schedule 캐시 준비)"]
+    WARM["cache-warm.yml<br/>(main push 캐시 준비)"]
     LBL["labeler.yml (PR 라벨 쓰기)"]
     UPV["upstream-versions.yml<br/>(주간 버전 알림 · 이슈 쓰기)"]
   end
