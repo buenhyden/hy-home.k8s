@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/02.architecture"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # 00.workspace/02.architecture
@@ -19,7 +19,7 @@ updated: "2026-12-30"
 
 > 작업 시스템(문서·에이전트·QA·전달 체계)과 현재 구현된 로컬 k3d GitOps 플랫폼의 기준선 구조(AD) 및 작업 시스템 지속 결정(ADR)을 보존하는 architecture 영역이다.
 
-이 영역은 저장소의 작업 시스템(`WS-AD-0001`~`0004`)과 구현 완료된 로컬 k8s 플랫폼 기준선(`WS-AD-0005`)의 아키텍처 설명서, 그리고 작업 시스템의 지속 결정(`WS-ADR-*`)을 소유한다. 제공자별 네이티브 값은 `.claude/`, `.codex/`, `.agents/hooks.json`, `.agents/agents/`, `.agents/providers/antigravity/`가 소유한다. 진행 중인 제품 변경의 임시 설계와 개별 제품 기술 결정(`PROD-ADR-*`)은 Stage 02(`docs/02.architecture/`)가, 확정된 제품 운영 통제와 절차는 [Stage 05](../../05.operations/README.md)가 소유한다.
+이 영역은 저장소의 작업 시스템(`WS-AD-0001`~`0004`)과 구현 완료된 로컬 k8s 플랫폼 기준선(`WS-AD-0005`)의 아키텍처 설명서, 그리고 작업 시스템의 지속 결정과 Stage 02 transfer 기준에 해당하는 구현된 제품 결정(`WS-ADR-*`)을 소유한다. 제공자별 네이티브 값은 `.claude/`, `.codex/`, `.agents/hooks.json`, `.agents/agents/`, `.agents/providers/antigravity/`가 소유한다. 아직 구현하지 않은 제품 설계와 결정(`PROD-AD-*`, `PROD-ADR-*`)은 Stage 02(`docs/02.architecture/`)가, 확정된 제품 운영 통제와 절차는 [Stage 05](../../05.operations/README.md)가 소유한다.
 
 ###### Inputs and Outputs
 
@@ -35,13 +35,13 @@ updated: "2026-12-30"
 
 **Out of Scope**
 
-- 진행 중인 제품 변경의 임시 설계와 개별 제품 플랫폼 ADR (`docs/02.architecture/`)
+- 아직 구현하지 않은 제품 설계와 결정 (`docs/02.architecture/`)
 - 변경 한정 구현 계약·작업 증거 (`docs/03.specs/`)
 - 운영 통제 정책·실행 런북 (`docs/05.operations/`)
 
 ##### Excluded Responsibilities
 
-임시 제품 설계와 개별 제품 ADR은 `docs/02.architecture/`, 변경별 구현 계약과 실행 증거는 `docs/03.specs/`, 운영 정책·런북은 [05.operations/](../../05.operations/)가 소유한다.
+아직 구현하지 않은 제품 설계와 결정은 `docs/02.architecture/`, 변경별 구현 계약과 실행 증거는 `docs/03.specs/`, 운영 정책·런북은 [05.operations/](../../05.operations/)가 소유한다.
 
 #### Current Contents
 
@@ -58,7 +58,7 @@ updated: "2026-12-30"
 | --- | --- |
 | 워크스페이스 작업 시스템 또는 구현된 k8s 플랫폼 기준선 구조는 어디서 보는가 | [01.descriptions/](./01.descriptions/) (`WS-AD-0001`~`0005`) |
 | 일하는 방식(문서·에이전트·QA·CI·Git·릴리스·처분)의 지속 결정은 어디에 두는가 | [02.decisions/](./02.decisions/) (`WS-ADR-*`) |
-| 개별 제품 플랫폼 기술 결정(k3d·Traefik·Istio·OpenBao·Rollouts 등)은 어디에 두는가 | `docs/02.architecture/02.decisions/` (`PROD-ADR-*`) |
+| 개별 제품 플랫폼 기술 결정(k3d·Traefik·Istio·OpenBao·Rollouts 등)은 어디에 두는가 | 구현 전에는 `docs/02.architecture/02.decisions/` (`PROD-ADR-*`), 구현한 뒤에는 [Stage 02 transfer](../03.process/0003-document-lifecycle.md#stage-02-transfer)가 정한 문서 |
 | 운영자 진입 지도·통제 정책·실행 런북은 어디에 두는가 | [docs/05.operations/](../../05.operations/) (`GDE-0005`, `POL-*`, `RUN-*`) |
 
 #### Usage
@@ -71,7 +71,7 @@ updated: "2026-12-30"
 ###### Upstream and Downstream
 
 - [Workspace README](../README.md)
-- Product architecture (`docs/02.architecture/`, 임시 설계 및 `PROD-ADR-*`)
+- Product architecture (`docs/02.architecture/`, 아직 구현하지 않은 설계)
 - [05.operations](../../05.operations/README.md)
 
 ###### Policy and Templates

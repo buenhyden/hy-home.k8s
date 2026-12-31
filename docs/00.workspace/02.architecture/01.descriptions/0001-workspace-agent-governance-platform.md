@@ -1,10 +1,10 @@
 ---
 title: "워크스페이스 작업 시스템 통합 아키텍처"
-version: "6.0.0"
+version: "6.0.1"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0001"
 scope:
   subject: "hy-home.k8s"
@@ -137,7 +137,7 @@ flowchart TB
 | WS-ARCH-002 | 저장소 정적 검증, 제공자 런타임, 호스티드 CI, 라이브 클러스터의 4개 증거 등급은 상호 승격할 수 없다 (`REQ-0003-FR-0026`). | `scripts/qa.py`, `.github/workflows/`, `docs/03.specs/`, `docs/05.operations/` |
 | WS-ARCH-003 | 지속 소유 문서(`00.workspace`, `05.operations`, `.agents`)는 임시 설계(`docs/02.architecture`), 변경 패키지(`docs/03.specs`), 아카이브 본문(`docs/98.archive/<file>`)으로 Markdown 링크를 걸지 않는다 (`REF-001`, `DOCLIFE-R020`/`R024`). | `docs/00.workspace/`, `docs/05.operations/`, `.agents/`, `scripts/validate-links-and-owners.py` |
 | WS-ARCH-004 | 시크릿 값, 인증 파일, 원문 대화 로그는 Git·문서·체크포인트에 기록하지 않는다 (`SAFE-R014`). | 전체 저장소, `.workspace-memory/`, `scripts/check-secret-handling.sh` |
-| WS-ARCH-005 | `docs/00.workspace/02.architecture/01.descriptions/`는 작업 시스템 기준선(`WS-AD-0001`~`0004`)과 구현 완료된 로컬 k8s 플랫폼 기준선(`WS-AD-0005`)을 함께 소유하며, 플랫폼 개별 결정 이력은 `docs/02.architecture/02.decisions/`(`PROD-ADR-*`)가 유지한다. | `docs/00.workspace/02.architecture/`, `docs/02.architecture/02.decisions/`, `docs/05.operations/01.guides/0005-local-gitops-platform.md` |
+| WS-ARCH-005 | `docs/00.workspace/02.architecture/01.descriptions/`는 작업 시스템 기준선(`WS-AD-0001`~`0004`)과 구현 완료된 로컬 k8s 플랫폼 기준선(`WS-AD-0005`)을 함께 소유한다. `docs/02.architecture/`는 아직 구현하지 않은 설계와 결정만 가지며, 구현한 결정은 `DOCLIFE-R024`의 Stage 02 transfer에 따라 옮긴다. | `docs/00.workspace/02.architecture/`, `docs/02.architecture/02.decisions/`, `docs/05.operations/01.guides/0005-local-gitops-platform.md` |
 
 #### 구성 요소와 인터페이스
 

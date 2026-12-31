@@ -1,10 +1,10 @@
 ---
 title: "02.architecture/02.decisions (Product ADR)"
-version: "1.2.7"
+version: "1.2.8"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-27"
+updated: "2026-12-31"
 ---
 
 # 02.architecture/02.decisions (Product ADR)
@@ -19,7 +19,7 @@ updated: "2026-12-27"
 
 > 제품(로컬 k8s GitOps 플랫폼) 아키텍처 선택의 맥락, 대안, 결과를 보존하는 ADR collection이다.
 
-이 경로는 플랫폼의 런타임·배포·네트워크·보안·관측 결정을 ADR로 기록하는 임시 설계 collection이며 영구 운영 정본이 아니다. 아직 현재인 의미는 `05.operations/`의 정책·런북·가이드가 지속 owner로 가진다.
+이 경로는 아직 구현하지 않은 플랫폼 결정을 기록하는 임시 설계 collection이며 영구 운영 정본이 아니다. 지금 있는 ADR은 대부분 구현된 결정이며, [Stage 02 transfer](../../00.workspace/03.process/0003-document-lifecycle.md#stage-02-transfer)에 따라 의미를 옮길 때까지만 남는다.
 문서 체계, 에이전트 거버넌스, QA·CI, Git·릴리스처럼 작업 방식 자체에 대한 결정은
 [작업 시스템 ADR](../../00.workspace/02.architecture/02.decisions/README.md)이 소유한다.
 각 ADR은 하나의 결정, 그 맥락, 대안, 결과를 보존해 이후 운영 정책이 같은 근거를 공유하게 한다.

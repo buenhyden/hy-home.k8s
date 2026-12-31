@@ -1,10 +1,10 @@
 ---
 title: "Authority-First SDLC and Agent Governance Convergence"
-version: "2.0.5"
+version: "2.0.6"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ADR-0001"
 scope:
   subject: "hy-home.k8s"
@@ -220,7 +220,7 @@ A work-system structure that stays valid moves from a removed Stage 03 design
 document to a Stage 00 Architecture Description, and its important choice to a
 Stage 00 ADR. A product Architecture Description or ADR in Stage 02 is
 transient design material for the change in progress; a product fact that must
-stay true after the change is promoted to its Stage 05 owner and does not
+stay true after the change is promoted to its durable owner (`DOCLIFE-R024`) and does not
 depend on a Stage 02 file for its meaning.
 Tests remain with their responsible production module.
 
