@@ -1,10 +1,10 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.4.5"
+version: "2.4.6"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "RUN-0001"
 ---
 
@@ -69,6 +69,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 - [ ] OpenBao policy가 `infrastructure/vault/policies/eso-read.hcl`의 경로(`platform/argocd`, `platform/notifications`, `platform/prometheus-api`, `platform/grafana-api`, `platform/k8s-otlp`)를 읽기 허용
 - [ ] `secrets/certs/cert.pem`, `secrets/certs/key.pem` 존재 및 ArgoCD host SAN 포함
 - [ ] `secret/platform/argocd.valkey_password` 존재
+- [ ] `secret/platform/notifications.slack_token` 존재. 없으면 알림 ExternalSecret이 Ready가 되지 않는다([RUN-0011](./0011-openbao-cluster-integration-runbook.md#slack-token))
 
 1. 외부 런타임 연결성 및 OpenBao 상태를 점검한다.
 

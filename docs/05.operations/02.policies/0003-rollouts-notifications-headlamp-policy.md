@@ -36,7 +36,7 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 
 ###### Exclusions
 
-범위에서 제외한다고 따로 표시한 항목은 없으며, chart 버전은 위 Applies To의 문단대로 각 Application manifest가 소유한다.
+multi-cluster Rollouts, 플랫폼 공통 분석 메트릭 표준화, Email·PagerDuty 알림, 완료·중단 외의 Rollouts 알림 template은 범위 밖이다. chart 버전은 위 Applies To의 문단대로 각 Application manifest가 소유한다.
 
 <a id="decision-reasons"></a>
 
@@ -47,7 +47,7 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 | 현재 선택 | 고른 이유 | 버린 대안과 이유 |
 | --- | --- | --- |
 | Argo Rollouts (`ROLLOUT-R001`~`ROLLOUT-R003`, `ROLLOUT-R010`) | 이미 쓰는 ArgoCD와 바로 연동되고, Prometheus 분석과 Dashboard를 함께 제공한다. 대신 앱의 `Deployment`를 `Rollout`으로 바꿔야 한다. | Flagger: ingress와 mesh controller에 크게 의존해 복잡해진다. 수동 배포: 자동화되지 않는다. |
-| ArgoCD 내장 Notifications로 Slack 알림 (`ROLLOUT-R013`~`ROLLOUT-R015`, `ROLLOUT-R020`) | GitOps 이벤트가 생기는 곳에서 바로 읽고, 따로 설치하지 않는다. | 별도 Notifications 배포: 같은 기능이 중복된다. Alertmanager 경유: GitOps 이벤트의 출처는 ArgoCD다. |
+| ArgoCD 내장 Notifications로 Slack 알림 (`ROLLOUT-R013`~`ROLLOUT-R015`, `ROLLOUT-R020`) | GitOps 이벤트가 생기는 곳에서 바로 읽고, 따로 설치하지 않는다. 대신 controller pod가 하나 늘고, Slack token은 운영자가 OpenBao에 직접 넣어야 한다. | 별도 Notifications 배포: 같은 기능이 중복된다. Alertmanager 경유: GitOps 이벤트의 출처는 ArgoCD다. |
 | Rollout 완료·중단 알림은 Rollouts controller가 전송 (`ROLLOUT-R007`) | ArgoCD Notifications는 Application만 평가하므로 Rollout 이벤트를 볼 수 없다. | `argocd-notifications-cm`에 `rollout-*` trigger를 둠: 평가되지 않는다. |
 
 #### Rules
@@ -58,11 +58,11 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 | --- | --- | --- | --- | --- |
 | ROLLOUT-R001 | Always | **Required**: Rollouts Controller namespace: `argo-rollouts` 고정 | RUN-0004 | none |
 | ROLLOUT-R002 | Always | **Required**: Rollouts Dashboard 항상 활성화 (`dashboard.enabled: true`) | RUN-0004 | none |
-| ROLLOUT-R003 | Always | **Required**: canary 단계는 AnalysisTemplate으로 gate한다. 단계 사이 pause는 앱별로 timed pause(`pause: {duration: ...}`) 또는 수동 pause(`pause: {}`)를 선택하며, 플랫폼이 자동 promotion을 강제하지 않는다 | Semantic review | none |
+| ROLLOUT-R003 | Always | **Required**: canary 단계는 AnalysisTemplate으로 gate하고, 분석이 실패하면 rollout을 중단한다. 단계 사이 pause는 앱별로 timed pause(`pause: {duration: ...}`) 또는 수동 pause(`pause: {}`)를 선택하며, 플랫폼이 자동 promotion을 강제하지 않는다 | Semantic review | none |
 | ROLLOUT-R004 | skipAnalysis: true를 쓸 때 | **Required**: Analysis 결과 무시(`skipAnalysis: true`)는 플랫폼 오너 승인 필요 | Semantic review | none |
 | ROLLOUT-R005 | Always | **Required**: CRD 설치: `installCRDs: true` 유지 | RUN-0004 | none |
 | ROLLOUT-R006 | Always | **Required**: Rollouts Dashboard는 `rollouts.hy-k8s.home.arpa` + Traefik(`nginx` IngressClass) + TLS(`rollouts-dashboard-tls`) 유지 | RUN-0004 | none |
-| ROLLOUT-R007 | Always | **Required**: 완료·중단 알림은 Rollouts 컨트롤러의 notification engine이 보낸다. `platform-rollouts-app.yaml` chart values가 `service.slack`, `trigger.on-rollout-completed`/`on-rollout-aborted`, 대응 template과 `slack:hy-home-alerts` 구독을 소유하며, 이 알림에 ArgoCD Notifications 컨트롤러를 쓰지 않는다 | RUN-0004 | none |
+| ROLLOUT-R007 | Always | **Required**: 완료·중단 알림은 Rollouts 컨트롤러의 notification engine이 보낸다. `platform-rollouts-app.yaml` chart values가 `service.slack`, `trigger.on-rollout-completed`/`on-rollout-aborted`, 대응 template과 `slack:hy-home-alerts` 구독을 소유하며(컨트롤러에는 기본 trigger와 template이 없어 지우면 알림이 멈춘다), 이 알림에 ArgoCD Notifications 컨트롤러를 쓰지 않는다 | RUN-0004 | none |
 | ROLLOUT-R008 | 승인/증적 절차를 따를 때 | **Allowed**: 수동 Rollout promotion은 [Rollouts/Notifications/Headlamp 런북](../03.runbooks/0004-rollouts-notifications-headlamp-runbook.md)의 승인/증적 절차로 실행 | RUN-0004 | none |
 | ROLLOUT-R009 | Always | **Allowed**: canary/blue-green 전략 선택 | Semantic review | none |
 | ROLLOUT-R010 | Always | **Allowed**: Prometheus AnalysisTemplate 정의 (`https://prometheus.hy.home.arpa`, `apps/prometheus-api-auth`의 Basic Auth header, controller의 `hy-home-root-ca` 신뢰) | Semantic review | none |
