@@ -146,7 +146,7 @@ class ValidationProfileTests(unittest.TestCase):
             row["id"]
             for row in self.contract["validators"]
             if "scripts/run-contract-tests.py" in row["argv"]
-            or any(arg.startswith("tests/test_") for arg in row["argv"])
+            or any(arg.rpartition("/")[2].startswith("test_") for arg in row["argv"])
         }
         self.assertEqual(staged - quick, {"selected-style", "selected-nonstyle"})
         self.assertEqual(quick - staged, regressions)
@@ -197,6 +197,7 @@ class ValidationProfileTests(unittest.TestCase):
                 "workspace-memory-regressions",
                 "session-capture-regressions",
                 "session-analysis-regressions",
+                "template-feedback-regressions",
                 "work-forecast-regressions",
                 "work-observe-regressions",
                 "work-parallel-regressions",
@@ -235,6 +236,7 @@ class ValidationProfileTests(unittest.TestCase):
                 "workspace-memory-regressions": "same-lane",
                 "session-capture-regressions": "same-lane",
                 "session-analysis-regressions": "same-lane",
+                "template-feedback-regressions": "same-lane",
                 "work-forecast-regressions": "same-lane",
                 "work-observe-regressions": "same-lane",
                 "work-parallel-regressions": "same-lane",

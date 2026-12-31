@@ -106,6 +106,10 @@
       "path": ".agents/skills/task-breakdown/SKILL.md"
     },
     {
+      "id": "template-feedback",
+      "path": ".agents/skills/template-feedback/SKILL.md"
+    },
+    {
       "id": "vulnerability-patterns",
       "path": ".agents/skills/vulnerability-patterns/SKILL.md"
     },
@@ -368,7 +372,8 @@
       "capability_tier_ref": ".agents/governance/model-selection.md#worker",
       "skill_refs": [
         "workspace-harness-audit",
-        "docs-stage-conformance"
+        "docs-stage-conformance",
+        "template-feedback"
       ],
       "handoff_to": [
         "agent-evaluator",

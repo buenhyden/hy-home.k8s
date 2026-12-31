@@ -1144,6 +1144,9 @@
     }
   ],
   "knownRouteGaps": {
+    "agent-governance-tests": {
+      ".agents/skills/template-feedback/scripts/template-feedback.py": "Name only: the case writes a synthetic script at this path of its fixture; no case of the suite opens the file."
+    },
     "validation-routing-tests": {
       "scripts/document_contracts.py": "Name only: a changed path given to the route selection; no case of the suite opens the file.",
       "scripts/session_analysis.py": "Name only: a changed path given to the PR plan; no case of the suite opens the file.",

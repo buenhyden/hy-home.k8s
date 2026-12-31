@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -91,6 +92,8 @@ class NativeBoundaryTests(unittest.TestCase):
             ".claude/hooks/session-start.sh",
             ".claude/hooks/session-capture.sh",
             ".codex/hooks/session-capture.sh",
+            ".claude/hooks/template-feedback.sh",
+            ".codex/hooks/template-feedback.sh",
             ".claude/hooks/request-intake.sh",
             ".codex/hooks/request-intake.sh",
             ".claude/hooks/edit-feedback.sh",
@@ -369,6 +372,8 @@ class NativeBoundaryTests(unittest.TestCase):
             "references/patterns.md",
             "scripts/check.py",
             "assets/row.csv",
+            "examples/issue.md",
+            "./references/dotted.md",
         ):
             with self.subTest(relative=relative):
                 self.place_bundle(relative, reachable=True)
@@ -381,7 +386,11 @@ class NativeBoundaryTests(unittest.TestCase):
         self.assert_rejected("AGENT-REGISTRY-SKILL")
 
     def test_bundle_suffixes_are_contracted_per_directory(self):
-        for relative in ("references/notes.txt", "scripts/tool.rb"):
+        for relative in (
+            "references/notes.txt",
+            "scripts/tool.rb",
+            "examples/tool.py",
+        ):
             with self.subTest(relative=relative):
                 path = self.place_bundle(relative, reachable=True)
                 self.assert_rejected("AGENT-REGISTRY-SKILL")
@@ -1487,6 +1496,30 @@ class NativeBoundaryTests(unittest.TestCase):
                 changed["hooks"]["UserPromptSubmit"] = changed["hooks"]["Stop"]
                 path.write_text(json.dumps(changed))
                 self.assert_rejected("AGENT-NATIVE-HOOK")
+            notice = self.validator.NOTICE_HOOK_COMMANDS[provider]
+            capture = self.validator.CAPTURE_HOOK_COMMANDS[provider]
+            for event, commands, accepted in (
+                ("SessionStart", (capture, notice), True),
+                ("SessionStart", (notice,), False),
+                ("SessionStart", (capture, notice + " ; true"), False),
+                ("Stop", (capture, notice), False),
+            ):
+                with self.subTest(provider=provider, event=event, commands=commands):
+                    changed = copy.deepcopy(original)
+                    changed["hooks"][event] = [
+                        {
+                            "matcher": "*",
+                            "hooks": [
+                                {"type": "command", "command": command, "timeout": 3}
+                                for command in commands
+                            ],
+                        }
+                    ]
+                    path.write_text(json.dumps(changed))
+                    if accepted:
+                        self.validator.validate_registry(self.root)
+                    else:
+                        self.assert_rejected("AGENT-NATIVE-HOOK")
             with self.subTest(provider=provider, case="other provider adapter"):
                 other = "codex" if provider == "claude" else "claude"
                 changed = copy.deepcopy(original)
@@ -1497,6 +1530,35 @@ class NativeBoundaryTests(unittest.TestCase):
                 self.assert_rejected("AGENT-NATIVE-HOOK")
             path.write_text(json.dumps(original))
         self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
+
+    def test_the_notice_adapters_never_stop_a_session(self):
+        """A missing or failing notice script leaves the session start untouched."""
+        script = (
+            self.root / ".agents/skills/template-feedback/scripts/template-feedback.py"
+        )
+        for case, body, expected in (
+            ("missing", None, ""),
+            ("failing", "import sys\nprint('x', file=sys.stderr)\nsys.exit(3)\n", ""),
+            ("due", "import sys\nprint(sys.argv[1])\n", "notice\n"),
+        ):
+            if body is not None:
+                script.parent.mkdir(parents=True, exist_ok=True)
+                script.write_text(body)
+            for provider in ("claude", "codex"):
+                with self.subTest(case=case, provider=provider):
+                    adapter = self.root / f".{provider}/hooks/template-feedback.sh"
+                    result = subprocess.run(
+                        ["bash", str(adapter)],
+                        input="{}",
+                        capture_output=True,
+                        text=True,
+                        timeout=20,
+                        check=False,
+                    )
+                    self.assertEqual(
+                        (result.returncode, result.stdout, result.stderr),
+                        (0, expected, ""),
+                    )
 
     def test_subagent_start_is_a_claude_only_capture_event(self):
         """Only the Claude settings register SubagentStart capture."""

@@ -128,6 +128,9 @@ class A02BFormTests(unittest.TestCase):
             "product/architecture-description": PurePosixPath(
                 "docs/02.architecture/01.descriptions"
             ),
+            "product/architecture-decision": PurePosixPath(
+                "docs/02.architecture/02.decisions"
+            ),
         }
         for _, (profile_id, template_id) in A02B_FORMS:
             folder = (

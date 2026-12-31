@@ -1,10 +1,10 @@
 ---
 title: "Common Agent Governance"
-version: "3.1.3"
+version: "3.2.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-31"
 ---
 
 # Common Agent Governance
@@ -28,7 +28,7 @@ updated: "2026-12-22"
 | `skills/<id>/` | 호출 가능한 공통 절차 package. 구성은 registry가 정한다 |
 | `agents/<id>.md` | registry 역할마다 하나인 Antigravity native 역할 projection. 공통 역할을 읽게 하는 얇은 adapter이며 native 값은 `providers/antigravity/bindings.json`이 소유한다 |
 | `providers/` | Antigravity provider note와 native 값을 소유하는 bindings(위 `agents/<id>.md` 항목 참고) |
-| [config/](config/) | 공유 설정 JSON: `interaction-policy.json`, `shared-memory-contract.json`, `workspace-runtime-profile.json`과 schema |
+| [config/](config/) | 공유 설정 JSON: `interaction-policy.json`, `shared-memory-contract.json`, `workspace-runtime-profile.json`과 schema, 템플릿 개선점 등록 기록 `template-feedback.json` |
 | `hooks.json` | Antigravity hook 등록. `scripts/antigravity_hook.py`와 `scripts/session_capture.py`를 호출한다 |
 | [workflows/](workflows/) | 명시적으로 읽는 일반 lifecycle·위임 절차 |
 | [knowledge/](knowledge/) | 정규 소유자를 가리키는 수동 관리 포인터. 자체 정책은 없다 |

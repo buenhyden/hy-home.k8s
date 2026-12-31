@@ -1,10 +1,10 @@
 ---
 title: "Codex Native Adapter"
-version: "3.0.4"
+version: "3.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-31"
 ---
 
 # Codex Native Adapter
@@ -36,7 +36,7 @@ updated: "2026-12-22"
   `scripts/provider_write_guard.py`가 소유한다. 이 디렉터리에는 공유 logic이
   없다.
 - 같은 hook 디렉터리의 `session-capture.sh`, `request-intake.sh`, `edit-feedback.sh`: 세션
-  수명주기 이벤트, 요청 접수, 수정 직후 린트 알림을 공유 스크립트에 넘기는 adapter. Codex는
+  수명주기 이벤트, 요청 접수, 수정 직후 린트 알림을 공유 스크립트에 넘기는 adapter. `template-feedback.sh`는 켜 둔 주간 등록 알림 한 줄만 출력한다. Codex는
   사용자가 `/hooks`에서 신뢰한 hook만 실행한다.
 - 프로젝트 `commands/`나 `prompts/` 디렉터리는 채택하지 않는다. 중립
   `.agents/prompts/` 계약은 명시적으로 읽고 `scripts/prompt-input.py`가
