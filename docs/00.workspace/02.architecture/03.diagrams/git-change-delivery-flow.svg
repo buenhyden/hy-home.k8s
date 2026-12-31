@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="336" viewBox="0 0 960 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="git-change-delivery-flow-title git-change-delivery-flow-desc" id="git-change-delivery-flow-root">
+<svg data-mermaid="sha256:5c166a4b778c41f92a07788caca98344d58d89059a8a121fe90fcd269685d70a" width="960" height="336" viewBox="0 0 960 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="git-change-delivery-flow-title git-change-delivery-flow-desc" id="git-change-delivery-flow-root">
         <title id="git-change-delivery-flow-title">Git change delivery flow</title>
         <desc id="git-change-delivery-flow-desc">A short-lived branch goes through diff inspection, commit hooks, a push and pull request the user selects, two required hosted checks, semantic review and a merge commit the user selects; a failure or finding returns to a corrective commit</desc>
         <defs>

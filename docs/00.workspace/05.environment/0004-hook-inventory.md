@@ -1,6 +1,6 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "2.3.0"
+version: "2.3.1"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
@@ -58,7 +58,7 @@ CTX-R022가, Git 후크 연결은 [Git Policy](../03.process/0004-git.md)가 소
 
 차단하는 지점은 도구 실행 전, Git 후크, PR 필수 검사의 세 곳이다. 공급자별 event와 handler는 아래 표를 따른다.
 
-<!-- DIAGRAM:START id="hook-event-flow" type="flowchart"
+<!-- DIAGRAM:START id="hook-event-flow" type="process"
 mermaid:
 flowchart LR
   PROMPT["요청 입력"]
@@ -78,7 +78,9 @@ flowchart LR
   PR ==>|"통과"| MAIN
   SESSION -.-> CAPTURE
 -->
-![요청 입력은 접수 기록을 남기고, 도구 실행 전 쓰기 가드, Git 후크, PR 필수 검사의 세 지점에서 차단될 수 있다. 세션과 subagent event는 따로 기록되며 작업을 차단하지 않는다](./assets/hook-event-flow.svg)
+
+![요청 입력은 접수 기록을 남기고, 도구 실행 전 쓰기 가드, Git 후크, PR 필수 검사의 세 지점에서 차단될 수 있다. 세션과 subagent event는 따로 기록되며 작업을 차단하지 않는다](../02.architecture/03.diagrams/hook-event-flow.svg)
+
 <!-- DIAGRAM:END -->
 
 1. 아래 표에서 공급자와 event의 행을 찾는다. 공급자 handler는 모두 짧은

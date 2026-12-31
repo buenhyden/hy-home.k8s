@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="416" viewBox="0 0 960 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="platform-resource-topology-title platform-resource-topology-desc" id="platform-resource-topology-root">
+<svg data-mermaid="sha256:2975fd9a39daf42a44eefb79dd22be5cc4f22369e79eb2c4ea8b28c5210a44e3" width="960" height="416" viewBox="0 0 960 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="platform-resource-topology-title platform-resource-topology-desc" id="platform-resource-topology-root">
         <title id="platform-resource-topology-title">클러스터 리소스 연결망</title>
         <desc id="platform-resource-topology-desc">adminer 요청이 브라우저에서 k3d serverlb, Traefik, VirtualService, Service를 거쳐 Rollout의 Pod와 emptyDir에 닿고, 외부 OpenBao에서 온 인증 시크릿은 Argo Rollouts가 읽어 카나리의 승격과 중단을 제어하는 연결망</desc>
         <defs>

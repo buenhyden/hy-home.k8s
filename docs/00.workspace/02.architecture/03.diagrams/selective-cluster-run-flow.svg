@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="424" viewBox="0 0 960 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="selective-cluster-run-flow-title selective-cluster-run-flow-desc" id="selective-cluster-run-flow-root">
+<svg data-mermaid="sha256:fe42f34bbbceaa10cd09d504cf335eefdbcaa64ae5845487be49837732efcf94" width="960" height="424" viewBox="0 0 960 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="selective-cluster-run-flow-title selective-cluster-run-flow-desc" id="selective-cluster-run-flow-root">
         <title id="selective-cluster-run-flow-title">선택형 클러스터 실행 흐름</title>
         <desc id="selective-cluster-run-flow-desc">선택형 클러스터는 대상 선택, 의존 확인, 자원 예약, 생산 LAN 격리와 디스크 상한 확인을 차례로 통과해야 기동하고, 금지 경로와 허용 경로의 실제 probe가 모두 통과해야 workload를 시작한다. probe가 통과하지 못하거나 실행이 끝나면 소유를 확인하고 정리한다</desc>
         <defs>

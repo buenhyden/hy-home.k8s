@@ -1,10 +1,10 @@
 ---
 title: "선택형 제품 검증 환경 가이드"
-version: "1.1.0"
+version: "1.1.1"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ENV-0003"
 scope:
   subject: "hy-home.k8s"
@@ -99,7 +99,7 @@ container 또는 k3d cluster 생성, 네트워크 probe, 이미지 pull은 각
 
 번호는 아래 표의 단계와 같다. 클러스터 생성, 이미지 pull과 실제 probe는 대상, 실행자, 되돌리기와 현재 권한을 Task에 남긴 뒤에만 한다.
 
-<!-- DIAGRAM:START id="selective-cluster-run-flow" type="flowchart"
+<!-- DIAGRAM:START id="selective-cluster-run-flow" type="process"
 mermaid:
 flowchart LR
   SELECT["1 대상 선택<br/>catalog 대조"]
@@ -121,7 +121,9 @@ flowchart LR
   PROBE ==>|"아니오"| DOWN
   RUN ==> DOWN
 -->
-![선택형 클러스터는 대상 선택, 의존 확인, 자원 예약, 생산 LAN 격리와 디스크 상한 확인을 차례로 통과해야 기동하고, 금지 경로와 허용 경로의 실제 probe가 모두 통과해야 workload를 시작한다. probe가 통과하지 못하거나 실행이 끝나면 소유를 확인하고 정리한다](./assets/selective-cluster-run-flow.svg)
+
+![선택형 클러스터는 대상 선택, 의존 확인, 자원 예약, 생산 LAN 격리와 디스크 상한 확인을 차례로 통과해야 기동하고, 금지 경로와 허용 경로의 실제 probe가 모두 통과해야 workload를 시작한다. probe가 통과하지 못하거나 실행이 끝나면 소유를 확인하고 정리한다](../02.architecture/03.diagrams/selective-cluster-run-flow.svg)
+
 <!-- DIAGRAM:END -->
 
 | Step | Action | Expected Result | On Failure |

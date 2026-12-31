@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="464" viewBox="0 0 960 464" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="document-disposition-decision-title document-disposition-decision-desc" id="document-disposition-decision-root">
+<svg data-mermaid="sha256:b5edd76ebfd57228c8d6969da920320031a5eee944ddc0bf36a1bbc20728ff17" width="960" height="464" viewBox="0 0 960 464" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="document-disposition-decision-title document-disposition-decision-desc" id="document-disposition-decision-root">
         <title id="document-disposition-decision-title">Document disposition decision</title>
         <desc id="document-disposition-decision-desc">A document that is no longer current gets a manual review; unresolved conditions defer it, otherwise its current meaning moves to an owner; a formally deprecated durable owner outside Stages 01 to 03 that is still needed is archived with metadata, and any other document is disposed of, with recovery proof when only Git history keeps it</desc>
         <defs>

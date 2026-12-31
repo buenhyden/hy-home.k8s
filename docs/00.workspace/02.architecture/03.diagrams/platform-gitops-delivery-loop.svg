@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="328" viewBox="0 0 960 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="platform-gitops-delivery-loop-title platform-gitops-delivery-loop-desc" id="platform-gitops-delivery-loop-root">
+<svg data-mermaid="sha256:5a04fbf14d5df28af4327b5dc4ba9354a7c921b4a9e5d35d371e4e0e0d7dbfb4" width="960" height="328" viewBox="0 0 960 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="platform-gitops-delivery-loop-title platform-gitops-delivery-loop-desc" id="platform-gitops-delivery-loop-root">
         <title id="platform-gitops-delivery-loop-title">매니페스트 변경과 배포 루프</title>
         <desc id="platform-gitops-delivery-loop-desc">매니페스트 변경이 PR 리뷰와 필수 검사 2개, 승인된 main 병합, Argo CD 동기화를 거쳐 20% 카나리에서 분석되고, 통과하면 60%와 100%로 진행하고 실패하면 중단된 뒤 Slack 알림을 거쳐 다음 변경으로 돌아오는 배포 루프</desc>
         <defs>

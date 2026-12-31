@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="352" viewBox="0 0 960 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sdlc-stage-flow-title sdlc-stage-flow-desc" id="sdlc-stage-flow-root">
+<svg data-mermaid="sha256:89940bb7ba4c9df88d50c100a3407213956665b52d10f658187cffd0d07f87ee" width="960" height="352" viewBox="0 0 960 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sdlc-stage-flow-title sdlc-stage-flow-desc" id="sdlc-stage-flow-root">
         <title id="sdlc-stage-flow-title">SDLC stage flow</title>
         <desc id="sdlc-stage-flow-desc">Requirements, informed by Stage 90 references, go through architecture when a boundary or trade-off changes and straight to Stage 03 otherwise; a reviewed Spec and Plan with confirmed authority lead to Task execution and promotion to operations; an accepted package leaves Stage 03 and the next change starts at requirements</desc>
         <defs>
