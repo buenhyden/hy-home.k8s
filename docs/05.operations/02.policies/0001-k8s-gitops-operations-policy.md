@@ -1,6 +1,6 @@
 ---
 title: "K8s GitOps Platform Operations Policy"
-version: "2.2.0"
+version: "2.3.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -39,6 +39,8 @@ artifact_id: "POL-0001"
 
 이 정책은 위 Applies To에 적은 범위 밖으로 제외한다고 따로 표시한 항목을 두지 않는다.
 
+<a id="decision-reasons"></a>
+
 ###### 선택 이유와 버린 대안
 
 이 표는 현재 선택의 배경 설명이며 새 규칙을 만들지 않는다. 통제는 아래 규칙 표가 소유한다. ingress controller를 고른 이유는 [WS-AD-0005](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md#decisions-in-force)에 있다.
@@ -48,8 +50,12 @@ artifact_id: "POL-0001"
 | 단일 Linux 서버의 native Docker Engine (`GITOPS-R020`) | 실제 host가 Linux 서버 한 대이며, 사전 조건과 장애 경계를 실제 host에 맞춘다. | WSL2와 Windows portproxy를 전제한 이전 기준: 그런 경계가 실제 host에 없어 운영 절차를 잘못 이끈다. |
 | 상태 저장소를 cluster 밖에 둠 (`GITOPS-R002`, `GITOPS-R003`) | cluster를 다시 만들어도 데이터 수명이 영향받지 않고, 이 저장소에 stateful operator와 백업이 필요 없다. 대신 외부 workspace의 장애에 종속되며, 운영자가 bootstrap과 live 검증 전에 `mng-valkey` 실행을 확인한다. | cluster 안으로 이전: 지속 스토리지, operator, 백업이 필요하고 재생성 때 데이터를 잃을 수 있으며, host가 한 대라 다중화해도 가용성 이득이 없다. |
 | 외부 데이터 인터페이스는 management Valkey 하나 (`GITOPS-R002`, `GITOPS-R003`) | 현재 소비자가 있는 것은 ArgoCD가 쓰는 `mng-valkey`뿐이다. | HA PostgreSQL 경로 유지: 필요한 앱이 없고 선언한 포트가 실제 게시 포트와 맞지 않았다. 관리·개발 PostgreSQL로 전환: localhost에만 게시되어 닿지 않고, 노출을 넓히려면 보안 설계가 먼저 필요하다. 관리용은 운영 데이터와 앱 데이터가 한 instance에 섞인다. |
-| SourceIntegrity와 commit SHA pin을 쓰지 않음 (`GITOPS-R021`) | 운영자가 한 명이고 force-push 흐름이 없으며 Git revert로 복구한다. merge한 변경은 바로 reconcile된다. Git·chart·image 신원을 검증하지 않는 공백은 알고 받아들인 위험이다. 규칙에 적힌 조건 외에, SourceIntegrity가 chart나 image 서명 또는 경고 전용 mode를 지원하거나, 의도하지 않은 reconcile로 장애가 나거나, ArgoCD의 동기화 revision만으로 배포된 내용을 알 수 없게 되면 다시 본다. | SourceIntegrity strict: 원인인 가변 참조를 없애지 못하고 chart와 image는 다루지 않으며, 서명 관리가 필요하며, 실패하면 reconcile이 멈춘다. 경고 전용 mode는 결정 당시 확인되지 않았다. commit SHA pin: 가변 참조는 없애지만 자동 reconcile이 수동 승격으로 바뀌고, pin은 자기 commit을 가리킬 수 없어 항상 뒤처진다. promotion branch: 이 lab에 승격 관문이 필요 없고 branch 자체도 가변이다. |
+| SourceIntegrity와 commit SHA pin을 쓰지 않음 (`GITOPS-R021`) | 운영자가 한 명이고 force-push 흐름이 없으며 Git revert로 복구한다. merge한 변경은 바로 reconcile된다. Git·chart·image 신원을 검증하지 않는 공백은 알고 받아들인 위험이다. 규칙에 적힌 조건 외에, SourceIntegrity가 chart나 image 서명 또는 경고 전용 mode를 지원하거나, 의도하지 않은 reconcile로 장애가 나거나, ArgoCD의 동기화 revision만으로 배포된 내용을 알 수 없게 되면 다시 본다. | SourceIntegrity strict: 원인인 가변 참조를 없애지 못하고 chart와 image는 다루지 않으며, 서명 관리가 필요하며, 실패하면 reconcile이 멈춘다. 경고 전용 mode는 결정 당시 확인되지 않았다. commit SHA pin: 가변 참조는 없애지만 자동 reconcile이 수동 승격으로 바뀌고, pin은 자기 commit을 가리킬 수 없어 항상 뒤처진다. promotion branch: 이 lab에 승격 관문이 필요 없고 branch 자체도 가변이다. pin 자동 갱신: 저장소에 commit을 되쓰는 장치가 필요하다. root Application만 pin: 하위 Application이 각자 `targetRevision`을 해석하므로 달라지는 것이 없다. |
 | namespace별 Pod Security 수준 (`GITOPS-R022`) | 안전하다고 확인된 namespace는 `restricted`를 강제한다. `argocd`는 chart 회귀가 ArgoCD 자신을 막지 않도록 `enforce` 없이 `audit`·`warn`으로 관찰한다. `istio-system`은 `istio-cni-node` 때문에 `privileged`로 예외다. | 확인 없이 전체 `enforce`: 가정이 틀리면 정상 pod까지 거부된다. `warn`·`audit`만 사용: 이미 안전한 곳의 보호를 포기한다. `enforce` version 미고정: Kubernetes 업그레이드만으로 거부가 시작될 수 있다. `audit`·`warn` version 고정: 앞으로 강화될 기준을 미리 볼 수 없다. |
+| ArgoCD를 Helm으로 설치하고 App-of-Apps와 ApplicationSet으로 선언 (`GITOPS-R024`) | 설치, 업그레이드, rollback 방식이 하나로 정해지고 AppProject 경계로 권한이 나뉜다. 대신 Helm values schema 변화를 계속 따라가야 한다. | 공식 `install.yaml`에 kustomize patch: 외부 backend와 설정이 늘수록 patch가 복잡해진다. operator로 ArgoCD 설치: 로컬 범위에는 배울 것과 운영할 것이 과하다. |
+| OpenBao를 쓰되 Kubernetes의 `vault-*` 이름은 유지 (`GITOPS-R004`~`GITOPS-R006`) | 외부 workspace가 Vault를 은퇴시켜 실제 backend에 맞췄다. 이름을 두면 변경이 endpoint에만 그친다. 대신 이름이 제품명과 다르고, OpenBao의 Vault API 호환이 깨지면 ESO provider 선택을 다시 본다. | 식별자까지 `openbao-*`로 변경: ClusterSecretStore, 모든 ExternalSecret, NetworkPolicy, 검증기를 한꺼번에 바꿔야 해 시크릿 동기화가 끊길 수 있다. Vault 유지: 존재하지 않는 backend를 가리킨다. |
+| 외부 서비스는 host 주소와 게시 포트, gateway 이름으로 접근 (`GITOPS-R002`, `GITOPS-R005`) | 두 workspace가 docker network를 공유하지 않아 container를 다시 만들어도 계약이 깨지지 않고, OpenBao의 TLS를 검증한다. 대신 외부 workspace의 포트 게시에 의존하고, bootstrap이 CoreDNS zone과 root CA ConfigMap을 관리해야 한다. | cluster를 자급자족하게 구성: 저장소와 시크릿 backend를 새로 소유해야 한다. 외부 container를 `k3d-hyhome`에 다시 연결: 외부 workspace 소유자의 결정과 충돌한다. |
+| k8s 전용 router `192.168.0.14` (`GITOPS-R008`, `GITOPS-R018`) | k8s route를 이 저장소의 Ingress만으로 바꾸고, 외부 Traefik과 host 포트가 충돌하지 않으며, 이름만 봐도 응답하는 router를 안다. 대신 host에 주소가 하나 더 필요하고 LAN client가 새 이름을 해석해야 한다. 이 주소는 cluster를 만들 때 고정되어, 바꾸려면 cluster를 다시 만든다. | 외부 Traefik이 k8s route를 전달: route마다 두 저장소를 함께 바꿔야 해 운영자가 제외했다. 같은 주소의 다른 포트: 모든 URL에 포트가 붙고 OAuth redirect 설정이 복잡해진다. 이름을 MetalLB 주소로 해석: Docker bridge 주소라 LAN에서 닿지 않는다. |
 
 #### Rules
 

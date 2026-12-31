@@ -1,10 +1,10 @@
 ---
 title: "Kiali with External Observability Stack"
-version: "2.0.4"
+version: "2.0.5"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "PROD-ADR-0004"
 scope:
   subject: "hy-home.k8s"
@@ -13,6 +13,8 @@ created: "2026-12-14"
 ---
 
 # PROD-ADR-0004: Kiali with External Observability Stack
+
+**Current owner:** [POL-0002](../../05.operations/02.policies/0002-service-mesh-cert-manager-policy.md#decision-reasons). This decision is implemented and its meaning has moved there. This record stays only until the references to its ID are corrected; do not edit it further.
 
 ## 문서 개요
 

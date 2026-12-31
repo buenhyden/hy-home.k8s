@@ -1,6 +1,6 @@
 ---
 title: "Argo Rollouts, Notifications & Headlamp Operations Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -37,6 +37,8 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 ###### Exclusions
 
 범위에서 제외한다고 따로 표시한 항목은 없으며, chart 버전은 위 Applies To의 문단대로 각 Application manifest가 소유한다.
+
+<a id="decision-reasons"></a>
 
 ###### 선택 이유와 버린 대안
 

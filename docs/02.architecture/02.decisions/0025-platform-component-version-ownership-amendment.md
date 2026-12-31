@@ -1,10 +1,10 @@
 ---
 title: "Platform Component Version Ownership Amendment"
-version: "1.0.0"
+version: "1.0.1"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-27"
+updated: "2026-12-31"
 artifact_id: "PROD-ADR-0025"
 scope:
   subject: "hy-home.k8s"
@@ -13,6 +13,8 @@ created: "2026-12-27"
 ---
 
 # PROD-ADR-0025: Platform Component Version Ownership Amendment
+
+**Current owner:** [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md#decision-reasons). This decision is implemented and its meaning has moved there. This record stays only until the references to its ID are corrected; do not edit it further.
 
 ## 문서 개요
 
