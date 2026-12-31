@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts, Notifications & Headlamp Operations Policy"
-version: "2.0.7"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "POL-0003"
 ---
 
@@ -37,6 +37,16 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 ###### Exclusions
 
 범위에서 제외한다고 따로 표시한 항목은 없으며, chart 버전은 위 Applies To의 문단대로 각 Application manifest가 소유한다.
+
+###### 선택 이유와 버린 대안
+
+이 표는 현재 선택의 배경 설명이며 새 규칙을 만들지 않는다. 통제는 아래 규칙 표가 소유한다.
+
+| 현재 선택 | 고른 이유 | 버린 대안과 이유 |
+| --- | --- | --- |
+| Argo Rollouts (`ROLLOUT-R001`~`ROLLOUT-R003`, `ROLLOUT-R010`) | 이미 쓰는 ArgoCD와 바로 연동되고, Prometheus 분석과 Dashboard를 함께 제공한다. 대신 앱의 `Deployment`를 `Rollout`으로 바꿔야 한다. | Flagger: ingress와 mesh controller에 크게 의존해 복잡해진다. 수동 배포: 자동화되지 않는다. |
+| ArgoCD 내장 Notifications로 Slack 알림 (`ROLLOUT-R013`~`ROLLOUT-R015`, `ROLLOUT-R020`) | GitOps 이벤트가 생기는 곳에서 바로 읽고, 따로 설치하지 않는다. | 별도 Notifications 배포: 같은 기능이 중복된다. Alertmanager 경유: GitOps 이벤트의 출처는 ArgoCD다. |
+| Rollout 완료·중단 알림은 Rollouts controller가 전송 (`ROLLOUT-R007`) | ArgoCD Notifications는 Application만 평가하므로 Rollout 이벤트를 볼 수 없다. | `argocd-notifications-cm`에 `rollout-*` trigger를 둠: 평가되지 않는다. |
 
 #### Rules
 

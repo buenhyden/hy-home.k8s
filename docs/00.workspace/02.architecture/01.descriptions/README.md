@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/02.architecture/01.descriptions"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # 00.workspace/02.architecture/01.descriptions
@@ -34,13 +34,13 @@ updated: "2026-12-30"
 
 **Out of Scope**
 
-- 진행 중인 변경을 위한 임시 제품 설계 AD (`docs/02.architecture/01.descriptions/`)
+- 아직 구현하지 않은 제품 설계 AD (`docs/02.architecture/01.descriptions/`)
 - 개별 기술 결정 ADR (`../02.decisions/` 및 `docs/02.architecture/02.decisions/`)
 - 운영 정책·실행 런북 (`docs/05.operations/`)
 
 ##### Excluded Responsibilities
 
-진행 중인 제품 변경의 임시 설계는 `docs/02.architecture/01.descriptions/`, 개별 작업 시스템 결정은 [02.decisions/](../02.decisions/), 제품 플랫폼 결정 이력은 `docs/02.architecture/02.decisions/`, 운영 통제와 실행 절차는 [05.operations/](../../../05.operations/)가 소유한다.
+아직 구현하지 않은 제품 설계와 결정은 `docs/02.architecture/`, 개별 작업 시스템 결정은 [02.decisions/](../02.decisions/), 운영 통제와 실행 절차는 [05.operations/](../../../05.operations/)가 소유한다.
 
 #### Current Contents
 

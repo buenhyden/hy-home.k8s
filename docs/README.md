@@ -1,10 +1,10 @@
 ---
 title: "docs: 프로젝트 문서 허브"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-31"
 ---
 # docs: 프로젝트 문서 허브
 
@@ -25,8 +25,8 @@ README는 탐색을 돕고 별도의 정책·상태 목록을 만들지 않는�
 - 공통 Agent 거버넌스는 문서 stage 밖의 `.agents/`가 소유한다.
   정책·역할·스킬·SDLC를 관리하며 제공자 차이는 네이티브 영역에 둔다.
 - Stage 01: 구현 독립적인 Requirement Package.
-- Stage 02: 제품 구조와 선택을 다루는 임시 설계(Architecture Description과
-  ADR). 확정된 제품 사실은 Stage 05가 소유한다.
+- Stage 02: 아직 구현하지 않은 제품 설계(Architecture Description과 ADR).
+  구현한 구조는 Stage 00, 운영 통제와 절차는 Stage 05가 소유한다.
 - Stage 03: 변경별 Spec, Plan, 개별 Task와 실행 가능한 interface 계약.
 - Stage 05: Guide, Operations Policy, Runbook, Incident와 Postmortem.
 - Stage 90: 워크스페이스 Audit, 외부 Research, Data와 기타 참고 자료. 다른

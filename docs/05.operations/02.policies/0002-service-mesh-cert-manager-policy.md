@@ -1,10 +1,10 @@
 ---
 title: "Service Mesh & cert-manager Operations Policy"
-version: "2.1.4"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "POL-0002"
 ---
 
@@ -38,6 +38,15 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 ###### Exclusions
 
 이 정책은 범위에서 제외한다고 따로 표시한 항목을 Applies To에 두지 않으며, 금지 작업은 위 Requirements의 Disallowed 항목에 적혀 있다.
+
+###### 선택 이유와 버린 대안
+
+이 표는 현재 선택의 배경 설명이며 새 규칙을 만들지 않는다. 통제는 아래 규칙 표가 소유한다. Istio release 선택과 Kiali 설치 방식의 이유는 [WS-AD-0005](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md#decisions-in-force)에 있다.
+
+| 현재 선택 | 고른 이유 | 버린 대안과 이유 |
+| --- | --- | --- |
+| cert-manager와 mkcert CA (`MESH-R001`, `MESH-R003`) | 로컬 신뢰 저장소에 이미 있는 mkcert rootCA를 재사용해, 서비스마다 손대지 않고 선언으로 발급한다. 기존 ArgoCD TLS만 동작 보존을 위해 수동 주입을 유지한다. | 수동 인증서 주입: 서비스가 늘수록 수작업이 는다. self-signed Issuer: 브라우저가 신뢰하지 않는다. Vault PKI: 로컬 환경에는 과하다. ACME: 로컬 도메인에 맞지 않는다. |
+| Istio sidecar를 Helm chart와 GitOps로 설치 (`MESH-R010`~`MESH-R018`, `MESH-R030`) | 제품 요구가 Istio와 Kiali를 지정하며, 설치를 Git 선언으로 관리한다. 주입은 opt-in이라 시스템 namespace에 영향이 없고, istiod requests는 단일 host 예산에 맞춘다. | Linkerd: 요구와 다르다. `istioctl` 설치: GitOps로 선언 관리할 수 없다. Istio IngressGateway: ingress controller와 포트가 충돌한다. |
 
 #### Rules
 

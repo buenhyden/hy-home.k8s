@@ -1,10 +1,10 @@
 ---
 title: "00.workspace"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 # 00.workspace
 
@@ -43,7 +43,7 @@ updated: "2026-12-30"
 
 ##### Excluded Responsibilities
 
-제품 요구는 [01.requirements/](../01.requirements/), 진행 중인 제품 변경의 임시 설계와 개별 제품 결정은 `docs/02.architecture/`, 제품 운영 통제·런북·운영자 소유 지도는 [05.operations/](../05.operations/)가 소유한다. 에이전트 실행 차이(A 계층)는 [.agents/](../../.agents/), 세 지원 제공자(Claude, Codex, Antigravity)의 네이티브 값은 `.claude/`, `.codex/`, `.agents/hooks.json`, `.agents/agents/`, [Antigravity 제공자 노트](../../.agents/providers/antigravity/provider.md)가, 문서 형식·프로필·양식은 [99.templates/](../99.templates/)가 소유한다. Gemini CLI는 대상이 아니다.
+제품 요구는 [01.requirements/](../01.requirements/), 아직 구현하지 않은 제품 설계와 결정은 `docs/02.architecture/`, 제품 운영 통제·런북·운영자 소유 지도는 [05.operations/](../05.operations/)가 소유한다. 에이전트 실행 차이(A 계층)는 [.agents/](../../.agents/), 세 지원 제공자(Claude, Codex, Antigravity)의 네이티브 값은 `.claude/`, `.codex/`, `.agents/hooks.json`, `.agents/agents/`, [Antigravity 제공자 노트](../../.agents/providers/antigravity/provider.md)가, 문서 형식·프로필·양식은 [99.templates/](../99.templates/)가 소유한다. Gemini CLI는 대상이 아니다.
 
 #### Current Contents
 
