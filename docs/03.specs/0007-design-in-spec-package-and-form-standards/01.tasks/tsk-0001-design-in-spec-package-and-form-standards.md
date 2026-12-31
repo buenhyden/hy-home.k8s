@@ -1,6 +1,6 @@
 ---
 title: "Design in the Spec Package and Shared Form Standards Execution"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 owner: "platform"
 updated: "2026-12-31"
@@ -55,7 +55,7 @@ Carry out [SPEC-0007-PLAN-0001](../plan.md) for `AC-0001` to `AC-0013`.
 
 | Item | Work Unit | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- |
-| WORK-001 | WORK-001 | platform | draft | none |
+| WORK-001 | WORK-001 | platform | ready | none |
 | WORK-002 | WORK-002 | platform | draft | none |
 | WORK-003 | WORK-003 | platform | draft | none |
 | WORK-004 | WORK-004 | platform | draft | none |
@@ -63,8 +63,11 @@ Carry out [SPEC-0007-PLAN-0001](../plan.md) for `AC-0001` to `AC-0013`.
 | WORK-006 | WORK-006 | platform | draft | none |
 | WORK-007 | WORK-007 | platform | draft | none |
 
-Only the drafts exist. The counts in the Spec were taken by a read-only search on
-`2026-12-31`.
+The counts in the Spec were taken by a read-only search on `2026-12-31`. The same search at
+`main` `9f61e4805` still finds 78 files that name the stage, 18 of them tests and 7 scripts,
+and five files in the stage itself. The draft of the workspace decision is `WS-ADR-0020`; it
+also amends clauses of `WS-ADR-0001`, `WS-ADR-0002`, `WS-ADR-0008`, `WS-ADR-0010`,
+`WS-ADR-0018` and `WS-ADR-0019`, which the search and the first review found.
 
 ##### Blockers and Decisions
 
@@ -156,8 +159,8 @@ Nothing is promoted yet. The [Plan](../plan.md#promotion-map) names the owners.
 
 ##### Next Owner
 
-- **Snapshot**: approved Spec and Plan; no work unit has started
-- **Next owner**: platform, for `WORK-001`
+- **Snapshot**: approved Spec and Plan; `WS-ADR-0020` is proposed
+- **Next owner**: operator, for the acceptance of `WS-ADR-0020`
 
 ## 적용과 확인
 

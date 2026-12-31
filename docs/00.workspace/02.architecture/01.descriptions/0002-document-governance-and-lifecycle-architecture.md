@@ -1,10 +1,10 @@
 ---
 title: "문서 거버넌스·계약·수명주기 아키텍처"
-version: "1.0.0"
+version: "1.0.1"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0002"
 scope:
   subject: "hy-home.k8s"
@@ -33,7 +33,7 @@ created: "2026-12-30"
 | [REQ-0003-FR-0006](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 저장소 양식 정본과 외부 형식 분리 | [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md) |
 | [REQ-0003-FR-0012](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Stage 99 단일 기계 계약 및 최초 기록 승인 예외 | [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md), [WS-ADR-0013](../02.decisions/0013-registry-common-form-model.md) |
 | [REQ-0003-FR-0013](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 물리 양식 1:1 프로필 매핑 및 템플릿·검증기 정합 | [WS-ADR-0003](../02.decisions/0003-common-document-contract-v9.md), [WS-ADR-0013](../02.decisions/0013-registry-common-form-model.md), [WS-ADR-0015](../02.decisions/0015-registry-schema-version-semver.md) |
-| [REQ-0003-FR-0014](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 단계별 목적 경계 유지 및 병렬 Release 계열 금지 | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0018](../02.decisions/0018-shared-vocabulary-and-workspace-ownership.md) |
+| [REQ-0003-FR-0014](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 단계별 목적 경계 유지 및 병렬 Release 계열 금지 | [WS-ADR-0001](../02.decisions/0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0018](../02.decisions/0018-shared-vocabulary-and-workspace-ownership.md), [WS-ADR-0020](../02.decisions/0020-design-in-the-spec-package-and-document-lifecycles.md)(제안) |
 | [REQ-0003-FR-0015](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 처분 전 의미 승계 및 수동 소비자·보존·보류·권한 검토 | [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md), [WS-ADR-0011](../02.decisions/0011-package-exit-shape-check.md) |
 | [REQ-0003-FR-0019](../../../01.requirements/0003-workspace-agent-governance-platform.md) | 패키지 로컬 Plan/Task 소유와 work residue ledger 분리 | [WS-ADR-0014](../02.decisions/0014-work-residue-ledger-amendment.md) |
 | [REQ-0003-FR-0020](../../../01.requirements/0003-workspace-agent-governance-platform.md) | Stage 03 종료 형태, Git 복구 증명 및 Stage 98 메타데이터 경계 | [WS-ADR-0008](../02.decisions/0008-unvalidated-archive.md), [WS-ADR-0010](../02.decisions/0010-manual-document-disposition-review.md), [WS-ADR-0011](../02.decisions/0011-package-exit-shape-check.md), [WS-ADR-0019](../02.decisions/0019-package-exit-and-current-namespace-identity.md) |
