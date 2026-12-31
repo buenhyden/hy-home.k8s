@@ -178,7 +178,68 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
                 )
                 self.assertNotIn("document-contract-tests", selected["validators"])
 
-    def test_deleted_unmatched_path_selects_no_gate(self) -> None:
+    def test_a_deleted_or_moved_file_selects_every_regression(self) -> None:
+        """A regression may read the file by name, and no route knows that."""
+
+        def git(*args: str) -> None:
+            identity = ("-c", "user.name=t", "-c", "user.email=t@t")
+            subprocess.run(
+                ["git", *identity, *args], cwd=root, check=True, capture_output=True
+            )
+
+        def select(*paths: str, lane: str = "affected", at: str = "HEAD") -> set[str]:
+            return set(
+                self.validator.select_paths(
+                    self.contract, paths, lane, root, tracked_at=at
+                )["validators"]
+            )
+
+        every = self.validator.regression_gate_ids(self.contract)
+        self.assertLessEqual({"document-forms-tests", "cluster-gate-tests"}, every)
+        for profile in ("quick", "pull-request"):
+            self.assertLessEqual(every, set(self.contract["profiles"][profile]))
+        record = "docs/02.architecture/02.decisions/0001-example.md"
+        guide = "docs/05.operations/01.guides/0001-example.md"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in (record, guide):
+                (root / name).parent.mkdir(parents=True)
+                (root / name).write_text("x", encoding="utf-8")
+            git("init", "-q")
+            git("add", ".")
+            git("commit", "-qm", "seed")
+            edited = select(record)
+            self.assertFalse(every <= edited)
+            (root / record).unlink()
+            self.assertEqual(select(record), edited | every)
+            self.assertEqual(select(guide, record), select(guide) | edited | every)
+            self.assertFalse(every & select(record, lane="staged"))
+            git("commit", "-qam", "delete")
+            # A pull request names its base, because HEAD already lacks the file.
+            self.assertEqual(select(record, at="HEAD~1"), edited | every)
+            self.assertEqual(select(record), edited)
+            moved = guide.replace("0001", "0002")
+            git("mv", guide, moved)
+            self.assertLessEqual(every, select(guide, moved))
+
+    def test_a_git_failure_never_hides_a_deletion(self) -> None:
+        """Without an answer the selection stops instead of leaving gates out."""
+
+        path = "docs/05.operations/01.guides/0001-example.md"
+        failed = subprocess.CompletedProcess([], 128, b"", b"")
+        with tempfile.TemporaryDirectory() as directory:
+            for outcome in ({"side_effect": OSError()}, {"return_value": failed}):
+                with (
+                    self.subTest(outcome=outcome),
+                    mock.patch.object(self.validator, "run_bounded_process", **outcome),
+                    self.assertRaises(self.validator.ContractError) as refused,
+                ):
+                    self.validator.select_paths(
+                        self.contract, [path], "affected", Path(directory)
+                    )
+                self.assertEqual(refused.exception.code, "SURFACE-GIT-HISTORY")
+
+    def test_deleted_unmatched_path_selects_only_regressions(self) -> None:
         def git(root: Path, *args: str) -> None:
             subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
 
@@ -208,7 +269,10 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             deleted = self.validator.select_paths(
                 self.contract, ["tests/test_unrouted_module.py"], "affected", root
             )
-            self.assertEqual(deleted["validators"], [])
+            self.assertEqual(
+                set(deleted["validators"]),
+                self.validator.regression_gate_ids(self.contract),
+            )
             # In a pull request HEAD already lacks the file; its base has it.
             git(
                 root,
