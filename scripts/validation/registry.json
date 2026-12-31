@@ -1814,6 +1814,7 @@
         }
       ],
       "validators": [
+        "cluster-gate-tests",
         "gitops-structure",
         "infrastructure-contracts",
         "markdown-profiles",
@@ -3062,6 +3063,10 @@
         {
           "kind": "exact",
           "value": "tests/vault_eso_contract_cases.py"
+        },
+        {
+          "kind": "exact",
+          "value": "tests/test_bootstrap_cluster_creation.py"
         },
         {
           "kind": "exact",
