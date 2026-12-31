@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle Policy"
-version: "5.2.0"
+version: "5.2.1"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
@@ -166,7 +166,7 @@ recovery proof of `DOCLIFE-R015` apply to every Stage 02 document that leaves.
 
 The decision for a document that is no longer current follows `DOCLIFE-R014`, `DOCLIFE-R015`, `DOCLIFE-R020` and `DOCLIFE-R024`. Only a formally deprecated durable owner that audit, security or history still needs is archived, and never one from Stage 01, 02 or 03 (`DOCLIFE-R019`). A Git-history-only disposition also needs the recovery proof of `DOCLIFE-R015`.
 
-<!-- DIAGRAM:START id="document-disposition-decision" type="flowchart"
+<!-- DIAGRAM:START id="document-disposition-decision" type="process"
 mermaid:
 flowchart LR
   OLD["Not current<br/>Document"]
@@ -185,7 +185,9 @@ flowchart LR
   NEED ==>|"Yes"| ARCHIVE
   NEED ==>|"No"| DISPOSE
 -->
-![A document that is no longer current gets a manual review; unresolved conditions defer it, otherwise its current meaning moves to an owner; a formally deprecated durable owner outside Stages 01 to 03 that is still needed is archived with metadata, and any other document is disposed of, with recovery proof when only Git history keeps it](./assets/document-disposition-decision.svg)
+
+![A document that is no longer current gets a manual review; unresolved conditions defer it, otherwise its current meaning moves to an owner; a formally deprecated durable owner outside Stages 01 to 03 that is still needed is archived with metadata, and any other document is disposed of, with recovery proof when only Git history keeps it](../02.architecture/03.diagrams/document-disposition-decision.svg)
+
 <!-- DIAGRAM:END -->
 
 Lifecycle validators use bounded regular-file reads, strict UTF-8, explicit

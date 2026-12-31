@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="424" viewBox="0 0 960 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hook-event-flow-title hook-event-flow-desc" id="hook-event-flow-root">
+<svg data-mermaid="sha256:99238f0447f714573a4f684b4d5b888d550a4f801370de75c96bfe09f53fe2f3" width="960" height="424" viewBox="0 0 960 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hook-event-flow-title hook-event-flow-desc" id="hook-event-flow-root">
         <title id="hook-event-flow-title">후크가 차단하는 지점</title>
         <desc id="hook-event-flow-desc">요청 입력은 접수 기록을 남기고, 도구 실행 전 쓰기 가드, Git 후크, PR 필수 검사의 세 지점에서 차단될 수 있다. 세션과 subagent event는 따로 기록되며 작업을 차단하지 않는다</desc>
         <defs>

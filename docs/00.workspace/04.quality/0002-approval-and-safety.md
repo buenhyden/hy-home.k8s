@@ -1,10 +1,10 @@
 ---
 title: "Approval and Safety Policy"
-version: "3.1.0"
+version: "3.1.1"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0002"
 scope:
   subject: "hy-home.k8s"
@@ -121,7 +121,9 @@ general ban on force push and history rewrite stays under `GIT-R005` in the
 
 `SAFE-R008`
 
-<!-- DIAGRAM:START id="protected-action-approval-flow" type="flowchart"
+A protected operation follows this route; any other action stays local work within its scope.
+
+<!-- DIAGRAM:START id="protected-action-approval-flow" type="process"
 mermaid:
 flowchart LR
   ACTION["Requested action"]
@@ -140,7 +142,9 @@ flowchart LR
   VERIFY ==>|"No or unknown"| STOP
   RECORD ==> RUN
 -->
-![An action that is not protected stays scoped local work; a protected one binds actor, operation, target and revision, has its original approval verified, records rollback and evidence, and runs after the approval is rechecked, otherwise it stops at the local draft](./assets/protected-action-approval-flow.svg)
+
+![An action that is not protected stays scoped local work; a protected one binds actor, operation, target and revision, has its original approval verified, records rollback and evidence, and runs after the approval is rechecked, otherwise it stops at the local draft](../02.architecture/03.diagrams/protected-action-approval-flow.svg)
+
 <!-- DIAGRAM:END -->
 
 Before a protected operation, the owning Task or incident also records rollback

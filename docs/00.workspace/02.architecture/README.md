@@ -1,6 +1,6 @@
 ---
 title: "00.workspace/02.architecture"
-version: "2.0.1"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -51,6 +51,24 @@ updated: "2026-12-31"
 | --- | --- |
 | [01.descriptions/](./01.descriptions/) | 워크스페이스 작업 시스템(`WS-AD-0001`~`0004`) 및 구현된 로컬 k8s 플랫폼(`WS-AD-0005`) 기준선 Architecture Descriptions |
 | [02.decisions/](./02.decisions/) | 작업 시스템 Architecture Decision Records (`WS-ADR-*`) |
+| [03.diagrams/](./03.diagrams/) | `docs/00.workspace/` 문서의 그림(SVG). 아래 다이어그램 표가 목록이다 |
+
+**다이어그램**
+
+`docs/00.workspace/`의 그림은 모두 `03.diagrams/`에 있다. 원본은 각 문서의 `DIAGRAM` 주석이고, 관리 규칙은 [`AUTHOR-R024`](../03.process/0002-document-authoring.md#diagrams)가 소유한다.
+
+| id | 보여 주는 것 | type | 절 | 문서 |
+| --- | --- | --- | --- | --- |
+| `document-disposition-decision` | Document disposition decision | `process` | 상태 전이 및 승인 절차 | `docs/00.workspace/03.process/0003-document-lifecycle.md` |
+| `git-change-delivery-flow` | Git change delivery flow | `process` | 상태 전이 및 승인 절차 | `docs/00.workspace/03.process/0004-git.md` |
+| `hook-event-flow` | 후크가 차단하는 지점 | `process` | 러너(Runner) 및 시크릿 경계 | `docs/00.workspace/05.environment/0004-hook-inventory.md` |
+| `platform-gitops-delivery-loop` | 매니페스트 변경과 배포 루프 | `process` | 실행·수명주기 관점 | `docs/00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md` |
+| `platform-resource-topology` | 클러스터 리소스 연결망 | `architecture` | 구성 요소와 인터페이스 | `docs/00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md` |
+| `protected-action-approval-flow` | Protected action approval flow | `process` | 단계별 검증 매트릭스 | `docs/00.workspace/04.quality/0002-approval-and-safety.md` |
+| `release-publication-flow` | 릴리스 게시 흐름 | `process` | 상태 전이 및 승인 절차 | `docs/00.workspace/03.process/0005-main-release-preparation-runbook.md` |
+| `sdlc-request-intake-flow` | Request intake flow | `process` | 규범 규칙 표 | `docs/00.workspace/03.process/0001-sdlc.md` |
+| `sdlc-stage-flow` | SDLC stage flow | `process` | 상태 전이 및 승인 절차 | `docs/00.workspace/03.process/0001-sdlc.md` |
+| `selective-cluster-run-flow` | 선택형 클러스터 실행 흐름 | `process` | 러너(Runner) 및 시크릿 경계 | `docs/00.workspace/05.environment/0003-selective-execution-environment.md` |
 
 ##### Owners
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="504" viewBox="0 0 960 504" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="release-publication-flow-title release-publication-flow-desc" id="release-publication-flow-root">
+<svg data-mermaid="sha256:7808d7715fc744778507f361b47922d8a8d6d871af1b7fd62358ec02cbdf0ae2" width="960" height="504" viewBox="0 0 960 504" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="release-publication-flow-title release-publication-flow-desc" id="release-publication-flow-root">
         <title id="release-publication-flow-title">릴리스 게시 흐름</title>
         <desc id="release-publication-flow-desc">릴리스는 범위 검토, CHANGELOG 준비 PR, 검사와 리뷰, 원격 상태와 승인 확인을 거쳐 운영자 승인 후 게시하고 재조회한다. 검사가 실패하거나 실행되지 않은 경우, 원격 상태나 승인이 다른 경우, 게시 결과가 다르거나 관측되지 않는 경우에는 중단하고, 게시 뒤 오류는 다음 버전에서 정정한다</desc>
         <defs>

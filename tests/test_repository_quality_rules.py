@@ -1,9 +1,11 @@
 """Independent synthetic cases for production repository-quality rules."""
 
 import ast
+import hashlib
 import html
 import importlib.util
 import pathlib
+import posixpath
 import re
 import sys
 import tempfile
@@ -81,7 +83,9 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             )
         )
         cls.rules = {
+            "hashlib": hashlib,
             "html": html,
+            "posixpath": posixpath,
             "re": re,
             "pathlib": pathlib,
             "root": ROOT,
@@ -136,60 +140,199 @@ class RepositoryQualityRuleTests(unittest.TestCase):
 
     def test_a_diagram_block_matches_its_svg(self):
         gaps = self.rules["diagram_block_gaps"]
+        area = "docs/00.workspace/02.architecture"
+        source = 'flowchart LR\n  A["Read<br/>R&D"]\n  B{"Open?"}\n  A ==>|"Yes"| B'
         block = (
-            '<!-- DIAGRAM:START id="a-flow" type="flowchart"\nmermaid:\n'
-            'flowchart LR\n  A["Read<br/>R&D"]\n  B{"Open?"}\n'
-            '  A ==>|"Yes"| B\n-->\n![What it shows](./assets/a-flow.svg)\n'
-            "<!-- DIAGRAM:END -->\n"
+            '#### Steps\n\n<!-- DIAGRAM:START id="a-flow" type="process"\nmermaid:\n'
+            f"{source}\n-->\n\n![What it shows](../02.architecture/03.diagrams/a-flow.svg)"
+            "\n\n<!-- DIAGRAM:END -->\n"
         )
-        svg = (
-            '<svg><title>T</title><text x="1">Read</text><text>R&amp;D</text>'
+        shown = (
+            '<title>T</title><text x="1">Read</text><text>R&amp;D</text>'
             "<text>Open?</text><text>YES</text></svg>"
         )
-        doc, image = "docs/x/a.md", "docs/x/assets/a-flow.svg"
 
-        def check(text=block, picture=svg, tracked=(doc, image), **more):
-            files = {doc: text, image: picture, **more}
-            return gaps(set(tracked) | set(more), files.__getitem__)
+        def picture(text=block, body=shown):
+            found = re.search(r"mermaid:\n(.*?)\n-->", text, re.S)
+            digest = hashlib.sha256((found[1] if found else "").encode()).hexdigest()
+            return f'<svg data-mermaid="sha256:{digest}">{body}'
+
+        doc, image = (
+            "docs/00.workspace/03.process/a.md",
+            f"{area}/03.diagrams/a-flow.svg",
+        )
+        index = f"{area}/README.md"
+        row = f"| `a-flow` | What it shows | `process` | Steps | `{doc}` |\n"
+
+        def check(text=block, svg=None, rows=row, without=(), **more):
+            files = {doc: text, image: svg or picture(text), index: rows, **more}
+            files = {name: body for name, body in files.items() if name not in without}
+            return gaps(set(files), files.__getitem__)
 
         self.assertEqual(check(), [])
-        self.assertEqual(check("Prose names `DIAGRAM:START` only.\n"), [])
+        self.assertEqual(
+            check("Prose names `DIAGRAM:START` only.\n", rows="", without=(image,)), []
+        )
         self.assertEqual(check(block.replace("<br/>", "<br>")), [])
         chain = block.replace("| B\n", '| B ==>|"No"| C(["End"])\n')
-        more = svg.replace("</svg>", "<text>NO</text><text>End</text></svg>")
-        self.assertEqual(check(chain, more), [])
-        self.assertEqual(check(tracked=(doc,)), [f"{doc}: a-flow has no {image}"])
-        for text, picture in (
-            (block.replace("Open?", "Closed?"), svg),
-            (block, svg.replace("<text>YES</text>", "")),
-            (block, svg.replace("</svg>", "<text>Old</text></svg>")),
-            (block, svg.replace("</svg>", "<text><tspan>Old</tspan></text></svg>")),
+        more = shown.replace("</svg>", "<text>NO</text><text>End</text></svg>")
+        self.assertEqual(check(chain, picture(chain, more)), [])
+        self.assertEqual(check(without=(image,)), [f"{doc}: a-flow has no {image}"])
+        for text, body in (
+            (block.replace("Open?", "Closed?"), shown),
+            (block, shown.replace("<text>YES</text>", "")),
+            (block, shown.replace("</svg>", "<text>Old</text></svg>")),
+            (block, shown.replace("</svg>", "<text><tspan>Old</tspan></text></svg>")),
         ):
-            with self.subTest(text=text, picture=picture):
+            with self.subTest(text=text, body=body):
                 self.assertEqual(
-                    check(text, picture),
+                    check(text, picture(text, body)),
                     [f"{doc}: a-flow and its SVG show different text"],
                 )
+        # A moved arrow keeps every label, so only the digest shows it.
+        moved = block.replace("A ==>", "B ==>").replace("| B\n", "| A\n")
+        self.assertNotEqual(moved, block)
+        self.assertEqual(
+            check(moved, picture()), [f"{doc}: a-flow was drawn from another source"]
+        )
         malformed = [f"{doc}: a DIAGRAM block is malformed"]
         for old, new in (
             ("==>", "-->"),
             ("<!-- DIAGRAM:END -->", ""),
-            ("(./assets/a-flow.svg)", "(./assets/other.svg)"),
             ("![What it shows]", "![]"),
             ('["Read<br/>R&D"]', "[Read<br/>R&D]"),
             ('|"Yes"|', "|Yes|"),
             ('==>|"Yes"|', "== Yes ==>"),
             ('==>|"Yes"|', "-. Yes .->"),
             ("<!-- DIAGRAM:START", "  <!-- DIAGRAM:START"),
+            ('type="process"', 'type="flowchart"'),
         ):
             with self.subTest(new=new):
-                self.assertEqual(check(block.replace(old, new)), malformed)
+                self.assertEqual(
+                    check(block.replace(old, new), rows="", without=(image,)), malformed
+                )
+        for link in ("./assets/a-flow.svg", "../02.architecture/03.diagrams/b.svg"):
+            with self.subTest(link=link):
+                text = re.sub(r"\]\(\S+\)", f"]({link})", block)
+                self.assertEqual(
+                    check(text),
+                    [
+                        f"{doc}: a-flow must link ../02.architecture/03.diagrams/a-flow.svg"
+                    ],
+                )
+        other = "docs/00.workspace/03.process/b.md"
         self.assertEqual(
-            check(**{"docs/y/b.md": block, "docs/y/assets/a-flow.svg": svg}),
-            ["docs/y/b.md: a-flow is already used in docs/x/a.md"],
+            check(**{other: block}), [f"{other}: a-flow is already used in {doc}"]
         )
+        for stray in (
+            f"{area}/03.diagrams/old.svg",
+            "docs/00.workspace/03.process/assets/a.svg",
+        ):
+            with self.subTest(stray=stray):
+                self.assertEqual(check(**{stray: ""}), [f"{stray}: no diagram uses it"])
+        for rows in (
+            row + row.replace("`process`", "context"),
+            row + row,
+            row.replace("Steps", "Other"),
+            row.replace("`process`", "`context`"),
+        ):
+            with self.subTest(rows=rows):
+                self.assertEqual(
+                    check(rows=rows),
+                    [f"{index}: a-flow needs its type, section and {doc}"],
+                )
+        for rows, expected in (
+            ("", f"{index}: a-flow needs its type, section and {doc}"),
+            (
+                row.replace("a.md", "b.md"),
+                f"{index}: a-flow needs its type, section and {doc}",
+            ),
+            (
+                row + row.replace("a-flow", "gone"),
+                f"{index}: gone is listed without a diagram",
+            ),
+        ):
+            with self.subTest(rows=rows):
+                self.assertEqual(check(rows=rows), [expected])
+        for body in (
+            "<script/>",
+            '<g onload="fetch(1)"/>',
+            "<!DOCTYPE svg>",
+            "<IMAGE/>",
+            "<svg:foreignObject/>",
+            '<a href="https://x"/>',
+            "<style>a{fill:URL(https://x)}</style>",
+            "<style>@import 'x';</style>",
+            "<style>a{fill:image-set('x')}</style>",
+            '<set attributeName="href" to="https://x"/>',
+        ):
+            with self.subTest(body=body):
+                svg = picture().replace("<title>", body + "<title>")
+                self.assertEqual(
+                    check(svg=svg), [f"{image}: loads something from outside"]
+                )
+        inside = '<use href="#x"/><path marker-end="url( #arrow)"/><title>'
+        self.assertEqual(check(svg=picture().replace("<title>", inside)), [])
+        runbook = {
+            "docs/05.operations/x.md": block.replace(
+                "../02.architecture/03.diagrams/", "./assets/"
+            ),
+            "docs/05.operations/assets/a-flow.svg": picture(),
+        }
+        self.assertEqual(gaps(set(runbook), runbook.__getitem__), [])
         self.assertEqual(
             gaps({"docs/98.archive/x.md"}, lambda path: "<!-- DIAGRAM:START"), []
+        )
+
+    def test_a_diagram_type_fits_its_section(self):
+        gaps = self.rules["diagram_block_gaps"]
+        area = "docs/00.workspace/02.architecture"
+        digest = hashlib.sha256(b'A["x"]').hexdigest()
+
+        def check(kind, section, folder="01.descriptions"):
+            doc = f"{area}/{folder}/a.md"
+            files = {
+                doc: f"#### {section}\n\nText.\n\n"
+                f'<!-- DIAGRAM:START id="a" type="{kind}"\nmermaid:\nA["x"]\n-->\n\n'
+                "![Shown](../03.diagrams/a.svg)\n\n<!-- DIAGRAM:END -->\n",
+                f"{area}/03.diagrams/a.svg": f'<svg data-mermaid="sha256:{digest}">'
+                "<text>x</text></svg>",
+                f"{area}/README.md": f"| `a` | Shown | `{kind}` | {section} | `{doc}` |\n",
+            }
+            return gaps(set(files), files.__getitem__)
+
+        good = (
+            ("context", "제어 평면 및 시스템 경계"),
+            ("architecture", "구성 요소와 인터페이스"),
+            ("process", "실행·수명주기 관점"),
+            ("recovery", "실행·수명주기 관점"),
+        )
+        for kind, section in good:
+            self.assertEqual(check(kind, section), [])
+            wrong = next(name for _, name in good if name != section)
+            self.assertIn(
+                f"{area}/01.descriptions/a.md: a ({kind}) belongs in {section}",
+                check(kind, wrong),
+            )
+        for stage in ("docs/02.architecture/01.descriptions", "docs/03.specs/0001-x"):
+            held = {
+                f"{stage}/a.md": '<!-- DIAGRAM:START id="a" type="process"\nmermaid:\n'
+                'A["x"]\n-->\n\n![Shown](./assets/a.svg)\n\n<!-- DIAGRAM:END -->\n'
+            }
+            self.assertIn(
+                f"{stage}/a.md: a decision or a design holds no DIAGRAM block",
+                gaps(set(held), held.__getitem__),
+            )
+        doc = f"{area}/01.descriptions/a.md"
+        self.assertEqual(
+            check("architecture", "실행·수명주기 관점"),
+            [f"{doc}: a (architecture) belongs in 구성 요소와 인터페이스"],
+        )
+        self.assertEqual(
+            check("process", "실행·수명주기 관점", "02.decisions"),
+            [
+                f"{area}/02.decisions/a.md: a decision or a design holds no DIAGRAM block"
+            ],
         )
 
     def test_current_collection_index_header_uses_shared_navigation_contract(self):

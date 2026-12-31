@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="424" viewBox="0 0 960 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sdlc-request-intake-flow-title sdlc-request-intake-flow-desc" id="sdlc-request-intake-flow-root">
+<svg data-mermaid="sha256:9ed355e5a4daf85cb6b8af621f80424362093ff452b92c9701aa1ff74538e9ba" width="960" height="424" viewBox="0 0 960 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sdlc-request-intake-flow-title sdlc-request-intake-flow-desc" id="sdlc-request-intake-flow-root">
         <title id="sdlc-request-intake-flow-title">Request intake flow</title>
         <desc id="sdlc-request-intake-flow-desc">Work reads first, shows the brief, asks only the remaining open questions, admits the confirmed scope and then writes; when the question budget is spent only the dependent change waits</desc>
         <defs>

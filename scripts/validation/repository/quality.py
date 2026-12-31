@@ -4,10 +4,12 @@
 import argparse
 import ast
 import collections
+import hashlib
 import html
 import json
 import os
 import pathlib
+import posixpath
 import re
 import subprocess
 import sys
@@ -269,51 +271,104 @@ def folder_claude_import_gaps(tracked, read) -> list[str]:
 
 
 def diagram_block_gaps(tracked, read) -> list[str]:
-    """Return each DIAGRAM block that is malformed or differs from its SVG."""
+    """Return each diagram that breaks the form, place, index or SVG of AUTHOR-R024."""
 
-    # ponytail: compares text only; a moved arrow with the same labels passes, so
-    # AUTHOR-R024 keeps that in review. Compare a source digest if it is missed.
     block = re.compile(
-        r'^<!-- DIAGRAM:START id="([a-z0-9-]+)"[^\n]*\nmermaid:\n(.*?)\n-->\n'
-        r"!\[[^\]\n]+\]\(\./assets/\1\.svg\)\n<!-- DIAGRAM:END -->$",
+        r'^<!-- DIAGRAM:START id="([a-z0-9-]+)"'
+        r' type="(context|architecture|process|recovery)"\nmermaid:\n(.*?)\n-->\n\n'
+        r"!\[[^\]\n]+\]\((\S+)\)\n\n<!-- DIAGRAM:END -->$",
         re.M | re.S,
     )
+    # The description form of this repository names these sections differently
+    # from the common standard, and has none for recovery alone.
+    sections = {
+        "context": "제어 평면 및 시스템 경계",
+        "architecture": "구성 요소와 인터페이스",
+        "process": "실행·수명주기 관점",
+        "recovery": "실행·수명주기 관점",
+    }
     # Only a quoted label is compared, so a label outside quotes is an error.
     quoted = re.compile(r'\|?"([^"\n]+)"\|?')
     unquoted = re.compile(r"\||[\[({]\s*\w|(?<![=.-])(?:==|-\.)\s+\w")
+    # Encoded forms still pass; AUTHOR-R024 keeps those in review.
+    outside = re.compile(
+        r"<(?:[\w.-]+:)?(?:script|image|foreignObject)\b|<!(?:DOCTYPE|ENTITY)\b"
+        r"|@import|image-set\(|\b(?:href|src)\s*=\s*[\"'](?!#)"
+        r"|\battributeName\s*=\s*[\"'](?:xlink:)?href|url\((?!\s*[\"']?#)"
+        r"|\son[a-z]+\s*=",
+        re.I,
+    )
+    folder = "docs/00.workspace/02.architecture/03.diagrams/"
+    index = "docs/00.workspace/02.architecture/README.md"
+    listing = read(index) if index in tracked else ""
     gaps = []
     owners: dict[str, str] = {}
+    used = set()
     for path in sorted(tracked):
         if not re.match(r"docs/(?!98\.archive/).*\.md$", path):
             continue
         text = read(path)
-        blocks = block.findall(text)
+        blocks = list(block.finditer(text))
         starts = len(re.findall(r"^[ \t]*<!-- DIAGRAM:START", text, re.M))
         if len(blocks) != starts or any(
-            "-->" in source or unquoted.search(quoted.sub("", source))
-            for _, source in blocks
+            "-->" in found[3] or unquoted.search(quoted.sub("", found[3]))
+            for found in blocks
         ):
             gaps.append(f"{path}: a DIAGRAM block is malformed")
             continue
-        for name, source in blocks:
+        if blocks and re.search(r"/02\.decisions/|^docs/0[23]\.", path):
+            gaps.append(f"{path}: a decision or a design holds no DIAGRAM block")
+        for found in blocks:
+            name, kind, source, link = found.groups()
             if name in owners:
                 gaps.append(f"{path}: {name} is already used in {owners[name]}")
                 continue
             owners[name] = path
-            svg = f"{path.rsplit('/', 1)[0]}/assets/{name}.svg"
+            # Another stage keeps its diagram beside the document.
+            shared = path.startswith("docs/00.workspace/")
+            svg = f"{folder if shared else posixpath.dirname(path) + '/assets/'}{name}.svg"
+            used.add(svg)
+            expected = posixpath.relpath(svg, posixpath.dirname(path))
+            if link not in (expected, f"./{expected}"):
+                gaps.append(f"{path}: {name} must link {expected}")
+            headings = re.findall(r"^#### (.+)$", text[: found.start()], re.M)
+            if "/01.descriptions/" in path and headings[-1:] != [sections[kind]]:
+                gaps.append(f"{path}: {name} ({kind}) belongs in {sections[kind]}")
+            rows = re.findall(rf"^\| `{name}` \|(.*)$", listing, re.M)
+            tail = f" | `{kind}` | {''.join(headings[-1:])} | `{path}` |"
+            if shared and (
+                len(rows) != 1 or not re.fullmatch(r"[^|]+" + re.escape(tail), rows[0])
+            ):
+                gaps.append(f"{index}: {name} needs its type, section and {path}")
             if svg not in tracked:
                 gaps.append(f"{path}: {name} has no {svg}")
                 continue
+            drawn = read(svg)
+            # The digest binds the source, not the drawn shapes; those stay in review.
+            digest = hashlib.sha256(source.encode()).hexdigest()
             labels = [
                 line
                 for label in quoted.findall(source)
                 for line in re.split(r"<br\s*/?>", label)
             ]
-            shown = re.findall(r"<text\b[^>]*>(.*?)</text>", read(svg), re.S)
+            shown = re.findall(r"<text\b[^>]*>(.*?)</text>", drawn, re.S)
+            if outside.search(drawn):
+                gaps.append(f"{svg}: loads something from outside")
             if sorted(line.casefold() for line in labels) != sorted(
                 html.unescape(line).casefold() for line in shown
             ):
                 gaps.append(f"{path}: {name} and its SVG show different text")
+            elif f'data-mermaid="sha256:{digest}"' not in drawn:
+                gaps.append(f"{path}: {name} was drawn from another source")
+    for path in sorted(tracked):
+        if re.match(r"docs/0[0-3]\..*\.svg$", path):
+            if path not in used:
+                gaps.append(f"{path}: no diagram uses it")
+    gaps += [
+        f"{index}: {name} is listed without a diagram"
+        for name in re.findall(r"^\| `([a-z0-9-]+)` \|", listing, re.M)
+        if not owners.get(name, "").startswith("docs/00.workspace/")
+    ]
     return gaps
 
 

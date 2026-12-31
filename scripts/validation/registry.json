@@ -1450,6 +1450,10 @@
       "id": "governance-named-reads",
       "routes": [
         {
+          "kind": "exact",
+          "value": "docs/00.workspace/02.architecture/README.md"
+        },
+        {
           "kind": "regex",
           "value": "^docs/00\\.workspace/02\\.architecture/(?!(?:.*/)?(?:README|AGENTS|CLAUDE)\\.md$).+$"
         },
@@ -1609,7 +1613,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?:README\\.md|(?:docs/(?!99\\.templates/|98\\.archive/)|examples/|tests/).*README\\.md)$"
+          "value": "^(?:README\\.md|(?:docs/(?!99\\.templates/|98\\.archive/|00\\.workspace/02\\.architecture/README\\.md$)|examples/|tests/).*README\\.md)$"
         }
       ],
       "validators": [

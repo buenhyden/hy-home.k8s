@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/05.environment"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # 00.workspace/05.environment
@@ -44,7 +44,6 @@ Git hook 연결·실패 조건은 [Git Policy](../03.process/0004-git.md), QA �
 | [0002-independent-review-environment.md](./0002-independent-review-environment.md) | Codex·Claude 독립 검토의 실제 읽기 전용 경로 준비·권한 확인 안내 |
 | [0003-selective-execution-environment.md](./0003-selective-execution-environment.md) | 선택형 k3d 환경의 준비·자원 제한·격리 확인 절차 안내 |
 | [0004-hook-inventory.md](./0004-hook-inventory.md) | 세 공급자·Git·GitHub Actions 후크의 등록 목록과 대조 안내 |
-| [assets/](./assets/) | 본문 도식의 SVG. 원본은 각 문서의 `DIAGRAM` 주석이고 관리 규칙은 `AUTHOR-R024`가 소유한다 |
 
 ##### Owners
 

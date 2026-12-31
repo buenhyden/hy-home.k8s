@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="456" viewBox="0 0 960 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="protected-action-approval-flow-title protected-action-approval-flow-desc" id="protected-action-approval-flow-root">
+<svg data-mermaid="sha256:2ae54c9472663b2d90ebced6c35317527b0d6c9437b7feb4787de0873dbfc245" width="960" height="456" viewBox="0 0 960 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="protected-action-approval-flow-title protected-action-approval-flow-desc" id="protected-action-approval-flow-root">
         <title id="protected-action-approval-flow-title">Protected action approval flow</title>
         <desc id="protected-action-approval-flow-desc">An action that is not protected stays scoped local work; a protected one binds actor, operation, target and revision, has its original approval verified, records rollback and evidence, and runs after the approval is rechecked, otherwise it stops at the local draft</desc>
         <defs>

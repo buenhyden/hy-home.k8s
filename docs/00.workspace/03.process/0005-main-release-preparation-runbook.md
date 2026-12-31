@@ -1,10 +1,10 @@
 ---
 title: "Main Release Preparation"
-version: "3.1.0"
+version: "3.1.1"
 type: "workspace/process-policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0005"
 scope:
   subject: "hy-home.k8s"
@@ -75,7 +75,7 @@ Python과 구현의 trusted resolver가 받아들이는 `git`, `git-cliff`, `gh`
 
 번호는 아래 절차 표의 단계와 같다.
 
-<!-- DIAGRAM:START id="release-publication-flow" type="flowchart"
+<!-- DIAGRAM:START id="release-publication-flow" type="process"
 mermaid:
 flowchart LR
   SCOPE["1 범위 검토<br/>호환성 영향"]
@@ -96,7 +96,9 @@ flowchart LR
   VERIFY -.->|"오류 발견"| NEXT
   VERIFY -.->|"불일치 · 결과 없음"| STOP
 -->
-![릴리스는 범위 검토, CHANGELOG 준비 PR, 검사와 리뷰, 원격 상태와 승인 확인을 거쳐 운영자 승인 후 게시하고 재조회한다. 검사가 실패하거나 실행되지 않은 경우, 원격 상태나 승인이 다른 경우, 게시 결과가 다르거나 관측되지 않는 경우에는 중단하고, 게시 뒤 오류는 다음 버전에서 정정한다](./assets/release-publication-flow.svg)
+
+![릴리스는 범위 검토, CHANGELOG 준비 PR, 검사와 리뷰, 원격 상태와 승인 확인을 거쳐 운영자 승인 후 게시하고 재조회한다. 검사가 실패하거나 실행되지 않은 경우, 원격 상태나 승인이 다른 경우, 게시 결과가 다르거나 관측되지 않는 경우에는 중단하고, 게시 뒤 오류는 다음 버전에서 정정한다](../02.architecture/03.diagrams/release-publication-flow.svg)
+
 <!-- DIAGRAM:END -->
 
 | Step | Action | Expected Result | On Failure |
