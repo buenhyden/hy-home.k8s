@@ -1,10 +1,10 @@
 ---
 title: "K8s GitOps Platform Operations Policy"
-version: "2.1.2"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "POL-0001"
 ---
 
@@ -38,6 +38,19 @@ artifact_id: "POL-0001"
 ###### Exclusions
 
 이 정책은 위 Applies To에 적은 범위 밖으로 제외한다고 따로 표시한 항목을 두지 않는다.
+
+###### 선택 이유와 버린 대안
+
+이 표는 현재 선택의 배경 설명이며 새 규칙을 만들지 않는다. 통제는 아래 규칙 표가 소유한다.
+
+| 현재 선택 | 고른 이유 | 버린 대안과 이유 |
+| --- | --- | --- |
+| 단일 Linux 서버의 native Docker Engine (`GITOPS-R020`) | 실제 host가 Linux 서버 한 대이며, 사전 조건과 장애 경계를 실제 host에 맞춘다. | WSL2와 Windows portproxy를 전제한 이전 기준: 그런 경계가 실제 host에 없어 운영 절차를 잘못 이끈다. |
+| 상태 저장소를 cluster 밖에 둠 (`GITOPS-R002`, `GITOPS-R003`) | cluster를 다시 만들어도 데이터 수명이 영향받지 않고, 이 저장소에 stateful operator와 백업이 필요 없다. 대신 외부 workspace의 장애에 종속된다. | cluster 안으로 이전: 지속 스토리지, operator, 백업이 필요하고 재생성 때 데이터를 잃을 수 있으며, host가 한 대라 다중화해도 가용성 이득이 없다. |
+| 외부 데이터 인터페이스는 management Valkey 하나 (`GITOPS-R002`, `GITOPS-R003`) | 현재 소비자가 있는 것은 ArgoCD가 쓰는 `mng-valkey`뿐이다. | HA PostgreSQL 경로 유지: 필요한 앱이 없고 선언한 포트가 실제 게시 포트와 맞지 않았다. 관리·개발 PostgreSQL로 전환: localhost에만 게시되어 닿지 않고, 노출을 넓히려면 보안 설계가 먼저 필요하다. |
+| `kubernetesIngressNGINX` provider를 쓰는 Traefik (`GITOPS-R008`) | upstream 수정이 끝난 ingress-nginx를 route를 다시 쓰지 않고 교체하며, mesh 경로와 canary 방식을 유지한다. | ingress-nginx 유지: 이후 취약점이 수정되지 않는다. Istio Gateway API로 바로 전환: 모든 route를 다시 쓰고 canary가 깨져 그 단계에서는 제외했으며, 이후 단계의 선호안으로 남겼다. 다른 Gateway API 구현: Istio 옆에 control plane이 하나 더 생긴다. |
+| SourceIntegrity와 commit SHA pin을 쓰지 않음 (`GITOPS-R021`) | 운영자가 한 명이고 Git revert로 복구한다. commit 신원을 검증하지 않는 공백은 알고 받아들인 위험이다. | SourceIntegrity strict: 원인인 가변 참조를 없애지 못하고, 서명 관리가 필요하며, 실패하면 reconcile이 멈춘다. 경고 전용 mode는 결정 당시 확인되지 않았다. commit SHA pin: 원인은 없애지만 변경할 때마다 참조를 갱신해야 한다. |
+| namespace별 Pod Security 수준 (`GITOPS-R022`) | 강제해도 안전하다고 확인된 namespace만 막고 나머지는 경고로 관찰한다. `istio-system`은 `istio-cni-node` 때문에 `privileged`다. `argocd`는 chart 회귀가 ArgoCD 자신을 막지 않도록 `enforce`를 걸지 않는다. | 확인 없이 전체 `enforce`: 가정이 틀리면 정상 pod까지 거부된다. `warn`·`audit`만 사용: 이미 안전한 곳의 보호를 포기한다. `enforce` version 미고정: Kubernetes 업그레이드만으로 거부가 시작될 수 있다. `audit`·`warn` version 고정: 앞으로 강화될 기준을 미리 볼 수 없다. |
 
 #### Rules
 
