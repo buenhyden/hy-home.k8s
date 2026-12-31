@@ -43,7 +43,7 @@ created: "2026-12-30"
 | [REQ-0001-IF-0001](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | AppProject 허용 목록 및 Argo CD `Rollout` 헬스 추적 경계 | N/A — POL-0001 `GITOPS-R009`; 헬스 추적은 대응 규칙 없음 |
 | [REQ-0001-IF-0002](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | 자동 승격 비강제 기본값 및 승인된 `AnalysisTemplate` 기반 실패 중단·롤백 경계 | N/A — POL-0003 `ROLLOUT-R003` `ROLLOUT-R010` |
 | [REQ-0001-IF-0003](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md) | 전용 k8s 라우터와 클러스터 인그레스 간 Dashboard 경로 경계 | N/A — POL-0003 `ROLLOUT-R006`, POL-0001 `GITOPS-R008` |
-| N/A — [REQ-0001 Acceptance criterion 01](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | 컨트롤러 Deployment 가용성 운영 관측 경계 | N/A — POL-0003 `ROLLOUT-R001` |
+| N/A — [REQ-0001 Acceptance criterion 01](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | 컨트롤러 Deployment 가용성 운영 관측 경계 | N/A — 대응 규칙 없음 |
 | N/A — [REQ-0001 Acceptance criterion 02](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | Dashboard HTTPS 응답 및 진행 상태 표시 라이브 관측 경계 | N/A — POL-0003 `ROLLOUT-R002` `ROLLOUT-R006` |
 | N/A — [REQ-0001 Acceptance criterion 03](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | Argo CD `Rollout` 헬스 조정 관측 경계 | N/A — 대응 규칙 없음 |
 | N/A — [REQ-0001 Acceptance criterion 04](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md) remains package-owned | 정적 계약 게이트와 호스티드 PR 회귀 차단 경계 | N/A — POL-0001 `GITOPS-R010` |
@@ -73,7 +73,7 @@ created: "2026-12-30"
 | [REQ-0004-FR-0014](../../../01.requirements/0004-current-local-gitops-platform.md) | 정적 검증 워크로드에 비례한 네임스페이스 Pod Security 적용 | N/A — POL-0001 `GITOPS-R022` |
 | [REQ-0004-NFR-0001](../../../01.requirements/0004-current-local-gitops-platform.md) | 인증서·인그레스·메시·관측 UI·점진적 배포·알림·모니터링·외부 시크릿 통합 범위 | N/A — POL-0001, POL-0002, POL-0003, POL-0004 |
 | [REQ-0004-NFR-0002](../../../01.requirements/0004-current-local-gitops-platform.md) | Git·문서·로그 시크릿 비노출 신뢰 경계 | N/A — POL-0001 `GITOPS-R004` |
-| [REQ-0004-NFR-0003](../../../01.requirements/0004-current-local-gitops-platform.md) | 무검증 일괄 다이제스트 전환 금지 및 후속 provenance 트리거 경계 | N/A — POL-0001 `GITOPS-R021` |
+| [REQ-0004-NFR-0003](../../../01.requirements/0004-current-local-gitops-platform.md) | 무검증 일괄 다이제스트 전환 금지 및 후속 provenance 트리거 경계 | N/A — POL-0001 `GITOPS-R021`(provenance 재검토 조건); 다이제스트 전환 금지는 대응 규칙 없음 |
 | [REQ-0004-NFR-0004](../../../01.requirements/0004-current-local-gitops-platform.md) | 고정된 플랫폼 컴포넌트의 업스트림 지원 버전 유지 | N/A — 이 문서의 유효한 결정, POL-0001 `GITOPS-R023` |
 | [REQ-0004-IF-0001](../../../01.requirements/0004-current-local-gitops-platform.md) | 현행 계약과 삭제·아카이브 문서 간 권위 경계 | N/A — WS-PRC-0003 `DOCLIFE-R020`, `DOCLIFE-R024` |
 | [REQ-0004-IF-0002](../../../01.requirements/0004-current-local-gitops-platform.md) | 서버 A Docker LLM Wiki 수집기용 읽기 전용 지식 소스 계약(K8s 미배포) | N/A — POL-0001 `GITOPS-R003` |
@@ -164,9 +164,9 @@ flowchart LR
 | `C2` | Traefik | `<name>.hy-k8s.home.arpa` TLS 1.2+ 종단(HSTS·보안 헤더), 호스트 라우팅 및 apex 301 리다이렉트; Istio 사이드카 포함 | `traefik` | [Traefik Application](../../../../gitops/apps/root/platform-traefik-app.yaml), [Ingress 경로](../../../../gitops/platform/ingress-routes/) |
 | `C3` | cert-manager | 부트스트랩된 mkcert 루트 CA 기반 `mkcert-ca-issuer`로 Headlamp·Kiali·Rollouts·Adminer·apex Ingress TLS 발급 (`MESH-R001`) | `cert-manager` | [cert-manager](../../../../gitops/platform/cert-manager/) |
 | `C4` | External Secrets Operator | `vault-backend` ClusterSecretStore(Vault API 프로바이더)로 외부 OpenBao 시크릿 단방향 동기화 (`GITOPS-R004`) | `external-secrets` | [ESO 설정](../../../../gitops/platform/eso/) |
-| `C5` | Istio `istiod` & CNI | `traefik`·`apps` 메시 제어 평면, GA `v1` 워크로드 보안(`AuthorizationPolicy`, `PeerAuthentication`, `Sidecar/default`), 트레이스 프로바이더 `alloy-k8s-otlp.monitoring:4317` (`MESH-R011`, `MESH-R013`, [유효한 결정](#decisions-in-force), `OBSERV-R003`) | `istio-system` | [istiod Application](../../../../gitops/apps/root/platform-istiod-app.yaml) |
+| `C5` | Istio `istiod` & CNI | `traefik`·`apps` 메시 제어 평면, GA `v1` 워크로드 보안(`AuthorizationPolicy`, `PeerAuthentication`, `Sidecar/default`), 트레이스 프로바이더 `alloy-k8s-otlp.monitoring:4317` (`MESH-R011`, `MESH-R013`, `MESH-R016`, [유효한 결정](#decisions-in-force), `OBSERV-R003`) | `istio-system` | [istiod Application](../../../../gitops/apps/root/platform-istiod-app.yaml) |
 | `C6` | Kiali | 외부 Prometheus·Grafana·Tempo를 연동하는 메시 관측 UI (`MESH-R020`, `MESH-R021`, `MESH-R023`, [유효한 결정](#decisions-in-force)) | `istio-system` | [Kiali Application](../../../../gitops/apps/root/platform-kiali-app.yaml), [Kiali 설정](../../../../gitops/platform/kiali/) |
-| `C7` | Argo Rollouts | Istio 가중치·외부 Prometheus `AnalysisTemplate` 기반 카나리 점진적 배포(자동 승격 비강제), 자체 알림 엔진(`on-rollout-completed`/`on-rollout-aborted`, `argo-rollouts-notification-secret`) 및 Dashboard(`rollouts.hy-k8s.home.arpa`) (`ROLLOUT-R003`, `ROLLOUT-R006`, `ROLLOUT-R007`, `ROLLOUT-R010`) | `argo-rollouts` | [Rollouts Application](../../../../gitops/apps/root/platform-rollouts-app.yaml), [Rollouts 알림 ExternalSecret](../../../../gitops/platform/eso/rollouts-notification-secret.yaml) |
+| `C7` | Argo Rollouts | Istio 가중치·외부 Prometheus `AnalysisTemplate` 기반 카나리 점진적 배포(자동 승격 비강제), 자체 알림 엔진(`on-rollout-completed`/`on-rollout-aborted`, `argo-rollouts-notification-secret`) 및 Dashboard(`rollouts.hy-k8s.home.arpa`) (`ROLLOUT-R003`, `ROLLOUT-R006`, `ROLLOUT-R007`, `ROLLOUT-R010`, `ROLLOUT-R013`) | `argo-rollouts` | [Rollouts Application](../../../../gitops/apps/root/platform-rollouts-app.yaml), [Rollouts 알림 ExternalSecret](../../../../gitops/platform/eso/rollouts-notification-secret.yaml) |
 | `C8` | Headlamp | 현행 지원 클러스터 관리 UI | `headlamp` | [Headlamp 설정](../../../../gitops/platform/headlamp/) |
 | `C9` | Alloy & `kube-state-metrics` | 클러스터 메트릭(Argo CD 5개 컴포넌트·Rollouts 포함)·로그·사이드카 트레이스 수집, 외부 Prometheus remote-write 및 인증 OTLP/HTTP(`alloy-external:4322`) 전송 (`OBSERV-R002`, `OBSERV-R003`) | `monitoring` | [모니터링 설정](../../../../gitops/platform/monitoring/) |
 | `C10` | Workloads (`adminer`) | `apps` ApplicationSet이 자동 온보딩하는 워크로드(고정 이미지 `Rollout`, `AnalysisTemplate`, `VirtualService`, `DestinationRule`, `Ingress`) | `apps` | [워크로드 선언](../../../../gitops/workloads/) |
@@ -190,7 +190,7 @@ flowchart LR
 | Linux 호스트 (네이티브 Docker Engine) | k3d 노드 컨테이너(`servers: 1`, `agents: 3`)와 serverlb; API `192.168.0.13:6550`, 브라우저 진입 `192.168.0.14:80/443` | [k3d 설정](../../../../infrastructure/k3d/k3d-cluster.yaml) (`GITOPS-R020`) |
 | k3d 클러스터 `hyhome` | `C1`~`C10` (10개 네임스페이스 egress + 8개 명시적 ingress NetworkPolicy, 7개 네임스페이스 `LimitRange`/`ResourceQuota`, 클러스터 `PriorityClass`) | [네임스페이스](../../../../gitops/platform/namespaces/), [네트워크 정책](../../../../gitops/platform/network-policies/) |
 | k3d serverlb → Traefik | NodePort `30080/30443` 포워딩; MetalLB가 `traefik/traefik` Service에 `10.250.0.240` 할당 | [MetalLB 풀](../../../../infrastructure/ipaddresspool.yaml), [Traefik Application](../../../../gitops/apps/root/platform-traefik-app.yaml) |
-| CoreDNS 커스텀 호스트 매핑 | `openbao`, `prometheus`, `grafana` (`*.hy.home.arpa`)를 `192.168.0.13`으로 해석 | [CoreDNS 커스텀](../../../../infrastructure/coredns-custom.yaml) (`GITOPS-R005`) |
+| CoreDNS 커스텀 호스트 매핑 | `openbao`, `prometheus`, `grafana` (`*.hy.home.arpa`)를 `192.168.0.13`으로 해석 | [CoreDNS 커스텀](../../../../infrastructure/coredns-custom.yaml) (`GITOPS-R005`, `MESH-R020`, `MESH-R021`, `ROLLOUT-R010`) |
 | 동일 호스트 `hy-home.docker` 워크스페이스 | `E3`: OpenBao, 관리용 Valkey, Prometheus, Grafana, Loki, Tempo, 인증 Alloy OTLP 게이트웨이 | [외부 서비스 선언](../../../../gitops/platform/external-services/) |
 
 **클러스터 리소스 연결망**

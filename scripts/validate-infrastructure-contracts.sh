@@ -283,13 +283,13 @@ if grep -rn 'loki-external' "$ROOT_DIR/gitops" "$ROOT_DIR/infrastructure" "$ROOT
 fi
 
 # Prometheus API and Grafana are reached by name through the external Traefik
-# (MESH-R020, MESH-R021, ROLLOUT-R010): no in-cluster Service for them, and every client uses HTTPS.
+# (OBSERV-R002, MESH-R020, MESH-R021, ROLLOUT-R010): no in-cluster Service for them, and every client uses HTTPS.
 for retired in prometheus-external grafana-external; do
   [ ! -e "$ROOT_DIR/gitops/platform/external-services/${retired}.yaml" ] ||
-    fail "${retired} is retired; clients call the external Traefik by name (MESH-R020, MESH-R021, ROLLOUT-R010)"
+    fail "${retired} is retired; clients call the external Traefik by name (OBSERV-R002, MESH-R020, MESH-R021, ROLLOUT-R010)"
 done
 if grep -rn 'prometheus-external\|grafana-external' "$ROOT_DIR/gitops" "$ROOT_DIR/examples"; then
-  fail 'Prometheus and Grafana clients must use https://prometheus.hy.home.arpa and https://grafana.hy.home.arpa (MESH-R020, MESH-R021, ROLLOUT-R010)'
+  fail 'Prometheus and Grafana clients must use https://prometheus.hy.home.arpa and https://grafana.hy.home.arpa (OBSERV-R002, MESH-R020, MESH-R021, ROLLOUT-R010)'
 fi
 for host in prometheus grafana; do
   require_pattern "192\\.168\\.0\\.13 ${host}\\.hy\\.home\\.arpa" "$COREDNS_CUSTOM"

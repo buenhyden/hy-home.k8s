@@ -268,7 +268,7 @@ README는 사람을 위한 안내이고, `AGENTS.md`는 AI 에이전트를 위�
 | Workflow       | Start Here                                               | Expected Follow-up                                                              |
 | -------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | 요구사항 변경  | Stage 01 requirements | 관련 AD/ADR, Spec, Plan 링크를 갱신한다.                                       |
-| 아키텍처 결정  | Stage 02 architecture | 구현 전의 결정을 둔다. 구현한 결정은 운영 정책으로 옮긴다. 주석의 규칙 ID는 Stage 05 정책 README의 접두사 안내로 찾는다.                              |
+| 아키텍처 결정  | Stage 02 architecture | 구현 전의 결정을 둔다. 구현한 결정은 운영 정책이나 `WS-AD-0005`로 옮긴다. 주석의 규칙 ID는 Stage 05 정책 README의 접두사 안내로 찾는다.                              |
 | 기능 구현      | Stage 03 specs | Plan/Task를 만들고 검증 증적을 남긴다.                                          |
 | 운영 절차 변경 | Stage 05 operations | guide, policy, runbook 중 하나로 분류하고 GitOps-first 경계를 유지한다.         |
 | 참조값 갱신    | Stage 90 references | 스냅샷 기준일과 관련 active stage 문서 영향을 함께 확인한다.                    |
