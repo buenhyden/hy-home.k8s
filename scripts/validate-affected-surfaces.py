@@ -578,6 +578,16 @@ def _path_is_absent(root: Path, path: str) -> bool:
     return False
 
 
+def regression_gate_ids(contract: dict[str, Any]) -> set[str]:
+    """The gates that run test modules: a contract suite or one test file."""
+    return {
+        row["id"]
+        for row in contract["validators"]
+        if "scripts/run-contract-tests.py" in row["argv"]
+        or any(arg.rpartition("/")[2].startswith("test_") for arg in row["argv"])
+    }
+
+
 def select_paths(
     contract: dict[str, Any],
     paths: Sequence[str],
@@ -594,21 +604,23 @@ def select_paths(
     unmatched_paths: set[str] = set()
     maximum = 0
     for raw_path in paths:
+        deleted = False
         if root is not None:
             reject_symlink_traversal(root, raw_path)
+            deleted = _path_is_absent(root, raw_path) and _tracked_at(
+                root, raw_path, tracked_at
+            )
+        if deleted and lane == "affected":
+            # A test may read the file by name and no route knows that, so a
+            # deletion or the old path of a move runs every regression. A pull
+            # request passes its base, because HEAD already lacks the file.
+            validator_ids |= regression_gate_ids(contract)
         try:
             surface = classify_path(contract, raw_path)
         except ContractError as exc:
             if exc.code != "SURFACE-PATH-UNMATCHED":
                 raise
-            if (
-                root is not None
-                and _path_is_absent(root, raw_path)
-                and _tracked_at(root, raw_path, tracked_at)
-            ):
-                # A deleted file has nothing left to validate (a pull request
-                # passes its base, because HEAD already lacks the file); its
-                # consumers' changes select their own gates.
+            if deleted:  # nothing of the file itself is left to validate
                 continue
             if collect_unmatched:
                 unmatched_paths.add(normalize_path(raw_path))

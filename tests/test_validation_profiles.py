@@ -142,12 +142,7 @@ class ValidationProfileTests(unittest.TestCase):
 
         quick = set(self.contract["profiles"]["quick"])
         staged = set(self.contract["profiles"]["staged"])
-        regressions = {
-            row["id"]
-            for row in self.contract["validators"]
-            if "scripts/run-contract-tests.py" in row["argv"]
-            or any(arg.rpartition("/")[2].startswith("test_") for arg in row["argv"])
-        }
+        regressions = ROUTES.regression_gate_ids(self.contract)
         self.assertEqual(staged - quick, {"selected-style", "selected-nonstyle"})
         self.assertEqual(quick - staged, regressions)
         self.assertTrue(regressions <= set(self.contract["profiles"]["pull-request"]))
