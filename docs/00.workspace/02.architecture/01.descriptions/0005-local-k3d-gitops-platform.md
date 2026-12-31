@@ -1,10 +1,10 @@
 ---
 title: "로컬 k3d GitOps 플랫폼 아키텍처"
-version: "1.1.6"
+version: "1.1.7"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0005"
 scope:
   subject: "hy-home.k8s"
@@ -278,6 +278,17 @@ flowchart LR
 | 단일 호스트 복구 (`REQ-0004-FR-0001`, `NFR-0001`) | 호스트 재구축 또는 노드 장애 | 단일 Linux 서버 `servers: 1`, `agents: 3` | 선언 토폴로지·`inotify ≥ 512` 사전 점검 후 GitOps 재조정 (HA 미보장) | 정적 토폴로지 일치; 복구 목표 ≤ 60분(`RUN-0001` 별도 실측) |
 
 **트레이드오프**: 단일 호스트 k3d와 외부 `hy-home.docker` 상태 저장소 분리는 로컬 자원 예산과 재현성을 확보하지만, 단일 컨트롤 플레인 노드는 고가용성(HA)을 제공하지 않으며 외부 서비스 장애에 종속된다. 또한 공유 Rollouts 컨트롤러와 공유 Slack 구독 블록은 앱별 온보딩 부담을 줄이는 대신 공유 컨트롤러와 OpenBao/ESO 경로에 대한 의존성을 집중시킨다.
+
+<a id="decisions-in-force"></a>
+
+**유효한 결정**
+
+통제를 가진 정책이 없는 결정만 적는다. 정책이 통제를 가진 결정의 이유와 거절한 선택은 [운영 정책](../../../05.operations/02.policies/README.md)의 "선택 이유와 버린 대안"에 있다.
+
+| 결정 | 이유 | 거절한 선택 | 다시 볼 조건 |
+| --- | --- | --- | --- |
+| 지원 중인 Istio release만 쓰고, 1.25에서 1.31로는 cluster를 다시 만들어 이동 | 지원이 끝난 release에는 알려진 취약점이 남고, cluster는 저장소에서 다시 만들 수 있다. 대신 저장소에 선언하지 않은 cluster 상태는 사라진다. | 실행 중인 cluster에서 두 minor를 넘겨 한 번에 올림: Istio가 시험하거나 권하지 않는다. canary revision으로 두 minor씩 올림: 상태는 지키지만 업그레이드와 검증을 여러 번 해야 한다. | 쓰는 release의 지원 종료가 다가올 때 |
+| `kiali-operator` chart로 Kiali 설치 | 이미 operator 방식으로 운영 중이었고 operator가 수명주기를 맡는다. 대신 controller와 CRD가 늘어난다. | `kiali-server` chart로 복귀: 구성은 단순하지만 운영 중인 이전을 되돌릴 요구가 없다. | operator chart 업그레이드가 Kiali 리소스 schema를 바꿀 때 |
 
 ## 관계와 출처
 

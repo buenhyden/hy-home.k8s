@@ -44,8 +44,8 @@ chart 버전은 각 Application manifest의 `targetRevision`이 소유하며 이
 
 | 현재 선택 | 고른 이유 | 버린 대안과 이유 |
 | --- | --- | --- |
-| Argo Rollouts (`ROLLOUT-R001`) | 이미 쓰는 ArgoCD와 바로 연동되고, Prometheus 분석과 Dashboard를 함께 제공한다. 대신 앱의 `Deployment`를 `Rollout`으로 바꿔야 한다. | Flagger: ingress와 mesh controller에 크게 의존해 복잡해진다. 수동 배포: 자동화되지 않는다. |
-| ArgoCD 내장 Notifications로 Slack 알림 (`ROLLOUT-R013`, `ROLLOUT-R014`) | GitOps 이벤트가 생기는 곳에서 바로 읽고, 따로 설치하지 않는다. | 별도 Notifications 배포: 같은 기능이 중복된다. Alertmanager 경유: GitOps 이벤트의 출처는 ArgoCD다. |
+| Argo Rollouts (`ROLLOUT-R001`~`ROLLOUT-R003`, `ROLLOUT-R010`) | 이미 쓰는 ArgoCD와 바로 연동되고, Prometheus 분석과 Dashboard를 함께 제공한다. 대신 앱의 `Deployment`를 `Rollout`으로 바꿔야 한다. | Flagger: ingress와 mesh controller에 크게 의존해 복잡해진다. 수동 배포: 자동화되지 않는다. |
+| ArgoCD 내장 Notifications로 Slack 알림 (`ROLLOUT-R013`~`ROLLOUT-R015`, `ROLLOUT-R020`) | GitOps 이벤트가 생기는 곳에서 바로 읽고, 따로 설치하지 않는다. | 별도 Notifications 배포: 같은 기능이 중복된다. Alertmanager 경유: GitOps 이벤트의 출처는 ArgoCD다. |
 | Rollout 완료·중단 알림은 Rollouts controller가 전송 (`ROLLOUT-R007`) | ArgoCD Notifications는 Application만 평가하므로 Rollout 이벤트를 볼 수 없다. | `argocd-notifications-cm`에 `rollout-*` trigger를 둠: 평가되지 않는다. |
 
 #### Rules

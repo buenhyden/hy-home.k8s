@@ -44,8 +44,8 @@ beyond the active task.
    metadata. This classification is the routing decision; every step after it
    follows from an owner that already exists. Product design in Stage 02 and
    a Spec package in Stage 03 are temporary working material: a fact they
-   settle moves to its durable owner (Stage 05 for the product, Stage 00 for
-   the workspace) before the package leaves, and a durable document links
+   settle moves to its durable owner (Stage 02 facts as `DOCLIFE-R024` states)
+   before the package leaves, and a durable document links
    that owner, not the package, because a finished package is deleted.
    A new Stage 02 or 03 ID exceeds every number of its family in the comparison base; never renumber an existing document ([workspace rule 3](../../../docs/00.workspace/AGENTS.md) and WS-ADR-0019).
 2. Take the responsibility boundary from

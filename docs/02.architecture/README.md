@@ -25,12 +25,12 @@ GitOps, 네트워크, 보안, 시크릿, 관측 같은 제품 구조와 결정�
 `02.architecture/`는 요구사항을 시스템 구조와 의사결정으로 연결하는 아키텍처 허브다.
 Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decisions/`에 둔다.
 
-이 stage의 제품 AD/ADR은 임시 설계 문서이며 영구 운영 정본이 아니다. 아직 현재인 제품 의미 가운데 구현된 구조는 [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)가, 통제와 절차는 [`../05.operations/`](../05.operations/)의 정책, 런북, 가이드가 지속 owner로 가진다. 내용별로 옮길 곳과 `accepted` ADR이 떠나는 조건은 [문서 수명주기 정책의 Stage 02 transfer](../00.workspace/03.process/0003-document-lifecycle.md#stage-02-transfer)가 정한다.
+이 stage의 제품 AD/ADR은 임시 설계 문서이며 영구 운영 정본이 아니다. 아직 현재인 제품 의미 가운데 구현된 구조는 [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)가, 통제와 절차, 선택 이유와 버린 대안은 [`../05.operations/`](../05.operations/)의 정책, 런북, 가이드가, 요구 동작과 품질 목표는 [`../01.requirements/`](../01.requirements/)가 지속 owner로 가진다. 내용별로 옮길 곳과 `accepted` ADR이 떠나는 조건은 [문서 수명주기 정책의 Stage 02 transfer](../00.workspace/03.process/0003-document-lifecycle.md#stage-02-transfer)가 정한다.
 [`gitops/`](../../gitops/)와 [`정적 계약 검사`](../../scripts/validate-infrastructure-contracts.sh)는
 선언된 구현과 검사 범위의 근거다. 요구와 구현이 다르면
 [SDLC의 충돌 해결 순서](../00.workspace/03.process/0001-sdlc.md#requirements)에 따라
 현재 사용자 요구와 승인된 계약을 기준으로 해당 소유자에서 바로잡는다. ADR을 포함해 더 이상 현재가 아닌 문서는 current consumer와 의미를
-승계한 뒤 이 stage를 떠난다. [문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md)에 따른 처분 전 확인을 거쳐 삭제하며 Archived Lineage 항목은 요구하지 않는다. 지속 의미는 Git 이력이 아니라 운영 owner에 있어야 한다. Stage 98은
+승계한 뒤 이 stage를 떠난다. [문서 수명주기 정책](../00.workspace/03.process/0003-document-lifecycle.md)에 따른 처분 전 확인을 거쳐 삭제하며 Archived Lineage 항목은 요구하지 않는다. 지속 의미는 Git 이력이 아니라 Stage 02 transfer 표가 정한 현재 owner에 있어야 한다. Stage 98은
 검증하지 않는 기록 보관소이며 현재 실행 권위가 아니다.
 
 ###### Stage Readers

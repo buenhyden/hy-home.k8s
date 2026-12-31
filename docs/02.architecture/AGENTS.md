@@ -8,12 +8,12 @@ applies.
 
 ### Allowed Scope
 
-Stage 02 holds temporary product design: the product (local k8s GitOps platform) Architecture
+Stage 02 holds product design that is not implemented yet: the product (local k8s GitOps platform) Architecture
 Descriptions (AD), which expand requirements into system boundaries, views and
 quality attributes, and its Architecture Decision Records (ADR), which record
-durable platform decisions. The product AD/ADR are not permanent operating owners; durable product
-meaning lives in `docs/05.operations/` (policies, runbooks, guides), and each
-document leaves once its durable facts are in a current Stage 05 owner.
+durable platform decisions. The product AD/ADR are not permanent owners. The owner of each kind of
+durable product meaning, and when a document may leave, are stated in the
+[Stage 02 transfer](../00.workspace/03.process/0003-document-lifecycle.md#stage-02-transfer) section.
 Work-system records (documents, agents, QA, CI,
 Git, release, disposition) belong in `docs/00.workspace/02.architecture/`.
 
@@ -62,8 +62,8 @@ and in the rules under Local Obligations.
    `supersedes` and Traceability keep the predecessor ID, and delete the
    predecessor in the same change. There is no `superseded` state in this stage.
 4. Trace every AD and ADR to full `REQ-####-(FR|NFR|IF)-####` IDs. Do not
-   cite a Spec as a back-reference for meaning; a durable operating owner in
-   `docs/05.operations/` carries any still-current meaning.
+   cite a Spec as a back-reference for meaning; the owner named in the
+   Stage 02 transfer section carries any still-current meaning.
 5. Apply arc42 sections proportionally and prefer C4 context and container
    views. Do not copy Kubernetes manifests or GitOps desired state into a
    document body; link the implementing path.

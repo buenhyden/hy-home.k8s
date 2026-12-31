@@ -1,10 +1,10 @@
 ---
 title: "Shared Vocabulary and Workspace Ownership"
-version: "2.1.0"
+version: "2.1.1"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ADR-0018"
 scope:
   subject: "hy-home.k8s"
@@ -96,10 +96,9 @@ authorization:
    governance, agent/provider/runtime, QA/CI/release/environment) and the
    implemented local k3d GitOps platform baseline architecture (`WS-AD-0005`),
    while `docs/00.workspace/02.architecture/02.decisions/` owns work-system
-   ADRs (`WS-ADR-*`). `docs/02.architecture/` retains transient in-progress
-   product design (`01.descriptions/`, empty when no product redesign is open)
-   and individual product platform decision records (`02.decisions/`,
-   `PROD-ADR-*`). Operational controls, procedures and the operator ownership
+   ADRs (`WS-ADR-*`). `docs/02.architecture/` holds only product
+   design and decisions that are not implemented yet (`PROD-AD-*`, `PROD-ADR-*`);
+   an implemented one moves under the Stage 02 transfer of `DOCLIFE-R024`. Operational controls, procedures and the operator ownership
    map stay under `docs/05.operations/` (`POL-*`, `RUN-*`, `GDE-0005`).
 6. Two-digit numbered `docs/` categories, separate `WS-` and `PROD-` numbering
    families from `0001` (A02B), document IDs and rule IDs stay preserved across
@@ -164,3 +163,5 @@ Completed: the operator accepted this decision on 2026-12-02, P04 common-form
 work and P17 final renumbering/history reset finished on 2026-12-12, and the
 2026-12-30 operator-approved revision aligned clause 5 so `WS-AD-0005` owns the
 implemented k8s platform baseline view under `docs/00.workspace/02.architecture/01.descriptions/`.
+The 2026-12-31 operator-requested revision limited `docs/02.architecture/` to design that is
+not implemented yet.

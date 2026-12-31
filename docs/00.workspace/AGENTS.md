@@ -25,8 +25,8 @@ the W layer.
 
 #### Non-goals
 
-Product requirements and operations stay in Stages 01 and 05; transient
-in-progress product design and individual product platform ADRs (`PROD-ADR-*`)
+Product requirements and operations stay in Stages 01 and 05; product
+design and decisions that are not implemented yet (`PROD-AD-*`, `PROD-ADR-*`)
 stay in Stage 02 (`docs/02.architecture/`). Agent execution rules stay in
 `.agents/governance/`; provider-native values stay in `.claude/`, `.codex/`,
 and Antigravity's tracked native surface (`.agents/hooks.json`,
@@ -52,8 +52,9 @@ and in the rules under Local Obligations.
    the owner instead.
 3. Put a decision about how work is done (documents, agents, QA, CI, Git,
    release, disposition) in `02.architecture/02.decisions/` (`WS-ADR-####`); a
-   product platform decision belongs in `docs/02.architecture/02.decisions/`
-   (`PROD-ADR-####`). Put durable workspace and implemented platform baseline
+   product platform decision starts in `docs/02.architecture/02.decisions/`
+   (`PROD-ADR-####`) and, once implemented, moves as the [Stage 02 transfer](03.process/0003-document-lifecycle.md#stage-02-transfer)
+   states. Put durable workspace and implemented platform baseline
    descriptions (`WS-AD-0001`~`0005`) in `02.architecture/01.descriptions/`.
    Each architecture folder numbers its own family (A02B); a new number exceeds
    every number of its family in the comparison base. Never renumber an
