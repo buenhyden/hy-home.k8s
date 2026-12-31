@@ -7,6 +7,7 @@ import argparse
 import copy
 import importlib.util
 import json
+import platform  # noqa: F401 - loaded before scripts/ joins the path, see below
 import re
 import stat
 import subprocess
@@ -15,7 +16,9 @@ from pathlib import Path, PurePosixPath
 from typing import Any, NoReturn
 from collections.abc import Mapping, Sequence
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Last, so that scripts/ never hides a module of Python. Python probes for modules of
+# other systems, such as _wmi in platform, so those probes must run before it.
+sys.path.append(str(Path(__file__).resolve().parent))
 from validation.repository.bounded_io import (  # noqa: E402
     BoundedInputError,
     BoundedOutputError,

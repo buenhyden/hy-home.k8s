@@ -660,6 +660,7 @@ class SessionCaptureTest(unittest.TestCase):
         result = subprocess.run(
             [
                 sys.executable,
+                "-I",  # as the hooks start it
                 str(ROOT / "scripts/session_capture.py"),
                 "--root",
                 str(self.root),

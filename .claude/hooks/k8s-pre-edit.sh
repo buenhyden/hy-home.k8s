@@ -19,4 +19,4 @@ PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null |
 command -v python3 >/dev/null
 [[ -f "$GUARD" ]]
 
-python3 "$GUARD" --provider claude --project-dir "$PROJECT_DIR"
+python3 -I "$GUARD" --provider claude --project-dir "$PROJECT_DIR"

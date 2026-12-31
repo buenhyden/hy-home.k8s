@@ -10,5 +10,5 @@ INTAKE="$ADAPTER_DIR/../../scripts/request_brief.py"
 [[ -f "$INTAKE" ]] || exit 0
 bound=()
 command -v timeout >/dev/null 2>&1 && bound=(timeout 8)
-"${bound[@]}" python3 "$INTAKE" intake --provider claude 2>/dev/null || true
+"${bound[@]}" python3 -I "$INTAKE" intake --provider claude 2>/dev/null || true
 exit 0

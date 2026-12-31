@@ -255,7 +255,7 @@ def intake_context(receipt: dict) -> str:
         "Before the first change, show the user a short brief in your reply "
         "(goal, scope, what you keep, what you change, open questions, checks), "
         "then record that same brief as JSON with keys goal, scope, keep, "
-        "change, questions and checks: `python3 scripts/request_brief.py record "
+        "change, questions and checks: `python3 -I scripts/request_brief.py record "
         f"--request {receipt['request_id']}` with the JSON on stdin. The write "
         "guard refuses a change until then. Ask only about real conflicts."
     )

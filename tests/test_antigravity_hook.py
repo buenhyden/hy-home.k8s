@@ -64,7 +64,8 @@ class AntigravityHookTest(unittest.TestCase):
             result, {"decision": "allow", "reason": "Brief for request r1"}
         )
         argv = run.call_args.args[0]
-        self.assertEqual(argv[2:4], ["--provider", "antigravity"])
+        self.assertEqual(argv[1], "-I")
+        self.assertEqual(argv[3:5], ["--provider", "antigravity"])
         payload = json.loads(run.call_args.kwargs["input"])
         self.assertEqual(payload["tool_input"], {"file_path": str(ROOT / "docs/a.md")})
 

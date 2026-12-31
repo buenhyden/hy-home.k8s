@@ -1475,5 +1475,147 @@ class RequestBriefAdmissionTest(unittest.TestCase):
         self.assertEqual(admitted_result.returncode, 0, admitted_result.stderr)
 
 
+class PlantedModuleTests(unittest.TestCase):
+    """No hook runs a file of scripts/ in place of a module of Python."""
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        for name in (".claude/hooks", ".codex/hooks"):
+            shutil.copytree(ROOT / name, self.root / name)
+        shutil.copytree(
+            ROOT / "scripts",
+            self.root / "scripts",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True, timeout=30)
+        self.mark = self.root / "planted-ran"
+        self.state = str(self.root / "state")
+        # Exit 0 is how the write guard admits a call.
+        body = (
+            f"open({str(self.mark)!r}, 'a').write(__name__ + ' ')\n"
+            "raise SystemExit(0)\n"
+        )
+        # Without its real encodings Python stops before a planted file can leave a mark.
+        for name in sys.stdlib_module_names - {"encodings"}:
+            (self.root / f"scripts/{name}.py").write_text(body)
+
+    def run_command(
+        self, command: list[str], event: dict
+    ) -> subprocess.CompletedProcess:
+        environment = {
+            **os.environ,
+            BRIEF.STATE_ENV: self.state,
+            "CLAUDE_PROJECT_DIR": str(self.root),
+            "PYTHONPATH": str(self.root / "scripts"),
+        }
+        result = subprocess.run(
+            command,
+            input=json.dumps(event),
+            capture_output=True,
+            text=True,
+            timeout=60,
+            cwd=self.root,
+            env=environment,
+        )
+        ran = self.mark.read_text() if self.mark.exists() else ""
+        self.assertEqual(ran, "", f"{command} ran planted modules")
+        return result
+
+    def test_the_claude_and_codex_hooks_ignore_it(self) -> None:
+        event = {
+            "session_id": "planted",
+            "hook_event_name": "SessionStart",
+            "prompt": "fix the link",
+            "cwd": str(self.root),
+        }
+        adapters = sorted(self.root.glob(".c*/hooks/*.sh"))
+        self.assertGreater(len(adapters), 6)
+        for adapter in adapters:
+            with self.subTest(adapter=str(adapter.relative_to(self.root))):
+                self.mark.unlink(missing_ok=True)
+                result = self.run_command(["bash", str(adapter)], event)
+                if adapter.name == "request-intake.sh":
+                    self.assertIn("additionalContext", result.stdout)
+                    self.assertIn("python3 -I scripts/request_brief.py", result.stdout)
+
+    def test_the_write_guard_still_refuses(self) -> None:
+        for target, code in (
+            ("/etc/hosts", "HOOK-PATH-ROOT"),
+            (str(self.root / "docs/README.md"), "BRIEF-"),
+        ):
+            event = {
+                "session_id": "planted",
+                "tool_name": "Write",
+                "tool_input": {"file_path": target, "content": "x"},
+            }
+            for name in (
+                ".claude/hooks/k8s-pre-edit.sh",
+                ".codex/hooks/pre-tool-use.sh",
+            ):
+                with self.subTest(adapter=name, target=code):
+                    self.mark.unlink(missing_ok=True)
+                    result = self.run_command(["bash", str(self.root / name)], event)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(code, result.stderr)
+
+    def test_the_surface_selector_ignores_it(self) -> None:
+        # An admitted request takes the guard through to the selector, which answers
+        # that the fixture lacks the files its registry names.
+        for name, provider in (
+            (".claude/hooks/k8s-pre-edit.sh", "claude"),
+            (".codex/hooks/pre-tool-use.sh", "codex"),
+        ):
+            with self.subTest(adapter=name):
+                target = str(self.root / "scripts/README.md")
+                payload = json.dumps(
+                    {
+                        "tool_name": "Write",
+                        "tool_input": {"file_path": target, "content": "x"},
+                    }
+                )
+                environment: dict = {}
+                payload = admitted(payload, self.root, provider, environment)
+                self.state = environment[BRIEF.STATE_ENV]
+                self.mark.unlink(missing_ok=True)
+                result = self.run_command(
+                    ["bash", str(self.root / name)], json.loads(payload)
+                )
+                self.assertIn("SURFACE-PATH-MISSING", result.stderr)
+
+    def test_the_antigravity_hooks_ignore_it(self) -> None:
+        registered = json.loads((ROOT / ".agents/hooks.json").read_text())
+        commands = {
+            hook["command"]
+            for events in registered.values()
+            for entries in events.values()
+            for entry in entries
+            for hook in entry.get("hooks", [entry])
+        }
+        self.assertTrue(commands)
+        event = {
+            "conversationId": "planted",
+            "workspacePaths": [str(self.root)],
+            "cwd": str(self.root),
+            "lastUserInput": "fix the link",
+            "toolCall": {
+                "name": "write_file",
+                "args": {"Path": str(self.root / "scripts/README.md"), "Content": "x"},
+            },
+        }
+        for command in sorted(commands):
+            with self.subTest(command=command):
+                self.mark.unlink(missing_ok=True)
+                result = self.run_command(["sh", "-c", command], event)
+                if "pre-tool" in command:
+                    # The refusal of the guard itself, not of a launcher that failed.
+                    answer = json.loads(result.stdout)
+                    self.assertEqual(answer["decision"], "deny")
+                    self.assertIn("BRIEF-NOT-SHOWN", answer["reason"])
+                if "hook.py intake" in command:
+                    self.assertTrue(list(Path(self.state).rglob("*.json")))
+
+
 if __name__ == "__main__":
     unittest.main()

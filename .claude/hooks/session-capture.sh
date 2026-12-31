@@ -60,7 +60,7 @@ read_bound=()
 command -v timeout >/dev/null 2>&1 && bound=(timeout 2.5) && read_bound=(timeout 1)
 # The payload read is bounded too, so an open stdin cannot hold the hook.
 payload="$("${read_bound[@]}" head -c 1048576 2>/dev/null)"
-"${bound[@]}" python3 "$CAPTURE" hook --provider claude >/dev/null 2>&1 <<<"$payload"
+"${bound[@]}" python3 -I "$CAPTURE" hook --provider claude >/dev/null 2>&1 <<<"$payload"
 status=$?
 ((status == 0)) || spool_failure claude "$status" "$payload" >/dev/null 2>&1 || true
 exit 0

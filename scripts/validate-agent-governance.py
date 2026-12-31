@@ -1312,9 +1312,9 @@ def _validate_hook_handler(root: Path, provider: str, event: str, handler: Any) 
 
 
 ANTIGRAVITY_HOOKS_PATH = ".agents/hooks.json"
-_ANTIGRAVITY_GUARD = 'sh -c \'root="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$root" && python3 scripts/antigravity_hook.py pre-tool || printf "%s" "{\\"decision\\": \\"deny\\", \\"reason\\": \\"HOOK-ADAPTER: the adapter did not start in a checkout\\"}"\''
-_ANTIGRAVITY_INTAKE = 'sh -c \'root="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$root" && python3 scripts/antigravity_hook.py intake || printf "{}"\''
-_ANTIGRAVITY_CAPTURE = 'sh -c \'root="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$root" && python3 scripts/session_capture.py hook --provider antigravity >/dev/null 2>&1; printf "{}"; exit 0\''
+_ANTIGRAVITY_GUARD = 'sh -c \'root="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$root" && python3 -I scripts/antigravity_hook.py pre-tool || printf "%s" "{\\"decision\\": \\"deny\\", \\"reason\\": \\"HOOK-ADAPTER: the adapter did not start in a checkout\\"}"\''
+_ANTIGRAVITY_INTAKE = 'sh -c \'root="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$root" && python3 -I scripts/antigravity_hook.py intake || printf "{}"\''
+_ANTIGRAVITY_CAPTURE = 'sh -c \'root="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$root" && python3 -I scripts/session_capture.py hook --provider antigravity >/dev/null 2>&1; printf "{}"; exit 0\''
 # Each tracked Antigravity hook maps its events to the one exact command they
 # run. The documented events are SessionStart, PreToolUse, PostToolUse,
 # PreInvocation, PostInvocation and Stop; PostToolUse is left out because
