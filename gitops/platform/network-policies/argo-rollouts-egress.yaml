@@ -1,7 +1,7 @@
 # argo-rollouts namespace egress NetworkPolicy
 # 대상: argo-rollouts namespace의 모든 파드 (controller, dashboard)
 # 허용 egress:
-#   - Prometheus API via external Traefik (192.168.0.13:443) — AnalysisTemplate 쿼리 (GITOPS-R002)
+#   - Prometheus API via external Traefik (192.168.0.13:443) — AnalysisTemplate 쿼리 (ROLLOUT-R010)
 #   - External HTTPS (0.0.0.0/0:443, 클러스터 CIDR 제외) — Slack 알림 전송 (ROLLOUT-R007)
 #   - kube-dns (kube-system)
 #   - Kubernetes API server (10.250.0.0/24:6443)
@@ -16,7 +16,7 @@ spec:
   policyTypes:
     - Egress
   egress:
-    # External Prometheus API through external Traefik (GITOPS-R002)
+    # External Prometheus API through external Traefik (ROLLOUT-R010)
     - to:
         - ipBlock:
             cidr: 192.168.0.13/32

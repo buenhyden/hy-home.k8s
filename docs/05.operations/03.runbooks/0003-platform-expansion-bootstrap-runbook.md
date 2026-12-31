@@ -150,7 +150,7 @@ Ready가 아니면 중단하고 Escalation의 Next Owner를 따른다.
 
 모든 항목은 클러스터 재생성 뒤 운영자가 실행하는 관측이며, 실행하기 전에는 미관측이다.
 
-1. `istio-base`, `istio-cni`, `istiod` 세 Application이 `gitops/apps/root/platform-istio-*-app.yaml`에 고정된 `targetRevision`으로 Synced/Healthy인지, `istiod`가 CNI redirection으로 동작하는지 확인한다.
+1. `istio-base`, `istio-cni`, `istiod` 세 Application이 `gitops/apps/root/platform-istio-*-app.yaml`에 고정된 `targetRevision`(`GITOPS-R023`)으로 Synced/Healthy인지, `istiod`가 CNI redirection으로 동작하는지 확인한다.
 2. STRICT mTLS가 선언대로 적용되는지 확인한다(주입된 workload 간 plaintext 요청이 거부되는지 포함).
 3. `adminer` canary: 1.31의 native sidecar 주입으로 pod 모양이 바뀌어도 Rollout이 정상 진행되는지 확인한다.
 4. Kiali가 Prometheus·Grafana에 연결되는지, telemetry 지표가 수집되는지, tracing provider(Tempo, Alloy OTLP)로 trace가 도달하는지 확인한다. 연결 복구는 [RUN-0005](./0005-kiali-observability-connectivity-runbook.md)을 따른다.

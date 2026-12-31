@@ -43,7 +43,7 @@ spec:
           # AnalysisTemplates query https://prometheus.hy.home.arpa. Go loads
           # every certificate under SSL_CERT_DIR in addition to its default
           # bundle, so the gateway CA from argo-rollouts/hy-home-root-ca is
-          # trusted without replacing the public roots (GITOPS-R002).
+          # trusted without replacing the public roots (ROLLOUT-R010).
           extraEnv:
             - name: SSL_CERT_DIR
               value: /etc/ssl/certs:/etc/hy-home-ca

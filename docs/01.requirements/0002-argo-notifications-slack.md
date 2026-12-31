@@ -29,7 +29,7 @@ The repository has notification settings, but their presence alone does not guar
 This package is backfilled against the current contract; the operator approved it on 2026-11-05 as current requirement authority.
 The ArgoCD Notifications values, ConfigMap, ExternalSecret, and operations documents already exist in the repository.
 The credential comes from the OpenBao runtime secret backend (GITOPS-R004) through ESO.
-The Rollouts chart configures completion and abort notifications in its own controller because the ArgoCD Notifications controller evaluates Applications only (ROLLOUT-R013). The operator observed a Rollouts completion message on 2026-11-06. An abort message of 2026-12-26 was read in the channel by an agent, with the owner's approval, on 2026-12-28 (acceptance criterion 05).
+The Rollouts chart configures completion and abort notifications in its own controller because the ArgoCD Notifications controller evaluates Applications only (ROLLOUT-R007). The operator observed a Rollouts completion message on 2026-11-06. An abort message of 2026-12-26 was read in the channel by an agent, with the owner's approval, on 2026-12-28 (acceptance criterion 05).
 This document owns the user value and security boundary of notifications; the linked downstream documents and operations runbooks own the Secret creation procedure and the manifest contract.
 
 ##### Stakeholders
@@ -106,7 +106,7 @@ Runtime evidence here is limited to the Slack messages stated in the acceptance 
 
 - **AD**: [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) (Local k3d GitOps Platform Architecture)
 - **Spec**: N/A — no active Spec package
-- **Policy**: POL-0003 (`ROLLOUT-R013`, Argo Notifications with Slack)
+- **Policy**: POL-0003 (`ROLLOUT-R013` to `ROLLOUT-R015`, `ROLLOUT-R020`, Argo Notifications with Slack)
 - **Policy**: POL-0001 (`GITOPS-R004`, OpenBao as the runtime secret backend)
 
 ###### Acceptance Conditions

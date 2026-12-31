@@ -101,7 +101,7 @@ require_pattern 'hostIP:\s*192\.168\.0\.13' "$K3D_CONFIG"
 if grep -lP 'sync-wave:\s*"[1-9]' "$ROOT_DIR"/gitops/platform/{monitoring,kiali}/*externalsecret*.yaml; then
   fail 'ExternalSecrets for Alloy and Kiali must sync before their consumers (wave <= 0)'
 fi
-# The router Service keeps the MetalLB address the k8s router uses (GITOPS-R008).
+# The router Service keeps the MetalLB address the k8s router uses (GITOPS-R019).
 require_pattern 'metallb\.io/loadBalancerIPs:\s*10\.250\.0\.240$' "$INGRESS_APP"
 # istio-cni must install into the only CNI bin dir the k3s containerd reads.
 # The chart's platform profile overrides cniBinDir, so the k3s profile is pinned.
@@ -283,13 +283,13 @@ if grep -rn 'loki-external' "$ROOT_DIR/gitops" "$ROOT_DIR/infrastructure" "$ROOT
 fi
 
 # Prometheus API and Grafana are reached by name through the external Traefik
-# (GITOPS-R002): no in-cluster Service for them, and every client uses HTTPS.
+# (MESH-R020, MESH-R021, ROLLOUT-R010): no in-cluster Service for them, and every client uses HTTPS.
 for retired in prometheus-external grafana-external; do
   [ ! -e "$ROOT_DIR/gitops/platform/external-services/${retired}.yaml" ] ||
-    fail "${retired} is retired; clients call the external Traefik by name (GITOPS-R002)"
+    fail "${retired} is retired; clients call the external Traefik by name (MESH-R020, MESH-R021, ROLLOUT-R010)"
 done
 if grep -rn 'prometheus-external\|grafana-external' "$ROOT_DIR/gitops" "$ROOT_DIR/examples"; then
-  fail 'Prometheus and Grafana clients must use https://prometheus.hy.home.arpa and https://grafana.hy.home.arpa (GITOPS-R002)'
+  fail 'Prometheus and Grafana clients must use https://prometheus.hy.home.arpa and https://grafana.hy.home.arpa (MESH-R020, MESH-R021, ROLLOUT-R010)'
 fi
 for host in prometheus grafana; do
   require_pattern "192\\.168\\.0\\.13 ${host}\\.hy\\.home\\.arpa" "$COREDNS_CUSTOM"

@@ -15,7 +15,7 @@ path "secret/metadata/platform/notifications" {
   capabilities = ["read", "list"]
 }
 
-# Prometheus HTTP API Basic Auth for Alloy, Kiali and Rollouts (GITOPS-R002)
+# Prometheus HTTP API Basic Auth for Alloy, Kiali and Rollouts (OBSERV-R002, MESH-R020, ROLLOUT-R010)
 path "secret/data/platform/prometheus-api" {
   capabilities = ["read", "list"]
 }
@@ -24,7 +24,7 @@ path "secret/metadata/platform/prometheus-api" {
   capabilities = ["read", "list"]
 }
 
-# Grafana Viewer service account token for Kiali (GITOPS-R002)
+# Grafana Viewer service account token for Kiali (OBSERV-R006)
 path "secret/data/platform/grafana-api" {
   capabilities = ["read", "list"]
 }

@@ -150,7 +150,7 @@ validate_cert_for_host() {
 
 if ! k3d cluster list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$CLUSTER_NAME"; then
   ip -4 -o addr show | awk '{print $4}' | cut -d/ -f1 | grep -qx "$K8S_ROUTER_IP" ||
-    fail "k8s router address $K8S_ROUTER_IP is not assigned to this host (operator-owned, GITOPS-R008)"
+    fail "k8s router address $K8S_ROUTER_IP is not assigned to this host (operator-owned, GITOPS-R020)"
   for port in 80 443; do
     if router_port_in_use "$port"; then
       fail "port $port is already bound on $K8S_ROUTER_IP or on every address; bind the external Traefik to its own address first"
@@ -252,7 +252,7 @@ kubectl -n cert-manager create secret tls mkcert-root-ca \
   --key="$ROOT_CA_KEY_FILE" \
   --dry-run=client -o yaml | kubectl apply -f -
 
-echo "[7.3/11] Resolve and trust the external Traefik names (GITOPS-R002)"
+echo "[7.3/11] Resolve and trust the external Traefik names (GITOPS-R005)"
 kubectl apply -f "$ROOT_DIR/infrastructure/coredns-custom.yaml"
 kubectl -n kube-system rollout restart deployment/coredns
 kubectl -n kube-system rollout status deployment/coredns --timeout=120s

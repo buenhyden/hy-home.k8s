@@ -64,7 +64,7 @@ This document owns product intent and acceptance criteria; the linked downstream
 - A missed AppProject allow-list update makes ArgoCD sync fail.
   - **Mitigation**: the follow-on Spec/Plan states the AppProject change and its validation order.
 - Rollouts Dashboard access depends on the `rollouts.hy-k8s.home.arpa` contract of the dedicated k8s router (GITOPS-R008).
-- Metric-based safety checks depend on the external Prometheus reached over its host address with the local gateway CA trusted by the controller (GITOPS-R002); if it is unreachable, the analysis errors out instead of passing.
+- Metric-based safety checks depend on the external Prometheus reached over its host address with the local gateway CA trusted by the controller (ROLLOUT-R010); if it is unreachable, the analysis errors out instead of passing.
 - Readiness of the approved local certificate and the ingress boundary is confirmed by the current platform requirements and the downstream implementation and operations owners.
 
 ###### Agent execution and approval requirements
@@ -104,7 +104,7 @@ This package declares no quality requirement member; every member above is a fun
 
 - **AD**: [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) (Local k3d GitOps Platform Architecture)
 - **Spec**: N/A — no active Spec package
-- **Policy**: POL-0003 (`ROLLOUT-R001`, Argo Rollouts for progressive delivery)
+- **Policy**: POL-0003 (`ROLLOUT-R003`, Argo Rollouts for progressive delivery)
 - **Policy**: POL-0001 (`GITOPS-R024`, ArgoCD Helm install with App-of-Apps and ApplicationSet)
 
 ###### Acceptance Conditions

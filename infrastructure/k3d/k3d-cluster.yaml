@@ -44,7 +44,7 @@ options:
       - arg: --disable=servicelb
         nodeFilters:
           - server:*
-      # Cluster PVC/PV count is 0 (GITOPS-R002 keeps stateful data external);
+      # Cluster PVC/PV count is 0 (GITOPS-R003 keeps stateful data external);
       # disable local-path-provisioner on next rebuild to remove the last
       # BestEffort system pod.
       - arg: --disable=local-storage

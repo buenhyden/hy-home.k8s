@@ -11,7 +11,7 @@ spec:
     - Egress
   egress:
     # Prometheus API and Grafana through the external Traefik (443) and the
-    # Tempo host port, all on the host address (GITOPS-R002)
+    # Tempo host port, all on the host address (MESH-R024)
     - to:
         - ipBlock:
             cidr: 192.168.0.13/32
