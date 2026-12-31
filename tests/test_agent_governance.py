@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -1529,6 +1530,35 @@ class NativeBoundaryTests(unittest.TestCase):
                 self.assert_rejected("AGENT-NATIVE-HOOK")
             path.write_text(json.dumps(original))
         self.assertEqual(self.validator.validate_registry(self.root)["roles"], 1)
+
+    def test_the_notice_adapters_never_stop_a_session(self):
+        """A missing or failing notice script leaves the session start untouched."""
+        script = (
+            self.root / ".agents/skills/template-feedback/scripts/template-feedback.py"
+        )
+        for case, body, expected in (
+            ("missing", None, ""),
+            ("failing", "import sys\nprint('x', file=sys.stderr)\nsys.exit(3)\n", ""),
+            ("due", "import sys\nprint(sys.argv[1])\n", "notice\n"),
+        ):
+            if body is not None:
+                script.parent.mkdir(parents=True, exist_ok=True)
+                script.write_text(body)
+            for provider in ("claude", "codex"):
+                with self.subTest(case=case, provider=provider):
+                    adapter = self.root / f".{provider}/hooks/template-feedback.sh"
+                    result = subprocess.run(
+                        ["bash", str(adapter)],
+                        input="{}",
+                        capture_output=True,
+                        text=True,
+                        timeout=20,
+                        check=False,
+                    )
+                    self.assertEqual(
+                        (result.returncode, result.stdout, result.stderr),
+                        (0, expected, ""),
+                    )
 
     def test_subagent_start_is_a_claude_only_capture_event(self):
         """Only the Claude settings register SubagentStart capture."""

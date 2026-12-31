@@ -1257,16 +1257,16 @@ def validate_provider_hooks(root: Path, provider: str, hooks: Any) -> None:
                 and isinstance(group, dict)
                 and group.get("matcher") == SESSION_START_MATCHER
             )
-            allowed = {SESSION_START_COMMAND} if guidance else {capture}
+            allowed = [SESSION_START_COMMAND] if guidance else [capture]
             if event == "SessionStart" and not guidance:
-                allowed.add(NOTICE_HOOK_COMMANDS[provider])
+                allowed.append(NOTICE_HOOK_COMMANDS[provider])
             if not isinstance(handlers, list) or any(
                 not isinstance(handler, dict) or handler.get("command") not in allowed
                 for handler in handlers
             ):
                 fail(
                     "AGENT-NATIVE-HOOK",
-                    f"{provider}: {event} runs something other than {sorted(allowed)}",
+                    f"{provider}: {event} runs something other than {allowed}",
                 )
             captured |= any(handler["command"] == capture for handler in handlers)
         if not captured:

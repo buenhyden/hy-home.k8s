@@ -307,8 +307,9 @@ class CommonEnvelopeConsumerTests(unittest.TestCase):
                 )
             }
 
-        self.assertNotIn("BODY-COMMON-ENVELOPE", codes(text))
-        self.assertIn("BODY-COMMON-ENVELOPE", codes(text.replace(overview, "")))
+        broken = codes(text.replace(overview, ""))
+        self.assertEqual(codes(text) ^ broken, {"BODY-COMMON-ENVELOPE"})
+        self.assertIn("BODY-COMMON-ENVELOPE", broken)
 
     def test_a_runbook_omits_only_what_its_role_sections_hold(self) -> None:
         profile = _profile("operation/runbook")
