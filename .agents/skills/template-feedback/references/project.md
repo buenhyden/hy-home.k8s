@@ -15,6 +15,7 @@ Name kinds of content here, never a secret or a private value.
 | Delivery of the note and the test | A branch and a pull request as for every change; the operator approves the merge. The check `template-feedback-regressions` runs the test in `qa.py quick` and in the pull request profile, not in the commit hook |
 | Differences from the common edition | Only the header of `SKILL.md`: `disable-model-invocation: true`, which every Skill here carries, and the status `draft`, in which a new document starts here. Keep both when a newer edition replaces the files |
 | Who reports, and when | The record holds the decision of the operator of this repository; in the clone of anyone else, ignore the notice. Finish the request of the user first, then say that a report is due and start when the operator agrees. One session reports: look first for an open branch or pull request that changes the record |
+| Known limits of edition 1.0.5 | Start the script with `python3 -IB` where the Skill or the notice says `python3 -B`; without `-I` it loads a module that lies beside it. After `off`, plain `on` fails here; use `on --unnamed` |
 | Providers | Claude and Codex print the notice at the start of a session. Codex runs the hook only after the user trusts it in `/hooks`. Antigravity has no notice. The hook needs `python3` 3.14 or newer; with an older one, or a broken record, it stays silent |
 
 Approvals and data follow
