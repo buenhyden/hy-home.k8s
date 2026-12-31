@@ -1,10 +1,10 @@
 ---
 title: "90.references/audits"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2027-01-01"
 ---
 # 90.references/audits
 
@@ -68,14 +68,13 @@ provider 계약을 정의하지 않는다. 이것들은 계속 `.agents/`,
 
 ```text
 02.audits/
-└── README.md                          # This file
+├── README.md                                  # This file
+└── 0001-workspace-governance-audit/           # AUD-0001 pack
 ```
-
-이 collection은 현재 audit pack을 보유하지 않는다. 이는 현재 처분 결과일 뿐이며,
-고유한 목적과 출처 경계를 갖춘 audit pack의 추가를 금지하지 않는다.
 
 | Path | Purpose |
 | --- | --- |
+| [0001-workspace-governance-audit/README.md](./0001-workspace-governance-audit/README.md) | `hy-home.k8s` 워크스페이스 66개 항목 전수 감사 및 Wave 1 정리 팩 (`AUD-0001`) |
 
 ##### Owners
 
