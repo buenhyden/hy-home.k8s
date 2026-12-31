@@ -14,9 +14,9 @@ artifact_id: "{{ARTIFACT_ID}}"
 
 ### 본문과 규칙
 
-<!-- 작성 규칙: Give authors one form for a operations policy that states one normative rule set with its purpose, scope, requirements, exceptions and ownership. -->
+<!-- 작성 규칙: 목적, 적용 범위, 규범 규칙, 예외 처리 및 소유권을 명시하는 운영 정책 문서의 단일 양식을 제공한다. -->
 
-<!-- 작성 규칙: A operations policy owns the rules, their enforcement and the exceptions and ownership of one governed concern; procedures stay with runbooks and explanations with guides. -->
+<!-- 작성 규칙: 운영 정책은 하나의 관리 대상에 대한 규칙, 강제 수단, 예외 및 소유권을 소유한다; 절차는 런북에, 설명은 가이드에 둔다. -->
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
 

@@ -1,10 +1,10 @@
 ---
 title: "에이전트 거버넌스·제공자·런타임 아키텍처"
-version: "1.0.0"
+version: "1.0.1"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0003"
 scope:
   subject: "hy-home.k8s"
@@ -90,7 +90,7 @@ flowchart TB
 | --- | --- | --- |
 | AGT-ARCH-001 | `.agents/roles/registry.json`이 역할 ID, 4개 중립 권한 클래스, 핸드오프, 스킬 멤버십, 제공자 바인딩 경로의 단일 기계 정본이며, 제공자 바인딩은 중립 권한 상한을 초과할 수 없다 (`REQ-0003-FR-0010`). | `.agents/roles/registry.json`, `.claude/bindings.json`, `.codex/bindings.json`, `.agents/providers/antigravity/bindings.json`, `scripts/validate-agent-governance.py` |
 | AGT-ARCH-002 | W/A 정책 분할(`SDLC-R036`)에 따라 에이전트 전용 실행·컨텍스트·모델·안전(`SAFE-R011/012/017~019`)·Git(`GIT-R011~013`) 규칙은 `.agents/governance/`가 단독 소유한다. | `.agents/governance/`, `docs/99.templates/registry.json` (`policy_rule_ids`) |
-| AGT-ARCH-003 | Antigravity의 런타임 제공자 ID는 `antigravity`이며 모델명(Gemini)은 별도 메타데이터다. `.agents/agents/*.md`는 `tools` 목록을 아직 채택·관측하지 않았으므로 읽기 전용·오케스트레이션 역할은 `subagent: false`로 유지한다. | `.agents/providers/antigravity/provider.md`, `.agents/providers/antigravity/bindings.json`, `.agents/agents/*.md` |
+| AGT-ARCH-003 | Antigravity의 런타임 제공자 ID는 `antigravity`이며 모델명(Gemini)은 별도 메타데이터다. `.agents/agents/*.md` 17개 전 역할이 클래스별 `tools`, `commandExecutionPolicy`, `subagent: true`를 정적 투영으로 채택했으나, 네이티브 런타임 강제 여부는 별도 실측 전까지 미관측(`unobserved`)으로 구분한다. | `.agents/providers/antigravity/provider.md`, `.agents/providers/antigravity/bindings.json`, `.agents/agents/*.md` |
 | AGT-ARCH-004 | `.workspace-memory/`의 SQLite 저장소(`memory.sqlite3`, `sessions.sqlite3`, `analysis.sqlite3`, `runtime/forecast.sqlite3`)와 `identity.json`은 Git 제외 보조 상태이며, Task 상태·증거·승인·수용 판정이 아니다 (`CTX-R009`, `CTX-R022`, `CTX-R023`). | `scripts/workspace_memory.py`, `scripts/session_capture.py`, `scripts/session_analysis.py`, `scripts/work_forecast.py`, `scripts/work_observe.py` |
 | AGT-ARCH-005 | 프로젝트 설정으로 제공자 네이티브 메모리를 비활성화하며, 원문 대화 전문이나 시크릿을 저장소·체크포인트에 기록하지 않는다 (`CTX-R009`, `SAFE-R014`). | `.claude/settings.json`, `.codex/config.toml`, `.agents/governance/context-and-memory.md` |
 
@@ -108,7 +108,7 @@ flowchart TB
 
 1. **세션 시작 및 요청 접수**: 제공자 훅(`SessionStart`, `UserPromptSubmit`/`PreInvocation`)이 `.git/request-briefs/`에 요청 영수증(프롬프트 해시, 현재 브랜치, `POLICY_FILES` 해시)을 기록하고 `session_capture.py`에 수명주기 행을 남긴다.
 2. **브리프 표시 및 첫 변경 승인**: 에이전트는 사용자에게 목표·범위·유지·변경·질문·검증을 제시한 뒤 `request_brief.py record`로 영수증에 바인딩한다. 첫 변경은 비정책 파일에서 `provider_write_guard.py`가 승인(`admitted`)하며, 그 전에 브랜치나 `POLICY_FILES`가 바뀌면 `BRIEF-STALE`로 거절된다.
-3. **권한·위임 경계**: Claude는 `.claude/skills/<id>` 심볼릭 링크와 `disable-model-invocation: true`, Codex는 `.agents/skills/`와 sidecar 설정, Antigravity는 `.agents/skills/`(저장소 정책상 명시적 호출)와 `.agents/agents/`를 사용한다. Codex의 현재 ChatGPT 계정 모델 제한으로 인한 위임 `DEFER`와 호스트 `bwrap` 실패, Antigravity의 `tools` 미채택·세션 모델 상속 미관측 등 제공자별 런타임 한계는 각 제공자 노트가 정본으로 유지한다.
+3. **권한·위임 경계**: Claude는 `.claude/skills/<id>` 심볼릭 링크와 `disable-model-invocation: true`, Codex는 `.agents/skills/`와 sidecar 설정, Antigravity는 `.agents/skills/`(저장소 정책상 명시적 호출)와 `.agents/agents/`를 사용한다. Codex의 현재 ChatGPT 계정 모델 제한으로 인한 위임 `DEFER`와 호스트 `bwrap` 실패, Antigravity의 `tools` 정적 투영 대비 런타임 강제 미관측·세션 모델 상속 미관측 등 제공자별 런타임 한계는 각 제공자 노트가 정본으로 유지한다.
 4. **압축·재개 및 메모리**: 긴 작업은 시크릿·원문 전문을 제외한 체크포인트와 `.workspace-memory/memory.sqlite3` 의사결정 맥락으로 재개하되, 실행 상태와 완료 증거는 항상 Stage 03 Task와 Git 이력에서 재관측한다.
 
 #### 품질 속성 및 제약

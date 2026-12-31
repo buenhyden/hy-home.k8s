@@ -12,9 +12,9 @@ updated: "{{UPDATED}}"
 
 ### 본문과 규칙
 
-<!-- 작성 규칙: Give authors one form for a stage README: a human index that states the stage responsibility, lists its current items, and routes readers to the create, review and transition rules and to its upstream, downstream, policy and template documents. -->
+<!-- 작성 규칙: 스테이지 README의 단일 양식을 제공한다: 스테이지 책임과 현재 항목을 나열하고, 생성·검토·전이 규칙과 상위·하위·정책·템플릿 문서로 독자를 연결하는 사람용 인덱스다. -->
 
-<!-- 작성 규칙: A stage README owns the human-facing index of a documentation stage and routes readers to canonical owners; it restates no detailed policy and holds no agent-only instruction. -->
+<!-- 작성 규칙: 스테이지 README는 문서 단계의 사람용 인덱스를 소유하며 독자를 정본 소유자로 연결한다; 세부 정책을 복제하지 않으며 에이전트 전용 지침을 두지 않는다. -->
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
 

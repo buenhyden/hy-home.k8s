@@ -12,9 +12,9 @@ updated: "{{UPDATED}}"
 
 ### 본문과 규칙
 
-<!-- 작성 규칙: Give authors one form for an implementation README: a human document for a code, configuration, agent or provider folder that states the service role, its supported environment, its interfaces, how to develop and check it, and where to operate it. -->
+<!-- 작성 규칙: 구현 폴더 README의 단일 양식을 제공한다: 코드, 설정, 에이전트 또는 제공자 폴더의 역할, 지원 환경, 인터페이스, 개발·검증 방법 및 운영 소유처를 설명하는 사람용 문서다. -->
 
-<!-- 작성 규칙: An implementation README owns the human-facing description of its folder and routes readers to canonical owners; it restates no detailed policy and holds no agent-only instruction. -->
+<!-- 작성 규칙: 구현 README는 해당 폴더의 사람용 설명을 소유하며 독자를 정본 소유자로 연결한다; 세부 정책을 복제하지 않으며 에이전트 전용 지침을 두지 않는다. -->
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
 

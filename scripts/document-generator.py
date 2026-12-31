@@ -45,7 +45,16 @@ from common_document_contract import (  # noqa: E402
     section_rules,
 )
 
-SHARED = ("TITLE", "OWNER", "UPDATED", "ARTIFACT_ID", "PARENT_ID")
+SHARED = (
+    "TITLE",
+    "OWNER",
+    "UPDATED",
+    "ARTIFACT_ID",
+    "PARENT_ID",
+    "SUBJECT",
+    "CREATED",
+)
+DEFAULT_SUBJECT = "hy-home.k8s"
 SHARED_MARKER = re.compile(r"\{\{(" + "|".join(SHARED) + r")\}\}")
 PLACEHOLDER = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 NATIVE_PLACEHOLDER = re.compile(r"__[A-Z][A-Z0-9_]*__")
@@ -283,6 +292,7 @@ def generate(
     owner: str,
     target: str,
     *,
+    subject: str = DEFAULT_SUBJECT,
     today: dt.date | None = None,
     registry: Registry | None = None,
 ) -> str:
@@ -303,6 +313,7 @@ def generate(
     template = _template(root, profile)
     _check_input("title", title)
     _check_input("owner", owner)
+    _check_input("subject", subject)
 
     path = _target(root, target)
     try:
@@ -343,6 +354,8 @@ def generate(
         "UPDATED": today.isoformat(),
         "ARTIFACT_ID": identity,
         "PARENT_ID": None if parent is None else parent[1],
+        "SUBJECT": subject,
+        "CREATED": today.isoformat(),
     }
     text = SHARED_MARKER.sub(
         lambda found: values[found.group(1)] or found.group(0), template
@@ -426,12 +439,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--profile", required=True)
     parser.add_argument("--title", required=True)
     parser.add_argument("--owner", required=True)
+    parser.add_argument("--subject", default=DEFAULT_SUBJECT)
     parser.add_argument("target")
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     root = Path(arguments.root).resolve()
     try:
         text = generate(
-            root, arguments.profile, arguments.title, arguments.owner, arguments.target
+            root,
+            arguments.profile,
+            arguments.title,
+            arguments.owner,
+            arguments.target,
+            subject=arguments.subject,
         )
         create_exclusive(root, PurePosixPath(arguments.target), text)
     except Refusal as refusal:

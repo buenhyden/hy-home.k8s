@@ -25,7 +25,16 @@ class DependencyReleaseAgeTest(unittest.TestCase):
     def setUp(self) -> None:
         self.policy = AGE.load_policy(ROOT)
 
-    def earliest(self, bump="minor", released=7, security=False, name="pkg"):
+    def earliest(
+        self,
+        bump="minor",
+        released=7,
+        security=False,
+        name="pkg",
+        severity=None,
+        cvss=None,
+        kev=False,
+    ):
         return AGE.not_before(
             self.policy,
             ecosystem="pip",
@@ -33,6 +42,9 @@ class DependencyReleaseAgeTest(unittest.TestCase):
             bump=bump,
             released_at=days_ago(released),
             security_fix=security,
+            security_severity=severity,
+            cvss=cvss,
+            kev=kev,
             now=NOW,
         )
 
@@ -40,6 +52,8 @@ class DependencyReleaseAgeTest(unittest.TestCase):
         ages = self.policy["minimum_age_days"]
         self.assertEqual((ages["patch"], ages["minor"], ages["major"]), (7, 7, 14))
         self.assertEqual(ages["security"], 0)
+        self.assertEqual(self.policy["security_bypass_min_severity"], "high")
+        self.assertEqual(self.policy["security_bypass_min_cvss"], 7.0)
         self.assertEqual(self.policy["trusted"]["default_days"], 2)
 
     def test_ordinary_major_and_security_boundaries(self) -> None:
@@ -47,7 +61,33 @@ class DependencyReleaseAgeTest(unittest.TestCase):
         self.assertGreater(self.earliest("minor", 6.9), NOW)
         self.assertEqual(self.earliest("major", 14), NOW)
         self.assertGreater(self.earliest("major", 13.9), NOW)
-        self.assertEqual(self.earliest("major", 0, security=True), days_ago(0))
+        # R1: Only High/Critical (CVSS >= 7.0 or KEV) security fixes bypass cooldown.
+        self.assertEqual(
+            self.earliest("major", 0, security=True, severity="high"), days_ago(0)
+        )
+        self.assertEqual(
+            self.earliest("major", 0, security=True, severity="critical"), days_ago(0)
+        )
+        self.assertEqual(
+            self.earliest("major", 0, security=True, cvss=7.0), days_ago(0)
+        )
+        self.assertEqual(
+            self.earliest("major", 0, security=True, kev=True), days_ago(0)
+        )
+        # Low, moderate, CVSS < 7.0, or unspecified severity keep normal cooldown.
+        for kwargs in (
+            {"severity": "low"},
+            {"severity": "moderate"},
+            {"cvss": 6.9},
+            {},
+        ):
+            with self.subTest(kwargs=kwargs):
+                self.assertGreater(
+                    self.earliest("patch", 6.9, security=True, **kwargs), NOW
+                )
+                self.assertEqual(
+                    self.earliest("patch", 7, security=True, **kwargs), NOW
+                )
 
     def test_a_trusted_package_shortens_only_a_minor_or_patch_wait(self) -> None:
         for days in (1, 2, 3):
@@ -89,12 +129,17 @@ class DependencyReleaseAgeTest(unittest.TestCase):
             (("minimum_age_days", "patch"), 6),
             (("minimum_age_days", "major"), 13),
             (("minimum_age_days", "security"), 1),
+            (("security_bypass_min_severity",), "moderate"),
+            (("security_bypass_min_cvss",), 6.9),
             (("trusted", "default_days"), 4),
             (("trusted", "allowed_days"), [1, 2, 3, 7]),
         ):
             with self.subTest(path=path), tempfile.TemporaryDirectory() as temp:
                 data = copy.deepcopy(source)
-                data[path[0]][path[1]] = value
+                if len(path) == 1:
+                    data[path[0]] = value
+                else:
+                    data[path[0]][path[1]] = value
                 target = Path(temp) / AGE.POLICY_PATH
                 target.parent.mkdir(parents=True)
                 target.write_text(json.dumps(data))

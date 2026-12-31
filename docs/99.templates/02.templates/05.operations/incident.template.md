@@ -14,11 +14,11 @@ artifact_id: "{{ARTIFACT_ID}}"
 
 ### 목적과 독자
 
-<!-- 작성 규칙: Give authors one form for an incident record that states the confirmed event, its impact, its timeline, its resolution and its evidence. -->
+<!-- 작성 규칙: 확인된 장애 사건과 그 영향, 타임라인, 해소 결과 및 증거를 기록하는 인시던트 문서의 단일 양식을 제공한다. -->
 
 ### 책임과 적용 범위
 
-<!-- 작성 규칙: An incident record owns the observed facts, timeline, mitigation, recovery verification and evidence of one event; causal analysis and corrective actions belong to the postmortem. -->
+<!-- 작성 규칙: 인시던트 문서는 단일 사건의 관측 사실, 타임라인, 완화 조치, 복구 검증 및 증거를 소유한다; 원인 분석과 시정 조치는 포스트모템에 둔다. -->
 
 ## 내용 계약
 

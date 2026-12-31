@@ -24,7 +24,7 @@ HTML_BLOCK = re.compile(
     r"|</?[A-Za-z][\w-]*(?:\s[^>]*)?/?>\s*$)",
     re.I,
 )
-AUTHOR_PROMPT = re.compile(r"<!--\s*Author prompt:(.*?)-->", re.S)
+AUTHOR_PROMPT = re.compile(r"<!--\s*(?:Author prompt|작성 규칙):(.*?)-->", re.S)
 
 
 def _body(text: str) -> str:

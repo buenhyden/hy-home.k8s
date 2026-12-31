@@ -54,6 +54,6 @@ jobs:
           PRE_COMMIT_HOME: ${{ runner.temp }}/pre-commit-cache
         run: |
           set -euo pipefail
-          printf '%s\0' .github/workflows/ci.yml README.md scripts/githooks/chained-hook.sh scripts/qa.py > "$RUNNER_TEMP/warm-paths.z"
+          printf '%s\0' .github/workflows/ci.yml .github/dependabot.yml README.md gitops/clusters/local/root-application.yaml scripts/githooks/chained-hook.sh scripts/qa.py > "$RUNNER_TEMP/warm-paths.z"
           python -I scripts/validate-selected-style.py --root . --config .pre-commit-config.yaml --markdown-config .markdownlint-cli2.yaml --ruff-config .ruff.toml --paths-file "$RUNNER_TEMP/warm-paths.z" --delimiter nul
           python -I scripts/validate-selected-nonstyle.py --root . --config .pre-commit-config.yaml --paths-file "$RUNNER_TEMP/warm-paths.z" --delimiter nul

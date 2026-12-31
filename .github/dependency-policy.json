@@ -7,6 +7,8 @@
     "major": 14,
     "security": 0
   },
+  "security_bypass_min_severity": "high",
+  "security_bypass_min_cvss": 7.0,
   "trusted": {
     "allowed_days": [
       1,

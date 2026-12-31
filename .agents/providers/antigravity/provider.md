@@ -1,10 +1,10 @@
 ---
 title: "Antigravity Provider Notes"
-version: "0.7.4"
+version: "0.7.5"
 type: "governance/provider"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # Antigravity Provider Notes
@@ -55,7 +55,10 @@ folder `AGENTS.md` below the root by itself.
 - `pre-tool` maps a call onto `scripts/provider_write_guard.py --provider
   antigravity`; it answers `allow` only when the guard admits the change and
   `deny` on any refusal, adapter failure, unknown event, undocumented
-  argument, path outside the workspace, command not run in the workspace
+  argument, path outside the workspace (except `write_file`/`edit_file` inside
+  the session's own `$ANTIGRAVITY_APP_DATA_DIR/brain/<conversationId>/`
+  artifact directory with no symlink traversal and matching
+  `ANTIGRAVITY_CONVERSATION_ID`), command not run in the workspace
   root or command that asks to bypass the terminal sandbox. A relative `Path` is joined to the
   event `cwd`. The guard's user message is returned as the `allow` reason.
 - A user input that differs from the session's current request takes a new
@@ -131,17 +134,18 @@ folder `AGENTS.md` below the root by itself.
   [paid plan](https://antigravity.google/docs/models/); Helium is on every plan.
 - The validator classes
   `run_command` as a read tool for a binding's class ceiling; that is
-  advisory, as for Claude's `Bash`, because a shell can write. Until a `tools` list is
-  adopted and observed, Antigravity does not enforce the permission ceiling from these
-  files: a child takes its parent's tools and permissions. A read-only or
-  orchestration role is therefore not invocable until its read tools
-  are bound and observed, and a mutating role holds its scope only through
-  the role text. Observed on `agy` 1.5.29 (2026-12-12, agent-run with the
-  operator's approval): the invocable custom agents were exactly the nine
-  projections with `subagent: true`, and one `invoke_subagent` turn ran two
-  `self` children that overlapped.
+  advisory, as for Claude's `Bash`, because a shell can write. All seventeen
+  `.agents/agents/*.md` projections statically declare class-scoped `tools`,
+  `commandExecutionPolicy` and `subagent: true`; however, until native runtime
+  enforcement of those fields is directly observed, static parity alone does
+  not prove runtime confinement and mutating roles still rely on the role text
+  and the write guard. Historically observed on `agy` 1.5.29 (2026-12-12,
+  agent-run with the operator's approval): prior to adopting `tools` across all
+  seventeen projections, the invocable custom agents were the nine projections
+  then marked `subagent: true`, and one `invoke_subagent` turn ran two `self`
+  children that overlapped.
 - Skills: Antigravity documents `.agents/skills/<name>/SKILL.md` as its
-  workspace skill path, so it reads the same seventeen canonical skills as
+  workspace skill path, so it reads the same eighteen canonical skills as
   the other providers, with no copy and no wrapper of the same name. It may
   pick a skill by relevance as well as by an explicit request. The
   `disable-model-invocation` key is Claude's switch and Codex keeps its own
@@ -149,7 +153,7 @@ folder `AGENTS.md` below the root by itself.
   repository's policy for Antigravity, not a native guarantee. Which skills
   it discovers and how a personal or plugin skill of the same name ranks were
   open until observed. Observed on `agy` 1.5.29 (2026-12-12): none of the
-  seventeen repository skills, all `disable-model-invocation: true`, is in
+  seventeen repository skills then registered, all `disable-model-invocation: true`, is in
   the model-visible list, and an explicit `/docs-stage-routing` delivered that
   skill's body verbatim; same-name ranking stays
   `UNKNOWN`.

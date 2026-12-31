@@ -25,7 +25,15 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 TODAY = dt.date(2026, 11, 14)
-SHARED_MARKERS = ("TITLE", "OWNER", "UPDATED", "ARTIFACT_ID", "PARENT_ID")
+SHARED_MARKERS = (
+    "TITLE",
+    "OWNER",
+    "UPDATED",
+    "ARTIFACT_ID",
+    "PARENT_ID",
+    "SUBJECT",
+    "CREATED",
+)
 
 
 def load_module(name: str, path: Path):
@@ -53,6 +61,56 @@ LOADER = importlib.import_module("frontmatter_yaml")
 # Numbers are fixture values the caller writes; the generator allocates none.
 SPEC = "docs/03.specs/9001-sample"
 SAMPLES: dict[str, tuple[str, str | None, str | None]] = {
+    "workspace/project": (
+        "docs/00.workspace/01.project/9001-sample.md",
+        "WS-PRJ-9001",
+        None,
+    ),
+    "workspace/glossary": (
+        "docs/00.workspace/01.project/9002-glossary.md",
+        "WS-PRJ-9002",
+        None,
+    ),
+    "workspace/architecture-description": (
+        "docs/00.workspace/02.architecture/01.descriptions/9001-sample.md",
+        "WS-AD-9001",
+        None,
+    ),
+    "workspace/architecture-decision": (
+        "docs/00.workspace/02.architecture/02.decisions/9001-sample.md",
+        "WS-ADR-9001",
+        None,
+    ),
+    "workspace/process-policy": (
+        "docs/00.workspace/03.process/9001-sample.md",
+        "WS-PRC-9001",
+        None,
+    ),
+    "workspace/quality-standard": (
+        "docs/00.workspace/04.quality/9001-sample.md",
+        "WS-QUA-9001",
+        None,
+    ),
+    "workspace/environment-spec": (
+        "docs/00.workspace/05.environment/9001-sample.md",
+        "WS-ENV-9001",
+        None,
+    ),
+    "workspace/maintenance-guide": (
+        "docs/00.workspace/06.maintenance/9001-sample.md",
+        "WS-MNT-9001",
+        None,
+    ),
+    "product/architecture-description": (
+        "docs/02.architecture/01.descriptions/9001-sample.md",
+        "PROD-AD-9001",
+        None,
+    ),
+    "product/architecture-decision": (
+        "docs/02.architecture/02.decisions/9001-sample.md",
+        "PROD-ADR-9001",
+        None,
+    ),
     "sdlc/requirement": ("docs/01.requirements/9001-sample.md", "REQ-9001", None),
     "sdlc/spec": (f"{SPEC}/spec.md", "SPEC-9001", None),
     "sdlc/plan": (f"{SPEC}/plan.md", "SPEC-9001-PLAN-0001", "SPEC-9001"),
@@ -243,10 +301,24 @@ class TreeCase(unittest.TestCase):
         return path
 
     def generate(
-        self, profile, target, *, title="Sample Title", owner="platform", registry=None
+        self,
+        profile,
+        target,
+        *,
+        title="Sample Title",
+        owner="platform",
+        subject="hy-home.k8s",
+        registry=None,
     ):
         return GENERATOR.generate(
-            self.root, profile, title, owner, target, today=TODAY, registry=registry
+            self.root,
+            profile,
+            title,
+            owner,
+            target,
+            subject=subject,
+            today=TODAY,
+            registry=registry,
         )
 
     def run_main(self, *arguments: str) -> tuple[int, str, str]:
@@ -272,6 +344,8 @@ class TreeCase(unittest.TestCase):
             inputs.get("title", "Sample Title"),
             "--owner",
             inputs.get("owner", "platform"),
+            "--subject",
+            inputs.get("subject", "hy-home.k8s"),
             target,
         )
         self.assertEqual(code, 2, err)
@@ -355,6 +429,8 @@ class RoundTripTests(TreeCase):
                     "UPDATED": "2026-11-14",
                     "ARTIFACT_ID": identity,
                     "PARENT_ID": parent,
+                    "SUBJECT": "hy-home.k8s",
+                    "CREATED": "2026-11-14",
                 }
                 expected = template
                 for name, value in markers.items():
@@ -387,6 +463,10 @@ class RoundTripTests(TreeCase):
                 self.assertEqual(
                     data.get("parent_ids"), None if parent is None else [parent]
                 )
+                if "created" in template_data:
+                    self.assertEqual(data["created"], "2026-11-14")
+                if isinstance(template_data.get("scope"), dict):
+                    self.assertEqual(data["scope"]["subject"], "hy-home.k8s")
 
                 found = PROFILE_CHECK.validate_document_text(
                     text, PurePosixPath(target), profile, "strict", today=TODAY
@@ -615,7 +695,7 @@ class InputRefusalTests(TreeCase):
             "marker": "x {{ARTIFACT_ID}} y",
         }
         for name, value in bad.items():
-            for field in ("title", "owner"):
+            for field in ("title", "owner", "subject"):
                 with self.subTest(field=field, value=name):
                     self.refuse(
                         "GENERATOR-INPUT", "operation/guide", target, **{field: value}

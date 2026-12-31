@@ -1,6 +1,6 @@
 ---
 title: "Common Document Contract v9 and Governed Router Envelopes"
-version: "2.1.4"
+version: "2.1.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
@@ -147,7 +147,8 @@ pointed at their role body. Edition 1.3.0 (adopted 2026-12-23) extends the rule 
 the decision, architecture, requirement, role, rule, provider, workflow and
 workspace forms, whose documents carried the same pointer sentences.
 
-A numbered stage document declares its Registry-fixed `layer`. A profile with
+Workspace and product architecture profiles declare `scope` (`subject` and
+`layer`) instead of a top-level `layer` key. A profile with
 stable identity declares `artifact_id`. Router READMEs declare neither
 `artifact_id` nor lifecycle binding; their `status: active` is a routing
 constant, not an artifact lifecycle state. Governance documents without stable
@@ -165,7 +166,7 @@ array grammar in this repository. The Registry owns per-profile required,
 optional, forbidden, ordered, constant and enumerated facts.
 
 Markdown value placeholders use "&#123;&#123;UPPER_SNAKE_CASE&#125;&#125;"; author guidance uses
-`<!-- Author prompt: ... -->`; native templates use `__UPPER_SNAKE_CASE__`. A
+`<!-- 작성 규칙: ... -->` (or legacy `<!-- Author prompt: ... -->` in native payloads); native templates use `__UPPER_SNAKE_CASE__`. A
 template's `version: 0.1.0` is the initial version of the document it creates,
 not a template revision. The Registry contract version owns template
 evolution.

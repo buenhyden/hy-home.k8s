@@ -45,6 +45,7 @@ class UpstreamVersionsTest(unittest.TestCase):
         demo,
         k3s=(("v1.36.8+k3s1", "2026-01-01T00:00:00Z", False),),
         trusted=(),
+        advisories=None,
     ):
         old = "2026-01-01T00:00:00Z"
         pages = {
@@ -100,7 +101,7 @@ class UpstreamVersionsTest(unittest.TestCase):
             policy = json.loads((ROOT / ".github/dependency-policy.json").read_text())
             policy["trusted"]["packages"] = list(trusted)
             (root / ".github/dependency-policy.json").write_text(json.dumps(policy))
-            return CHECK.report(root, read, NOW)
+            return CHECK.report(root, read, NOW, advisories=advisories)
 
     def test_the_token_goes_to_the_github_api_only_and_never_with_a_redirect(self):
         with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "synthetic"}):
@@ -189,6 +190,20 @@ class UpstreamVersionsTest(unittest.TestCase):
         )
         self.assertTrue(attention)
         self.assertIn("| v1.36.8+k3s2 | patch | 2026-01-30 | 없음 |", text)
+
+    def test_high_severity_advisory_bypasses_wait_while_moderate_waits(self):
+        demo = index(
+            demo={"v1.0.0": "2026-01-01T00:00:00Z", "v1.0.1": "2026-01-30T00:00:00Z"}
+        )
+        mod_text, _ = self.report(
+            demo, advisories={("demo", "v1.0.1"): {"severity": "moderate", "cvss": 5.3}}
+        )
+        self.assertIn("| 2026-01-30 | 없음 |", mod_text)
+        high_text, _ = self.report(
+            demo, advisories={("demo", "v1.0.1"): {"severity": "high", "cvss": 7.5}}
+        )
+        self.assertIn("| 2026-01-30 | v1.0.1 |", high_text)
+        self.assertIn("High/Critical(CVSS >= 7.0 또는 KEV)", high_text)
 
     def test_an_unreadable_or_incomplete_index_is_never_current(self):
         for demo in (

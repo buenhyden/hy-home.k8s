@@ -1531,6 +1531,8 @@ class MetadataAndStyleCiContractTests(unittest.TestCase):
                 build["env"], {"PRE_COMMIT_HOME": step["env"]["PRE_COMMIT_HOME"]}
             )
         self.assertNotIn("install-hooks", build["run"])
+        self.assertIn("gitops/", build["run"])
+        self.assertIn(".github/dependabot.yml", build["run"])
 
     def test_title_metadata_keeps_exact_trusted_base_and_fail_closed_code(self):
         import copy

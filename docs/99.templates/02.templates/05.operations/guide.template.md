@@ -14,11 +14,11 @@ artifact_id: "{{ARTIFACT_ID}}"
 
 ### 목적과 독자
 
-<!-- 작성 규칙: Give authors one form for a guide that explains or walks a reader through a stable operating procedure. -->
+<!-- 작성 규칙: 안정된 운영 절차를 설명하거나 독자를 안내하는 가이드 문서의 단일 양식을 제공한다. -->
 
 ### 책임과 적용 범위
 
-<!-- 작성 규칙: A guide owns how a reader reaches and checks one operating outcome; execution and recovery steps stay with runbooks and rules stay with policies. -->
+<!-- 작성 규칙: 가이드는 독자가 하나의 운영 결과에 도달하고 확인하는 방법을 소유한다; 실행·복구 단계는 런북에, 규칙은 정책에 둔다. -->
 
 ## 내용 계약
 

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -40,7 +41,7 @@ TOOL_FIELDS = {
 # second path or working directory cannot reach the tool unseen by the guard.
 ALLOWED_ARGS = {
     "write_file": {"Path", "Content", "Overwrite", "Append", "ArtifactMetadata"},
-    "edit_file": {"Path", "Target", "Replacement", "ArtifactMetadata"},
+    "edit_file": {"Path", "Target", "Replacement", "Edits", "ArtifactMetadata"},
     "run_command": {
         "CommandLine",
         "Cwd",
@@ -93,6 +94,60 @@ def _current_request(event: dict, project: str) -> None:
         store.intake({"session_id": session, "prompt": prompt}, "antigravity", project)
 
 
+def _artifact_target(name: str, args: dict, event: dict, session: str) -> str | None:
+    """Allow Antigravity write_file/edit_file inside its own conversation brain dir."""
+    if name not in ("write_file", "edit_file"):
+        return None
+    if (
+        not session
+        or "/" in session
+        or "\\" in session
+        or session in (".", "..")
+        or "\0" in session
+    ):
+        return None
+    env_session = os.environ.get("ANTIGRAVITY_CONVERSATION_ID")
+    if env_session and env_session != session:
+        return None
+    app_data = os.environ.get("ANTIGRAVITY_APP_DATA_DIR")
+    if not app_data or not Path(app_data).is_absolute() or not Path(app_data).is_dir():
+        return None
+    source, _ = TOOL_FIELDS[name]
+    value = args.get(source)
+    if not isinstance(value, str) or not value or "\0" in value:
+        return None
+    path = Path(value)
+    if not path.is_absolute():
+        cwd = event.get("cwd")
+        if not isinstance(cwd, str) or not Path(cwd).is_absolute():
+            return None
+        path = Path(cwd) / path
+    if ".." in path.parts:
+        return None
+    brain_root = Path(app_data).resolve() / "brain" / session
+    try:
+        rel = path.relative_to(brain_root)
+    except ValueError:
+        try:
+            resolved = path.resolve()
+            rel = resolved.relative_to(brain_root)
+        except ValueError:
+            return None
+    # Reject any symlink component inside the conversation artifact directory.
+    cursor = brain_root
+    if cursor.is_symlink():
+        return None
+    for part in rel.parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            return None
+    try:
+        path.resolve().relative_to(brain_root)
+    except ValueError:
+        return None
+    return str(path.resolve())
+
+
 def _target(name: str, args: dict, event: dict, project: str) -> str | None:
     source, _ = TOOL_FIELDS[name]
     value = args.get(source)
@@ -143,6 +198,8 @@ def pre_tool(event: dict) -> dict:
     project = _project_dir(event)
     if project is None:
         return _deny("HOOK-PATH-ROOT: expected exactly one workspace path")
+    if _artifact_target(name, args, event, session) is not None:
+        return {"decision": "allow"}
     value = _target(name, args, event, project)
     if value is None:
         return _deny(f"HOOK-PATH-ROOT: {name} {source} is outside the workspace")

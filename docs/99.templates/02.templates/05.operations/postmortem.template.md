@@ -14,11 +14,11 @@ artifact_id: "{{ARTIFACT_ID}}"
 
 ### 목적과 독자
 
-<!-- 작성 규칙: Give authors one form for a postmortem that records the root cause, the confirmed impact, the corrective actions and their evidence for one incident. -->
+<!-- 작성 규칙: 단일 인시던트의 근본 원인, 확인된 영향, 시정 조치 및 증거를 기록하는 포스트모템 문서의 단일 양식을 제공한다. -->
 
 ### 책임과 적용 범위
 
-<!-- 작성 규칙: A postmortem owns the causal analysis, contributing factors, corrective actions and review decision for one incident; the observed facts and timeline stay in the incident record. -->
+<!-- 작성 규칙: 포스트모템은 단일 인시던트의 원인 분석, 기여 요인, 시정 조치 및 검토 결정을 소유한다; 관측 사실과 타임라인은 인시던트 기록에 둔다. -->
 
 ## 내용 계약
 
