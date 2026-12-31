@@ -1507,6 +1507,7 @@ class PlantedModuleTests(unittest.TestCase):
             **os.environ,
             BRIEF.STATE_ENV: self.state,
             "CLAUDE_PROJECT_DIR": str(self.root),
+            "PYTHONPATH": str(self.root / "scripts"),
         }
         result = subprocess.run(
             command,
@@ -1522,10 +1523,20 @@ class PlantedModuleTests(unittest.TestCase):
         return result
 
     def test_the_claude_and_codex_hooks_ignore_it(self) -> None:
-        for adapter in sorted(self.root.glob(".c*/hooks/*.sh")):
+        event = {
+            "session_id": "planted",
+            "hook_event_name": "SessionStart",
+            "prompt": "fix the link",
+            "cwd": str(self.root),
+        }
+        adapters = sorted(self.root.glob(".c*/hooks/*.sh"))
+        self.assertGreater(len(adapters), 6)
+        for adapter in adapters:
             with self.subTest(adapter=str(adapter.relative_to(self.root))):
                 self.mark.unlink(missing_ok=True)
-                self.run_command(["bash", str(adapter)], {"session_id": "planted"})
+                result = self.run_command(["bash", str(adapter)], event)
+                if adapter.name == "request-intake.sh":
+                    self.assertIn("additionalContext", result.stdout)
 
     def test_the_write_guard_still_refuses(self) -> None:
         for target, code in (
@@ -1584,14 +1595,24 @@ class PlantedModuleTests(unittest.TestCase):
         event = {
             "conversationId": "planted",
             "workspacePaths": [str(self.root)],
-            "toolCall": {"name": "write_file", "args": {"Path": "/etc/hosts"}},
+            "cwd": str(self.root),
+            "lastUserInput": "fix the link",
+            "toolCall": {
+                "name": "write_file",
+                "args": {"Path": str(self.root / "scripts/README.md"), "Content": "x"},
+            },
         }
         for command in sorted(commands):
             with self.subTest(command=command):
                 self.mark.unlink(missing_ok=True)
                 result = self.run_command(["sh", "-c", command], event)
                 if "pre-tool" in command:
-                    self.assertEqual(json.loads(result.stdout)["decision"], "deny")
+                    # The refusal of the guard itself, not of a launcher that failed.
+                    answer = json.loads(result.stdout)
+                    self.assertEqual(answer["decision"], "deny")
+                    self.assertIn("BRIEF-NOT-SHOWN", answer["reason"])
+                if "hook.py intake" in command:
+                    self.assertTrue(list(Path(self.state).rglob("*.json")))
 
 
 if __name__ == "__main__":
