@@ -222,6 +222,23 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             git("mv", guide, moved)
             self.assertLessEqual(every, select(guide, moved))
 
+    def test_a_git_failure_never_hides_a_deletion(self) -> None:
+        """Without an answer the selection stops instead of leaving gates out."""
+
+        path = "docs/05.operations/01.guides/0001-example.md"
+        failed = subprocess.CompletedProcess([], 128, b"", b"")
+        with tempfile.TemporaryDirectory() as directory:
+            for outcome in ({"side_effect": OSError()}, {"return_value": failed}):
+                with (
+                    self.subTest(outcome=outcome),
+                    mock.patch.object(self.validator, "run_bounded_process", **outcome),
+                    self.assertRaises(self.validator.ContractError) as refused,
+                ):
+                    self.validator.select_paths(
+                        self.contract, [path], "affected", Path(directory)
+                    )
+                self.assertEqual(refused.exception.code, "SURFACE-GIT-HISTORY")
+
     def test_deleted_unmatched_path_selects_only_regressions(self) -> None:
         def git(root: Path, *args: str) -> None:
             subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)

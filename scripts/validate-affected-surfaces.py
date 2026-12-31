@@ -555,17 +555,23 @@ def reject_symlink_traversal(
 
 
 def _tracked_at(root: Path, path: str, revision: str) -> bool:
+    """Whether the revision holds this file; a Git failure is never a "no"."""
+    name = normalize_path(path)
+    command = ["git", "--literal-pathspecs", "ls-tree", "-z", "--full-tree"]
     try:
         completed = run_bounded_process(
-            ["git", "cat-file", "-e", f"{revision}:{normalize_path(path)}"],
+            [*command, revision, "--", name],
             cwd=root,
             timeout=15,
             stdout_limit=MAX_GIT_STDERR_BYTES,
             stderr_limit=MAX_GIT_STDERR_BYTES,
         )
     except BoundedOutputError, OSError, subprocess.SubprocessError, ValueError:
-        return False
-    return completed.returncode == 0
+        fail("SURFACE-GIT-HISTORY", "bounded Git history read failed")
+    if completed.returncode != 0:
+        fail("SURFACE-GIT-HISTORY", "Git history read exited non-zero")
+    metadata, _, found = completed.stdout.rstrip(b"\0").partition(b"\t")
+    return found == name.encode() and metadata.split()[1:2] == [b"blob"]
 
 
 def _path_is_absent(root: Path, path: str) -> bool:
