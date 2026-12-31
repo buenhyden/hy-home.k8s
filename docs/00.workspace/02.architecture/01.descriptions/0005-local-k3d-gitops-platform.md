@@ -1,6 +1,6 @@
 ---
 title: "로컬 k3d GitOps 플랫폼 아키텍처"
-version: "1.2.1"
+version: "1.2.2"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
@@ -30,7 +30,7 @@ created: "2026-12-30"
 **상위 요구사항 및 제품 결정 연계**
 
 - **요구사항 정본**: [REQ-0001](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md) (Argo Rollouts), [REQ-0002](../../../01.requirements/0002-argo-notifications-slack.md) (Argo Notifications Slack), [REQ-0004](../../../01.requirements/0004-current-local-gitops-platform.md) (로컬 GitOps 플랫폼·전달 보증).
-- **제품 결정**: 구현된 결정의 이유와 거절한 선택은 [유효한 결정](#decisions-in-force)과 운영 정책의 "선택 이유와 버린 대안"에 있다. 아직 구현하지 않은 결정만 `docs/02.architecture/02.decisions/`에 두며, 구현된 기록은 삭제 승인을 받을 때까지만 그곳에 남는다.
+- **제품 결정**: 구현된 결정의 이유와 거절한 선택은 [유효한 결정](#decisions-in-force)과 운영 정책의 "선택 이유와 버린 대안"에 있다. 아직 구현하지 않은 결정만 `docs/02.architecture/02.decisions/`에 둔다.
 - **운영자 진입 가이드**: [GDE-0005](../../../05.operations/01.guides/0005-local-gitops-platform.md)가 소유 지도와 정책·런북 진입점을 제공한다.
 
 ##### Lifecycle Traceability

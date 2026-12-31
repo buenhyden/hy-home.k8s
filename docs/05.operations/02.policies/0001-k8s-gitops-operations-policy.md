@@ -1,6 +1,6 @@
 ---
 title: "K8s GitOps Platform Operations Policy"
-version: "2.3.0"
+version: "2.3.1"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -56,7 +56,7 @@ artifact_id: "POL-0001"
 | namespace별 Pod Security 수준 (`GITOPS-R022`) | 안전하다고 확인된 namespace는 `restricted`를 강제한다. Helm namespace가 기준에 맞는다는 것은 고정한 chart 버전에서만 확인된 사실이며, chart 업그레이드가 위반을 만들면 그 namespace의 수준을 다시 본다. `argocd`는 chart 회귀가 ArgoCD 자신을 막지 않도록 `enforce` 없이 `audit`·`warn`으로 관찰한다. `istio-system`은 `istio-cni-node` 때문에 `privileged`로 예외다. | 확인 없이 전체 `enforce`: 가정이 틀리면 정상 pod까지 거부된다. `warn`·`audit`만 사용: 이미 안전한 곳의 보호를 포기한다. `enforce` version 미고정: Kubernetes 업그레이드만으로 거부가 시작될 수 있다. `audit`·`warn` version 고정: 앞으로 강화될 기준을 미리 볼 수 없다. |
 | ArgoCD를 Helm으로 설치하고 App-of-Apps와 ApplicationSet으로 선언 (`GITOPS-R024`) | 설치, 업그레이드, rollback 방식이 하나로 정해지고 AppProject 경계로 권한이 나뉜다. 대신 Helm values schema 변화를 계속 따라가야 한다. multi-cluster 관리와 ArgoCD plugin 확장은 범위 밖이다. | 공식 `install.yaml`에 kustomize patch: 외부 backend와 설정이 늘수록 patch가 복잡해진다. operator로 ArgoCD 설치: 로컬 범위에는 배울 것과 운영할 것이 과하다. |
 | OpenBao를 쓰되 Kubernetes의 `vault-*` 이름은 유지 (`GITOPS-R004`~`GITOPS-R006`) | 외부 workspace가 Vault를 은퇴시켜 실제 backend에 맞췄다. 이름을 두면 변경이 endpoint에만 그친다. 대신 이름이 제품명과 다르고, OpenBao의 Vault API 호환이 깨지면 ESO provider 선택을 다시 본다. | 식별자까지 `openbao-*`로 변경: ClusterSecretStore, 모든 ExternalSecret, NetworkPolicy, 검증기를 한꺼번에 바꿔야 해 시크릿 동기화가 끊길 수 있다. Vault 유지: 존재하지 않는 backend를 가리킨다. |
-| 외부 서비스는 host 주소와 게시 포트, gateway 이름으로 접근 (`GITOPS-R002`, `GITOPS-R005`) | 두 workspace가 docker network를 공유하지 않아 container를 다시 만들어도 계약이 깨지지 않고, OpenBao의 TLS를 검증한다. Prometheus와 Grafana는 외부 workspace가 host 포트로 게시하지 않기로 해 gateway 이름으로만 접근한다. 대신 외부 workspace의 포트 게시에 의존하고, bootstrap이 CoreDNS zone과 root CA ConfigMap을 관리해야 한다. | cluster를 자급자족하게 구성: 저장소와 시크릿 backend를 새로 소유해야 한다. 외부 container를 `k3d-hyhome`에 다시 연결: 외부 workspace 소유자의 결정과 충돌한다. |
+| 외부 서비스는 host 주소와 게시 포트, gateway 이름으로 접근 (`GITOPS-R002`, `GITOPS-R005`) | 두 workspace가 docker network를 공유하지 않아 container를 다시 만들어도 계약이 깨지지 않고, OpenBao의 TLS를 검증한다. Prometheus와 Grafana는 외부 workspace가 host 포트로 게시하지 않기로 해 gateway 이름으로만 접근한다. 기계 client는 Prometheus의 `/api/v1/` 경로만 Basic Auth로 쓸 수 있고, 다른 경로는 로그인으로 넘어가므로 302 응답을 정상의 증거로 보지 않는다. 대신 외부 workspace의 포트 게시에 의존하고, bootstrap이 CoreDNS zone과 root CA ConfigMap을 관리해야 한다. | cluster를 자급자족하게 구성: 저장소와 시크릿 backend를 새로 소유해야 한다. 외부 container를 `k3d-hyhome`에 다시 연결: 외부 workspace 소유자의 결정과 충돌한다. |
 | k8s 전용 router `192.168.0.14` (`GITOPS-R008`, `GITOPS-R018`) | k8s route를 이 저장소의 Ingress만으로 바꾸고, 외부 Traefik과 host 포트가 충돌하지 않으며, 이름만 봐도 응답하는 router를 안다. 대신 host에 주소가 하나 더 필요하고 LAN client가 새 이름을 해석해야 한다. 이 주소는 cluster를 만들 때 고정되어, 바꾸려면 cluster를 다시 만든다. | 외부 Traefik이 k8s route를 전달: route마다 두 저장소를 함께 바꿔야 해 운영자가 제외했다. 같은 주소의 다른 포트: 모든 URL에 포트가 붙고 OAuth redirect 설정이 복잡해진다. 이름을 MetalLB 주소로 해석: Docker bridge 주소라 LAN에서 닿지 않는다. |
 
 #### Rules
