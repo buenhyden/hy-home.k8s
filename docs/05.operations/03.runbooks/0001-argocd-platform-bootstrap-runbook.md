@@ -60,6 +60,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 - [ ] `fs.inotify.max_user_instances` 512 이상 (bootstrap이 미달 시 중단)
 - [ ] 외부 서비스 런타임은 별도 워크스페이스(repo)에서 기동됨 (`openbao`, `openbao-agent`, `mng-valkey`). Cluster는 management Valkey의 host `192.168.0.13:26379`에 닿는다(bootstrap이 이 도달성을 필수로 검사한다). 외부 `mng-pg`와 `dev-pg`의 기본 host publish는 각각 `127.0.0.1:25432`와 `127.0.0.1:25433`이고, `dev-valkey`는 Docker `dev_data_net` 안에서만 `6379`를 expose한다. 이 셋은 현재 K8s endpoint가 아니다. 과거 `postgres-ha`/`pg-router`와 Valkey cluster 절차는 현행 bootstrap 대상이 아니다
 - [ ] k3d network `k3d-hyhome`은 `infrastructure/k3d/k3d-cluster.yaml`의 `subnet` `10.250.0.0/24`로 고정된다. 재구축이면 이전 cluster의 container·network·volume과 `/srv/k3d-hyhome/server-db`의 데이터가 남아 있지 않고, 재사용이면 그 network의 subnet이 고정값과 같다(4단계의 재구축 사전 점검)
+- [ ] 새 cluster를 만들 때: `sudo`를 쓸 수 있고 `/srv/k3d-hyhome/server-db`가 빈 폴더로 있음. 폴더가 없을 때만 `sudo install -d -m 0700 /srv/k3d-hyhome/server-db`로 만든다(operator-approved). 비어 있지 않으면 RUN-0011 클러스터 재구축 1번을 따른다
 - [ ] k8s router 주소 `192.168.0.14`가 host에 할당되어 있고, 외부 Traefik이 모든 주소의 80/443을 점유하지 않음
 - [ ] (선택) `mng-pg` `127.0.0.1:25432`, `dev-pg` `127.0.0.1:25433`는 각 서비스 owner가 점검한다(bootstrap은 경고만 낸다). 이 localhost 결과를 K8s DB 접속으로 해석하지 않는다
 - [ ] k3d API가 `192.168.0.13:6550`에 bind되고 인증서 SAN에 그 주소가 있음(`infrastructure/k3d/k3d-cluster.yaml`). 이전 설정(`0.0.0.0`)으로 만든 cluster는 재생성한다. OpenBao Kubernetes auth `kubernetes_host`도 `https://192.168.0.13:6550`
@@ -129,7 +130,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    호스트 폴더 `/srv/k3d-hyhome/server-db`의 k3s 데이터베이스는 cluster를 지워도
    남는다. 새 cluster를 만들기 전에 [RUN-0011의 클러스터 재구축](./0011-openbao-cluster-integration-runbook.md#cluster-rebuild)
    1번에 따라 비어 있는지 확인한다. bootstrap도 새 cluster를 만들기 직전에 `sudo`로
-   이 폴더를 읽어, 비어 있지 않거나 읽을 수 없으면 중단한다.
+   이 폴더를 읽어, 폴더가 없거나 비어 있지 않거나 읽을 수 없으면 중단한다.
 
    `k3d cluster delete`가 container를 멈추지 못해 잔여물이 남으면 container를
    먼저 지우고 그 다음 volume을 지운다. `docker rm`이 실패하면 `-f`를 쓰고,
@@ -145,7 +146,8 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    bootstrap은 cluster를 재사용할 때 `k3d-hyhome` network의 subnet이
    고정값과 다르면 RUN-0011 클러스터 재구축을 안내하며 중단한다. 고정 이전에 만든 cluster는
    RUN-0011 클러스터 재구축을 1번부터 10번까지 따라 다시 만든다. cluster를 지운 뒤
-   바로 bootstrap을 실행하면 새 CA 등록을 건너뛴다. 고정값을 바꾸는 변경은 반드시 `main`에 병합된
+   바로 bootstrap을 실행하면 남은 데이터베이스 때문에 중단하고, 폴더만 비우고 실행하면
+   새 CA 등록을 건너뛴다. 고정값을 바꾸는 변경은 반드시 `main`에 병합된
    뒤에 재구축한다. `root-platform`이 `main`을 동기화하므로 병합 전에 만든
    cluster는 이전 NetworkPolicy를 받아 API 접근을 잃는다.
 

@@ -40,6 +40,8 @@ fail() {
 # new cluster fails on its token or starts with the old objects.
 require_empty_datastore() {
   local datastore entries
+  # A failed list looks like "no cluster" to the caller.
+  k3d cluster list >/dev/null || fail "cannot list the k3d clusters; check Docker first, do not rebuild"
   datastore="$(sed -n 's|^ *- volume: \(/[^:]*\):/var/lib/rancher/k3s/server/db$|\1|p' "$ROOT_DIR/infrastructure/k3d/k3d-cluster.yaml")"
   [ -n "$datastore" ] || fail "no k3s datastore mount found in infrastructure/k3d/k3d-cluster.yaml"
   entries="$(sudo ls -A "$datastore")" ||
@@ -185,7 +187,7 @@ else
   expected_subnet="$(awk -F'"' '/^subnet:/ {print $2}' "$ROOT_DIR/infrastructure/k3d/k3d-cluster.yaml")"
   actual_subnet="$(docker network inspect "k3d-$CLUSTER_NAME" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null || true)"
   [ "$actual_subnet" = "$expected_subnet" ] ||
-    fail "existing k3d network subnet ${actual_subnet:-unknown} differs from $expected_subnet; rebuild with all steps of the RUN-0011 cluster rebuild, do not delete the cluster and bootstrap again"
+    fail "existing k3d network subnet ${actual_subnet:-unknown} differs from $expected_subnet; follow the RUN-0011 cluster rebuild, steps 1 to 10; deleting the cluster and running bootstrap directly skips the new CA registration"
   echo "[1/11] Reuse existing k3d cluster: $CLUSTER_NAME"
 fi
 

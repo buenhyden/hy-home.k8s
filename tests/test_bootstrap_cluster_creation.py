@@ -11,6 +11,7 @@ CONFIG = "infrastructure/k3d/k3d-cluster.yaml"
 FAKES = {
     "k3d": """echo "$*" >> "$FAKE_DIR/k3d.log"
 if [ "$1 $2" = "cluster list" ]; then
+  [ -z "$FAKE_LIST_FAILS" ] || exit 1
   echo NAME
   [ -z "$FAKE_CLUSTER" ] || echo "$FAKE_CLUSTER"
 fi
@@ -66,6 +67,7 @@ class ClusterCreationTests(unittest.TestCase):
                 "FAKE_CLUSTER": "",
                 "FAKE_SUBNET": "",
                 "FAKE_SUDO_FAILS": "",
+                "FAKE_LIST_FAILS": "",
                 **fake,
             },
             capture_output=True,
@@ -104,7 +106,21 @@ class ClusterCreationTests(unittest.TestCase):
                 result, created = self.run_step(**fake)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertFalse(created)
-                self.assertIn("[FAIL]", result.stderr)
+                expected = (
+                    "no k3s datastore mount"
+                    if name.startswith("no mount")
+                    else "cannot read"
+                )
+                self.assertIn(expected, result.stderr)
+
+    def test_a_failed_cluster_list_is_not_called_an_old_datastore(self) -> None:
+        self.datastore.mkdir()
+        (self.datastore / "state.db").touch()
+        result, created = self.run_step(FAKE_LIST_FAILS="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(created)
+        self.assertIn("check Docker", result.stderr)
+        self.assertNotIn("RUN-0011", result.stderr)
 
     def test_an_existing_cluster_is_reused_with_its_datastore(self) -> None:
         self.datastore.mkdir()
