@@ -1,6 +1,6 @@
 ---
 title: "Design in the Spec Package and Shared Form Standards"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/spec"
 status: "draft"
 owner: "platform"
@@ -108,16 +108,16 @@ These rules change: `SDLC-R002`, `SDLC-R005`, `SDLC-R009`, `SDLC-R010`, `SDLC-R0
 `AUTHOR-R016` and `AUTHOR-R024`. Each keeps its ID. A rule that the implementation finds
 beyond this list is added here before it changes.
 
-Open questions, owner operator:
+Questions that the operator answered on `2026-12-31`; none is open:
 
-- **OQ-0001** (changes `AC-0005` and `AC-0013`): may the 17 present workspace decision
-  records, and the one that `WORK-001` adds, change `accepted` to `active`, with no change
-  except `status`, `version` and `updated`? Recommended: yes, so that the kind shares the
-  lifecycle of the policies and the descriptions. If no, the row of the decisions and the
-  sentence about a refused decision leave this Spec.
-- **OQ-0002** (changes `AC-0005` and `AC-0013`): does the operator accept the other rows of that table?
-  Recommended: yes. A row that the operator refuses leaves the table, and its kind keeps
-  its present states. A design then uses the present states of a Spec.
+- **OQ-0001** (`AC-0005`, `AC-0013`): yes. The 17 present workspace decision records, and
+  the one that `WORK-001` adds, change `accepted` to `active`, with no change except
+  `status`, `version` and `updated`.
+- **OQ-0002** (`AC-0005`, `AC-0013`): yes. The other rows of the table of lifecycle
+  changes, the changed state classes and the exception to `LIFECYCLE-PACKAGE-EXIT` for a
+  superseded Spec are accepted.
+
+These answers settle the content of the draft. They do not approve this Spec.
 
 Assumptions:
 
@@ -299,7 +299,7 @@ None apply.
 
 ### 적용 방법
 
-The operator answers `OQ-0001` and `OQ-0002` and approves the Spec, then the Plan, and
+The operator approves the Spec, then the Plan, and
 accepts the workspace decision before the first change of a policy, form or check.
 
 ### 확인 기준

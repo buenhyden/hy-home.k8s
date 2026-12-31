@@ -1,6 +1,6 @@
 ---
 title: "Design in the Spec Package and Shared Form Standards Plan"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/plan"
 status: "draft"
 owner: "platform"
@@ -74,7 +74,7 @@ Spec would have to change, or when a check would have to be weakened. The operat
 
 ##### Prerequisites
 
-- The operator's answers to `OQ-0001` and `OQ-0002`, approval of the Spec, then of this
+- The operator's approval of the Spec, then of this
   Plan. The operator accepts the workspace decision within `WORK-001`, before its merge and
   before `WORK-002` starts.
 - The locked validation environment
