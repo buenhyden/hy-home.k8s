@@ -59,7 +59,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 - [ ] bootstrap 필수 CLI(`k3d`, `kubectl`, `helm`, `docker`, `curl`, `jq`, `openssl`, `rg`) 설치; `argocd` CLI는 운영 확인용
 - [ ] `fs.inotify.max_user_instances` 512 이상 (bootstrap이 미달 시 중단)
 - [ ] 외부 서비스 런타임은 별도 워크스페이스(repo)에서 기동됨 (`openbao`, `openbao-agent`, `mng-valkey`). Cluster는 management Valkey의 host `192.168.0.13:26379`에 닿는다(bootstrap이 이 도달성을 필수로 검사한다). 외부 `mng-pg`와 `dev-pg`의 기본 host publish는 각각 `127.0.0.1:25432`와 `127.0.0.1:25433`이고, `dev-valkey`는 Docker `dev_data_net` 안에서만 `6379`를 expose한다. 이 셋은 현재 K8s endpoint가 아니다. 과거 `postgres-ha`/`pg-router`와 Valkey cluster 절차는 현행 bootstrap 대상이 아니다
-- [ ] k3d network `k3d-hyhome`은 `infrastructure/k3d/k3d-cluster.yaml`의 `subnet` `10.250.0.0/24`로 고정된다. 재구축이면 이전 cluster의 container·network·volume이 남아 있지 않고, 재사용이면 그 network의 subnet이 고정값과 같다(4단계의 재구축 사전 점검)
+- [ ] k3d network `k3d-hyhome`은 `infrastructure/k3d/k3d-cluster.yaml`의 `subnet` `10.250.0.0/24`로 고정된다. 재구축이면 이전 cluster의 container·network·volume과 `/srv/k3d-hyhome/server-db`의 데이터가 남아 있지 않고, 재사용이면 그 network의 subnet이 고정값과 같다(4단계의 재구축 사전 점검)
 - [ ] k8s router 주소 `192.168.0.14`가 host에 할당되어 있고, 외부 Traefik이 모든 주소의 80/443을 점유하지 않음
 - [ ] (선택) `mng-pg` `127.0.0.1:25432`, `dev-pg` `127.0.0.1:25433`는 각 서비스 owner가 점검한다(bootstrap은 경고만 낸다). 이 localhost 결과를 K8s DB 접속으로 해석하지 않는다
 - [ ] k3d API가 `192.168.0.13:6550`에 bind되고 인증서 SAN에 그 주소가 있음(`infrastructure/k3d/k3d-cluster.yaml`). 이전 설정(`0.0.0.0`)으로 만든 cluster는 재생성한다. OpenBao Kubernetes auth `kubernetes_host`도 `https://192.168.0.13:6550`
@@ -104,6 +104,9 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    Helm 설치, namespace·Secret·ConfigMap 생성과 GitOps 루트 리소스 적용을 수행하는
    bootstrap-only 단계이며, ArgoCD가 클러스터를 소유한 뒤의 정상 변경 경로가 아니다.
 
+   **재구축이면 아래 명령을 바로 실행하지 않는다.** RUN-0011 클러스터 재구축을 1번부터
+   10번까지 따르며, bootstrap은 그 8번에서 실행한다.
+
    ```bash
    # bootstrap-only, operator-approved
    export VAULT_CA_FILE="$PWD/secrets/certs/rootCA.pem"
@@ -140,23 +143,18 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 
    bootstrap은 cluster를 재사용할 때 `k3d-hyhome` network의 subnet이
    고정값과 다르면 삭제 절차를 안내하며 중단한다. 고정 이전에 만든 cluster는
-   지우고 network가 사라진 것(`docker network inspect k3d-hyhome`이 not found)을
-   확인한 뒤 다시 실행한다. 고정값을 바꾸는 변경은 반드시 `main`에 병합된
+   RUN-0011 클러스터 재구축을 1번부터 10번까지 따라 다시 만든다. 안내문대로 지운 뒤
+   바로 bootstrap을 실행하면 데이터베이스 확인과 새 CA 등록을 건너뛴다. 고정값을 바꾸는 변경은 반드시 `main`에 병합된
    뒤에 재구축한다. `root-platform`이 `main`을 동기화하므로 병합 전에 만든
    cluster는 이전 NetworkPolicy를 받아 API 접근을 잃는다.
 
    **노드 등록 시간 초과.** `[1/11]`에서 `Node k3d-hyhome-agent-N failed to get
    ready ... context deadline exceeded`로 끝나면 k3d가 모든 변경을 되돌린다.
-   host 부하로 한 노드가 대기 시한을 넘긴 경우가 많으므로 먼저 같은 명령을 한
-   번 다시 실행한다. 같은 실패가 반복되면 대기 시한을 늘리고 되돌리기를 끈 채
-   cluster를 직접 만든 뒤 bootstrap이 그 cluster를 재사용하게 한다.
-
-   ```bash
-   # bootstrap-only, operator-approved
-   k3d cluster create --config infrastructure/k3d/k3d-cluster.yaml --timeout 600s --no-rollback
-   docker network inspect k3d-hyhome --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
-   ./infrastructure/bootstrap-local.sh
-   ```
+   되돌려도 `/srv/k3d-hyhome/server-db`의 데이터는 남으므로 같은 명령을 바로 다시
+   실행하지 않는다. host 부하로 한 노드가 대기 시한을 넘긴 경우가 많다. RUN-0011
+   클러스터 재구축 1번의 세 목록과 데이터베이스 확인을 마치고, 2번의 생성 명령부터
+   순서대로 진행한다. 2번은 대기 시한을 늘리고 되돌리기를 끄므로, 그 명령이 실패하면
+   `docker logs`로 원인을 본 뒤 1번으로 돌아간다.
 
    network subnet은 `10.250.0.0/24`여야 하고, bootstrap은
    `[1/11] Reuse existing k3d cluster`를 출력한다. 이 경로는 bootstrap의 router
@@ -318,9 +316,9 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 | bootstrap `[2/11]` 단계가 `curl: (22) ... error: 403`으로 중단 | `Vault token:`에 `k8s-bootstrap` token이 아닌 token이나 회수된 token을 입력 | hy-home.docker RUN-0096 5.6–5.7로 token을 다시 발급하고 그 token 자신으로 읽기를 확인 | bootstrap 재실행(기존 cluster는 재사용) |
 | bootstrap `[2/11]` 단계가 `jq` 오류로 중단                                          | `platform/argocd`의 `valkey_password` 누락 또는 토큰 권한 부족 | OpenBao 운영자가 경로·키·정책을 확인한다                      | bootstrap 재실행                                                                          |
 | `WRONGPASS invalid username-password pair`                                         | ArgoCD secret과 OpenBao 값 불일치            | ExternalSecret 재조정 대기, 지속되면 [RUN-0002](./0002-argocd-eso-vault-recovery-runbook.md) | `kubectl -n argocd get externalsecret argocd-external-valkey` + ArgoCD 로그              |
-| Application이 `dial tcp 10.43.0.1:443: connect: connection refused`로 `Failed` | `docker network inspect k3d-hyhome`의 subnet이 NetworkPolicy API CIDR(`10.250.0.0/24`)과 다름 | cluster를 지우고 network가 사라진 것을 확인한 뒤, 고정값이 병합된 `main`에서 bootstrap 재실행(4단계 재구축 사전 점검) | Application Sync·Health와 network subnet 재확인 |
+| Application이 `dial tcp 10.43.0.1:443: connect: connection refused`로 `Failed` | `docker network inspect k3d-hyhome`의 subnet이 NetworkPolicy API CIDR(`10.250.0.0/24`)과 다름 | 고정값이 병합된 `main`에서 RUN-0011 클러스터 재구축을 1번부터 10번까지 실행 | Application Sync·Health와 network subnet 재확인 |
 | Traefik 경유 요청이 모두 502 | Traefik pod의 `initContainers`에 `istio-proxy`가 없음(istiod보다 먼저 시작) | `kubectl -n traefik rollout restart deployment/traefik`(4단계 sidecar 보정) | `INIT`에 `istio-validation,istio-proxy`, 요청이 200 |
-| `Node k3d-hyhome-agent-N failed to get ready ... context deadline exceeded` | host 부하로 노드 등록이 대기 시한 초과; k3d는 rollback함 | 한 번 재실행, 반복되면 `--timeout 600s --no-rollback`으로 직접 생성 후 bootstrap 재사용(4단계) | `kubectl get nodes` 4개 Ready |
+| `Node k3d-hyhome-agent-N failed to get ready ... context deadline exceeded` | host 부하로 노드 등록이 대기 시한 초과; k3d는 rollback함 | 데이터베이스 폴더를 비운 뒤 RUN-0011 클러스터 재구축 1번부터 진행(4단계) | `kubectl get nodes` 4개 Ready |
 | Docker daemon 재시작 뒤(host 재부팅에서도 가능) API가 거부되고 `docker inspect k3d-hyhome-server-0`의 `State.Error`가 `Address already in use` | `docker network inspect k3d-hyhome`에서 `k3d-hyhome-serverlb`가 `server-0`의 고정 주소(`k3d.node.staticIP` label)를 가짐 | operator-approved: `docker stop k3d-hyhome-serverlb`, `docker start k3d-hyhome-server-0`, `docker exec k3d-hyhome-server-0 kubectl get nodes`가 응답하면 `docker start k3d-hyhome-serverlb`. host의 API 포트 `6550`은 serverlb가 열므로 그 전에는 host `kubectl`이 실패한다. 데이터는 지우지 않는다. 2026-12-28의 주소 충돌에서 도출한 순서이며 이 절차 그대로 실행해 확인한 적은 없다 | `kubectl get nodes` 4개 Ready, 모든 pod Ready, HTTPS 엔드포인트 응답. Application 상태는 멈추기 전 값일 수 있으므로 `reconciledAt`이 갱신됐는지 확인 |
 | `app path does not exist` (`root-platform`)                                        | `spec.source.path`와 원격 브랜치 구조 불일치 | `gitops/apps/root` 경로 확인 후 앱 재동기화                    | 절차 6의 `spec.source.path`·`spec.source.targetRevision` 정확한 값 비교 재실행              |
 
@@ -530,7 +528,7 @@ helm rollback metallb <revision> -n metallb-system --wait --timeout=300s
 | 조건 (`t1` 실측 및 SSD 이전 후 관측) | 권장 선택 | 근거 및 주의사항 |
 | --- | --- | --- |
 | SSD(`/srv/k3d-hyhome/server-db`) 적용 후 72시간 `k3d-hyhome-server-0` 무재시작 + Kine `Transaction commit failed` 0건(데이터스토어 선택 기준이며, 인시던트 종결 조건은 `inc-2026-0002`가 따로 정한다) | **SQLite + SSD 유지** (`8ab00bb3`, `t1` 확정) | 단일 컨트롤 플레인(256GB SATA SSD, 90GiB 여유)에서 실측 쓰기량 약 `0.85 GiB/일`로 embedded etcd 대비 SSD 쓰기량(TBW)과 RAM(~200MiB) 부담이 현저히 낮음. |
-| SSD 이전 후에도 SQLite 단일 writer 잠금 충돌(`Transaction commit failed`) 재발 + `t1` 일일 SSD 쓰기 여유 충분 | **`--cluster-init` (embedded etcd) 전환** | 별도 ADR 승인 후 `k3d-cluster.yaml`에 `--cluster-init`을 추가하고 `bootstrap-local.sh`로 재구축(새 cluster를 만든 뒤 bootstrap 전에 `RUN-0011` OpenBao CA 재등록 필수). |
+| SSD 이전 후에도 SQLite 단일 writer 잠금 충돌(`Transaction commit failed`) 재발 + `t1` 일일 SSD 쓰기 여유 충분 | **`--cluster-init` (embedded etcd) 전환** | 별도 ADR 승인 후 `k3d-cluster.yaml`에 `--cluster-init`을 추가해 병합하고, `RUN-0011` 클러스터 재구축을 1번부터 10번까지 따른다. |
 
 1. **`t1` 관측 수집(읽기 전용)**: `k3d-hyhome-server-0` 가동 시간·재시작 횟수,
    Kine `Transaction commit failed` 재발 여부 및 `/proc/1/io` 쓰기량을 수집한다.
@@ -550,7 +548,7 @@ helm rollback metallb <revision> -n metallb-system --wait --timeout=300s
 
    ```bash
    # operator-approved host SSD directory creation before cluster rebuild
-   sudo install -d -m 0755 /srv/k3d-hyhome/server-db
+   sudo install -d -m 0700 /srv/k3d-hyhome/server-db
    df -Th /srv/k3d-hyhome/server-db
    ```
 
