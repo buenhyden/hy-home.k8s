@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Cluster Integration Runbook"
-version: "1.2.1"
+version: "1.2.2"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -121,6 +121,21 @@ bao login -no-print -method=oidc -path=oidc role=home-admin
    docker ps -a --filter name=k3d-hyhome
    docker network ls --filter name=k3d-hyhome
    docker volume ls --filter name=k3d-hyhome
+   ```
+
+   k3s 데이터베이스는 호스트 폴더 `/srv/k3d-hyhome/server-db`에 있어 클러스터를 지워도 남는다. 남은 채로 만들면 새 클러스터가 옛 상태로 시작하거나 토큰이 맞지 않아 뜨지 않을 수 있으므로, 아래 출력이 비어 있어야 다음 단계로 간다.
+
+   ```bash
+   sudo ls -A /srv/k3d-hyhome/server-db
+   ```
+
+   파일이 있으면 운영자가 옛 상태가 필요 없는지 확인한 뒤 폴더 이름을 바꾸고 빈 폴더를 만든다. 이 데이터베이스에는 클러스터의 Secret이 들어 있으므로 바꾼 폴더도 root만 읽게 두고, 새 클러스터를 확인한 뒤 지운다.
+
+   ```bash
+   # operator-approved: keeps the old datastore aside and starts empty
+   sudo mv /srv/k3d-hyhome/server-db "/srv/k3d-hyhome/server-db.old-$(date +%Y%m%d%H%M)"
+   sudo chmod 0700 /srv/k3d-hyhome/server-db.old-*
+   sudo install -d -m 0755 /srv/k3d-hyhome/server-db
    ```
 
 2. hy-home.k8s 저장소 루트에서 새 클러스터를 만든다. bootstrap이 이 클러스터를 재사용한다.
@@ -356,7 +371,7 @@ OpenBao 로그인, policy, role 또는 폐기 실패는 hy-home.docker의 OpenBa
 
 - **Kubernetes 버전:** `infrastructure/k3d/k3d-cluster.yaml`의 이미지, namespace의 `enforce-version`, 검사 스키마와 시험 클러스터 고정값을 함께 이전 버전으로 되돌려 병합하고 재구축을 다시 실행한다.
 - **OpenBao:** 5번의 snapshot이 복구 지점이다. 복원은 hy-home.docker의 OpenBao 런북으로만 한다.
-- **저장 데이터:** 클러스터를 지우면 영구 볼륨도 사라진다. Environment의 확인이 재구축 전 조건이다.
+- **저장 데이터:** 클러스터를 지우면 영구 볼륨도 사라진다. [클러스터 재구축](#cluster-rebuild) 1번의 볼륨 확인이 재구축 전 조건이다.
 
 ## 적용과 확인
 

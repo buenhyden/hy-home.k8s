@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.4.7"
+version: "2.4.8"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -122,6 +122,10 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    docker network ls --filter name=k3d-hyhome
    docker volume ls --filter name=k3d-hyhome
    ```
+
+   호스트 폴더 `/srv/k3d-hyhome/server-db`의 k3s 데이터베이스는 cluster를 지워도
+   남는다. 새 cluster를 만들기 전에 [RUN-0011의 클러스터 재구축](./0011-openbao-cluster-integration-runbook.md#cluster-rebuild)
+   1번에 따라 비어 있는지 확인한다.
 
    `k3d cluster delete`가 container를 멈추지 못해 잔여물이 남으면 container를
    먼저 지우고 그 다음 volume을 지운다. `docker rm`이 실패하면 `-f`를 쓰고,
@@ -526,7 +530,7 @@ helm rollback metallb <revision> -n metallb-system --wait --timeout=300s
 | 조건 (`t1` 실측 및 SSD 이전 후 관측) | 권장 선택 | 근거 및 주의사항 |
 | --- | --- | --- |
 | SSD(`/srv/k3d-hyhome/server-db`) 적용 후 72시간 `k3d-hyhome-server-0` 무재시작 + Kine `Transaction commit failed` 0건(데이터스토어 선택 기준이며, 인시던트 종결 조건은 `inc-2026-0002`가 따로 정한다) | **SQLite + SSD 유지** (`8ab00bb3`, `t1` 확정) | 단일 컨트롤 플레인(256GB SATA SSD, 90GiB 여유)에서 실측 쓰기량 약 `0.85 GiB/일`로 embedded etcd 대비 SSD 쓰기량(TBW)과 RAM(~200MiB) 부담이 현저히 낮음. |
-| SSD 이전 후에도 SQLite 단일 writer 잠금 충돌(`Transaction commit failed`) 재발 + `t1` 일일 SSD 쓰기 여유 충분 | **`--cluster-init` (embedded etcd) 전환** | 별도 ADR 승인 후 `k3d-cluster.yaml`에 `--cluster-init`을 추가하고 `bootstrap-local.sh`로 재구축(재구축 전후 `RUN-0011` OpenBao CA 재등록 필수). |
+| SSD 이전 후에도 SQLite 단일 writer 잠금 충돌(`Transaction commit failed`) 재발 + `t1` 일일 SSD 쓰기 여유 충분 | **`--cluster-init` (embedded etcd) 전환** | 별도 ADR 승인 후 `k3d-cluster.yaml`에 `--cluster-init`을 추가하고 `bootstrap-local.sh`로 재구축(새 cluster를 만든 뒤 bootstrap 전에 `RUN-0011` OpenBao CA 재등록 필수). |
 
 1. **`t1` 관측 수집(읽기 전용)**: `k3d-hyhome-server-0` 가동 시간·재시작 횟수,
    Kine `Transaction commit failed` 재발 여부 및 `/proc/1/io` 쓰기량을 수집한다.
@@ -550,6 +554,6 @@ helm rollback metallb <revision> -n metallb-system --wait --timeout=300s
    df -Th /srv/k3d-hyhome/server-db
    ```
 
-   - 기존 클러스터 삭제 → 본 런북 4단계의 재구축 사전 점검(`docker ps/network/volume` 잔여물 0 확인) → `./infrastructure/bootstrap-local.sh` 실행 → [RUN-0011 클러스터 재구축](./0011-openbao-cluster-integration-runbook.md#cluster-rebuild) OpenBao CA 재등록 → `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh` 6/6 PASS 확인.
+   - [RUN-0011 클러스터 재구축](./0011-openbao-cluster-integration-runbook.md#cluster-rebuild)을 1번부터 10번까지 순서대로 따른다. 새 CA 등록(5번)은 bootstrap(8번)보다 먼저 한다. bootstrap 뒤에 이 절차를 처음부터 다시 시작하면 새 클러스터가 지워진다. 끝나면 `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh`가 6/6 PASS인지 확인한다.
 3. **재구축 없이 현 클러스터를 유지할 경우**:
    - 위 `Control-Plane Isolation and MetalLB L2-Only In-Place Update`의 `argocd`·`metallb` operator-approved `helm upgrade` 2건을 적용해 라이브 `argocd`/`metallb` 10개 파드에도 `platform-critical` `PriorityClass`를 유지하고, `CHECK_CONTROL_PLANE_ISOLATION=true CHECK_PLATFORM_GUARDRAILS=true CHECK_K8S_ROUTER=true bash infrastructure/verify/run-all.sh`로 100% 라이브 반영을 검증한다.
