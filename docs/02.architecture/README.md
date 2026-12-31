@@ -25,7 +25,7 @@ GitOps, 네트워크, 보안, 시크릿, 관측 같은 제품 구조와 결정�
 `02.architecture/`는 요구사항을 시스템 구조와 의사결정으로 연결하는 아키텍처 허브다.
 Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decisions/`에 둔다.
 
-이 stage의 제품 AD/ADR은 임시 설계 문서이며 영구 운영 정본이 아니다. 아직 현재인 제품 의미 가운데 구현된 구조는 [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md)가, 통제와 절차, 선택 이유와 버린 대안은 [`../05.operations/`](../05.operations/)의 정책, 런북, 가이드가, 요구 동작과 품질 목표는 [`../01.requirements/`](../01.requirements/)가 지속 owner로 가진다. 내용별로 옮길 곳과 `accepted` ADR이 떠나는 조건은 [문서 수명주기 정책의 Stage 02 transfer](../00.workspace/03.process/0003-document-lifecycle.md#stage-02-transfer)가 정한다.
+이 stage의 제품 AD/ADR은 아직 구현하지 않은 설계를 담는 임시 문서이며 영구 운영 정본이 아니다. 내용별로 옮길 곳과 `accepted` ADR이 떠나는 조건은 [문서 수명주기 정책의 Stage 02 transfer](../00.workspace/03.process/0003-document-lifecycle.md#stage-02-transfer)가 정한다.
 [`gitops/`](../../gitops/)와 [`정적 계약 검사`](../../scripts/validate-infrastructure-contracts.sh)는
 선언된 구현과 검사 범위의 근거다. 요구와 구현이 다르면
 [SDLC의 충돌 해결 순서](../00.workspace/03.process/0001-sdlc.md#requirements)에 따라
@@ -80,8 +80,8 @@ Architecture Description은 `01.descriptions/`에, 결정 기록은 `02.decision
 | 찾는 것 | 먼저 볼 위치 | 판단 기준 |
 | --- | --- | --- |
 | 현재 외부 서비스 host 주소·gateway hostname, Headlamp, network policy 계약 | [`gitops/platform/external-services/`](../../gitops/platform/external-services/), [`gitops/platform/network-policies/`](../../gitops/platform/network-policies/), [`validate-infrastructure-contracts.sh`](../../scripts/validate-infrastructure-contracts.sh) | 현재 선언과 검사 범위를 확인한다. 요구와의 불일치는 SDLC 충돌 해결 순서를 따른다. |
-| 시스템 경계와 품질 속성 | [`01.descriptions/`](./01.descriptions/) | AD는 Requirement Package를 현재 구조와 참조 모델로 해석한다. |
-| 기술 선택과 현재 decision record | [`02.decisions/`](./02.decisions/) | ADR은 현재 구현 기준의 결정, 대안, 결과를 보존한다. |
+| 시스템 경계와 품질 속성 | [`01.descriptions/`](./01.descriptions/) | AD는 Requirement Package를 아직 구현하지 않은 구조로 해석한다. 지금 있는 구조는 `WS-AD-0005`가 소유한다. |
+| 기술 선택과 현재 decision record | [`02.decisions/`](./02.decisions/) | ADR은 아직 구현하지 않은 결정과 대안을 기록한다. 구현된 결정의 ADR은 의미를 옮길 때까지만 남는다. |
 | 구현자가 따라야 할 계약 | `../03.specs/` | 파일/manifest/API 수준 상세 설계는 Spec stage가 소유한다. |
 | 운영 정책과 복구 절차 | [`../05.operations/`](../05.operations/) | 실행 절차, 정책, runbook은 Operations stage가 소유한다. |
 

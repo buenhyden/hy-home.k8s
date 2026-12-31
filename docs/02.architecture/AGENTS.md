@@ -57,7 +57,8 @@ and in the rules under Local Obligations.
    states. A heading or table move that keeps every sentence and fact is not
    a revision, and folding the still-valid clauses of a current-state
    amendment into the ADRs it amends is not one either; the emptied amendment
-   leaves under the document lifecycle policy.
+   leaves under the document lifecycle policy. Neither is naming the current owner at the top of a
+   transferred ADR, nor removing a clause that the Stage 02 transfer already moved.
    When a successor is used, write an ADR whose
    `supersedes` and Traceability keep the predecessor ID, and delete the
    predecessor in the same change. There is no `superseded` state in this stage.

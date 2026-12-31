@@ -1,6 +1,6 @@
 ---
 title: "로컬 k3d GitOps 플랫폼 아키텍처"
-version: "1.1.7"
+version: "1.2.0"
 type: "workspace/architecture-description"
 status: "active"
 owner: "platform"
@@ -30,7 +30,7 @@ created: "2026-12-30"
 **상위 요구사항 및 제품 결정 연계**
 
 - **요구사항 정본**: [REQ-0001](../../../01.requirements/0001-argo-rollouts-progressive-delivery.md) (Argo Rollouts), [REQ-0002](../../../01.requirements/0002-argo-notifications-slack.md) (Argo Notifications Slack), [REQ-0004](../../../01.requirements/0004-current-local-gitops-platform.md) (로컬 GitOps 플랫폼·전달 보증).
-- **개별 제품 ADR**: `docs/02.architecture/02.decisions/`의 `PROD-ADR-0001`~`PROD-ADR-0025`가 개별 기술 결정 이력을 유지한다(`REF-001`에 따라 본 지속 문서는 평문 ID로 인용한다).
+- **개별 제품 ADR**: `docs/02.architecture/02.decisions/`의 `PROD-ADR-0001`~`PROD-ADR-0025`는 의미를 옮길 때까지만 남는다. 옮긴 이유와 거절한 선택은 [유효한 결정](#decisions-in-force)과 운영 정책에 있다(`REF-001`에 따라 본 지속 문서는 평문 ID로 인용한다).
 - **운영자 진입 가이드**: [GDE-0005](../../../05.operations/01.guides/0005-local-gitops-platform.md)가 소유 지도와 정책·런북 진입점을 제공한다.
 
 ##### Lifecycle Traceability
@@ -287,7 +287,8 @@ flowchart LR
 
 | 결정 | 이유 | 거절한 선택 | 다시 볼 조건 |
 | --- | --- | --- | --- |
-| 지원 중인 Istio release만 쓰고, 1.25에서 1.31로는 cluster를 다시 만들어 이동 | 지원이 끝난 release에는 알려진 취약점이 남고, cluster는 저장소에서 다시 만들 수 있다. 대신 저장소에 선언하지 않은 cluster 상태는 사라진다. | 실행 중인 cluster에서 두 minor를 넘겨 한 번에 올림: Istio가 시험하거나 권하지 않는다. canary revision으로 두 minor씩 올림: 상태는 지키지만 업그레이드와 검증을 여러 번 해야 한다. | 쓰는 release의 지원 종료가 다가올 때 |
+| 두 minor를 넘는 Istio 이동은 cluster를 다시 만들어 한다(지원 버전 유지는 [REQ-0004-NFR-0004](../../../01.requirements/0004-current-local-gitops-platform.md)) | cluster를 저장소에서 다시 만들 수 있어 한 번에 목표 version에 도달한다. 대신 저장소에 선언하지 않은 cluster 상태는 사라진다. | 실행 중인 cluster에서 두 minor를 넘겨 한 번에 올림: Istio가 시험하거나 권하지 않는다. canary revision으로 두 minor씩 올림: 상태는 지키지만 업그레이드와 검증을 여러 번 해야 한다. | 원래 결정에 적힌 조건 없음 |
+| Traefik과 `kubernetesIngressNGINX` provider로 ingress-nginx를 교체 | upstream 수정이 끝난 controller를 route를 다시 쓰지 않고 없애며, mesh 경로와 canary 방식을 유지한다. 대신 provider의 보안 권고를 계속 추적해야 한다. | ingress-nginx 유지: 이후 취약점이 수정되지 않는다. Istio Gateway API로 바로 전환: 당시 Istio 업그레이드가 먼저 필요했고, 모든 route를 다시 쓰며 canary가 깨진다. 이후 단계의 선호안으로 남겼다. 다른 Gateway API 구현: Istio 옆에 control plane이 하나 더 생긴다. | Istio 업그레이드를 마친 뒤 Gateway API 도입을 검토할 때 |
 | `kiali-operator` chart로 Kiali 설치 | 이미 operator 방식으로 운영 중이었고 operator가 수명주기를 맡는다. 대신 controller와 CRD가 늘어난다. | `kiali-server` chart로 복귀: 구성은 단순하지만 운영 중인 이전을 되돌릴 요구가 없다. | operator chart 업그레이드가 Kiali 리소스 schema를 바꿀 때 |
 
 ## 관계와 출처

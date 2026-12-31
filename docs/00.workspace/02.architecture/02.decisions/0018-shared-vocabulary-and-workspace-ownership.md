@@ -96,7 +96,7 @@ authorization:
    governance, agent/provider/runtime, QA/CI/release/environment) and the
    implemented local k3d GitOps platform baseline architecture (`WS-AD-0005`),
    while `docs/00.workspace/02.architecture/02.decisions/` owns work-system
-   ADRs (`WS-ADR-*`). `docs/02.architecture/` holds only product
+   ADRs and the implemented product decisions that `DOCLIFE-R024` sends there (`WS-ADR-*`). `docs/02.architecture/` holds only product
    design and decisions that are not implemented yet (`PROD-AD-*`, `PROD-ADR-*`);
    an implemented one moves under the Stage 02 transfer of `DOCLIFE-R024`. Operational controls, procedures and the operator ownership
    map stay under `docs/05.operations/` (`POL-*`, `RUN-*`, `GDE-0005`).

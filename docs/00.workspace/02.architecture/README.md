@@ -19,7 +19,7 @@ updated: "2026-12-31"
 
 > 작업 시스템(문서·에이전트·QA·전달 체계)과 현재 구현된 로컬 k3d GitOps 플랫폼의 기준선 구조(AD) 및 작업 시스템 지속 결정(ADR)을 보존하는 architecture 영역이다.
 
-이 영역은 저장소의 작업 시스템(`WS-AD-0001`~`0004`)과 구현 완료된 로컬 k8s 플랫폼 기준선(`WS-AD-0005`)의 아키텍처 설명서, 그리고 작업 시스템의 지속 결정(`WS-ADR-*`)을 소유한다. 제공자별 네이티브 값은 `.claude/`, `.codex/`, `.agents/hooks.json`, `.agents/agents/`, `.agents/providers/antigravity/`가 소유한다. 아직 구현하지 않은 제품 설계와 결정(`PROD-AD-*`, `PROD-ADR-*`)은 Stage 02(`docs/02.architecture/`)가, 확정된 제품 운영 통제와 절차는 [Stage 05](../../05.operations/README.md)가 소유한다.
+이 영역은 저장소의 작업 시스템(`WS-AD-0001`~`0004`)과 구현 완료된 로컬 k8s 플랫폼 기준선(`WS-AD-0005`)의 아키텍처 설명서, 그리고 작업 시스템의 지속 결정과 Stage 02 transfer 기준에 해당하는 구현된 제품 결정(`WS-ADR-*`)을 소유한다. 제공자별 네이티브 값은 `.claude/`, `.codex/`, `.agents/hooks.json`, `.agents/agents/`, `.agents/providers/antigravity/`가 소유한다. 아직 구현하지 않은 제품 설계와 결정(`PROD-AD-*`, `PROD-ADR-*`)은 Stage 02(`docs/02.architecture/`)가, 확정된 제품 운영 통제와 절차는 [Stage 05](../../05.operations/README.md)가 소유한다.
 
 ###### Inputs and Outputs
 

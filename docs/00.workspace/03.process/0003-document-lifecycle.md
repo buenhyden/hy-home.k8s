@@ -73,7 +73,7 @@ the machine transition table.
 | DOCLIFE-R011 | On supersession of an operations, governance, reference or evaluation document | A replacement Guide, Policy or Runbook names its predecessor artifact ID in `supersedes`. While a superseded document stays in the tree, the lifecycle checker derives its successors by ID and requires a path to an active successor of the same profile. A path rename keeps the ID relation. A disposition that removes a predecessor keeps its historical identifier. Governance, reference and evaluation domains retain their reciprocal evidence requirements in their applicable Registry edition. | `document-lifecycle` | none |
 | DOCLIFE-R012 | Always | A mutable or current owner cannot disappear without replacement coverage and consumer disposition. | Semantic review | none |
 | DOCLIFE-R013 | Always | These disposition rules govern repository development documents only. Service and operations data, backups, credentials, Vault records and the shared memory store keep their own owners and are never removed under them. DOCLIFE-R014 to DOCLIFE-R019 govern ordinary disposition. The final cutover reset commit and tag history on 2026-12-12 and kept no recovery copy for its removal targets; it granted no reusable exception and changes no recovery protection for other work. No current document or ordinary procedure may require history-only recovery as an input; a Git-history-only proof under DOCLIFE-R015 applies to ordinary disposition of the current history. | Semantic review | none |
-| DOCLIFE-R014 | Before a current document is deleted or moved into `docs/98.archive/` | Before a current document is deleted or moved into `docs/98.archive/`, manually assess its current normative, historical, audit and recovery consumers; preservation value and access need; holds; and actual disposition authority. Record the target, basis, approval scope, disposition method and unresolved conditions in the existing Task's Inputs and Authority and Results. Transfer current meaning to its canonical owner first. For Stage 01–03 documents, the current owner carries the durable obligation and no lineage entry is required; other document types use their existing relationships or disposition record. Do not impose a new table or field on every profile, or a separate Spec or permanent catalog for each simple disposition. When a completed Stage 03 package includes its own evidence-owning Task, freeze the package's consumer, hold, authority and method decision in that Task before its final source commit. The completed Spec, Plan and Task cannot each contain proof of restoring their own final committed bytes without changing those bytes. A finished package may leave the tree without a `commit:path` recovery proof or an `Archived Lineage` entry once its durable obligations are in current owners; every hold and authority condition still applies to every file in the retiring unit. After the final source commit, the frozen decision and evidence text is not reformatted, translated or normalized; a correction goes to a current document. | Semantic review | none |
+| DOCLIFE-R014 | Before a current document is deleted or moved into `docs/98.archive/` | Before a current document is deleted or moved into `docs/98.archive/`, manually assess its current normative, historical, audit and recovery consumers; preservation value and access need; holds; and actual disposition authority. Record the target, basis, approval scope, disposition method and unresolved conditions in the existing Task's Inputs and Authority and Results; without a Task, in the message of the commit that removes the document and in its pull request. Transfer current meaning to its canonical owner first. For Stage 01–03 documents, the current owner carries the durable obligation and no lineage entry is required; other document types use their existing relationships or disposition record. Do not impose a new table or field on every profile, or a separate Spec or permanent catalog for each simple disposition. When a completed Stage 03 package includes its own evidence-owning Task, freeze the package's consumer, hold, authority and method decision in that Task before its final source commit. The completed Spec, Plan and Task cannot each contain proof of restoring their own final committed bytes without changing those bytes. A finished package may leave the tree without a `commit:path` recovery proof or an `Archived Lineage` entry once its durable obligations are in current owners; every hold and authority condition still applies to every file in the retiring unit. After the final source commit, the frozen decision and evidence text is not reformatted, translated or normalized; a correction goes to a current document. | Semantic review | none |
 | DOCLIFE-R015 | When Git-history-only disposition is chosen | For a document outside a finished Stage 03 package, choose Git-history-only disposition only after proving that the exact `commit:path` containing the bytes of the current source is reachable from the intended retained history and that a temporary restoration matches the current source byte for byte. An older Git object that loses uncommitted changes is not recovery evidence. An object reachable only through the reflog, absent from a shallow clone, or lost by squash, rebase or branch cleanup is not retained history, and its disposition is deferred. Git LFS, submodules and filters are not used here; if one is introduced, recovery covers its payload, not the pointer or gitlink. First identify the reason and consumer when original-body preservation is required. If a hold, authority, consumer transfer or applicable recovery evidence remains unresolved, defer that disposition without changing or deleting the source. Do not retrospectively rewrite completed records or rerun past dispositions under this procedure. | Semantic review | none |
 | DOCLIFE-R016 | Always | Navigation READMEs carry an "active" routing constant without artifact identity or lifecycle binding. Stable reference pack anchors named README retain their IDs and publication lifecycle. | `markdown-profiles` | none |
 | DOCLIFE-R017 | Always | Templates project their source profile, start no lifecycle of their own, and do not own a destination path. | `document-contract-registry` | none |
@@ -126,35 +126,37 @@ whose decision is implemented stays in Stage 02 only until this transfer is fini
 **When.** Transfer before the work that implements the design completes. Of a partly
 implemented design, move the implemented part and keep the rest, an accepted clause
 that is not implemented included. A withdrawn design is not moved; a rejected choice
-that is likely to return is kept in WS-AD-0005. Without a Spec package, the pull request
-body carries the plan and the record.
+that is likely to return is kept at the owner that the table names for its decision.
 
 | Content of a Stage 02 document | Owner it moves to |
 | --- | --- |
 | Components, boundaries, dependencies, main flows, constraints and owners | [WS-AD-0005](../02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) |
 | Invariants, trust boundaries, handling of an external failure or refusal, the source of record, accepted risk | WS-AD-0005 |
 | How the structure meets a quality target | WS-AD-0005; the target itself stays in its [Requirement](../../01.requirements/README.md) |
-| A control that operators or many files rely on, with its reason and rejected alternatives | The policy that owns the control, in [Stage 05](../../05.operations/02.policies/README.md) or this stage |
-| Any other decision in force, with its reason, rejected alternatives and review condition | One row in WS-AD-0005, or a WS-ADR when it is hard to reverse, binds several components, guards a trust boundary or has interlocking parts |
-| Promised behavior, interfaces and data formats | The Requirement or the contract file |
+| A control that operators or many files rely on, with its reason, rejected alternatives and any stated review condition | The policy that owns the control, in [Stage 05](../../05.operations/02.policies/README.md) or this stage |
+| Any other decision in force, with its reason, rejected alternatives and any stated review condition | One row in WS-AD-0005, or a WS-ADR when it is hard to reverse, binds several components, guards a trust boundary or has interlocking parts |
+| Promised behavior, interfaces and data formats | The Requirement or a durable contract file, never one inside a Spec package |
+| Requirements that the structure answers | The Lifecycle Traceability table of WS-AD-0005 |
 | Procedures and checks; configured values and versions | The [Stage 05 Runbook](../../05.operations/03.runbooks/README.md); the manifest or value file |
-| Requirement allocation, review history, replaced text | Not moved; Git history keeps it |
+| Review history, replaced text | Not moved; Git history keeps it |
 
 Move a statement only when it matches the implementation, constrains a later change and
-is not already in a current document; a rejected alternative needs only the last two.
+is not already in a current document; a reason or a rejected alternative needs only the last two.
+Resolve a statement that disagrees with the implementation under `SDLC-R034` before its source leaves.
 Write it anew for its owner and keep each fact in one place. A changed artifact ID or
 profile is no file move under `DOCLIFE-R023`.
 
 **Order.** List the content by the table, compare each statement with the
 implementation, write it at its owner, correct the consumers (checks that read the
-design first), have someone else compare source and result, delete the source and
+design first), have a person or a separate agent that did not write it compare source and result, delete the source and
 record its path, commit and what was not moved. One pull request is the normal case.
 With many consumers, split it: move the meaning and name the current owner at the top of
-the source; correct the consumers; delete and record. An ADR moves together with its
-amendments, and the operator approves each deletion by ID.
+the source; correct the consumers; delete and record. The split is one logical change, and the
+new owner governs from its first part on. An ADR moves together with its implemented
+amendments; an unimplemented one stays. The operator approves each deletion by ID.
 
 Historical records (Incidents, Postmortems, completed Spec and Task evidence, the archive
-and `CHANGELOG.md`) keep an old ID unchanged. A successor inside Stage 02 keeps the
+and `CHANGELOG.md`) keep an old ID unchanged, so the record of the transfer names the `commit:path` beside each ID. A successor inside Stage 02 keeps the
 predecessor ID in `supersedes` and Traceability. The review of `DOCLIFE-R014` and the
 recovery proof of `DOCLIFE-R015` apply to every Stage 02 document that leaves.
 
