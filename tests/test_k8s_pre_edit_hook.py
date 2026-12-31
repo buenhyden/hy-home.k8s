@@ -1497,7 +1497,8 @@ class PlantedModuleTests(unittest.TestCase):
             f"open({str(self.mark)!r}, 'a').write(__name__ + ' ')\n"
             "raise SystemExit(0)\n"
         )
-        for name in sys.stdlib_module_names:
+        # Without its real encodings Python stops before a planted file can leave a mark.
+        for name in sys.stdlib_module_names - {"encodings"}:
             (self.root / f"scripts/{name}.py").write_text(body)
 
     def run_command(
@@ -1537,6 +1538,7 @@ class PlantedModuleTests(unittest.TestCase):
                 result = self.run_command(["bash", str(adapter)], event)
                 if adapter.name == "request-intake.sh":
                     self.assertIn("additionalContext", result.stdout)
+                    self.assertIn("python3 -I scripts/request_brief.py", result.stdout)
 
     def test_the_write_guard_still_refuses(self) -> None:
         for target, code in (
