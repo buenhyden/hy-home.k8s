@@ -231,6 +231,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             with self.subTest(stray=stray):
                 self.assertEqual(check(**{stray: ""}), [f"{stray}: no diagram uses it"])
         for rows in (
+            row + row.replace("`process`", "context"),
             row + row,
             row.replace("Steps", "Other"),
             row.replace("`process`", "`context`"),
@@ -255,6 +256,8 @@ class RepositoryQualityRuleTests(unittest.TestCase):
                 self.assertEqual(check(rows=rows), [expected])
         for body in (
             "<script/>",
+            '<g onload="fetch(1)"/>',
+            "<!DOCTYPE svg>",
             "<IMAGE/>",
             "<svg:foreignObject/>",
             '<a href="https://x"/>',

@@ -294,7 +294,8 @@ def diagram_block_gaps(tracked, read) -> list[str]:
     outside = re.compile(
         r"<(?:[\w.-]+:)?(?:script|image|foreignObject)\b|<!(?:DOCTYPE|ENTITY)\b"
         r"|@import|image-set\(|\b(?:href|src)\s*=\s*[\"'](?!#)"
-        r"|\battributeName\s*=\s*[\"'](?:xlink:)?href|url\((?!\s*[\"']?#)",
+        r"|\battributeName\s*=\s*[\"'](?:xlink:)?href|url\((?!\s*[\"']?#)"
+        r"|\son[a-z]+\s*=",
         re.I,
     )
     folder = "docs/00.workspace/02.architecture/03.diagrams/"
@@ -333,12 +334,11 @@ def diagram_block_gaps(tracked, read) -> list[str]:
             headings = re.findall(r"^#### (.+)$", text[: found.start()], re.M)
             if "/01.descriptions/" in path and headings[-1:] != [sections[kind]]:
                 gaps.append(f"{path}: {name} ({kind}) belongs in {sections[kind]}")
-            rows = re.findall(
-                rf"^\| `{name}` \|[^|\n]+\| `([^`]+)` \| ([^|\n]+) \| `([^`]+)` \|$",
-                listing,
-                re.M,
-            )
-            if shared and rows != [(kind, "".join(headings[-1:]), path)]:
+            rows = re.findall(rf"^\| `{name}` \|(.*)$", listing, re.M)
+            tail = f" | `{kind}` | {''.join(headings[-1:])} | `{path}` |"
+            if shared and (
+                len(rows) != 1 or not re.fullmatch(r"[^|]+" + re.escape(tail), rows[0])
+            ):
                 gaps.append(f"{index}: {name} needs its type, section and {path}")
             if svg not in tracked:
                 gaps.append(f"{path}: {name} has no {svg}")
