@@ -262,6 +262,42 @@ class AntigravityHookTest(unittest.TestCase):
                 )
                 run.assert_not_called()
 
+    def test_artifact_writes_fall_back_to_default_home_gemini_brain_when_env_unset(
+        self,
+    ):
+        with tempfile.TemporaryDirectory() as fake_home:
+            brain = Path(fake_home) / ".gemini" / "antigravity-cli" / "brain" / "c1"
+            brain.mkdir(parents=True)
+            other = Path(fake_home) / ".gemini" / "antigravity-cli" / "brain" / "c2"
+            other.mkdir(parents=True)
+            cleaned = {
+                k: v
+                for k, v in os.environ.items()
+                if k not in ("ANTIGRAVITY_APP_DATA_DIR", "ANTIGRAVITY_CONVERSATION_ID")
+            }
+            with (
+                mock.patch.dict(os.environ, cleaned, clear=True),
+                mock.patch.object(HOOK.Path, "home", return_value=Path(fake_home)),
+                self.guard(0) as run,
+            ):
+                ok_call = {
+                    "id": "f1",
+                    "name": "write_file",
+                    "args": {"Path": str(brain / "summary.md")},
+                }
+                self.assertEqual(
+                    HOOK.pre_tool(_event(toolCall=ok_call))["decision"], "allow"
+                )
+                bad_call = {
+                    "id": "f2",
+                    "name": "write_file",
+                    "args": {"Path": str(other / "summary.md")},
+                }
+                self.assertEqual(
+                    HOOK.pre_tool(_event(toolCall=bad_call))["decision"], "deny"
+                )
+                run.assert_not_called()
+
 
 class LaunchOutsideCheckoutTest(unittest.TestCase):
     """A launcher answers native JSON even when its program cannot run."""

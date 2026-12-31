@@ -94,6 +94,23 @@ def _current_request(event: dict, project: str) -> None:
         store.intake({"session_id": session, "prompt": prompt}, "antigravity", project)
 
 
+def _artifact_roots(session: str) -> list[Path]:
+    """Return allowed Antigravity brain roots for this conversation session."""
+    app_data = os.environ.get("ANTIGRAVITY_APP_DATA_DIR")
+    if app_data:
+        if not Path(app_data).is_absolute() or not Path(app_data).is_dir():
+            return []
+        return [Path(app_data).resolve() / "brain" / session]
+    # Antigravity hook subprocesses may not export ANTIGRAVITY_APP_DATA_DIR.
+    home = Path.home().resolve()
+    roots: list[Path] = []
+    for rel in (".gemini/antigravity-cli", ".gemini/antigravity"):
+        candidate = home / rel
+        if candidate.is_dir():
+            roots.append(candidate / "brain" / session)
+    return roots
+
+
 def _artifact_target(name: str, args: dict, event: dict, session: str) -> str | None:
     """Allow Antigravity write_file/edit_file inside its own conversation brain dir."""
     if name not in ("write_file", "edit_file"):
@@ -109,8 +126,8 @@ def _artifact_target(name: str, args: dict, event: dict, session: str) -> str | 
     env_session = os.environ.get("ANTIGRAVITY_CONVERSATION_ID")
     if env_session and env_session != session:
         return None
-    app_data = os.environ.get("ANTIGRAVITY_APP_DATA_DIR")
-    if not app_data or not Path(app_data).is_absolute() or not Path(app_data).is_dir():
+    roots = _artifact_roots(session)
+    if not roots:
         return None
     source, _ = TOOL_FIELDS[name]
     value = args.get(source)
@@ -124,28 +141,33 @@ def _artifact_target(name: str, args: dict, event: dict, session: str) -> str | 
         path = Path(cwd) / path
     if ".." in path.parts:
         return None
-    brain_root = Path(app_data).resolve() / "brain" / session
-    try:
-        rel = path.relative_to(brain_root)
-    except ValueError:
+    for brain_root in roots:
         try:
-            resolved = path.resolve()
-            rel = resolved.relative_to(brain_root)
+            rel = path.relative_to(brain_root)
         except ValueError:
-            return None
-    # Reject any symlink component inside the conversation artifact directory.
-    cursor = brain_root
-    if cursor.is_symlink():
-        return None
-    for part in rel.parts:
-        cursor = cursor / part
+            try:
+                resolved = path.resolve()
+                rel = resolved.relative_to(brain_root)
+            except ValueError:
+                continue
+        # Reject any symlink component inside the conversation artifact directory.
+        cursor = brain_root
         if cursor.is_symlink():
-            return None
-    try:
-        path.resolve().relative_to(brain_root)
-    except ValueError:
-        return None
-    return str(path.resolve())
+            continue
+        symlinked = False
+        for part in rel.parts:
+            cursor = cursor / part
+            if cursor.is_symlink():
+                symlinked = True
+                break
+        if symlinked:
+            continue
+        try:
+            path.resolve().relative_to(brain_root)
+        except ValueError:
+            continue
+        return str(path.resolve())
+    return None
 
 
 def _target(name: str, args: dict, event: dict, project: str) -> str | None:
