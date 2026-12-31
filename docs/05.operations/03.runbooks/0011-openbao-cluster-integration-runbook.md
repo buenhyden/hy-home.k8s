@@ -74,12 +74,12 @@ artifact_id: "RUN-0011"
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 기존 클러스터를 삭제하고 잔여물을 확인한다 | container, network, volume 목록과 k3s 데이터베이스 폴더가 모두 비어 있다 | RUN-0001의 재구축 사전 점검에 따라 남은 container, network, volume을 지운다 |
+| 1 | 기존 클러스터를 삭제하고 잔여물을 확인한다 | container, network, volume 목록과 k3s 데이터베이스 폴더가 모두 비어 있다 | RUN-0001의 재구축 사전 점검에 따라 남은 container, network, volume을 지운다. 데이터베이스 폴더가 `MISSING`이나 `NOT EMPTY`이면 1번의 해당 조치를 하고 다시 확인한다 |
 | 2 | 새 클러스터를 만든다 | 노드 4개가 Ready다 | 중단하고 `docker logs`로 노드 원인을 확인한다. 다시 만들기 전에 실패한 클러스터를 지우고 1번의 세 목록과 데이터베이스 확인을 반복한다 |
 | 3 | 새 API 서버 CA를 파일로 내보낸다 | 인증서 fingerprint가 출력된다 | 빈 파일이거나 다른 context면 중단한다 |
-| 4 | OpenBao client container에서 로그인하고 snapshot을 만든다 | snapshot 파일이 있다 | snapshot 없이 진행하지 않는다 |
-| 5 | 새 CA를 `auth/kubernetes/config`에 등록한다 | `https://192.168.0.13:6550`이 출력된다 | 중단하고 hy-home.docker OpenBao 담당자에게 넘긴다 |
-| 6 | bootstrap 토큰을 파일로 발급한다 | 토큰 파일이 있다 | 중단하고 OpenBao 권한을 확인한다 |
+| 4 | OpenBao client container를 시작하고 로그인한다 | 로그인이 오류 없이 끝난다 | 중단하고 OpenBao 로그인을 확인한다 |
+| 5 | snapshot을 만들고 새 CA를 `auth/kubernetes/config`에 등록한다 | snapshot 파일이 있고 `https://192.168.0.13:6550`이 출력된다 | snapshot이 실패하면 등록하지 않는다. 중단하고 hy-home.docker OpenBao 담당자에게 넘긴다 |
+| 6 | bootstrap 토큰을 파일로 발급한다 | 비어 있지 않은 토큰 파일이 있다 | 중단하고 OpenBao 권한을 확인한다 |
 | 7 | 토큰이 읽는 경로를 확인한다 | 허용 경로는 읽히고 금지 경로는 403이다 | 금지 경로가 읽히면 토큰을 즉시 폐기하고 중단한다 |
 | 8 | bootstrap을 실행한다 | 11/11까지 끝난다 | RUN-0001의 해당 단계 복구를 따른다 |
 | 9 | ESO와 Application의 동기화를 확인한다 | 새로 동기화된 시각과 Ready가 확인된다 | RUN-0002의 복구를 따른다 |
@@ -109,7 +109,7 @@ bao login -no-print -method=oidc -path=oidc role=home-admin
 
 새 클러스터는 API 서버 CA가 새로 만들어진다. OpenBao가 이전 CA를 들고 있으면 ESO 로그인이 실패한다.
 
-1. 먼저 저장 볼륨을 확인한다. `No resources found`가 나와야 삭제할 수 있다. 볼륨이 있으면 백업을 끝낸 뒤에 삭제한다. 연결 오류는 볼륨이 없다는 뜻이 아니므로 중단한다. 다만 `k3d cluster list`가 성공하고 `hyhome`이 없으면 이미 지워진 것이므로, 볼륨 확인과 삭제 명령을 건너뛰고 세 목록과 데이터베이스 확인부터 한다.
+1. 먼저 저장 볼륨을 확인한다. `No resources found`가 나와야 삭제할 수 있다. 볼륨이 있으면 백업을 끝낸 뒤에 삭제한다. 연결 오류는 볼륨이 없다는 뜻이 아니므로 중단한다. 다만 `k3d cluster list`가 성공하고 `hyhome`이 없으면 이미 지워진 것이므로, 볼륨 확인과 삭제 명령을 건너뛰고 세 목록과 데이터베이스 확인부터 한다. 이번 작업의 2번에서 생성에 실패했고 아직 bootstrap하지 않은 클러스터라면, `docker logs`로 원인을 본 뒤 볼륨 확인을 건너뛰고 삭제 명령부터 실행한다.
 
    ```bash
    kubectl --context k3d-hyhome get pvc -A
@@ -231,7 +231,7 @@ bao login -no-print -method=oidc -path=oidc role=home-admin
     else echo "no token file: the token was not revoked here"; fi
     ```
 
-    1번에서 옛 데이터베이스를 옮겼다면, 9번 확인과 폐기가 끝난 뒤 `saved:`로 출력된 폴더 하나만 정확한 이름으로 지운다.
+    1번에서 옛 데이터베이스를 옮겼다면, 9번 확인과 폐기가 끝난 뒤 이번 작업에서 `saved:`로 출력된 폴더를 모두, 하나씩 정확한 이름으로 지운다.
 
 <a id="kiali-grafana-token"></a>
 
@@ -367,7 +367,7 @@ kubectl --context k3d-hyhome -n monitoring rollout restart deployment/alloy-k8s-
 - **Observed 2026-12-03 (`k3d-hyhome`, Kubernetes 1.36.6)**: 클러스터 재구축을 이 순서로 실행했다. 노드 4개 Ready, Application 22개 Synced/Healthy, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready였다. bootstrap 토큰 폐기는 운영자가 완료했다고 보고했다.
 - **Observed 2026-12-27 (`k3d-hyhome`, Kubernetes 1.36.8)**: SSD 바인드 마운트 재구축에서 이 순서(삭제, 생성, CA 추출, snapshot 뒤 CA 등록, bootstrap 토큰 확인, bootstrap, 동기화 확인, 토큰 폐기)를 실행했다. 노드 4개 Ready, `vault-backend` Valid, ExternalSecret 8개 `SecretSynced`, 인증서 5개 Ready, Application 22개 Synced/Healthy였다. bootstrap 토큰 폐기와 snapshot 이동은 운영자가 완료했다고 보고했다. 재구축 직후 수 분 동안은 ESO webhook 준비 전이라 일부 Application이 일시 `OutOfSync`였고 Argo CD 재시도로 수렴했다.
 - **Unobserved**: [OpenBao 유지보수 창](#openbao-window) 절은 2026-12-30에 hy-home.docker `6657cf2`의 RUN-0105, `k8s-writers.sh`와 SPEC-0001 계획을 읽고 썼으며 이 절의 순서로 실행한 적은 없다. SPEC-0001 W4가 가리키는 RUN-0105 Finish는 정지 단계가 만든 상태를 요구하므로, 정지가 없는 재부팅 창에는 쓸 수 없다. hy-home.docker가 정리할 때까지는 [클러스터 재구축](#cluster-rebuild) 9번의 조회 명령에 노드 상태와 위 상태 확인 항목의 두 시각을 더해 절의 완료 조건을 확인한다.
-- **Unobserved**: 클러스터 재구축 1번의 데이터베이스 확인과 폴더 교체 명령은 2026-12-31에 검토로 추가했고 아직 실행하지 않았다.
+- **Unobserved**: 클러스터 재구축 1번의 데이터베이스 확인과 폴더 교체 명령은 2026-12-31에 검토로 추가했다. 임시 폴더에서만 시험했고 실제 재구축에서는 아직 실행하지 않았다.
 - **Unobserved**: 2026-12-03 검토 뒤 고친 명령(CA 등록, 토큰 확인과 폐기, 클립보드 복사)은 아직 실행하지 않았다. Kiali Grafana, Slack, OTLP 토큰 절차는 hy-home.docker RUN-0096(2.1.0)에서 옮겼고 아직 실행하지 않았다.
 
 ##### Lifecycle Traceability

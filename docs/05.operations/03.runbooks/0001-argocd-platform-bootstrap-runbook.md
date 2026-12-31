@@ -154,7 +154,9 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    실행하지 않는다. host 부하로 한 노드가 대기 시한을 넘긴 경우가 많다. RUN-0011
    클러스터 재구축 1번의 세 목록과 데이터베이스 확인을 마치고, 2번의 생성 명령부터
    순서대로 진행한다. 2번은 대기 시한을 늘리고 되돌리기를 끄므로, 그 명령이 실패하면
-   `docker logs`로 원인을 본 뒤 1번으로 돌아간다.
+   `docker logs`로 원인을 본 뒤 1번으로 돌아간다. 이미 발급한 token이 있으면 같은
+   `$K8S_WORK`와 client container를 쓰고 6번을 건너뛴다. 7번에서 `lookup: ok`가 나오지
+   않으면 10번으로 폐기를 먼저 확인한 뒤 6번에서 새로 발급한다.
 
    network subnet은 `10.250.0.0/24`여야 하고, bootstrap은
    `[1/11] Reuse existing k3d cluster`를 출력한다. 이 경로는 bootstrap의 router
@@ -318,7 +320,7 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 | `WRONGPASS invalid username-password pair`                                         | ArgoCD secret과 OpenBao 값 불일치            | ExternalSecret 재조정 대기, 지속되면 [RUN-0002](./0002-argocd-eso-vault-recovery-runbook.md) | `kubectl -n argocd get externalsecret argocd-external-valkey` + ArgoCD 로그              |
 | Application이 `dial tcp 10.43.0.1:443: connect: connection refused`로 `Failed` | `docker network inspect k3d-hyhome`의 subnet이 NetworkPolicy API CIDR(`10.250.0.0/24`)과 다름 | 고정값이 병합된 `main`에서 RUN-0011 클러스터 재구축을 1번부터 10번까지 실행 | Application Sync·Health와 network subnet 재확인 |
 | Traefik 경유 요청이 모두 502 | Traefik pod의 `initContainers`에 `istio-proxy`가 없음(istiod보다 먼저 시작) | `kubectl -n traefik rollout restart deployment/traefik`(4단계 sidecar 보정) | `INIT`에 `istio-validation,istio-proxy`, 요청이 200 |
-| `Node k3d-hyhome-agent-N failed to get ready ... context deadline exceeded` | host 부하로 노드 등록이 대기 시한 초과; k3d는 rollback함 | 데이터베이스 폴더를 비운 뒤 RUN-0011 클러스터 재구축 1번부터 진행(4단계) | `kubectl get nodes` 4개 Ready |
+| `Node k3d-hyhome-agent-N failed to get ready ... context deadline exceeded` | host 부하로 노드 등록이 대기 시한 초과; k3d는 rollback함 | 폴더를 직접 비우지 않는다. RUN-0011 클러스터 재구축 1번의 세 목록과 데이터베이스 확인을 마친 뒤 2번부터 진행(4단계) | `kubectl get nodes` 4개 Ready |
 | Docker daemon 재시작 뒤(host 재부팅에서도 가능) API가 거부되고 `docker inspect k3d-hyhome-server-0`의 `State.Error`가 `Address already in use` | `docker network inspect k3d-hyhome`에서 `k3d-hyhome-serverlb`가 `server-0`의 고정 주소(`k3d.node.staticIP` label)를 가짐 | operator-approved: `docker stop k3d-hyhome-serverlb`, `docker start k3d-hyhome-server-0`, `docker exec k3d-hyhome-server-0 kubectl get nodes`가 응답하면 `docker start k3d-hyhome-serverlb`. host의 API 포트 `6550`은 serverlb가 열므로 그 전에는 host `kubectl`이 실패한다. 데이터는 지우지 않는다. 2026-12-28의 주소 충돌에서 도출한 순서이며 이 절차 그대로 실행해 확인한 적은 없다 | `kubectl get nodes` 4개 Ready, 모든 pod Ready, HTTPS 엔드포인트 응답. Application 상태는 멈추기 전 값일 수 있으므로 `reconciledAt`이 갱신됐는지 확인 |
 | `app path does not exist` (`root-platform`)                                        | `spec.source.path`와 원격 브랜치 구조 불일치 | `gitops/apps/root` 경로 확인 후 앱 재동기화                    | 절차 6의 `spec.source.path`·`spec.source.targetRevision` 정확한 값 비교 재실행              |
 
