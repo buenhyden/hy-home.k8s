@@ -200,7 +200,7 @@ data:
 
     // 3-1. HOME 인증 OTLP 수신기 전송 (trace와 log)
     //    alloy-external.platform.svc.cluster.local: ExternalService
-    //    (host 192.168.0.13:4322, OTLP/HTTP, bearer token, PROD-ADR-0016, PROD-ADR-0023)
+    //    (host 192.168.0.13:4322, OTLP/HTTP, bearer token, OBSERV-R003)
     //    token은 ESO가 OpenBao secret/platform/k8s-otlp(token)에서 만든
     //    Secret k8s-otlp-token을 /etc/k8s-otlp에 mount한 파일이다.
     otelcol.processor.batch "home" {
@@ -227,7 +227,7 @@ data:
     }
 
     // ----------------------------------------------------------------
-    // 4. 메트릭 수집 (PROD-ADR-0023) → 외부 Prometheus remote write
+    // 4. 메트릭 수집 (OBSERV-R002) → 외부 Prometheus remote write
     //    pod IP와 API server proxy로 scrape하므로 k3d node 주소나 NodePort에
     //    의존하지 않는다.
     // ----------------------------------------------------------------
@@ -416,7 +416,7 @@ data:
     }
 
     // 4-4. 외부 Prometheus remote write
-    //      외부 Traefik의 Prometheus API route(Basic Auth)로 보낸다 (PROD-ADR-0016).
+    //      외부 Traefik의 Prometheus API route(Basic Auth)로 보낸다 (OBSERV-R002).
     //      이름은 CoreDNS custom zone이 host 주소로 풀고, 인증서는 mkcert root CA로
     //      검증한다.
     local.file "prometheus_api_username" {
@@ -466,7 +466,7 @@ spec:
         # sha256 of the config.alloy data above. Alloy does not reload a mounted
         # file, so a config change must update this value to roll the pod; the
         # infrastructure contract checks that it matches.
-        checksum/config: 72ff19868c358b9de3aa4f49bd14614fc60891787730c8abd6b9adea9fb67468
+        checksum/config: d857b1ac75dad087b75e2273b3da87ef4d07fb2181451673d691d25927dc7831
     spec:
       priorityClassName: platform-standard
       serviceAccountName: alloy-k8s-logs
