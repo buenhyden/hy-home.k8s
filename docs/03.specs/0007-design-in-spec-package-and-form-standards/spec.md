@@ -1,6 +1,6 @@
 ---
 title: "Design in the Spec Package and Shared Form Standards"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/spec"
 status: "draft"
 owner: "platform"
@@ -77,6 +77,9 @@ check (`SDLC-R002`), and `WS-AD-0002` names it from the same pull request on.
 | DEC-0004 | Requirement, Spec, design, Plan and Task are English; the other kinds keep the default of the Registry | The repository decided this already in its [form README](../../99.templates/README.md) | Translate the forms and the documents |
 | DEC-0005 | A design uses fenced Mermaid only; the workspace descriptions use checked diagrams only | A design leaves with its package, so a generated drawing would be thrown away | Draw an SVG for each design |
 
+The same workspace decision records the exception to `LIFECYCLE-PACKAGE-EXIT` for a
+superseded Spec, Plan or design, and names `WS-ADR-0011` as the decision that it amends.
+
 ##### Consumers
 
 - Operator, document authors and reviewers.
@@ -89,7 +92,8 @@ check (`SDLC-R002`), and `WS-AD-0002` names it from the same pull request on.
 
 ##### In Scope
 
-- A profile, a form and checks for `design.md`, and a `Design` answer in the Spec form.
+- A profile, a form and checks for `design.md`, and a `Design` answer (H5
+  under Overview) in the Spec form.
 - Removal of `docs/02.architecture/`, its two forms and profiles, and every current
   sentence, route or check that reads them.
 - The rules for language, writing form, form shape and lifecycle, each at one owner.
@@ -102,20 +106,29 @@ check (`SDLC-R002`), and `WS-AD-0002` names it from the same pull request on.
   diagram of the SDLC policy.
 
 These rules change: `SDLC-R002`, `SDLC-R005`, `SDLC-R009`, `SDLC-R010`, `SDLC-R020`,
-`SDLC-R029`, `SDLC-R032`, `SDLC-R033` and the layer table of `SDLC-R036`; `DOCLIFE-R001`, `DOCLIFE-R003`,
+`SDLC-R029`, `SDLC-R032`, `SDLC-R033`, `SDLC-R034` and the layer table of `SDLC-R036`; `DOCLIFE-R001`, `DOCLIFE-R003`,
 `DOCLIFE-R005`, `DOCLIFE-R006`, `DOCLIFE-R008`, `DOCLIFE-R009`, `DOCLIFE-R011`,
-`DOCLIFE-R019`, `DOCLIFE-R024` and the Stage 02 transfer; `AUTHOR-R006`, `AUTHOR-R007`, `AUTHOR-R008`, `AUTHOR-R010`, `AUTHOR-R013`,
+`DOCLIFE-R019`, `DOCLIFE-R020`, `DOCLIFE-R024` and the Stage 02 transfer; `AUTHOR-R006`, `AUTHOR-R007`, `AUTHOR-R008`, `AUTHOR-R010`, `AUTHOR-R013`,
 `AUTHOR-R016` and `AUTHOR-R024`. Each keeps its ID. A rule that the implementation finds
 beyond this list is added here before it changes.
 
-Questions that the operator answered on `2026-12-31`; none is open:
+Open question, owner operator:
+
+- **OQ-0003** (changes `AC-0005` and `AC-0013`): does the operator accept two more changes?
+  (a) Evaluation records use the states of a trial, as the last row of the table says.
+  (b) A `superseded` or `retired` Requirement goes to `docs/98.archive/` instead of leaving
+  through Git history. Recommended: yes for both. No document is affected today. A part
+  that the operator refuses leaves this Spec, and the present rule stays.
+
+Questions that the operator answered on `2026-12-31`:
 
 - **OQ-0001** (`AC-0005`, `AC-0013`): yes. The 17 present workspace decision records, and
   the one that `WORK-001` adds, change `accepted` to `active`, with no change except
   `status`, `version` and `updated`.
-- **OQ-0002** (`AC-0005`, `AC-0013`): yes. The other rows of the table of lifecycle
-  changes, the changed state classes and the exception to `LIFECYCLE-PACKAGE-EXIT` for a
-  superseded Spec are accepted.
+- **OQ-0002** (`AC-0005`, `AC-0013`): yes. The rows from Workspace description to Audit,
+  research, data and their packs, their changed state classes, and the exception to
+  `LIFECYCLE-PACKAGE-EXIT` for a superseded Spec are accepted. The evaluation row belongs
+  to `OQ-0003`.
 
 These answers settle the content of the draft. They do not approve this Spec.
 
@@ -129,7 +142,7 @@ Assumptions:
 - Rewriting finished records, quotations or existing sentences only for style. The
   writing rules apply to new text and to text that is changed for another reason.
 - The Korean and English split of the documents (`DEC-0004`).
-- Kubernetes manifests, the live cluster, and the archive.
+- Kubernetes manifests, the live cluster, and the archive except its README.
 - The review of the whole document structure and SDLC by an agent that follows only the
   documents. It is the next, separate change.
 
@@ -158,25 +171,32 @@ goes after the implementation. An unchanged part says so in one line.
 design is needed when the change decides a component boundary or the owner of an
 interface, a dependency direction, a technology or external dependency at a boundary, a
 trade-off of an approved quality, or a new instruction surface, document kind or stage.
-Several Specs may link the design of the first one. The Plan check follows that link, and
-the package of the design cannot leave while another current Spec links it. The question
+A Spec that uses the design of another package names the identity of that design and the
+decisions it uses, without a link, because that package leaves. The Plan check follows the
+identity. The package that holds a shared design leaves together with the last package that
+uses it, or after it. While a shared design waits for a new approval, every open Spec that
+uses it waits too. The question
 applies to a Spec that leaves `draft` after the pull request that adds it; this Spec
 follows the rules in force at its own approval.
 
 **Order.** The design is reviewed with its Spec and approved before the Plan. A Plan is
-not `approved` while the design that its Spec links is not. Direct approval
+not `approved` while the design that its Spec uses is not. Direct approval
 (`DOCLIFE-R005`), first-record approval (`DOCLIFE-R006`) and a scoped execution approval
 name the ID and the SHA-256 of the design beside those of the Spec and the Plan. A design
 starts as `draft`, or as `approved` only together with its Spec and Plan. A changed design
-returns itself and the Plan to `in-review`.
+returns itself, its Spec and the Plan to `in-review`.
 
 **End.** The meaning moves by the transfer table of the
 [lifecycle policy](../../00.workspace/03.process/0003-document-lifecycle.md#stage-02-transfer) before the implementing
-Task completes; the table then names the design as its source. A departure stops the
-dependent work until the design is amended and approved again or the implementation is
-corrected, and the Task records it. A package with a part of a design that is not
-implemented leaves only after that part moved to another package or the operator withdrew
-it. The design follows the exit rule of its package, so it needs no recovery proof of its
+Task completes; the table then names the design as its source. When a boundary, an interface or
+a decision changes during the work, the dependent work stops until the design is amended
+and approved again together with its Spec, or the implementation is corrected. The Task
+alone records a smaller difference; `SDLC-R034` names this case.
+After the implementation the content of the design is not changed; only its status may
+still become `superseded`. A part of a design that is not
+implemented but still wanted is written again as the design of the package that will build
+it, and the Task names that package; a part that the operator withdrew is recorded as such.
+Only then does the package leave. The design follows the exit rule of its package, so it needs no recovery proof of its
 own. That is less than the proof which a Stage 02 document needs today.
 
 **Lifecycle changes.** A kind that this table does not name keeps its present states and
@@ -191,6 +211,7 @@ edges. New edges lead forward only.
 | Incident | `detected`, `investigating`, `mitigated`, `resolved` | `open` instead of `detected`; also `closed` | `open` to `investigating`; `resolved` to `closed` | 0 |
 | Postmortem | `draft`, `in-review`, `published` | Also `superseded` | `published` to `superseded` | 0 |
 | Audit, research, data and their packs | `draft`, `in-review`, `published`, `superseded`, `retired` | Without `retired` | None | 0 |
+| Evaluation task, score and results | Those of a policy | `draft`, `approved`, `active`, `completed`, `cancelled` | `draft` to `approved`; `approved` to `active`; `active` to `completed`; each open state to `cancelled` | 0 (one present record is `active`) |
 
 The states of a policy are `draft`, `in-review`, `active`, `deprecated`, `superseded` and
 `retired`. A refused decision is not kept as a record; it stays as a rejected alternative
@@ -201,9 +222,15 @@ document in it.
 The class of some states changes too. Incident `resolved` and Postmortem `published` are
 `terminal` today and become `current`, because an edge now leaves them; their recorded
 facts stay unchanged. `open` is `current`; `closed` and each new `superseded` or `retired`
-state are `terminal`. A document becomes `superseded` only when a current successor of the
+state are `terminal`. For an evaluation record `approved` and `active` are `current`, and
+`completed` and `cancelled` are `terminal`. A document becomes `superseded` only when a current successor of the
 same kind names it. A Spec becomes `superseded` only when its Tasks are terminal, and an
 open criterion goes to the successor first.
+
+A Requirement that is `superseded` or `retired` moves to `docs/98.archive/` with its archive
+metadata. There it carries `status: "deprecated"`, as `DOCLIFE-R020` requires, and
+`archive_reason` says which of the two it was. The disposition text and diagram of the
+lifecycle policy change with this rule. By contrast, a Spec, design, Plan and Task leave with their package through Git history.
 
 `LIFECYCLE-PACKAGE-EXIT` today refuses a Spec or Plan edit in a package whose Tasks are all
 terminal. `WORK-004` admits one exception: the change of a Spec, Plan or design from
@@ -221,10 +248,11 @@ repeats a table or another diagram is removed instead of redrawn.
 ##### Failure Behavior
 
 - The document checks refuse, each with a named diagnostic: a missing answer, `None:`
-  without a reason or beside an existing design, a link to a missing design, a wrong path,
+  without a reason or beside an existing design, a missing design, a wrong path,
   identity or parent, a second design in one package, a `DIAGRAM` block in a design, a Plan
   approved before its design, an approval receipt without the present hash of the design,
-  the exit of a package whose design another current Spec links, a fenced Mermaid block
+  the exit of a package whose design another current Spec uses, a link to the design of
+  another package, a fenced Mermaid block
   under `docs/00.workspace/`, and a new use of the prefixes in `DEC-0003`.
 - A form with a prompt in the other language fails its check.
 - A new file under `docs/02.architecture/` matches no profile and fails.
@@ -240,7 +268,7 @@ repeats a table or another diagram is removed instead of redrawn.
 | AC-0001 | No tracked file lies under `docs/02.architecture/`, and no current document, form, Registry entry, schema, route or check offers that stage. Only historical records, workspace decisions, this package until its exit, the archive, `CHANGELOG.md`, the negative tests and the sentence that reserves the number and the prefixes still name it. A negative test proves that a new file under that path and a new use of a reserved prefix are refused. |
 | AC-0002 | A valid `design.md` passes the document checks. Each refusal under Failure Behavior that concerns a design, its answer, its approval or its exit has a negative test. |
 | AC-0003 | The Spec form asks the design question, and a Spec without an answer cannot leave `draft`. |
-| AC-0004 | A Plan cannot become `approved` before the design that its Spec links, a changed design loses its approval, and a package exit removes the design with the package. |
+| AC-0004 | A Plan cannot become `approved` before the design that its Spec uses, a changed design loses its approval, and a package exit removes the design with the package. |
 | AC-0005 | The Registry holds the accepted lifecycle changes and no other, no document is in a removed state, and the policies name the same states. |
 | AC-0006 | Every form has prompts only in the language of the document that it creates, and a check refuses a mixed form. |
 | AC-0007 | Language, writing form, form shape and lifecycle each have one owner; other places link to it. No rule ID is reused or removed. |
@@ -248,8 +276,8 @@ repeats a table or another diagram is removed instead of redrawn.
 | AC-0009 | The descriptions README lists the workspace structure and the platform structure in separate tables, and a description names every decision record. |
 | AC-0010 | All contract suites pass, also those that a changed file does not select. |
 | AC-0011 | The authoring policy states once what each document carries, and the forms of Spec, design, Plan and Task agree with it. |
-| AC-0012 | The workspace decision that holds `DEC-0001` to `DEC-0005` is `accepted`, and `WS-AD-0002` names it, before a policy, form or check changes. |
-| AC-0013 | The Registry holds every accepted new state and edge, the policies name them, and each document that the table moves is in its new state. A Spec with terminal Tasks can become `superseded`, and any other edit of it is refused. When `WORK-004` ends, no old state has left yet; `AC-0005` covers the later removal. |
+| AC-0012 | The workspace decision that holds `DEC-0001` to `DEC-0005` and the exception to `LIFECYCLE-PACKAGE-EXIT` is `accepted`, and `WS-AD-0002` names it, before a policy, form or check changes. |
+| AC-0013 | The Registry holds every accepted new state and edge, the policies name them, and each document that the table moves is in its new state. A Spec with terminal Tasks can become `superseded`, and any other edit of it is refused. When `WORK-004` ends, no old state has left yet; `AC-0005` covers the later removal. The lifecycle policy and its disposition diagram send a `superseded` or `retired` Requirement to `docs/98.archive/`. |
 
 ##### Verification Strategy
 
@@ -299,7 +327,7 @@ None apply.
 
 ### 적용 방법
 
-The operator approves the Spec, then the Plan, and
+The operator answers `OQ-0003` and approves the Spec, then the Plan, and
 accepts the workspace decision before the first change of a policy, form or check.
 
 ### 확인 기준

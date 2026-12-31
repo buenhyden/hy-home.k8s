@@ -1,6 +1,6 @@
 ---
 title: "Design in the Spec Package and Shared Form Standards Execution"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 owner: "platform"
 updated: "2026-12-31"
@@ -40,8 +40,8 @@ Carry out [SPEC-0007-PLAN-0001](../plan.md) for `AC-0001` to `AC-0013`.
 ##### Inputs and Authority
 
 - **Allowed Paths**: `docs/03.specs/` while the package is a draft; afterwards the write scope of each work unit in the Plan
-- **Forbidden Paths**: `secrets/`, `docs/98.archive/`, `gitops/` and `infrastructure/` except the two READMEs that the Plan names, and any path outside this repository
-- **Approval Required**: approval of the Spec and then of the Plan, acceptance of the workspace decision, and each merge
+- **Forbidden Paths**: `secrets/`, `docs/98.archive/` except its README, `gitops/` and `infrastructure/` except the two READMEs that the Plan names, and any path outside this repository
+- **Approval Required**: the answer to `OQ-0003`, approval of the Spec and then of the Plan, acceptance of the workspace decision, and each merge
 - **Static Validation**: `scripts/qa.py quick`, all contract suites, and the document checks of the Plan
 - **Live Validation**: none; no manifest changes
 - **Secret / Vault Handling**: no secret is read or written
@@ -69,6 +69,9 @@ Only the drafts exist. The counts in the Spec were taken by a read-only search o
 
 - On `2026-12-31` the operator answered `OQ-0001` and `OQ-0002` with yes. The Spec holds the
   answers. The approval of the Spec and the Plan is still open.
+- On the same day the drafts took up when an approved design changes, how a Spec names the
+  design of another package, and the heading level of the answer. `OQ-0003` holds two
+  changes that the operator has not yet decided.
 - Three independent reviews of the drafts on `2026-12-31` returned BLOCK. The drafts were
   changed before they were recorded here: the decision comes first, the Spec names every
   changed rule, state and class, and each work unit carries only criteria that it can meet.
@@ -140,7 +143,7 @@ None; nothing has run.
 
 ##### Remaining Conditions
 
-The operator reviews and approves the Spec, then the Plan.
+The operator answers `OQ-0003`, then approves the Spec, then the Plan.
 
 #### Handoff
 

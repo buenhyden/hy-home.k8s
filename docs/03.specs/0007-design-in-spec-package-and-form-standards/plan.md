@@ -1,6 +1,6 @@
 ---
 title: "Design in the Spec Package and Shared Form Standards Plan"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/plan"
 status: "draft"
 owner: "platform"
@@ -74,7 +74,7 @@ Spec would have to change, or when a check would have to be weakened. The operat
 
 ##### Prerequisites
 
-- The operator's approval of the Spec, then of this
+- The operator's answer to `OQ-0003` and approval of the Spec, then of this
   Plan. The operator accepts the workspace decision within `WORK-001`, before its merge and
   before `WORK-002` starts.
 - The locked validation environment
@@ -105,8 +105,8 @@ units. The units that write them run one after another, each from the newest `ma
 | WORK-001 | Count the consumers again, record the accepted decision and name it in `WS-AD-0002` | none | platform | `docs/00.workspace/02.architecture/`, `docs/03.specs/` | AC-0012 | CHK-STATIC, CHK-SUITES, CHK-REVIEW, CHK-CI |
 | WORK-002 | Add the design profile, form, question and checks, state what each document carries, and route every new design to the package | WORK-001 | platform | `docs/99.templates/`, `docs/00.workspace/`, `docs/02.architecture/`, `docs/03.specs/`, `docs/README.md`, `docs/AGENTS.md`, `.agents/`, `.claude/`, `.codex/`, `scripts/`, `tests/` | AC-0002, AC-0003, AC-0004, AC-0011 | CHK-STATIC, CHK-SUITES, CHK-REVIEW, CHK-CI |
 | WORK-003 | Move the remaining readers, delete the stage with its forms and profiles, and split the index of the descriptions | WORK-002 | platform | `docs/`, `.agents/`, `.claude/`, `.codex/`, `scripts/`, `tests/`, `.github/`, `README.md`, `AGENTS.md`, `gitops/README.md`, `infrastructure/README.md` | AC-0001, AC-0009 | CHK-STATIC, CHK-SUITES, CHK-REVIEW, CHK-CI |
-| WORK-004 | Add the new states and edges, change the lifecycle rules, and move the documents | WORK-003 | platform | `docs/99.templates/`, `docs/00.workspace/`, `docs/03.specs/`, `scripts/`, `tests/` | AC-0013 | CHK-STATIC, CHK-SUITES, CHK-REVIEW, CHK-CI |
-| WORK-005 | Remove the unused states, state language, writing form and form shape once, and align the prompts | WORK-004 | platform | `docs/99.templates/`, `docs/00.workspace/`, `docs/03.specs/`, `docs/README.md`, `.agents/`, `.claude/`, `.codex/`, `scripts/`, `tests/` | AC-0005, AC-0006, AC-0007 | CHK-STATIC, CHK-SUITES, CHK-REVIEW, CHK-CI |
+| WORK-004 | Add the new states and edges, change the lifecycle rules, and move the documents | WORK-003 | platform | the README and `AGENTS.md` files under `docs/`, `docs/98.archive/README.md`, `docs/99.templates/`, `docs/00.workspace/`, `docs/03.specs/`, `.agents/`, `.claude/`, `.codex/`, `scripts/`, `tests/` | AC-0013 | CHK-STATIC, CHK-SUITES, CHK-REVIEW, CHK-CI |
+| WORK-005 | Remove the unused states, state language, writing form and form shape once, and align the prompts | WORK-004 | platform | the README and `AGENTS.md` files under `docs/`, `docs/98.archive/README.md`, `docs/99.templates/`, `docs/00.workspace/`, `docs/03.specs/`, `docs/README.md`, `.agents/`, `.claude/`, `.codex/`, `scripts/`, `tests/` | AC-0005, AC-0006, AC-0007 | CHK-STATIC, CHK-SUITES, CHK-REVIEW, CHK-CI |
 | WORK-006 | Redraw or remove the seven fenced diagrams and refuse new ones | WORK-005 | platform | `docs/00.workspace/`, `docs/03.specs/`, `scripts/validation/repository/quality.py`, `tests/` | AC-0008 | CHK-STATIC, CHK-SUITES, CHK-REVIEW, CHK-CI |
 | WORK-007 | Run every suite, collect the acceptance and freeze the exit decision | WORK-006 | platform | `docs/03.specs/` | AC-0010 | CHK-STATIC, CHK-SUITES, CHK-REVIEW, CHK-CI |
 
@@ -152,7 +152,7 @@ merge is asked separately.
 | DESIGN-PLACE | [SDLC](../../00.workspace/03.process/0001-sdlc.md) | When a design is needed, where it stands and who approves it is stated once | Requirements section, after `WORK-003` |
 | DESIGN-TRANSFER | [Document lifecycle](../../00.workspace/03.process/0003-document-lifecycle.md) | The transfer table names the design as its source, and one table names each kind, its Registry domain and the meaning of its states, without edges | Transfer section, after `WORK-003`, and rules, after `WORK-005` |
 | WRITING-FORM | [Document authoring](../../00.workspace/03.process/0002-document-authoring.md) | What each document carries, language, writing form, form shape and the diagram rule are rules of this policy | Requirements section, after `WORK-002`, `WORK-005` and `WORK-006` |
-| DESIGN-DECISION | [WS-AD-0002](../../00.workspace/02.architecture/01.descriptions/0002-document-governance-and-lifecycle-architecture.md) | The description names one new workspace decision that holds `DEC-0001` to `DEC-0005` | Decision links of the description, after `WORK-001` |
+| DESIGN-DECISION | [WS-AD-0002](../../00.workspace/02.architecture/01.descriptions/0002-document-governance-and-lifecycle-architecture.md) | The description names one new workspace decision that holds `DEC-0001` to `DEC-0005` and the exception to `LIFECYCLE-PACKAGE-EXIT` | Decision links of the description, after `WORK-001` |
 
 ##### Consumer Updates
 
