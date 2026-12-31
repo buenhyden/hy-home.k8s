@@ -101,6 +101,10 @@ class CommonAgentsDocumentRoutesTests(unittest.TestCase):
                 ".agents/skills/routing/assets/report.template.md",
                 "common/native-skill-asset",
             ),
+            (
+                ".agents/skills/routing/examples/report.md",
+                "common/native-skill-asset",
+            ),
         ):
             with self.subTest(path=path):
                 profile = contracts.classify_path(self.registry, PurePosixPath(path))

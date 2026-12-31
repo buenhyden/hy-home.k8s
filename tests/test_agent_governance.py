@@ -91,6 +91,8 @@ class NativeBoundaryTests(unittest.TestCase):
             ".claude/hooks/session-start.sh",
             ".claude/hooks/session-capture.sh",
             ".codex/hooks/session-capture.sh",
+            ".claude/hooks/template-feedback.sh",
+            ".codex/hooks/template-feedback.sh",
             ".claude/hooks/request-intake.sh",
             ".codex/hooks/request-intake.sh",
             ".claude/hooks/edit-feedback.sh",
@@ -369,6 +371,8 @@ class NativeBoundaryTests(unittest.TestCase):
             "references/patterns.md",
             "scripts/check.py",
             "assets/row.csv",
+            "examples/issue.md",
+            "./references/dotted.md",
         ):
             with self.subTest(relative=relative):
                 self.place_bundle(relative, reachable=True)
@@ -381,7 +385,11 @@ class NativeBoundaryTests(unittest.TestCase):
         self.assert_rejected("AGENT-REGISTRY-SKILL")
 
     def test_bundle_suffixes_are_contracted_per_directory(self):
-        for relative in ("references/notes.txt", "scripts/tool.rb"):
+        for relative in (
+            "references/notes.txt",
+            "scripts/tool.rb",
+            "examples/tool.py",
+        ):
             with self.subTest(relative=relative):
                 path = self.place_bundle(relative, reachable=True)
                 self.assert_rejected("AGENT-REGISTRY-SKILL")
@@ -1487,6 +1495,30 @@ class NativeBoundaryTests(unittest.TestCase):
                 changed["hooks"]["UserPromptSubmit"] = changed["hooks"]["Stop"]
                 path.write_text(json.dumps(changed))
                 self.assert_rejected("AGENT-NATIVE-HOOK")
+            notice = self.validator.NOTICE_HOOK_COMMANDS[provider]
+            capture = self.validator.CAPTURE_HOOK_COMMANDS[provider]
+            for event, commands, accepted in (
+                ("SessionStart", (capture, notice), True),
+                ("SessionStart", (notice,), False),
+                ("SessionStart", (capture, notice + " ; true"), False),
+                ("Stop", (capture, notice), False),
+            ):
+                with self.subTest(provider=provider, event=event, commands=commands):
+                    changed = copy.deepcopy(original)
+                    changed["hooks"][event] = [
+                        {
+                            "matcher": "*",
+                            "hooks": [
+                                {"type": "command", "command": command, "timeout": 3}
+                                for command in commands
+                            ],
+                        }
+                    ]
+                    path.write_text(json.dumps(changed))
+                    if accepted:
+                        self.validator.validate_registry(self.root)
+                    else:
+                        self.assert_rejected("AGENT-NATIVE-HOOK")
             with self.subTest(provider=provider, case="other provider adapter"):
                 other = "codex" if provider == "claude" else "claude"
                 changed = copy.deepcopy(original)

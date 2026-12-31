@@ -235,6 +235,10 @@ team document, not a special automatic entry filename.
   shell command changes are not in the payload
   ([hooks](https://learn.chatgpt.com/docs/hooks), read 2026-12-31). The entry
   runs only after the user trusts it in `/hooks`; delivery is not yet observed.
+- `hooks.json` also registers `.codex/hooks/template-feedback.sh` on `SessionStart`.
+  It prints the weekly notice of the Skill `template-feedback` while the user has the
+  reports switched on, sends nothing and never blocks. The entry runs only after the
+  user trusts it in `/hooks`; delivery is not yet observed.
 - Observed on codex-cli 0.172.0 (2026-12-02, operator-run): an explicit
   `$k8s-validate` was discovered natively and ran. Repository checks run with
   the interpreter that

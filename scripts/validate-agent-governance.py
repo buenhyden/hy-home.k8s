@@ -68,7 +68,7 @@ PROVIDER_HOOK_PATHS = {
 # repository's own validation, so every lifecycle event runs only the
 # provider's capture adapter, which records one row and returns (W08-CAPTURE).
 # Claude's SessionStart on compact|resume|fork may also print the folder AGENTS.md
-# reading instruction.
+# reading instruction, and SessionStart may print the template feedback notice.
 LIFECYCLE_HOOK_EVENTS = frozenset(
     {"SessionStart", "Stop", "PreCompact", "SubagentStop", "SessionEnd"}
 )
@@ -109,6 +109,11 @@ CAPTURE_HOOK_COMMANDS = {
         '/.codex/hooks/session-capture.sh" ; [ -f "$hook" ] || exit 0 ;'
         ' exec bash "$hook"'
     ),
+}
+# SessionStart may also print the one weekly line of the Skill template-feedback.
+NOTICE_HOOK_COMMANDS = {
+    provider: command.replace("session-capture.sh", "template-feedback.sh")
+    for provider, command in CAPTURE_HOOK_COMMANDS.items()
 }
 SESSION_START_MATCHER = "compact|resume|fork"
 # The guidance handler; it prints the reading instruction and runs no QA or agent.
@@ -1074,6 +1079,7 @@ SKILL_BUNDLE_SUFFIXES: dict[str, frozenset[str] | None] = {
     "references": frozenset({".md"}),
     "scripts": frozenset({".py", ".sh"}),
     "assets": None,
+    "examples": frozenset({".md"}),
 }
 
 
@@ -1148,7 +1154,7 @@ def _validate_skill_bundles(
         source, text = pending.pop()
         for target in sorted(files - reached):
             relative = posixpath.relpath(target, posixpath.dirname(source) or ".")
-            candidates = (relative, f"{package}/{target}")
+            candidates = (relative, f"./{relative}", f"{package}/{target}")
             if not any(
                 re.search(r"(?<![\w./-])" + re.escape(value) + r"(?![\w./-])", text)
                 for value in candidates
@@ -1241,6 +1247,8 @@ def validate_provider_hooks(root: Path, provider: str, hooks: Any) -> None:
                     f"{commands[provider]}",
                 )
     for event in PROVIDER_LIFECYCLE_HOOK_EVENTS[provider]:
+        capture = CAPTURE_HOOK_COMMANDS[provider]
+        captured = False
         for group in hooks.get(event) or []:
             handlers = group.get("hooks") if isinstance(group, dict) else None
             guidance = (
@@ -1249,17 +1257,20 @@ def validate_provider_hooks(root: Path, provider: str, hooks: Any) -> None:
                 and isinstance(group, dict)
                 and group.get("matcher") == SESSION_START_MATCHER
             )
-            command = (
-                SESSION_START_COMMAND if guidance else CAPTURE_HOOK_COMMANDS[provider]
-            )
+            allowed = {SESSION_START_COMMAND} if guidance else {capture}
+            if event == "SessionStart" and not guidance:
+                allowed.add(NOTICE_HOOK_COMMANDS[provider])
             if not isinstance(handlers, list) or any(
-                not isinstance(handler, dict) or handler.get("command") != command
+                not isinstance(handler, dict) or handler.get("command") not in allowed
                 for handler in handlers
             ):
                 fail(
                     "AGENT-NATIVE-HOOK",
-                    f"{provider}: {event} runs something other than {command}",
+                    f"{provider}: {event} runs something other than {sorted(allowed)}",
                 )
+            captured |= any(handler["command"] == capture for handler in handlers)
+        if not captured:
+            fail("AGENT-NATIVE-HOOK", f"{provider}: {event} does not run {capture}")
     for event, groups in hooks.items():
         if not isinstance(groups, list) or not groups:
             fail("AGENT-NATIVE-HOOK", f"{provider}: empty hook event")
@@ -1829,8 +1840,10 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             "interaction-policy.json": stat.S_IFREG,
             "interaction-policy.schema.json": stat.S_IFREG,
             "shared-memory-contract.json": stat.S_IFREG,
+            "template-feedback.json": stat.S_IFREG,
             "workspace-runtime-profile.json": stat.S_IFREG,
         },
+        optional=frozenset({"template-feedback.json"}),
         code="AGENT-GOVERNANCE-OWNER",
     )
     _validate_directory_entries(

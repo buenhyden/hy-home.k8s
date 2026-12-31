@@ -1,10 +1,10 @@
 ---
 title: "Claude Native Adapter"
-version: "3.0.5"
+version: "3.1.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-31"
 ---
 
 # Claude Native Adapter
@@ -30,8 +30,8 @@ updated: "2026-12-22"
   사전 동작·수정 직후 린트 알림·요청 접수·재읽기 지시·세션 수집 hook, native 자동 memory 비활성화(`autoMemoryEnabled: false`).
   권한 범위와 남은 한계는 [provider.md](provider.md)가 소유한다.
 - `hooks/`: Claude hook adapter(`k8s-pre-edit.sh`, `session-start.sh`,
-  `session-capture.sh`, `request-intake.sh`, `edit-feedback.sh`). `session-start.sh`는 읽기
-  지시만 출력하고, 나머지는 자기 provider 이름을 붙여 payload를 공유
+  `session-capture.sh`, `request-intake.sh`, `edit-feedback.sh`, `template-feedback.sh`).
+  `session-start.sh`는 읽기 지시만, `template-feedback.sh`는 켜 둔 주간 등록 알림 한 줄만 출력하고, 나머지는 자기 provider 이름을 붙여 payload를 공유
   스크립트에 넘길 뿐이다. 쓰기 경계는
   `scripts/provider_write_guard.py`가 소유한다. 등록 표는
   [hook inventory](../docs/00.workspace/05.environment/0004-hook-inventory.md)가

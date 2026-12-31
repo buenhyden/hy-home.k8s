@@ -1,6 +1,6 @@
 ---
 title: "후크 인벤토리 가이드"
-version: "2.2.0"
+version: "2.3.0"
 type: "workspace/environment-spec"
 status: "active"
 owner: "platform"
@@ -91,12 +91,14 @@ flowchart LR
    | Claude | `PostToolUse` (`Bash\|Write\|Edit\|MultiEdit`) | `.claude/hooks/edit-feedback.sh` → `scripts/edit_feedback.py` | no | 30 s | linter feedback to the model |
    | Claude | `UserPromptSubmit` | `.claude/hooks/request-intake.sh` → `scripts/request_brief.py intake` | no | 10 s | request receipt |
    | Claude | `SessionStart` (`compact\|resume\|fork`) | `.claude/hooks/session-start.sh` | no | 10 s | reading instruction |
+   | Claude | `SessionStart` (`startup\|resume\|clear`) | `.claude/hooks/template-feedback.sh` → `.agents/skills/template-feedback/scripts/template-feedback.py notice` | no | 10 s | weekly report notice to the model |
    | Claude | `SessionStart` (`startup\|resume\|clear\|compact\|fork`), `Stop`, `PreCompact` (`manual\|auto`), `SubagentStart`, `SubagentStop`, `SessionEnd` | `.claude/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 10 s | session capture |
    | Codex | `PreToolUse` (`Bash\|apply_patch`) | `.codex/hooks/pre-tool-use.sh` → `scripts/provider_write_guard.py` | yes: exit 2 | 30 s | write guard, request brief |
    | Codex | `PostToolUse` (`apply_patch`) | `.codex/hooks/edit-feedback.sh` → `scripts/edit_feedback.py` | no | 30 s | linter feedback to the model |
    | Codex | `UserPromptSubmit` | `.codex/hooks/request-intake.sh` → `scripts/request_brief.py intake` | no | 10 s | request receipt |
    | Codex | `SessionStart`, `Stop`, `PreCompact` (`manual\|auto`), `SubagentStop` | `.codex/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 10 s | session capture |
    | Codex | `SessionEnd` | `.codex/hooks/session-capture.sh` → `scripts/session_capture.py hook` | no | 3 s | session capture |
+   | Codex | `SessionStart` | `.codex/hooks/template-feedback.sh` → `.agents/skills/template-feedback/scripts/template-feedback.py notice` | no | 10 s | weekly report notice to the model |
    | Antigravity | `PreToolUse` (`write_file\|edit_file\|run_command`) | `scripts/antigravity_hook.py pre-tool` → `scripts/provider_write_guard.py` | yes: `decision: deny` when the launcher starts | 25 s | write guard, request brief |
    | Antigravity | `PreInvocation` | `scripts/antigravity_hook.py intake` → `scripts/request_brief.py intake` | no | 10 s | request receipt |
    | Antigravity | `SessionStart`, `PostInvocation`, `Stop` | `scripts/session_capture.py hook --provider antigravity` | no | 5 s | session capture |
@@ -110,7 +112,7 @@ flowchart LR
    표에 없는 공통 값은 다음과 같다. 공급자 handler의 입력은 stdin의 JSON
    한 건이며 모두 동기로 실행되고 재시도하지 않는다. 실행 기록은 stdout이
    아니라 capture 저장소와 request receipt에 남는다. 설정 owner는 각 등록
-   파일의 provider note다. 등록 수는 Claude 10개, Codex 8개, Antigravity
+   파일의 provider note다. 등록 수는 Claude 11개, Codex 9개, Antigravity
    5개다.
 
    로컬 handler 실측 실행 시간(2026-12-30, 격리된 임시 DB·receipt 경로에서

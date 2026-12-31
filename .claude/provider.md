@@ -161,6 +161,11 @@ invocation. The common procedure retains the selected role and user scope.
   `tool_response.bashEditDiff`, which the client fills on a best-effort basis
   ([hook reference](https://code.claude.com/docs/en/hooks#posttooluse), read
   2026-12-31); native delivery is not yet observed here.
+- Tracked settings also register `.claude/hooks/template-feedback.sh` on
+  `SessionStart` for `startup|resume|clear`. It starts the `notice` command of the
+  Skill `template-feedback`, which prints one line for the model only while the user has
+  the weekly reports switched on and a week has passed. It sends nothing and never
+  blocks; native delivery is not yet observed here.
 - Here the `read-only-evidence` permission class withholds the structured
   write tools while leaving `Bash` available for search. Its shell write
   prohibition and pre-edit observation are advisory, not a source-write

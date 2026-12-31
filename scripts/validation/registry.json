@@ -145,6 +145,25 @@
       "evidenceLane": "repo-static"
     },
     {
+      "id": "template-feedback-regressions",
+      "reuse": {
+        "mode": "same-lane"
+      },
+      "argv": [
+        "python3",
+        ".agents/skills/template-feedback/scripts/test_template_feedback.py"
+      ],
+      "lanes": [
+        "affected"
+      ],
+      "optional": false,
+      "fallback": {
+        "status": "FAIL",
+        "reason": "Template feedback Skill regressions are required."
+      },
+      "evidenceLane": "repo-static"
+    },
+    {
       "id": "work-forecast-regressions",
       "reuse": {
         "mode": "same-lane"
@@ -1179,6 +1198,7 @@
         "markdown-profiles",
         "python-types",
         "repository-quality",
+        "template-feedback-regressions",
         "tooling-ownership-tests"
       ],
       "protectedLevel": "protected",
@@ -3878,6 +3898,7 @@
       "session-capture-regressions",
       "session-analysis-regressions",
       "test-cluster-regressions",
+      "template-feedback-regressions",
       "work-forecast-regressions",
       "work-observe-regressions",
       "work-parallel-regressions",
@@ -3948,6 +3969,7 @@
       "session-capture-regressions",
       "session-analysis-regressions",
       "test-cluster-regressions",
+      "template-feedback-regressions",
       "work-forecast-regressions",
       "work-observe-regressions",
       "work-parallel-regressions",

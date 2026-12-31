@@ -1846,7 +1846,7 @@
       "id": "common/native-skill-asset",
       "family": "common",
       "mode": "native",
-      "path_pattern": "^\\.agents/skills/[a-z][a-z0-9]*(?:-[a-z0-9]+)*/assets/(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/)*[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.template)?\\.md$",
+      "path_pattern": "^\\.agents/skills/[a-z][a-z0-9]*(?:-[a-z0-9]+)*/(?:assets|examples)/(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/)*[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.template)?\\.md$",
       "artifact_id_pattern": null,
       "template_source": null,
       "frontmatter": {
