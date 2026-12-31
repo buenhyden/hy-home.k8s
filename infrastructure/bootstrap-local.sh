@@ -36,6 +36,18 @@ fail() {
   exit 1
 }
 
+# The k3s datastore is a host folder that outlives the cluster. On old state a
+# new cluster fails on its token or starts with the old objects.
+require_empty_datastore() {
+  local datastore entries
+  datastore="$(sed -n 's|^ *- volume: \(/[^:]*\):/var/lib/rancher/k3s/server/db$|\1|p' "$ROOT_DIR/infrastructure/k3d/k3d-cluster.yaml")"
+  [ -n "$datastore" ] || fail "no k3s datastore mount found in infrastructure/k3d/k3d-cluster.yaml"
+  entries="$(sudo ls -A "$datastore")" ||
+    fail "cannot read $datastore; create the folder or fix sudo first (RUN-0011 cluster rebuild, step 1)"
+  [ -z "$entries" ] ||
+    fail "$datastore holds the datastore of an earlier cluster; follow the RUN-0011 cluster rebuild from step 1"
+}
+
 require_file() {
   local path="$1"
   if [[ ! -f "$path" || ! -r "$path" ]]; then
@@ -157,6 +169,8 @@ if ! k3d cluster list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$CLUSTER_N
     fi
   done
 
+  require_empty_datastore
+
   K3D_CONFIG_TMP="$(mktemp)"
   trap 'cleanup_sensitive; rm -f "$K3D_CONFIG_TMP"' EXIT
   sed \
@@ -171,7 +185,7 @@ else
   expected_subnet="$(awk -F'"' '/^subnet:/ {print $2}' "$ROOT_DIR/infrastructure/k3d/k3d-cluster.yaml")"
   actual_subnet="$(docker network inspect "k3d-$CLUSTER_NAME" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null || true)"
   [ "$actual_subnet" = "$expected_subnet" ] ||
-    fail "existing k3d network subnet ${actual_subnet:-unknown} differs from $expected_subnet; run 'k3d cluster delete $CLUSTER_NAME', confirm the k3d-$CLUSTER_NAME network is gone, and bootstrap again"
+    fail "existing k3d network subnet ${actual_subnet:-unknown} differs from $expected_subnet; rebuild with all steps of the RUN-0011 cluster rebuild, do not delete the cluster and bootstrap again"
   echo "[1/11] Reuse existing k3d cluster: $CLUSTER_NAME"
 fi
 

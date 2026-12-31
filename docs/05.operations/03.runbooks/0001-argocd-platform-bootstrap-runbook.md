@@ -128,7 +128,8 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
 
    호스트 폴더 `/srv/k3d-hyhome/server-db`의 k3s 데이터베이스는 cluster를 지워도
    남는다. 새 cluster를 만들기 전에 [RUN-0011의 클러스터 재구축](./0011-openbao-cluster-integration-runbook.md#cluster-rebuild)
-   1번에 따라 비어 있는지 확인한다.
+   1번에 따라 비어 있는지 확인한다. bootstrap도 새 cluster를 만들기 직전에 `sudo`로
+   이 폴더를 읽어, 비어 있지 않거나 읽을 수 없으면 중단한다.
 
    `k3d cluster delete`가 container를 멈추지 못해 잔여물이 남으면 container를
    먼저 지우고 그 다음 volume을 지운다. `docker rm`이 실패하면 `-f`를 쓰고,
@@ -142,9 +143,9 @@ Steps의 Checklist에서 호스트·CA 입력과 필수 Valkey 경로를 확인�
    ```
 
    bootstrap은 cluster를 재사용할 때 `k3d-hyhome` network의 subnet이
-   고정값과 다르면 삭제 절차를 안내하며 중단한다. 고정 이전에 만든 cluster는
-   RUN-0011 클러스터 재구축을 1번부터 10번까지 따라 다시 만든다. 안내문대로 지운 뒤
-   바로 bootstrap을 실행하면 데이터베이스 확인과 새 CA 등록을 건너뛴다. 고정값을 바꾸는 변경은 반드시 `main`에 병합된
+   고정값과 다르면 RUN-0011 클러스터 재구축을 안내하며 중단한다. 고정 이전에 만든 cluster는
+   RUN-0011 클러스터 재구축을 1번부터 10번까지 따라 다시 만든다. cluster를 지운 뒤
+   바로 bootstrap을 실행하면 새 CA 등록을 건너뛴다. 고정값을 바꾸는 변경은 반드시 `main`에 병합된
    뒤에 재구축한다. `root-platform`이 `main`을 동기화하므로 병합 전에 만든
    cluster는 이전 NetworkPolicy를 받아 API 접근을 잃는다.
 
