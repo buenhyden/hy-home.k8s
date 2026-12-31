@@ -1,8 +1,8 @@
 ---
 title: "Design in the Spec Package and Shared Form Standards Plan"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/plan"
-status: "draft"
+status: "approved"
 owner: "platform"
 updated: "2026-12-31"
 artifact_id: "SPEC-0007-PLAN-0001"
@@ -29,6 +29,7 @@ This Plan owns order, verification placement and promotion. The contract stays i
 
 The base is `main` `7edcf7fd2`. The operator asked for a draft of the Spec and the Plan on
 `2026-12-31`. Nothing else is approved by that request.
+On the same day the operator approved the Spec and this Plan.
 
 ### 본문과 규칙
 
@@ -74,8 +75,7 @@ Spec would have to change, or when a check would have to be weakened. The operat
 
 ##### Prerequisites
 
-- The operator's answer to `OQ-0003` and approval of the Spec, then of this
-  Plan. The operator accepts the workspace decision within `WORK-001`, before its merge and
+- The operator approved the Spec and then this Plan on `2026-12-31`. The operator accepts the workspace decision within `WORK-001`, before its merge and
   before `WORK-002` starts.
 - The locked validation environment
   ([WS-ENV-0001](../../00.workspace/05.environment/0001-local-validation-environment.md)).
@@ -165,7 +165,7 @@ pull request that changes their subject.
 ### 적용 방법
 
 Start with `WORK-001` when the prerequisites hold. The Task records the version level and the
-reason of each changed contract. Until then the package stays `draft`.
+reason of each changed contract.
 
 ### 확인 기준
 

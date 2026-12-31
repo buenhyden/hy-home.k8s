@@ -1,8 +1,8 @@
 ---
 title: "Design in the Spec Package and Shared Form Standards"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/spec"
-status: "draft"
+status: "approved"
 owner: "platform"
 updated: "2026-12-31"
 artifact_id: "SPEC-0007"
@@ -112,15 +112,7 @@ These rules change: `SDLC-R002`, `SDLC-R005`, `SDLC-R009`, `SDLC-R010`, `SDLC-R0
 `AUTHOR-R016` and `AUTHOR-R024`. Each keeps its ID. A rule that the implementation finds
 beyond this list is added here before it changes.
 
-Open question, owner operator:
-
-- **OQ-0003** (changes `AC-0005` and `AC-0013`): does the operator accept two more changes?
-  (a) Evaluation records use the states of a trial, as the last row of the table says.
-  (b) A `superseded` or `retired` Requirement goes to `docs/98.archive/` instead of leaving
-  through Git history. Recommended: yes for both. No document is affected today. A part
-  that the operator refuses leaves this Spec, and the present rule stays.
-
-Questions that the operator answered on `2026-12-31`:
+Questions that the operator answered on `2026-12-31`; none is open:
 
 - **OQ-0001** (`AC-0005`, `AC-0013`): yes. The 17 present workspace decision records, and
   the one that `WORK-001` adds, change `accepted` to `active`, with no change except
@@ -129,8 +121,11 @@ Questions that the operator answered on `2026-12-31`:
   research, data and their packs, their changed state classes, and the exception to
   `LIFECYCLE-PACKAGE-EXIT` for a superseded Spec are accepted. The evaluation row belongs
   to `OQ-0003`.
+- **OQ-0003** (`AC-0005`, `AC-0013`): yes. Evaluation records use the states of a trial, as
+  the last row of the table says, and a `superseded` or `retired` Requirement goes to
+  `docs/98.archive/` instead of leaving through Git history.
 
-These answers settle the content of the draft. They do not approve this Spec.
+The operator approved this Spec and its Plan on the same day.
 
 Assumptions:
 
@@ -327,8 +322,7 @@ None apply.
 
 ### 적용 방법
 
-The operator answers `OQ-0003` and approves the Spec, then the Plan, and
-accepts the workspace decision before the first change of a policy, form or check.
+The Spec and the Plan are approved. The operator accepts the workspace decision before the first change of a policy, form or check.
 
 ### 확인 기준
 

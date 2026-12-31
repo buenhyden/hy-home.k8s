@@ -1,6 +1,6 @@
 ---
 title: "Design in the Spec Package and Shared Form Standards Execution"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 owner: "platform"
 updated: "2026-12-31"
@@ -27,7 +27,8 @@ The contract stays in [SPEC-0007](../spec.md) and the order in
 ### 입력과 전제
 
 On `2026-12-31` the operator approved writing the Spec and the Plan as drafts and opening a
-draft pull request for review. No implementation is approved.
+draft pull request for review. After the review the operator approved the Spec and the Plan
+on the same day. Acceptance of the workspace decision and each merge stay separate.
 
 ### 본문과 규칙
 
@@ -41,7 +42,7 @@ Carry out [SPEC-0007-PLAN-0001](../plan.md) for `AC-0001` to `AC-0013`.
 
 - **Allowed Paths**: `docs/03.specs/` while the package is a draft; afterwards the write scope of each work unit in the Plan
 - **Forbidden Paths**: `secrets/`, `docs/98.archive/` except its README, `gitops/` and `infrastructure/` except the two READMEs that the Plan names, and any path outside this repository
-- **Approval Required**: the answer to `OQ-0003`, approval of the Spec and then of the Plan, acceptance of the workspace decision, and each merge
+- **Approval Required**: acceptance of the workspace decision, and each merge
 - **Static Validation**: `scripts/qa.py quick`, all contract suites, and the document checks of the Plan
 - **Live Validation**: none; no manifest changes
 - **Secret / Vault Handling**: no secret is read or written
@@ -68,10 +69,12 @@ Only the drafts exist. The counts in the Spec were taken by a read-only search o
 ##### Blockers and Decisions
 
 - On `2026-12-31` the operator answered `OQ-0001` and `OQ-0002` with yes. The Spec holds the
-  answers. The approval of the Spec and the Plan is still open.
+  answers.
 - On the same day the drafts took up when an approved design changes, how a Spec names the
-  design of another package, and the heading level of the answer. `OQ-0003` holds two
-  changes that the operator has not yet decided.
+  design of another package, and the heading level of the answer.
+- On `2026-12-31`, after four independent reviews of the drafts, the last with the verdict PASS
+  and six findings that were applied, the operator answered `OQ-0003` with yes and approved the
+  Spec and then the Plan. The six corrections had no further review.
 - Three independent reviews of the drafts on `2026-12-31` returned BLOCK. The drafts were
   changed before they were recorded here: the decision comes first, the Spec names every
   changed rule, state and class, and each work unit carries only criteria that it can meet.
@@ -143,7 +146,7 @@ None; nothing has run.
 
 ##### Remaining Conditions
 
-The operator answers `OQ-0003`, then approves the Spec, then the Plan.
+The operator accepts the workspace decision within `WORK-001`.
 
 #### Handoff
 
@@ -153,8 +156,8 @@ Nothing is promoted yet. The [Plan](../plan.md#promotion-map) names the owners.
 
 ##### Next Owner
 
-- **Snapshot**: drafts only
-- **Next owner**: operator, for the review of the Spec and the Plan
+- **Snapshot**: approved Spec and Plan; no work unit has started
+- **Next owner**: platform, for `WORK-001`
 
 ## 적용과 확인
 

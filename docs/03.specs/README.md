@@ -86,7 +86,7 @@ Spec은 변경 계약과 수용 기준을, Plan은 그 계약을 실행할 순�
 └── work-residue-ledger.json
 ```
 
-열려 있는 변경 패키지는 `SPEC-0007` 하나이며 아직 초안이다(`SPEC-0001`과 `SPEC-0002`는 인수·완료 후 `WS-ADR-0019`에 따라 트리를 떠났으며, 지속 운영·기준선 계약은 `docs/00.workspace/`(`WS-AD-0001`~`0005`)와 `docs/05.operations/`(`inc-2026-0002`, `RUN-0001`)가 소유한다).
+열려 있는 변경 패키지는 `SPEC-0007` 하나이며 2026-12-31에 Spec과 Plan이 승인되었다(`SPEC-0001`과 `SPEC-0002`는 인수·완료 후 `WS-ADR-0019`에 따라 트리를 떠났으며, 지속 운영·기준선 계약은 `docs/00.workspace/`(`WS-AD-0001`~`0005`)와 `docs/05.operations/`(`inc-2026-0002`, `RUN-0001`)가 소유한다).
 
 | Path | Purpose |
 | --- | --- |
