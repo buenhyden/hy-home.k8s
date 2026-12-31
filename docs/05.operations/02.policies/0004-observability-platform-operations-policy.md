@@ -1,10 +1,10 @@
 ---
 title: "Observability Platform Operations Policy"
-version: "2.2.4"
+version: "2.3.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "POL-0004"
 ---
 
@@ -36,6 +36,17 @@ Prometheus rule loading, Grafana 접근, AppProject destination을 다룬다.
 ###### Exclusions
 
 범위에서 제외한다고 따로 표시한 항목은 Purpose and Scope 절에 없으며, 외부 observability 설정의 소유 경계는 아래 Exceptions에 적혀 있다.
+
+<a id="decision-reasons"></a>
+
+###### 선택 이유와 버린 대안
+
+이 표는 현재 선택의 배경 설명이며 새 규칙을 만들지 않는다. 통제는 아래 규칙 표가 소유한다.
+
+| 현재 선택 | 고른 이유 | 버린 대안과 이유 |
+| --- | --- | --- |
+| 로그와 trace는 cluster 안 Alloy가 모아 인증 OTLP로 전송 (`OBSERV-R003`) | token을 pod 하나만 갖고, sidecar는 host로 나가지 않으며, k8s가 보내는 인증 없는 쓰기가 없어진다. `4322`는 TLS 없는 HTTP이며, TLS 적용은 이 선택의 범위 밖이다. LAN 접근 제한은 외부 workspace가 맡는다. 대신 Alloy가 로그와 trace의 단일 지점이 된다. token이 틀리면 두 신호가 멈추고, Secret이 없으면 재시작한 Alloy가 뜨지 못해 메트릭도 멈춘다. | sidecar가 HOME으로 직접 전송: Istio의 OpenTelemetry provider는 gRPC로 보내며 Secret에서 bearer header를 붙일 수 없고, mesh namespace마다 host egress가 필요하다. 익명 경로 유지: k8s의 인증 없는 쓰기가 남고, HOME이 k8s용 익명 전송을 없앤다. 다른 HOME client용 익명 수신기는 남는다. |
+| 메트릭은 remote write 유지 (`OBSERV-R002`, `OBSERV-R003`) | 이미 TLS와 인증을 거치는 경로이고, 저장과 조회는 외부 stack이 맡는다. | 모든 신호를 `4322`로 전송: HOME이 그곳에서 메트릭을 받지 않고, OTLP 변환이 Rollouts 분석과 Kiali가 쓰는 메트릭 이름과 label을 바꿀 수 있다. |
 
 #### Rules
 

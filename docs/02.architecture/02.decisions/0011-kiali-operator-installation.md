@@ -1,10 +1,10 @@
 ---
 title: "Kiali Operator Installation"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "PROD-ADR-0011"
 scope:
   subject: "hy-home.k8s"
@@ -13,6 +13,8 @@ created: "2026-12-14"
 ---
 
 # PROD-ADR-0011: Kiali Operator Installation
+
+**Current owner:** [WS-AD-0005](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md#decisions-in-force). This decision is implemented and its meaning has moved there. This record stays only until the references to its ID are corrected; do not edit it further.
 
 ## 문서 개요
 

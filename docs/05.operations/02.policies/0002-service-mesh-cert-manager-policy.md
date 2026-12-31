@@ -1,6 +1,6 @@
 ---
 title: "Service Mesh & cert-manager Operations Policy"
-version: "2.2.0"
+version: "2.3.0"
 type: "operation/policy"
 status: "active"
 owner: "platform"
@@ -37,7 +37,9 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 
 ###### Exclusions
 
-이 정책은 범위에서 제외한다고 따로 표시한 항목을 Applies To에 두지 않으며, 금지 작업은 위 Requirements의 Disallowed 항목에 적혀 있다.
+이 정책은 범위에서 제외한다고 따로 표시한 항목을 Applies To에 두지 않으며, 금지 작업은 아래 Requirements의 Disallowed 항목에 적혀 있다. multi-cluster Istio와 Jaeger 연동은 범위 밖이며, trace는 Tempo를 쓴다.
+
+<a id="decision-reasons"></a>
 
 ###### 선택 이유와 버린 대안
 
@@ -45,8 +47,9 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 
 | 현재 선택 | 고른 이유 | 버린 대안과 이유 |
 | --- | --- | --- |
-| cert-manager와 mkcert CA (`MESH-R001`, `MESH-R003`) | 로컬 신뢰 저장소에 이미 있는 mkcert rootCA를 재사용해, 서비스마다 손대지 않고 선언으로 발급한다. 기존 ArgoCD TLS만 동작 보존을 위해 수동 주입을 유지한다. | 수동 인증서 주입: 서비스가 늘수록 수작업이 는다. self-signed Issuer: 브라우저가 신뢰하지 않는다. Vault PKI: 로컬 환경에는 과하다. ACME: 로컬 도메인에 맞지 않는다. |
-| Istio sidecar를 Helm chart와 GitOps로 설치 (`MESH-R010`~`MESH-R018`, `MESH-R030`) | 제품 요구가 Istio와 Kiali를 지정하며, 설치를 Git 선언으로 관리한다. 주입은 opt-in이라 시스템 namespace에 영향이 없고, istiod requests는 단일 host 예산에 맞춘다. | Linkerd: 요구와 다르다. `istioctl` 설치: GitOps로 선언 관리할 수 없다. Istio IngressGateway: ingress controller와 포트가 충돌한다. |
+| cert-manager와 mkcert CA (`MESH-R001`, `MESH-R003`) | 로컬 신뢰 저장소에 이미 있는 mkcert rootCA를 재사용해, 서비스마다 손대지 않고 선언으로 발급한다. 기존 ArgoCD TLS만 동작 보존을 위해 수동 주입을 유지한다. 서비스 인증서는 `Certificate` manifest가 아니라 Ingress의 `cert-manager.io/cluster-issuer: mkcert-ca-issuer` annotation으로 발급한다. 대신 bootstrap이 rootCA Secret을 주입하고 AppProject가 cert-manager CRD를 허용해야 한다. | 수동 인증서 주입: 서비스가 늘수록 수작업이 는다. self-signed Issuer: 브라우저가 신뢰하지 않는다. Vault PKI: 로컬 환경에는 과하다. ACME: 로컬 도메인에 맞지 않는다. |
+| Istio sidecar를 Helm chart와 GitOps로 설치 (`MESH-R010`~`MESH-R018`, `MESH-R030`) | 제품 요구가 Istio와 Kiali를 지정하며, 설치를 Git 선언으로 관리한다. 주입은 opt-in이라 시스템 namespace에 영향이 없고, istiod requests는 단일 host 예산에 맞춘다. 대신 주입된 pod는 container와 자원 사용이 늘고, AppProject가 Istio CRD를 허용해야 한다. | Linkerd: 요구와 다르다. `istioctl` 설치: GitOps로 선언 관리할 수 없다. Istio IngressGateway: ingress controller와 포트가 충돌한다. |
+| Kiali를 외부 Prometheus·Grafana·Tempo에 연결 (`MESH-R019`~`MESH-R025`) | mesh topology, 메트릭, trace를 한 UI에서 보고, 이미 운영 중인 외부 stack을 재사용해 cluster 자원을 아낀다. 대신 외부 경로와 egress NetworkPolicy를 유지해야 하고 Istio가 먼저 설치돼야 한다. 익명 접근은 로컬 전용이라 받아들인다. | cluster 안에 Prometheus 설치: 이미 있는 외부 stack과 자원이 중복된다. Grafana만 사용: Istio mesh topology를 보여 주지 못한다. |
 
 #### Rules
 
@@ -56,7 +59,7 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 | --- | --- | --- | --- | --- |
 | MESH-R001 | Always | **Required**: ClusterIssuer 단일 운영: `mkcert-ca-issuer` (CA type, mkcert rootCA 참조) | RUN-0003 | none |
 | MESH-R002 | Always | **Required**: rootCA Secret 이름 고정: `mkcert-root-ca` (namespace: `cert-manager`, key: `tls.crt` / `tls.key`) | RUN-0003 | none |
-| MESH-R003 | Always | **Required**: ArgoCD TLS는 `argocd-local-tls` Secret 수동 주입 유지 — cert-manager 이관 금지 | `infrastructure-contracts` | none |
+| MESH-R003 | Always | **Required**: ArgoCD TLS는 `argocd-local-tls` Secret 수동 주입 유지 — 별도 결정 전까지 cert-manager로 이관하지 않는다 | `infrastructure-contracts` | none |
 | MESH-R004 | HTTPS 접근 전 | **Required**: `rootCA.pem`은 로컬 신뢰 저장소에 등록 후 HTTPS 접근 | RUN-0003 | none |
 | MESH-R005 | Always | **Required**: `secrets/certs/rootCA-key.pem` 파일을 평문 커밋 금지 | `secret-handling` | none |
 | MESH-R006 | 운영자 승인 후 | **Allowed**: cert-manager controller 재시작은 운영자 승인 후 [플랫폼 확장 런북](../03.runbooks/0003-platform-expansion-bootstrap-runbook.md)의 절차로 수행 | RUN-0003 | none |
@@ -66,9 +69,9 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 | MESH-R010 | Always | **Required**: IngressGateway를 선언하지 않는다 (istiod Application values에 gateway 없음) | Semantic review | none |
 | MESH-R011 | Always | **Required**: sidecar 주입 opt-in: namespace `istio-injection=enabled` 레이블 명시적 부여 | Semantic review | none |
 | MESH-R012 | Always | **Required**: istiod 자원 예산: `cpu: 100m, memory: 128Mi` (requests) | Semantic review | none |
-| MESH-R013 | Always | **Required**: sync-wave 순서 강제: `istio-base`·`istio-cni`(wave:1) → `istiod`(wave:2, `pilot.cni.enabled: true`) | Semantic review | none |
+| MESH-R013 | Always | **Required**: sync-wave 순서 강제: `istio-base`·`istio-cni`(wave:1) → `istiod`(wave:2, `pilot.cni.enabled: true`). CNI를 끄면 [GITOPS-R022](./0001-k8s-gitops-operations-policy.md)의 `restricted`가 주입된 pod를 거부한다 | Semantic review | none |
 | MESH-R014 | Mesh 내 namespace일 때 | **Allowed**: Mesh 내 namespace에 `istio-injection=enabled` 레이블 추가 | Semantic review | none |
-| MESH-R015 | Always | **Disallowed**: `argocd`, `cert-manager`, `headlamp`, `external-secrets`, `platform` namespace에 `istio-injection=enabled` 레이블 부여 | Semantic review | none |
+| MESH-R015 | Always | **Disallowed**: `argocd`, `cert-manager`, `headlamp`, `external-secrets`, `platform` namespace에 `istio-injection=enabled` 레이블 부여. `argo-rollouts`와 `istio-system`에도 주입 레이블을 두지 않고, `monitoring`은 `istio-injection=disabled`를 명시적으로 유지한다 | Semantic review | none |
 | MESH-R016 | Always | **Disallowed**: mesh 대상인 [`apps`](../../../gitops/platform/namespaces/namespace-apps.yaml)와 [`traefik`](../../../gitops/platform/namespaces/namespace-traefik.yaml)의 `istio-injection=enabled` 레이블 제거 | Semantic review | none |
 | MESH-R017 | Always | **Disallowed**: IngressGateway 활성화 | Semantic review | none |
 | MESH-R018 | Always | **Disallowed**: Ambient mesh 전환(로컬 플랫폼 스코프 외) | Semantic review | none |
@@ -77,7 +80,7 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 | MESH-R021 | Always | **Required**: Grafana: `internal_url`과 브라우저 링크 `external_url` 모두 `https://grafana.hy.home.arpa`, bearer `secret:kiali-grafana-auth:token`(Viewer service account) | RUN-0003 | none |
 | MESH-R022 | Always | **Required**: gateway CA: `istio-system/kiali-cabundle` (bootstrap 생성) | `infrastructure-contracts` | none |
 | MESH-R023 | Always | **Required**: Tempo(Tracing): `internal_url` `http://tempo-external.platform.svc.cluster.local:3200` | RUN-0003 | none |
-| MESH-R024 | Always | **Required**: egress NetworkPolicy: host 주소 `192.168.0.13/32`의 `443`, `3200` 허용 | `infrastructure-contracts` | none |
+| MESH-R024 | Always | **Required**: egress NetworkPolicy: host 주소 `192.168.0.13/32`의 `443`, `3200` 허용. 그 밖에는 필요한 Kubernetes API, DNS, Istio control plane egress만 허용한다 | `infrastructure-contracts` | none |
 | MESH-R025 | Always | **Required**: hostname: `kiali.hy-k8s.home.arpa`, TLS: cert-manager 발급 (`kiali-tls`) | RUN-0003 | none |
 | MESH-R026 | Always | **Disallowed**: 프로덕션에 anonymous auth 유지 | Semantic review | none |
 | MESH-R027 | Always | **Disallowed**: Kiali egress를 `0.0.0.0/0` 등 광역 cidr로 확장 | Semantic review | none |
@@ -157,7 +160,7 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 - cert-manager/Istio/Kiali 변경 후 관련 GitOps manifest와 runbook의 계약 값이 일치하는지 확인한다.
 
 - 플랫폼 컴포넌트 버전 변경 시마다 검토한다.
-- cert-manager, Istio, Kiali 관련 ADR 변경 시 같은 변경에서 검토한다.
+- cert-manager, Istio, Kiali의 선택 이유나 WS-AD-0005의 유효한 결정이 바뀌면 같은 변경에서 검토한다.
 - CA·TLS와 외부 Kiali 연결의 제품 측정 기준은
   [REQ-0004의 Secret TLS 복구](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-secret-tls-recovery)와
   [외부 인터페이스](../../01.requirements/0004-current-local-gitops-platform.md#quality-scenario-external-interface)에
@@ -182,7 +185,7 @@ cert-manager, Istio, Kiali의 정확한 chart 버전은 각 Application manifest
 
 ##### Review Triggers
 
-변경 검토 시점은 위 Enforcement의 컴포넌트 버전 변경 및 ADR 변경 항목을 따른다.
+변경 검토 시점은 위 Enforcement의 컴포넌트 버전 변경 및 결정 변경 항목을 따른다.
 
 ##### Lifecycle Traceability
 

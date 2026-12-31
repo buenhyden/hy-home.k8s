@@ -1,10 +1,10 @@
 ---
 title: "OpenBao Cluster Integration Runbook"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "RUN-0011"
 ---
 
@@ -58,6 +58,7 @@ artifact_id: "RUN-0011"
 
 - 재구축하면 끝날 때까지 클러스터의 모든 서비스가 멈춘다. OpenBao 작업을 이어서 할 수 있을 때 시작한다.
 - `infrastructure/k3d/k3d-cluster.yaml`의 변경은 먼저 `main`에 병합한다.
+- 재구축으로 적용할 Istio 버전 변경은 병합과 재구축을 한 작업으로 묶거나, 재구축까지 Istio Application의 자동 동기화를 멈춘다. 병합만 하면 실행 중인 클러스터에 바로 적용된다.
 - 비밀 파일용 작업 디렉터리를 새로 만들고, 모든 절차를 같은 셸에서 이어 간다.
 
   ```bash
@@ -264,6 +265,8 @@ Argo CD와 Argo Rollouts가 같은 값을 쓴다. 확인한 뒤 `$K8S_WORK/slack
 
 ###### OTLP 토큰
 
+Alloy는 token 파일의 내용을 그대로 보내므로 저장하는 값 끝에 줄바꿈이 없어야 한다. 아래 명령의 `tr -d`를 빼지 않는다.
+
 클러스터의 Alloy가 HOME Alloy(`192.168.0.13:4322`)로 보낼 때 쓰는 값이다. 원본은 hy-home.docker의 `secrets/observability/alloy/k8s_otlp_token.txt`이고, 두 값이 다르면 전송이 401로 거부된다. [OpenBao client](#openbao-client)의 `docker run`에 `-v "$PWD/secrets/observability/alloy/k8s_otlp_token.txt:/s/k8s-otlp:ro"`를 더해 시작하고 로그인한다.
 
 ```sh
@@ -327,6 +330,7 @@ kubectl --context k3d-hyhome -n monitoring rollout restart deployment/alloy-k8s-
 
 - `vault-backend`가 Valid이고, 모든 ExternalSecret이 CA 등록 이후 시각에 `SecretSynced`다.
 - 모든 Argo CD Application이 Synced/Healthy다.
+- Istio 버전을 바꾼 재구축이면 STRICT mTLS, `adminer` canary, Kiali, telemetry와 tracing provider도 확인한다.
 - bootstrap 토큰 조회가 403으로 거절된다.
 
 ##### Unverified Conditions

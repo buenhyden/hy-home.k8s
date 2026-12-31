@@ -1,10 +1,10 @@
 ---
 title: "External Data Service Contract Alignment"
-version: "2.0.3"
+version: "2.0.4"
 type: "product/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "PROD-ADR-0017"
 scope:
   subject: "hy-home.k8s"
@@ -13,6 +13,8 @@ created: "2026-12-14"
 ---
 
 # PROD-ADR-0017: External Data Service Contract Alignment
+
+**Current owner:** [POL-0001](../../05.operations/02.policies/0001-k8s-gitops-operations-policy.md#decision-reasons). This decision is implemented and its meaning has moved there. This record stays only until the references to its ID are corrected; do not edit it further.
 
 ## 문서 개요
 
