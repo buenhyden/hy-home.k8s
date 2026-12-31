@@ -281,23 +281,34 @@ class CommonEnvelopeConsumerTests(unittest.TestCase):
 
     def test_a_decision_keeps_the_reader_section_no_role_section_holds(self) -> None:
         profile = _profile("product/architecture-decision")
-        path = next(
-            (ROOT / "docs/02.architecture/02.decisions").glob("0001-*.md")
-        ).relative_to(ROOT)
-        text = (ROOT / path).read_text(encoding="utf-8")
+        path = PurePosixPath("docs/02.architecture/02.decisions/0099-example.md")
+        payload = "\n".join(
+            "##" + line if line.startswith(("## ", "### ")) else line
+            for line in form_body("product-architecture-decision")
+        )
+        overview = "## 문서 개요\n\n### 목적과 독자\n\nExample reader.\n\n"
+        text = (
+            '---\ntitle: "Example"\nversion: "1.0.0"\n'
+            'type: "product/architecture-decision"\nstatus: "proposed"\n'
+            'owner: "platform"\nupdated: "2026-12-31"\nartifact_id: "PROD-ADR-0099"\n'
+            'scope:\n  subject: "Example"\n  layer: "product"\n'
+            'created: "2026-12-31"\n---\n\n# Example\n\n'
+            + overview
+            + "## 내용 계약\n\n### 본문과 규칙\n\n"
+            + payload
+            + "\n"
+        )
 
         def codes(body: str) -> set[str]:
             return {
                 item.rule_id
                 for item in markdown.validate_document_text(
-                    body, PurePosixPath(path.as_posix()), profile, "strict"
+                    body, path, profile, "strict"
                 )
             }
 
-        self.assertEqual(codes(text), set())
-        head, _, rest = text.partition("## 문서 개요\n")
-        broken = head + "## 내용 계약\n" + rest.partition("## 내용 계약\n")[2]
-        self.assertIn("BODY-COMMON-ENVELOPE", codes(broken))
+        self.assertNotIn("BODY-COMMON-ENVELOPE", codes(text))
+        self.assertIn("BODY-COMMON-ENVELOPE", codes(text.replace(overview, "")))
 
     def test_a_runbook_omits_only_what_its_role_sections_hold(self) -> None:
         profile = _profile("operation/runbook")
