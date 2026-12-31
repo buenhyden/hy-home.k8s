@@ -119,25 +119,30 @@ the machine transition table.
 `DOCLIFE-R024`
 
 Move the still-current meaning, not the file: a changed artifact ID or profile is
-no move under `DOCLIFE-R023`. Write only what matches the implementation today,
-and keep each fact in one owner.
+no move under `DOCLIFE-R023`. Describe structure and operation only as implemented
+today, and keep each fact in one owner. An accepted clause that is not implemented
+yet goes to its Requirement, or its ADR stays.
 
 | Content of a Stage 02 document | Owner it moves to |
 | --- | --- |
 | Implemented structure, boundaries, interfaces and main flows | [WS-AD-0005](../02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) |
-| An operating control, the reason for a current choice and the alternatives it rejected | The [Stage 05 Policy](../../05.operations/02.policies/README.md) that owns the control |
+| An operating control, the reason for a current choice and the alternatives it rejected | The [Stage 05 Policy](../../05.operations/02.policies/README.md) that owns the control; without a control, the Policy whose scope covers the component |
 | Execution, check and recovery steps | The [Stage 05 Runbook](../../05.operations/03.runbooks/README.md) of that operation |
 | Where to find an owner | The [Stage 05 Guide](../../05.operations/01.guides/README.md) |
 | Required behavior, quality targets and promised interfaces | The [Requirement](../../01.requirements/README.md) that states them |
 | Exact versions and configured values | The manifest or value file; a document only names it |
 | Review history and replaced text | Not moved; Git history keeps it |
 
-An `accepted` product ADR is current and stays in `docs/02.architecture/02.decisions/`
+The review of `DOCLIFE-R014` applies to every Stage 02 document. An `accepted` product
+ADR is moreover current and stays in `docs/02.architecture/02.decisions/`
 until all of these hold:
 
-1. Every still-current clause, its reason and its rejected alternatives are in the owners above.
-2. No tracked file outside Stage 02 needs its ID to be understood. References in manifests,
-   scripts and current documents name the new owner; Incident records and `CHANGELOG.md` keep the ID as history.
+1. Every still-current clause, its reason and its rejected alternatives are in the owners above. The Task that disposes of the ADR
+   records for each clause its new owner, or why it is no longer current.
+2. No remaining current file, another ADR included, needs its ID to be understood. References in
+   manifests, scripts and current documents name the new owner, and an ADR is reviewed together with
+   its amendments. Historical records (Incidents, Postmortems, Spec and Task evidence, the archive and
+   `CHANGELOG.md`) keep the ID unchanged.
 3. The review of `DOCLIFE-R014` and the recovery proof of `DOCLIFE-R015` are complete.
 4. The operator approved the disposal of that ADR by its ID.
 
