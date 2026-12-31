@@ -1,6 +1,6 @@
 ---
 title: "ArgoCD Platform Bootstrap Runbook"
-version: "2.4.6"
+version: "2.4.7"
 type: "operation/runbook"
 status: "active"
 owner: "platform"
@@ -540,7 +540,7 @@ helm rollback metallb <revision> -n metallb-system --wait --timeout=300s
 2. **클러스터 재구축 시 번들링 절차(운영자 승인 필요)**:
    - `infrastructure/k3d/k3d-cluster.yaml`에 차기 재구축 번들이 선언되어 있다:
      - `/srv/k3d-hyhome/server-db:/var/lib/rancher/k3s/server/db` (`server:0` SSD 바인드 마운트, `8ab00bb3`).
-     - `--disable=local-storage` (`server:*`): 클러스터 내 PVC/PV 0개(`PROD-ADR-0015`)이므로 미사용 `local-path-provisioner`를 제거.
+     - `--disable=local-storage` (`server:*`): 클러스터 내 PVC/PV 0개(`GITOPS-R002`)이므로 미사용 `local-path-provisioner`를 제거.
      - `--kubelet-arg=image-gc-high-threshold=70` / `--kubelet-arg=image-gc-low-threshold=60` (`all`): HDD Docker 볼륨의 컨테이너 이미지 누적 완화.
    - 호스트 SSD 바인드 마운트 경로(`/srv/k3d-hyhome/server-db`, `8ab00bb3`) 존재와 소유권을 확인한다.
 

@@ -1,10 +1,10 @@
 ---
 title: "Common Document Contract v9 and Governed Router Envelopes"
-version: "2.1.3"
+version: "2.1.4"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ADR-0003"
 scope:
   subject: "hy-home.k8s"
@@ -217,7 +217,7 @@ mandatory `ARCHIVE-METADATA` alongside secret scanning (`DOCLIFE-R020`).
 **Explicit Non-goals**
 
 - This decision does not change Kubernetes, GitOps, Helm, the OpenBao secret
-  backend (PROD-ADR-0012),
+  backend (GITOPS-R004),
   ESO, cloud, provider, secret, certificate or live-cluster state.
 - It does not add a release document family, deployment procedure or hosted
   evidence claim.

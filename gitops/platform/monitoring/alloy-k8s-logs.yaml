@@ -1,7 +1,7 @@
 # Alloy in-cluster — k3d/k3s 파드 로그, Kubernetes 이벤트, Istio trace, 메트릭 수집
 # 역할: k3d 클러스터 내부에서 실행되어 로그와 trace는 HOME의 인증 OTLP 수신기
 # (alloy-external:4322, bearer token)로, 메트릭은 외부 Prometheus remote write로
-# push한다 (PROD-ADR-0023). 저장과 조회는 외부 workspace 소유.
+# push한다 (OBSERV-R003). 저장과 조회는 외부 workspace 소유.
 # 외부 Docker Alloy는 Docker daemon 소켓 기반이라 containerd(k3d) 파드 로그를 볼 수 없음
 # 이 Alloy는 loki.source.kubernetes 컴포넌트로 k8s API 경유 로그 수집 수행
 ---
@@ -571,7 +571,7 @@ spec:
           secret:
             secretName: k8s-otlp-token # pragma: allowlist secret
 ---
-# Istio sidecars send traces here (meshConfig provider otel-tracing, PROD-ADR-0023).
+# Istio sidecars send traces here (meshConfig provider otel-tracing, OBSERV-R003).
 apiVersion: v1
 kind: Service
 metadata:

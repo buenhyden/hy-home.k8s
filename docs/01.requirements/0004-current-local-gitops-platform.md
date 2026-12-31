@@ -1,10 +1,10 @@
 ---
 title: "Local GitOps Platform and Delivery Assurance Requirements"
-version: "5.0.0"
+version: "5.0.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "REQ-0004"
 ---
 
@@ -52,7 +52,7 @@ Reading secrets, pushing, cloud work, and live mutation each need separate appro
 
 ###### Delivery assurance coverage and limits
 
-The repository checks structure, Kubernetes YAML, required policy tools, secret handling, the ESO/OpenBao boundary (the `vault-backend` ClusterSecretStore uses the Vault-API provider against OpenBao, PROD-ADR-0012) and product semantics. The current ingress is Traefik; `gitops/apps/root/platform-traefik-app.yaml` and `gitops/platform/ingress-routes/` own its desired state. Repository-static assurance of FR-0008 and FR-0010 (including vendored offline schemas for the 16 `KNOWN_CR` platform CRDs) is in place; the generated output of remote Helm charts is checked by the hosted `style-pr` of a pull request that changes a chart or the `platform` AppProject, and stays DEFER in the offline local gate (`operator-chart-render`). Live samples for the External interface (target missed on 2026-12-30), Workload onboarding (an existing workload only) and Telemetry scenarios are recorded in RUN-0001, RUN-0004 and RUN-0006. The reconciliation observation of GitOps reproducibility and the two recovery durations stay unobserved. The platform meaning of the former program requirement lives in this document and its common routing, approval, and QA meaning in REQ-0003. This succession does not declare any tranche complete.
+The repository checks structure, Kubernetes YAML, required policy tools, secret handling, the ESO/OpenBao boundary (the `vault-backend` ClusterSecretStore uses the Vault-API provider against OpenBao, GITOPS-R004) and product semantics. The current ingress is Traefik; `gitops/apps/root/platform-traefik-app.yaml` and `gitops/platform/ingress-routes/` own its desired state. Repository-static assurance of FR-0008 and FR-0010 (including vendored offline schemas for the 16 `KNOWN_CR` platform CRDs) is in place; the generated output of remote Helm charts is checked by the hosted `style-pr` of a pull request that changes a chart or the `platform` AppProject, and stays DEFER in the offline local gate (`operator-chart-render`). Live samples for the External interface (target missed on 2026-12-30), Workload onboarding (an existing workload only) and Telemetry scenarios are recorded in RUN-0001, RUN-0004 and RUN-0006. The reconciliation observation of GitOps reproducibility and the two recovery durations stay unobserved. The platform meaning of the former program requirement lives in this document and its common routing, approval, and QA meaning in REQ-0003. This succession does not declare any tranche complete.
 
 #### Requirements
 

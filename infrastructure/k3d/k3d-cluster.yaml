@@ -17,13 +17,13 @@ volumes:
   - volume: /srv/k3d-hyhome/server-db:/var/lib/rancher/k3s/server/db
     nodeFilters:
       - server:0
-# PROD-ADR-0016: the API binds only the host address, which k3d also puts in the
+# GITOPS-R006: the API binds only the host address, which k3d also puts in the
 # serving certificate SAN; OpenBao Kubernetes auth reaches it there.
 kubeAPI:
   host: 192.168.0.13
   hostIP: 192.168.0.13
   hostPort: '6550'
-# k8s router (PROD-ADR-0014): the serverlb binds only the dedicated host address and
+# k8s router (GITOPS-R008): the serverlb binds only the dedicated host address and
 # forwards to the fixed Traefik NodePorts.
 ports:
   - port: 192.168.0.14:80:30080
@@ -44,7 +44,7 @@ options:
       - arg: --disable=servicelb
         nodeFilters:
           - server:*
-      # Cluster PVC/PV count is 0 (PROD-ADR-0015 keeps stateful data external);
+      # Cluster PVC/PV count is 0 (GITOPS-R002 keeps stateful data external);
       # disable local-path-provisioner on next rebuild to remove the last
       # BestEffort system pod.
       - arg: --disable=local-storage

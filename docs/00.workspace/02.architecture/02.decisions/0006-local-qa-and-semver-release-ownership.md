@@ -1,10 +1,10 @@
 ---
 title: "Local QA and SemVer Release Ownership"
-version: "2.0.5"
+version: "2.0.6"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ADR-0006"
 scope:
   subject: "hy-home.k8s"
@@ -245,7 +245,7 @@ This record names no separate approver or approval date; its lineage is recorded
 **Explicit Non-goals**
 
 This decision does not change live Kubernetes, Argo CD, the OpenBao secret
-backend (PROD-ADR-0012),
+backend (GITOPS-R004),
 cloud or external service state, provider trust or credentials. It does not rewrite completed
 Tasks, accepted predecessor decisions or existing tags. It does not create a
 Release document family, a parallel QA registry or a competing progress ledger

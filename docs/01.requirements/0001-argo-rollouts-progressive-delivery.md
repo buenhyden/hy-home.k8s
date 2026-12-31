@@ -1,10 +1,10 @@
 ---
 title: "Argo Rollouts Progressive Delivery Requirement Package"
-version: "4.0.5"
+version: "4.0.6"
 type: "sdlc/requirement"
 status: "approved"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "REQ-0001"
 ---
 
@@ -63,8 +63,8 @@ This document owns product intent and acceptance criteria; the linked downstream
 
 - A missed AppProject allow-list update makes ArgoCD sync fail.
   - **Mitigation**: the follow-on Spec/Plan states the AppProject change and its validation order.
-- Rollouts Dashboard access depends on the `rollouts.hy-k8s.home.arpa` contract of the dedicated k8s router (PROD-ADR-0014).
-- Metric-based safety checks depend on the external Prometheus reached over its host address with the local gateway CA trusted by the controller (PROD-ADR-0016); if it is unreachable, the analysis errors out instead of passing.
+- Rollouts Dashboard access depends on the `rollouts.hy-k8s.home.arpa` contract of the dedicated k8s router (GITOPS-R008).
+- Metric-based safety checks depend on the external Prometheus reached over its host address with the local gateway CA trusted by the controller (GITOPS-R002); if it is unreachable, the analysis errors out instead of passing.
 - Readiness of the approved local certificate and the ingress boundary is confirmed by the current platform requirements and the downstream implementation and operations owners.
 
 ###### Agent execution and approval requirements
@@ -84,7 +84,7 @@ This update does not claim to have observed runtime state or received live notif
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
 | REQ-0001-FR-0001 | The platform must provide progressive delivery within the standard GitOps flow. The ADR/Spec owns the implementing product and chart/version. | Serves the GitOps-owned install boundary of the shared controller and dashboard (WS-AD-0005 Lifecycle Traceability). | Acceptance criterion 01: the controller is available and reconciled from Git. | must |
-| REQ-0001-FR-0002 | The Rollouts Dashboard UI must be exposed on the approved local TLS path. | Serves the Dashboard TLS boundary through the Traefik ingress controller (PROD-ADR-0018) and cert-manager (WS-AD-0005 Lifecycle Traceability). | Acceptance criterion 02: HTTPS access to the Dashboard path succeeds. | must |
+| REQ-0001-FR-0002 | The Rollouts Dashboard UI must be exposed on the approved local TLS path. | Serves the Dashboard TLS boundary through the Traefik ingress controller (WS-AD-0005) and cert-manager (WS-AD-0005 Lifecycle Traceability). | Acceptance criterion 02: HTTPS access to the Dashboard path succeeds. | must |
 | REQ-0001-FR-0003 | Controller metrics must be collectable so operators can observe rollout state and failure signals. | Serves the external Prometheus observability boundary of controller metrics (WS-AD-0005 Lifecycle Traceability). | Static validation shows the metrics exposure and scrape contract. | must |
 | REQ-0001-IF-0001 | The platform must be able to track the sync and health state of progressive deliveries in the GitOps state model. The downstream Spec owns the concrete resources and permissions. | Serves the AppProject allow-list and ArgoCD health tracking boundary (WS-AD-0005 Lifecycle Traceability).; interface_refs: REQ-0001-FR-0001 | Acceptance criterion 03: ArgoCD reports the `Rollout` health. | must |
 | REQ-0001-IF-0002 | The default promotion policy must not force automatic promotion, and a per-application deployment must be able to abort/rollback automatically on failure through an approved safety check. | Serves a default that imposes no promotion mode, and failure safety through an approved AnalysisTemplate (WS-AD-0005 Lifecycle Traceability).; interface_refs: REQ-0001-FR-0001 | The platform imposes no promotion mode, and a failing safety check aborts the reference Rollout and returns traffic to the stable version. | must |
@@ -104,8 +104,8 @@ This package declares no quality requirement member; every member above is a fun
 
 - **AD**: [WS-AD-0005](../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md) (Local k3d GitOps Platform Architecture)
 - **Spec**: N/A — no active Spec package
-- **ADR**: PROD-ADR-0005 (Argo Rollouts for Progressive Delivery)
-- **ADR**: PROD-ADR-0001 (ArgoCD Helm Install with App-of-Apps and ApplicationSet)
+- **Policy**: POL-0003 (`ROLLOUT-R001`, Argo Rollouts for progressive delivery)
+- **Policy**: POL-0001 (`GITOPS-R024`, ArgoCD Helm install with App-of-Apps and ApplicationSet)
 
 ###### Acceptance Conditions
 

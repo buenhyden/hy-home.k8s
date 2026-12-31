@@ -240,7 +240,7 @@ hy-home.k8s/
 | Data Services  | External PostgreSQL, External Valkey                                                            | 저장소 외부 런타임을 Service 계약으로 연결                                                      |
 | CI / Quality   | GitHub Actions, pre-commit, Ruff, Commitizen, Conftest, Kustomize, markdownlint, shellcheck, kube-linter, actionlint, zizmor | 정적 검증 및 정책 게이트                                                                        |
 
-2026-03-24 이후 Ingress NGINX는 upstream retired 상태이므로 로컬 k3d는 Traefik으로 전환했다(PROD-ADR-0018).
+2026-03-24 이후 Ingress NGINX는 upstream retired 상태이므로 로컬 k3d는 Traefik으로 전환했다(WS-AD-0005).
 
 ##### Owners
 

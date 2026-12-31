@@ -16,7 +16,7 @@ spec:
   policyTypes:
     - Egress
   egress:
-    # OTLP traces to in-cluster Alloy (PROD-ADR-0023)
+    # OTLP traces to in-cluster Alloy (OBSERV-R003)
     - to:
         - namespaceSelector:
             matchLabels:
