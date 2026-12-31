@@ -1,6 +1,6 @@
 ---
 title: "00.workspace/02.architecture/02.decisions"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -64,12 +64,13 @@ updated: "2026-12-31"
 | [0017-affected-pr-gitops-validation.md](./0017-affected-pr-gitops-validation.md) | `WS-ADR-0017` — PR 누적 변경 기준 `style-pr`(`style`·`nonstyle`·`purpose` 리프) fail-closed 집계 검증 (CI lock·GitOps 실행은 PR #542/#558/#577에서 관측됨) |
 | [0018-shared-vocabulary-and-workspace-ownership.md](./0018-shared-vocabulary-and-workspace-ownership.md) | `WS-ADR-0018` — 공통·로컬 용어 분할, 환경 준비 소유권, 및 `00.workspace/02.architecture/01.descriptions/`의 작업 시스템·구현 플랫폼 기준선(`WS-AD-0001`~`0005`) 소유 경계 |
 | [0019-package-exit-and-current-namespace-identity.md](./0019-package-exit-and-current-namespace-identity.md) | `WS-ADR-0019` — 완료된 Stage 03 패키지의 Archived Lineage·`commit:path` 증명 면제 및 현행 네임스페이스 기반 식별자 검증 |
+| [0020-design-in-the-spec-package-and-document-lifecycles.md](./0020-design-in-the-spec-package-and-document-lifecycles.md) | `WS-ADR-0020` — (제안) 구현 전 설계를 Spec package의 `design.md`에 두고 문서 종류별 상태를 통일 |
 
 ##### Owners
 
 | 범위 | ADR |
 | --- | --- |
-| 문서 계약·양식·Registry | [WS-ADR-0003](./0003-common-document-contract-v9.md), [WS-ADR-0013](./0013-registry-common-form-model.md), [WS-ADR-0015](./0015-registry-schema-version-semver.md) |
+| 문서 계약·양식·Registry | [WS-ADR-0003](./0003-common-document-contract-v9.md), [WS-ADR-0013](./0013-registry-common-form-model.md), [WS-ADR-0015](./0015-registry-schema-version-semver.md), [WS-ADR-0020](./0020-design-in-the-spec-package-and-document-lifecycles.md) |
 | 거버넌스·에이전트 | [WS-ADR-0001](./0001-authority-first-sdlc-and-agent-governance-convergence.md), [WS-ADR-0004](./0004-common-knowledge-and-prompt-surfaces.md), [WS-ADR-0005](./0005-agent-contract-and-resource-ownership.md), [WS-ADR-0012](./0012-repository-vocabulary-in-knowledge-surface.md), [WS-ADR-0014](./0014-work-residue-ledger-amendment.md), [WS-ADR-0018](./0018-shared-vocabulary-and-workspace-ownership.md) |
 | 처분·보존 | [WS-ADR-0002](./0002-current-corpus-retention-and-validation-ownership.md), [WS-ADR-0008](./0008-unvalidated-archive.md), [WS-ADR-0010](./0010-manual-document-disposition-review.md), [WS-ADR-0011](./0011-package-exit-shape-check.md), [WS-ADR-0019](./0019-package-exit-and-current-namespace-identity.md) |
 | QA·CI·Git·릴리스 | [WS-ADR-0006](./0006-local-qa-and-semver-release-ownership.md), [WS-ADR-0007](./0007-single-main-trunk-branch-strategy.md), [WS-ADR-0017](./0017-affected-pr-gitops-validation.md) |
