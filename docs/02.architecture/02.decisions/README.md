@@ -1,6 +1,6 @@
 ---
 title: "02.architecture/02.decisions (Product ADR)"
-version: "1.2.8"
+version: "1.3.0"
 type: "common/readme"
 status: "active"
 owner: "platform"
@@ -19,7 +19,7 @@ updated: "2026-12-31"
 
 > 제품(로컬 k8s GitOps 플랫폼) 아키텍처 선택의 맥락, 대안, 결과를 보존하는 ADR collection이다.
 
-이 경로는 아직 구현하지 않은 플랫폼 결정을 기록하는 임시 설계 collection이며 영구 운영 정본이 아니다. 지금 있는 ADR은 대부분 구현된 결정이며, [Stage 02 transfer](../../00.workspace/03.process/0003-document-lifecycle.md#stage-02-transfer)에 따라 의미를 옮길 때까지만 남는다.
+이 경로는 아직 구현하지 않은 플랫폼 결정을 기록하는 임시 설계 collection이며 영구 운영 정본이 아니다. 구현한 결정은 [Stage 02 transfer](../../00.workspace/03.process/0003-document-lifecycle.md#stage-02-transfer)에 따라 의미를 옮긴 뒤 이곳을 떠난다.
 문서 체계, 에이전트 거버넌스, QA·CI, Git·릴리스처럼 작업 방식 자체에 대한 결정은
 [작업 시스템 ADR](../../00.workspace/02.architecture/02.decisions/README.md)이 소유한다.
 각 ADR은 하나의 결정, 그 맥락, 대안, 결과를 보존해 이후 운영 정책이 같은 근거를 공유하게 한다.
@@ -58,35 +58,12 @@ updated: "2026-12-31"
 
 ##### Paths
 
-각 ADR의 승인·대체 상태는 해당 문서의 frontmatter가 소유한다. 이 표는 결정의 역할과 후속 경로를 안내한다.
+지금은 열려 있는 결정이 없다. 구현된 `PROD-ADR-0001`~`PROD-ADR-0025`는 2026-12-31에 의미를 아래 문서로 옮긴 뒤 운영자 승인을 받아 삭제했다. 원문의 커밋과 경로는 삭제한 커밋의 메시지에 있다. 새 ADR을 추가하면 이 표에 경로와 역할을 적는다.
 
 | Path | Purpose |
 | --- | --- |
-| [`./0001-argocd-helm-install-with-app-of-apps.md`](./0001-argocd-helm-install-with-app-of-apps.md) | ArgoCD Helm 설치와 GitOps 모델 결정 |
-| [`./0002-cert-manager-mkcert-ca-issuer.md`](./0002-cert-manager-mkcert-ca-issuer.md) | cert-manager + mkcert rootCA ClusterIssuer 도입 결정 |
-| [`./0003-istio-install-and-ingress-coexist.md`](./0003-istio-install-and-ingress-coexist.md) | Istio 설치와 ingress controller 공존 결정(현재 controller는 Traefik, PROD-ADR-0018) |
-| [`./0004-kiali-external-observability.md`](./0004-kiali-external-observability.md) | Kiali + 외부 Prometheus/Grafana/Tempo 연동 결정 |
-| [`./0005-argo-rollouts-progressive-delivery.md`](./0005-argo-rollouts-progressive-delivery.md) | Argo Rollouts 도입과 Rollouts Dashboard 결정 |
-| [`./0006-argo-notifications-slack.md`](./0006-argo-notifications-slack.md) | Argo Notifications Slack(app token) 알림 도입 결정 |
-| [`./0007-current-local-gitops-platform-contract.md`](./0007-current-local-gitops-platform-contract.md) | Current local GitOps platform baseline and agent application of the current authority chain |
-| [`./0008-argo-cd-source-integrity-non-adoption.md`](./0008-argo-cd-source-integrity-non-adoption.md) | Argo CD source-integrity 미채택 결정 |
-| [`./0009-pod-security-admission-per-namespace-adoption.md`](./0009-pod-security-admission-per-namespace-adoption.md) | Pod Security Admission 네임스페이스별 도입 결정 |
-| [`./0010-mutable-target-revision-retention.md`](./0010-mutable-target-revision-retention.md) | 가변 targetRevision 유지 결정 |
-| [`./0011-kiali-operator-installation.md`](./0011-kiali-operator-installation.md) | Kiali operator 설치 결정 |
-| [`./0012-openbao-secret-backend.md`](./0012-openbao-secret-backend.md) | OpenBao 런타임 시크릿 backend 전환 결정 |
-| [`./0013-linux-server-single-host-baseline.md`](./0013-linux-server-single-host-baseline.md) | Linux server single-host baseline 결정 |
-| [`./0014-dedicated-k8s-ingress-router.md`](./0014-dedicated-k8s-ingress-router.md) | Dedicated Kubernetes ingress router 결정 |
-| [`./0015-stateful-data-stores-stay-external.md`](./0015-stateful-data-stores-stay-external.md) | Stateful data store placement 결정 |
-| [`./0016-external-services-over-host-addresses.md`](./0016-external-services-over-host-addresses.md) | External service transport 결정 |
-| [`./0017-external-data-service-contract-alignment.md`](./0017-external-data-service-contract-alignment.md) | 외부 데이터 서비스의 management/development 및 현행 K8s 소비 경계 한정 개정 |
-| [`./0018-ingress-nginx-replacement-with-traefik.md`](./0018-ingress-nginx-replacement-with-traefik.md) | 은퇴한 ingress-nginx를 Traefik ingress-nginx provider로 교체 |
-| [`./0019-istio-supported-release-upgrade.md`](./0019-istio-supported-release-upgrade.md) | Istio 1.31.2 이상으로 재구축하는 결정(2026-12-01 관측, `inc-2026-0001`; 현행 차트 버전 소유권은 PROD-ADR-0025로 이관). |
-| [`./0020-platform-decision-current-state-amendment.md`](./0020-platform-decision-current-state-amendment.md) | PROD-ADR-0005~0008, PROD-ADR-0012, PROD-ADR-0018의 현행 불일치 조항을 운영자 승인으로 한정 개정 |
-| [`./0021-istio-decision-current-state-amendment.md`](./0021-istio-decision-current-state-amendment.md) | PROD-ADR-0003·PROD-ADR-0019의 현행 불일치 조항(chart 출처·버전·ingress 공존·WSL2 자원 근거·재구축 상태)을 대체하는 amendment (2026-12-01 운영자 수용) |
-| [`./0022-k3d-network-current-state-amendment.md`](./0022-k3d-network-current-state-amendment.md) | PROD-ADR-0013·PROD-ADR-0014·PROD-ADR-0018의 현행 불일치 문장(k3d network와 Traefik MetalLB 주소 `172.18.0.240`)을 `10.250.0.0/24`·`10.250.0.240`으로 대체하는 amendment (2026-12-01 운영자 수용) |
-| [`./0023-authenticated-otlp-trace-and-log-export.md`](./0023-authenticated-otlp-trace-and-log-export.md) | k8s trace와 log를 in-cluster Alloy에서 HOME 인증 OTLP 수신기(`4322`, bearer token)로 보내고 metric은 remote write로 유지하는 결정. |
-| [`./0024-component-version-clause-amendment.md`](./0024-component-version-clause-amendment.md) | PROD-ADR-0002·PROD-ADR-0011의 버전 문구를 "실제 선언 파일이 버전을 정한다"로 대체하는 amendment (2026-12-03 운영자 수용) |
-| [`./0025-platform-component-version-ownership-amendment.md`](./0025-platform-component-version-ownership-amendment.md) | PROD-ADR-0003·0005·0018·0019·0021의 Istio·Rollouts·Traefik 차트 버전 소유권을 각 실행 Application 선언으로 일원화하는 amendment |
+| [운영 정책](../../05.operations/02.policies/README.md) | 통제를 가진 구현된 결정의 이유와 버린 대안 |
+| [WS-AD-0005](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md#decisions-in-force) | 통제를 가진 정책이 없는 구현된 결정 |
 
 ##### Owners
 
