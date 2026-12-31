@@ -143,7 +143,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         area = "docs/00.workspace/02.architecture"
         source = 'flowchart LR\n  A["Read<br/>R&D"]\n  B{"Open?"}\n  A ==>|"Yes"| B'
         block = (
-            '<!-- DIAGRAM:START id="a-flow" type="process"\nmermaid:\n'
+            '#### Steps\n\n<!-- DIAGRAM:START id="a-flow" type="process"\nmermaid:\n'
             f"{source}\n-->\n\n![What it shows](../02.architecture/03.diagrams/a-flow.svg)"
             "\n\n<!-- DIAGRAM:END -->\n"
         )
@@ -162,7 +162,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
             f"{area}/03.diagrams/a-flow.svg",
         )
         index = f"{area}/README.md"
-        row = f"| `a-flow` | What it shows | `{doc}` |\n"
+        row = f"| `a-flow` | What it shows | `process` | Steps | `{doc}` |\n"
 
         def check(text=block, svg=None, rows=row, without=(), **more):
             files = {doc: text, image: svg or picture(text), index: rows, **more}
@@ -230,9 +230,22 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         ):
             with self.subTest(stray=stray):
                 self.assertEqual(check(**{stray: ""}), [f"{stray}: no diagram uses it"])
+        for rows in (
+            row + row,
+            row.replace("Steps", "Other"),
+            row.replace("`process`", "`context`"),
+        ):
+            with self.subTest(rows=rows):
+                self.assertEqual(
+                    check(rows=rows),
+                    [f"{index}: a-flow needs its type, section and {doc}"],
+                )
         for rows, expected in (
-            ("", f"{index}: a-flow is not listed with {doc}"),
-            (row.replace("a.md", "b.md"), f"{index}: a-flow is not listed with {doc}"),
+            ("", f"{index}: a-flow needs its type, section and {doc}"),
+            (
+                row.replace("a.md", "b.md"),
+                f"{index}: a-flow needs its type, section and {doc}",
+            ),
             (
                 row + row.replace("a-flow", "gone"),
                 f"{index}: gone is listed without a diagram",
@@ -240,12 +253,23 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         ):
             with self.subTest(rows=rows):
                 self.assertEqual(check(rows=rows), [expected])
-        for body in ('<image href="https://x"/>', "<style>@import 'x';</style>"):
+        for body in (
+            "<script/>",
+            "<IMAGE/>",
+            "<svg:foreignObject/>",
+            '<a href="https://x"/>',
+            "<style>a{fill:URL(https://x)}</style>",
+            "<style>@import 'x';</style>",
+            "<style>a{fill:image-set('x')}</style>",
+            '<set attributeName="href" to="https://x"/>',
+        ):
             with self.subTest(body=body):
                 svg = picture().replace("<title>", body + "<title>")
                 self.assertEqual(
                     check(svg=svg), [f"{image}: loads something from outside"]
                 )
+        inside = '<use href="#x"/><path marker-end="url( #arrow)"/><title>'
+        self.assertEqual(check(svg=picture().replace("<title>", inside)), [])
         runbook = {
             "docs/05.operations/x.md": block.replace(
                 "../02.architecture/03.diagrams/", "./assets/"
@@ -270,7 +294,7 @@ class RepositoryQualityRuleTests(unittest.TestCase):
                 "![Shown](../03.diagrams/a.svg)\n\n<!-- DIAGRAM:END -->\n",
                 f"{area}/03.diagrams/a.svg": f'<svg data-mermaid="sha256:{digest}">'
                 "<text>x</text></svg>",
-                f"{area}/README.md": f"| `a` | Shown | `{doc}` |\n",
+                f"{area}/README.md": f"| `a` | Shown | `{kind}` | {section} | `{doc}` |\n",
             }
             return gaps(set(files), files.__getitem__)
 
@@ -282,6 +306,20 @@ class RepositoryQualityRuleTests(unittest.TestCase):
         )
         for kind, section in good:
             self.assertEqual(check(kind, section), [])
+            wrong = next(name for _, name in good if name != section)
+            self.assertIn(
+                f"{area}/01.descriptions/a.md: a ({kind}) belongs in {section}",
+                check(kind, wrong),
+            )
+        for stage in ("docs/02.architecture/01.descriptions", "docs/03.specs/0001-x"):
+            held = {
+                f"{stage}/a.md": '<!-- DIAGRAM:START id="a" type="process"\nmermaid:\n'
+                'A["x"]\n-->\n\n![Shown](./assets/a.svg)\n\n<!-- DIAGRAM:END -->\n'
+            }
+            self.assertIn(
+                f"{stage}/a.md: a decision or a design holds no DIAGRAM block",
+                gaps(set(held), held.__getitem__),
+            )
         doc = f"{area}/01.descriptions/a.md"
         self.assertEqual(
             check("architecture", "실행·수명주기 관점"),
@@ -817,7 +855,6 @@ class RepositoryQualityRuleTests(unittest.TestCase):
 
     def test_labeler_codeowners_registry_parity_gaps(self):
         import json
-
         import yaml
 
         parity = self.rules["labeler_codeowners_registry_parity_gaps"]

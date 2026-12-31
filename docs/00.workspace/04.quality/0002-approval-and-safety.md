@@ -121,6 +121,8 @@ general ban on force push and history rewrite stays under `GIT-R005` in the
 
 `SAFE-R008`
 
+A protected operation follows this route; any other action stays local work within its scope.
+
 <!-- DIAGRAM:START id="protected-action-approval-flow" type="process"
 mermaid:
 flowchart LR

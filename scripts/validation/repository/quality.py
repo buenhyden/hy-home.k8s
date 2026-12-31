@@ -290,9 +290,12 @@ def diagram_block_gaps(tracked, read) -> list[str]:
     # Only a quoted label is compared, so a label outside quotes is an error.
     quoted = re.compile(r'\|?"([^"\n]+)"\|?')
     unquoted = re.compile(r"\||[\[({]\s*\w|(?<![=.-])(?:==|-\.)\s+\w")
+    # Encoded forms still pass; AUTHOR-R024 keeps those in review.
     outside = re.compile(
-        r"<(?:script|image|foreignObject)\b|@import"
-        r"|\b(?:href|src)\s*=\s*[\"'](?!#)|url\(\s*[\"']?(?!#|[\"'])"
+        r"<(?:[\w.-]+:)?(?:script|image|foreignObject)\b|<!(?:DOCTYPE|ENTITY)\b"
+        r"|@import|image-set\(|\b(?:href|src)\s*=\s*[\"'](?!#)"
+        r"|\battributeName\s*=\s*[\"'](?:xlink:)?href|url\((?!\s*[\"']?#)",
+        re.I,
     )
     folder = "docs/00.workspace/02.architecture/03.diagrams/"
     index = "docs/00.workspace/02.architecture/README.md"
@@ -330,13 +333,18 @@ def diagram_block_gaps(tracked, read) -> list[str]:
             headings = re.findall(r"^#### (.+)$", text[: found.start()], re.M)
             if "/01.descriptions/" in path and headings[-1:] != [sections[kind]]:
                 gaps.append(f"{path}: {name} ({kind}) belongs in {sections[kind]}")
-            rows = re.findall(rf"^\| `{name}` \|.*\| `([^`]+)` \|$", listing, re.M)
-            if shared and rows != [path]:
-                gaps.append(f"{index}: {name} is not listed with {path}")
+            rows = re.findall(
+                rf"^\| `{name}` \|[^|\n]+\| `([^`]+)` \| ([^|\n]+) \| `([^`]+)` \|$",
+                listing,
+                re.M,
+            )
+            if shared and rows != [(kind, "".join(headings[-1:]), path)]:
+                gaps.append(f"{index}: {name} needs its type, section and {path}")
             if svg not in tracked:
                 gaps.append(f"{path}: {name} has no {svg}")
                 continue
             drawn = read(svg)
+            # The digest binds the source, not the drawn shapes; those stay in review.
             digest = hashlib.sha256(source.encode()).hexdigest()
             labels = [
                 line
@@ -359,7 +367,7 @@ def diagram_block_gaps(tracked, read) -> list[str]:
     gaps += [
         f"{index}: {name} is listed without a diagram"
         for name in re.findall(r"^\| `([a-z0-9-]+)` \|", listing, re.M)
-        if name not in owners
+        if not owners.get(name, "").startswith("docs/00.workspace/")
     ]
     return gaps
 
