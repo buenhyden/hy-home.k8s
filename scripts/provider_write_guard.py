@@ -33,7 +33,11 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any, NoReturn
 
-from semver_grammar import NUMERIC_VERSION_PATTERN
+# The hooks start this isolated (python3 -I), which leaves out its own folder. Added
+# last, that folder never hides a module of Python.
+sys.path.append(str(Path(__file__).resolve().parent))
+
+from semver_grammar import NUMERIC_VERSION_PATTERN  # noqa: E402
 
 PROVIDERS = ("claude", "codex", "antigravity")
 PATCH_BEGIN = "*** Begin Patch"
@@ -775,6 +779,7 @@ def run_surface_selector(resolved_root: str) -> str | None:
         completed = subprocess.run(
             (
                 "python3",
+                "-I",
                 os.path.join(project_dir, SELECTOR_RELATIVE_PATH),
                 "--root",
                 resolved_root,

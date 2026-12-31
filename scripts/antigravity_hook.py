@@ -58,7 +58,7 @@ def _store():
     """Load the request store lazily, inside the caller's protected block."""
     global request_brief
     if request_brief is None:
-        sys.path.insert(0, str(HERE))
+        sys.path.append(str(HERE))  # last: it never hides a module of Python
         import request_brief as module  # noqa: PLC0415
 
         request_brief = module
@@ -155,6 +155,7 @@ def pre_tool(event: dict) -> dict:
         completed = subprocess.run(
             [
                 sys.executable,
+                "-I",
                 str(GUARD),
                 "--provider",
                 "antigravity",

@@ -20,4 +20,4 @@ PROJECT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 command -v python3 >/dev/null
 [[ -f "$GUARD" ]]
 
-python3 "$GUARD" --provider codex --project-dir "$PROJECT_DIR"
+python3 -I "$GUARD" --provider codex --project-dir "$PROJECT_DIR"

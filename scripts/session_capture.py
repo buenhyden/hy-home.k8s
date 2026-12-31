@@ -29,12 +29,18 @@ import os
 import re
 import sqlite3
 import stat
+import subprocess  # noqa: F401 - loaded before scripts/ joins the path, see below
 import sys
 from pathlib import Path
 from typing import Any, cast
 from collections.abc import Generator, Sequence
 
-import workspace_memory as memory
+# The hooks start this isolated (python3 -I), which leaves out its own folder. Added
+# last, that folder never hides a module of Python. Python probes for modules of other
+# systems, such as msvcrt in subprocess, so those probes must run before it.
+sys.path.append(str(Path(__file__).resolve().parent))
+
+import workspace_memory as memory  # noqa: E402
 
 SCHEMA_VERSION = 3
 CAPTURE_NAME = "sessions.sqlite3"
