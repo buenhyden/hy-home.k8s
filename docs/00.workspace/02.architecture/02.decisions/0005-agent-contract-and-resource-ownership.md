@@ -1,10 +1,10 @@
 ---
 title: "Agent Contract and Resource Ownership"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "WS-ADR-0005"
 scope:
   subject: "hy-home.k8s"
@@ -189,7 +189,7 @@ This establishes no runtime enforcement.
 This decision does not change operating permissions, model entitlement,
 provider trust, sandbox controls, credentials, or approval for external writes.
 It does not authorize cluster, OpenBao
-(PROD-ADR-0012),
+(GITOPS-R004),
 cloud, Argo CD, publishing, paid calls or
 remote dispatch. It creates no competing progress ledger of execution state, provider session
 store, new document taxonomy or parallel gate registry; the work residue ledger

@@ -1,10 +1,10 @@
 ---
 title: "05.operations/policies"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-22"
+updated: "2026-12-31"
 ---
 # 05.operations/policies
 
@@ -68,6 +68,8 @@ updated: "2026-12-22"
 | [`./0003-rollouts-notifications-headlamp-policy.md`](./0003-rollouts-notifications-headlamp-policy.md) | Argo Rollouts/Notifications/Headlamp 운영 통제 정책 |
 | [`./0004-observability-platform-operations-policy.md`](./0004-observability-platform-operations-policy.md) | 메트릭·로그·Grafana·AppProject 통합 정책(Alloy remote-write, 은퇴한 metrics NodePort 포함) |
 | [`./0005-app-gitops-onboarding-policy.md`](./0005-app-gitops-onboarding-policy.md) | Rollout/AnalysisTemplate/network/TLS/OpenBao 기반 앱 온보딩 정책 |
+
+매니페스트와 스크립트의 주석과 메시지는 규칙 ID만 적는다. 접두사로 소유 정책을 찾는다: `GITOPS-R`은 `POL-0001`, `MESH-R`은 `POL-0002`, `ROLLOUT-R`은 `POL-0003`, `OBSERV-R`은 `POL-0004`, `ONBOARD-R`은 `POL-0005`다. 대응하는 규칙이 없는 결정은 [WS-AD-0005의 유효한 결정](../../00.workspace/02.architecture/01.descriptions/0005-local-k3d-gitops-platform.md#decisions-in-force)에 있다.
 
 ##### Owners
 

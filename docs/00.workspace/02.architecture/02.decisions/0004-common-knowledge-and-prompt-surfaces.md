@@ -1,10 +1,10 @@
 ---
 title: "Common Knowledge and Prompt Surfaces"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ADR-0004"
 scope:
   subject: "hy-home.k8s"
@@ -152,7 +152,7 @@ This record names no separate approver or approval date; its lineage is recorded
 
 This decision grants no Git or runtime action authority; the owning Task records
 the current user-authorized scope. Deployment, cluster or OpenBao operation
-(PROD-ADR-0012),
+(GITOPS-R004),
 credentials, paid model calls, global configuration, trust grants, new hooks
 and model upgrades remain outside the decision.
 

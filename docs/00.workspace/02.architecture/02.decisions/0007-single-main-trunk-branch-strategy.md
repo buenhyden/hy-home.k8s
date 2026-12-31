@@ -1,10 +1,10 @@
 ---
 title: "Single Main Trunk Branch Strategy"
-version: "2.0.4"
+version: "2.0.5"
 type: "workspace/architecture-decision"
 status: "accepted"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ADR-0007"
 scope:
   subject: "hy-home.k8s"
@@ -47,7 +47,7 @@ Three facts bound the choice:
 - **Deployment follows `main`.** Fourteen declarations in `gitops/` (root
   Application, eleven platform Applications, and the ApplicationSet's generator
   and template revisions) track `main` with automated sync, so a merge to `main`
-  is the deployment (PROD-ADR-0010). A
+  is the deployment (GITOPS-R021). A
   separate integration branch would either deploy nothing or need its own
   cluster.
 - **Releases are tags on reviewed `main` commits.** `scripts/release.py` is
@@ -117,7 +117,7 @@ This record names no separate approver or approval date; its lineage is recorded
 
 | Decision lineage | Replacement relation | Affected Spec |
 | --- | --- | --- |
-| N/A — first branch-strategy decision; PROD-ADR-0010 and WS-ADR-0006 constrain it as stated in 맥락과 제약 | Supersedes no decision | N/A — no current Spec package |
+| N/A — first branch-strategy decision; GITOPS-R021 and WS-ADR-0006 constrain it as stated in 맥락과 제약 | Supersedes no decision | N/A — no current Spec package |
 
 #### 결정의 결과
 
@@ -126,7 +126,7 @@ This record names no separate approver or approval date; its lineage is recorded
 **Explicit Non-goals**
 
 - Changing branch protection, rulesets or required checks.
-- Changing the deployment model decided in PROD-ADR-0010 or the release producer
+- Changing the deployment model decided in GITOPS-R021 or the release producer
   decided in WS-ADR-0006.
 - Prescribing branch name prefixes.
 
@@ -143,7 +143,7 @@ This record names no separate approver or approval date; its lineage is recorded
 ##### 후속 조치
 
 Reopen this decision when a second operator or environment is added, when
-two released versions must be supported at once, or when PROD-ADR-0010 is
+two released versions must be supported at once, or when GITOPS-R021 is
 reopened.
 
 ## 관계와 출처

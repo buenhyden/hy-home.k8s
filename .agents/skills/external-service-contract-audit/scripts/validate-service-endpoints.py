@@ -25,12 +25,12 @@ from validation.repository.bounded_io import (  # noqa: E402
 PREFIX = Path("gitops/platform/external-services")
 MAX_FILES = 128
 MAX_DOCUMENTS = 512
-# PROD-ADR-0017 retired the postgres-ha/pg-router write/read route from the K8s contract.
+# GITOPS-R002 retired the postgres-ha/pg-router write/read route from the K8s contract.
 RETIRED_NAMES = frozenset(
     {"postgres-ha", "pg-router", "postgres-write-external", "postgres-read-external"}
 )
 RETIRED_PORTS = frozenset({15432, 15433})
-RETIRED = "external-services: retired postgres-ha/pg-router route (PROD-ADR-0017)"
+RETIRED = "external-services: retired postgres-ha/pg-router route (GITOPS-R002)"
 
 
 def _mapping(value):

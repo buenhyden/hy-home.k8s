@@ -16,7 +16,7 @@ spec:
     - Egress
   egress:
     # OTLP traces to the in-cluster Alloy, which exports them to the HOME
-    # receiver with a bearer token (PROD-ADR-0023)
+    # receiver with a bearer token (OBSERV-R003)
     - to:
         - namespaceSelector:
             matchLabels:

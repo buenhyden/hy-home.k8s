@@ -8,7 +8,7 @@ spec:
   policyTypes:
     - Egress
   egress:
-    # External Valkey (mng-valkey host port on the host address, PROD-ADR-0016)
+    # External Valkey (mng-valkey host port on the host address, GITOPS-R002)
     - to:
         - ipBlock:
             cidr: 192.168.0.13/32
