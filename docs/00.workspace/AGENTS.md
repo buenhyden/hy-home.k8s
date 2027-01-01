@@ -24,9 +24,10 @@ the W layer.
 
 #### Non-goals
 
-Product requirements and operations stay in Stages 01 and 05; product
-design and decisions that are not implemented yet (`PROD-AD-*`, `PROD-ADR-*`)
-stay in Stage 02 (`docs/02.architecture/`). Agent execution rules stay in
+Product requirements and operations stay in Stages 01 and 05; per-change
+product design stays in `docs/03.specs/<pkg>/design.md` (top-level
+`docs/02.architecture/` is retired while global workspace architecture stays
+nested under `docs/00.workspace/02.architecture/`). Agent execution rules stay in
 `.agents/governance/`; provider-native values stay in `.claude/`, `.codex/`,
 and Antigravity's tracked native surface (`.agents/hooks.json`,
 `.agents/agents/`, `.agents/providers/antigravity/`). Antigravity runtime

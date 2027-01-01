@@ -10,10 +10,12 @@ and `.agents/governance/` still apply.
 ### Allowed Scope
 
 `docs/` is the staged documentation source of truth: the workspace layer
-shared by people and agents (00), requirements (01),
-architecture (02), change Specs (03), operations (05), references (90), the
-unvalidated archive (98) and the Stage 99 registry and forms. Agents here
-write or review governed documents; they do not change runtime state.
+shared by people and agents (00, including nested `00.workspace/02.architecture/`),
+requirements (01), change Specs and Designs (03), operations (05),
+references (90), the unvalidated archive (98) and the Stage 99 registry and
+forms. Top-level `docs/02.architecture/` is retired; per-change design lives in
+`docs/03.specs/<pkg>/design.md`. Agents here write or review governed
+documents; they do not change runtime state.
 
 Pick the responsibility first, then read its common role and skills and the
 projection for your provider.
@@ -22,7 +24,7 @@ projection for your provider.
 | --- | --- | --- | --- | --- |
 | Author or update a governed document | [doc-writer](../.agents/roles/doc-writer.md) | `docs-stage-routing`, `docs-stage-conformance`, `requirements-to-design` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
 | Stage 01 requirements | [doc-writer](../.agents/roles/doc-writer.md) | `requirements-to-design`, `docs-stage-routing` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
-| Stage 02 structure and decisions | [architect](../.agents/roles/architect.md) | `requirements-to-design`, `docs-stage-routing` | `.claude/agents/architect.md` | `.codex/agents/architect.toml` |
+| Workspace architecture and per-change design decisions (`00.workspace/02.architecture/`, `03.specs/*/design.md`) | [architect](../.agents/roles/architect.md) | `requirements-to-design`, `docs-stage-routing` | `.claude/agents/architect.md` | `.codex/agents/architect.toml` |
 | Stage 03 Spec, Plan and Task breakdown | [supervisor](../.agents/roles/supervisor.md) | `task-breakdown`, `execution-plan`, `risk-report` | `.claude/agents/supervisor.md` | `.codex/agents/supervisor.toml` |
 | Stage 05 runbooks and incident records | [doc-writer](../.agents/roles/doc-writer.md) | `ops-runbook`, `docs-stage-conformance` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
 | Stage 05 incident analysis and report drafts | [incident-responder](../.agents/roles/incident-responder.md) | `incident-postmortem`, `rca-methodology` | `.claude/agents/incident-responder.md` | `.codex/agents/incident-responder.toml` |
