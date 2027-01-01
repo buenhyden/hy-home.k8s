@@ -26,13 +26,12 @@ projection for your provider.
 | Stage 03 Spec, Plan and Task breakdown | [supervisor](../.agents/roles/supervisor.md) | `task-breakdown`, `execution-plan`, `risk-report` | `.claude/agents/supervisor.md` | `.codex/agents/supervisor.toml` |
 | Stage 05 runbooks and incident records | [doc-writer](../.agents/roles/doc-writer.md) | `ops-runbook`, `docs-stage-conformance` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
 | Stage 05 incident analysis and report drafts | [incident-responder](../.agents/roles/incident-responder.md) | `incident-postmortem`, `rca-methodology` | `.claude/agents/incident-responder.md` | `.codex/agents/incident-responder.toml` |
-| Stage 90 sourcing (the [doc-writer](../.agents/roles/doc-writer.md) authors the pack) | [docs-researcher](../.agents/roles/docs-researcher.md) | `docs-stage-routing`, `knowledge-map` | `.claude/agents/docs-researcher.md` | `.codex/agents/docs-researcher.toml` |
-| README navigation and cross-links | [wiki-curator](../.agents/roles/wiki-curator.md) | `docs-stage-conformance`, `knowledge-map` | `.claude/agents/wiki-curator.md` | `.codex/agents/wiki-curator.toml` |
+| Stage 90 sourcing (the [doc-writer](../.agents/roles/doc-writer.md) authors the pack and maintains README routers) | [docs-researcher](../.agents/roles/docs-researcher.md) | `docs-stage-routing`, `knowledge-map` | `.claude/agents/docs-researcher.md` | `.codex/agents/docs-researcher.toml` |
 
-Claude reads each skill through `.claude/skills/<id>`, a link to the common
-skill. A documentation change request follows the
-[doc-update prompt](../.agents/prompts/doc-update.md), exposed as
-`.claude/commands/doc-update.md`. Native loading and permission limits are in
+Claude reads each skill through `.claude/skills/<id>`, a regular-file mirror of
+the common skill. A documentation change request follows the
+[doc-update prompt](../.agents/prompts/doc-update.md). Native loading and
+permission limits are in
 [`.claude/provider.md`](../.claude/provider.md) and
 [`.codex/provider.md`](../.codex/provider.md).
 

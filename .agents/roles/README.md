@@ -33,7 +33,7 @@ updated: "2026-12-23"
 native 설정 파일은 권한과 등록을 담으므로 운영자가 소유하고, 에이전트는 운영자가
 그 변경을 요청했을 때만 고친다: `.claude/settings.json`, `.codex/config.toml`,
 `.codex/hooks.json`, `.codex/rules/`, `.agents/hooks.json`, `.agents/config/`,
-`.claude/commands/`의 `allowed-tools`, 그리고 세 `bindings.json`에서 모델과 effort를
+그리고 세 `bindings.json`에서 모델과 effort를
 뺀 나머지 값. hook 스크립트는
 [repo-tooling-engineer](repo-tooling-engineer.md), `bindings.json`의 모델과 effort
 값은 [governance-steward](governance-steward.md)가 맡는다. 이 구분은 역할 규칙이며
@@ -60,16 +60,12 @@ guardrail·입력·출력·인계를 소유하고, 이 문서는 각 역할이 �
 | [governance-steward](governance-steward.md) | 중립 registry, 역할 본문, skill, provider projection을 유지한다. |
 | [ci-workflow-engineer](ci-workflow-engineer.md) | `.github/` 호스팅 표면 변경을 최소 권한으로 구현한다. |
 | [repo-tooling-engineer](repo-tooling-engineer.md) | validation lane에 속하지 않는 저장소 도구를 구현한다. |
-| [agent-evaluator](agent-evaluator.md) | agent 평가 사례를 설계·실행하고 점수화한 증거를 보고한다. |
 | [code-reviewer](code-reviewer.md) | 변경의 정확성, 유지보수성, 회귀 위험, 정책 정합성을 검토한다. |
-| [doc-writer](doc-writer.md) | 정규 SDLC 또는 공통 문서 소유자에서 거버넌스 문서를 작성한다. |
-| [gitops-reviewer](gitops-reviewer.md) | GitOps 매니페스트와 reconciliation 동작을 읽기 전용으로 검토한다. |
+| [doc-writer](doc-writer.md) | 정규 SDLC 또는 공통 문서 소유자에서 거버넌스 문서를 작성하고 링크·인덱스를 유지한다. |
+| [gitops-reviewer](gitops-reviewer.md) | GitOps 매니페스트, reconciliation, 네트워킹·ingress·DNS·TLS 배선, 관측성(metrics·alerts·dashboards·SLO)을 읽기 전용으로 검토한다. |
 | [incident-responder](incident-responder.md) | 장애를 분류하고 영향을 한정해 증거 기반 대응·교정 지침을 만든다. |
 | [k8s-implementer](k8s-implementer.md) | 범위가 정해진 Kubernetes·GitOps 변경을 구현하고 검증한다. |
-| [network-reviewer](network-reviewer.md) | 네트워킹, ingress, DNS, 정책, 격리를 저장소 증거로 검토한다. |
-| [observability-reviewer](observability-reviewer.md) | metrics, logs, alerts, dashboards의 관측 범위를 검토한다. |
 | [security-auditor](security-auditor.md) | secret 노출, 권한 상승, 격리 실패, 정책 위반을 감사한다. |
-| [wiki-curator](wiki-curator.md) | 지식 탐색과 정규 링크를 유지하되 중복 권한 원본을 만들지 않는다. |
 | [docs-researcher](docs-researcher.md) | 문서용 출처 증거를 수집·분류한다. |
 | [quality-engineer](quality-engineer.md) | 범위 있는 저장소 검증을 설계·실행하고 재현 가능한 증거를 보고한다. |
 | [registry.json](registry.json) | 역할, 권한, skill, 인계를 담은 기계가 읽는 agent registry. |

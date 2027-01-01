@@ -32,7 +32,6 @@ FORMER_COLUMNS = ("Rule ID", "Condition", "Level", "Evidence", "Status")
 CODES = {
     ".agents/governance/agent-execution.md": "EXEC",
     ".agents/governance/approval-and-safety.md": "SAFE",
-    ".agents/governance/git.md": "GIT",
     "docs/00.workspace/04.quality/0002-approval-and-safety.md": "SAFE",
     ".agents/governance/context-and-memory.md": "CTX",
     "docs/00.workspace/03.process/0002-document-authoring.md": "AUTHOR",
@@ -742,7 +741,7 @@ class RegistryRecordTests(unittest.TestCase):
         )
         self.assertEqual({i["path"]: i["code"] for i in section["codes"]}, CODES)
         self.assertEqual(len({i["code"] for i in section["codes"]}), 15)
-        split = {"SAFE", "GIT"}
+        split = {"SAFE"}
         for item in section["codes"]:
             self.assertEqual(
                 set(item),
@@ -773,16 +772,16 @@ class RegistryRecordTests(unittest.TestCase):
 
         unlisted = copy.deepcopy(raw)
         half = next(
-            i for i in unlisted["policy_rule_ids"]["codes"] if i["code"] == "GIT"
+            i for i in unlisted["policy_rule_ids"]["codes"] if i["code"] == "SAFE"
         )
         del half["rules"]
         self.assertEqual(record_rules(unlisted), {"REGISTRY_POLICY_RULE_CODE"})
 
         foreign = copy.deepcopy(raw)
         half = next(
-            i for i in foreign["policy_rule_ids"]["codes"] if i["code"] == "GIT"
+            i for i in foreign["policy_rule_ids"]["codes"] if i["code"] == "SAFE"
         )
-        half["rules"].append("SAFE-R099")
+        half["rules"].append("GIT-R099")
         self.assertEqual(record_rules(foreign), {"REGISTRY_POLICY_RULE_CODE"})
 
     def test_the_loader_copies_the_section_to_the_authored_policy_profiles(

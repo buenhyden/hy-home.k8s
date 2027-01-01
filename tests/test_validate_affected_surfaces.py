@@ -489,7 +489,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         # A policy prose edit (PR363 changed .agents/governance/git.md) is
         # checked by the document validators without the full regression.
         for path in (
-            ".agents/governance/git.md",
+            ".agents/governance/model-selection.md",
             "docs/00.workspace/04.quality/0001-quality.md",
             ".agents/workflows/work-lifecycle.md",
         ):

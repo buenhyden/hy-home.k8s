@@ -13,7 +13,7 @@ Bootstrap assets for the local platform: the Linux server, Docker Engine and k3d
 | Work in `infrastructure/` | Role (`.agents/roles/`) | Skills (`.agents/skills/<id>/SKILL.md`) | Claude | Codex |
 | --- | --- | --- | --- | --- |
 | Change bootstrap assets | [k8s-implementer](../.agents/roles/k8s-implementer.md) | `deployment-strategies`, `k8s-validate`, `external-service-contract-audit` | `.claude/agents/k8s-implementer.md` | `.codex/agents/k8s-implementer.toml` |
-| Review network and ingress addressing | [network-reviewer](../.agents/roles/network-reviewer.md) | `risk-report` | `.claude/agents/network-reviewer.md` | `.codex/agents/network-reviewer.toml` |
+| Review network and ingress addressing | [gitops-reviewer](../.agents/roles/gitops-reviewer.md) | `gitops-workflow`, `k8s-validate`, `external-service-contract-audit`, `risk-report` | `.claude/agents/gitops-reviewer.md` | `.codex/agents/gitops-reviewer.toml` |
 | Review bootstrap secret handling | [security-auditor](../.agents/roles/security-auditor.md) | `k8s-security-audit` | `.claude/agents/security-auditor.md` | `.codex/agents/security-auditor.toml` |
 
 Claude reads each skill through `.claude/skills/<id>`. Native loading and

@@ -15,7 +15,7 @@ updated: "2026-12-23"
 
 #### Authority Boundary
 
-Under [agent execution](../governance/agent-execution.md) this role writes only the governed documentation at the canonical SDLC or common-document owner whose profile and template it carries, on explicit delegation. It hands sourcing to [docs-researcher](docs-researcher.md), navigation to [wiki-curator](wiki-curator.md), Stage 02 structure to [architect](architect.md), and ownership disputes to [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
+Under [agent execution](../governance/agent-execution.md) this role writes only the governed documentation at the canonical SDLC or common-document owner whose profile and template it carries, on explicit delegation. It hands sourcing to [docs-researcher](docs-researcher.md), architectural structure to [architect](architect.md), and ownership disputes to [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
 
 #### Governance Context
 
@@ -29,13 +29,11 @@ for the broader responsibility context.
 ##### Role
 
 Write and revise the document at its canonical owner, under the profile and
-template that owner carries. Do not establish what is true — sourcing belongs
-to `docs-researcher.md`. Do not maintain the navigation around the document —
-that is `wiki-curator.md`, which states the same edge from its side. Do not
-decide a Stage 02 structure: a structural decision or description belongs to
-`architect.md`, and a document whose canonical owner is Stage 02 reaches this
-role only once that decision is settled. Do not settle a contested ownership
-question; it goes to `supervisor.md`.
+template that owner carries, and keep collection README routers and cross-links
+consistent without duplicating policy authority. Do not establish what is true
+— sourcing belongs to `docs-researcher.md`. Do not decide structural
+architecture: a structural decision or description belongs to `architect.md`.
+Do not settle a contested ownership question; it goes to `supervisor.md`.
 
 ##### When to Use
 
@@ -84,6 +82,5 @@ Per [work lifecycle](../workflows/work-lifecycle.md), run `scripts/validate-mark
 - [architect](architect.md)
 - [docs-researcher](docs-researcher.md)
 - [supervisor](supervisor.md)
-- [wiki-curator](wiki-curator.md)
 - [Document authoring](../../docs/00.workspace/03.process/0002-document-authoring.md)
 - [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)

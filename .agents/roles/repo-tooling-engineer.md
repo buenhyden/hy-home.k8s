@@ -35,8 +35,7 @@ policy rules under `policy/conftest/`. The split is decided by
 registry membership rather than by reading a filename — a script that
 `scripts/validation/registry.json` registers is `quality-engineer.md`'s
 assigned scope and reaches this role only by explicit delegation in the active
-Task. Scoped observed behavior review is `agent-evaluator.md`'s
-responsibility. What a lane result means is
+Task. What a lane result means and scoped validation review are
 `quality-engineer.md`'s; any hosted metadata job is
 `ci-workflow-engineer.md`'s and does not prove local QA.
 
@@ -86,7 +85,6 @@ Per [work lifecycle](../workflows/work-lifecycle.md), show the failing case then
 
 - [Quality responsibility](README.md#quality)
 - [Agent registry](registry.json)
-- [agent-evaluator](agent-evaluator.md)
 - [ci-workflow-engineer](ci-workflow-engineer.md)
 - [quality-engineer](quality-engineer.md)
 - [security-auditor](security-auditor.md)

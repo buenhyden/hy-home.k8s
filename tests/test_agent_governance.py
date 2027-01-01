@@ -136,8 +136,9 @@ class NativeBoundaryTests(unittest.TestCase):
             destination = self.root / sidecar
             destination.parent.mkdir(parents=True)
             shutil.copyfile(ROOT / sidecar, destination)
-            (self.root / ".claude/skills" / skill["id"]).symlink_to(
-                f"../../.agents/skills/{skill['id']}"
+            shutil.copytree(
+                self.root / ".agents/skills" / skill["id"],
+                self.root / ".claude/skills" / skill["id"],
             )
 
     CODEX_HOOKS = {
@@ -363,6 +364,12 @@ class NativeBoundaryTests(unittest.TestCase):
         skill = package / "SKILL.md"
         if reachable:
             skill.write_text(skill.read_text() + f"\n\nSee `{relative}`.\n")
+        import shutil
+
+        mirror = self.root / ".claude/skills" / package.name
+        if mirror.exists():
+            shutil.rmtree(mirror)
+        shutil.copytree(package, mirror)
         return path
 
     def test_a_named_bundle_file_is_admitted(self):
@@ -483,25 +490,25 @@ class NativeBoundaryTests(unittest.TestCase):
 
         directory = self.root / ".claude/skills"
         skill_id = self.registry["skills"][0]["id"]
-        link = directory / skill_id
-        for target in (
-            "/synthetic-private-payload",
-            "../../.agents/skills/missing",
-            f"../../.agents/skills/{skill_id}/..",
-        ):
-            with self.subTest(target=target):
-                link.unlink()
-                link.symlink_to(target)
-                self.assert_rejected("AGENT-NATIVE-REFERENCE")
-        link.unlink()
-        link.mkdir()
+        mirror = directory / skill_id
+        # Drift inside a regular-file mirror is rejected.
+        skill_md = mirror / "SKILL.md"
+        original = skill_md.read_text(encoding="utf-8")
+        skill_md.write_text(original + "\ndrift\n", encoding="utf-8")
         self.assert_rejected("AGENT-NATIVE-REFERENCE")
-        link.rmdir()
-        link.symlink_to(f"../../.agents/skills/{skill_id}")
+        skill_md.write_text(original, encoding="utf-8")
+        # Replacing a mirror directory with a symlink is rejected.
+        shutil.rmtree(mirror)
+        mirror.symlink_to(f"../../.agents/skills/{skill_id}")
+        self.assert_rejected("AGENT-NATIVE-REFERENCE")
+        mirror.unlink()
+        shutil.copytree(self.root / ".agents/skills" / skill_id, mirror)
+        # An unregistered extra mirror directory is rejected.
         extra = directory / "alias"
-        extra.symlink_to(f"../../.agents/skills/{skill_id}")
+        shutil.copytree(self.root / ".agents/skills" / skill_id, extra)
         self.assert_rejected("AGENT-NATIVE-REFERENCE")
-        extra.unlink()
+        shutil.rmtree(extra)
+        # Symlinking the .claude/skills root itself is rejected.
         shutil.rmtree(directory)
         directory.symlink_to("../.agents/skills")
         self.assert_rejected("AGENT-NATIVE-REFERENCE")
@@ -1619,7 +1626,7 @@ class ReadOnlyShellScopeTests(unittest.TestCase):
 
     # These roles once held no shell. Their guardrails now confine
     # the shell to read-only repository search.
-    SEARCH_ONLY_SHELL_ROLES = ("incident-responder", "observability-reviewer")
+    SEARCH_ONLY_SHELL_ROLES = ("incident-responder",)
 
     @classmethod
     def setUpClass(cls):

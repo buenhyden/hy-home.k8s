@@ -69,14 +69,12 @@ class AgentRegistryTests(unittest.TestCase):
     def test_role_skill_assignments_preserve_domain_and_read_only_boundaries(self):
         roles = {row["id"]: row for row in self.registry["roles"]}
         for role, inappropriate in (
-            ("network-reviewer", "k8s-security-audit"),
-            ("observability-reviewer", "ops-runbook"),
+            ("gitops-reviewer", "k8s-security-audit"),
+            ("gitops-reviewer", "ops-runbook"),
             ("ci-workflow-engineer", "vulnerability-patterns"),
-            ("agent-evaluator", "workspace-harness-audit"),
         ):
             with self.subTest(role=role):
                 self.assertNotIn(inappropriate, roles[role]["skill_refs"])
-        self.assertEqual(roles["agent-evaluator"]["skill_refs"], [])
 
     def test_every_registered_skill_has_a_binding_role(self) -> None:
         bound = {skill for row in self.registry["roles"] for skill in row["skill_refs"]}
@@ -342,7 +340,7 @@ class AntigravitySessionTableTests(unittest.TestCase):
     """Each session row of the provider note is claimed once and is right."""
 
     WORKER = "| `#worker` roles | `agy --model gemini-helium-high` |"
-    WRITER = "| `doc-writer`, `wiki-curator` | `agy --model gemini-helium-medium` |"
+    WRITER = "| `doc-writer` | `agy --model gemini-helium-medium` |"
 
     @classmethod
     def setUpClass(cls) -> None:

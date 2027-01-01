@@ -764,6 +764,8 @@ for raw_relative_path in tracked_active_paths:
         continue
     if path.is_relative_to(root / "docs/99.templates/02.templates"):
         continue
+    if path.is_relative_to(root / ".claude/skills"):
+        continue
     if path.is_relative_to(root / "tests/fixtures"):
         continue
     if is_historical_evidence_path(path):

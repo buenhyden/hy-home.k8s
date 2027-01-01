@@ -16,9 +16,8 @@ They describe how operators act; they are not permission for an agent to act.
 | --- | --- | --- | --- | --- |
 | Incident analysis, RCA and report drafts | [incident-responder](../../.agents/roles/incident-responder.md) | `incident-postmortem`, `rca-methodology` | `.claude/agents/incident-responder.md` | `.codex/agents/incident-responder.toml` |
 | Guide, policy, runbook, incident or postmortem text | [doc-writer](../../.agents/roles/doc-writer.md) | `ops-runbook`, `docs-stage-conformance`, `docs-stage-routing`, `requirements-to-design` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` |
-| Review GitOps and reconciliation procedures | [gitops-reviewer](../../.agents/roles/gitops-reviewer.md) | `gitops-workflow`, `k8s-validate`, `external-service-contract-audit` | `.claude/agents/gitops-reviewer.md` | `.codex/agents/gitops-reviewer.toml` |
+| Review GitOps, reconciliation, networking, and observability procedures | [gitops-reviewer](../../.agents/roles/gitops-reviewer.md) | `gitops-workflow`, `k8s-validate`, `external-service-contract-audit`, `risk-report` | `.claude/agents/gitops-reviewer.md` | `.codex/agents/gitops-reviewer.toml` |
 | Review secret, OpenBao and access procedures | [security-auditor](../../.agents/roles/security-auditor.md) | `k8s-security-audit`, `vulnerability-patterns` | `.claude/agents/security-auditor.md` | `.codex/agents/security-auditor.toml` |
-| Review alerting and observability procedures | [observability-reviewer](../../.agents/roles/observability-reviewer.md) | `risk-report` | `.claude/agents/observability-reviewer.md` | `.codex/agents/observability-reviewer.toml` |
 
 #### Non-goals
 

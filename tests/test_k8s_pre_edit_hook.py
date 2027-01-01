@@ -343,12 +343,21 @@ class PreEditRejectionTest(unittest.TestCase):
         )
 
     def test_symlinked_component_is_rejected(self):
-        symlinked = ROOT / ".claude/skills/risk-report"
-        self.assertTrue(symlinked.is_symlink())
-
-        self.assert_rejected(
-            scalar_payload(str(symlinked / "probe.md")), "HOOK-PATH-SYMLINK"
-        )
+        checkout = main_checkout()
+        symlinked = checkout / ".claude/skills/_symlink_probe"
+        if symlinked.exists() or symlinked.is_symlink():
+            symlinked.unlink()
+        symlinked.symlink_to(checkout / ".agents/skills/risk-report")
+        try:
+            self.assertTrue(symlinked.is_symlink())
+            self.assert_rejected(
+                scalar_payload(str(symlinked / "probe.md")),
+                "HOOK-PATH-SYMLINK",
+                project_dir=checkout,
+            )
+        finally:
+            if symlinked.is_symlink():
+                symlinked.unlink()
 
     def test_payload_mixing_two_repository_roots_is_rejected(self):
         worktrees = repository_worktrees()

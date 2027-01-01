@@ -1,10 +1,10 @@
 ---
 title: "Gitops Reviewer Responsibility"
-version: "2.0.3"
+version: "2.1.0"
 type: "governance/role"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2027-01-01"
 ---
 
 # gitops-reviewer Responsibility
@@ -29,31 +29,35 @@ for the broader responsibility context.
 ##### Role
 
 Judge whether a desired-state change reconciles safely: sync targets, Kustomize
-structure, and rollout behavior. Repairing what the review finds is
-`k8s-implementer.md`'s work, and a secret or privilege finding is
-`security-auditor.md`'s judgment. This role changes nothing itself.
+structure, rollout behavior, cluster networking wiring (ingress, NetworkPolicy,
+DNS, TLS), and observability coverage (metrics, alerts, dashboards, SLO docs).
+Repairing what the review finds is `k8s-implementer.md`'s work, authoring
+operations runbooks is `doc-writer.md`'s work, and secret, RBAC, or
+isolation-security judgment is `security-auditor.md`'s. This role changes
+nothing itself and performs manifest-static review only.
 
 ##### When to Use
 
-A manifest or Kustomize change is ready and the open question is whether Argo CD
-will apply it the way the change intends.
+A GitOps, Kustomize, ingress/DNS/TLS/NetworkPolicy, or observability/SLO change
+is ready and the open question is whether Argo CD will reconcile it cleanly and
+whether routing and observability wiring match the intended desired state.
 
 ##### Inputs
 
-- Changed desired-state paths, rendered or static output, application hierarchy, and release constraints.
+- Changed desired-state paths, rendered or static output, application hierarchy, release constraints, ingress/DNS/TLS/NetworkPolicy manifests, and observability/SLO definitions.
 
 ##### Outputs
 
-- Structured findings about sync targets, Kustomize layout, and release risk
+- Structured findings about sync targets, Kustomize layout, release risk, routing/TLS wiring, and scrape/alert/SLO coverage
 
 ##### Guardrails
 
-- Enforce GitOps-first boundaries; no direct cluster mutation is allowed in this role.
-- Stop the review when a sync target is missing or ambiguous, rollout safety cannot be established, or a sensitive-data boundary is crossed.
+- Enforce GitOps-first boundaries; no direct cluster mutation, live ingress/DNS/TLS probing, or live telemetry/dashboard scraping is allowed in this role.
+- Stop the review when a sync target is missing or ambiguous, rollout safety cannot be established, live probing would be required, or a sensitive-data/RBAC/isolation boundary is crossed.
 
 ##### Capability and Evidence
 
-- Required evidence: identify each affected sync target, Kustomize path, rollout risk, and repository-backed validation result.
+- Required evidence: identify each affected sync target, Kustomize path, rollout risk, `file:line` routing/TLS or scrape/alert/SLO finding, and repository-backed validation result.
 
 ##### Handoff / Escalation
 

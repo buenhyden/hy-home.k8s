@@ -1167,6 +1167,82 @@ def _validate_skill_bundles(
         fail(code, "skill bundle entry is unreachable from SKILL.md")
 
 
+def _collect_mirror_files(root: Path, package: str, code: str) -> dict[str, bytes]:
+    """Read every regular file inside a package without following symlinks."""
+    files: dict[str, bytes] = {}
+    descriptors: list[int] = []
+
+    def walk(descriptor: int, prefix: str) -> None:
+        if prefix and len(PurePosixPath(prefix).parts) > 8:
+            fail(code, "skill mirror exceeds directory depth limit")
+        with os.scandir(descriptor) as entries:
+            items = list(entries)
+        if len(items) > 256:
+            fail(code, "skill mirror exceeds entry limit")
+        for entry in items:
+            rel = f"{prefix}/{entry.name}" if prefix else entry.name
+            mode = stat.S_IFMT(entry.stat(follow_symlinks=False).st_mode)
+            if mode == stat.S_IFDIR:
+                child = os.open(
+                    entry.name,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                    dir_fd=descriptor,
+                )
+                try:
+                    walk(child, rel)
+                finally:
+                    os.close(child)
+            elif mode == stat.S_IFREG:
+                file_fd = os.open(
+                    entry.name,
+                    os.O_RDONLY | os.O_NOFOLLOW,
+                    dir_fd=descriptor,
+                )
+                try:
+                    with os.fdopen(file_fd, "rb") as handle:
+                        files[rel] = handle.read()
+                except Exception:
+                    os.close(file_fd)
+                    raise
+            else:
+                fail(code, "native package mirror must contain regular files only")
+            if len(files) > 256:
+                fail(code, "skill mirror exceeds entry limit")
+
+    try:
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        descriptor = os.open(_strict_root(root, code=code), flags)
+        descriptors.append(descriptor)
+        for part in _normalized_relative(package, code=code).parts:
+            descriptor = os.open(part, flags, dir_fd=descriptor)
+            descriptors.append(descriptor)
+        walk(descriptor, "")
+    except OSError:
+        fail(code, "native package directory is unavailable")
+    finally:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+    return files
+
+
+def _validate_claude_skill_mirrors(root: Path, skills: dict[str, str]) -> None:
+    code = "AGENT-NATIVE-REFERENCE"
+    _validate_directory_entries(
+        root,
+        ".claude/skills",
+        {name: stat.S_IFDIR for name in skills},
+        code=code,
+    )
+    for skill_id in skills:
+        canonical = _collect_mirror_files(root, f".agents/skills/{skill_id}", code)
+        mirror = _collect_mirror_files(root, f".claude/skills/{skill_id}", code)
+        if mirror != canonical:
+            fail(
+                code,
+                f".claude/skills/{skill_id} mirror differs from .agents/skills/{skill_id}",
+            )
+
+
 def _validate_skill_packages(
     root: Path, skills: dict[str, str], native_policy: dict[str, bool]
 ) -> None:
@@ -1210,13 +1286,6 @@ def _validate_skill_packages(
             or text != expected
         ):
             fail(code, "Codex skill policy must permit explicit invocation only")
-    _validate_directory_entries(
-        root,
-        ".claude/skills",
-        {name: stat.S_IFLNK for name in skills},
-        code="AGENT-NATIVE-REFERENCE",
-        symlinks={name: f"../../.agents/skills/{name}" for name in skills},
-    )
 
 
 def validate_provider_hooks(root: Path, provider: str, hooks: Any) -> None:
@@ -1811,6 +1880,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             "config": stat.S_IFDIR,
             "evaluations": stat.S_IFDIR,
             "hooks.json": stat.S_IFREG,
+            "local": stat.S_IFDIR,
             "providers": stat.S_IFDIR,
             "governance": stat.S_IFDIR,
             "knowledge": stat.S_IFDIR,
@@ -1819,6 +1889,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             "skills": stat.S_IFDIR,
             "workflows": stat.S_IFDIR,
         },
+        optional=frozenset({"local"}),
         code="AGENT-GOVERNANCE-OWNER",
     )
     _validate_directory_entries(
@@ -1932,6 +2003,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             or not body.strip()
         ):
             fail("AGENT-REGISTRY-SKILL", "invalid skill identity or metadata")
+    _validate_claude_skill_mirrors(root, skills)
     capability_models = {
         provider: binding["capability_models"] for provider, binding in bindings.items()
     }

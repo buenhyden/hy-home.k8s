@@ -130,7 +130,6 @@
         "task-breakdown"
       ],
       "handoff_to": [
-        "agent-evaluator",
         "architect",
         "ci-workflow-engineer",
         "code-reviewer",
@@ -140,12 +139,9 @@
         "governance-steward",
         "incident-responder",
         "k8s-implementer",
-        "network-reviewer",
-        "observability-reviewer",
         "quality-engineer",
         "repo-tooling-engineer",
-        "security-auditor",
-        "wiki-curator"
+        "security-auditor"
       ]
     },
     {
@@ -175,19 +171,19 @@
       "handoff_to": [
         "architect",
         "docs-researcher",
-        "supervisor",
-        "wiki-curator"
+        "supervisor"
       ]
     },
     {
       "id": "gitops-reviewer",
-      "responsibility": "Review GitOps manifests and reconciliation behavior without assuming mutation authority.",
+      "responsibility": "Review GitOps manifests, reconciliation, cluster networking wiring, and observability coverage without assuming mutation authority.",
       "permission_class": "read-only-evidence",
       "capability_tier_ref": ".agents/governance/model-selection.md#worker",
       "skill_refs": [
         "gitops-workflow",
         "k8s-validate",
-        "external-service-contract-audit"
+        "external-service-contract-audit",
+        "risk-report"
       ],
       "handoff_to": [
         "k8s-implementer",
@@ -230,34 +226,6 @@
       ]
     },
     {
-      "id": "network-reviewer",
-      "responsibility": "Review cluster networking, ingress, DNS, policy, and isolation behavior from repository evidence.",
-      "permission_class": "read-only-evidence",
-      "capability_tier_ref": ".agents/governance/model-selection.md#worker",
-      "skill_refs": [
-        "risk-report"
-      ],
-      "handoff_to": [
-        "security-auditor",
-        "gitops-reviewer",
-        "supervisor"
-      ]
-    },
-    {
-      "id": "observability-reviewer",
-      "responsibility": "Review metrics, logs, alerts, dashboards, and operational observability coverage.",
-      "permission_class": "read-only-evidence",
-      "capability_tier_ref": ".agents/governance/model-selection.md#worker",
-      "skill_refs": [
-        "risk-report"
-      ],
-      "handoff_to": [
-        "gitops-reviewer",
-        "security-auditor",
-        "supervisor"
-      ]
-    },
-    {
       "id": "security-auditor",
       "responsibility": "Audit repository changes for secret exposure, privilege escalation, isolation failure, and policy violations.",
       "permission_class": "read-only-evidence",
@@ -268,23 +236,9 @@
       ],
       "handoff_to": [
         "k8s-implementer",
-        "network-reviewer",
+        "gitops-reviewer",
         "ci-workflow-engineer",
         "repo-tooling-engineer",
-        "supervisor"
-      ]
-    },
-    {
-      "id": "wiki-curator",
-      "responsibility": "Maintain knowledge navigation and canonical links without creating duplicate policy authority.",
-      "permission_class": "scoped-authoring",
-      "capability_tier_ref": ".agents/governance/model-selection.md#worker",
-      "skill_refs": [
-        "docs-stage-conformance",
-        "knowledge-map"
-      ],
-      "handoff_to": [
-        "doc-writer",
         "supervisor"
       ]
     },
@@ -344,10 +298,8 @@
         "knowledge-map"
       ],
       "handoff_to": [
-        "agent-evaluator",
         "quality-engineer",
-        "supervisor",
-        "wiki-curator"
+        "supervisor"
       ]
     },
     {
@@ -376,22 +328,9 @@
         "template-feedback"
       ],
       "handoff_to": [
-        "agent-evaluator",
         "ci-workflow-engineer",
         "quality-engineer",
         "security-auditor",
-        "supervisor"
-      ]
-    },
-    {
-      "id": "agent-evaluator",
-      "responsibility": "Design and run agent evaluation cases and report scored evidence and improvement findings without editing role or skill definitions.",
-      "permission_class": "scoped-authoring",
-      "capability_tier_ref": ".agents/governance/model-selection.md#worker",
-      "skill_refs": [],
-      "handoff_to": [
-        "governance-steward",
-        "quality-engineer",
         "supervisor"
       ]
     }

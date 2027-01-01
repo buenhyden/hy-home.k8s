@@ -36,10 +36,7 @@ updated: "2026-12-31"
   `scripts/provider_write_guard.py`가 소유한다. 등록 표는
   [hook inventory](../docs/00.workspace/05.environment/0004-hook-inventory.md)가
   소유한다.
-- `skills/<id>`: 공통 skill package마다 상대 링크 하나.
-- `commands/<id>.md`: 공통 prompt 계약마다 진입점 하나. 각 진입점은 자기
-  식별자로 `scripts/prompt-input.py`를 호출할 뿐 자체 계약을 갖지 않으며,
-  입력, 출력, 거절 조건은 `.agents/prompts/`가 유지한다.
+- `skills/<id>`: 공통 skill package(`.agents/skills/<id>`)의 일반 파일 미러 사본.
 
 ##### Interfaces
 

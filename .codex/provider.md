@@ -144,8 +144,8 @@ team document, not a special automatic entry filename.
   by operator decision (2026-12-22), not the signed-in account's catalog, in
   the same grades as the other providers: Astra 6.3 for `supervisor` and
   `architect`, Sol 6.2 for the other `#top` roles and Terra 6.1 for the
-  `#worker` roles. Effort is `high`, and `medium` for `doc-writer` and
-  `wiki-curator`; the vendor reserves `xhigh` for a
+  `#worker` roles. Effort is `high`, and `medium` for `doc-writer`;
+  the vendor reserves `xhigh` for a
   [measured benefit](https://developers.openai.com/api/docs/guides/reasoning).
   On that date (codex-cli 0.179.0) the signed-in ChatGPT account refused all
   three models, so the roles need an account that offers them; `gpt-6-luna` ran there.

@@ -122,7 +122,7 @@ folder `AGENTS.md` below the root by itself.
   | --- | --- |
   | `supervisor`, `architect` and the `#top` roles | `agy --model gemini-4-neon-high` |
   | `#worker` roles | `agy --model gemini-helium-high` |
-  | `doc-writer`, `wiki-curator` | `agy --model gemini-helium-medium` |
+  | `doc-writer` | `agy --model gemini-helium-medium` |
 
   One session has one model, so roles of different grades need separate
   sessions. The binding selects nothing by itself; a session started without
@@ -134,7 +134,7 @@ folder `AGENTS.md` below the root by itself.
   [paid plan](https://antigravity.google/docs/models/); Helium is on every plan.
 - The validator classes
   `run_command` as a read tool for a binding's class ceiling; that is
-  advisory, as for Claude's `Bash`, because a shell can write. All seventeen
+  advisory, as for Claude's `Bash`, because a shell can write. All thirteen
   `.agents/agents/*.md` projections statically declare class-scoped `tools`,
   `commandExecutionPolicy` and `subagent: true`; however, until native runtime
   enforcement of those fields is directly observed, static parity alone does

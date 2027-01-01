@@ -6474,7 +6474,6 @@
           "scripts/document_contracts.py",
           "scripts/validate-markdown-profiles.py",
           "tests/test_common_form_tree.py",
-          ".claude/commands/doc-update.md",
           ".claude/bindings.json"
         ],
         "validation": {
@@ -24767,33 +24766,8 @@
         "code": "FMT"
       },
       {
-        "path": ".agents/governance/git.md",
-        "code": "GIT",
-        "rules": [
-          "GIT-R011",
-          "GIT-R012",
-          "GIT-R013"
-        ]
-      },
-      {
         "path": "docs/00.workspace/03.process/0004-git.md",
-        "code": "GIT",
-        "rules": [
-          "GIT-R001",
-          "GIT-R002",
-          "GIT-R003",
-          "GIT-R004",
-          "GIT-R005",
-          "GIT-R006",
-          "GIT-R007",
-          "GIT-R008",
-          "GIT-R009",
-          "GIT-R010",
-          "GIT-R014",
-          "GIT-R015",
-          "GIT-R016",
-          "GIT-R017"
-        ]
+        "code": "GIT"
       },
       {
         "path": ".agents/governance/model-selection.md",

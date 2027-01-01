@@ -15,7 +15,7 @@ updated: "2026-12-23"
 
 #### Authority Boundary
 
-Under [agent execution](../governance/agent-execution.md) this role writes only the neutral registry, role bodies, skills, provider projections and the model and effort values in the three `bindings.json` files, and never its own entry, body or projections, which belong to the operator. It hands behavior measurement to [agent-evaluator](agent-evaluator.md), lane design to [quality-engineer](quality-engineer.md), navigation to [wiki-curator](wiki-curator.md), and self-directed authority changes to the operator through [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
+Under [agent execution](../governance/agent-execution.md) this role writes only the neutral registry, role bodies, skills, provider projections and the model and effort values in the three `bindings.json` files, and never its own entry, body or projections, which belong to the operator. It hands lane design and verification evidence to [quality-engineer](quality-engineer.md), and self-directed authority changes to the operator through [supervisor](supervisor.md). The registry's permission class constrains this role; native controls may only narrow it.
 
 #### Governance Context
 
@@ -29,9 +29,8 @@ for the broader responsibility context.
 ##### Role
 
 Keep the harness itself correct: the neutral registry, the role bodies, the
-skill packages, and each provider's projections (Claude, Codex and Antigravity). Whether a role behaves as its
-contract claims is `agent-evaluator.md`'s judgment and how a validation lane is
-designed is `quality-engineer.md`'s; routing a piece of work to an owner is
+skill packages, and each provider's projections (Claude, Codex and Antigravity). How a validation lane is
+designed and evaluated is `quality-engineer.md`'s; routing a piece of work to an owner is
 `supervisor.md`'s. This role changes the definitions, not the work they govern.
 
 ##### When to Use
@@ -60,7 +59,7 @@ evaluation finding names a contract defect to repair.
 
 ##### Handoff / Escalation
 
-- Route measurement of role behavior to `agent-evaluator.md`, validation lane design to `quality-engineer.md`, and navigation to `wiki-curator.md`, and escalate any self-directed authority change to the operator through `supervisor.md`. An evaluation finding is the input this role repairs, not a verdict it issues.
+- Route validation lane design and behavior verification to `quality-engineer.md`, and escalate any self-directed authority change to the operator through `supervisor.md`. An evaluation finding is the input this role repairs, not a verdict it issues.
 
 ##### Postflight
 
@@ -76,9 +75,7 @@ Per [work lifecycle](../workflows/work-lifecycle.md), run `python3 scripts/valid
 
 - [Supervision responsibility](README.md#supervision)
 - [Agent registry](registry.json)
-- [agent-evaluator](agent-evaluator.md)
 - [quality-engineer](quality-engineer.md)
 - [supervisor](supervisor.md)
-- [wiki-curator](wiki-curator.md)
 - [Agent execution](../governance/agent-execution.md)
 - [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)

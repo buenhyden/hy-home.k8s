@@ -100,7 +100,7 @@ invocation. The common procedure retains the selected role and user scope.
   the short hook-bypass form after other options or in a cluster, quoted,
   escaped or variable arguments, including options, and configured push
   destinations cannot be matched. The
-  [Git policy](../.agents/governance/git.md#agent-delivery-commands) states
+  [Git policy](../docs/00.workspace/03.process/0004-git.md#agent-delivery-commands) states
   the delivery boundary once for every agent.
   Programs that open files themselves and text-obfuscated paths cannot be
   matched; they stay residual risk, not coverage.
@@ -223,7 +223,7 @@ the newest generation of its family: Fable 5.2, Opus 5.6, Sonnet 5.6 and
 Haiku 5.5 on the Anthropic API ([model configuration](https://code.claude.com/docs/en/model-config),
 read 2026-12-22; Opus 5.6 and Sonnet 5.6 need Claude Code 2.1.354). Those models
 default to `medium`. Every role here binds `high`, the documented level for work
-where verification matters, except `doc-writer` and `wiki-curator` at `medium`;
+where verification matters, except `doc-writer` at `medium`;
 `xhigh` needs a measured gain. Only supervisor and architect bind
 `fable`. A running session picks up a changed projection within seconds
 ([subagent files](https://code.claude.com/docs/en/sub-agents), read 2026-12-22),

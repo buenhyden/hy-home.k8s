@@ -32,7 +32,6 @@ updated: "2026-12-31"
 
 **Out of Scope**
 
-- 에이전트 전달 명령(`.agents/governance/git.md`)
 - 제품 운영 Runbook
 
 ##### Excluded Responsibilities
@@ -53,7 +52,7 @@ updated: "2026-12-31"
 
 ##### Owners
 
-규칙 ID는 문서마다 한 owner를 가진다. `GIT-R011`~`R013`은 [agent delivery policy](../../../.agents/governance/git.md)가 소유한다.
+규칙 ID는 문서마다 한 owner를 가진다. `GIT-R001`~`R017`은 [0004-git.md](./0004-git.md)가 단독 소유한다.
 
 #### Usage
 

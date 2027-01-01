@@ -70,9 +70,7 @@ script는 선언된 입력을 모아 요청을 표준 출력으로 쓴다. build
    더하는 것은 검토를 거치는 script 변경이다.
 4. 거절 조건을 명시한다. builder가 이미 거절하는 조건은 되풀이하지 않고, 요청하는
    agent가 판단해야 하는 조건만 적는다.
-5. 새 계약은 위 Item Index 표에 모두 색인하고, 같은 식별자로
-   `.claude/commands/<id>.md` 진입점을 하나 둔다([Claude adapter](../../.claude/README.md)).
-   진입점은 자체 계약을 갖지 않는다.
+5. 새 계약은 위 Item Index 표에 모두 색인한다([Claude adapter](../../.claude/README.md)).
 
 ###### Upstream and Downstream
 
