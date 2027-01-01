@@ -1,6 +1,6 @@
 ---
 title: "워크스페이스 거버넌스 66개 항목 감사 및 Wave 1 정리 팩"
-version: "0.1.0"
+version: "0.1.1"
 type: "reference/audit-pack"
 status: "draft"
 owner: "platform"
@@ -26,13 +26,13 @@ artifact_id: "AUD-0001"
 
 - 감사 기준선: `main` `9f61e4805` (관측일 `2026-12-31`, KST).
 - Wave 1 구현 기준선: `antigravity/wave1-k8s-fixes` 커밋 `506261b9a` 및 `b52958285` (관측일 `2026-12-31`~`2027-01-01`, KST).
-- 연계 통합 기준: `Project-Template` 10개 저장소 전수 취합 확정 기준(`D1-A`~`D4-A`, `R1`~`R3`).
+- 연계 통합 기준: `Project-Template` 10개 저장소 전수 취합 확정 기준(`D1-A`~`D4-A`, `R1`~`R3`) 및 `Antigravity 2027.01 Complete Master Edition` 124개 항목 전수 감사 기준(`6bf72fbeb`, 관측일 `2027-01-01`, KST).
 
 ### 본문과 규칙
 
 #### Pack Contract
 
-이 팩은 `2026-12-31` 기준 `hy-home.k8s` 저장소 정적 파일·스크립트·테스트·훅·CI 설정을 직접 읽어 66개 항목(워크스페이스 공통 2, AI Agent 32, CI/CD 6, QA & TEST 4, 개발 및 SDLC 4, 정책 3, 문서화 15)의 현황과 공통/특이 분류를 기록하고, Wave 1에서 수정된 항목과 `SAFE-R004`·`D4-A`로 보류된 항목을 구분한다. 이 팩은 정책·승인·호스티드 CI·라이브 클러스터 증거를 대신하지 않는다.
+이 팩은 `2026-12-31` 기준 66개 항목 감사 및 Wave 1 수정(`m0001`)과 `2027-01-01` 기준 `hy-home.k8s` 네이티브 스택·외래 런타임·Zero-Bloat 정리 대상·2027.01.01 최신 모델 라인업을 포함한 124개 전 항목 1:1 Spoke 감사(`m0002`) 결과를 함께 보존한다. 이 팩은 정책·승인·호스티드 CI·라이브 클러스터 증거를 대신하지 않는다.
 
 #### Structure
 
@@ -43,12 +43,13 @@ artifact_id: "AUD-0001"
 | Member | Audit Responsibility |
 | --- | --- |
 | [m0001-workspace-audit-and-wave1-remediation.md](./m0001-workspace-audit-and-wave1-remediation.md) | `hy-home.k8s` 66개 항목 전수 감사, 공통 vs 특이 분류, Wave 1 수정 검증 결과(`506261b9a`, `b52958285`), 보류 항목 및 `Project-Template` 공통 코어 반영 제안 기록 (`AUD-0001-m0001`) |
+| [m0002-complete-124-item-native-harness-audit.md](./m0002-complete-124-item-native-harness-audit.md) | `hy-home.k8s` 124개 전 항목 1:1 무누락 감사, 네이티브 스택 vs 외래 런타임(Python/Node) 진단, Zero-Bloat 제거 대상 15건, 2027.01.01 모델 라인업 격차 및 `Project-Template` `herdr` 전달 기준선 기록 (`AUD-0001-m0002`) |
 
 #### Usage
 
 1. 먼저 이 README의 `Pack Contract`와 `Evidence Boundary`를 확인해 관찰 기준선과 권한 한계를 파악한다.
-2. 상세 66개 항목 발견 사항, Wave 1 수정 검증 내역 및 잔여 조치는 [m0001-workspace-audit-and-wave1-remediation.md](./m0001-workspace-audit-and-wave1-remediation.md)에서 읽는다.
-3. Wave 2(`Project-Template` 2차 공통 브리프) 적용 이후 후속 감사가 필요하면 기존 멤버를 덮어쓰지 않고 `m0002-...` 새 멤버를 추가해 이 인덱스를 함께 갱신한다.
+2. 66개 항목 감사 및 Wave 1 수정 검증 내역은 [m0001-workspace-audit-and-wave1-remediation.md](./m0001-workspace-audit-and-wave1-remediation.md)에서, 124개 전 항목 네이티브 하네스·Zero-Bloat 감사 및 `Project-Template` 허브 전달 기준선은 [m0002-complete-124-item-native-harness-audit.md](./m0002-complete-124-item-native-harness-audit.md)에서 읽는다.
+3. `Project-Template` 허브 지시 기반 Stage 3 구현 완료 후 후속 감사가 필요하면 기존 멤버를 덮어쓰지 않고 `m0003-...` 새 멤버를 추가해 이 인덱스를 함께 갱신한다.
 
 #### Review and Closure
 
