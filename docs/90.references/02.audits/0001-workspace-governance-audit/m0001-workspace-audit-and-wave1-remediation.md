@@ -47,7 +47,7 @@ This record can establish only repository-static file inspection, local test and
 
 ##### Read Coverage
 
-The audit inspected tracked governance, agent, CI, QA, policy, and documentation files in `/home/hyunyoun/data/hy-home.k8s` on `2026-12-31`, followed by Wave 1 implementation and verification on `2026-12-31` to `2027-01-01`. Live cluster mutations, secret file contents (`.env`, `secrets/`), and external remote repository mutations were excluded.
+The audit inspected tracked governance, agent, CI, QA, policy, and documentation files in `hy-home.k8s` on `2026-12-31`, followed by Wave 1 implementation and verification on `2026-12-31` to `2027-01-01`. Live cluster mutations, secret file contents (`.env`, `secrets/`), and external remote repository mutations were excluded.
 
 ###### Criteria and Inspected Surface
 

@@ -24,12 +24,12 @@ This audit member owns only the observed repository state on `2027-01-01` (branc
 
 ### 입력과 전제
 
-- Repository root: `/home/hyunyoun/data/hy-home.k8s` (`SPOKE mode`, Linux `192.168.0.13`).
+- Repository root: `hy-home.k8s` (`SPOKE mode`, Linux `192.168.0.13`).
 - Git baseline: branch `antigravity/wave1-k8s-fixes` at `6bf72fbeb` (containing Wave 1 commits `506261b9a`, `b52958285`, and `6bf72fbeb` on top of `main` `9f61e4805`, working tree clean).
 - Detected primary domain stack: Declarative Kubernetes (k3d/k3s) GitOps infrastructure (`158` files under `gitops/`, `infrastructure/`, `policy/`) using **YAML** (Kustomize, Argo CD root Application & ApplicationSet, Istio, cert-manager, External Secrets Operator/OpenBao, Traefik, MetalLB, Alloy/Prometheus/Tempo/Valkey), **Helm** chart pins, **OPA Rego** (`policy/conftest/kubernetes.rego`), and **POSIX Shell** (`6` tracked `.sh` scripts under `scripts/`, `infrastructure/bootstrap-local.sh`, `.claude/hooks/*.sh`, `.codex/hooks/*.sh`).
 - Detected foreign / heavy current harness runtimes: **Python 3.14** (`62` scripts under `scripts/`, `107` test modules under `tests/`, external venv `$HOME/.venvs/hyhome-validation`) and **Node 26** (`.nvmrc` / `.node-version`, used solely for `markdownlint-cli2`).
 - Live Antigravity model registry check (`agy models` on `192.168.0.13`): confirmed active models `gemini-4-carbon-{low,medium,high}`, `gemini-4-neon-{low,medium,high,xhigh}`, `gemini-helium-{low,medium,high,xhigh}`, `gemini-4-hydrogen-{low,medium,high,xhigh}`, `gemini-pro-orchestrator-{neon,}`, `claude-opus-5-5-*`, and `claude-sonnet-5-5-*`.
-- Inter-session transport verified: `herdr` CLI `v0.9.5` running on `/home/hyunyoun/.config/herdr/herdr.sock` with Hub target `project-template` (`pane_id: wT:p1`, session `e3bebe17-d4b0-450f-9c43-9525301e7dc4`, `/home/hyunyoun/data/Project-Template`).
+- Inter-session transport verified: `herdr` CLI `v0.9.5` with Hub target `project-template` (`pane_id: wT:p1`, session `e3bebe17-d4b0-450f-9c43-9525301e7dc4`, `Project-Template`).
 - External staging specifications were read read-only and never copied into this Git repository.
 
 ### 본문과 규칙
