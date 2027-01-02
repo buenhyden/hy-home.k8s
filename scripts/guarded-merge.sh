@@ -20,7 +20,7 @@ Usage: bash scripts/guarded-merge.sh --pr <number> --evaluator-verdict <file> [-
 Checks all 4 Guarded Autonomous Merge conditions (exit 2 on any failure):
   1. Local native `bash scripts/verify-fast.sh` PASS
   2. Independent evaluator file contains `VERDICT: PASS` (and no `VERDICT: FAIL`)
-  3. Remote PR checks via `gh pr checks` all pass with zero pending/failing checks
+  3. Remote CI workflow runs for the PR head commit all pass (with CI present)
   4. PR is `MERGEABLE` with zero conflicts via `gh pr view`
 EOF
 }
@@ -83,21 +83,32 @@ if ! command -v gh >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
   exit 2
 fi
 
-# 3. Remote CI required checks
-checks_json="$(gh pr checks "$PR_NUMBER" --json name,bucket,state 2>/dev/null || true)"
-if [ -z "$checks_json" ] || [ "$checks_json" = "[]" ]; then
-  printf 'ERR GUARDED-MERGE-CI: no remote PR checks observed for PR #%s; wait for CI registration.\n' "$PR_NUMBER" >&2
+# 3. Fetch PR metadata and verify remote CI workflow runs for exact head SHA
+pr_json="$(gh pr view "$PR_NUMBER" --json headRefOid,mergeable,baseRefName,state 2>/dev/null || true)"
+head_sha="$(printf '%s' "$pr_json" | jq -r '.headRefOid // empty')"
+if [ -z "$head_sha" ]; then
+  printf 'ERR GUARDED-MERGE-PR: could not resolve headRefOid for PR #%s.\n' "$PR_NUMBER" >&2
   exit 2
 fi
-bad_checks="$(printf '%s' "$checks_json" | jq -r '[.[] | select(.bucket != "pass" and .bucket != "skipping") | "\(.name)=\(.bucket)"] | join(", ")')"
-if [ -n "$bad_checks" ]; then
-  printf 'ERR GUARDED-MERGE-CI: non-passing checks on PR #%s (%s); resolve before merge.\n' "$PR_NUMBER" "$bad_checks" >&2
+
+runs_json="$(gh run list --commit "$head_sha" --json workflowName,status,conclusion 2>/dev/null || true)"
+if [ -z "$runs_json" ] || [ "$runs_json" = "[]" ]; then
+  printf 'ERR GUARDED-MERGE-CI: no workflow runs observed for PR #%s (%s); wait for CI registration.\n' "$PR_NUMBER" "$head_sha" >&2
   exit 2
 fi
-printf '[PASS] remote-ci (PR #%s)\n' "$PR_NUMBER"
+has_ci="$(printf '%s' "$runs_json" | jq -r '[.[] | select(.workflowName == "CI")] | length')"
+if [ "$has_ci" -lt 1 ]; then
+  printf 'ERR GUARDED-MERGE-CI: required CI workflow has not registered for PR #%s (%s).\n' "$PR_NUMBER" "$head_sha" >&2
+  exit 2
+fi
+bad_runs="$(printf '%s' "$runs_json" | jq -r '[.[] | select(.status != "completed" or (.conclusion != "success" and .conclusion != "skipped")) | "\(.workflowName)=\(.status)/\(.conclusion // "pending")"] | join(", ")')"
+if [ -n "$bad_runs" ]; then
+  printf 'ERR GUARDED-MERGE-CI: non-passing workflow runs on PR #%s (%s); resolve before merge.\n' "$PR_NUMBER" "$bad_runs" >&2
+  exit 2
+fi
+printf '[PASS] remote-ci (PR #%s @ %.12s)\n' "$PR_NUMBER" "$head_sha"
 
 # 4. Zero merge conflicts
-pr_json="$(gh pr view "$PR_NUMBER" --json mergeable,baseRefName,state 2>/dev/null || true)"
 mergeable="$(printf '%s' "$pr_json" | jq -r '.mergeable // empty')"
 pr_state="$(printf '%s' "$pr_json" | jq -r '.state // empty')"
 if [ "$pr_state" != "OPEN" ] || [ "$mergeable" != "MERGEABLE" ]; then
