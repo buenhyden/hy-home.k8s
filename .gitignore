@@ -71,7 +71,8 @@ graphify-out/cost.json
 
 sessions/
 
-# Shared workspace memory store (scripts/workspace_memory.py); runtime data,
-# never tracked. SPEC-0109 introduced it; Git history recovers that package.
+# Shared workspace runtime stores (never tracked).
+/.workspace-tmp/
 /.workspace-memory/
+/.workspace-sessions/
 /.workspace-test/

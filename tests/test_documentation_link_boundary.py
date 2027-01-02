@@ -954,7 +954,7 @@ class DurableEphemeralLinkTests(unittest.TestCase):
         for source in (
             "docs/00.workspace/03.process/0004-git.md",
             "docs/05.operations/03.runbooks/README.md",
-            ".agents/governance/git.md",
+            ".agents/governance/agent-execution.md",
         ):
             for target in (product, archived):
                 with (

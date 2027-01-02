@@ -12,9 +12,9 @@ updated: "{{UPDATED}}"
 
 ### 본문과 규칙
 
-<!-- 작성 규칙: Give authors one form for the repository README: a human entry point that states the project role and boundaries, maps the repository, gives the shortest verified start and points to current documentation and owners. -->
+<!-- 작성 규칙: 저장소 루트 README의 단일 양식을 제공한다: 프로젝트 역할과 경계, 저장소 구조, 검증된 최단 시작 절차, 그리고 현행 문서와 소유자로의 연결을 제공하는 사람용 진입점이다. -->
 
-<!-- 작성 규칙: The root README owns the human-facing orientation to the repository and routes readers to canonical owners; it restates no detailed policy and holds no agent-only instruction. -->
+<!-- 작성 규칙: 루트 README는 저장소의 사람용 안내를 소유하며 독자를 정본 소유자로 연결한다; 세부 정책을 복제하지 않으며 에이전트 전용 지침을 두지 않는다. -->
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
 

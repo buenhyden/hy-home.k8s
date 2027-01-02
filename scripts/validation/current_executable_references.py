@@ -133,7 +133,7 @@ def _reference_targets(
         if target.suffix not in executable_suffixes:
             continue
         if (
-            source.parts[:2] == (".agents", "skills")
+            source.parts[:2] in {(".agents", "skills"), (".claude", "skills")}
             and text[max(0, match.start() - 2) : match.start()] == "]("
             and target.parts[0] == "scripts"
         ):

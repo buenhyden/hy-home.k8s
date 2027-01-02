@@ -2581,13 +2581,15 @@ def document_language_diagnostics(
     diagnostics: list[Diagnostic] = []
     checked: set[PurePosixPath] = set()
 
-    def language_payload(text: str, profile_id: str) -> str:
+    def language_payload(text: str, profile_id: str, kind: str = "") -> str:
         if has_common_envelope(text):
             try:
                 text = payload_markdown(text, profile_id=profile_id)
             except CommonDocumentError:
                 # The strict Markdown profile gate reports this shell error.
                 pass
+        if kind == "template-korean":
+            return text
         return re.sub(r"<!--\s*작성 규칙:.*?-->", "", text, flags=re.S)
 
     for path, profile, text in documents:
@@ -2609,7 +2611,7 @@ def document_language_diagnostics(
         ):
             continue
         found = document_language.findings(
-            language_payload(text, profile.profile_id), kind, contract
+            language_payload(text, profile.profile_id, kind), kind, contract
         )
         if path in contract.pending_paths:
             if not found:

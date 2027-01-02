@@ -39,7 +39,7 @@ and the row is stale.
 | Domain | Owner path | Entry path | Stays valid while |
 | --- | --- | --- | --- |
 | Kubernetes and GitOps desired state | `gitops/` | `docs/05.operations/02.policies/README.md` | ArgoCD reconciles this repository and desired state stays declarative |
-| Platform architecture and topology | `docs/02.architecture/01.descriptions/` | `docs/02.architecture/01.descriptions/README.md` | The local k3d platform remains the described system |
+| Platform architecture and topology | `docs/00.workspace/02.architecture/01.descriptions/` | `docs/00.workspace/02.architecture/01.descriptions/README.md` | The local k3d platform remains the described system |
 | Networking, ingress and service mesh | `gitops/platform/` | `docs/05.operations/02.policies/README.md` | Ingress and mesh stay platform components under `gitops/platform/` |
 | OpenBao and External Secrets | `gitops/platform/eso/` | `docs/05.operations/03.runbooks/README.md` | External Secrets remains the mechanism that projects OpenBao material |
 | Observability | `gitops/platform/monitoring/` | `docs/05.operations/02.policies/README.md` | Metrics, dashboards and alerts stay platform-owned |

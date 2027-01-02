@@ -62,4 +62,4 @@ enforcement, score truth or human calibration has been observed yet.
 - [Evaluation router](README.md)
 - [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md#agent-evaluation-evidence)
 - [Stage 99 template navigation](../../docs/99.templates/02.templates/README.md)
-- [Agent evaluator responsibility](../roles/agent-evaluator.md)
+- [Quality engineer responsibility](../roles/quality-engineer.md)

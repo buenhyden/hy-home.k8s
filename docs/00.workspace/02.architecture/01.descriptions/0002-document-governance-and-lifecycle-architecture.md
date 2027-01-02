@@ -22,7 +22,7 @@ created: "2026-12-30"
 
 이 문서는 `hy-home.k8s` 저장소의 문서 체계(`docs/00.workspace/`~`docs/99.templates/`)와 기계 계약(`docs/99.templates/registry.json`), 링크·소유자 경계, 수명주기 상태 전이, 처분·아카이브 메커니즘의 구조를 설명한다. 운영 규칙의 정본은 [SDLC 정책](../../03.process/0001-sdlc.md), [문서 작성 정책](../../03.process/0002-document-authoring.md), [문서 수명주기 정책](../../03.process/0003-document-lifecycle.md)이 소유하며, 이 문서는 그 구조적 경계와 인터페이스를 정의한다.
 
-- **문서 작성자(`doc-writer`)·지식 관리자(`wiki-curator`)**: Stage 99 프로필·템플릿으로 문서를 생성하고 깨진 링크·중복 소유권 없이 인덱스를 유지한다.
+- **문서 작성자(`doc-writer`)**: Stage 99 프로필·템플릿으로 문서를 생성하고 깨진 링크·중복 소유권 없이 인덱스를 유지한다.
 - **검토자(`code-reviewer`)·품질 엔지니어(`quality-engineer`)**: 프로필, 단방향 추적성, 수명주기 전이, 처분 조건을 결정론적 검증기로 확인한다.
 - **작업 시스템 통합 개요**: [WS-AD-0001](./0001-workspace-agent-governance-platform.md).
 

@@ -1,0 +1,90 @@
+schema_version: "2027.01.3"
+template_hub: "Project-Template"
+repository:
+  name: "hy-home.k8s"
+  host: "192.168.0.13"
+  role_purpose: "k8s-gitops"
+  native_languages: ["YAML", "Helm", "OPA Rego", "POSIX Shell"]
+  frameworks_engines:
+    - "Kubernetes (k3d/k3s)"
+    - "Kustomize"
+    - "Argo CD"
+    - "Istio"
+    - "cert-manager"
+    - "External Secrets Operator/OpenBao"
+    - "Traefik"
+    - "MetalLB"
+    - "Conftest"
+    - "kube-linter"
+
+agent_layout_constraints:
+  allowed_directories: [".agents", ".claude", ".codex"]
+  forbidden_legacy_directories:
+    - ".agent"
+    - ".gemini"
+    - ".cursor"
+    - ".windsurf"
+    - ".workspace"
+    - ".workspace-test"
+    - "docs/02.architecture"
+  allowed_instruction_files: ["AGENTS.md", "CLAUDE.md"]
+  forbidden_instruction_files:
+    - "GEMINI.md"
+    - "AGENTS.override.md"
+    - "CLAUDE.local.md"
+    - "CODEX.md"
+  nested_workspace_architecture: "docs/00.workspace/02.architecture"
+
+autonomy_policy:
+  minimize_approvals: true
+  autonomous_git_ops: ["commit", "push", "pr", "review", "guarded-merge"]
+  guarded_merge_script: "scripts/guarded-merge.sh"
+  guarded_merge_conditions:
+    - "local verify-fast PASS"
+    - "independent-evaluator VERDICT: PASS"
+    - "remote CI checks PASS"
+    - "zero merge conflicts"
+  require_approval_only_for:
+    - "untracked-or-bulk-file-delete"
+    - "guardrail-self-modification"
+    - "production-or-external-irreversible-mutation"
+    - "live-cluster-mutation"
+  hard_deny:
+    - "secrets-access"
+    - "rm-rf-destructive"
+    - "git-force-push"
+    - "protected-branch-reset-hard"
+    - "db-drop"
+
+periodic_request_codification:
+  cadence: "weekly"
+  min_recurrence_threshold: 2
+  stale_rule_prune_days: 30
+
+runtime_limits:
+  max_parallel_agents: 4
+  stop_self_healing_max_retries: 2
+  stop_verify_timeout_sec: 15
+  budgets:
+    max_steps: 30
+    max_wall_time_sec: 1200
+    max_tokens: 160000
+    max_cost_usd: 2.0
+
+activated_packs:
+  language_pack: "posix-shell"
+  domain_pack: "k8s-gitops"
+  verify_fast_command: "bash scripts/verify-fast.sh"
+  common_skills:
+    - "docs-upkeep"
+    - "template-feedback"
+    - "request-codification-review"
+  local_specific_path: ".agents/local/"
+  k8s_skills:
+    - "deployment-strategies"
+    - "external-service-contract-audit"
+    - "gitops-workflow"
+    - "k8s-security-audit"
+    - "k8s-validate"
+    - "ops-runbook"
+  pruned_unused_packs_verified: true

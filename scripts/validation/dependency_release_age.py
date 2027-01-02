@@ -20,6 +20,8 @@ from pathlib import Path
 
 POLICY_PATH = Path(".github/dependency-policy.json")
 BUMPS = ("patch", "minor", "major")
+SEVERITIES = ("low", "moderate", "high", "critical")
+HIGH_SEVERITIES = frozenset({"high", "critical"})
 ENTRY_KEYS = {"ecosystem", "name", "days", "owner", "reason", "expires"}
 
 
@@ -49,6 +51,28 @@ def load_policy(root: Path) -> dict:
     _whole_days(ages["major"], 14)
     if ages["security"] != 0:
         raise PolicyError("an actual security fix waits 0 days")
+    min_severity = data.get("security_bypass_min_severity")
+    if min_severity not in HIGH_SEVERITIES:
+        raise PolicyError("security_bypass_min_severity must be 'high' or 'critical'")
+    min_cvss = data.get("security_bypass_min_cvss")
+    if (
+        isinstance(min_cvss, bool)
+        or not isinstance(min_cvss, (int, float))
+        or min_cvss < 7.0
+        or min_cvss > 10.0
+    ):
+        raise PolicyError("security_bypass_min_cvss must be between 7.0 and 10.0")
+    min_severities = data.get("security_min_severities")
+    if min_severities is not None and (
+        not isinstance(min_severities, list)
+        or not min_severities
+        or any(s not in HIGH_SEVERITIES for s in min_severities)
+    ):
+        raise PolicyError(
+            "security_min_severities must be a non-empty subset of ['high', 'critical']"
+        )
+    if data.get("security_automerge") not in (None, False):
+        raise PolicyError("security_automerge must be false")
     trusted = data.get("trusted")
     if not isinstance(trusted, dict) or trusted.get("allowed_days") != [1, 2, 3]:
         raise PolicyError("trusted allowed_days must be [1, 2, 3]")
@@ -85,6 +109,34 @@ def _trusted_days(
     return None
 
 
+def _qualifies_for_security_bypass(
+    policy: dict,
+    *,
+    security_fix: bool,
+    security_severity: str | None,
+    cvss: float | None,
+    kev: bool,
+) -> bool:
+    """Only High/Critical (CVSS >= policy threshold or KEV) bypass cooldown (R1)."""
+    if not security_fix:
+        return False
+    if kev:
+        return True
+    if security_severity is not None:
+        normalized = security_severity.strip().lower()
+        if normalized not in SEVERITIES:
+            raise PolicyError(f"security_severity must be one of {SEVERITIES}")
+        min_sev = policy.get("security_bypass_min_severity", "high")
+        if SEVERITIES.index(normalized) >= SEVERITIES.index(min_sev):
+            return True
+    if cvss is not None:
+        if isinstance(cvss, bool) or not (0.0 <= cvss <= 10.0):
+            raise PolicyError("cvss must be between 0.0 and 10.0")
+        if cvss >= float(policy.get("security_bypass_min_cvss", 7.0)):
+            return True
+    return False
+
+
 def not_before(
     policy: dict,
     *,
@@ -94,6 +146,9 @@ def not_before(
     released_at: dt.datetime | None,
     security_fix: bool,
     now: dt.datetime,
+    security_severity: str | None = None,
+    cvss: float | None = None,
+    kev: bool = False,
 ) -> dt.datetime:
     """The earliest time the update may be adopted."""
     if bump not in BUMPS:
@@ -105,7 +160,13 @@ def not_before(
     if released_at > now:
         raise UnknownAge("UNKNOWN: the release time is in the future")
     ages = policy["minimum_age_days"]
-    if security_fix:
+    if _qualifies_for_security_bypass(
+        policy,
+        security_fix=security_fix,
+        security_severity=security_severity,
+        cvss=cvss,
+        kev=kev,
+    ):
         days = ages["security"]
     else:
         days = ages[bump]
@@ -134,7 +195,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--security-advisory",
         default="",
-        help="the advisory ID this version fixes; only then does the 0-day wait apply",
+        help="the advisory ID this version fixes; 0-day bypass applies only with High/Critical severity, CVSS >= 7.0, or --kev",
+    )
+    parser.add_argument(
+        "--security-severity",
+        choices=SEVERITIES,
+        default=None,
+        help="advisory severity (low, moderate, high, critical)",
+    )
+    parser.add_argument(
+        "--cvss",
+        type=float,
+        default=None,
+        help="advisory CVSS base score (0.0 to 10.0)",
+    )
+    parser.add_argument(
+        "--kev",
+        action="store_true",
+        help="advisory is listed in CISA KEV (immediate 0-day bypass)",
     )
     arguments = parser.parse_args(argv)
     # The clock is never a caller input, so no argument can make an update ready.
@@ -147,6 +225,9 @@ def main(argv: list[str] | None = None) -> int:
             bump=arguments.bump,
             released_at=_time(arguments.released_at),
             security_fix=bool(arguments.security_advisory.strip()),
+            security_severity=arguments.security_severity,
+            cvss=arguments.cvss,
+            kev=arguments.kev,
             now=now,
         )
     except (PolicyError, UnknownAge, OSError, ValueError) as error:

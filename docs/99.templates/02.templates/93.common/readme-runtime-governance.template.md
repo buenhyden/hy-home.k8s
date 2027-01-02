@@ -12,9 +12,9 @@ updated: "{{UPDATED}}"
 
 ### 본문과 규칙
 
-<!-- 작성 규칙: Give authors one form for the runtime-governance README: a human document that states the role of this repository's GitHub automation surface, its supported environment, interfaces, checks and operation owners. -->
+<!-- 작성 규칙: 런타임 거버넌스 README의 단일 양식을 제공한다: 이 저장소의 GitHub 자동화 표면 역할, 지원 환경, 인터페이스, 검증 및 운영 소유처를 설명하는 사람용 문서다. -->
 
-<!-- 작성 규칙: The runtime-governance README routes readers from GitHub workflow, repository setting and integration facts to their canonical owners; it restates no detailed policy and holds no agent-only instruction. -->
+<!-- 작성 규칙: 런타임 거버넌스 README는 GitHub 워크플로, 저장소 설정 및 연동 사실을 각 정본 소유자로 연결한다; 세부 정책을 복제하지 않으며 에이전트 전용 지침을 두지 않는다. -->
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
 

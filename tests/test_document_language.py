@@ -214,8 +214,12 @@ class TemplateTests(unittest.TestCase):
     def test_korean_template_prompts_need_hangul(self):
         good = f"## Overview\n\n<!-- Author prompt: {KO} -->\n"
         bad = "## Overview\n\n<!-- Author prompt: explain the reader. -->\n"
+        good_kr = f"## Overview\n\n<!-- 작성 규칙: {KO} -->\n"
+        bad_kr = "## Overview\n\n<!-- 작성 규칙: explain the reader. -->\n"
         self.assertEqual(found(good, "template-korean"), [])
         self.assertEqual(found(bad, "template-korean"), ["LANG-TEMPLATE"])
+        self.assertEqual(found(good_kr, "template-korean"), [])
+        self.assertEqual(found(bad_kr, "template-korean"), ["LANG-TEMPLATE"])
 
     def test_english_template_rejects_hangul(self):
         bad = f"## Overview\n\n<!-- Author prompt: {KO} -->\n"

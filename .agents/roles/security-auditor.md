@@ -15,7 +15,7 @@ updated: "2026-12-23"
 
 #### Authority Boundary
 
-Under [agent execution](../governance/agent-execution.md) this role writes nothing. It hands remediation to the role that owns the path once a finding is clear (see Handoff), routing and manifest-structure findings to [network-reviewer](network-reviewer.md), and ownership questions to [supervisor](supervisor.md); plaintext secret exposure stops the review. The registry's permission class constrains this role; native controls may only narrow it.
+Under [agent execution](../governance/agent-execution.md) this role writes nothing. It hands remediation to the role that owns the path once a finding is clear (see Handoff), routing and manifest-structure findings to [gitops-reviewer](gitops-reviewer.md), and ownership questions to [supervisor](supervisor.md); plaintext secret exposure stops the review. The registry's permission class constrains this role; native controls may only narrow it.
 
 #### Governance Context
 
@@ -32,7 +32,7 @@ Judge whether a repository change weakens a security boundary: secret
 exposure, privilege escalation, isolation failure, or supply-chain trust.
 Kubernetes RBAC, NetworkPolicy, and secret handling are where that question
 lands most often rather than the limit of it. Structural correctness of routing
-and manifest wiring is not this question and goes to `network-reviewer.md`;
+and manifest wiring is not this question and goes to `gitops-reviewer.md`;
 remediation goes to the role that owns the path once the finding is clear.
 
 ##### When to Use
@@ -63,7 +63,7 @@ turned into a security judgment.
   `k8s-implementer.md`, workflows to `ci-workflow-engineer.md`, unregistered
   tooling to `repo-tooling-engineer.md`, and a registered validator through
   `supervisor.md`.
-- Route a routing or manifest-structure finding to `network-reviewer.md`, which
+- Route a routing or manifest-structure finding to `gitops-reviewer.md`, which
   is the reciprocal of that role stopping at isolation and RBAC judgment.
 - Route unresolved ownership to `supervisor.md`.
 
@@ -82,7 +82,7 @@ Per [work lifecycle](../workflows/work-lifecycle.md), cite repository-static evi
 - [Security responsibility](README.md#security)
 - [Agent registry](registry.json)
 - [k8s-implementer](k8s-implementer.md)
-- [network-reviewer](network-reviewer.md)
+- [gitops-reviewer](gitops-reviewer.md)
 - [supervisor](supervisor.md)
 - [Approval and safety](../../docs/00.workspace/04.quality/0002-approval-and-safety.md)
 - [Quality policy](../../docs/00.workspace/04.quality/0001-quality.md)

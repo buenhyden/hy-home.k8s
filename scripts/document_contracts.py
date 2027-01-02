@@ -1882,6 +1882,10 @@ def _within_target_scope(path: PurePosixPath) -> bool:
     if path.parts[:2] == ("docs", "98.archive"):
         # Archive content is unvalidated history, outside the document scope.
         return False
+    if path.parts[:2] == (".claude", "skills"):
+        # Regular-file mirror of .agents/skills/, verified byte-for-byte by
+        # scripts/validate-agent-governance.py.
+        return False
     return path.as_posix() in ROOT_FILES or path.parts[0] in TARGET_ROOTS
 
 

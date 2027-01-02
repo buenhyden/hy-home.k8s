@@ -14,9 +14,9 @@ artifact_id: "{{ARTIFACT_ID}}"
 
 ### 본문과 규칙
 
-<!-- 작성 규칙: Give authors one form for a runbook that carries an operator through one executable operating procedure, its checks and its recovery. -->
+<!-- 작성 규칙: 운영자가 실행 가능한 단일 운영 절차와 확인·복구 단계를 수행하도록 안내하는 런북 문서의 단일 양식을 제공한다. -->
 
-<!-- 작성 규칙: A runbook owns the preconditions, steps, stop conditions, validation and recovery of one operating procedure; stable explanations stay with guides and rules with policies. -->
+<!-- 작성 규칙: 런북은 단일 운영 절차의 선행 조건, 실행 단계, 중단 조건, 검증 및 복구를 소유한다; 안정된 설명은 가이드에, 규칙은 정책에 둔다. -->
 
 <!-- 작성 규칙: 아래 역할별 절의 내용과 표를 해당 문서의 실제 사실로 채운다. -->
 

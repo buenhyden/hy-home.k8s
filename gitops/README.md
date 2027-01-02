@@ -219,7 +219,7 @@ secret과 credential을 저장소에 커밋하지 않는 경계는 아래 Usage 
 
 ###### Working Procedure
 
-1. 현재 플랫폼 구조는 Architecture (`docs/02.architecture/01.descriptions/README.md`), 운영 통제는 Operations Policy (`docs/05.operations/02.policies/README.md`)에서 확인한다.
+1. 현재 플랫폼 구조는 Architecture (`docs/00.workspace/02.architecture/01.descriptions/README.md`), 운영 통제는 Operations Policy (`docs/05.operations/02.policies/README.md`)에서 확인한다.
 2. 새 앱은 [examples/sample-app](../examples/sample-app/README.md)을 복사해 `gitops/workloads/<appname>/`에서 시작한다.
 3. 변경은 feature branch와 PR review를 거쳐 `main`에 병합하고, ArgoCD가 Git 상태를 reconcile하도록 둔다.
 4. 변경 작업 중에는 `"$HOME/.venvs/hyhome-validation/bin/python" scripts/qa.py quick`로 영향 경로를 검사하고,

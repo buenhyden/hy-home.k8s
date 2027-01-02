@@ -178,6 +178,126 @@ class AntigravityHookTest(unittest.TestCase):
             self.assertEqual(HOOK.pre_tool(_event())["decision"], "deny")
         run.assert_not_called()
 
+    def test_edit_file_edits_argument_is_admitted(self):
+        call = {
+            "id": "t3",
+            "name": "edit_file",
+            "args": {
+                "Path": "docs/a.md",
+                "Edits": [{"Target": "a", "Replacement": "b"}],
+            },
+        }
+        with self.guard(0):
+            self.assertEqual(HOOK.pre_tool(_event(toolCall=call))["decision"], "allow")
+
+    def test_artifact_writes_inside_own_conversation_brain_dir_are_allowed(self):
+        with tempfile.TemporaryDirectory() as app_data:
+            brain = Path(app_data) / "brain" / "c1"
+            brain.mkdir(parents=True)
+            other = Path(app_data) / "brain" / "c2"
+            other.mkdir(parents=True)
+            link = brain / "escape"
+            link.symlink_to(other)
+            env = {
+                "ANTIGRAVITY_APP_DATA_DIR": app_data,
+                "ANTIGRAVITY_CONVERSATION_ID": "c1",
+            }
+            with mock.patch.dict(os.environ, env, clear=False), self.guard(0) as run:
+                for tool in ("write_file", "edit_file"):
+                    call = {
+                        "id": "a1",
+                        "name": tool,
+                        "args": {"Path": str(brain / "report.md")},
+                    }
+                    self.assertEqual(
+                        HOOK.pre_tool(_event(toolCall=call))["decision"], "allow"
+                    )
+                for bad_call in (
+                    {
+                        "id": "b1",
+                        "name": "write_file",
+                        "args": {"Path": str(other / "report.md")},
+                    },
+                    {
+                        "id": "b2",
+                        "name": "write_file",
+                        "args": {"Path": str(brain / ".." / "c2" / "report.md")},
+                    },
+                    {
+                        "id": "b3",
+                        "name": "write_file",
+                        "args": {"Path": str(link / "report.md")},
+                    },
+                    {
+                        "id": "b4",
+                        "name": "run_command",
+                        "args": {"CommandLine": "ls", "Cwd": str(brain)},
+                    },
+                ):
+                    with self.subTest(bad_call=bad_call):
+                        self.assertEqual(
+                            HOOK.pre_tool(_event(toolCall=bad_call))["decision"], "deny"
+                        )
+                run.assert_not_called()
+
+            # Missing or mismatched conversation env stays fail-closed.
+            with (
+                mock.patch.dict(
+                    os.environ,
+                    {
+                        "ANTIGRAVITY_APP_DATA_DIR": app_data,
+                        "ANTIGRAVITY_CONVERSATION_ID": "other",
+                    },
+                    clear=False,
+                ),
+                self.guard(0) as run,
+            ):
+                call = {
+                    "id": "m1",
+                    "name": "write_file",
+                    "args": {"Path": str(brain / "report.md")},
+                }
+                self.assertEqual(
+                    HOOK.pre_tool(_event(toolCall=call))["decision"], "deny"
+                )
+                run.assert_not_called()
+
+    def test_artifact_writes_fall_back_to_default_home_gemini_brain_when_env_unset(
+        self,
+    ):
+        with tempfile.TemporaryDirectory() as fake_home:
+            brain = Path(fake_home) / ".gemini" / "antigravity-cli" / "brain" / "c1"
+            brain.mkdir(parents=True)
+            other = Path(fake_home) / ".gemini" / "antigravity-cli" / "brain" / "c2"
+            other.mkdir(parents=True)
+            cleaned = {
+                k: v
+                for k, v in os.environ.items()
+                if k not in ("ANTIGRAVITY_APP_DATA_DIR", "ANTIGRAVITY_CONVERSATION_ID")
+            }
+            with (
+                mock.patch.dict(os.environ, cleaned, clear=True),
+                mock.patch.object(HOOK.Path, "home", return_value=Path(fake_home)),
+                self.guard(0) as run,
+            ):
+                ok_call = {
+                    "id": "f1",
+                    "name": "write_file",
+                    "args": {"Path": str(brain / "summary.md")},
+                }
+                self.assertEqual(
+                    HOOK.pre_tool(_event(toolCall=ok_call))["decision"], "allow"
+                )
+                bad_call = {
+                    "id": "f2",
+                    "name": "write_file",
+                    "args": {"Path": str(other / "summary.md")},
+                }
+                self.assertEqual(
+                    HOOK.pre_tool(_event(toolCall=bad_call))["decision"], "deny"
+                )
+                run.assert_not_called()
+
 
 class LaunchOutsideCheckoutTest(unittest.TestCase):
     """A launcher answers native JSON even when its program cannot run."""

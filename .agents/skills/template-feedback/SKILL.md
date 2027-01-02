@@ -3,11 +3,11 @@ name: "template-feedback"
 description: "Register what this repository had to improve in the files of its template as issues of the template's repository, once a week and only while the user has it switched on. Use this Skill when the session start says that a week passed without a report, when the user asks to report, send or collect improvements for the template, or when they want these reports on, off or explained."
 metadata:
   title: "Template Feedback"
-  version: "1.0.5"
+  version: "1.0.6"
   type: "governance/skill"
-  status: "draft"
-  owner: "Ops Manager"
-  updated: "2026-12-31"
+  status: "in-review"
+  owner: "platform"
+  updated: "2027-01-02"
 disable-model-invocation: true
 ---
 

@@ -489,7 +489,7 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
         # A policy prose edit (PR363 changed .agents/governance/git.md) is
         # checked by the document validators without the full regression.
         for path in (
-            ".agents/governance/git.md",
+            ".agents/governance/model-selection.md",
             "docs/00.workspace/04.quality/0001-quality.md",
             ".agents/workflows/work-lifecycle.md",
         ):
@@ -926,6 +926,37 @@ class AffectedSurfaceFixtureTests(unittest.TestCase):
             with self.assertRaises(self.validator.ContractError) as raised:
                 self.validator.read_nul_paths(invalid)
             self.assertEqual(raised.exception.code, "SURFACE-PATH-TRANSPORT")
+
+    def test_registered_claude_skill_mirror_directory_allowed_for_diff_paths(
+        self,
+    ) -> None:
+        self.validator.reject_symlink_traversal(
+            ROOT, ".claude/skills/k8s-validate", require_present=False
+        )
+        with self.assertRaises(self.validator.ContractError) as raised:
+            self.validator.reject_symlink_traversal(
+                ROOT, ".claude/skills/k8s-validate", require_present=True
+            )
+        self.assertEqual(raised.exception.code, "SURFACE-PATH-NODE")
+
+        with self.assertRaises(self.validator.ContractError) as raised:
+            self.validator.reject_symlink_traversal(
+                ROOT, "scripts", require_present=False
+            )
+        self.assertEqual(raised.exception.code, "SURFACE-PATH-NODE")
+
+        with tempfile.TemporaryDirectory(prefix="affected-skill-dir-") as directory:
+            root = Path(directory)
+            (root / ".agents/roles").mkdir(parents=True)
+            (root / ".agents/roles/registry.json").write_text(
+                '{"skills": []}\n', encoding="utf-8"
+            )
+            (root / ".claude/skills/unregistered-skill").mkdir(parents=True)
+            with self.assertRaises(self.validator.ContractError) as raised:
+                self.validator.reject_symlink_traversal(
+                    root, ".claude/skills/unregistered-skill", require_present=False
+                )
+            self.assertEqual(raised.exception.code, "SURFACE-PATH-NODE")
 
     def test_git_inventory_maps_output_limit_and_timeout_to_domain_error(self) -> None:
         for failure in (

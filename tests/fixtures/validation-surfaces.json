@@ -43,7 +43,7 @@
     },
     {
       "name": "claude-asset-beside-the-hooks",
-      "path": ".claude/commands/doc-update.md",
+      "path": ".claude/provider.md",
       "expectedSurface": "agent-claude"
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "name": "governance",
-      "path": ".agents/governance/git.md",
+      "path": ".agents/governance/model-selection.md",
       "expectedSurface": "governance-documents"
     },
     {
@@ -461,7 +461,7 @@
       "name": "hook-agent",
       "lane": "affected",
       "paths": [
-        ".agents/roles/network-reviewer.md"
+        ".agents/roles/gitops-reviewer.md"
       ],
       "expected": {
         "validators": [

@@ -1806,6 +1806,8 @@ def validator_argv(
     for raw_path in paths:
         if not raw_path.endswith(".md"):
             continue
+        if PurePosixPath(raw_path).parts[:2] == (".claude", "skills"):
+            continue
         target = root.joinpath(*PurePosixPath(raw_path).parts)
         if not target.exists() and not target.is_symlink():
             continue

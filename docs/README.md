@@ -25,9 +25,8 @@ README는 탐색을 돕고 별도의 정책·상태 목록을 만들지 않는�
 - 공통 Agent 거버넌스는 문서 stage 밖의 `.agents/`가 소유한다.
   정책·역할·스킬·SDLC를 관리하며 제공자 차이는 네이티브 영역에 둔다.
 - Stage 01: 구현 독립적인 Requirement Package.
-- Stage 02: 아직 구현하지 않은 제품 설계(Architecture Description과 ADR).
-  구현한 구조는 Stage 00, 운영 통제와 절차는 Stage 05가 소유한다.
-- Stage 03: 변경별 Spec, Plan, 개별 Task와 실행 가능한 interface 계약.
+- Stage 03: 변경별 Spec, Design(`design.md`), Plan, 개별 Task와 실행 가능한 interface 계약.
+  구현된 전역 워크스페이스·플랫폼 기준선 아키텍처는 Stage 00(`docs/00.workspace/02.architecture/`)이, 운영 통제와 절차는 Stage 05가 소유한다(최상위 `docs/02.architecture/`는 폐지).
 - Stage 05: Guide, Operations Policy, Runbook, Incident와 Postmortem.
 - Stage 90: 워크스페이스 Audit, 외부 Research, Data와 기타 참고 자료. 다른
   stage의 규칙이나 실행 권한을 덮어쓰지 않는다.
@@ -51,8 +50,7 @@ Stage 04는 사용하지 않는다. 모든 변경이 모든 stage의 새 문서�
 | --- | --- |
 | [00.workspace](00.workspace/README.md) | 사람과 에이전트 공통 작업 기준(W): 어휘, 작업 시스템 구조, 절차, 품질·승인, 유지보수 |
 | [01.requirements](01.requirements/README.md) | 하나의 Package에 기능·비기능·interface 요구와 acceptance 통합 |
-| [02.architecture](02.architecture/README.md) | 01.descriptions와 02.decisions |
-| [03.specs](03.specs/README.md) | spec.md, plan.md, 01.tasks/tsk-####-slug.md |
+| [03.specs](03.specs/README.md) | spec.md, design.md, plan.md, 01.tasks/tsk-####-slug.md |
 | [05.operations](05.operations/README.md) | 운영 설명·통제·절차·사고 기록 |
 | [90.references](90.references/README.md) | 출처와 시점이 명확한 Audit·Research·Data 참고 근거 |
 | [98.archive](98.archive/README.md) | 검증하지 않는 historical archive. README와 공식 폐기 기록만 보관 |

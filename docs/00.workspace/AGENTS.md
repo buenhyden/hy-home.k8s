@@ -20,14 +20,14 @@ the W layer.
 | --- | --- | --- | --- | --- | --- |
 | Write a workspace policy change the operator decided | [doc-writer](../../.agents/roles/doc-writer.md) | `docs-stage-conformance`, `docs-stage-routing` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` | `.agents/agents/doc-writer.md` |
 | Work-system or baseline platform AD, or work-system ADR | [architect](../../.agents/roles/architect.md) | `requirements-to-design`, `docs-stage-routing` | `.claude/agents/architect.md` | `.codex/agents/architect.toml` | `.agents/agents/architect.md` |
-| Author vocabulary, guide, runbook or README text | [doc-writer](../../.agents/roles/doc-writer.md) | `ops-runbook`, `docs-stage-conformance`, `docs-stage-routing` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` | `.agents/agents/doc-writer.md` |
-| Indexes and owner navigation | [wiki-curator](../../.agents/roles/wiki-curator.md) | `docs-stage-conformance`, `knowledge-map` | `.claude/agents/wiki-curator.md` | `.codex/agents/wiki-curator.toml` | `.agents/agents/wiki-curator.md` |
+| Author vocabulary, guide, runbook, index or README text | [doc-writer](../../.agents/roles/doc-writer.md) | `ops-runbook`, `docs-stage-conformance`, `docs-stage-routing` | `.claude/agents/doc-writer.md` | `.codex/agents/doc-writer.toml` | `.agents/agents/doc-writer.md` |
 
 #### Non-goals
 
-Product requirements and operations stay in Stages 01 and 05; product
-design and decisions that are not implemented yet (`PROD-AD-*`, `PROD-ADR-*`)
-stay in Stage 02 (`docs/02.architecture/`). Agent execution rules stay in
+Product requirements and operations stay in Stages 01 and 05; per-change
+product design stays in `docs/03.specs/<pkg>/design.md` (top-level
+`docs/02.architecture/` is retired while global workspace architecture stays
+nested under `docs/00.workspace/02.architecture/`). Agent execution rules stay in
 `.agents/governance/`; provider-native values stay in `.claude/`, `.codex/`,
 and Antigravity's tracked native surface (`.agents/hooks.json`,
 `.agents/agents/`, `.agents/providers/antigravity/`). Antigravity runtime

@@ -22,9 +22,6 @@
     "doc-writer": {
       "reasoning_effort": "medium"
     },
-    "wiki-curator": {
-      "reasoning_effort": "medium"
-    },
     "architect": {
       "model": "gpt-6.3-astra"
     }

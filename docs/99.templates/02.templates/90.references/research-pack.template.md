@@ -13,13 +13,13 @@ artifact_id: "{{ARTIFACT_ID}}"
 
 ### 목적과 독자
 
-<!-- 작성 규칙: Give authors one form for a Reference Pack README, here for a research pack: a router that states the pack contract, its structure, its Pack Index of members, how it is used, its Refresh and Succession rule and its evidence boundary. -->
+<!-- 작성 규칙: 리서치 팩(Reference Pack) README의 단일 양식을 제공한다: 팩 계약, 구조, 멤버 Pack Index, 사용 방법, 갱신·대체 규칙 및 증거 경계를 명시하는 라우터다. -->
 
 <!-- 작성 규칙: 연구 주제, 독자, 종합 범위를 밝힌다. -->
 
 ### 책임과 적용 범위
 
-<!-- 작성 규칙: A research pack README owns the router of one Stage 90 pack and lists exactly its members in the Pack Index; the member reports and the adopting Stage 01, 02 or 05 owners keep their own authority. -->
+<!-- 작성 규칙: 리서치 팩 README는 단일 Stage 90 팩의 라우터를 소유하며 Pack Index에 소속 멤버를 정확히 나열한다; 멤버 보고서와 이를 채택한 Stage 01, 02 또는 05 소유자는 각자의 권한을 유지한다. -->
 
 <!-- 작성 규칙: 포함하는 질문과 자료, 제외 대상, 관찰 및 권한의 한계를 정한다. -->
 

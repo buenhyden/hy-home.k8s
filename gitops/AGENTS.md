@@ -13,9 +13,7 @@ The Git desired state that Argo CD reconciles for the local k3d platform: cluste
 | Work in `gitops/` | Role (`.agents/roles/`) | Skills (`.agents/skills/<id>/SKILL.md`) | Claude | Codex |
 | --- | --- | --- | --- | --- |
 | Change manifests | [k8s-implementer](../.agents/roles/k8s-implementer.md) | `gitops-workflow`, `deployment-strategies`, `k8s-validate`, `external-service-contract-audit` | `.claude/agents/k8s-implementer.md` | `.codex/agents/k8s-implementer.toml` |
-| Review sync, ownership and drift | [gitops-reviewer](../.agents/roles/gitops-reviewer.md) | `gitops-workflow`, `k8s-validate`, `external-service-contract-audit` | `.claude/agents/gitops-reviewer.md` | `.codex/agents/gitops-reviewer.toml` |
-| Review ingress, DNS and NetworkPolicy | [network-reviewer](../.agents/roles/network-reviewer.md) | `risk-report` | `.claude/agents/network-reviewer.md` | `.codex/agents/network-reviewer.toml` |
-| Review metrics, logs and alerts | [observability-reviewer](../.agents/roles/observability-reviewer.md) | `risk-report` | `.claude/agents/observability-reviewer.md` | `.codex/agents/observability-reviewer.toml` |
+| Review sync, ownership, drift, networking, and observability | [gitops-reviewer](../.agents/roles/gitops-reviewer.md) | `gitops-workflow`, `k8s-validate`, `external-service-contract-audit`, `risk-report` | `.claude/agents/gitops-reviewer.md` | `.codex/agents/gitops-reviewer.toml` |
 | Review RBAC, secrets and isolation | [security-auditor](../.agents/roles/security-auditor.md) | `k8s-security-audit`, `vulnerability-patterns` | `.claude/agents/security-auditor.md` | `.codex/agents/security-auditor.toml` |
 
 Claude reads each skill through `.claude/skills/<id>`. Native loading and

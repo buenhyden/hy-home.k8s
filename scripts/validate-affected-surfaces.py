@@ -550,6 +550,9 @@ def reject_symlink_traversal(
         if actual_target != expected_target:
             fail("SURFACE-PATH-SYMLINK", raw_path)
         return
+    if stat.S_ISDIR(mode):
+        if not require_present and shared_skill_link_target(root, path) is not None:
+            return
     if not stat.S_ISREG(mode):
         fail("SURFACE-PATH-NODE", raw_path)
 

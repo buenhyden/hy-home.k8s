@@ -2245,7 +2245,6 @@
           "docs/99.templates/01.contracts/document-profile.schema.json",
           "docs/99.templates/02.templates/93.common/readme-stage-index.template.md",
           "docs/01.requirements/README.md",
-          "docs/02.architecture/README.md",
           "docs/03.specs/README.md",
           "docs/05.operations/README.md",
           "docs/90.references/README.md",
@@ -2382,8 +2381,6 @@
           ".agents/knowledge/README.md",
           ".agents/prompts/README.md",
           ".agents/roles/README.md",
-          "docs/02.architecture/02.decisions/README.md",
-          "docs/02.architecture/01.descriptions/README.md",
           "docs/05.operations/01.guides/README.md",
           "docs/05.operations/04.incidents/README.md",
           "docs/05.operations/02.policies/README.md",
@@ -6474,7 +6471,6 @@
           "scripts/document_contracts.py",
           "scripts/validate-markdown-profiles.py",
           "tests/test_common_form_tree.py",
-          ".claude/commands/doc-update.md",
           ".claude/bindings.json"
         ],
         "validation": {
@@ -7702,7 +7698,6 @@
           ".github/AGENTS.md",
           "AGENTS.md",
           "docs/01.requirements/AGENTS.md",
-          "docs/02.architecture/AGENTS.md",
           "docs/03.specs/AGENTS.md",
           "docs/05.operations/AGENTS.md",
           "docs/90.references/AGENTS.md",
@@ -24767,33 +24762,8 @@
         "code": "FMT"
       },
       {
-        "path": ".agents/governance/git.md",
-        "code": "GIT",
-        "rules": [
-          "GIT-R011",
-          "GIT-R012",
-          "GIT-R013"
-        ]
-      },
-      {
         "path": "docs/00.workspace/03.process/0004-git.md",
-        "code": "GIT",
-        "rules": [
-          "GIT-R001",
-          "GIT-R002",
-          "GIT-R003",
-          "GIT-R004",
-          "GIT-R005",
-          "GIT-R006",
-          "GIT-R007",
-          "GIT-R008",
-          "GIT-R009",
-          "GIT-R010",
-          "GIT-R014",
-          "GIT-R015",
-          "GIT-R016",
-          "GIT-R017"
-        ]
+        "code": "GIT"
       },
       {
         "path": ".agents/governance/model-selection.md",

@@ -352,6 +352,8 @@ def _approved_markdown(path: PurePosixPath) -> bool:
         return False
     if path.parts[:2] == ("docs", "98.archive"):
         return False  # Archive files are not governed documents.
+    if path.parts[:2] == (".claude", "skills"):
+        return False  # Byte-identical mirror of .agents/skills/, verified by validate-agent-governance.py.
     return path.as_posix() in ROOT_FILES or path.parts[0] in TARGET_ROOTS
 
 

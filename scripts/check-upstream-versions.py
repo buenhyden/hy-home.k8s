@@ -124,7 +124,7 @@ def releases(name: str, source: str, read) -> dict[str, dt.datetime | None]:
     return {version: _time(created) for version, created in rows}
 
 
-def compare(name, pinned, published, policy, now) -> dict | None:
+def compare(name, pinned, published, policy, now, advisories=None) -> dict | None:
     """The newest release and the newest one past its waiting period, or None."""
     current = version_key(pinned)
     if current is None:
@@ -140,6 +140,7 @@ def compare(name, pinned, published, policy, now) -> dict | None:
         return None
     ready = "없음"
     for key, version in newer:
+        advisory = (advisories or {}).get((name, version))
         try:
             earliest = not_before(
                 policy,
@@ -147,7 +148,10 @@ def compare(name, pinned, published, policy, now) -> dict | None:
                 name=name,
                 bump=bump(current, key),
                 released_at=published[version],
-                security_fix=False,
+                security_fix=bool(advisory),
+                security_severity=advisory.get("severity") if advisory else None,
+                cvss=advisory.get("cvss") if advisory else None,
+                kev=bool(advisory.get("kev")) if advisory else False,
                 now=now,
             )
         except UnknownAge:
@@ -164,7 +168,25 @@ def compare(name, pinned, published, policy, now) -> dict | None:
     }
 
 
-def report(root: Path, read, now: dt.datetime) -> tuple[str, bool]:
+def _load_advisories(path: Path | None) -> dict[tuple[str, str], dict]:
+    if path is None:
+        return {}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, list):
+        raise ValueError("advisories file must be a JSON list")
+    found: dict[tuple[str, str], dict] = {}
+    for item in raw:
+        if not isinstance(item, dict):
+            raise ValueError("each advisory entry must be a JSON object")
+        chart = item.get("name")
+        version = item.get("version")
+        if not isinstance(chart, str) or not isinstance(version, str):
+            raise ValueError("each advisory entry needs string name and version")
+        found[(chart, version)] = item
+    return found
+
+
+def report(root: Path, read, now: dt.datetime, advisories=None) -> tuple[str, bool]:
     """The Markdown report, and whether it holds anything to look at."""
     policy = load_policy(root)
     rows, unknown, current = [], [], []
@@ -177,7 +199,14 @@ def report(root: Path, read, now: dt.datetime) -> tuple[str, bool]:
 
     for name, chart, source, pinned in pins(root):
         try:
-            found = compare(chart, pinned, releases(chart, source, cached), policy, now)
+            found = compare(
+                chart,
+                pinned,
+                releases(chart, source, cached),
+                policy,
+                now,
+                advisories=advisories,
+            )
         except Exception as error:  # noqa: BLE001 - one bad index hides no other
             print(f"[WARN] {name}: {type(error).__name__}", file=sys.stderr)
             unknown.append(f"`{name}` ({pinned})")
@@ -203,7 +232,9 @@ def report(root: Path, read, now: dt.datetime) -> tuple[str, bool]:
         lines += [f"최신: {', '.join(current)}", ""]
     lines.append(
         "출시일은 릴리스 색인에 적힌 시각이고, 대기 기간은 "
-        "`.github/dependency-policy.json`을 따릅니다. 보안 수정은 기다리지 않습니다. "
+        "`.github/dependency-policy.json`을 따릅니다. "
+        "High/Critical(CVSS >= 7.0 또는 KEV) 보안 수정만 대기 없이 즉시 적용하며 "
+        "Low/Moderate는 일반 대기 기간을 유지합니다. "
         "버전은 검토한 PR로만 바꾸며, k3s는 클러스터 재구축이 필요합니다."
     )
     return "\n".join(lines) + "\n", bool(rows or unknown)
@@ -212,8 +243,19 @@ def report(root: Path, read, now: dt.datetime) -> tuple[str, bool]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument(
+        "--advisories-file",
+        type=Path,
+        default=None,
+        help="optional JSON list of {name, version, severity, cvss, kev} security advisories",
+    )
     arguments = parser.parse_args()
-    text, attention = report(arguments.root, fetch, dt.datetime.now(dt.UTC))
+    text, attention = report(
+        arguments.root,
+        fetch,
+        dt.datetime.now(dt.UTC),
+        advisories=_load_advisories(arguments.advisories_file),
+    )
     print(text, end="")
     output = os.environ.get("GITHUB_OUTPUT")
     if output:

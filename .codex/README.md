@@ -24,7 +24,6 @@ updated: "2026-12-31"
 - `agents/`: 공통 파일을 명시적으로 읽는 native 역할 정의.
 - `bindings.json`: 검증되는 역할 projection이 소비하는 Codex model, effort,
   skill, 권한의 정규 값.
-- `CODEX.md`: 명시적으로 읽는 provider baseline.
 - [provider.md](provider.md): provider별 적재·지원 계약.
 - `hooks.json`: 사전 동작 guard, 요청 접수, 세션 수명주기 수집 hook 등록. Claude
   쪽과 같은 validator 규칙 family로 판정한다. 등록은 추적되는 설정일 뿐이며
@@ -78,7 +77,7 @@ model 접근, 역할 발견, 권한 강제를 증명하지 않는다. 생성기�
 
 ##### Selected Start
 
-Codex 세션은 [provider baseline](CODEX.md)에서 시작해 선택된 공통 역할과
+Codex 세션은 루트 [AGENTS.md](../AGENTS.md)에서 시작해 선택된 공통 역할과
 그 역할에 필요한 절차를 적용한다. 공통 skill은 명시적으로만 호출되며 추가
 도구나 승인을 주지 않는다. 절차의 원본은 `.agents/skills/` 한 곳이다. 개인 로컬 설정과 memory는
 공통 정책이 아니며, 재사용할 맥락은 공유 workspace memory store에 둔다.

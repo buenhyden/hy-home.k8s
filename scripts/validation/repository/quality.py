@@ -571,7 +571,6 @@ for local_rule_path in claude_local_rule_paths:
 allowed_top_level_docs = {
     "00.workspace",
     "01.requirements",
-    "02.architecture",
     "03.specs",
     "05.operations",
     "90.references",
@@ -764,6 +763,8 @@ for raw_relative_path in tracked_active_paths:
         continue
     if path.is_relative_to(root / "docs/99.templates/02.templates"):
         continue
+    if path.is_relative_to(root / ".claude/skills"):
+        continue
     if path.is_relative_to(root / "tests/fixtures"):
         continue
     if is_historical_evidence_path(path):
@@ -835,7 +836,6 @@ for scan_root in scan_roots:
 
 active_stale_contract_roots = [
     root / "docs/01.requirements",
-    root / "docs/02.architecture",
     root / "docs/03.specs",
     root / "docs/05.operations",
 ]
@@ -858,7 +858,6 @@ for scan_root in active_stale_contract_roots:
 authored_command_roots = [
     # Q07: the workspace stage holds the moved ADRs, guide and runbooks.
     root / "docs/00.workspace",
-    root / "docs/02.architecture/02.decisions",
     root / "docs/03.specs",
     root / "docs/05.operations/01.guides",
     root / "docs/05.operations/02.policies",

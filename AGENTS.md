@@ -20,12 +20,12 @@ first; the Codex-only reads follow in their own block.
 - Role and skill authority: `.agents/roles/registry.json`
 - Responsibilities: `.agents/roles/README.md`
 - Validation and handoff: `docs/00.workspace/04.quality/0001-quality.md`
+- Approval and safety: `docs/00.workspace/04.quality/0002-approval-and-safety.md`
 - Document authoring: `docs/99.templates/README.md`
 
 Codex-only provider reads:
 
 Read `.codex/provider.md` before acting.
-Read `.codex/CODEX.md` before acting.
 
 Antigravity-only provider reads: an Antigravity session reads
 `.agents/providers/antigravity/provider.md` first. Antigravity loads no folder

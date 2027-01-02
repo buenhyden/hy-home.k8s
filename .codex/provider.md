@@ -24,8 +24,9 @@ execution policy or the agent roster.
 
 #### Authority Boundary
 
-`AGENTS.md` is the thin Codex gateway; `.codex/CODEX.md` is the local
-baseline. Codex natively loads each `AGENTS.md` from the project root down to
+`AGENTS.md` is the thin Codex gateway and baseline (only `AGENTS.md` and
+`CLAUDE.md` are permitted instruction Markdown files). Codex natively loads
+each `AGENTS.md` from the project root down to
 the session's working directory, not one below it
 ([AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md));
 those files carry folder agent rules and never widen the gateway. Native sandbox, approval, and configuration surfaces govern the
@@ -43,8 +44,8 @@ Configured values alone do not prove provider resolution or tool enforcement.
 
 Codex discovers project packages at `.agents/skills/<id>/SKILL.md`. Their
 `agents/openai.yaml` sets `allow_implicit_invocation: false`; use explicit
-invocation and read the selected role. `.codex/CODEX.md` is an explicitly read
-team document, not a special automatic entry filename.
+invocation and read the selected role. Root `AGENTS.md` owns all explicit reads
+for Codex sessions.
 
 - Use `.codex/agents/*.toml` projections selected by the neutral registry when
   authorized delegation and the current runtime mechanism are available.
@@ -144,8 +145,8 @@ team document, not a special automatic entry filename.
   by operator decision (2026-12-22), not the signed-in account's catalog, in
   the same grades as the other providers: Astra 6.3 for `supervisor` and
   `architect`, Sol 6.2 for the other `#top` roles and Terra 6.1 for the
-  `#worker` roles. Effort is `high`, and `medium` for `doc-writer` and
-  `wiki-curator`; the vendor reserves `xhigh` for a
+  `#worker` roles. Effort is `high`, and `medium` for `doc-writer`;
+  the vendor reserves `xhigh` for a
   [measured benefit](https://developers.openai.com/api/docs/guides/reasoning).
   On that date (codex-cli 0.179.0) the signed-in ChatGPT account refused all
   three models, so the roles need an account that offers them; `gpt-6-luna` ran there.
@@ -270,7 +271,7 @@ repository-static PASS establishes none of them.
 
 ### 관련 문서
 
-- [Codex Baseline](CODEX.md)
+- [Root Gateway](../AGENTS.md)
 - [Agent Registry](../.agents/roles/registry.json)
 - [Model Selection](../.agents/governance/model-selection.md)
 - [Quality Policy](../docs/00.workspace/04.quality/0001-quality.md)

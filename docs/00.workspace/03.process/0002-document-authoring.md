@@ -110,7 +110,7 @@ It holds no policy text or values.
      subtree. It states the folder's purpose for agents; names the
      responsibilities that work there with their common role and skills under
      `.agents/` and the matching `.claude/agents/`, `.claude/skills/`,
-     `.claude/commands/`, `.codex/agents/`, and `.agents/agents/` projections
+     `.codex/agents/`, and `.agents/agents/` projections
      and provider notes (including `.agents/providers/antigravity/provider.md`);
      and lists only the rules and checks specific to that folder. It links
      common policy instead of copying it, and a child refers to its parent
