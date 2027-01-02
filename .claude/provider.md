@@ -236,7 +236,9 @@ read 2026-12-22, not observed here). The repository gives every role's Claude sc
 roles that held no shell confine it is owned by
 [SAFE-R018](../.agents/governance/approval-and-safety.md#execution-controls).
 These are configuration intent; availability and resolution remain separate
-runtime evidence. The native `Task` tool remains a documented alias for `Agent`.
+runtime evidence. When auto mode gives no verdict because RTK rewrote a command,
+reissue the exact rewritten command alone; prefer the `Read` tool instead of
+`cat` in batched file reads. The native `Task` tool remains a documented alias for `Agent`.
 See [subagent fields](https://code.claude.com/docs/en/sub-agents),
 [model IDs](https://support.claude.com/en/articles/11940350-claude-code-model-configuration),
 and [settings](https://code.claude.com/docs/en/settings).

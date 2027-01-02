@@ -1859,12 +1859,14 @@ def _gateway_line_counts(gateway: str) -> tuple[int, int]:
 
 
 def _gateway_loader_refs(provider_id: str) -> set[str]:
-    return {
+    refs = {
         ".agents/workflows/work-lifecycle.md",
         f".{provider_id}/provider.md",
-        f".{provider_id}/{provider_id.upper()}.md",
         "RTK.md",
     }
+    if provider_id == "claude":
+        refs.add(".claude/CLAUDE.md")
+    return refs
 
 
 def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
@@ -2105,9 +2107,8 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
     antigravity = validate_antigravity_projections(root, registry)
     _validate_provider_parity(registry, {**bindings, "antigravity": antigravity})
     for provider in NATIVE_PROVIDER_IDS:
-        path = f".{provider}/{provider.upper()}.md"
-        baseline = _read_text(root, path, "AGENT-NATIVE-REFERENCE")
         if provider == "claude":
+            baseline = _read_text(root, ".claude/CLAUDE.md", "AGENT-NATIVE-REFERENCE")
             if baseline != CLAUDE_BASELINE:
                 fail(
                     "AGENT-NATIVE-REFERENCE", "baseline differs from the reviewed text"
@@ -2115,39 +2116,11 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             for ref in re.findall(r"`([^`]+)`", CLAUDE_BASELINE):
                 _read_regular_file(root, ref, code="AGENT-NATIVE-REFERENCE")
             continue
-        expected = {
-            f".{provider}/provider.md",
-            REGISTRY_PATH.as_posix(),
-            ".agents/governance/agent-execution.md",
-            "docs/00.workspace/04.quality/0002-approval-and-safety.md",
-            ".agents/workflows/work-lifecycle.md",
-            "docs/00.workspace/04.quality/0001-quality.md",
-            "RTK.md",
-        }
-        lines = baseline.strip().splitlines()
-        refs = [
-            match.group(1)
-            for line in lines[1:-3]
-            if (match := re.fullmatch(r"- `([^`]+)`", line))
-        ]
-        if (
-            len(lines) != len(expected) + 4
-            or set(refs) != expected
-            or len(refs) != len(expected)
-            or lines[0] != "Read the following repository files before acting:"
-            or lines[-3:]
-            != [
-                "",
-                "Read the selected canonical role and every skill procedure it requires.",
-                "Tracked configuration does not establish native discovery or runtime enforcement.",
-            ]
-        ):
+        if _node_exists(root, ".codex/CODEX.md"):
             fail(
                 "AGENT-NATIVE-REFERENCE",
-                "baseline must contain only current owner reads",
+                ".codex/CODEX.md is forbidden; Codex reads belong in AGENTS.md",
             )
-        for ref in refs:
-            _read_regular_file(root, ref, code="AGENT-NATIVE-REFERENCE")
     settings = load_json(root, ".claude/settings.json")
     if (
         not isinstance(settings, dict)
@@ -2203,9 +2176,10 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             REGISTRY_PATH.as_posix(),
             ".agents/workflows/work-lifecycle.md",
             f".{provider['id']}/provider.md",
-            f".{provider['id']}/{provider['id'].upper()}.md",
             "RTK.md",
         ]
+        if provider["id"] == "claude":
+            required.append(".claude/CLAUDE.md")
         content_lines, heading_lines = _gateway_line_counts(gateway)
         if (
             content_lines > GATEWAY_MAX_CONTENT_LINES
