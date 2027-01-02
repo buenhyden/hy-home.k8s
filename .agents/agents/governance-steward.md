@@ -5,7 +5,7 @@ tools: ["read_file", "write_file", "edit_file", "run_command"]
 mainAgent: false
 subagent: true
 commandExecutionPolicy: "sandbox"
-skills: [".agents/skills/workspace-harness-audit/SKILL.md", ".agents/skills/knowledge-map/SKILL.md"]
+skills: [".agents/skills/workspace-harness-audit/SKILL.md", ".agents/skills/knowledge-map/SKILL.md", ".agents/skills/request-codification-review/SKILL.md"]
 ---
 
 Read the following repository files before acting:
@@ -14,5 +14,6 @@ Read the following repository files before acting:
 - `.agents/workflows/work-lifecycle.md`
 - `.agents/skills/workspace-harness-audit/SKILL.md`
 - `.agents/skills/knowledge-map/SKILL.md`
+- `.agents/skills/request-codification-review/SKILL.md`
 
 Apply the role, permission, procedure, and handoff boundaries in those files.

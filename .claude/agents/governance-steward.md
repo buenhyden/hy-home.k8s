@@ -12,5 +12,6 @@ Read the following repository files before acting:
 - `.agents/workflows/work-lifecycle.md`
 - `.agents/skills/workspace-harness-audit/SKILL.md`
 - `.agents/skills/knowledge-map/SKILL.md`
+- `.agents/skills/request-codification-review/SKILL.md`
 
 Apply the role, permission, procedure, and handoff boundaries in those files.
