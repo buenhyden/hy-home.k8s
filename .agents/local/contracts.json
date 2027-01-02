@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "hy-home.k8s",
+  "owner": "platform",
+  "updated": "2027-01-03",
+  "protected_public_contracts": [
+    {
+      "id": "K8S-GITOPS-ROOT",
+      "path": "gitops/clusters/local/root-application.yaml",
+      "kind": "argocd-root-application",
+      "verification": "kustomize build gitops/clusters/local"
+    },
+    {
+      "id": "K8S-CONFTEST-POLICY",
+      "path": "policy/conftest/kubernetes.rego",
+      "kind": "opa-rego-policy",
+      "verification": "conftest verify --policy policy/conftest"
+    },
+    {
+      "id": "K8S-ESO-SECRET-CONTRACT",
+      "path": "examples/sample-app/external-secret.yaml",
+      "kind": "external-secret-schema",
+      "verification": "scripts/validate-vault-eso-contracts.py --root ."
+    },
+    {
+      "id": "K8S-ENV-EXAMPLE-CONTRACT",
+      "path": ".env.example",
+      "kind": "secret-blind-env-schema",
+      "verification": "scripts/sandbox-check.sh"
+    },
+    {
+      "id": "K8S-VERIFY-FAST-GATE",
+      "path": "scripts/verify-fast.sh",
+      "kind": "native-fast-verification",
+      "verification": "bash scripts/verify-fast.sh"
+    }
+  ]
+}

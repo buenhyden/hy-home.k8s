@@ -1,8 +1,20 @@
 {
-  "schema_version": "2027.01.3",
+  "schema_version": "2027.01.23",
   "baseline_date": "2027-01-01",
   "zero_token_deterministic_first": true,
+  "max_parallel_agents": 4,
   "escalate_after_consecutive_identical_failures": 2,
+  "oscillation_breaker_max_repeat": 2,
+  "hook_policy": {
+    "pre_tool_security_and_sandbox": "fail-closed",
+    "post_tool_format": "fail-safe-with-stop-gate",
+    "hook_timeout_ms": 3000
+  },
+  "canary_eval_gate": {
+    "min_cases": 15,
+    "max_cases": 30,
+    "de_scaffolding_review": true
+  },
   "tiers": {
     "tier_s_frontier_escalation": {
       "antigravity": {

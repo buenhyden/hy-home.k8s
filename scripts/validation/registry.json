@@ -1213,7 +1213,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.agents/skills/.+\\.(?:py|sh)$)\\.agents/(?:(?:roles|skills|config|rules|providers|agents)/.*|hooks\\.json)$"
+          "value": "^(?!.*(?:^|/)README\\.md$)(?!\\.agents/skills/.+\\.(?:py|sh)$)\\.agents/(?:(?:roles|skills|config|local|rules|providers|agents)/.*|hooks\\.json)$"
         }
       ],
       "validators": [
@@ -3181,6 +3181,38 @@
         },
         {
           "kind": "exact",
+          "value": "scripts/workspace-runtime.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/sandbox-run.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/sandbox-check.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/worktree-bootstrap.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/check-anti-tamper.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/stop-verify-cleanup.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/verify-fast.sh"
+        },
+        {
+          "kind": "exact",
+          "value": "scripts/guarded-merge.sh"
+        },
+        {
+          "kind": "exact",
           "value": "tests/test_prompt_input.py"
         },
         {
@@ -3734,7 +3766,7 @@
       "routes": [
         {
           "kind": "regex",
-          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!scripts/validation/contract-suites/)(?!scripts/(?:validation/registry\\.json|validation/dependency_release_age\\.py|validation/document_content\\.py|document_authority\\.py|document_contracts\\.py|common_document_contract\\.py|governance_ownership\\.py|frontmatter_yaml\\.py|semver_grammar\\.py|document-backlinks\\.py|document-generator\\.py|document_language\\.py|document_lifecycle\\.py|qa\\.py|release\\.py|validate-(?:document-contract-registry|markdown-profiles|links-and-owners|document-lifecycle|execution-brief|pr-metadata|ci-python-contract)\\.py)$)(?!scripts/validate-agent-governance\\.py$)(?!scripts/(?:validate-work-residue-ledger|work-residue-ledger)\\.py$)(?!scripts/workspace_memory\\.py$)(?!scripts/session_capture\\.py$)(?!scripts/session_analysis\\.py$)(?!scripts/test_cluster\\.py$)(?!scripts/environment_admission\\.py$)(?!scripts/test_cluster_environment\\.py$)(?!scripts/work_forecast\\.py$)(?!scripts/work_observe\\.py$)(?!scripts/work_parallel\\.py$)(?!scripts/review_delta\\.py$)(?!scripts/githooks/(?:pre-commit|commit-msg|pre-push|chained-hook\\.sh)$)(?!scripts/(?:check-secret-handling|render-platform-chart-kinds|validate-(?:gitops-structure|infrastructure-contracts|policy-gates))\\.sh$)(?!scripts/validate-(?:gitops-change-set|vault-eso-contracts)\\.py$)(?!scripts/validation/platform/)(?!scripts/json_schema_validation\\.py$)(?!scripts/(?:commit-message-exceptions|prompt-input|provider_write_guard|antigravity_hook|request_brief|edit_feedback|validate-selected-nonstyle|validate-python-types)\\.py$)(?!scripts/validation/(?:archive_metadata|current_executable_references|repository/(?:form_contracts|sample_app_contract))\\.py$)(?!scripts/(?:run-contract-tests|run-validation-lane|select-affected-surfaces|validate-affected-surfaces|validate-selected-style|validate-workspace-boundary|validate-knowledge-surface)\\.py$)(?!scripts/validation/repository/(?:bounded_io|quality)\\.py$)(?!scripts/validate-github-actions-security\\.py$)(?!scripts/check-upstream-versions\\.py$)scripts/.*$"
+          "value": "^(?!.*(?:^|/)(?:README|AGENTS|CLAUDE)\\.md$)(?!scripts/validation/contract-suites/)(?!scripts/(?:validation/registry\\.json|validation/dependency_release_age\\.py|validation/document_content\\.py|document_authority\\.py|document_contracts\\.py|common_document_contract\\.py|governance_ownership\\.py|frontmatter_yaml\\.py|semver_grammar\\.py|document-backlinks\\.py|document-generator\\.py|document_language\\.py|document_lifecycle\\.py|qa\\.py|release\\.py|validate-(?:document-contract-registry|markdown-profiles|links-and-owners|document-lifecycle|execution-brief|pr-metadata|ci-python-contract)\\.py)$)(?!scripts/validate-agent-governance\\.py$)(?!scripts/(?:validate-work-residue-ledger|work-residue-ledger)\\.py$)(?!scripts/workspace_memory\\.py$)(?!scripts/session_capture\\.py$)(?!scripts/session_analysis\\.py$)(?!scripts/test_cluster\\.py$)(?!scripts/environment_admission\\.py$)(?!scripts/test_cluster_environment\\.py$)(?!scripts/work_forecast\\.py$)(?!scripts/work_observe\\.py$)(?!scripts/work_parallel\\.py$)(?!scripts/review_delta\\.py$)(?!scripts/githooks/(?:pre-commit|commit-msg|pre-push|chained-hook\\.sh)$)(?!scripts/(?:check-secret-handling|render-platform-chart-kinds|validate-(?:gitops-structure|infrastructure-contracts|policy-gates))\\.sh$)(?!scripts/(?:workspace-runtime|sandbox-run|sandbox-check|worktree-bootstrap|check-anti-tamper|stop-verify-cleanup|verify-fast|guarded-merge)\\.sh$)(?!scripts/validate-(?:gitops-change-set|vault-eso-contracts)\\.py$)(?!scripts/validation/platform/)(?!scripts/json_schema_validation\\.py$)(?!scripts/(?:commit-message-exceptions|prompt-input|provider_write_guard|antigravity_hook|request_brief|edit_feedback|validate-selected-nonstyle|validate-python-types)\\.py$)(?!scripts/validation/(?:archive_metadata|current_executable_references|repository/(?:form_contracts|sample_app_contract))\\.py$)(?!scripts/(?:run-contract-tests|run-validation-lane|select-affected-surfaces|validate-affected-surfaces|validate-selected-style|validate-workspace-boundary|validate-knowledge-surface)\\.py$)(?!scripts/validation/repository/(?:bounded_io|quality)\\.py$)(?!scripts/validate-github-actions-security\\.py$)(?!scripts/check-upstream-versions\\.py$)scripts/.*$"
         }
       ],
       "validators": [

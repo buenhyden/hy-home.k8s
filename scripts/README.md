@@ -1,10 +1,10 @@
 ---
 title: "scripts"
-version: "1.0.16"
+version: "1.0.17"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-30"
+updated: "2027-01-03"
 ---
 # scripts
 
@@ -99,6 +99,11 @@ repository-static 방식으로 검증하는 실행 코드의 소유 경로다. �
 | `work_parallel.py` | 계획의 work unit을 입력·출력·의존성·공유 자원과 함께 받아, 겹치지 않는 unit만 각자의 clone에서 동시에 실행하고 통합 clone에서 통합 검사를 다시 실행하는 dispatcher. 잠금마다 fencing generation을 두어 만료·취소된 시도의 결과를 거부하고, 소유 경로 밖 변경을 거부하며, 동시 서비스 합집합을 `test_cluster.py` 한도로 묶는다. worker와 통합 실행은 clone 생성 전에 공용 자원을 예약하고, 소유 프로세스의 부재를 확인한 뒤 예약을 해제한다. 결과는 `candidate.patch`이며 원본 checkout은 쓰지 않는다. `sweep`은 죽은 dispatcher가 남긴 worker와 clone을 정리한다. 모델 작업은 worker 프로세스가 아니라 세션의 native 서브에이전트에 위임하므로, `provider`, `prompt`, `model`, `budget_usd`를 지정한 unit은 `PARALLEL_PLAN`으로 거부한다. command worker는 호출자 자신의 권한으로 sandbox 밖에서 실행되며, clone은 파일 분리일 뿐 sandbox가 아니다. |
 | `work_observe.py` | 이미 남아 있는 예측 기록, 병렬 실행 보고서, 해당 Task로 승격된 세션 분석 후보를 artifact key로 읽기 전용 연결하는 보고 도구. 새 저장소나 원문 사본을 만들지 않고, 기록이 없는 출처는 0이 아니라 null과 이유로 표시하며, hosted CI 시간은 run ID로 인용한다. `--session`을 주면 그 부모 세션의 native 하위 단위를 세션 수집 저장소에서 읽어 시작·종료·실행 시간을 보이고, queue 시간은 native 위임에 없어 null이고 setup 시간은 `SubagentStart` 기록이 있을 때만 잰다. transcript는 읽지 않는다. |
 | `review_delta.py` | 검토한 commit 이후의 변경을 판정한다. 기존 Task의 사실형 Evidence 행 추가와 필요한 `version`·`updated` 교체만 `EVIDENCE_ONLY`로 분류한다. 새 Task, 잔여 원장 변경, 승인·수용·요구 추가, 기존 행 수정, mode 변경·symlink·gitlink·이력 재작성은 `REREVIEW`다. 이 도구는 제한된 형식의 증거를 보수적으로 분류하며, 자연어의 모든 의미를 증명하지 않는다. 전이 영향과 불명확한 의미는 검토자가 판정한다(QUAL-R054). |
+| `verify-fast.sh` | POSIX Shell + K8s CLI 기반 10대 쾌속 검증 진입점(`.workspace-tmp` 잔존 차단, 레거시 경로 차단, `kustomize`, `kubectl --dry-run=client`, `kube-linter`, `conftest`, `shellcheck`, 루트 `README.md`·화이트리스트, 스킬 미러 정합성, `sandbox-check.sh`). |
+| `guarded-merge.sh` | `.workspace-sessions/locks/merge-queue.lock` 직렬화 잠금 아래 4대 조건(`verify-fast.sh`, 독립 검수 `VERDICT: PASS`, 원격 CI 통과, 충돌 없음 및 `BEHIND` 아님)을 확인하고 병합하는 자율 병합 게이트. |
+| `workspace-runtime.sh`, `worktree-bootstrap.sh` | `git rev-parse --git-common-dir` 기반 최상위 공통 루트 리졸버, 3대 런타임 폴더(`.workspace-tmp`·`.workspace-memory`·`.workspace-sessions`) 관리, PID+TTL 잠금·크래시 복구 및 `.worktrees/<task-id>` 콜드 스타트 초기화. |
+| `sandbox-run.sh`, `sandbox-check.sh` | Linux `bubblewrap`(`bwrap`) 기반 주문형 4계층 AI Agent 샌드박스 러너(읽기 전용 루트, 시크릿 블라인드, `--unshare-net`) 및 5대 양성·음성 셀프 테스트. |
+| `check-anti-tamper.sh`, `stop-verify-cleanup.sh` | Diff 기반 린트/테스트 억제 주석·스킵 추가 차단 가드 및 종료 시 `.workspace-tmp/` 완전 삭제·동일 실패 2회 진동 중단기. |
 
 ###### Platform and supply-chain owners
 
