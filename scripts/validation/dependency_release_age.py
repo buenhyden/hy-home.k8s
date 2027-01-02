@@ -62,6 +62,17 @@ def load_policy(root: Path) -> dict:
         or min_cvss > 10.0
     ):
         raise PolicyError("security_bypass_min_cvss must be between 7.0 and 10.0")
+    min_severities = data.get("security_min_severities")
+    if min_severities is not None and (
+        not isinstance(min_severities, list)
+        or not min_severities
+        or any(s not in HIGH_SEVERITIES for s in min_severities)
+    ):
+        raise PolicyError(
+            "security_min_severities must be a non-empty subset of ['high', 'critical']"
+        )
+    if data.get("security_automerge") not in (None, False):
+        raise PolicyError("security_automerge must be false")
     trusted = data.get("trusted")
     if not isinstance(trusted, dict) or trusted.get("allowed_days") != [1, 2, 3]:
         raise PolicyError("trusted allowed_days must be [1, 2, 3]")

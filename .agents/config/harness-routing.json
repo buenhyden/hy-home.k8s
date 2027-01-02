@@ -1,0 +1,68 @@
+{
+  "schema_version": "2027.01.3",
+  "baseline_date": "2027-01-01",
+  "zero_token_deterministic_first": true,
+  "escalate_after_consecutive_identical_failures": 2,
+  "tiers": {
+    "tier_s_frontier_escalation": {
+      "antigravity": {
+        "model": "gemini-4-carbon",
+        "mode": "planning",
+        "thinking": "high"
+      },
+      "claude": {
+        "model": "fable-5.2",
+        "effort": "max"
+      },
+      "codex": {
+        "model": "gpt-6.3-astra",
+        "model_reasoning_effort": "xhigh"
+      }
+    },
+    "tier_a_architect_evaluator": {
+      "antigravity": {
+        "model": "gemini-4-neon",
+        "mode": "planning",
+        "thinking": "high"
+      },
+      "claude": {
+        "model": "opus-5.6",
+        "effort": "high"
+      },
+      "codex": {
+        "model": "gpt-6.2-sol",
+        "model_reasoning_effort": "high"
+      }
+    },
+    "tier_b_native_implementer": {
+      "antigravity": {
+        "model": "gemini-helium",
+        "mode": "planning",
+        "thinking": "medium"
+      },
+      "claude": {
+        "model": "sonnet-5.6",
+        "effort": "medium"
+      },
+      "codex": {
+        "model": "gpt-6.1-terra",
+        "model_reasoning_effort": "medium"
+      }
+    },
+    "tier_c_fast_explorer": {
+      "antigravity": {
+        "model": "gemini-4-hydrogen",
+        "mode": "fast",
+        "thinking": "low"
+      },
+      "claude": {
+        "model": "haiku-5.5",
+        "effort": "low"
+      },
+      "codex": {
+        "model": "gpt-6-luna",
+        "model_reasoning_effort": "low"
+      }
+    }
+  }
+}

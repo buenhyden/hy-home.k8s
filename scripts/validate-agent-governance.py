@@ -1910,15 +1910,49 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
         root,
         ".agents/config",
         {
+            "harness-routing.json": stat.S_IFREG,
             "interaction-policy.json": stat.S_IFREG,
             "interaction-policy.schema.json": stat.S_IFREG,
+            "secret-scan-allowlist.json": stat.S_IFREG,
             "shared-memory-contract.json": stat.S_IFREG,
             "template-feedback.json": stat.S_IFREG,
+            "workspace-profile.yaml": stat.S_IFREG,
             "workspace-runtime-profile.json": stat.S_IFREG,
         },
-        optional=frozenset({"template-feedback.json"}),
+        optional=frozenset(
+            {
+                "harness-routing.json",
+                "secret-scan-allowlist.json",
+                "template-feedback.json",
+                "workspace-profile.yaml",
+            }
+        ),
         code="AGENT-GOVERNANCE-OWNER",
     )
+    if _node_exists(root, ".agents/config/secret-scan-allowlist.json"):
+        allowlist = load_json(root, ".agents/config/secret-scan-allowlist.json")
+        if (
+            not isinstance(allowlist, dict)
+            or allowlist.get("schema_version") != "1.0.0"
+            or allowlist.get("fail_closed_exit_code") != 2
+            or not isinstance(allowlist.get("entries"), list)
+        ):
+            fail("AGENT-GOVERNANCE-OWNER", "invalid secret-scan-allowlist.json")
+    if _node_exists(root, ".agents/config/harness-routing.json"):
+        routing = load_json(root, ".agents/config/harness-routing.json")
+        if (
+            not isinstance(routing, dict)
+            or routing.get("baseline_date") != "2027-01-01"
+            or not isinstance(routing.get("tiers"), dict)
+            or set(routing["tiers"])
+            != {
+                "tier_s_frontier_escalation",
+                "tier_a_architect_evaluator",
+                "tier_b_native_implementer",
+                "tier_c_fast_explorer",
+            }
+        ):
+            fail("AGENT-GOVERNANCE-OWNER", "invalid harness-routing.json")
     _validate_directory_entries(
         root,
         ".agents/workflows",

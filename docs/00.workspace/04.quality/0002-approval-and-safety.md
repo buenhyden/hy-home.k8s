@@ -1,10 +1,10 @@
 ---
 title: "Approval and Safety Policy"
-version: "3.1.1"
+version: "3.2.0"
 type: "workspace/quality-standard"
 status: "active"
 owner: "platform"
-updated: "2026-12-31"
+updated: "2027-01-02"
 artifact_id: "WS-QUA-0002"
 scope:
   subject: "hy-home.k8s"
@@ -86,7 +86,7 @@ SAFE-R019) is owned once by the
 | SAFE-R001 | Scoped edits and deterministic local validation | Scope expansion or weakened security/gate failure semantics |
 | SAFE-R002 | Edit and review only | Running against a cluster or external service |
 | SAFE-R003 | Scoped static edits | Permission expansion, protected triggers, publishing, paid execution, or remote dispatch |
-| SAFE-R004 | Inspect; make requested logical commits | Push, PR creation, merge, destructive cleanup, history rewrite, or worktree removal |
+| SAFE-R004 | Auto-Allow: inspect, scoped commits, non-force feature branch push, PR create/review, Guarded Autonomous Merge (`scripts/guarded-merge.sh` 4/4 PASS), and `.workspace-tmp/` cleanup | Require Approval (`Hold`): untracked/irrecoverable or bulk (`>10`) non-temp deletes, guardrail self-modification, remote tag/branch deletion, destructive history rewrite, or unmerged worktree removal; Hard Deny: `rm -rf` destructive wipes, force-push, protected-branch `git reset --hard` |
 | SAFE-R005 | No mutation | Explicit operator action with target, command class, rollback, and evidence |
 | SAFE-R006 | Do not read or record values | Stop and use the approved secret/incident process; never expose values |
 
