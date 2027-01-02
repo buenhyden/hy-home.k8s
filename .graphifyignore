@@ -1,4 +1,7 @@
 .workspace/
+.workspace-tmp/
+.workspace-memory/
+.workspace-sessions/
 .agent/
 .agent-work/
 .claude/

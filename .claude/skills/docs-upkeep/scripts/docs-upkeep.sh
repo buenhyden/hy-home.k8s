@@ -9,10 +9,12 @@ usage() {
   cat <<'EOF'
 Usage: bash .agents/skills/docs-upkeep/scripts/docs-upkeep.sh [--max-lines N] [--help]
 
-Scans docs/ (excluding docs/98.archive/ and docs/99.templates/02.templates/) for:
+Scans docs/ (excluding docs/98.archive/ and docs/99.templates/02.templates/) and root dirs for:
   1. Forbidden legacy paths (.agent/, docs/02.architecture/, GEMINI.md, CLAUDE.local.md, CODEX.md)
-  2. Oversized documents exceeding --max-lines (default: 450)
-  3. Documents missing YAML frontmatter `updated:` field
+  2. Tracked permanent root directory README.md presence (#5)
+  3. Cross-provider skill mirror parity (.agents/skills <-> .claude/skills) (#14)
+  4. Oversized documents exceeding --max-lines (default: 450)
+  5. Documents missing YAML frontmatter `updated:` field or carrying non-archive deprecated/retired status
 EOF
 }
 
@@ -51,9 +53,29 @@ if [ "$legacy_hits" -gt 0 ]; then
   exit 2
 fi
 
+missing_root_readmes=0
+for root_folder in docs examples gitops infrastructure policy scripts secrets tests; do
+  if [ -d "$ROOT_DIR/$root_folder" ] && [ ! -s "$ROOT_DIR/$root_folder/README.md" ]; then
+    printf '[FAIL] missing-root-readme: %s/README.md\n' "$root_folder" >&2
+    missing_root_readmes=$((missing_root_readmes + 1))
+  fi
+done
+if [ "$missing_root_readmes" -gt 0 ]; then
+  printf 'FAIL docs-upkeep: %d permanent root folder(s) missing README.md\n' "$missing_root_readmes" >&2
+  exit 2
+fi
+
+if [ -d "$ROOT_DIR/.agents/skills" ] && [ -d "$ROOT_DIR/.claude/skills" ]; then
+  if ! diff -rq "$ROOT_DIR/.agents/skills" "$ROOT_DIR/.claude/skills" >/dev/null 2>&1; then
+    printf '[FAIL] skill-mirror-drift: .claude/skills differs from .agents/skills\n' >&2
+    exit 2
+  fi
+fi
+
 checked=0
 oversized=0
 missing_updated=0
+deprecated_active=0
 
 while IFS= read -r doc; do
   [ -n "$doc" ] || continue
@@ -69,10 +91,14 @@ while IFS= read -r doc; do
       printf '[WARN] missing-updated-frontmatter: %s\n' "$doc"
       missing_updated=$((missing_updated + 1))
     fi
+    if head -n 20 "$doc" | grep -qE '^status:[[:space:]]*"?(deprecated|retired|superseded)"?'; then
+      printf '[WARN] non-archive-deprecated: %s\n' "$doc"
+      deprecated_active=$((deprecated_active + 1))
+    fi
   fi
 done <<EOF
 $(find docs -path docs/98.archive -prune -o -path docs/99.templates/02.templates -prune -o -type f -name '*.md' -print | sort)
 EOF
 
-printf 'PASS docs-upkeep: checked=%d oversized=%d missing_updated=%d legacy=%d\n' \
-  "$checked" "$oversized" "$missing_updated" "$legacy_hits"
+printf 'PASS docs-upkeep: checked=%d oversized=%d missing_updated=%d deprecated=%d root_readmes_ok=8/8 legacy=%d\n' \
+  "$checked" "$oversized" "$missing_updated" "$deprecated_active" "$legacy_hits"

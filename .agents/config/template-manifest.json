@@ -1,0 +1,94 @@
+{
+  "schema_version": "2027.01.23",
+  "template_hub": "Project-Template",
+  "hub_directive_id": "PT-HUB-20270123-K8S",
+  "sync_mode": "three-way-non-destructive",
+  "spoke_profile": "k8s-gitops/posix-shell",
+  "last_synced_at": "2027-01-03",
+  "local_preserved_paths": [
+    ".agents/local/**",
+    "docs/00.workspace/02.architecture/**",
+    "gitops/**",
+    "infrastructure/**",
+    "policy/**"
+  ],
+  "tracked_common_assets": [
+    ".agents/config/harness-routing.json",
+    ".agents/config/secret-scan-allowlist.json",
+    ".agents/config/workspace-profile.yaml",
+    ".agents/skills/docs-upkeep/SKILL.md",
+    ".agents/skills/request-codification-review/SKILL.md",
+    ".agents/skills/template-feedback/SKILL.md",
+    "docs/00.workspace/05.environment/0005-workspace-runtime-and-sandbox.md",
+    "scripts/sandbox-run.sh",
+    "scripts/sandbox-check.sh",
+    "scripts/workspace-runtime.sh",
+    "scripts/worktree-bootstrap.sh",
+    "scripts/check-anti-tamper.sh",
+    "scripts/stop-verify-cleanup.sh",
+    "scripts/guarded-merge.sh",
+    "scripts/verify-fast.sh"
+  ],
+  "asset_digests": [
+    {
+      "path": ".agents/config/harness-routing.json",
+      "digest": "sha256:26323787bc256b28605ea8b1ed0d9baced0e96b4d23c5a38db7187f97bdc1793"
+    },
+    {
+      "path": ".agents/config/secret-scan-allowlist.json",
+      "digest": "sha256:8d3169e88637beff3c69d6ea7064ab7b8fbbc28491a058539a013dbe676df899"
+    },
+    {
+      "path": ".agents/config/workspace-profile.yaml",
+      "digest": "sha256:bea78c3ad562d6cc001f62c58a4c887fd65447d017427229f89e8e1dfc41cd5f"
+    },
+    {
+      "path": ".agents/skills/docs-upkeep/SKILL.md",
+      "digest": "sha256:72e576fcc3ea4efd46861d25bcbd3fb6f580ee9bf14344b75ee495c21fde7ea4"
+    },
+    {
+      "path": ".agents/skills/request-codification-review/SKILL.md",
+      "digest": "sha256:8c39bfc85776370592f082a23bf60fb2f5f8beb27408a1303b318fb7225d9fef"
+    },
+    {
+      "path": ".agents/skills/template-feedback/SKILL.md",
+      "digest": "sha256:c9253233fa67bae40e0da50fc5f26b8d9c77e3afa6e406cc81fea186a2a1ad5b"
+    },
+    {
+      "path": "docs/00.workspace/05.environment/0005-workspace-runtime-and-sandbox.md",
+      "digest": "sha256:cfd27f1ab9f8de0d92d527861e442a2d2a0abab9b98783a8a33e3cb28cc082f3"
+    },
+    {
+      "path": "scripts/sandbox-run.sh",
+      "digest": "sha256:d8ed0de7eea4e5dc93fd84847d4be5ca96987e0c85f2a58ec7a7cb4dbb465b94"
+    },
+    {
+      "path": "scripts/sandbox-check.sh",
+      "digest": "sha256:cbb281a9715f54d12166bc81559bc4d89d263b90767e05e17e44cdcda21eb5d2"
+    },
+    {
+      "path": "scripts/workspace-runtime.sh",
+      "digest": "sha256:8d73338b1a6234de25cfa55ca565bedb250f71440cdb791ff3777c7eb34d20ae"
+    },
+    {
+      "path": "scripts/worktree-bootstrap.sh",
+      "digest": "sha256:fb7080720358453427c8af261ad7fc25d7ac836c3d1f56f9398e2d935b06825d"
+    },
+    {
+      "path": "scripts/check-anti-tamper.sh",
+      "digest": "sha256:7a10c14fe5dc0aec2972ca848a7c0e5e252ede4f8e4693651d611c73b2709d50"
+    },
+    {
+      "path": "scripts/stop-verify-cleanup.sh",
+      "digest": "sha256:3bbff0a16af363d8ee0cf5308f3349d96ecc741d03f635603cc882a706bc4db4"
+    },
+    {
+      "path": "scripts/guarded-merge.sh",
+      "digest": "sha256:70596c4c4e79e6648427521aa797b5cbc9732d3d4819763bb83d284b66e8096a"
+    },
+    {
+      "path": "scripts/verify-fast.sh",
+      "digest": "sha256:274975a5bfc207eddb2c7952a9188999c47caee925840f2fd79b90ae0e680394"
+    }
+  ]
+}

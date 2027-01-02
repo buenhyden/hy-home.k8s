@@ -24,6 +24,9 @@ Fast native verification for hy-home.k8s (target <= 15s):
   5. kube-linter lint --config .kube-linter.yaml gitops/
   6. conftest verify + conftest test against policy/conftest/
   7. shellcheck on tracked POSIX/bash shell scripts
+  8. tracked root folder README.md drift & untracked root directory whitelist
+  9. .agents/skills <-> .claude/skills mirror parity
+ 10. 4-layer AI Agent Sandbox self-test (scripts/sandbox-check.sh)
 EOF
 }
 
@@ -51,6 +54,8 @@ cd "$ROOT_DIR"
 
 START_TS="$(date +%s)"
 FAILURES=0
+PASSED=0
+SKIPPED=0
 
 resolve_bin() {
   name="$1"
@@ -68,6 +73,12 @@ resolve_bin() {
 
 step_pass() {
   printf '[PASS] %s\n' "$1"
+  PASSED=$((PASSED + 1))
+}
+
+step_skip() {
+  printf '[SKIP] %s\n' "$1"
+  SKIPPED=$((SKIPPED + 1))
 }
 
 step_fail() {
@@ -75,10 +86,16 @@ step_fail() {
   FAILURES=$((FAILURES + 1))
 }
 
-# 1. Ephemeral .workspace-tmp/ zero-residual check
-if [ "$ALLOW_WORKSPACE_TMP" -eq 0 ] && [ -e "$ROOT_DIR/.workspace-tmp" ]; then
-  printf '[FAIL] workspace-tmp-clean: .workspace-tmp/ still exists; delete all temporary files and remove .workspace-tmp/ before finishing.\n' >&2
-  exit 2
+# 1. Ephemeral .workspace-tmp/ zero-residual check (both current worktree & canonical top-level root, #13)
+CANONICAL_ROOT="$ROOT_DIR"
+if [ -f "$SCRIPT_DIR/workspace-runtime.sh" ]; then
+  CANONICAL_ROOT="$(bash "$SCRIPT_DIR/workspace-runtime.sh" canonical-root 2>/dev/null || printf '%s' "$ROOT_DIR")"
+fi
+if [ "$ALLOW_WORKSPACE_TMP" -eq 0 ]; then
+  if [ -e "$ROOT_DIR/.workspace-tmp" ] || [ -e "$CANONICAL_ROOT/.workspace-tmp" ]; then
+    printf '[FAIL] workspace-tmp-clean: .workspace-tmp/ still exists (checked %s and %s); delete all temporary files and remove .workspace-tmp/ before finishing.\n' "$ROOT_DIR" "$CANONICAL_ROOT" >&2
+    exit 2
+  fi
 fi
 step_pass "workspace-tmp-clean"
 
@@ -134,7 +151,7 @@ if [ -n "${KUSTOMIZE_BIN:-}" ] && KUBECTL_BIN="$(resolve_bin kubectl /usr/local/
   if [ "$kubectl_rc" -eq 0 ] && ! printf '%s' "$kubectl_log" | grep -q 'unable to recognize'; then
     step_pass "kubectl-dry-run-client (gitops/clusters/local)"
   elif printf '%s' "$kubectl_log" | grep -qE 'connection refused|unable to connect|no such host|i/o timeout|error loading config file|permission denied'; then
-    printf '[SKIP] kubectl-dry-run-client: no accessible kubeconfig/API server; kustomize render already validated\n'
+    step_skip "kubectl-dry-run-client: no accessible kubeconfig/API server; kustomize render already validated"
   else
     step_fail "kubectl-dry-run-client" "kubectl apply --dry-run=client failed for gitops/clusters/local"
   fi
@@ -181,7 +198,7 @@ fi
 
 # 7. ShellCheck on tracked shell scripts
 if SHELLCHECK_BIN="$(resolve_bin shellcheck /usr/bin/shellcheck)"; then
-  sh_list="$(find scripts infrastructure .claude/hooks .codex/hooks -maxdepth 2 -type f -name '*.sh' 2>/dev/null | sort)"
+  sh_list="$(find scripts infrastructure .claude/hooks .codex/hooks .agents/skills -maxdepth 3 -type f -name '*.sh' 2>/dev/null | sort)"
   if [ -z "$sh_list" ]; then
     step_pass "shellcheck (0 scripts)"
   else
@@ -199,10 +216,63 @@ else
   step_fail "shellcheck" "shellcheck binary not found in PATH"
 fi
 
+# 8. Tracked permanent root folder README.md drift & root directory whitelist (#5, #20)
+readme_missing=""
+for root_dir_name in docs examples gitops infrastructure policy scripts secrets tests; do
+  if [ -d "$ROOT_DIR/$root_dir_name" ] && [ ! -s "$ROOT_DIR/$root_dir_name/README.md" ]; then
+    readme_missing="$readme_missing $root_dir_name/README.md"
+  fi
+done
+unknown_roots=""
+for entry in "$ROOT_DIR"/* "$ROOT_DIR"/.*; do
+  [ -d "$entry" ] || continue
+  base="$(basename -- "$entry")"
+  case "$base" in
+  . | .. | .git | .github | .agents | .claude | .codex | .worktrees | .workspace-memory | .workspace-sessions | .workspace-tmp | .rtk | .ruff_cache | .pytest_cache | docs | examples | gitops | infrastructure | policy | scripts | secrets | tests | graphify-out)
+    ;;
+  *)
+    unknown_roots="$unknown_roots $base/"
+    ;;
+  esac
+done
+if [ -n "$readme_missing" ] || [ -n "$unknown_roots" ]; then
+  step_fail "root-readme-and-whitelist" "missing_readme=[${readme_missing# }] unknown_root_dirs=[${unknown_roots# }]"
+else
+  step_pass "root-readme-and-whitelist (8/8 permanent roots)"
+fi
+
+# 9. Cross-provider skill mirror parity (.agents/skills <-> .claude/skills) (#14)
+if [ -d "$ROOT_DIR/.agents/skills" ] && [ -d "$ROOT_DIR/.claude/skills" ]; then
+  if diff -rq "$ROOT_DIR/.agents/skills" "$ROOT_DIR/.claude/skills" >/dev/null 2>&1; then
+    step_pass "skill-mirror-parity (.agents/skills <-> .claude/skills)"
+  else
+    diff -rq "$ROOT_DIR/.agents/skills" "$ROOT_DIR/.claude/skills" >&2 || true
+    step_fail "skill-mirror-parity" ".claude/skills drifted from .agents/skills"
+  fi
+else
+  step_fail "skill-mirror-parity" "missing .agents/skills or .claude/skills"
+fi
+
+# 10. 4-layer AI Agent Sandbox self-test (scripts/sandbox-check.sh)
+if [ -f "$SCRIPT_DIR/sandbox-check.sh" ]; then
+  if command -v bwrap >/dev/null 2>&1; then
+    if bash "$SCRIPT_DIR/sandbox-check.sh" >/dev/null 2>&1; then
+      step_pass "sandbox-check (5/5 bwrap isolation tests)"
+    else
+      bash "$SCRIPT_DIR/sandbox-check.sh" >&2 || true
+      step_fail "sandbox-check" "one or more sandbox isolation tests failed"
+    fi
+  else
+    step_skip "sandbox-check: bwrap not installed on this runner"
+  fi
+else
+  step_fail "sandbox-check" "scripts/sandbox-check.sh not found"
+fi
+
 ELAPSED="$(($(date +%s) - START_TS))"
 if [ "$FAILURES" -ne 0 ]; then
-  printf 'FAIL verify-fast (%d failure(s), %ss)\n' "$FAILURES" "$ELAPSED" >&2
+  printf 'FAIL verify-fast (%d failed, %d passed, %d skipped, %ss)\n' "$FAILURES" "$PASSED" "$SKIPPED" "$ELAPSED" >&2
   exit 1
 fi
 
-printf 'PASS verify-fast (7/7 gates, %ss)\n' "$ELAPSED"
+printf 'PASS verify-fast (%d passed, %d skipped, %ss)\n' "$PASSED" "$SKIPPED" "$ELAPSED"

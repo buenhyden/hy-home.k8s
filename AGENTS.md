@@ -61,6 +61,8 @@ The approval and safety policy applies.
 ### Checks
 
 The checks the invoking task selects under the quality policy apply.
+- Fast native gate (`verify:fast` + `sandbox-check`): `bash scripts/verify-fast.sh`
+- Permanent root routers: `docs/`, `examples/`, `gitops/`, `infrastructure/`, `policy/`, `scripts/`, `secrets/`, `tests/` (`README.md`)
 
 ### Reporting
 

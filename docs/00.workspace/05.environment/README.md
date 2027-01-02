@@ -1,10 +1,10 @@
 ---
 title: "00.workspace/05.environment"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "platform"
-updated: "2026-12-31"
+updated: "2027-01-03"
 ---
 
 # 00.workspace/05.environment
@@ -44,6 +44,7 @@ Git hook 연결·실패 조건은 [Git Policy](../03.process/0004-git.md), QA �
 | [0002-independent-review-environment.md](./0002-independent-review-environment.md) | Codex·Claude 독립 검토의 실제 읽기 전용 경로 준비·권한 확인 안내 |
 | [0003-selective-execution-environment.md](./0003-selective-execution-environment.md) | 선택형 k3d 환경의 준비·자원 제한·격리 확인 절차 안내 |
 | [0004-hook-inventory.md](./0004-hook-inventory.md) | 세 공급자·Git·GitHub Actions 후크의 등록 목록과 대조 안내 |
+| [0005-workspace-runtime-and-sandbox.md](./0005-workspace-runtime-and-sandbox.md) | 3대 런타임 폴더(`.workspace-tmp`, `.workspace-memory`, `.workspace-sessions`)와 Linux `bwrap` 4계층 AI Agent 샌드박스 명세 (`WS-ENV-0005`) |
 
 ##### Owners
 
@@ -67,6 +68,9 @@ Git hook 연결·실패 조건은 [Git Policy](../03.process/0004-git.md), QA �
 
 등록된 후크의 event·handler·timeout과 소비자는
 [WS-ENV-0004](./0004-hook-inventory.md)에서 찾는다.
+
+3대 런타임 폴더의 최상위 공통 루트 바인딩과 Linux `bwrap` 4계층 AI Agent 샌드박스
+운용·셀프 테스트는 [WS-ENV-0005](./0005-workspace-runtime-and-sandbox.md)에서 찾는다.
 
 ###### Upstream and Downstream
 

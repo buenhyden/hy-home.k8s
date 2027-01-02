@@ -1,5 +1,7 @@
-schema_version: "2027.01.3"
+schema_version: "2027.01.23"
 template_hub: "Project-Template"
+template_sync_version: "2027.01.23"
+template_manifest_path: ".agents/config/template-manifest.json"
 repository:
   name: "hy-home.k8s"
   host: "192.168.0.13"
@@ -16,6 +18,7 @@ repository:
     - "MetalLB"
     - "Conftest"
     - "kube-linter"
+  contracts_manifest: ".agents/local/contracts.json"
 
 agent_layout_constraints:
   allowed_directories: [".agents", ".claude", ".codex"]
@@ -34,16 +37,41 @@ agent_layout_constraints:
     - "CLAUDE.local.md"
     - "CODEX.md"
   nested_workspace_architecture: "docs/00.workspace/02.architecture"
+  worktree_dir: ".worktrees"
+  root_permanent_folders_require_readme: true
+
+runtime_zones:
+  canonical_root_resolution: "git-common-dir"
+  helper_script: "scripts/workspace-runtime.sh"
+  tmp_dir: ".workspace-tmp"
+  memory_dir: ".workspace-memory"
+  sessions_dir: ".workspace-sessions"
+  delete_tmp_folder_on_exit: true
+
+sandbox:
+  mode: "workspace-write-scoped"
+  linux_runner: "scripts/sandbox-run.sh"
+  self_test: "scripts/sandbox-check.sh"
+  backend: "bubblewrap"
+  secret_blind: true
+  network_egress_policy: "allowlist-only"
+  on_demand_tool_runner: true
 
 autonomy_policy:
   minimize_approvals: true
-  autonomous_git_ops: ["commit", "push", "pr", "review", "guarded-merge"]
+  autonomous_git_ops:
+    - "commit"
+    - "push"
+    - "pr"
+    - "review"
+    - "rebased-serialized-merge"
+    - "worktree-cleanup"
   guarded_merge_script: "scripts/guarded-merge.sh"
   guarded_merge_conditions:
-    - "local verify-fast PASS"
+    - "local verify-fast PASS (including sandbox-check)"
     - "independent-evaluator VERDICT: PASS"
     - "remote CI checks PASS"
-    - "zero merge conflicts"
+    - "zero merge conflicts and base not BEHIND"
   require_approval_only_for:
     - "untracked-or-bulk-file-delete"
     - "guardrail-self-modification"
@@ -60,10 +88,12 @@ periodic_request_codification:
   cadence: "weekly"
   min_recurrence_threshold: 2
   stale_rule_prune_days: 30
+  high_severity_security_immediate_update: true
 
 runtime_limits:
   max_parallel_agents: 4
   stop_self_healing_max_retries: 2
+  oscillation_breaker_max_repeat: 2
   stop_verify_timeout_sec: 15
   budgets:
     max_steps: 30

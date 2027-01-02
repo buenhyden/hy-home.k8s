@@ -2216,5 +2216,133 @@ class NativeDenyCoverageTests(unittest.TestCase):
         )
 
 
+class DeltaSandboxAndRuntimeTests(unittest.TestCase):
+    def test_template_manifest_and_local_contracts_reject_invalid(self):
+        import json
+        import shutil
+        import tempfile
+
+        from tests.test_validate_agent_registry import load_validator
+
+        validator = load_validator()
+        with tempfile.TemporaryDirectory(prefix="hyk8s-manifest-") as tmp:
+            root = Path(tmp)
+            for rel in (
+                ".agents",
+                ".claude",
+                ".codex",
+                "AGENTS.md",
+                "CLAUDE.md",
+                "RTK.md",
+                "docs/00.workspace/04.quality/0001-quality.md",
+                "docs/00.workspace/04.quality/0002-approval-and-safety.md",
+                "scripts/antigravity_hook.py",
+                "scripts/session_capture.py",
+            ):
+                src = ROOT / rel
+                dst = root / rel
+                if src.is_dir():
+                    shutil.copytree(src, dst)
+                else:
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(src, dst)
+            registry = validator.load_json(root, validator.REGISTRY_PATH)
+            validator.validate_native_assets(root, registry)
+
+            (root / ".agents/config/template-manifest.json").write_text(
+                json.dumps({"schema_version": "1", "template_hub": "wrong"}),
+                encoding="utf-8",
+            )
+            with self.assertRaises(validator.HarnessError):
+                validator.validate_native_assets(root, registry)
+
+            shutil.copyfile(
+                ROOT / ".agents/config/template-manifest.json",
+                root / ".agents/config/template-manifest.json",
+            )
+            (root / ".agents/local/contracts.json").write_text(
+                json.dumps({"repository": "wrong", "protected_public_contracts": []}),
+                encoding="utf-8",
+            )
+            with self.assertRaises(validator.HarnessError):
+                validator.validate_native_assets(root, registry)
+
+    def test_workspace_runtime_and_stop_cleanup(self):
+        import os
+
+        sid = f"ut-delta-{os.getpid()}"
+        canon = subprocess.run(
+            ["bash", "scripts/workspace-runtime.sh", "canonical-root"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=15,
+        ).stdout.strip()
+        self.assertTrue((Path(canon) / ".git").is_dir())
+
+        tdir = subprocess.run(
+            ["bash", "scripts/workspace-runtime.sh", "tmp-dir", sid],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=15,
+        ).stdout.strip()
+        self.assertTrue(Path(tdir).is_dir())
+        (Path(tdir) / "scratch.txt").write_text("ok", encoding="utf-8")
+
+        subprocess.run(
+            [
+                "bash",
+                "scripts/stop-verify-cleanup.sh",
+                "--session",
+                sid,
+                "--skip-verify",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=15,
+        )
+        self.assertFalse(Path(tdir).exists())
+
+        lock_name = f"ut-lock-{os.getpid()}"
+        subprocess.run(
+            ["bash", "scripts/workspace-runtime.sh", "lock-acquire", lock_name, "60"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=15,
+        )
+        subprocess.run(
+            ["bash", "scripts/workspace-runtime.sh", "lock-release", lock_name],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=15,
+        )
+
+    def test_sandbox_check_passes_when_bwrap_present(self):
+        import shutil
+
+        if shutil.which("bwrap") is None:
+            return
+        completed = subprocess.run(
+            ["bash", "scripts/sandbox-check.sh"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(
+            completed.returncode, 0, msg=completed.stdout + completed.stderr
+        )
+        self.assertIn("PASS sandbox-check (5/5 gates)", completed.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

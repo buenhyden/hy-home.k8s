@@ -1916,6 +1916,7 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
             "secret-scan-allowlist.json": stat.S_IFREG,
             "shared-memory-contract.json": stat.S_IFREG,
             "template-feedback.json": stat.S_IFREG,
+            "template-manifest.json": stat.S_IFREG,
             "workspace-profile.yaml": stat.S_IFREG,
             "workspace-runtime-profile.json": stat.S_IFREG,
         },
@@ -1924,11 +1925,31 @@ def validate_native_assets(root: Path, registry: dict[str, Any]) -> None:
                 "harness-routing.json",
                 "secret-scan-allowlist.json",
                 "template-feedback.json",
+                "template-manifest.json",
                 "workspace-profile.yaml",
             }
         ),
         code="AGENT-GOVERNANCE-OWNER",
     )
+    if _node_exists(root, ".agents/config/template-manifest.json"):
+        manifest = load_json(root, ".agents/config/template-manifest.json")
+        if (
+            not isinstance(manifest, dict)
+            or not isinstance(manifest.get("schema_version"), str)
+            or manifest.get("template_hub") != "Project-Template"
+            or not isinstance(manifest.get("local_preserved_paths"), list)
+            or not isinstance(manifest.get("tracked_common_assets"), list)
+        ):
+            fail("AGENT-GOVERNANCE-OWNER", "invalid template-manifest.json")
+    if _node_exists(root, ".agents/local/contracts.json"):
+        contracts = load_json(root, ".agents/local/contracts.json")
+        if (
+            not isinstance(contracts, dict)
+            or contracts.get("repository") != "hy-home.k8s"
+            or not isinstance(contracts.get("protected_public_contracts"), list)
+            or not contracts["protected_public_contracts"]
+        ):
+            fail("AGENT-GOVERNANCE-OWNER", "invalid .agents/local/contracts.json")
     if _node_exists(root, ".agents/config/secret-scan-allowlist.json"):
         allowlist = load_json(root, ".agents/config/secret-scan-allowlist.json")
         if (
